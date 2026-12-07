@@ -15,7 +15,7 @@ window.CW3D.start({
   root: document.getElementById('root'), base: '../', teams: [t1, t2], ai, aiLevel: q.get('lvl') || 'normal',
   stage: { url: '../assets/' + (q.get('stage') || 'bg_forest.jpg') }, roundSeconds: +(q.get('time') || 99), bestOf3: true,
   training: q.get('training') === '1', trainingBehavior: q.get('dummy') || 'idle', blood: q.get('blood') !== '0',
-  helpText: 'J light · K heavy · L ki · U throw · I ultimate · O charge · Space guard · Q/E sidestep · F tag · Esc pause',
+  helpText: 'A/D W S · J light · K heavy · L KANI · Q/E team · U throw · I ultimate · O charge · Z/X sidestep · Esc pause',
   stats: id => ({}), onResult: w => { window.result = w; }, onExit: () => {}
 });
 </script></body></html>

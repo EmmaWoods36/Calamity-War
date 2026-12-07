@@ -933,7 +933,8 @@
     const nextButton = document.querySelector('[data-action="battle-open-select"] strong');
     if (nextButton) nextButton.textContent = t('continueCharacterSelect');
 
-    setText('#battleSetupTitle', t('chooseFighters'));
+    // Title shows the live pick ("PLAYER 1 • RAI") instead of a generic "Choose Fighters" heading
+    try { if (document.getElementById('battleP1Preview')) updateBattlePrimaryPreview(); } catch (e) {}
     setText('#battleRosterTitle', t('pickPlayer1'));
     setText('#randomP1', t('randomP1'));
     setText('#randomP2', t('randomP2'));
@@ -3814,7 +3815,8 @@
     ];
     const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme' }[d] || 'normal');
     const aiLevel = [level(o.activeDifficulty), level(o.isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : o.activeDifficulty)];
-    const hpLayer = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3)) / 3;
+    const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
+    const hpLayer = side => hpLayerCount(side) / 3;
     const handicap = side => {
       const h = state.handicap;
       if (h === 'p1-plus' && side === 0) return 1.25; if (h === 'p2-plus' && side === 1) return 1.25;
@@ -3834,8 +3836,8 @@
     const help = o.isTraining
       ? `TRAINING · Dummy: ${trainingDummyBehaviorLabel()} · R reset · Esc pause / move list`
       : p2Human
-        ? 'P1: WASD J K L U I O Space Q/E F · P2: Arrows 1-9 0 · Gamepads supported · Esc pause'
-        : 'J light · K heavy · L ki · U throw · I ultimate · O charge · Space guard · Q/E sidestep · F tag · Esc pause';
+        ? 'P1: WASD · J K L · Q/E team · U throw · I ultimate · O charge · Z/X sidestep  |  P2: Arrows · 1 2 3 · 0 team · 4-9 extras  |  Esc pause'
+        : 'A/D move · W jump · S guard · J light · K heavy · L KANI · Q/E team · U throw · I ultimate · O charge · Z/X sidestep · Esc pause';
     state.fight = null;
     state.fight3d = { mode: o.fightMode };
     showScreen('fight');
@@ -3849,7 +3851,8 @@
       bestOf3: !o.isStory,
       stats: id => characters[id] || {},
       mods, names, specialNames,
-      labels: [o.isCpuCpu || (o.isPvPAI && o.pvpCpuSide === 'p1') ? 'CPU' : 'PLAYER 1', ai[1] ? (o.isTraining ? 'DUMMY' : 'CPU') : 'PLAYER 2'],
+      labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
+      healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
       volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false,
       helpText: help,
       announce: text => speakAnnouncer(text),

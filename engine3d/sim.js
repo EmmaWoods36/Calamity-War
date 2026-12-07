@@ -87,6 +87,7 @@ export class Fighter {
     this.spd = Math.max(.78, Math.min(1.18, (stats.speed || 4) / 4.1));
     this.powr = Math.max(.88, Math.min(1.2, .72 + (stats.power || 1.05) * .32)) * (stats.dmgMul || 1);
     this.god = !!L.god;
+    this.maxKi = this.god ? 140 : 100;        // KANI meter (Akila: 140 max / 70 start per original prototype)
     this.moves = archMoves(this.arch);
     this.radius = BODY_R * Math.max(.85, Math.min(1.35, this.H / 1.78 * (L.build === 'huge' ? 1.18 : L.build === 'heavy' ? 1.25 : 1)));
     this.reachScale = Math.max(.82, this.H / 1.78);
@@ -96,7 +97,7 @@ export class Fighter {
     this.x = x; this.y = 0; this.z = z; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = yaw;
     this.state = 'stand'; this.t = 0; this.move = null; this.mf = 0; this.hitDone = false; this.crouch = false; this.guarding = false;
     this.hitstun = 0; this.juggles = 0; this.bounce = false; this.inv = 0; this.armorUsed = false;
-    this.ki = this.god ? 60 : 25; this.combo = 0; this.comboDmg = 0; this.comboShow = 0; this.taken = 0;
+    this.ki = this.god ? 70 : 10; this.combo = 0; this.comboDmg = 0; this.comboShow = 0; this.taken = 0;
     this.prev = BLANK(); this.buf = {}; this.fwdTap = -99; this.backTap = -99; this.frame = 0; this.walk = 0; this.walkPhase = 0; this.sideDir = 0;
     this.chaseWin = 0; this.hover = 0; this.tagCD = 0; this.dead = this.hp <= 0; this.charging = false; this.vanishT = 0; this.flash = 0;
     this.rushT = 0; this.rushHits = 0; this.throwT = 0; this.breakWin = 0; this.lastHitBy = null; this.neutralT = 0;
@@ -298,7 +299,7 @@ export class Sim {
     if (f.state === 'charge') {
       faceOpp();
       if (!inp.charge || f.ki >= 100) { f.state = 'stand'; f.t = 0; f.charging = false; }
-      else { f.ki = Math.min(100, f.ki + .75); f.charging = true; if (f.t % 20 === 1) this.emit({ t: 'charge', s: f.side }); }
+      else { f.ki = Math.min(f.maxKi, f.ki + .75); f.charging = true; if (f.t % 20 === 1) this.emit({ t: 'charge', s: f.side }); }
       this.physics(f, false, 20); return;
     }
 
@@ -306,10 +307,10 @@ export class Sim {
     faceOpp();
     f.charging = false;
     f.crouch = !!inp.down;
-    f.guarding = !!inp.guard || (!!inp.back && this.isThreat(o, f));
+    f.guarding = !!inp.guard || ((!!inp.back || !!inp.down) && this.isThreat(o, f));
     f.neutralT++;
     // Tag out
-    if (pressed.tag && f.tagCD === 0) { const next = this.nextTeammate(f.side); if (next >= 0) return this.tagSwap(f.side, next); }
+    if (pressed.tag && f.tagCD === 0) { const next = this.nextTeammate(f.side, inp.tag < 0 ? -1 : 1); if (next >= 0) return this.tagSwap(f.side, next); }
     if (pressed.up && f.chaseWin > 0 && f.ki >= 10 && o.state === 'launched') return this.chase(f, o);
     // Attacks (buffer)
     if (f.buf.ult > 0 && f.ki >= 100) { f.buf.ult = 0; return this.startMove(f, 'ultimate'); }
@@ -383,7 +384,7 @@ export class Sim {
         const chip = Math.round((m.dmg || 40) * f.powr * (m.cost ? .2 : .06));
         o.hp = Math.max(1, o.hp - chip);
         o.state = 'block'; o.t = 0; o.hitstun = m.bs || 12; o.vx = dirX * (m.push || 1) * .9; o.vz = dirZ * (m.push || 1) * .9;
-        o.ki = Math.min(100, o.ki + 2); f.ki = Math.min(100, f.ki + 1.5);
+        o.ki = Math.min(o.maxKi, o.ki + 2); f.ki = Math.min(f.maxKi, f.ki + 1.5);
         this.hitstop = Math.max(this.hitstop, 4);
         this.emit({ t: 'hit', a: f.side, d: o.side, blocked: true, pow: (m.pow || 1) * .8, limb: isProj ? null : m.limb, x: o.x - dirX * o.radius, y: o.y + o.H * (m.h === 'low' ? .2 : .65), z: o.z - dirZ * o.radius, dx: dirX, dz: dirZ, color: f.aura, move: m.anim });
         return true;
@@ -403,7 +404,7 @@ export class Sim {
     const scale = m.noScale ? 1 : Math.max(.3, 1 - .085 * f.combo);
     let dmg = Math.round((m.dmg || 0) * f.powr * scale * (counter ? 1.25 : 1) * (o.state === 'down' ? .5 : 1));
     o.hp -= dmg; f.combo++; f.comboDmg += dmg; f.comboShow = 90; o.lastHitBy = f.side;
-    f.ki = Math.min(100, f.ki + (m.ki || 4)); o.ki = Math.min(100, o.ki + 3);
+    f.ki = Math.min(f.maxKi, f.ki + (m.ki || 4)); o.ki = Math.min(o.maxKi, o.ki + 3);
     o.flash = 6;
     // Effects
     const push = m.push || 1;
@@ -523,7 +524,7 @@ export class Sim {
     o.yaw = f.yaw + Math.PI;
     if (f.throwT === 24) {
       o.y = 0; const dmg = Math.round(f.moves.throw.dmg * f.powr); o.hp -= dmg; o.state = 'down'; o.t = 0; o.lastHitBy = f.side;
-      f.combo = 1; f.comboDmg = dmg; f.comboShow = 90; f.ki = Math.min(100, f.ki + 10);
+      f.combo = 1; f.comboDmg = dmg; f.comboShow = 90; f.ki = Math.min(f.maxKi, f.ki + 10);
       this.hitstop = 10;
       this.emit({ t: 'hit', a: f.side, d: o.side, blocked: false, pow: 1.8, dmg, combo: 1, blood: true, x: o.x, y: .3, z: o.z, dx: -fx, dz: -fz, color: f.aura, eff: 'slam', move: 'throw' });
       this.emit({ t: 'land', x: o.x, z: o.z, heavy: true });
@@ -587,9 +588,9 @@ export class Sim {
     if (d < min) { const push = (min - d) / 2; a.x -= dx / d * push; a.z -= dz / d * push; b.x += dx / d * push; b.z += dz / d * push; this.clampArena(a); this.clampArena(b); }
   }
   // ---------------------------------------------------------------- teams / rounds
-  nextTeammate(s) {
-    const sd = this.sides[s];
-    for (let k = 1; k < sd.team.length; k++) { const i = (sd.active + k) % sd.team.length; if (sd.team[i].hp > 0) return i; }
+  nextTeammate(s, dir = 1) {
+    const sd = this.sides[s], n = sd.team.length;
+    for (let k = 1; k < n; k++) { const i = ((sd.active + k * dir) % n + n) % n; if (sd.team[i].hp > 0) return i; }
     return -1;
   }
   tagSwap(s, next) {
@@ -646,7 +647,7 @@ export class Sim {
   trainingRefill() {
     for (let s = 0; s < 2; s++) {
       const f = this.f(s);
-      if (s === 0) f.ki = 100;
+      if (s === 0) f.ki = f.maxKi;
       if (f.state === 'stand' || f.state === 'charge') f.neutralT2 = (f.neutralT2 || 0) + 1; else f.neutralT2 = 0;
       if (f.neutralT2 > 50 && f.hp < f.maxHp) { f.hp = f.maxHp; f.redHp = f.hp; }
       if (f.hp <= 0) { f.hp = 1; }

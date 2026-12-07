@@ -54,7 +54,7 @@ function build() {
           </div>
         </div>
         <div class="ol-row" style="margin-top:1rem;justify-content:center"><button id="olReady" class="primary">Ready</button><button id="olStart" class="primary" style="display:none">Start Fight</button><button id="olLeave">Leave Room</button></div>
-        <p class="ol-help">Controls: WASD move · J light · K heavy · L ki · U throw · I ultimate · O charge · Space guard · Q/E sidestep · F tag. Gamepads work too.</p>
+        <p class="ol-help">Controls: A/D move · W jump · S guard · J light · K heavy · L KANI · Q/E team switch · U throw · I ultimate · O charge · Z/X sidestep. Gamepads work too.</p>
       </div>
     </section>`;
   document.getElementById('app').appendChild(root);
@@ -194,7 +194,7 @@ function launch(teams, stage, time) {
     roundSeconds: time || 0, bestOf3: true,
     stats: id => g.characters[id] || {}, names, specialNames,
     labels: localSide === 0 ? ['YOU', 'OPPONENT'] : ['OPPONENT', 'YOU'],
-    helpText: `ONLINE · You are ${localSide === 0 ? 'on the LEFT (Player 1)' : 'on the RIGHT (Player 2)'} · WASD + J K L U I O Space Q/E F`,
+    helpText: `ONLINE · You are ${localSide === 0 ? 'on the LEFT (Player 1)' : 'on the RIGHT (Player 2)'} · A/D W S · J K L · Q/E team · U I O · Z/X sidestep`,
     onResult: w => { S.lastResult = w === localSide ? 'Last match: YOU WON! 🏆' : 'Last match: you lost — run it back.'; setTimeout(endFight, 2400); },
     onExit: () => endFight()
   });

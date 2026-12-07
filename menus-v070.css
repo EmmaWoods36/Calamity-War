@@ -147,3 +147,8 @@ canvas.cw3d-preview { position: absolute; inset: 0; width: 100%; height: 100%; d
 }
 #characterScreen .roster-grid { grid-auto-rows: auto !important; align-content: start !important; }
 #characterScreen .roster-grid .card { position: relative !important; overflow: hidden !important; }
+
+/* Character Select: central card panel is fully transparent (no opaque box over the background art) */
+#battleCharacterScreen .battle-roster-panel { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
+#battleCharacterScreen .battle-roster-panel::before, #battleCharacterScreen .battle-roster-panel::after { display: none !important; }
+#battleCharacterScreen #battleSetupCopy, #battleCharacterScreen .side-copy { display: none !important; }

@@ -20,8 +20,10 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 // Input
 // ---------------------------------------------------------------------------
 const KEYMAPS = [
-  { left: ['a'], right: ['d'], up: ['w'], down: ['s'], light: ['j'], heavy: ['k'], special: ['l'], throw: ['u'], ult: ['i'], charge: ['o'], guard: [' ', 'shift'], sideIn: ['q'], sideOut: ['e'], tag: ['f'] },
-  { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1', 'end'], heavy: ['2', 'arrowdown_never'], special: ['3', 'pagedown'], throw: ['4'], ult: ['5'], charge: ['6'], guard: ['0', 'insert'], sideIn: ['7', 'home'], sideOut: ['8', 'pageup'], tag: ['9'] }
+  // Original foundation kept: A/D move, W jump, S guard/crouch, J/K/L attacks, Q/E team switch.
+  { left: ['a'], right: ['d'], up: ['w'], down: ['s'], light: ['j'], heavy: ['k'], special: ['l'], throw: ['u'], ult: ['i'], charge: ['o'], guard: [' ', 'shift'], sideIn: ['z'], sideOut: ['x'], tagPrev: ['q'], tag: ['e', 'f'] },
+  // Player 2: arrows, 1/2/3 attacks, 0 team switch (original), extras on 4–9.
+  { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
 ];
 const keys = new Set();
 function onKeyDown(e) { const k = e.key.toLowerCase(); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
@@ -36,7 +38,7 @@ function readPad(idx) {
   const ax = p.axes[0] || 0, ay = p.axes[1] || 0, ry = p.axes[3] || 0;
   return {
     left: (ax < -.45 || b(14)) ? 1 : 0, right: (ax > .45 || b(15)) ? 1 : 0, up: (ay < -.6 || b(12) || b(0)) ? 1 : 0, down: (ay > .6 || b(13)) ? 1 : 0,
-    light: b(2), heavy: b(3), special: b(1), guard: b(4), throw: b(5), charge: b(6), ult: b(7), tag: b(8), sideIn: ry > .6 ? 1 : 0, sideOut: ry < -.6 ? 1 : 0
+    light: b(2), heavy: b(3), special: b(1), guard: b(4), throw: b(5), charge: b(6), ult: b(7), tag: b(8) || b(9), tagPrev: 0, sideIn: ry > .6 ? 1 : 0, sideOut: ry < -.6 ? 1 : 0
   };
 }
 function mergeRaw(a, b) { if (!b) return a; const r = {}; for (const k in a) r[k] = a[k] || b[k] ? 1 : 0; return r; }
@@ -48,7 +50,8 @@ function toRelative(raw, f, o, camera) {
   const oppRight = ((o.x - f.x) * _b.x + (o.z - f.z) * _b.z) >= 0;
   inp.fwd = oppRight ? raw.right : raw.left; inp.back = oppRight ? raw.left : raw.right;
   inp.up = raw.up; inp.down = raw.down;
-  for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'charge', 'guard', 'tag']) inp[k] = raw[k] || 0;
+  for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'charge', 'guard']) inp[k] = raw[k] || 0;
+  inp.tag = raw.tag ? 1 : raw.tagPrev ? -1 : 0;
   if (raw.sideIn || raw.sideOut) {
     // perpendicular (uz, -ux) → which way is toward camera?
     const dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1; const px = dz / d, pz = -dx / d;
@@ -89,11 +92,13 @@ class HUD {
       const label = el('div', 'cw3d-label', col, cfg.labels?.[s] || (s ? 'PLAYER 2' : 'PLAYER 1'));
       const name = el('div', 'cw3d-name', col);
       const bar = el('div', 'cw3d-hp', col); const red = el('i', 'red', bar); const fill = el('i', 'fill', bar); const num = el('b', 'num', bar);
-      const ki = el('div', 'cw3d-ki', col); const kiFill = el('i', 'fill', ki); for (let i = 1; i < 4; i++) el('s', '', ki).style.left = (i * 25) + '%';
+      const kiRow = el('div', 'cw3d-kirow', col); el('span', 'cw3d-kilabel', kiRow, 'KANI');
+      const ki = el('div', 'cw3d-ki', kiRow); const kiFill = el('i', 'fill', ki);
       const kiNum = el('b', 'num', ki);
+      const layers = el('div', 'cw3d-layers', bar);
       const team = el('div', 'cw3d-team', col);
       const pips = el('div', 'cw3d-pips', col); const pp = [el('i', '', pips), el('i', '', pips)];
-      return { box, por, name, fill, red, num, kiFill, kiNum, team, pips: pp, lastId: null, teamEls: [] };
+      return { box, por, name, fill, red, num, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0 };
     });
     this.timer = el('div', 'cw3d-timer', top);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
@@ -111,11 +116,25 @@ class HUD {
     for (let s = 0; s < 2; s++) {
       const sd = sim.sides[s], f = sim.f(s), h = this.sides[s];
       if (h.lastId !== f.id) { h.lastId = f.id; h.por.style.backgroundImage = this.portrait(f.id); h.name.textContent = this.cfg.names?.[f.id] || f.name; h.box.style.setProperty('--aura', f.aura); }
-      h.fill.style.width = (Math.max(0, f.hp) / f.maxHp * 100) + '%';
-      h.red.style.width = (Math.max(0, f.redHp) / f.maxHp * 100) + '%';
-      h.fill.classList.toggle('low', f.hp / f.maxHp < .25);
+      // Multi-layer health: the bar shows the current layer; colour shifts blue → green → yellow → orange/red.
+      const L = Math.max(1, Math.min(5, (this.cfg.healthLayers && this.cfg.healthLayers[s]) || 3));
+      const per = f.maxHp / L, hp = Math.max(0, f.hp), red = Math.max(0, f.redHp);
+      const layerIdx = hp <= 0 ? 0 : Math.ceil(hp / per) - 1;                 // 0 = last layer
+      const inLayer = hp <= 0 ? 0 : (hp - layerIdx * per) / per;
+      const redLayer = red > (layerIdx + 1) * per ? 1 : Math.max(0, (red - layerIdx * per) / per);
+      h.fill.style.width = (inLayer * 100) + '%';
+      h.red.style.width = (redLayer * 100) + '%';
+      const colors = ['layer-red', 'layer-orange', 'layer-yellow', 'layer-green', 'layer-blue'];
+      const fromTop = L - 1 - layerIdx; // how many layers already lost
+      const cls = L === 1 ? (hp / f.maxHp < .25 ? 'layer-red' : 'layer-green') : colors[Math.max(0, 4 - fromTop - (5 - L))] || 'layer-red';
+      h.fill.className = 'fill ' + (layerIdx === 0 && inLayer < .35 ? 'layer-red low' : cls);
+      h.box.dataset.under = layerIdx > 0 ? (cls === 'layer-blue' ? 'layer-green' : cls === 'layer-green' ? 'layer-yellow' : cls === 'layer-yellow' ? 'layer-orange' : 'layer-red') : '';
+      if (h.layers.childElementCount !== L) { h.layers.innerHTML = ''; for (let i = 0; i < L; i++) el('i', '', h.layers); }
+      [...h.layers.children].forEach((d, i) => d.classList.toggle('on', i <= layerIdx));
       h.num.textContent = Math.max(0, Math.ceil(f.hp));
-      h.kiFill.style.width = f.ki + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
+      const segs = Math.floor(f.maxKi / 25);
+      if (h.kiSegs !== segs) { h.kiSegs = segs; h.ki.querySelectorAll('s').forEach(x => x.remove()); for (let i = 1; i < segs; i++) el('s', '', h.ki).style.left = (i / segs * 100) + '%'; h.ki.style.width = (72 * f.maxKi / 100) + '%'; }
+      h.kiFill.style.width = (f.ki / f.maxKi * 100) + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
       h.kiNum.textContent = Math.floor(f.ki / 25);
       h.pips.forEach((p, i) => p.classList.toggle('won', i < sd.wins));
       if (sd.team.length > 1) {
@@ -146,23 +165,23 @@ const MOVE_LIST = `
 <tr><td>Move / Jump / Crouch</td><td>A D / W / S</td><td>← → / ↑ / ↓</td><td>Stick / D-pad, A jump</td></tr>
 <tr><td>Light (punch / slash)</td><td>J</td><td>1</td><td>X / □</td></tr>
 <tr><td>Heavy (kick / strike)</td><td>K</td><td>2</td><td>Y / △</td></tr>
-<tr><td>Ki Special</td><td>L</td><td>3</td><td>B / ○</td></tr>
-<tr><td>Throw</td><td>U (or J+K)</td><td>4</td><td>RB / R1</td></tr>
-<tr><td>Ultimate (full ki)</td><td>I</td><td>5</td><td>RT / R2</td></tr>
-<tr><td>Charge ki (hold)</td><td>O</td><td>6</td><td>LT / L2</td></tr>
-<tr><td>Guard (hold) — or hold back</td><td>Space</td><td>0</td><td>LB / L1</td></tr>
-<tr><td>Sidestep in / out</td><td>Q / E</td><td>7 / 8</td><td>Right stick ↓ / ↑</td></tr>
-<tr><td>Tag partner (teams)</td><td>F</td><td>9</td><td>Back / Select</td></tr>
+<tr><td>KANI Special</td><td>L</td><td>3</td><td>B / ○</td></tr>
+<tr><td>Throw</td><td>U (or J+K)</td><td>5</td><td>RB / R1</td></tr>
+<tr><td>Ultimate (full KANI)</td><td>I</td><td>6</td><td>RT / R2</td></tr>
+<tr><td>Charge KANI (hold)</td><td>O</td><td>9</td><td>LT / L2</td></tr>
+<tr><td>Guard — hold back or S (crouch guard), or Space</td><td>Space / S</td><td>4 / ↓</td><td>LB / L1</td></tr>
+<tr><td>Sidestep in / out</td><td>Z / X</td><td>7 / 8</td><td>Right stick ↓ / ↑</td></tr>
+<tr><td>Team switch</td><td>Q / E</td><td>0</td><td>Back / Select</td></tr>
 </table>
 <h3>Moves</h3>
 <ul>
 <li><b>Strings:</b> J J J K &nbsp;·&nbsp; J K &nbsp;·&nbsp; J J K = <b>launcher</b></li>
-<li><b>Launcher:</b> back + K &nbsp;→ then press <b>W</b> to <b>chase-teleport</b> and juggle with J J K in the air (costs 10 ki)</li>
+<li><b>Launcher:</b> back + K &nbsp;→ then press <b>W</b> to <b>chase-teleport</b> and juggle with J J K in the air (costs 10 KANI)</li>
 <li><b>Sweep:</b> down + K (low — block crouching) &nbsp;·&nbsp; <b>Power strike:</b> forward + K (armored on bruisers)</li>
-<li><b>Ki Blast:</b> L &nbsp;·&nbsp; <b>Rush combo:</b> forward + L &nbsp;·&nbsp; <b>Rising strike:</b> back/down + L (invincible)</li>
-<li><b>Vanish:</b> Guard + L while getting hit or blocking — teleport behind them (33 ki)</li>
+<li><b>KANI Blast:</b> L &nbsp;·&nbsp; <b>Rush combo:</b> forward + L &nbsp;·&nbsp; <b>Rising strike:</b> back/down + L (invincible)</li>
+<li><b>Vanish:</b> Guard + L while getting hit or blocking — teleport behind them (33 KANI)</li>
 <li><b>Dash / backdash:</b> double-tap forward / back</li>
-<li><b>Ultimate:</b> I at full ki — cinematic beam. Sidestep to dodge one!</li>
+<li><b>Ultimate:</b> I at full KANI — cinematic beam. Sidestep to dodge one!</li>
 <li>High attacks whiff on crouchers. Lows must be blocked crouching; jump attacks standing. Throws beat guard — press throw to break.</li>
 </ul>`;
 

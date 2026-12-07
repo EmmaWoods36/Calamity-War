@@ -19,14 +19,16 @@
 .cw3d-hp .fill.low{background:linear-gradient(180deg,#ffb0a0,#ff3a2a 40%,#a0100a);animation:cw3dPulse .5s infinite alternate}
 .cw3d-hp .num{position:absolute;right:8px;top:0;font:700 12px/20px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;transform:skewX(14deg)}
 .cw3d-side.s1 .cw3d-hp .num{right:auto;left:8px;transform:skewX(-14deg)}
-.cw3d-ki{position:relative;height:9px;margin-top:5px;width:72%;background:#0a0d1c;border:1px solid #6a7ac8;transform:skewX(-14deg);overflow:hidden}
-.cw3d-side.s1 .cw3d-ki{margin-left:auto;transform:skewX(14deg)}
-.cw3d-ki i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#2a5aff,#5ac8ff);box-shadow:0 0 8px #5ac8ff}
-.cw3d-side.s1 .cw3d-ki i{left:auto;right:0;background:linear-gradient(270deg,#2a5aff,#5ac8ff)}
+.cw3d-kirow{display:flex;align-items:center;gap:6px;margin-top:5px}.cw3d-side.s1 .cw3d-kirow{flex-direction:row-reverse}
+.cw3d-kilabel{font:800 10px Cinzel,serif;letter-spacing:.18em;color:#d6a8ff;text-shadow:0 0 6px #8a3cff}
+.cw3d-ki{position:relative;height:9px;width:72%;background:#120a1c;border:1px solid #9a6ad8;transform:skewX(-14deg);overflow:hidden}
+.cw3d-side.s1 .cw3d-ki{transform:skewX(14deg)}
+.cw3d-ki i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#5a1aa8,#b46aff);box-shadow:0 0 8px #b46aff}
+.cw3d-side.s1 .cw3d-ki i{left:auto;right:0;background:linear-gradient(270deg,#5a1aa8,#b46aff)}
 .cw3d-ki i.full{background:linear-gradient(90deg,#ffd24a,#fff6c0,#ffd24a);box-shadow:0 0 12px #ffd24a;animation:cw3dPulse .35s infinite alternate}
 .cw3d-ki s{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.7)}
 .cw3d-side.s1 .cw3d-ki s{transform:scaleX(-1)}
-.cw3d-ki .num{position:absolute;right:-26px;top:-4px;font:800 13px system-ui;color:#9fd4ff;transform:skewX(14deg)}
+.cw3d-ki .num{position:absolute;right:4px;top:-3px;font:800 10px system-ui;color:#f0e0ff;transform:skewX(14deg)}
 .cw3d-team{display:flex;gap:4px;margin-top:5px}
 .cw3d-side.s1 .cw3d-team{justify-content:flex-end}
 .cw3d-mate{position:relative;width:30px;height:30px;border:1px solid #8a7038;background:#111 center 18%/cover;opacity:.75;filter:saturate(.7)}
@@ -81,3 +83,18 @@
 #fightScreen.engine-3d{background:#000!important}
 #fightScreen .match-over-overlay{z-index:60}
 #fightScreen.engine-3d .fight-exit{z-index:61;top:auto;bottom:10px;left:12px;right:auto;opacity:.7}
+
+/* Health layers: blue → green → yellow → orange/red; the bar underneath shows the next layer's colour */
+.cw3d-hp .fill.layer-blue{background:linear-gradient(180deg,#bfe6ff,#3a9cff 40%,#1a4ab8)}
+.cw3d-hp .fill.layer-green{background:linear-gradient(180deg,#d8ffc0,#4ad45a 40%,#1a7a2a)}
+.cw3d-hp .fill.layer-yellow{background:linear-gradient(180deg,#fff2a8 0%,#f3c440 35%,#d48a16 100%)}
+.cw3d-hp .fill.layer-orange{background:linear-gradient(180deg,#ffd0a0,#ff8a2a 40%,#b8400a)}
+.cw3d-hp .fill.layer-red{background:linear-gradient(180deg,#ffb0a0,#ff3a2a 40%,#a0100a)}
+.cw3d-side[data-under=layer-green] .cw3d-hp{background:#1a7a2a}
+.cw3d-side[data-under=layer-yellow] .cw3d-hp{background:#a8740e}
+.cw3d-side[data-under=layer-orange] .cw3d-hp{background:#8a3008}
+.cw3d-side[data-under=layer-red] .cw3d-hp{background:#7a0c08}
+.cw3d-layers{position:absolute;left:6px;bottom:2px;display:flex;gap:3px;transform:skewX(14deg)}
+.cw3d-side.s1 .cw3d-layers{left:auto;right:6px;transform:skewX(-14deg)}
+.cw3d-layers i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5)}
+.cw3d-layers i.on{background:#fff}
