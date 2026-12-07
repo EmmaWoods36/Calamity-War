@@ -1,3 +1,11 @@
+# Calamity War — v0.70 (3D engine + online)
+
+**New in v0.70:** real-time 3D fights (cel-shaded fighters, cinematic camera, ki auras, beams, blood), online versus for 1v1 / 2v2 / 3v3 / any combination, and fixed menus. See [`PATCH_NOTES_v0_70_3D_ENGINE_ONLINE.md`](PATCH_NOTES_v0_70_3D_ENGINE_ONLINE.md).
+
+> Play on GitHub Pages or through a local web server. Opening `index.html` straight from a folder falls back to the 2D engine (browsers block ES modules on `file://`).
+
+---
+
 # Calamity War — GitHub Pages Playable Game Source V0.34
 
 This is the **full playable browser game/source-code handoff package** based on the latest available build: V0.33 CPU-side + stage-gallery-scroll fix.

@@ -3,10 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calamity War — v0.61</title>
+  <title>Calamity War — v0.70 3D</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
+  <link rel="stylesheet" href="engine3d/fight3d.css" />
+  <link rel="stylesheet" href="menus-v070.css" />
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&display=swap" rel="stylesheet" />
@@ -17,7 +20,7 @@
       <div class="bg bg-main"></div>
       <div class="shade"></div>
       <header class="game-title">
-        <div class="kicker">CALAMITY WAR V0.61</div>
+        <div class="kicker">CALAMITY WAR V0.70 · 3D</div>
         <h1>CALAMITY WAR</h1>
         <p>Legacy Demands War</p>
       </header>
@@ -337,7 +340,9 @@
       <button class="back-btn" data-action="back">← Main Menu</button>
       <div class="options-card">
         <h1>Settings</h1>
-        <label><input id="toggleDebug" type="checkbox" /> Show hitboxes</label>
+        <label><input id="toggle3DEngine" type="checkbox" checked /> 3D fight engine (turn off for the classic 2D sprites)</label>
+        <label><input id="toggleBlood" type="checkbox" checked /> Blood effects</label>
+        <label><input id="toggleDebug" type="checkbox" /> Show hitboxes (2D engine)</label>
         <label><input id="toggleAssist" type="checkbox" checked /> Story mode assist hints</label>
         <label><input id="toggleMenuMute" type="checkbox" /> Mute menu sounds</label>
         <label><input id="toggleAnnouncerVoice" type="checkbox" checked /> Announcer voice placeholder</label>
@@ -475,6 +480,7 @@
 
     <div id="fightScreen" class="screen fight-screen">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
+      <div id="fight3dRoot"></div>
       <div class="fight-hud ornate-fight-hud">
         <div class="fighter-box left ornate-fighter-box">
           <div class="hud-topline"><span class="player-label">PLAYER 1</span><span id="p1HpText" class="hp-text">000 / 000</span></div>
@@ -547,5 +553,8 @@
   <script src="patches/splash_screen/emma_woods_splash.js"></script>
   <script src="music-engine.js"></script>
   <script src="game.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="engine3d/fight3d.js"></script>
+  <script type="module" src="engine3d/online.js"></script>
 </body>
 </html>

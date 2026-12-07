@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calamity War — 3D Fight Test</title>
+<link rel="stylesheet" href="fight3d.css">
+<style>html,body{margin:0;height:100%;background:#000}#root{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head><body><div id="root"></div>
+<script type="module">
+import './fight3d.js';
+const q = new URLSearchParams(location.search);
+const t1 = (q.get('p1') || 'rai').split(','), t2 = (q.get('p2') || 'goro').split(',');
+const ai = (q.get('ai') || '0,1').split(',').map(x => x === '1');
+window.result = null;
+window.CW3D.start({
+  root: document.getElementById('root'), base: '../', teams: [t1, t2], ai, aiLevel: q.get('lvl') || 'normal',
+  stage: { url: '../assets/' + (q.get('stage') || 'bg_forest.jpg') }, roundSeconds: +(q.get('time') || 99), bestOf3: true,
+  training: q.get('training') === '1', trainingBehavior: q.get('dummy') || 'idle', blood: q.get('blood') !== '0',
+  helpText: 'J light · K heavy · L ki · U throw · I ultimate · O charge · Space guard · Q/E sidestep · F tag · Esc pause',
+  stats: id => ({}), onResult: w => { window.result = w; }, onExit: () => {}
+});
+</script></body></html>

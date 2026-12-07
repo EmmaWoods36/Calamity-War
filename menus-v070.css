@@ -1,0 +1,149 @@
+/* =====================================================================
+   Calamity War v0.70 — menu layout fixes (loaded last; overrides earlier patches)
+   Main menu is intentionally untouched.
+   ===================================================================== */
+
+/* ---------- Setup-style cards (Battle Setup, Story Setup, Settings, Missions):
+   fit any viewport, scroll inside instead of being clipped at the top ---------- */
+#pvpScreen .mode-card,
+#storySetupScreen .mode-card,
+#optionsScreen .options-card {
+  position: absolute !important;
+  top: 64px !important; bottom: auto !important;
+  left: 50% !important; right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(920px, calc(100vw - 32px)) !important;
+  max-height: calc(100vh - 84px) !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  margin: 0 !important;
+  scrollbar-width: thin; scrollbar-color: #8a6a32 transparent;
+}
+#pvpScreen .mode-card h1, #storySetupScreen .mode-card h1 { margin-top: .2rem !important; }
+#pvpScreen .mode-card { padding: 1.1rem 1.4rem 1.2rem !important; }
+#pvpScreen .difficulty-panel, #pvpScreen .team-size-panel { margin: .55rem 0 !important; padding: .6rem .8rem !important; }
+#pvpScreen .battle-mode-buttons button { min-width: 0 !important; }
+#pvpScreen #battleModeButtons { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)) !important; gap: .5rem !important; }
+#pvpScreen #battleModeButtons button[data-battle-mode="online"] {
+  border-color: #3a9cff !important; color: #cfe6ff !important;
+  background: linear-gradient(180deg, rgba(30, 70, 140, .55), rgba(10, 20, 40, .7)) !important;
+  box-shadow: 0 0 14px rgba(58, 156, 255, .35) !important;
+}
+#pvpScreen .battle-next-buttons { margin-top: .8rem !important; }
+#optionsScreen .options-card { padding: 1.2rem 1.6rem !important; }
+#optionsScreen .options-card h1 { font-size: clamp(1.8rem, 3.4vw, 3rem) !important; }
+#optionsScreen .options-card label { display: flex; align-items: center; gap: .6rem; margin: .35rem 0; }
+
+.mission-screen .mission-wrap {
+  max-height: calc(100vh - 84px) !important; overflow-y: auto !important; top: 64px !important;
+}
+
+/* ---------- Character Select (Battle / Story / Training): three columns that always fit ---------- */
+#battleCharacterScreen .battle-select-layout {
+  position: absolute !important;
+  inset: 58px 14px 14px 14px !important;
+  width: auto !important; height: auto !important; max-width: none !important; max-height: none !important;
+  transform: none !important; margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(210px, 23%) minmax(0, 1fr) minmax(210px, 23%) !important;
+  grid-template-rows: 100% !important;
+  gap: 14px !important;
+}
+#battleCharacterScreen .battle-side-panel {
+  position: relative !important; inset: auto !important; transform: none !important;
+  width: auto !important; height: 100% !important; max-height: none !important; min-width: 0 !important;
+  display: flex !important; flex-direction: column !important; overflow: hidden !important;
+  padding: .8rem !important; margin: 0 !important;
+}
+#battleCharacterScreen .battle-side-panel h2 { font-size: clamp(.95rem, 1.5vw, 1.35rem) !important; line-height: 1.15 !important; }
+#battleCharacterScreen .battle-side-panel .big-avatar {
+  flex: 1 1 auto !important; height: auto !important; min-height: 160px !important; max-height: none !important;
+  margin: .4rem 0 !important; position: relative !important;
+  background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--fighter-color, #d2202f) 35%, transparent), transparent 60%), linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.55)) !important;
+}
+#battleCharacterScreen .battle-side-panel .overlay-team-strip,
+#battleCharacterScreen .battle-side-panel .side-slot-controls { flex: 0 0 auto !important; }
+#battleCharacterScreen .battle-roster-panel {
+  position: relative !important; inset: auto !important; transform: none !important;
+  width: auto !important; height: 100% !important; min-width: 0 !important; margin: 0 !important;
+  display: flex !important; flex-direction: column !important; overflow: hidden !important;
+  padding: .7rem .9rem !important;
+}
+#battleCharacterScreen #battleRosterTitle { font-size: clamp(1.3rem, 2.6vw, 2.6rem) !important; margin: 0 !important; }
+#battleCharacterScreen #battleActiveTarget { margin: .1rem 0 .5rem !important; }
+#battleCharacterScreen .battle-roster-grid {
+  flex: 1 1 auto !important; min-height: 0 !important; height: auto !important; max-height: none !important;
+  overflow-y: auto !important; overflow-x: hidden !important;
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(clamp(72px, 7.2vw, 118px), 1fr)) !important;
+  gap: 8px !important; align-content: start !important; padding: 4px !important;
+  scrollbar-width: thin; scrollbar-color: #8a6a32 transparent;
+}
+#battleCharacterScreen .battle-roster-grid > * { width: auto !important; height: auto !important; aspect-ratio: 3 / 4 !important; min-height: 0 !important; }
+#battleCharacterScreen .battle-action-bar { flex: 0 0 auto !important; position: relative !important; inset: auto !important; transform: none !important; margin-top: .5rem !important; }
+#battleCharacterScreen .back-btn, #battleCharacterScreen .settings-shortcut { top: 12px !important; }
+
+/* Live 3D previews (Character Select, Gallery, Ready) */
+canvas.cw3d-preview { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; }
+.big-avatar.has-3d::before, .big-avatar.has-3d::after,
+#battleCharacterScreen .big-avatar::before, #battleCharacterScreen .big-avatar::after { display: none !important; }
+
+/* ---------- Gallery > Characters: real card art instead of placeholder blobs ---------- */
+#characterScreen .select-layout { inset: 58px 14px 14px 14px !important; }
+#characterScreen #selectedAvatar {
+  height: 46% !important; min-height: 220px !important;
+  background: radial-gradient(ellipse at 50% 88%, color-mix(in srgb, var(--avatar, #d2202f) 40%, transparent), transparent 62%), linear-gradient(180deg, #120c10, #050405) !important;
+}
+#characterScreen .roster-grid .card:not(.random-art-card) {
+  background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.85) 100%), var(--portrait-image) center 18% / cover no-repeat !important;
+  min-height: 0 !important; aspect-ratio: 3 / 4; height: auto !important;
+}
+#characterScreen .roster-grid .card:not(.random-art-card)::before,
+#characterScreen .roster-grid .card:not(.random-art-card)::after,
+#characterScreen .roster-grid .card:not(.random-art-card) .portrait-slot { display: none !important; }
+#characterScreen .roster-grid .card strong { position: absolute; left: 4px; right: 4px; bottom: 6px; text-shadow: 0 2px 3px #000; }
+#characterScreen .roster-grid { overflow-y: auto !important; max-height: calc(100vh - 230px) !important; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)) !important; }
+
+/* ---------- Ready / VS: show the fighters ---------- */
+.ready-screen { padding: 3.6rem 1rem 1rem !important; }
+.ready-wrap { padding: 1rem 1.2rem !important; }
+.ready-wrap h1 { font-size: clamp(1.8rem, 4vw, 3.4rem) !important; margin: 0 0 .3rem !important; }
+.ready-team { min-height: 0 !important; display: flex; flex-direction: column; }
+.ready-lead { position: relative; height: clamp(180px, 34vh, 380px); margin: -.2rem 0 .7rem; border-bottom: 1px solid rgba(255,255,255,.08);
+  background: radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--fighter-color, #d2202f) 45%, transparent), transparent 62%); }
+.ready-fighter-card .portrait { background-size: cover !important; background-position: center 18% !important; }
+.ready-team-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ready-countdown { margin-top: .4rem !important; }
+
+/* ---------- Online lobby ---------- */
+#onlineScreen .online-card { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: min(1100px, calc(100vw - 28px)); max-height: calc(100vh - 84px); overflow-y: auto;
+  background: var(--panel, rgba(10,8,12,.9)); border: 1px solid rgba(218,184,104,.38); box-shadow: 0 18px 70px rgba(0,0,0,.65); padding: 1.1rem 1.4rem; color: #eee; }
+#onlineScreen h1 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 3rem); text-shadow: 0 0 22px rgba(58,156,255,.6); }
+#onlineScreen .kicker { color: #9fd4ff; letter-spacing: .3em; font-size: .72rem; }
+#onlineScreen .ol-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin: .6rem 0; }
+#onlineScreen button, #onlineScreen input { font: 700 .9rem Cinzel, Georgia, serif; letter-spacing: .08em; padding: .6rem 1rem; color: #f6ecd8; background: #160e14; border: 1px solid #8a6a32; }
+#onlineScreen button:hover, #onlineScreen button.active { border-color: #ffd56a; box-shadow: 0 0 10px rgba(255,213,106,.35); background: #2a1418; }
+#onlineScreen button.primary { background: linear-gradient(180deg, #a3141f, #5a0a10); border-color: #ff5a5a; }
+#onlineScreen button:disabled { opacity: .45; cursor: not-allowed; }
+#onlineScreen input { width: 11ch; text-transform: uppercase; letter-spacing: .3em; text-align: center; font-size: 1.2rem; }
+#onlineScreen .ol-code { font: 900 2.4rem/1 Cinzel, serif; letter-spacing: .3em; color: #fff; padding: .4rem 1rem; border: 2px dashed #3a9cff; background: rgba(20,40,80,.4); }
+#onlineScreen .ol-status { color: #cfe6ff; font: 600 .9rem system-ui, sans-serif; min-height: 1.3em; }
+#onlineScreen .ol-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .8rem; }
+#onlineScreen .ol-side { border: 1px solid rgba(255,255,255,.14); padding: .7rem; background: rgba(0,0,0,.35); min-width: 0; }
+#onlineScreen .ol-side h2 { margin: 0 0 .4rem; font-size: 1rem; letter-spacing: .2em; }
+#onlineScreen .ol-team { display: flex; gap: .4rem; min-height: 92px; }
+#onlineScreen .ol-team div { width: 68px; height: 90px; background: #111 center 18% / cover; border: 1px solid #8a6a32; position: relative; }
+#onlineScreen .ol-team div span { position: absolute; left: 0; right: 0; bottom: 0; font: 700 .62rem system-ui; background: rgba(0,0,0,.7); text-align: center; padding: 2px; }
+#onlineScreen .ol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; max-height: 32vh; overflow-y: auto; margin-top: .5rem; }
+#onlineScreen .ol-grid button { aspect-ratio: 3 / 4; padding: 0; background: #111 center 18% / cover; position: relative; }
+#onlineScreen .ol-grid button span { position: absolute; left: 0; right: 0; bottom: 0; font: 700 .58rem system-ui; background: rgba(0,0,0,.72); padding: 2px; }
+#onlineScreen .ol-help { font: 13px/1.5 system-ui, sans-serif; color: #d8d0c2; opacity: .85; }
+#onlineScreen .ol-ready { color: #7dff9a; font-weight: 800; }
+@media (max-width: 760px) { #onlineScreen .ol-cols { grid-template-columns: 1fr; } }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 820px) {
+  #battleCharacterScreen .battle-select-layout { grid-template-columns: 1fr !important; grid-template-rows: auto 1fr auto !important; overflow-y: auto !important; }
+  #battleCharacterScreen .battle-side-panel { height: auto !important; }
+  #battleCharacterScreen .battle-side-panel .big-avatar { min-height: 140px !important; height: 140px !important; flex: none !important; }
+}
+#characterScreen .roster-grid { grid-auto-rows: auto !important; align-content: start !important; }
+#characterScreen .roster-grid .card { position: relative !important; overflow: hidden !important; }

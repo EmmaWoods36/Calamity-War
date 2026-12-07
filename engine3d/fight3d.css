@@ -1,0 +1,83 @@
+/* Calamity War — 3D fight HUD */
+.cw3d-root{position:absolute;inset:0;overflow:hidden;background:#05040a;z-index:5}
+.cw3d-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.cw3d-ui{position:absolute;inset:0;pointer-events:none;font-family:Cinzel,Georgia,serif;color:#f6ecd8;user-select:none}
+.cw3d-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;padding:14px 18px;gap:14px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0))}
+.cw3d-side{flex:1;display:flex;gap:10px;align-items:flex-start;max-width:44%;--aura:#d2202f}
+.cw3d-side.s1{flex-direction:row-reverse;text-align:right}
+.cw3d-portrait{width:64px;height:64px;flex:none;border:2px solid #c9a24a;border-radius:6px;background:#111 center 18%/cover no-repeat;box-shadow:0 0 14px var(--aura),inset 0 0 0 1px #000;transform:skewX(-6deg)}
+.cw3d-side.s1 .cw3d-portrait{transform:skewX(6deg)}
+.cw3d-col{flex:1;min-width:0}
+.cw3d-label{font-size:10px;letter-spacing:.25em;color:#d9b56a;opacity:.85}
+.cw3d-name{font-size:20px;font-weight:900;letter-spacing:.08em;text-shadow:0 2px 0 #000,0 0 12px var(--aura);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw3d-hp{position:relative;height:20px;margin-top:3px;background:#1a0c0c;border:2px solid #c9a24a;transform:skewX(-14deg);box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.6);overflow:hidden}
+.cw3d-side.s1 .cw3d-hp{transform:skewX(14deg)}
+.cw3d-hp i{position:absolute;top:0;bottom:0;left:0;transition:width .08s linear}
+.cw3d-side.s1 .cw3d-hp i{left:auto;right:0}
+.cw3d-hp .red{background:linear-gradient(180deg,#ff5a4a,#a01010);transition:width .25s linear}
+.cw3d-hp .fill{background:linear-gradient(180deg,#fff2a8 0%,#f3c440 35%,#d48a16 100%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.cw3d-hp .fill.low{background:linear-gradient(180deg,#ffb0a0,#ff3a2a 40%,#a0100a);animation:cw3dPulse .5s infinite alternate}
+.cw3d-hp .num{position:absolute;right:8px;top:0;font:700 12px/20px system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px #000;transform:skewX(14deg)}
+.cw3d-side.s1 .cw3d-hp .num{right:auto;left:8px;transform:skewX(-14deg)}
+.cw3d-ki{position:relative;height:9px;margin-top:5px;width:72%;background:#0a0d1c;border:1px solid #6a7ac8;transform:skewX(-14deg);overflow:hidden}
+.cw3d-side.s1 .cw3d-ki{margin-left:auto;transform:skewX(14deg)}
+.cw3d-ki i{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#2a5aff,#5ac8ff);box-shadow:0 0 8px #5ac8ff}
+.cw3d-side.s1 .cw3d-ki i{left:auto;right:0;background:linear-gradient(270deg,#2a5aff,#5ac8ff)}
+.cw3d-ki i.full{background:linear-gradient(90deg,#ffd24a,#fff6c0,#ffd24a);box-shadow:0 0 12px #ffd24a;animation:cw3dPulse .35s infinite alternate}
+.cw3d-ki s{position:absolute;top:0;bottom:0;width:2px;background:rgba(0,0,0,.7)}
+.cw3d-side.s1 .cw3d-ki s{transform:scaleX(-1)}
+.cw3d-ki .num{position:absolute;right:-26px;top:-4px;font:800 13px system-ui;color:#9fd4ff;transform:skewX(14deg)}
+.cw3d-team{display:flex;gap:4px;margin-top:5px}
+.cw3d-side.s1 .cw3d-team{justify-content:flex-end}
+.cw3d-mate{position:relative;width:30px;height:30px;border:1px solid #8a7038;background:#111 center 18%/cover;opacity:.75;filter:saturate(.7)}
+.cw3d-mate.active{border-color:#ffd56a;opacity:1;filter:none;box-shadow:0 0 6px #ffd56a}
+.cw3d-mate.dead{filter:grayscale(1) brightness(.4)}
+.cw3d-mate i{position:absolute;left:0;bottom:0;height:3px;background:#f3c440}
+.cw3d-pips{display:flex;gap:6px;margin-top:6px}
+.cw3d-side.s1 .cw3d-pips{justify-content:flex-end}
+.cw3d-pips i{width:12px;height:12px;transform:rotate(45deg);border:1px solid #c9a24a;background:#1a1410}
+.cw3d-pips i.won{background:radial-gradient(#fff6c0,#f3a81a);box-shadow:0 0 8px #f3c440}
+.cw3d-timer{flex:none;min-width:78px;text-align:center;font:900 42px/1 Cinzel,Georgia,serif;color:#fff6dc;text-shadow:0 0 14px #c9302a,0 3px 0 #000;padding:6px 10px;border:2px solid #c9a24a;background:radial-gradient(#2a0c0c,#0a0404);clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%)}
+.cw3d-timer.urgent{color:#ff6a5a;animation:cw3dPulse .5s infinite alternate}
+.cw3d-combo{position:absolute;top:30%;left:4%;opacity:0;transform:translateX(-30px) scale(.9);transition:all .15s;text-align:left;--aura:#ff3a3a}
+.cw3d-combo.s1{left:auto;right:4%;text-align:right;transform:translateX(30px) scale(.9)}
+.cw3d-combo.on{opacity:1;transform:none}
+.cw3d-combo b{display:block;font:900 64px/0.9 Cinzel,Georgia,serif;color:#fff;-webkit-text-stroke:2px #000;text-shadow:0 0 18px var(--aura),0 4px 0 #000}
+.cw3d-combo span{font:900 20px Cinzel,serif;letter-spacing:.3em;color:#ffd56a;text-shadow:0 2px 0 #000}
+.cw3d-combo small{display:block;font:700 13px system-ui;color:#ffb0a0;text-shadow:0 1px 2px #000}
+.cw3d-announce{position:absolute;left:0;right:0;top:38%;text-align:center;font:900 46px/1 Cinzel,Georgia,serif;letter-spacing:.12em;color:#fff4d8;-webkit-text-stroke:2px #2a0606;text-shadow:0 0 24px #ff4a2a,0 5px 0 #000;opacity:0;transform:scale(1.6)}
+.cw3d-announce.big{font-size:96px;color:#ffe9a8}
+.cw3d-announce.on{animation:cw3dSlam 1.2s cubic-bezier(.2,1.6,.4,1) forwards}
+.cw3d-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+.cw3d-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.cw3d-speedlines{position:absolute;inset:-20%;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0) 0deg,rgba(255,255,255,.0) 4deg,rgba(255,255,255,.22) 4.6deg,rgba(255,255,255,0) 5.4deg);-webkit-mask:radial-gradient(circle,transparent 25%,#000 70%);mask:radial-gradient(circle,transparent 25%,#000 70%);transition:opacity .2s}
+.cw3d-speedlines.on{opacity:1;animation:cw3dSpin 1.2s linear infinite}
+.cw3d-help{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:600 12px system-ui,sans-serif;color:#e8dcc8;background:rgba(0,0,0,.5);border:1px solid rgba(201,162,74,.4);padding:5px 12px;border-radius:4px;white-space:nowrap;opacity:.85}
+.cw3d-net{position:absolute;right:12px;bottom:10px;font:600 11px system-ui;color:#9fd4ff;opacity:.8}
+.cw3d-pause{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(4,2,8,.72);pointer-events:auto;backdrop-filter:blur(3px)}
+.cw3d-pause.hidden{display:none}
+.cw3d-pause-panel{min-width:420px;max-width:860px;max-height:86vh;overflow:auto;padding:26px 30px;border:2px solid #c9a24a;background:linear-gradient(180deg,#1a0e12,#0a0608);box-shadow:0 0 40px rgba(201,48,42,.35)}
+.cw3d-pause-panel .kicker{font-size:11px;letter-spacing:.3em;color:#d9b56a}
+.cw3d-pause-panel h2{margin:4px 0 16px;font-size:30px}
+.cw3d-pause-btns{display:flex;gap:10px;flex-wrap:wrap}
+.cw3d-pause-btns button{font:700 14px Cinzel,serif;letter-spacing:.1em;padding:10px 16px;color:#f6ecd8;background:#1c1014;border:1px solid #8a6a32;cursor:pointer}
+.cw3d-pause-btns button:hover,.cw3d-pause-btns button.sel{border-color:#ffd56a;background:#3a1414;box-shadow:0 0 10px rgba(255,213,106,.4)}
+.cw3d-moves{margin-top:16px;font:13px/1.5 system-ui,sans-serif;color:#e8dcc8}
+.cw3d-moves.hidden{display:none}
+.cw3d-moves h3{font:700 15px Cinzel,serif;color:#ffd56a;margin:12px 0 6px}
+.cw3d-moves table{border-collapse:collapse;width:100%}
+.cw3d-moves td,.cw3d-moves th{border-bottom:1px solid rgba(201,162,74,.2);padding:4px 8px;text-align:left}
+.cw3d-moves th{color:#d9b56a;font-weight:700}
+.cw3d-moves li{margin:3px 0}
+@keyframes cw3dPulse{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+@keyframes cw3dSlam{0%{opacity:0;transform:scale(2.2)}18%{opacity:1;transform:scale(1)}80%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.1)}}
+@keyframes cw3dSpin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.cw3d-name{font-size:14px}.cw3d-portrait{width:42px;height:42px}.cw3d-timer{font-size:28px;min-width:54px}.cw3d-announce.big{font-size:56px}.cw3d-help{display:none}}
+
+/* Integration with the main game's fight screen */
+#fight3dRoot{display:none}
+#fightScreen.engine-3d #fight3dRoot{display:block}
+#fightScreen.engine-3d > #gameCanvas,#fightScreen.engine-3d > .fight-hud,#fightScreen.engine-3d > .controls-hint,#fightScreen.engine-3d > #roundSplash,#fightScreen.engine-3d > #fightMessage,#fightScreen.engine-3d > #pauseOverlay{display:none!important}
+#fightScreen.engine-3d{background:#000!important}
+#fightScreen .match-over-overlay{z-index:60}
+#fightScreen.engine-3d .fight-exit{z-index:61;top:auto;bottom:10px;left:12px;right:auto;opacity:.7}

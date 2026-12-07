@@ -1,3 +1,5 @@
+v0.70: The 3D engine needs the game served over http(s) - GitHub Pages works, or run `python -m http.server` in this folder and open http://localhost:8000. Double-clicking index.html still works but uses the classic 2D engine.
+
 HOW TO LAUNCH CALAMITY WAR V0.10
 
 LOCAL TEST:

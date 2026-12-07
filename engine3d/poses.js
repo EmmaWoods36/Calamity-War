@@ -1,0 +1,148 @@
+// Calamity War — procedural animation: named poses + keyframed move animations.
+// Rotations are Euler XYZ radians per joint. Character faces +Z.
+// thigh.x < 0 = leg forward, shin.x > 0 = knee bend, upperArm.x < 0 = arm forward,
+// forearm.x < 0 = elbow flex, upperArm.z > 0 (L) / < 0 (R) = arm out to side.
+// hy = hip height offset as a fraction of leg length; hx/hz = hip shift (meters, scaled).
+
+const Z = [0, 0, 0];
+export const JOINTS = ['hips', 'spine', 'chest', 'neck', 'head', 'uaL', 'faL', 'handL', 'uaR', 'faR', 'handR', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR'];
+
+function P(o) { // fill defaults
+  const p = { hy: 0, hz: 0, hx: 0 };
+  for (const j of JOINTS) p[j] = o[j] ? o[j].slice() : Z.slice();
+  if (o.hy !== undefined) p.hy = o.hy;
+  if (o.hz !== undefined) p.hz = o.hz;
+  if (o.hx !== undefined) p.hx = o.hx;
+  if (o.lie) p.lie = o.lie;
+  return p;
+}
+
+export const POSES = {
+  stance: P({ hy: -.07, hips: [0, -.45, 0], spine: [.08, .15, 0], chest: [.04, .12, 0], head: [-.04, .18, 0],
+    uaL: [-1.0, 0, .3], faL: [-1.85, 0, 0], uaR: [-.55, 0, -.42], faR: [-2.05, 0, 0],
+    thL: [-.45, .3, .12], shL: [.55, 0, 0], ftL: [-.1, 0, 0], thR: [.3, .3, -.14], shR: [.5, 0, 0], ftR: [-.35, 0, 0] }),
+  stanceBlade: P({ hy: -.08, hips: [0, -.55, 0], spine: [.1, .2, 0], chest: [.05, .15, 0], head: [-.04, .2, 0],
+    uaL: [-.6, 0, .25], faL: [-1.4, 0, 0], uaR: [-.9, 0, -.15], faR: [-1.2, 0, 0], handR: [.4, 0, 0],
+    thL: [-.5, .3, .12], shL: [.6, 0, 0], thR: [.35, .3, -.14], shR: [.55, 0, 0], ftR: [-.4, 0, 0] }),
+  stanceBrute: P({ hy: -.05, hips: [0, -.25, 0], spine: [.15, .1, 0], chest: [.1, .05, 0], head: [-.1, .1, 0],
+    uaL: [-.5, 0, .55], faL: [-1.3, 0, 0], uaR: [-.4, 0, -.55], faR: [-1.4, 0, 0],
+    thL: [-.3, .2, .2], shL: [.4, 0, 0], thR: [.25, .2, -.2], shR: [.4, 0, 0] }),
+  stanceMystic: P({ hy: -.05, hips: [0, -.4, 0], spine: [.05, .12, 0], chest: [0, .12, 0], head: [-.02, .16, 0],
+    uaL: [-.9, 0, .5], faL: [-1.2, 0, 0], handL: [0, 0, .6], uaR: [-.4, 0, -.6], faR: [-1.5, 0, 0], handR: [0, 0, -.6],
+    thL: [-.35, .3, .12], shL: [.45, 0, 0], thR: [.25, .3, -.12], shR: [.4, 0, 0] }),
+  crouch: P({ hy: -.36, hips: [0, -.4, 0], spine: [.35, .1, 0], chest: [.1, .1, 0], head: [-.35, .15, 0],
+    uaL: [-1.1, 0, .3], faL: [-1.8, 0, 0], uaR: [-.8, 0, -.35], faR: [-2.0, 0, 0],
+    thL: [-1.45, .2, .2], shL: [1.9, 0, 0], ftL: [-.35, 0, 0], thR: [-.7, .2, -.2], shR: [2.2, 0, 0], ftR: [-1.0, 0, 0] }),
+  guard: P({ hy: -.09, hips: [0, -.3, 0], spine: [.15, .05, 0], chest: [.05, .05, 0], head: [.15, .1, 0],
+    uaL: [-1.35, 0, -.15], faL: [-1.95, 0, 0], uaR: [-1.25, 0, .15], faR: [-1.95, 0, 0],
+    thL: [-.45, .2, .12], shL: [.6, 0, 0], thR: [.3, .2, -.14], shR: [.55, 0, 0], ftR: [-.35, 0, 0] }),
+  crouchGuard: P({ hy: -.36, hips: [0, -.3, 0], spine: [.4, 0, 0], chest: [.1, 0, 0], head: [-.1, 0, 0],
+    uaL: [-1.5, 0, -.1], faL: [-1.9, 0, 0], uaR: [-1.4, 0, .1], faR: [-1.9, 0, 0],
+    thL: [-1.45, .2, .2], shL: [1.9, 0, 0], ftL: [-.35, 0, 0], thR: [-.7, .2, -.2], shR: [2.2, 0, 0], ftR: [-1.0, 0, 0] }),
+  jump: P({ hy: 0, spine: [.1, 0, 0], uaL: [-1.2, 0, .5], faL: [-1.4, 0, 0], uaR: [-.9, 0, -.5], faR: [-1.6, 0, 0],
+    thL: [-1.3, 0, .1], shL: [1.7, 0, 0], thR: [-.5, 0, -.1], shR: [1.3, 0, 0] }),
+  fall: P({ hy: 0, spine: [-.05, 0, 0], uaL: [-.6, 0, .9], faL: [-.6, 0, 0], uaR: [-.6, 0, -.9], faR: [-.6, 0, 0],
+    thL: [-.6, 0, .1], shL: [.8, 0, 0], thR: [-.2, 0, -.1], shR: [.5, 0, 0] }),
+  dash: P({ hy: -.1, hz: .05, spine: [.55, 0, 0], chest: [.15, 0, 0], head: [-.5, 0, 0], uaL: [.9, 0, .25], faL: [-.3, 0, 0], uaR: [.9, 0, -.25], faR: [-.3, 0, 0],
+    thL: [-1.1, 0, 0], shL: [1.2, 0, 0], thR: [.6, 0, 0], shR: [.9, 0, 0] }),
+  backdash: P({ hy: -.06, spine: [-.2, 0, 0], uaL: [-.4, 0, .6], faL: [-1.2, 0, 0], uaR: [-.4, 0, -.6], faR: [-1.2, 0, 0],
+    thL: [-.7, 0, .1], shL: [1.0, 0, 0], thR: [-.1, 0, -.1], shR: [.4, 0, 0] }),
+  side: P({ hy: -.12, hips: [0, -.2, 0], spine: [.2, 0, .25], uaL: [-.8, 0, .6], faL: [-1.6, 0, 0], uaR: [-.6, 0, -.6], faR: [-1.8, 0, 0],
+    thL: [-.6, 0, .45], shL: [.9, 0, 0], thR: [-.2, 0, -.45], shR: [.7, 0, 0] }),
+  hurtHigh: P({ hy: -.08, hz: -.06, spine: [-.35, 0, .1], chest: [-.25, .2, 0], head: [-.5, .3, 0], uaL: [.2, 0, .7], faL: [-.8, 0, 0], uaR: [-.1, 0, -.8], faR: [-.9, 0, 0],
+    thL: [-.3, 0, .1], shL: [.5, 0, 0], thR: [.3, 0, -.1], shR: [.45, 0, 0] }),
+  hurtMid: P({ hy: -.12, hz: -.04, spine: [.55, 0, 0], chest: [.25, 0, 0], head: [.2, 0, 0], uaL: [-.6, 0, .4], faL: [-1.4, 0, 0], uaR: [-.6, 0, -.4], faR: [-1.4, 0, 0],
+    thL: [-.5, 0, .1], shL: [.7, 0, 0], thR: [.3, 0, -.1], shR: [.6, 0, 0] }),
+  airHurt: P({ hy: 0, spine: [-.5, 0, 0], chest: [-.3, 0, 0], head: [-.6, 0, 0], uaL: [.6, 0, 1.2], faL: [-.4, 0, 0], uaR: [.6, 0, -1.2], faR: [-.4, 0, 0],
+    thL: [-.4, 0, .2], shL: [.8, 0, 0], thR: [-.9, 0, -.2], shR: [1.2, 0, 0] }),
+  lie: P({ lie: true, hips: [-1.52, 0, 0], head: [.3, .4, 0], uaL: [.2, 0, 1.0], faL: [-.4, 0, 0], uaR: [.1, 0, -1.2], faR: [-.3, 0, 0],
+    thL: [-.15, 0, .15], shL: [.3, 0, 0], thR: [.05, 0, -.12], shR: [.1, 0, 0] }),
+  getup: P({ hy: -.4, spine: [.6, 0, 0], head: [-.3, 0, 0], uaL: [.2, 0, .4], faL: [-.6, 0, 0], uaR: [-.2, 0, -.4], faR: [-.8, 0, 0],
+    thL: [-1.6, 0, .15], shL: [2.1, 0, 0], thR: [-.4, 0, -.2], shR: [2.2, 0, 0] }),
+  charge: P({ hy: -.16, hips: [0, 0, 0], spine: [-.1, 0, 0], chest: [-.25, 0, 0], head: [-.35, 0, 0],
+    uaL: [.15, 0, .5], faL: [-.7, 0, 0], uaR: [.15, 0, -.5], faR: [-.7, 0, 0],
+    thL: [-.3, 0, .4], shL: [.6, 0, 0], thR: [-.3, 0, -.4], shR: [.6, 0, 0] }),
+  victory: P({ hy: -.02, hips: [0, -.2, 0], chest: [-.15, .1, 0], head: [-.3, .2, 0], uaL: [-.2, 0, .35], faL: [-1.9, 0, 0], uaR: [-3.0, 0, -.25], faR: [-.25, 0, 0],
+    thL: [-.15, 0, .15], shL: [.15, 0, 0], thR: [.1, 0, -.15], shR: [.1, 0, 0] }),
+  taunt: P({ hy: -.03, chest: [-.1, -.3, 0], head: [-.1, -.3, 0], uaL: [-.4, 0, .2], faL: [-2.1, 0, 0], uaR: [.1, 0, -.3], faR: [-.3, 0, 0], thL: [-.2, 0, .15], shL: [.2, 0, 0], thR: [.1, 0, -.12], shR: [.1, 0, 0] }),
+  defeated: P({ hy: -.55, spine: [.7, 0, 0], head: [.5, 0, 0], uaL: [-.3, 0, .2], faL: [-.4, 0, 0], uaR: [-.3, 0, -.2], faR: [-.4, 0, 0], thL: [-1.6, 0, .2], shL: [2.4, 0, 0], thR: [-.1, 0, -.1], shR: [2.4, 0, 0], ftR: [.6, 0, 0] })
+};
+
+// Helper to override a base pose
+function V(base, o) { const p = JSON.parse(JSON.stringify(POSES[base] || base)); for (const k in o) p[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return p; }
+
+// Move animations: keys at normalized time [0..1] across the whole move duration.
+export const ANIMS = {
+  jab: [[0, V('stance', {})], [.25, V('stance', { chest: [.05, -.45, 0], uaL: [-1.55, 0, .08], faL: [-.1, 0, 0], hz: .06 })], [.55, V('stance', { chest: [.05, -.45, 0], uaL: [-1.55, 0, .08], faL: [-.1, 0, 0], hz: .06 })], [1, V('stance', {})]],
+  cross: [[0, V('stance', {})], [.3, V('stance', { hips: [0, .25, 0], chest: [.1, .55, 0], head: [-.04, -.3, 0], uaR: [-1.6, 0, .05], faR: [-.1, 0, 0], thR: [.2, .3, -.14], hz: .1 })], [.55, V('stance', { hips: [0, .25, 0], chest: [.1, .55, 0], head: [-.04, -.3, 0], uaR: [-1.6, 0, .05], faR: [-.1, 0, 0], hz: .1 })], [1, V('stance', {})]],
+  hook: [[0, V('stance', {})], [.3, V('stance', { chest: [.05, .6, 0], uaL: [-.6, 0, 1.3], faL: [-1.4, 0, 0] })], [.45, V('stance', { hips: [0, -.9, 0], chest: [.1, -.65, 0], head: [0, .5, 0], uaL: [-1.4, 0, .7], faL: [-1.2, 0, 0], hz: .08 })], [.7, V('stance', { hips: [0, -.9, 0], chest: [.1, -.65, 0], uaL: [-1.4, 0, .7], faL: [-1.2, 0, 0], hz: .08 })], [1, V('stance', {})]],
+  uppercut: [[0, V('stance', {})], [.3, V('crouch', { uaR: [-.2, 0, -.2], faR: [-2.2, 0, 0], chest: [.2, -.4, 0] })], [.45, V('stance', { hy: .03, hips: [0, .3, 0], spine: [-.2, 0, 0], chest: [-.2, .4, 0], head: [-.3, -.2, 0], uaR: [-2.8, 0, -.15], faR: [-.5, 0, 0], thR: [-.1, 0, -.1], shR: [.2, 0, 0], thL: [-.2, 0, .1], shL: [.3, 0, 0] })], [.7, V('stance', { hy: .03, hips: [0, .3, 0], spine: [-.2, 0, 0], chest: [-.2, .4, 0], uaR: [-2.8, 0, -.15], faR: [-.5, 0, 0] })], [1, V('stance', {})]],
+  roundhouse: [[0, V('stance', {})], [.25, V('stance', { hips: [0, .3, 0], thR: [-.7, 0, -.3], shR: [1.6, 0, 0] })], [.45, V('stance', { hy: -.02, hips: [0, 1.25, .35], spine: [-.1, 0, -.35], chest: [0, -.3, 0], head: [0, -.6, .2], thR: [-1.55, 0, -.25], shR: [.15, 0, 0], ftR: [.5, 0, 0], thL: [0, 0, .05], shL: [.2, 0, 0], uaL: [-.5, 0, .9], faL: [-1.2, 0, 0], uaR: [.3, 0, -.6] })], [.7, V('stance', { hy: -.02, hips: [0, 1.25, .35], spine: [-.1, 0, -.35], head: [0, -.6, .2], thR: [-1.55, 0, -.25], shR: [.15, 0, 0], thL: [0, 0, .05], shL: [.2, 0, 0] })], [1, V('stance', {})]],
+  frontkick: [[0, V('stance', {})], [.3, V('stance', { thR: [-1.4, 0, 0], shR: [1.9, 0, 0], spine: [-.15, 0, 0] })], [.5, V('stance', { hz: .1, spine: [-.35, 0, 0], chest: [-.1, 0, 0], thR: [-1.65, 0, 0], shR: [.05, 0, 0], ftR: [-.6, 0, 0], thL: [.1, 0, .05], shL: [.25, 0, 0], uaL: [-.3, 0, .8], uaR: [.4, 0, -.6] })], [.72, V('stance', { hz: .1, spine: [-.35, 0, 0], thR: [-1.65, 0, 0], shR: [.05, 0, 0], thL: [.1, 0, .05], shL: [.25, 0, 0] })], [1, V('stance', {})]],
+  sweep: [[0, V('stance', {})], [.3, V('crouch', { hy: -.5, hips: [0, -.6, 0] })], [.5, V('crouch', { hy: -.52, hips: [0, 1.6, 0], spine: [.55, 0, -.3], uaL: [.4, 0, 1.2], uaR: [-.2, 0, -1.2], thR: [-1.5, 0, -.9], shR: [.1, 0, 0], thL: [-1.6, 0, .4], shL: [2.3, 0, 0] })], [.75, V('crouch', { hy: -.52, hips: [0, 2.4, 0], spine: [.55, 0, -.3], thR: [-1.5, 0, -.9], shR: [.1, 0, 0], thL: [-1.6, 0, .4], shL: [2.3, 0, 0] })], [1, V('crouch', {})]],
+  lowjab: [[0, V('crouch', {})], [.3, V('crouch', { uaL: [-1.6, 0, .05], faL: [-.1, 0, 0], chest: [.1, -.4, 0] })], [.6, V('crouch', { uaL: [-1.6, 0, .05], faL: [-.1, 0, 0], chest: [.1, -.4, 0] })], [1, V('crouch', {})]],
+  power: [[0, V('stance', {})], [.35, V('stance', { hz: -.08, hips: [0, -.9, 0], chest: [0, -.7, 0], uaR: [.3, 0, -.5], faR: [-2.2, 0, 0], thR: [.5, 0, -.2] })], [.5, V('stance', { hz: .22, hy: -.12, hips: [0, .5, 0], spine: [.3, 0, 0], chest: [.1, .6, 0], head: [-.3, -.4, 0], uaR: [-1.6, 0, 0], faR: [0, 0, 0], thL: [-.9, 0, .1], shL: [.6, 0, 0], thR: [.7, 0, -.1], shR: [.2, 0, 0] })], [.75, V('stance', { hz: .22, hy: -.12, hips: [0, .5, 0], spine: [.3, 0, 0], chest: [.1, .6, 0], uaR: [-1.6, 0, 0], faR: [0, 0, 0], thL: [-.9, 0, .1], thR: [.7, 0, -.1] })], [1, V('stance', {})]],
+  slash: [[0, V('stanceBlade', {})], [.3, V('stanceBlade', { chest: [0, -.6, 0], uaR: [-2.9, 0, -.7], faR: [-.6, 0, 0], handR: [.6, 0, 0] })], [.48, V('stanceBlade', { hz: .08, hips: [0, .4, 0], chest: [.15, .7, 0], uaR: [-.7, 0, .5], faR: [-.15, 0, 0], handR: [-.4, 0, 0] })], [.7, V('stanceBlade', { hz: .08, hips: [0, .4, 0], chest: [.15, .7, 0], uaR: [-.7, 0, .5], faR: [-.15, 0, 0] })], [1, V('stanceBlade', {})]],
+  slash2: [[0, V('stanceBlade', {})], [.3, V('stanceBlade', { chest: [0, .7, 0], uaR: [-1.4, 0, .9], faR: [-1.2, 0, 0] })], [.48, V('stanceBlade', { hz: .1, hips: [0, -.6, 0], chest: [.1, -.8, 0], uaR: [-1.5, 0, -1.2], faR: [-.1, 0, 0], handR: [0, 0, -.5] })], [.7, V('stanceBlade', { hz: .1, hips: [0, -.6, 0], chest: [.1, -.8, 0], uaR: [-1.5, 0, -1.2], faR: [-.1, 0, 0] })], [1, V('stanceBlade', {})]],
+  overhead: [[0, V('stanceBrute', {})], [.4, V('stanceBrute', { hy: .02, spine: [-.35, 0, 0], chest: [-.2, 0, 0], uaL: [-3.0, 0, -.2], faL: [-.6, 0, 0], uaR: [-3.0, 0, .2], faR: [-.6, 0, 0] })], [.55, V('stanceBrute', { hy: -.2, hz: .12, spine: [.6, 0, 0], chest: [.25, 0, 0], head: [-.4, 0, 0], uaL: [-1.2, 0, -.2], faL: [-.2, 0, 0], uaR: [-1.2, 0, .2], faR: [-.2, 0, 0], thL: [-.9, 0, .1], shL: [.9, 0, 0], thR: [.5, 0, -.1], shR: [.5, 0, 0] })], [.8, V('stanceBrute', { hy: -.2, hz: .12, spine: [.6, 0, 0], chest: [.25, 0, 0], uaL: [-1.2, 0, -.2], faL: [-.2, 0, 0], uaR: [-1.2, 0, .2], faR: [-.2, 0, 0], thL: [-.9, 0, .1], shL: [.9, 0, 0] })], [1, V('stanceBrute', {})]],
+  airpunch: [[0, POSES.jump], [.3, V('jump', { chest: [.3, -.3, 0], uaL: [-1.2, 0, .1], faL: [-.1, 0, 0] })], [.7, V('jump', { chest: [.3, -.3, 0], uaL: [-1.2, 0, .1], faL: [-.1, 0, 0] })], [1, POSES.jump]],
+  airkick: [[0, POSES.jump], [.3, V('jump', { spine: [-.3, 0, 0], thR: [-1.0, 0, 0], shR: [.1, 0, 0], ftR: [-.5, 0, 0], thL: [-1.4, 0, 0], shL: [2.0, 0, 0] })], [.75, V('jump', { spine: [-.3, 0, 0], thR: [-1.0, 0, 0], shR: [.1, 0, 0], thL: [-1.4, 0, 0], shL: [2.0, 0, 0] })], [1, POSES.fall]],
+  blast: [[0, V('stance', {})], [.45, V('stance', { hips: [0, -.9, 0], chest: [0, -.4, 0], uaL: [.2, 0, -.6], faL: [-1.6, 0, 0], uaR: [.1, 0, -.3], faR: [-1.7, 0, 0], handL: [0, 0, 1.2], handR: [0, 0, -1.2] })], [.55, V('stance', { hz: .06, hips: [0, 0, 0], chest: [.05, 0, 0], uaL: [-1.55, 0, -.12], faL: [-.05, 0, 0], uaR: [-1.55, 0, .12], faR: [-.05, 0, 0], handL: [-1.2, 0, 0], handR: [-1.2, 0, 0], thL: [-.6, 0, .15], shL: [.6, 0, 0] })], [.8, V('stance', { hz: .06, hips: [0, 0, 0], uaL: [-1.55, 0, -.12], faL: [-.05, 0, 0], uaR: [-1.55, 0, .12], faR: [-.05, 0, 0], handL: [-1.2, 0, 0], handR: [-1.2, 0, 0] })], [1, V('stance', {})]],
+  rush: [[0, V('stance', {})], [.25, POSES.dash], [.5, V('dash', { uaR: [-1.6, 0, 0], faR: [0, 0, 0], uaL: [.6, 0, .3] })], [.75, V('dash', { uaL: [-1.6, 0, 0], faL: [0, 0, 0], uaR: [.6, 0, -.3] })], [1, V('stance', {})]],
+  rising: [[0, V('crouch', {})], [.25, V('crouch', { uaR: [-.3, 0, -.2], faR: [-2.1, 0, 0] })], [.45, V('stance', { hy: .25, spine: [-.3, 0, 0], chest: [-.2, .3, 0], head: [-.5, 0, 0], uaR: [-3.05, 0, -.1], faR: [-.1, 0, 0], uaL: [-.3, 0, .8], thL: [-1.3, 0, 0], shL: [1.8, 0, 0], thR: [.1, 0, 0], shR: [.2, 0, 0] })], [.75, V('stance', { hy: .25, spine: [-.3, 0, 0], uaR: [-3.05, 0, -.1], faR: [-.1, 0, 0], thL: [-1.3, 0, 0], shL: [1.8, 0, 0] })], [1, V('stance', {})]],
+  beam: [[0, V('stance', {})], [.35, V('charge', { hips: [0, -1.1, 0], chest: [.1, -.5, 0], head: [0, .9, 0], uaL: [.4, 0, -.7], faL: [-1.5, 0, 0], uaR: [.35, 0, -.4], faR: [-1.6, 0, 0], handL: [0, 0, 1.3], handR: [0, 0, -1.3] })], [.42, V('stance', { hz: .05, hy: -.12, hips: [0, .1, 0], chest: [.05, 0, 0], uaL: [-1.55, 0, -.14], faL: [-.05, 0, 0], uaR: [-1.55, 0, .14], faR: [-.05, 0, 0], handL: [-1.3, 0, 0], handR: [-1.3, 0, 0], thL: [-.7, 0, .2], shL: [.7, 0, 0], thR: [.4, 0, -.2], shR: [.4, 0, 0] })], [.92, V('stance', { hz: .05, hy: -.12, hips: [0, .1, 0], uaL: [-1.55, 0, -.14], faL: [-.05, 0, 0], uaR: [-1.55, 0, .14], faR: [-.05, 0, 0], handL: [-1.3, 0, 0], handR: [-1.3, 0, 0], thL: [-.7, 0, .2], shL: [.7, 0, 0], thR: [.4, 0, -.2], shR: [.4, 0, 0] })], [1, V('stance', {})]],
+  grab: [[0, V('stance', {})], [.25, V('stance', { hz: .08, uaL: [-1.5, 0, .3], faL: [-.5, 0, 0], uaR: [-1.5, 0, -.3], faR: [-.5, 0, 0] })], [.5, V('stance', { hz: .08, uaL: [-1.4, 0, .1], faL: [-1.0, 0, 0], uaR: [-1.4, 0, -.1], faR: [-1.0, 0, 0] })], [1, V('stance', {})]],
+  throwSlam: [[0, V('stance', { uaL: [-1.4, 0, .1], faL: [-1.0, 0, 0], uaR: [-1.4, 0, -.1], faR: [-1.0, 0, 0] })], [.35, V('stance', { hy: .02, spine: [-.4, 0, 0], chest: [-.2, 0, 0], uaL: [-2.9, 0, .2], faL: [-.4, 0, 0], uaR: [-2.9, 0, -.2], faR: [-.4, 0, 0] })], [.6, V('stance', { hy: -.25, spine: [.8, 0, 0], chest: [.3, 0, 0], uaL: [-.9, 0, .2], faL: [-.2, 0, 0], uaR: [-.9, 0, -.2], faR: [-.2, 0, 0], thL: [-1.0, 0, .1], shL: [1.0, 0, 0] })], [1, V('stance', {})]],
+  vanish: [[0, POSES.dash], [1, V('stance', {})]]
+};
+
+export function lerpPose(a, b, t, out) {
+  out = out || P({});
+  for (const j of JOINTS) { const x = a[j], y = b[j], o = out[j]; o[0] = x[0] + (y[0] - x[0]) * t; o[1] = x[1] + (y[1] - x[1]) * t; o[2] = x[2] + (y[2] - x[2]) * t; }
+  out.hy = a.hy + (b.hy - a.hy) * t; out.hz = a.hz + (b.hz - a.hz) * t; out.hx = (a.hx || 0) + ((b.hx || 0) - (a.hx || 0)) * t;
+  out.lie = t < .5 ? a.lie : b.lie;
+  return out;
+}
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+export function sampleAnim(name, t, out) {
+  const keys = ANIMS[name];
+  if (!keys) return POSES.stance;
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [ta, pa] = keys[i], [tb, pb] = keys[i + 1];
+    if (t <= tb) return lerpPose(pa, pb, ease((t - ta) / Math.max(1e-4, tb - ta)), out);
+  }
+  return keys[keys.length - 1][1];
+}
+
+// Walk cycle layered on stance
+export function walkPose(base, phase, dir, out) {
+  out = lerpPose(base, base, 0, out);
+  const s = Math.sin(phase), c = Math.cos(phase);
+  out.thL[0] += s * .45 * dir; out.thR[0] -= s * .45 * dir;
+  out.shL[0] += Math.max(0, -c) * .6; out.shR[0] += Math.max(0, c) * .6;
+  out.hy += Math.abs(c) * .025 - .02;
+  out.uaL[0] += -s * .15; out.uaR[0] += s * .15;
+  return out;
+}
+export function sidePose(base, phase, out) {
+  out = lerpPose(base, POSES.side, .7, out);
+  const s = Math.sin(phase);
+  out.thL[2] += s * .25; out.thR[2] += s * .25;
+  return out;
+}
+
+// Apply a pose to a rig with exponential smoothing (alpha 0..1, 1 = snap)
+export function applyPose(rig, pose, alpha, scaleH = 1) {
+  for (const j of JOINTS) {
+    const o = rig.all[j]; if (!o) continue;
+    const r = pose[j];
+    o.rotation.x += (r[0] - o.rotation.x) * alpha;
+    o.rotation.y += (r[1] - o.rotation.y) * alpha;
+    o.rotation.z += (r[2] - o.rotation.z) * alpha;
+  }
+  const targetY = pose.lie ? .16 : rig.restHipY * (1 + pose.hy);
+  rig.hips.position.y += (targetY - rig.hips.position.y) * alpha;
+  rig.hips.position.z += ((pose.hz || 0) * scaleH - rig.hips.position.z) * alpha;
+  rig.hips.position.x += ((pose.hx || 0) * scaleH - rig.hips.position.x) * alpha;
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Calamity War — 3D Roster Lineup</title>
+<style>html,body{margin:0;background:#07060a;color:#eee;font:13px sans-serif;overflow:hidden}#hint{position:fixed;left:12px;bottom:10px;opacity:.75}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head><body><div id="hint">Calamity War 3D roster lineup · drag to orbit · ?ids=rai,nico to filter</div>
+<script type="module">
+import * as THREE from 'three';
+import { buildFighterModel, LOOKS } from './characters3d.js';
+import { POSES, applyPose } from './poses.js';
+const q = new URLSearchParams(location.search);
+const ids = (q.get('ids') || 'rai,nico,shanti,adrian,malachai,rikku,mani,diego,akila,akira,shinichi,yuta,daisuke,miwa,michelle,nikki,awar_aries,rose,pierre,goro,mammon,dante_aries,diastre,nox_aries,seccla_aries,roger,tenganisha,baburu,machai,mahje,raijin,esther,semuda,danpen_shikake,danpen_tokei').split(',');
+const pose = q.get('pose') || 'stance';
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(Math.min(2, devicePixelRatio));
+r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#15121c');
+scene.add(new THREE.HemisphereLight('#b8c4ff', '#2a1a14', 1.4));
+const sun = new THREE.DirectionalLight('#fff2dd', 2.6); sun.position.set(3, 8, 6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 10, bottom: -5 }); scene.add(sun);
+const rim = new THREE.DirectionalLight('#8a6aff', 2); rim.position.set(-4, 3, -6); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 20), new THREE.MeshStandardMaterial({ color: '#221c26' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const perRow = Math.min(ids.length, +(q.get('row') || 12)), gap = .95;
+ids.forEach((id, i) => {
+  const m = buildFighterModel(id); const row = Math.floor(i / perRow), col = i % perRow;
+  m.position.set((col - (perRow - 1) / 2) * gap, 0, -row * 2.2); scene.add(m);
+  applyPose(m.userData.rig, POSES[pose], 1, m.userData.rig.height / 1.78);
+  if (q.get('front')) m.rotation.y = 0; else m.rotation.y = .5;
+  const c = document.createElement('canvas'); c.width = 256; c.height = 48; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(id.toUpperCase().replace('_ARIES', ''), 128, 32);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); s.scale.set(.9, .17, 1); s.position.set(m.position.x, -.0 + .05, m.position.z + .5); s.position.y = .08; scene.add(s);
+});
+// height guide lines
+for (const h of [1.5, 1.75, 2.0]) { const l = new THREE.Mesh(new THREE.BoxGeometry(perRow * gap + 1, .006, .006), new THREE.MeshBasicMaterial({ color: '#ffcc55' })); l.position.set(0, h, -.4); scene.add(l); }
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 200);
+const rows = Math.ceil(ids.length / perRow);
+let yaw = 0, dist = +(q.get('dist') || Math.max(6, perRow * gap * 1.6)), ty = 1.0;
+function place() { cam.position.set(Math.sin(yaw) * dist, ty + 1.2, Math.cos(yaw) * dist - (rows - 1) * 1.1); cam.lookAt(0, ty, -(rows - 1) * 1.1); }
+place();
+let drag = null; addEventListener('pointerdown', e => drag = e.clientX); addEventListener('pointerup', () => drag = null);
+addEventListener('pointermove', e => { if (drag !== null) { yaw -= (e.clientX - drag) * .005; drag = e.clientX; place(); } });
+addEventListener('wheel', e => { dist *= e.deltaY > 0 ? 1.08 : .92; place(); });
+(function loop() { r.render(scene, cam); requestAnimationFrame(loop); })();
+window.__ready = true;
+</script></body></html>

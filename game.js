@@ -433,10 +433,12 @@
     return SPRITE_POSE_ALIASES[fighter.id]?.[rawPose] || rawPose;
   }
 
+  // Sprites are loaded lazily per character (the 2D engine only). Eager-loading all ~400 PNGs froze boot.
   const spriteImages = {};
-  Object.entries(spriteSources).forEach(([charId, poses]) => {
+  function loadSpriteSet(charId) {
+    if (spriteImages[charId] || !spriteSources[charId]) return spriteImages[charId];
     spriteImages[charId] = {};
-    Object.entries(poses).forEach(([pose, src]) => {
+    Object.entries(spriteSources[charId]).forEach(([pose, src]) => {
       const img = new Image();
       img.onload = () => {
         img.loaded = true;
@@ -446,7 +448,8 @@
       img.src = src;
       spriteImages[charId][pose] = img;
     });
-  });
+    return spriteImages[charId];
+  }
 
   function fighterPose(fighter) {
     if (fighter.dead || fighter.hp <= 0) return 'ko';
@@ -463,8 +466,8 @@
 
   function getFighterSprite(fighter) {
     const spriteId = isTrainingDummyId(fighter.id) ? trainingDummyVariantKey() : fighter.id;
-    let set = spriteImages[spriteId];
-    if ((!set || Object.values(set).every(img => !spriteIsUsable(img))) && isTrainingDummyId(fighter.id)) set = spriteImages.training_dummy_shadow;
+    let set = spriteImages[spriteId] || loadSpriteSet(spriteId);
+    if ((!set || Object.values(set).every(img => !spriteIsUsable(img))) && isTrainingDummyId(fighter.id)) set = loadSpriteSet('training_dummy_shadow');
     if (!set) return null;
     const visualPose = fighterVisualPose(fighter);
     const fallbackList = SPRITE_POSE_FALLBACKS[visualPose] || [visualPose, 'idle'];
@@ -1496,7 +1499,12 @@
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[name].classList.add('active');
     state.screen = name;
-    if (name !== 'fight') stopFight();
+    if (name !== 'fight') {
+      stopFight();
+      if (window.CW3D && window.CW3D.running) window.CW3D.stop();
+      document.getElementById('fightScreen')?.classList.remove('engine-3d');
+      state.fight3d = null;
+    }
     applyLanguage();
     updateMusicForScreen(name);
   }
@@ -1598,6 +1606,13 @@
     const avatar = document.getElementById('selectedAvatar');
     avatar.className = 'big-avatar';
     avatar.style.setProperty('--avatar', c.color);
+    avatar.style.setProperty('--portrait-image', `url('${selectCardSrc(id)}')`);
+    if (use3DEngine() && window.CW3D.preview) {
+      let cv = avatar.querySelector('canvas.cw3d-preview');
+      if (!cv) { avatar.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; avatar.appendChild(cv); }
+      avatar.classList.add('has-3d');
+      window.CW3D.preview(cv, id);
+    }
     const labels = ['Attack', 'Speed', 'Defense', 'Technique', 'Power'];
     document.getElementById('selectedStats').innerHTML = labels.map((l, i) => `<div>${l}<span><i style="width:${c.stats[i]}%"></i></span></div>`).join('');
     document.getElementById('selectedBio').textContent = c.bio;
@@ -1933,7 +1948,25 @@
     if (backBtn) backBtn.textContent = '← Story Setup';
   }
 
+  function beginTournamentCharacterSelect() {
+    // Tournament: pick your fighter first, then the 13-stage ladder starts.
+    beginStoryCharacterSelect();
+    state.battle.mode = 'tournament';
+    const title = document.getElementById('battleRosterTitle');
+    if (title) title.textContent = 'TOURNAMENT — SELECT YOUR FIGHTER';
+    const target = document.getElementById('battleActiveTarget');
+    if (target) target.textContent = '13 stages · best 2 of 3 · difficulty ramps up';
+    const p2Controls = document.getElementById('battleP2SlotControls');
+    if (p2Controls) p2Controls.innerHTML = '<div style="text-align:center;padding:1rem;color:#8a7a6a;font-size:.7rem">Random ladder opponents</div>';
+    const backBtn = document.getElementById('battleCharBackBtn');
+    if (backBtn) { backBtn.textContent = '← Main Menu'; }
+    const confirm = document.getElementById('confirmBattleCharacters');
+    if (confirm) confirm.textContent = 'Start Tournament';
+  }
+
   function beginBattleSetup(mode = state.battle.mode) {
+    const confirmBtn = document.getElementById('confirmBattleCharacters');
+    if (confirmBtn) confirmBtn.textContent = 'Continue to Battle Stage';
     state.battle.mode = mode;
     if (mode === 'pvp-ai' && !state.battle.cpuSide) state.battle.cpuSide = 'p2';
     state.battle.activeSide = 'p1';
@@ -2066,6 +2099,16 @@
 
   function fillPreviewArt(el, id) {
     if (!el) return;
+    if (use3DEngine() && window.CW3D.preview) {
+      // Live 3D fighter preview — matches exactly what you fight with.
+      let cv = el.querySelector('canvas.cw3d-preview');
+      if (!cv) { el.innerHTML = ''; el.style.backgroundImage = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; el.appendChild(cv); }
+      const c3 = characters[id] || characters.rai;
+      el.style.setProperty('--fighter-color', c3.color);
+      el.dataset.characterId = id;
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt' });
+      return;
+    }
     const visualId = isTrainingDummyId(id) ? trainingDummyVariantKey() : id;
     const c = isTrainingDummyId(id) ? { ...(characters.dummy || characters.rai), name: trainingDummyDisplayName(), color: state.settings.trainingDummyType === 'ninja' ? '#7e43ff' : '#777777' } : (characters[id] || characters.rai);
     el.dataset.characterId = visualId;
@@ -2495,6 +2538,11 @@
   }
 
   function showBattleStageSelect() {
+    if (state.battle.mode === 'tournament') {
+      state.selected = getBattleTeam('p1')[0] || state.selected || 'rai';
+      startTournamentMode();
+      return;
+    }
     if (state.battle.mode === 'story') {
       // Story mode: skip stage select, store selected P1 character, start story
       state.storyPlayer = getBattleTeam('p1')[0] || state.selected || 'rai';
@@ -2512,11 +2560,25 @@
     const el = document.getElementById(containerId);
     if (!el) return;
     el.innerHTML = '';
+    // Lead fighter shown big in 3D (or card art when the 3D engine is off)
+    const leadId = clampTeam(ids)[0];
+    const teamBox = el.closest('.ready-team');
+    if (teamBox && leadId) {
+      let lead = teamBox.querySelector('.ready-lead');
+      if (!lead) { lead = document.createElement('div'); lead.className = 'ready-lead'; teamBox.insertBefore(lead, teamBox.querySelector('h2')); }
+      lead.style.setProperty('--fighter-color', (characters[leadId] || {}).color || '#d2202f');
+      if (use3DEngine() && window.CW3D.preview) {
+        let cv = lead.querySelector('canvas'); if (!cv) { lead.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; lead.appendChild(cv); }
+        window.CW3D.preview(cv, leadId, { mirror: side === 'p2' });
+      } else {
+        lead.innerHTML = ''; lead.style.background = `url('${selectCardSrc(leadId)}') center 18% / contain no-repeat`;
+      }
+    }
     clampTeam(ids).forEach((id, index) => {
       const c = characters[id];
       const card = document.createElement('div');
       card.className = 'ready-fighter-card';
-      card.innerHTML = `<div class="num">${index + 1}</div><div class="portrait" style="--fighter-color:${c.color}"></div><div><strong>${c.name}</strong><span>${c.style}</span></div>`;
+      card.innerHTML = `<div class="num">${index + 1}</div><div class="portrait" style="--fighter-color:${c.color};background-image:url('${selectCardSrc(id)}')"></div><div><strong>${c.name}</strong><span>${c.style}</span></div>`;
       el.appendChild(card);
     });
   }
@@ -2722,7 +2784,7 @@
       if (action === 'story-start') beginStoryCharacterSelect();
       if (action === 'story-missions') { renderMissions(); showScreen('mission'); }
       if (action === 'pvp') { refreshDifficultyUI(); renderBattleModeSetup(); showScreen('pvp'); }
-      if (action === 'tournament') startTournamentMode();
+      if (action === 'tournament') beginTournamentCharacterSelect();
       if (action === 'calamity-sports') showCalamitySports();
       if (action === 'sports-basketball') showSportsPlaceholder('basketball');
       if (action === 'sports-tennis') showSportsPlaceholder('tennis');
@@ -2732,7 +2794,7 @@
       if (action === 'training') { state.battle.type = 'team'; state.battle.format = 'custom'; setTeamSize('p1', 1, false); setBattleTeam('p2', ['dummy']); beginBattleSetup('training'); }
       if (action === 'battle-back') {
         if (state.battle.mode === 'story') { refreshDifficultyUI(); showScreen('storySetup'); }
-        else if (state.battle.mode === 'training') showScreen('main');
+        else if (state.battle.mode === 'training' || state.battle.mode === 'tournament') showScreen('main');
         else { renderBattleModeSetup(); showScreen('pvp'); }
       }
       if (action === 'battle-characters') { renderBattleCharacters(); showScreen('battleCharacters'); }
@@ -2771,6 +2833,14 @@
   document.getElementById('openSaveSlots').addEventListener('click', () => { renderSaveSlots(); showScreen('loadGame'); });
   document.getElementById('skipToFight').addEventListener('click', skipToFight);
   document.getElementById('toggleDebug').addEventListener('change', e => state.debug = e.target.checked);
+  try {
+    const saved3d = localStorage.getItem('cw.engine3d'); if (saved3d !== null) state.settings.engine3d = saved3d === '1';
+    const savedBlood = localStorage.getItem('cw.blood'); if (savedBlood !== null) state.settings.blood = savedBlood === '1';
+  } catch (e) {}
+  const toggle3D = document.getElementById('toggle3DEngine');
+  if (toggle3D) { toggle3D.checked = state.settings.engine3d !== false; toggle3D.addEventListener('change', e => { state.settings.engine3d = e.target.checked; try { localStorage.setItem('cw.engine3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
+  const toggleBlood = document.getElementById('toggleBlood');
+  if (toggleBlood) { toggleBlood.checked = state.settings.blood !== false; toggleBlood.addEventListener('change', e => { state.settings.blood = e.target.checked; try { localStorage.setItem('cw.blood', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   document.getElementById('toggleAssist').addEventListener('change', e => state.storyAssist = e.target.checked);
   const muteToggle = document.getElementById('toggleMenuMute');
   if (muteToggle) muteToggle.addEventListener('change', e => {
@@ -2868,7 +2938,7 @@
     if (key === 'enter' && state.screen === 'main') activateMainMenuSelection();
     if (key === 'enter' && state.screen === 'gameOver') retryStoryBattle();
     if ((key === ' ' || key === 'enter') && state.screen === 'story') continueStory();
-    if (key === 'escape') showScreen('main');
+    if (key === 'escape' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) showScreen('main');
     // ===== Character Select keyboard navigation (v0.55) =====
     if (state.screen === 'select' && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown' || key === 'a' || key === 'd' || key === 'w' || key === 's' || key === 'enter')) {
       e.preventDefault();
@@ -3718,6 +3788,105 @@
     });
   }
 
+
+  // ===== 3D ENGINE BRIDGE (engine3d/fight3d.js) =====
+  // The 3D engine owns the whole match (rounds, KO, teams) and reports the winning side back here.
+  function use3DEngine() {
+    return !!(window.CW3D && state.settings.engine3d !== false);
+  }
+
+  function stageUrlFor(stageId) {
+    return assets[stageId] || assets.forest;
+  }
+
+  function start3DFight(o) {
+    stopFight();
+    hideMatchOverPopup();
+    const fightEl = document.getElementById('fightScreen');
+    const root = document.getElementById('fight3dRoot');
+    fightEl.classList.add('engine-3d');
+    fightEl.classList.toggle('training-mode', o.isTraining);
+    const trainingBehavior = state.settings.trainingDummyBehavior || 'idle';
+    const ai = [
+      !!(o.isCpuCpu || (o.isPvPAI && o.pvpCpuSide === 'p1')),
+      !!(o.isStory || o.isCpuCpu || o.isTournament || o.isTraining || (o.isPvPAI && o.pvpCpuSide !== 'p1'))
+    ];
+    const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme' }[d] || 'normal');
+    const aiLevel = [level(o.activeDifficulty), level(o.isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : o.activeDifficulty)];
+    const hpLayer = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3)) / 3;
+    const handicap = side => {
+      const h = state.handicap;
+      if (h === 'p1-plus' && side === 0) return 1.25; if (h === 'p2-plus' && side === 1) return 1.25;
+      if (h === 'p1-minus' && side === 0) return .75; if (h === 'p2-minus' && side === 1) return .75;
+      return 1;
+    };
+    const mods = [0, 1].map(side => {
+      const cpuBoost = ai[side] && !o.isTraining && (o.isStory || o.isTournament || o.isPvPAI || o.isCpuCpu);
+      return {
+        hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? (o.diff.enemyHp || 1) : 1),
+        dmgMul: cpuBoost ? (o.diff.enemyDamage || 1) : 1
+      };
+    });
+    const names = {}, specialNames = {};
+    [...o.p1Ids, ...o.p2Ids].forEach(id => { const c = characters[id]; if (c) { names[id] = c.name; specialNames[id] = c.special; } });
+    const p2Human = o.isPvPLocal || (o.isPvPAI && o.pvpCpuSide === 'p1');
+    const help = o.isTraining
+      ? `TRAINING · Dummy: ${trainingDummyBehaviorLabel()} · R reset · Esc pause / move list`
+      : p2Human
+        ? 'P1: WASD J K L U I O Space Q/E F · P2: Arrows 1-9 0 · Gamepads supported · Esc pause'
+        : 'J light · K heavy · L ki · U throw · I ultimate · O charge · Space guard · Q/E sidestep · F tag · Esc pause';
+    state.fight = null;
+    state.fight3d = { mode: o.fightMode };
+    showScreen('fight');
+    window.CW3D.start({
+      root, base: './',
+      teams: [o.p1Ids.slice(), o.p2Ids.slice()],
+      ai, aiLevel,
+      training: o.isTraining, trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
+      stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
+      roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
+      bestOf3: !o.isStory,
+      stats: id => characters[id] || {},
+      mods, names, specialNames,
+      labels: [o.isCpuCpu || (o.isPvPAI && o.pvpCpuSide === 'p1') ? 'CPU' : 'PLAYER 1', ai[1] ? (o.isTraining ? 'DUMMY' : 'CPU') : 'PLAYER 2'],
+      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false,
+      helpText: help,
+      announce: text => speakAnnouncer(text),
+      onResult: winner => handle3DResult(winner, o),
+      onExit: () => showScreen('main')
+    });
+    const fightMusicKey = musicForScreen('fight');
+    startMusic(fightMusicKey);
+  }
+
+  function handle3DResult(winner, o) {
+    const p1Won = winner === 0;
+    playSfx(p1Won ? 'victory' : 'gameOver', 0.7);
+    if (o.isStory) {
+      setTimeout(() => {
+        if (window.CW3D) window.CW3D.stop();
+        if (p1Won) { state.storyIndex += 1; openStory(state.storyIndex); }
+        else showStoryGameOver();
+      }, 1400);
+      return;
+    }
+    if (o.isTournament) {
+      if (p1Won) {
+        setTimeout(() => {
+          if (!state.tournament) return showScreen('main');
+          state.tournament.index += 1;
+          if (state.tournament.index >= 13) { flashSmall('TOURNAMENT CLEARED — 13 stages conquered.'); showScreen('main'); }
+          else startTournamentFight();
+        }, 1600);
+      } else {
+        setTimeout(() => showBattleMatchPopup('YOU LOSE'), 900);
+      }
+      return;
+    }
+    const label = winner === 0 ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
+    setTimeout(() => showBattleMatchPopup(label), 600);
+  }
+
   function startFight(item, mode='story') {
     hideMatchOverPopup();
     const fightMode = mode === true ? 'pvp-local' : (mode || 'story');
@@ -3741,6 +3910,10 @@
     const activeDifficulty = isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : (isStory ? state.storyDifficulty : (isPvPAI || isCpuCpu || isTournament ? state.cpuDifficulty : 'normal'));
     const diff = difficultySettings[activeDifficulty] || difficultySettings.normal;
     const pvpCpuSide = isPvPAI ? (item.cpuSide || state.battle.cpuSide || 'p2') : null;
+
+    if (use3DEngine()) {
+      return start3DFight({ item, fightMode, p1Ids, p2Ids, activeDifficulty, diff, pvpCpuSide, isTraining, isStory, isTournament, isCpuCpu, isPvPAI, isPvPLocal });
+    }
 
     const team1 = p1Ids.map((id, idx) => new Fighter(id, idx === 0 ? 175 : 125, 1, { left:'a', right:'d', jump:'w', light:'j', heavy:'k', special:'l', guard:'s' }, isCpuCpu || (isPvPAI && pvpCpuSide === 'p1')));
     const team2 = p2Ids.map((id, idx) => new Fighter(id, idx === 0 ? 720 : 770, -1, { left:'arrowleft', right:'arrowright', jump:'arrowup', light:'1', heavy:'2', special:'3', guard:'arrowdown' }, isStory || isCpuCpu || isTournament || (isPvPAI && pvpCpuSide !== 'p1') ? true : false));
@@ -4345,7 +4518,7 @@
       return;
     }
     if (state.fight?.paused) return;
-    if (key === 'r' && state.lastFightItem) {
+    if (key === 'r' && state.lastFightItem && !(window.CW3D && window.CW3D.running)) {
       startFight(state.lastFightItem, state.lastFightMode);
     }
     if (!e.repeat && (key === 'q' || key === 'e') && state.fight) {
@@ -4400,4 +4573,17 @@
   }
 
   renderRoster(); updateSelectedPanel(state.selected); renderGallery(); renderMissions(); refreshDifficultyUI(false); applyLanguage();
+  // Small API for add-on modules (engine3d/online.js)
+  window.CWGame = {
+    showScreen, characters, roster, stageOptions, assets, selectCardSrc, state,
+    registerScreen: (name, el) => { screens[name] = el; },
+    playable: () => playableCharacters(),
+    isLocked: id => isLockedCharacter(id),
+    start3D: cfg => { state.fight = null; showScreen('fight'); document.getElementById('fightScreen').classList.add('engine-3d'); window.CW3D.start({ root: document.getElementById('fight3dRoot'), base: './', volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, announce: t => speakAnnouncer(t), ...cfg }); startMusic(musicForScreen('fight')); },
+    menuTone: k => playMenuTone(k)
+  };
+  const on3DReady = () => {
+    try { updateSelectedPanel(state.selected); if (state.screen === 'battleCharacters') { updateBattlePrimaryPreview(); updateBattleSidePreview(); } } catch (e) { console.warn(e); }
+  };
+  if (window.CW3D) on3DReady(); else window.addEventListener('cw3d-ready', on3DReady, { once: true });
 })();

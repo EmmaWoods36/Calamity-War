@@ -1,0 +1,290 @@
+// Calamity War — VFX: pooled particles, blood, shockwaves, impact lights, trails, auras, projectiles, beams.
+import * as THREE from 'three';
+
+const _v = new THREE.Vector3();
+
+// ---------------------------------------------------------------------------
+// GPU point particles (one draw call per system)
+// ---------------------------------------------------------------------------
+class Particles {
+  constructor(scene, cap, additive) {
+    this.cap = cap; this.n = 0;
+    this.pos = new Float32Array(cap * 3); this.col = new Float32Array(cap * 3); this.size = new Float32Array(cap); this.alpha = new Float32Array(cap);
+    this.vel = new Float32Array(cap * 3); this.life = new Float32Array(cap); this.max = new Float32Array(cap); this.grav = new Float32Array(cap); this.drag = new Float32Array(cap); this.s0 = new Float32Array(cap);
+    this.kind = new Uint8Array(cap);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('psize', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute('palpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.geo = g;
+    const mat = new THREE.ShaderMaterial({
+      uniforms: { scale: { value: 600 } },
+      vertexShader: `attribute float psize; attribute float palpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float scale;
+        void main(){ vC=color; vA=palpha; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = psize*scale/-mv.z; gl_Position = projectionMatrix*mv; }`,
+      fragmentShader: additive
+        ? `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float f = smoothstep(.5,0.,r); gl_FragColor=vec4(vC*(f*f*1.6+f*.4), vA*f); }`
+        : `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float f = smoothstep(.5,.32,r); gl_FragColor=vec4(vC*(.75+.25*(1.-r*2.)), vA*f); }`,
+      transparent: true, depthWrite: false,
+      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      toneMapped: false
+    });
+    this.points = new THREE.Points(g, mat); this.points.frustumCulled = false;
+    this.points.renderOrder = additive ? 20 : 10;
+    scene.add(this.points);
+    this.onLand = null;
+  }
+  spawn(p, v, color, size, life, grav = 0, drag = 0, kind = 0) {
+    let i = this.n < this.cap ? this.n++ : Math.floor(Math.random() * this.cap);
+    this.pos.set([p.x, p.y, p.z], i * 3); this.vel.set([v.x, v.y, v.z], i * 3);
+    this.col.set([color.r, color.g, color.b], i * 3);
+    this.size[i] = size; this.s0[i] = size; this.life[i] = life; this.max[i] = life; this.grav[i] = grav; this.drag[i] = drag; this.alpha[i] = 1; this.kind[i] = kind;
+  }
+  update(dt) {
+    let n = this.n;
+    for (let i = 0; i < n; i++) {
+      this.life[i] -= dt;
+      if (this.life[i] <= 0) { this._kill(i, --n); i--; continue; }
+      const k = i * 3;
+      const d = Math.max(0, 1 - this.drag[i] * dt);
+      this.vel[k] *= d; this.vel[k + 2] *= d; this.vel[k + 1] = this.vel[k + 1] * d - this.grav[i] * dt;
+      this.pos[k] += this.vel[k] * dt; this.pos[k + 1] += this.vel[k + 1] * dt; this.pos[k + 2] += this.vel[k + 2] * dt;
+      if (this.pos[k + 1] < .01 && this.grav[i] > 0) {
+        if (this.kind[i] === 1 && this.onLand) this.onLand(this.pos[k], this.pos[k + 2], this.s0[i]);
+        if (this.kind[i] === 1) { this.life[i] = 0; continue; }
+        this.pos[k + 1] = .01; this.vel[k + 1] *= -.3; this.vel[k] *= .6; this.vel[k + 2] *= .6;
+      }
+      const t = this.life[i] / this.max[i];
+      this.alpha[i] = Math.min(1, t * 2.2);
+      if (this.kind[i] === 2) this.size[i] = this.s0[i] * (1.6 - t * .6); // smoke grows
+      else if (this.kind[i] !== 1) this.size[i] = this.s0[i] * (.35 + t * .65);
+    }
+    this.n = n;
+    this.geo.setDrawRange(0, n);
+    for (const a of ['position', 'color', 'psize', 'palpha']) this.geo.attributes[a].needsUpdate = true;
+  }
+  _kill(i, last) {
+    if (i !== last) {
+      this.pos.copyWithin(i * 3, last * 3, last * 3 + 3); this.vel.copyWithin(i * 3, last * 3, last * 3 + 3); this.col.copyWithin(i * 3, last * 3, last * 3 + 3);
+      for (const a of [this.size, this.alpha, this.life, this.max, this.grav, this.drag, this.s0, this.kind]) a[i] = a[last];
+    }
+  }
+  clear() { this.n = 0; this.geo.setDrawRange(0, 0); }
+}
+
+// ---------------------------------------------------------------------------
+// Fresnel aura shell shader (DBZ power-up glow)
+// ---------------------------------------------------------------------------
+function auraMaterial(color) {
+  return new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(color) }, time: { value: 0 }, power: { value: 0 } },
+    vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY; uniform float time;
+      void main(){ vec3 p = position; float w = sin(p.y*9.0 - time*14.0 + atan(p.x,p.z)*5.0)*0.04; p += normal*(w + max(0.0,p.y)*0.06*sin(time*20.0+p.x*12.0));
+        vec4 mv = modelViewMatrix*vec4(p,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vY = position.y; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader: `varying vec3 vN; varying vec3 vV; varying float vY; uniform vec3 color; uniform float power; uniform float time;
+      void main(){ float f = pow(1.0 - abs(dot(vN,vV)), 2.2); float flick = .75 + .25*sin(time*30.0 + vY*20.0); float a = f*power*flick*smoothstep(-1.0,-.3,vY)*smoothstep(1.0,.35,vY)*.8;
+        gl_FragColor = vec4(color*(1.0+f*1.6), a); }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false
+  });
+}
+
+// ---------------------------------------------------------------------------
+// FX manager
+// ---------------------------------------------------------------------------
+export class FX {
+  constructor(scene) {
+    this.scene = scene;
+    this.add = new Particles(scene, 4000, true);
+    this.norm = new Particles(scene, 2500, false);
+    this.blood = true;
+    this.decals = [];
+    this.rings = []; this.flashes = []; this.lights = []; this.trails = new Map(); this.auras = new Map(); this.projMeshes = new Map(); this.beams = new Map();
+    this.time = 0;
+    this.norm.onLand = (x, z, s) => this.splat(x, z, s);
+    // decal resources
+    this.decalGeo = new THREE.CircleGeometry(1, 12);
+    this.decalMats = [0, 1, 2].map(i => new THREE.MeshBasicMaterial({ color: new THREE.Color(['#5a0006', '#3e0004', '#700a0c'][i]), transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    this.ringGeo = new THREE.RingGeometry(.9, 1, 48);
+    this.flashGeo = new THREE.SphereGeometry(1, 16, 12);
+    for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#fff', 0, 9, 1.6); scene.add(l); this.lights.push({ l, t: 0 }); }
+  }
+  color(c) { return c instanceof THREE.Color ? c : new THREE.Color(c); }
+  light(pos, color, intensity = 30, dur = .18) {
+    const slot = this.lights.reduce((a, b) => (a.t < b.t ? a : b));
+    slot.l.position.copy(pos); slot.l.color.set(color); slot.l.intensity = intensity; slot.max = intensity; slot.t = dur; slot.dur = dur;
+  }
+  ring(pos, color, size = 1.6, dur = .3, normal = null, thick = false) {
+    const m = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(1.6), transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.position.copy(pos); if (normal) m.lookAt(_v.copy(pos).add(normal)); else m.userData.billboard = true;
+    this.scene.add(m); this.rings.push({ m, t: 0, dur, size });
+  }
+  flash(pos, color, size = .5, dur = .12) {
+    const m = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(1.8), transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.position.copy(pos); m.scale.setScalar(size * .3); this.scene.add(m); this.flashes.push({ m, t: 0, dur, size });
+  }
+  // A hit: sparks + mana + optional blood + ring + light.
+  hit(pos, dir, color, power = 1, blocked = false, blood = true) {
+    const c = this.color(color);
+    const white = new THREE.Color(blocked ? '#9fd4ff' : '#fff6e0');
+    const n = Math.round((blocked ? 14 : 26) * power);
+    for (let i = 0; i < n; i++) {
+      const v = new THREE.Vector3(Math.random() - .5, Math.random() - .3, Math.random() - .5).normalize().multiplyScalar(4 + Math.random() * 9 * power);
+      v.addScaledVector(dir, 3 * power);
+      this.add.spawn(pos, v, i % 3 ? white : c, .06 + Math.random() * .08, .18 + Math.random() * .22, 6, 4);
+    }
+    // mana / ki burst in attacker colour (swirling, slower, bigger)
+    for (let i = 0; i < Math.round(18 * power); i++) {
+      const v = new THREE.Vector3(Math.random() - .5, Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(1.5 + Math.random() * 3.5);
+      this.add.spawn(_v.copy(pos).add(new THREE.Vector3((Math.random() - .5) * .3, (Math.random() - .5) * .3, (Math.random() - .5) * .3)), v, c, .12 + Math.random() * .16, .35 + Math.random() * .4, -1.5, 2.5);
+    }
+    this.flash(pos, blocked ? '#7ac4ff' : c, .22 * power + .12, .08 + .04 * power);
+    this.ring(pos, blocked ? '#8ccfff' : c, .45 + power * .55, .2 + power * .06);
+    if (power > 1.3) this.ring(pos, '#ffffff', .35 + power * .4, .14);
+    this.light(pos, blocked ? '#7ac4ff' : c, 10 + 14 * power, .12 + .05 * power);
+    if (!blocked && blood && this.blood) this.bleed(pos, dir, power);
+  }
+  bleed(pos, dir, power = 1) {
+    const deep = new THREE.Color('#8a0008'), bright = new THREE.Color('#c0101a');
+    const n = Math.round(10 + 22 * power);
+    for (let i = 0; i < n; i++) {
+      const v = new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * 1.1 + .2, (Math.random() - .5) * 1.2).addScaledVector(dir, 1.4 + Math.random() * 2.5).multiplyScalar(1.6 + Math.random() * 2.4 * power);
+      this.norm.spawn(pos, v, i % 2 ? deep : bright, .035 + Math.random() * .05 * power, 1.4, 14, .4, 1);
+    }
+  }
+  splat(x, z, s) {
+    if (this.decals.length > 120) { const d = this.decals.shift(); this.scene.remove(d.m); }
+    const m = new THREE.Mesh(this.decalGeo, this.decalMats[Math.floor(Math.random() * 3)]);
+    m.rotation.x = -Math.PI / 2; m.position.set(x, .012 + Math.random() * .004, z);
+    const r = s * (1.5 + Math.random() * 2.5); m.scale.set(r, r * (.6 + Math.random() * .8), 1); m.rotation.z = Math.random() * 6.28;
+    this.scene.add(m); this.decals.push({ m, t: 0 });
+  }
+  dust(pos, power = 1, color = '#a89a88') {
+    const c = this.color(color);
+    for (let i = 0; i < 14 * power; i++) {
+      const a = Math.random() * 6.28;
+      this.norm.spawn(_v.set(pos.x, .08, pos.z), new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2.5) * power, .3 + Math.random() * .8, Math.sin(a) * (1 + Math.random() * 2.5) * power), c, .18 + Math.random() * .25, .5 + Math.random() * .4, .5, 2.2, 2);
+    }
+  }
+  embers(center, radius, color, count, upward = 1.2) {
+    const c = this.color(color);
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * 6.28, r = Math.random() * radius;
+      this.add.spawn(_v.set(center.x + Math.cos(a) * r, center.y + Math.random() * 3, center.z + Math.sin(a) * r), new THREE.Vector3((Math.random() - .5) * .3, upward * (.3 + Math.random()), (Math.random() - .5) * .3), c, .04 + Math.random() * .05, 2 + Math.random() * 2, -.05, .2);
+    }
+  }
+  // Ki aura flames emitted around a fighter's body.
+  auraEmit(fpos, height, color, intensity = 1) {
+    const c = this.color(color);
+    const n = Math.round(4 * intensity);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.28, r = .25 + Math.random() * .3;
+      this.add.spawn(_v.set(fpos.x + Math.cos(a) * r, fpos.y + Math.random() * height * .9, fpos.z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * .3, 2 + Math.random() * 3 * intensity, Math.sin(a) * .3), i % 4 ? c : new THREE.Color('#ffffff'), .12 + Math.random() * .2, .3 + Math.random() * .3, -2, 1);
+    }
+  }
+  setAura(key, parent, color, height, power) {
+    let a = this.auras.get(key);
+    if (!a) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 16), auraMaterial(color));
+      mesh.renderOrder = 25; this.scene.add(mesh); a = { mesh }; this.auras.set(key, a);
+    }
+    a.mesh.material.uniforms.color.value.set(color);
+    a.mesh.material.uniforms.power.value += (power - a.mesh.material.uniforms.power.value) * .2;
+    a.mesh.material.uniforms.time.value = this.time;
+    a.mesh.visible = a.mesh.material.uniforms.power.value > .02;
+    a.mesh.position.set(parent.x, parent.y + height * .5, parent.z);
+    a.mesh.scale.set(height * .34, height * .66, height * .34);
+  }
+  // Weapon / limb trails: ribbon from recorded base/tip pairs
+  trail(key, base, tip, color, active) {
+    let t = this.trails.get(key);
+    if (!t) {
+      const N = 12; const geo = new THREE.BufferGeometry();
+      const pos = new Float32Array(N * 2 * 3); const alpha = new Float32Array(N * 2);
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('alpha', new THREE.BufferAttribute(alpha, 1));
+      const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
+      const mat = new THREE.ShaderMaterial({ uniforms: { color: { value: new THREE.Color(color) } }, vertexShader: `attribute float alpha; varying float vA; void main(){ vA=alpha; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}`, fragmentShader: `uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color*2.5, vA); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+      const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; this.scene.add(mesh);
+      t = { mesh, hist: [], N }; this.trails.set(key, t);
+    }
+    t.mesh.material.uniforms.color.value.set(color);
+    if (active) t.hist.unshift([base.clone(), tip.clone()]); else if (t.hist.length) t.hist.pop();
+    if (t.hist.length > t.N) t.hist.length = t.N;
+    const pos = t.mesh.geometry.attributes.position.array, al = t.mesh.geometry.attributes.alpha.array;
+    for (let i = 0; i < t.N; i++) {
+      const h = t.hist[Math.min(i, t.hist.length - 1)];
+      if (!h) { al[i * 2] = al[i * 2 + 1] = 0; continue; }
+      pos.set([h[0].x, h[0].y, h[0].z], i * 6); pos.set([h[1].x, h[1].y, h[1].z], i * 6 + 3);
+      const a = i < t.hist.length ? (1 - i / t.N) * .85 : 0; al[i * 2] = a * .15; al[i * 2 + 1] = a;
+    }
+    t.mesh.geometry.attributes.position.needsUpdate = true; t.mesh.geometry.attributes.alpha.needsUpdate = true;
+    t.mesh.visible = t.hist.length > 1;
+  }
+  // Projectile visual
+  projectile(id, p, color, size, alive) {
+    let o = this.projMeshes.get(id);
+    if (!alive) { if (o) { this.scene.remove(o.g); this.projMeshes.delete(id); } return; }
+    if (!o) {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3), toneMapped: false }));
+      core.scale.setScalar(size * .55);
+      const shell = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.5), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      shell.scale.setScalar(size);
+      const l = new THREE.PointLight(color, 14, 6, 1.5);
+      g.add(core, shell, l); this.scene.add(g); o = { g, shell, color: this.color(color) }; this.projMeshes.set(id, o);
+    }
+    o.g.position.copy(p);
+    o.shell.scale.setScalar(size * (1 + Math.sin(this.time * 40) * .12));
+    for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, size * .9, .25, 0, 3);
+  }
+  // Beam visual (ultimate)
+  beam(id, from, dir, len, width, color, alive) {
+    let b = this.beams.get(id);
+    if (!alive) { if (b) { this.scene.remove(b.g); this.beams.delete(id); } return; }
+    if (!b) {
+      const g = new THREE.Group();
+      const geo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); geo.translate(0, .5, 0); geo.rotateX(Math.PI / 2);
+      const outer = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.6), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      const inner = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3.2), toneMapped: false }));
+      const head = new THREE.Mesh(this.flashGeo, outer.material);
+      const l = new THREE.PointLight(color, 60, 18, 1.2);
+      g.add(outer, inner, head, l); this.scene.add(g); b = { g, outer, inner, head, l, color: this.color(color) }; this.beams.set(id, b);
+    }
+    b.g.position.copy(from); b.g.lookAt(_v.copy(from).add(dir));
+    const wob = 1 + Math.sin(this.time * 50) * .08;
+    b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .42, width * .42, len);
+    b.head.scale.setScalar(width * 1.5 * wob); b.head.position.set(0, 0, 0);
+    b.l.position.set(0, 0, Math.min(len, 6));
+    for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
+  }
+  explosion(pos, color, power = 1) {
+    this.hit(pos, new THREE.Vector3(0, 1, 0), color, power * 1.4, false, false);
+    this.ring(pos, color, 3 * power, .45, new THREE.Vector3(0, 1, 0));
+    this.ring(pos, '#ffffff', 2 * power, .3);
+    this.dust(pos, power * 1.4);
+    this.light(pos, color, 80 * power, .4);
+  }
+  update(dt, camera) {
+    this.time += dt;
+    this.add.update(dt); this.norm.update(dt);
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const r = this.rings[i]; r.t += dt; const k = r.t / r.dur;
+      if (k >= 1) { this.scene.remove(r.m); r.m.material.dispose(); this.rings.splice(i, 1); continue; }
+      r.m.scale.setScalar(r.size * (.2 + Math.sqrt(k) * .8)); r.m.material.opacity = 1 - k;
+      if (r.m.userData.billboard) r.m.quaternion.copy(camera.quaternion);
+    }
+    for (let i = this.flashes.length - 1; i >= 0; i--) {
+      const f = this.flashes[i]; f.t += dt; const k = f.t / f.dur;
+      if (k >= 1) { this.scene.remove(f.m); f.m.material.dispose(); this.flashes.splice(i, 1); continue; }
+      f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.opacity = 1 - k;
+    }
+    for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
+    for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (d.t > 40) { this.scene.remove(d.m); this.decals.splice(i, 1); } }
+  }
+  clearDecals() { for (const d of this.decals) this.scene.remove(d.m); this.decals = []; }
+  clearAll() {
+    this.clearDecals(); this.add.clear(); this.norm.clear();
+    for (const [k] of this.projMeshes) this.projectile(k, null, null, 0, false);
+    for (const [k] of this.beams) this.beam(k, null, null, 0, 0, null, false);
+    for (const [, t] of this.trails) { t.hist.length = 0; t.mesh.visible = false; }
+  }
+}
