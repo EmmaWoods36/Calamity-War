@@ -2744,7 +2744,8 @@
     const buttons = mainMenuButtons();
     const btn = buttons[state.menuIndex || 0] || buttons[0];
     if (btn) {
-      btn.click();
+      // Defer so the same Enter keypress doesn't also confirm the next screen (e.g. skip Character Select)
+      setTimeout(() => btn.click(), 0);
     }
   }
 
@@ -4048,6 +4049,9 @@
     if (state.lastFightMode === 'story') {
       // Return to story character select
       beginStoryCharacterSelect();
+    } else if (state.lastFightMode === 'tournament') {
+      // Pick a (new) fighter and restart the 13-stage ladder
+      beginTournamentCharacterSelect();
     } else {
       if (state.lastFightMode && state.lastFightMode !== 'story') state.battle.mode = state.lastFightMode;
       state.battle.activeSide = 'p1';
