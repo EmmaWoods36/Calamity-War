@@ -728,6 +728,8 @@ export const KITS = {
   },
   // =================================================================== DAISUKE TEN'NO — lightning + martial arts (per the author: "a strict lightning bender")
   daisuke: {
+    // Author: Daisuke's lightning is Kekku (Cancel suppresses it, Mimicry can copy it); his martial arts are technique.
+    kekku: ['lightningBolt', 'thunderclapPalm', 'risingThunder', 'groundCurrent', 'skyStrike', 'redirectLightning', 'chainLightning', 'lightningStep', 'overcharge', 'stormKicks', 'thousandVolts', 'lightJudgment', 'heavensWrath'],
     style: 'Lightning Martial Artist', identity: 'Strikes at the speed of lightning',
     specials: { neutral: 'lightningBolt', fwd: 'thunderclapPalm', back: 'risingThunder', dp: 'risingThunder', down: 'groundCurrent', up: 'skyStrike', guard: 'redirectLightning', qcf: 'chainLightning', qcb: 'lightningStep', charge: 'overcharge', du: 'stormKicks' },
     normals: { fwdLight: 'flashJab' },
@@ -751,7 +753,7 @@ export const KITS = {
       heavensWrath: R("Heaven's Wrath", 'rising', 100, 3, CINE(12, 4, 24, 'kani', 210, 'explosion', { teleport: true, kicks: true, aerial: true }), { reach: 9, track: true, step: 0, crushHit: true })
     }
   },
-  // =================================================================== YUTA TEN'NO — twin daggers + enhanced speed (per the author)
+  // =================================================================== YUTA TEN'NO — twin daggers + enhanced speed (per the author; his abilities are Kani, not Kekku)
   yuta: {
     style: 'Speed Assassin / Dagger Rushdown', identity: 'Too fast to follow',
     specials: { neutral: 'daggerToss', fwd: 'flashLunge', back: 'afterimageStep', down: 'ankleCutter', up: 'vaultStrike', guard: 'blurCounter', qcf: 'hundredCuts', qcb: 'blindSpotY', dp: 'risingFang', charge: 'overdrive', du: 'phantomRush' },

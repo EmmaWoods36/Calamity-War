@@ -165,7 +165,7 @@ function limb(parent, name, len, r, mat, pos, rbot = r) {
 // ---------------------------------------------------------------------------
 // BUILDER
 // ---------------------------------------------------------------------------
-export function buildFighterModel(id) {
+export function buildFighterModel(id, palette = 0) {
   const L = lookFor(id);
   const H = L.h / 100;                // meters
   const age = L.age || (L.h < 156 ? 12 : 25);
@@ -252,19 +252,31 @@ export function buildFighterModel(id) {
   // Eyes (anime style)
   const eyeColor = L.eyes || (L.god ? '#ffcc33' : '#1a1012');
   const eyeWhite = toon('#f4f2ee');
+  rig.face = null;
+  const face = { eyes: [], brows: [], hr };
   for (const sx of [1, -1]) {
     if (L.hair.style === 'hood') {
       part(head, sphere(hr * .1), glowMat(eyeColor, 3), [sx * hr * .3, hr * 1.0, hr * .78], [0, 0, 0], [1.3, .6, .5], false);
       continue;
     }
     if (L.shades) continue;
-    part(head, sphere(hr * .16, 10, 8), eyeWhite, [sx * hr * .33, hr * 1.0, hr * .72], [0, 0, 0], [1.1, 1.1, .45], false);
-    part(head, sphere(hr * .1, 10, 8), toon(eyeColor), [sx * hr * .33, hr * .98, hr * .79], [0, 0, 0], [1, 1.3, .4], false);
-    part(head, box(hr * .38, hr * .06, hr * .05), toon(L.hair.color === '#e4e9f2' || L.hair.color === '#f2ead8' || L.hair.color === '#a9a9ad' ? '#5a5a60' : '#141010'), [sx * hr * .33, hr * 1.22, hr * .74], [0, 0, sx * -.18], [1, 1, 1], false);
+    face.eyes.push(part(head, sphere(hr * .19, 12, 10), eyeWhite, [sx * hr * .33, hr * 1.0, hr * .80], [0, 0, 0], [1.0, 1.25, .45], false));
+    face.eyes.push(part(head, sphere(hr * .12, 10, 8), toon(eyeColor), [sx * hr * .32, hr * .98, hr * .86], [0, 0, 0], [1, 1.3, .4], false));
+    face.brows.push({ sx, m: part(head, box(hr * .38, hr * .06, hr * .05), toon(L.hair.color === '#e4e9f2' || L.hair.color === '#f2ead8' || L.hair.color === '#a9a9ad' ? '#5a5a60' : '#141010'), [sx * hr * .33, hr * 1.25, hr * .83], [0, 0, sx * -.18], [1, 1, 1], false) });
   }
+  face.eyes.forEach(e => e.userData.sy = e.scale.y);
   if (L.shades) part(head, box(hr * 1.25, hr * .22, hr * .12), toon('#050505', { emissive: new THREE.Color('#111') }), [0, hr * 1.02, hr * .78], [0, 0, 0], [1, 1, 1], false);
   if (L.mask) part(head, sphere(hr * 1.02), toon(L.mask), [0, hr * .7, hr * .08], [0, 0, 0], [.9, .55, .92], false);
-  part(head, box(hr * .25, hr * .04, hr * .05), toon('#2a1414'), [0, hr * .45, hr * .78], [0, 0, 0], [1, 1, 1], false); // mouth
+  // Mouth: line (neutral), teeth (grit), open (shout/surprise), arc (smile / smirk)
+  if (L.hair.style !== 'hood') {
+    const mouth = new THREE.Group(); mouth.position.set(0, hr * .45, hr * .78); head.add(mouth);
+    face.line = part(mouth, box(hr * .25, hr * .04, hr * .05), toon('#2a1414'), [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
+    face.open = part(mouth, sphere(hr * .13, 10, 8), toon('#3a0a10'), [0, -hr * .03, -.004], [0, 0, 0], [1.15, .8, .35], false);
+    face.teeth = part(mouth, box(hr * .27, hr * .075, hr * .04), toon('#f4f2ee'), [0, 0, .003], [0, 0, 0], [1, 1, 1], false);
+    face.smile = part(mouth, new THREE.TorusGeometry(hr * .13, hr * .022, 4, 12, Math.PI * .8), toon('#2a1414'), [0, hr * .1, 0], [0, 0, Math.PI * 1.1], [1, .7, 1], false);
+    face.open.visible = face.teeth.visible = face.smile.visible = false;
+    rig.face = face;
+  }
   if (L.beard) part(head, sphere(hr * .62), toon(L.beard), [0, hr * .38, hr * .3], [0, 0, 0], [1, .9, .9]);
   if (L.earrings) for (const sx of [1, -1]) part(head, new THREE.TorusGeometry(hr * .12, hr * .025, 6, 14), metal(L.earrings), [sx * hr * .86, hr * .62, 0], [0, Math.PI / 2, 0], [1, 1, 1], false);
   if (L.helmet) part(head, sphere(hr * 1.05, 16, 10), metal(L.helmet), [0, hr * 1.2, -.01], [0, 0, 0], [.92, .7, .98], false);
@@ -359,8 +371,14 @@ export function buildFighterModel(id) {
   rig.root = root;
   rig.hr = hr; rig.shoulderW = shoulderW; rig.torsoL = torsoL; rig.limbR = limbR;
   // Per-model material copies (the cache is shared), tagged by role so transformations can recolor one fighter.
-  const roleOf = new Map([[skin, 'skin'], [toon(L.hair.color), 'hair'], [toon(eyeColor), 'eyes'], [glowMat(eyeColor, 3), 'eyes']]);
-  const cloneMap = new Map(); rig.mats = { skin: [], hair: [], eyes: [], all: [] };
+  const roleOf = new Map();
+  // outfit roles for costume colors (set in this order so a material shared by several parts keeps the most visible role)
+  const DS = { side: THREE.DoubleSide };
+  for (const c of [L.sash, L.scarf, L.hair.band, L.skirt && L.skirt.color, L.cape]) if (c) { roleOf.set(toon(c), 'accent'); roleOf.set(toon(c, DS), 'accent'); }
+  roleOf.set(pantsM, 'pants'); roleOf.set(topM, 'top');
+  if (L.coat) { roleOf.set(toon(L.coat.color), 'coat'); roleOf.set(toon(L.coat.color, DS), 'coat'); }
+  roleOf.set(skin, 'skin'); roleOf.set(toon(L.hair.color), 'hair'); roleOf.set(toon(eyeColor), 'eyes'); roleOf.set(glowMat(eyeColor, 3), 'eyes');
+  const cloneMap = new Map(); rig.mats = { skin: [], hair: [], eyes: [], top: [], pants: [], coat: [], accent: [], all: [] };
   const outl = outlineMat();
   root.traverse(o => {
     if (!o.isMesh || o.material === outl) return;
@@ -374,10 +392,68 @@ export function buildFighterModel(id) {
     }
     o.material = c;
   });
-  rig.form = null;
+  rig.form = null; rig.palette = 0; rig.hasCoat = !!L.coat;
   root.userData.rig = rig;
+  if (palette) setPalette(root, palette);
   root.userData.look = L;
   return root;
+}
+
+// ---------------------------------------------------------------------------
+// COSTUME COLORS — material swaps on the same model. Slot 0 is the canon look (story mode always uses it).
+// Skin, hair, eyes and symbols never change. Mirror matches pick a different slot automatically.
+// ---------------------------------------------------------------------------
+export const PALETTES = [
+  null,
+  { name: 'Crimson', main: '#8a1a22', second: '#22222a', accent: '#d9b04a' },
+  { name: 'Forest',  main: '#2c6a3a', second: '#e8e2d0', accent: '#e8e2d0' },
+  { name: 'Royal',   main: '#4a2a8a', second: '#1a1a24', accent: '#8ab4ff' },
+  { name: 'Ember',   main: '#d0641c', second: '#141414', accent: '#141414' },
+  { name: 'Snow',    main: '#ecebe6', second: '#2a3a5a', accent: '#c03030' },
+  { name: 'Teal',    main: '#1a8a8a', second: '#f0efe8', accent: '#f0efe8' },
+  { name: 'Gold',    main: '#b8862a', second: '#3a2412', accent: '#3a2412' }
+];
+export function setPalette(root, idx) {
+  const rig = root.userData.rig; if (!rig) return;
+  const P = PALETTES[idx] || null;
+  const paint = (list, col) => list.forEach(m => { if (col) m.color.set(col); else m.color.copy(m.userData.baseColor); });
+  paint(rig.mats.top, P && (rig.hasCoat ? P.second : P.main));
+  paint(rig.mats.pants, P && P.second);
+  paint(rig.mats.coat, P && P.main);
+  paint(rig.mats.accent, P && P.accent);
+  rig.palette = P ? idx : 0;
+  // keep transformation recolors on top
+  if (rig.form) setFormVisual(root, rig.form);
+}
+
+// ---------------------------------------------------------------------------
+// FACIAL EXPRESSIONS (from the reference pack's 12-expression sheets): brows, eyelids and mouth shapes.
+// ---------------------------------------------------------------------------
+const EXPR = {
+  neutral:    { brow: 0,    by: 0,    eye: 1,    mouth: 'line' },
+  determined: { brow: -.25, by: -.02, eye: .9,   mouth: 'line' },
+  anger:      { brow: -.45, by: -.04, eye: .85,  mouth: 'teeth' },
+  shout:      { brow: -.5,  by: -.03, eye: 1,    mouth: 'open', open: 1 },
+  exert:      { brow: -.45, by: -.05, eye: .55,  mouth: 'teeth' },
+  pain:       { brow: .35,  by: -.03, eye: .2,   mouth: 'teeth' },
+  surprise:   { brow: .15,  by: .07,  eye: 1.25, mouth: 'open', open: .45 },
+  concern:    { brow: .35,  by: .02,  eye: .95,  mouth: 'line' },
+  smile:      { brow: .05,  by: .02,  eye: .7,   mouth: 'smile' },
+  confident:  { brow: -.15, by: 0,    eye: .85,  mouth: 'smirk' },
+  ko:         { brow: .2,   by: 0,    eye: .06,  mouth: 'open', open: .3 }
+};
+export function setExpression(root, name, blink = false) {
+  const rig = root.userData.rig, F = rig && rig.face; if (!F) return;
+  const e = EXPR[name] || EXPR.neutral, hr = F.hr;
+  if (rig.exprKey === name + blink) return; rig.exprKey = name + blink;
+  for (const b of F.brows) { b.m.rotation.z = -b.sx * (e.brow + .18); /* brow < 0 lowers the inner end (anger), > 0 raises it (worry) */ b.m.position.y = hr * (1.25 + e.by); }
+  const eyeK = blink ? .08 : e.eye;
+  for (const m of F.eyes) m.scale.y = m.userData.sy * eyeK;
+  F.line.visible = e.mouth === 'line';
+  F.teeth.visible = e.mouth === 'teeth';
+  F.open.visible = e.mouth === 'open'; if (F.open.visible) F.open.scale.y = .8 * (e.open || 1);
+  F.smile.visible = e.mouth === 'smile' || e.mouth === 'smirk';
+  if (F.smile.visible) { const smirk = e.mouth === 'smirk'; F.smile.position.x = smirk ? hr * .05 : 0; F.smile.rotation.z = Math.PI * (smirk ? 1.22 : 1.1); F.smile.scale.set(smirk ? .8 : 1, smirk ? .55 : .7, 1); }
 }
 
 // ---------------------------------------------------------------------------

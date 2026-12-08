@@ -152,3 +152,10 @@ canvas.cw3d-preview { position: absolute; inset: 0; width: 100%; height: 100%; d
 #battleCharacterScreen .battle-roster-panel { background: transparent !important; border-color: transparent !important; box-shadow: none !important; backdrop-filter: none !important; }
 #battleCharacterScreen .battle-roster-panel::before, #battleCharacterScreen .battle-roster-panel::after { display: none !important; }
 #battleCharacterScreen #battleSetupCopy, #battleCharacterScreen .side-copy { display: none !important; }
+
+/* v0.73 costume color picker on the battle-setup 3D previews */
+.cw3d-colorpick{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;z-index:5;
+  background:rgba(8,6,12,.78);border:1px solid rgba(217,176,74,.6);border-radius:3px;padding:3px 4px;font:800 10px/1 system-ui;letter-spacing:.12em;color:#f0e6cc;white-space:nowrap}
+.cw3d-colorpick button{background:transparent;border:0;color:#d9b04a;font-size:13px;line-height:1;padding:4px 6px;cursor:pointer}
+.cw3d-colorpick button:hover,.cw3d-colorpick button:focus-visible{color:#fff;outline:none}
+.big-avatar{position:relative}

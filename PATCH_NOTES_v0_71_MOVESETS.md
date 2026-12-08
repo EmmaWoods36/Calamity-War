@@ -1,3 +1,49 @@
+# Calamity War v0.73 — Faces, Costume Colors, Pose Variety (from the reference pack)
+
+Date: 2026-12-07
+
+The reference pack (`docs/reference_pack_2026-12-07/`, compressed copies plus the README and manifest) is reference art: expression sheets, palette sheets and pose sheets. As its own README says, it is not 3D models. Everything below is built on the existing 3D fighters.
+
+## Facial expressions
+
+- **New face rig:** brows that move, eyelids (blinking every few seconds) and four mouth shapes (line, gritted teeth, open shout, smile or smirk).
+- **Expressions follow the fight:**
+  - determined at rest, worried below 25% health;
+  - angry or shouting when attacking, shouting on supers, transformations, rush supers and beams;
+  - gritted teeth when blocking, charging KANI or getting up;
+  - pain when hit, surprise on a big counter;
+  - eyes closed on KO, a smile on victory, a confident smirk in intros and menu previews.
+- **Bigger anime eyes**, moved forward so they actually show (before, they sat mostly inside the head).
+- Hooded fighters (Danpen) keep their glowing eyes and no face, as the pack's notes ask.
+
+## Costume colors
+
+- **8 color slots per fighter:** Canon, Crimson, Forest, Royal, Ember, Snow, Teal, Gold. Only the outfit is recolored (top, pants, coat and accents such as sashes, scarves and headbands). Skin, hair, eyes and symbols never change; Rai's 闇 stays red.
+- **Battle setup:** ◀ ▶ under each fighter's 3D preview picks the color. The choice is saved per side and per fighter.
+- **Mirror matches** (e.g. Rai vs Rai) give player 2 a different color automatically.
+- **Story mode** always uses canon colors.
+
+## Poses
+
+- **Victory:**
+  - sword resting on the shoulder for blade fighters and assassins (blade drawn);
+  - arms crossed for bruisers;
+  - fist raised or arms crossed for strikers, varying by character.
+- **Intro:** fist-in-palm bow for strikers and mystics; pointing at the opponent or the taunt for others.
+
+## Lore
+
+- **Daisuke's lightning is Kekku**: Nico's Cancel suppresses it and Rai's Mimicry copies Lightning Bolt. His plain martial arts are technique.
+- **Yuta's abilities are Kani**: Cancel and Mimicry don't affect him.
+
+## Tests
+
+- All kit, counter and lore tests pass; 31 CPU matches finish.
+- Online 2v3 host/guest stay in sync; game modes and tournament flows work.
+- Browser close-ups of expressions; mirror-match colors; the color picker.
+
+---
+
 # Calamity War v0.72 — Transformation Cutscenes, Special-Move Animation, 3 New Movesets
 
 Date: 2026-12-07

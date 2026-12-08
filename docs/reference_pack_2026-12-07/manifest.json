@@ -1,0 +1,587 @@
+[
+  {
+    "id": "rai",
+    "kind": "expressions",
+    "job_id": "80438359-c1ff-4637-96a4-a8346d5bfa66",
+    "path": "rai/expressions.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_012656_80438359-c1ff-4637-96a4-a8346d5bfa66.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "fa54753ad63d2ddfd99e8145cca887e37c51b214fd1bfcc9687078c84e9e15ab"
+  },
+  {
+    "id": "nico",
+    "kind": "expressions",
+    "job_id": "43ff4441-a496-4f7a-99b8-3940cae02a19",
+    "path": "nico/expressions.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_012656_43ff4441-a496-4f7a-99b8-3940cae02a19.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "45bc1030bdb3c7b991a8f04738af6acda79ef924bad882ce149ea7ae65d05195"
+  },
+  {
+    "id": "rai",
+    "kind": "palettes",
+    "job_id": "c3c84bdf-bec6-4ae1-b4fc-45417447fa60",
+    "path": "rai/palettes.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_012828_c3c84bdf-bec6-4ae1-b4fc-45417447fa60.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "46a109b9a233fe5b4eb7601bd02a66b356eab159687a7e6ea8a902bf84f8e48e"
+  },
+  {
+    "id": "nico",
+    "kind": "palettes",
+    "job_id": "68dccee4-b815-4f5c-b139-1620475fa85d",
+    "path": "nico/palettes.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_012854_68dccee4-b815-4f5c-b139-1620475fa85d.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "e337ef9e368a0e28d38677b0864d8a4b6983bcdb3bce0bfb56be2e9b1b57e555"
+  },
+  {
+    "id": "rai",
+    "kind": "combat_poses",
+    "job_id": "64293b69-47fc-4ab8-a07e-e4cdcb04a95c",
+    "path": "rai/combat_poses.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013007_64293b69-47fc-4ab8-a07e-e4cdcb04a95c.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "be14e7ba488103c1483452576ddd1b7cf828c21a47534a991fbc3c1a80298639"
+  },
+  {
+    "id": "nico",
+    "kind": "combat_poses",
+    "job_id": "d2dd44c4-d574-4eb7-bf70-422595c56373",
+    "path": "nico/combat_poses.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013036_d2dd44c4-d574-4eb7-bf70-422595c56373.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "87c7a77f1966df603f2e56002c569f13fa369519c433948c5de62168dac56cd0"
+  },
+  {
+    "id": "shanti",
+    "kind": "combined",
+    "job_id": "8c79527b-7f27-4c50-a01f-f1fda9eb968f",
+    "path": "shanti/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013423_8c79527b-7f27-4c50-a01f-f1fda9eb968f.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "898c93c6be98f79a960fd2512b2ecc0a5593666f35bcf4ed2ed5eb3622f55c08"
+  },
+  {
+    "id": "adrian",
+    "kind": "combined",
+    "job_id": "6666da93-b029-430a-9a0c-247ac6783314",
+    "path": "adrian/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013423_6666da93-b029-430a-9a0c-247ac6783314.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "534d9c35028d19b40db24b852474e78086d9276d50e6848d368b9715a99288d3"
+  },
+  {
+    "id": "malachai",
+    "kind": "combined",
+    "job_id": "f500e555-e494-4a02-8a5a-5c0af3152379",
+    "path": "malachai/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013553_f500e555-e494-4a02-8a5a-5c0af3152379.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "8167cbbc19f2afee001306d4c3d4aa9451f0b1cc19d9d26aef1a787bce73cae5"
+  },
+  {
+    "id": "mani",
+    "kind": "combined",
+    "job_id": "cd91b667-f7c1-4777-9157-872c58dbf393",
+    "path": "mani/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013552_cd91b667-f7c1-4777-9157-872c58dbf393.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "d7a8142808aee9c4d5cb5444727636c79044c4d1ccbf035f62b91ebff8f488ee"
+  },
+  {
+    "id": "diego",
+    "kind": "combined",
+    "job_id": "6bf9acd2-a975-4d53-b347-accf455c51d0",
+    "path": "diego/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013731_6bf9acd2-a975-4d53-b347-accf455c51d0.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "74969de1b9b58a53faf76fe97dd3f42c818511176677a09464682ebcb7b357af"
+  },
+  {
+    "id": "rikku",
+    "kind": "combined",
+    "job_id": "6aa359db-2d08-4f4e-ba89-4403a8c6f418",
+    "path": "rikku/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013730_6aa359db-2d08-4f4e-ba89-4403a8c6f418.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "98508fce2015d488d93bf62d9609a757d58d080ec0c81d6edc765251bcc65a2b"
+  },
+  {
+    "id": "akila",
+    "kind": "combined",
+    "job_id": "4793966c-2c2f-4aed-81b0-2f7b478ebcf0",
+    "path": "akila/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013908_4793966c-2c2f-4aed-81b0-2f7b478ebcf0.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "a8c7f11227acf8e17bd9065aa7c081b3d657832aaed66e63911c78549aa1ce1f"
+  },
+  {
+    "id": "akira",
+    "kind": "combined",
+    "job_id": "dd4bb0c1-eef8-44de-bc47-e13c2e163de9",
+    "path": "akira/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_013910_dd4bb0c1-eef8-44de-bc47-e13c2e163de9.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "57bfd2f44246142a58fe13e5acae11c302a2f1a984515630a8aee5f93bcbaf7c"
+  },
+  {
+    "id": "shinichi",
+    "kind": "combined",
+    "job_id": "20bb9ae4-6a1c-4756-b90b-64aa64a896cf",
+    "path": "shinichi/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014041_20bb9ae4-6a1c-4756-b90b-64aa64a896cf.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "6cb461ab444b25932408bc7522da0d6258fe32eda126393e283cd3c76fb68cee"
+  },
+  {
+    "id": "yuta",
+    "kind": "combined",
+    "job_id": "aef5fe08-240e-4acb-924c-cb1468070058",
+    "path": "yuta/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014210_aef5fe08-240e-4acb-924c-cb1468070058.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "2de0e3ebaec09511b688fc36755f2f80c67a5977a3525cde0dc2d23bbdf03d81"
+  },
+  {
+    "id": "daisuke",
+    "kind": "combined",
+    "job_id": "9a9ae3b1-a378-4941-a4b1-42ca186f2c09",
+    "path": "daisuke/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014327_9a9ae3b1-a378-4941-a4b1-42ca186f2c09.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "04f53b024be95489d0178ec5fb412625df6936ba7fe85a64f303f87a8c9cedbb"
+  },
+  {
+    "id": "miwa",
+    "kind": "combined",
+    "job_id": "680a3428-0bf1-468b-9c14-2007512dfec4",
+    "path": "miwa/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014359_680a3428-0bf1-468b-9c14-2007512dfec4.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "869a09adc6cad086e5bfcc78f7c8e12bc911c7dce83e13f5ce535b374329d5b7"
+  },
+  {
+    "id": "michelle",
+    "kind": "combined",
+    "job_id": "f5759ba5-3684-43ed-988e-d2385291a17a",
+    "path": "michelle/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014510_f5759ba5-3684-43ed-988e-d2385291a17a.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "0c64ca327025b83df616af51661d5e4e50b0680e6b24f43a91d4f951d282e299"
+  },
+  {
+    "id": "nikki",
+    "kind": "combined",
+    "job_id": "b9f45953-be88-4624-b8d0-da25dd976f8b",
+    "path": "nikki/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014539_b9f45953-be88-4624-b8d0-da25dd976f8b.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "e91c50255aa3e4870d45031d484fd831a6fe2cbd822fcc8d7d584e8cdf686a5b"
+  },
+  {
+    "id": "awar_aries",
+    "kind": "combined",
+    "job_id": "9a05bbca-96a6-4bda-a1e2-8a2f57bbea79",
+    "path": "awar_aries/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014710_9a05bbca-96a6-4bda-a1e2-8a2f57bbea79.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "925c71fc453ab09a6d8d30ec03342d328fb6d695e4d35d637b37b7e56ac138fe"
+  },
+  {
+    "id": "rose",
+    "kind": "combined",
+    "job_id": "96043e3e-07c7-44e1-99c5-671f718c0bc1",
+    "path": "rose/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014710_96043e3e-07c7-44e1-99c5-671f718c0bc1.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "869f2f08a58d3b235b33ccab0b15a7029e10da6388d58dfc44a696802a25c9b7"
+  },
+  {
+    "id": "pierre",
+    "kind": "combined",
+    "job_id": "19250d7e-6af2-4ff2-8279-154036273868",
+    "path": "pierre/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014846_19250d7e-6af2-4ff2-8279-154036273868.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "d68985c75d050d58bb5a1391522177a4dcc0050c677e7bd979116ef04a0b03bb"
+  },
+  {
+    "id": "goro",
+    "kind": "combined",
+    "job_id": "10f98f3a-0c56-4660-b8aa-ab495840fd44",
+    "path": "goro/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_014846_10f98f3a-0c56-4660-b8aa-ab495840fd44.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "21f7942d0a1b4e1090522d0b44c5f3fb16e86e3afe0cdf7b0e5ce4282e918c88"
+  },
+  {
+    "id": "mammon",
+    "kind": "combined",
+    "job_id": "74042be4-761f-4b85-8dd1-9e0ef1df83ee",
+    "path": "mammon/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015024_74042be4-761f-4b85-8dd1-9e0ef1df83ee.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "082ff50b3e31c38c12d03fb2ed663f7f1b960ab4cfa4dde5bc31fa51eef4b9d4"
+  },
+  {
+    "id": "dante_aries",
+    "kind": "combined",
+    "job_id": "ff79b3a2-9c15-4cff-ad8d-d3c9fe1d84cb",
+    "path": "dante_aries/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015024_ff79b3a2-9c15-4cff-ad8d-d3c9fe1d84cb.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "a584ea56a189fdd79b9a378def8de0ff81f2a0f1ae306c378c0191673d8e91fd"
+  },
+  {
+    "id": "diastre",
+    "kind": "combined",
+    "job_id": "48c5ae8e-14bb-4522-b50b-c97308a1e3f2",
+    "path": "diastre/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015212_48c5ae8e-14bb-4522-b50b-c97308a1e3f2.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "c92b4dc6e4427823745a2a96ac8a84cde72967b798185c238e77eb50a57495b5"
+  },
+  {
+    "id": "nox_aries",
+    "kind": "combined",
+    "job_id": "d64fb245-87f1-4088-ab14-e756d6400e5c",
+    "path": "nox_aries/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015242_d64fb245-87f1-4088-ab14-e756d6400e5c.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "ee7d534f0b68d645c428afe25be8b646dc818565c09251580b14708ef1f37f27"
+  },
+  {
+    "id": "seccla_aries",
+    "kind": "combined",
+    "job_id": "83b49fd7-6ef8-41a4-aaa6-117eeae1a9a7",
+    "path": "seccla_aries/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015352_83b49fd7-6ef8-41a4-aaa6-117eeae1a9a7.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "3b4cdeb3142878fe5f2b0ee30aa9cae139dd4cc2cac40a3a20d6267fb0ee40cf"
+  },
+  {
+    "id": "roger",
+    "kind": "combined",
+    "job_id": "dc343387-31aa-4433-9db7-154b1c6aad9d",
+    "path": "roger/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015459_dc343387-31aa-4433-9db7-154b1c6aad9d.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "5562a95d4f77393234f80f83c9656cd6db0c5c93a0f8325626c8df61a1b91c1a"
+  },
+  {
+    "id": "tenganisha",
+    "kind": "combined",
+    "job_id": "fbb6021a-e14b-4f69-86d8-d1bd64d552db",
+    "path": "tenganisha/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015545_fbb6021a-e14b-4f69-86d8-d1bd64d552db.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "082ac2129d3c0a9131d6e79a9cb4647b6cd7d434e08db3445f3f940d1ac44b54"
+  },
+  {
+    "id": "baburu",
+    "kind": "combined",
+    "job_id": "67928c4a-25bb-4f5a-a3ad-540ac4ad0cf3",
+    "path": "baburu/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015634_67928c4a-25bb-4f5a-a3ad-540ac4ad0cf3.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "c375a9e11164fc109613d26948ae15cf1da9bb80e9a0f0528e3393f940b928bd"
+  },
+  {
+    "id": "machai",
+    "kind": "combined",
+    "job_id": "594c0b01-c346-4b5c-b24f-d02987e02349",
+    "path": "machai/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015739_594c0b01-c346-4b5c-b24f-d02987e02349.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "f42278907d630f72ebe7926f3083ada9c20476579419445ffd4ca94424f14e5e"
+  },
+  {
+    "id": "mahje",
+    "kind": "combined",
+    "job_id": "de385ec7-02c8-4674-a34c-9e85ee2b5456",
+    "path": "mahje/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015828_de385ec7-02c8-4674-a34c-9e85ee2b5456.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "bc38e3618777e49f6eb765b206ff2172cad802795b1a190c030f1622dba03fdb"
+  },
+  {
+    "id": "raijin",
+    "kind": "combined",
+    "job_id": "62014d93-5d5a-44a2-8d82-326d31da460c",
+    "path": "raijin/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_015936_62014d93-5d5a-44a2-8d82-326d31da460c.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "2869b8323d73cdd6066f7686260a013aa87baf369c6e4b646fa367d71b4848f3"
+  },
+  {
+    "id": "esther",
+    "kind": "combined",
+    "job_id": "e5c4c2fe-5a10-4bb4-9270-ba903e37c656",
+    "path": "esther/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_020024_e5c4c2fe-5a10-4bb4-9270-ba903e37c656.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "3ae8371bba1793a0e0a24311f0cb4c7d0c1382c88b546d8a1f620d793abbf45b"
+  },
+  {
+    "id": "semuda",
+    "kind": "expressions",
+    "job_id": "e086715e-0c00-4410-ac0c-bc1165e10bb7",
+    "path": "semuda/expressions.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_020135_e086715e-0c00-4410-ac0c-bc1165e10bb7.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "4acaf1f82d19cb0e968bb328d1779afbcca97372facda4fa075ff9c46b9056e8"
+  },
+  {
+    "id": "danpen_shikake",
+    "kind": "combined",
+    "job_id": "4073f6c0-9edd-4e05-bd77-1491feff829a",
+    "path": "danpen_shikake/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_020247_4073f6c0-9edd-4e05-bd77-1491feff829a.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "125fbbd0ae60874ba2ba4af2a76cb406d7089ee331cfd40a0321c8e3b87f7388"
+  },
+  {
+    "id": "danpen_tokei",
+    "kind": "combined",
+    "job_id": "6ded53e0-b56e-4375-a6f6-daceb8ad9236",
+    "path": "danpen_tokei/expressions_palettes_combat_reference.png",
+    "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JqZZiVorjUQjSkeyUc4PYxqCAh/hf_20261208_020340_6ded53e0-b56e-4375-a6f6-daceb8ad9236.png",
+    "payment": "unlimited",
+    "credits": 0,
+    "status": "generated_not_individually_art_approved",
+    "dimensions": [
+      2752,
+      1536
+    ],
+    "sha256": "bede9f5edc991ef22c8ab64380a6fe4fbea9e42a7d463548b8200667af560091"
+  }
+]

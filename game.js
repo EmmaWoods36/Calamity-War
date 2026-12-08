@@ -2099,6 +2099,11 @@
     </div>`;
   }
 
+  // Costume colors per side and fighter (slot 0 = canon). Saved between sessions.
+  function costumePalettes() { try { return state.costumes || (state.costumes = JSON.parse(localStorage.getItem('cw.costumes') || '{}')); } catch (e) { return (state.costumes = {}); } }
+  function costumePalette(side, id) { const c = costumePalettes(); return (c[side] && c[side][id]) || 0; }
+  function setCostumePalette(side, id, idx) { const c = costumePalettes(); (c[side] || (c[side] = {}))[id] = idx; try { localStorage.setItem('cw.costumes', JSON.stringify(c)); } catch (e) {} }
+
   function fillPreviewArt(el, id) {
     if (!el) return;
     if (use3DEngine() && window.CW3D.preview) {
@@ -2108,7 +2113,25 @@
       const c3 = characters[id] || characters.rai;
       el.style.setProperty('--fighter-color', c3.color);
       el.dataset.characterId = id;
-      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt' });
+      // Costume color picker (battle setup previews only): ◀ ▶ cycles the fighter's color slot for that side
+      const side = el.id === 'battleP1PreviewArt' ? 'p1' : el.id === 'battleSidePreviewArt' ? 'p2' : null;
+      const pal = side ? costumePalette(side, id) : 0;
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal });
+      if (side && !isTrainingDummyId(id) && window.CW3D.palettes) {
+        let pick = el.querySelector('.cw3d-colorpick');
+        if (!pick) {
+          pick = document.createElement('div'); pick.className = 'cw3d-colorpick';
+          pick.innerHTML = '<button type="button" data-d="-1" aria-label="Previous color">◀</button><span></span><button type="button" data-d="1" aria-label="Next color">▶</button>';
+          pick.addEventListener('click', ev => {
+            const b = ev.target.closest('button'); ev.stopPropagation(); if (!b) return;
+            const cid = el.dataset.characterId, n = window.CW3D.palettes.length;
+            setCostumePalette(side, cid, (costumePalette(side, cid) + Number(b.dataset.d) + n) % n);
+            fillPreviewArt(el, cid);
+          });
+          el.appendChild(pick);
+        }
+        pick.querySelector('span').textContent = `COLOR ${pal + 1} · ${window.CW3D.palettes[pal].toUpperCase()}`;
+      }
       return;
     }
     const visualId = isTrainingDummyId(id) ? trainingDummyVariantKey() : id;
@@ -3845,6 +3868,7 @@
     window.CW3D.start({
       root, base: './',
       teams: [o.p1Ids.slice(), o.p2Ids.slice()],
+      palettes: o.isStory ? null : [o.p1Ids.map(id => costumePalette('p1', id)), o.p2Ids.map(id => costumePalette('p2', id))], // story keeps canon colors
       ai, aiLevel,
       training: o.isTraining, trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },

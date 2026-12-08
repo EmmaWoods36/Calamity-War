@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildFighterModel, lookFor, setFormVisual } from './characters3d.js';
+import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
 import { POSES, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
 import { FX } from './fx.js';
@@ -271,7 +271,8 @@ function start(cfg) {
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
 
   // Models
-  const models = sim.sides.map(sd => sd.team.map(f => { const m = buildFighterModel(f.id); scene.add(m); m.visible = false; return m; }));
+  const palettes = resolvePalettes(cfg.teams, cfg.palettes);
+  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { const m = buildFighterModel(f.id, palettes[s][i]); scene.add(m); m.visible = false; return m; }));
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
   ctx = {
@@ -287,6 +288,16 @@ function start(cfg) {
   running = true;
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
+}
+
+// Costume colors: requested slots, then mirror matches (same fighter on both sides) get a different slot automatically.
+function resolvePalettes(teams, req) {
+  const out = teams.map((t, s) => t.map((id, i) => (req && req[s] && Number.isInteger(req[s][i]) ? req[s][i] : 0) % PALETTES.length));
+  teams[1].forEach((id, i) => {
+    const used = teams[0].map((x, j) => x === id ? out[0][j] : -1).filter(x => x >= 0);
+    if (used.includes(out[1][i])) { let k = 1; while (used.includes(k) && k < PALETTES.length - 1) k++; out[1][i] = k; }
+  });
+  return out;
 }
 
 function stop() {
@@ -564,7 +575,7 @@ function poseFor(f, out, time) {
   const base = POSES[STANCE_BY_ARCH[f.arch] || 'stance'];
   let p = base, alpha = .3, rootRx = 0;
   switch (f.state) {
-    case 'intro': p = POSES.taunt; alpha = .08; break;
+    case 'intro': p = f.arch === 'striker' || f.arch === 'mystic' ? (idHash(f.id) % 2 ? POSES.introBow : POSES.taunt) : (idHash(f.id) % 2 ? POSES.introPoint : POSES.taunt); alpha = .08; break;
     case 'stand':
       if (f.crouch) p = f.guarding ? POSES.crouchGuard : POSES.crouch;
       else if (f.guarding) p = POSES.guard;
@@ -602,7 +613,7 @@ function poseFor(f, out, time) {
       const anim = sc.blade ? (n % 2 ? 'slash' : 'slash2') : sc.kicks && n % 3 === 2 ? 'roundhouse' : n % 4 === 3 ? 'hook' : 'rush';
       p = sampleAnim(anim, cyc, out); alpha = .6; break;
     }
-    case 'victory': p = POSES.victory; alpha = .12; break;
+    case 'victory': p = f.arch === 'blade' || f.arch === 'assassin' ? POSES.victoryShoulder : f.arch === 'brute' ? POSES.victoryCross : idHash(f.id) % 3 === 0 ? POSES.victoryCross : POSES.victory; alpha = .12; break;
     case 'vanishRec': p = base; alpha = .5; break;
   }
   return { p, alpha, rootRx };
@@ -687,6 +698,35 @@ function updateGhosts(dt) {
   for (const id in ctx.ghosts) for (const g of ctx.ghosts[id]) { if (g.userData.life > 0) { g.userData.life -= dt; g.userData.mat.opacity = Math.max(0, g.userData.life / .32) * .45; g.visible = g.userData.life > 0; } }
 }
 
+// Facial expression from fight state (expression sheets: neutral, determination, anger, shout, exertion, pain, surprise, worry, smile, confidence)
+function exprFor(f, mv, fs) {
+  switch (f.state) {
+    case 'ko': case 'down': return f.hp <= 0 ? 'ko' : 'pain';
+    case 'victory': return 'smile';
+    case 'intro': return 'confident';
+    case 'hit': case 'launched': case 'thrown': return f.flash > 3 && f.hitstun > 30 ? 'surprise' : 'pain';
+    case 'block': return 'exert';
+    case 'charge': return 'exert';
+    case 'rushing': case 'throwing': return 'shout';
+    case 'attack': {
+      if (!mv) return 'anger';
+      if (mv.super || mv.buff === 'transform' || mv.beam) return 'shout';
+      const active = f.mf >= fs[0] && f.mf <= fs[0] + fs[1];
+      if (active) return (mv.pow || 1) >= 1.3 || mv.cost ? 'shout' : 'anger';
+      return 'determined';
+    }
+    case 'getup': return 'exert';
+    default: return f.hp / f.maxHp < .25 ? 'concern' : 'determined';
+  }
+}
+function blinkNow(m, f, dt) {
+  if (f.state === 'ko' || f.state === 'hit' || f.state === 'attack' || f.state === 'rushing') return false;
+  const u = m.userData; u.blinkT = (u.blinkT ?? 1 + Math.random() * 3) - dt;
+  if (u.blinkT < -.1) u.blinkT = 2 + Math.random() * 3.5;
+  return u.blinkT < 0;
+}
+const idHash = id => [...id].reduce((a, c) => a + c.charCodeAt(0), 0);
+
 // Transformation visuals follow the sim's buff list (works identically for host, guest and replays).
 function formOf(f) {
   if (f.db && f.db.suppress > 0) return null; // Cancel suppresses Kekku states visually too
@@ -746,6 +786,7 @@ function updateModels(dt) {
       // transformation / buff visuals (derived from sim state so the online guest matches the host)
       syncForm(m, f);
       moveFX(f, m, kmv, kfs, s, i);
+      setExpression(m, exprFor(f, kmv, kfs), blinkNow(m, f, dt));
       const { p, alpha, rootRx } = poseFor(f, ctx.poseTmp, time);
       m.rotation.x += (rootRx - m.rotation.x) * .25;
       const rig = m.userData.rig;
@@ -772,7 +813,7 @@ function updateModels(dt) {
       for (const h of rig.hairStrands) { h.pivot.rotation.x = h.rx + Math.min(.6, speed * .05) + (f.vy < -2 ? -.5 : f.vy > 2 ? .4 : 0) + Math.sin(time * 3 + h.len * 9) * .04 + (f.state === 'charge' || rig.floatHair ? -1.1 + (rig.floatHair ? Math.sin(time * 4 + h.len * 7) * .25 : 0) : 0); }
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
-      if (rig.drawnBlade) rig.drawnBlade.visible = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade));
+      if (rig.drawnBlade) rig.drawnBlade.visible = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
       // trails
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
@@ -817,6 +858,7 @@ function updateModels(dt) {
 
 function updateCamera(dt) {
   const { sim, camera } = ctx;
+  if (ctx.camOverride) { camera.position.copy(ctx.camOverride.pos); camera.lookAt(ctx.camOverride.look); return; } // test captures only
   const a = sim.f(0), b = sim.f(1);
   const mid = _a.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
   const ax = b.x - a.x, az = b.z - a.z, sep = Math.hypot(ax, az) || .001;
@@ -952,16 +994,17 @@ function pvInit() {
   pv.ring = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 48), new THREE.MeshBasicMaterial({ color: '#ff4a6a', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   pv.ring.rotation.x = -Math.PI / 2; pv.ring.position.y = .01; pv.scene.add(pv.ring);
 }
-function pvModel(id) {
-  if (!pv.models.has(id)) { const m = buildFighterModel(id); m.visible = false; pv.scene.add(m); pv.models.set(id, m); }
-  return pv.models.get(id);
+function pvModel(id, palette = 0) {
+  const key = id + ':' + palette;
+  if (!pv.models.has(key)) { const m = buildFighterModel(id, palette); m.visible = false; pv.scene.add(m); pv.models.set(key, m); }
+  return pv.models.get(key);
 }
 function preview(canvas, id, opts = {}) {
   if (!canvas) return;
   pvInit();
   let e = pv.list.find(x => x.canvas === canvas);
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
-  e.id = id; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
+  e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
 }
 const PV_STANCE = { striker: 'stance', blade: 'stanceBlade', assassin: 'stanceBlade', brute: 'stanceBrute', mystic: 'stanceMystic', dummy: 'stance' };
@@ -975,7 +1018,7 @@ function pvLoop(now) {
   pv.t += .033;
   for (const e of pv.list) {
     if (!e.canvas.offsetParent) continue;
-    const m = pvModel(e.id); const L = lookFor(e.id); const rig = m.userData.rig;
+    const m = pvModel(e.id, e.palette); const L = lookFor(e.id); const rig = m.userData.rig;
     pv.models.forEach(o => o.visible = false); m.visible = true;
     e.angle += .012;
     m.rotation.y = Math.sin(e.angle) * .7 + (e.mirror ? -.35 : .35);
@@ -983,6 +1026,7 @@ function pvLoop(now) {
     const p = lerpPose(base, base, 0, ctx_pose);
     p.chest[0] += Math.sin(pv.t * 3) * .04; p.hy += Math.sin(pv.t * 3) * .01;
     applyPose(rig, p, .25, L.h / 178);
+    setExpression(m, 'confident', (pv.t + e.angle) % 3.4 < .1);
     for (const h of rig.hairStrands) h.pivot.rotation.x = h.rx + Math.sin(pv.t * 2 + h.len * 9) * .05;
     for (const c of rig.cloth) c.pivot.rotation.x = .06 + Math.sin(pv.t * 2 + c.base) * .04;
     pv.rim.color.set(L.aura); pv.ring.material.color.set(L.aura);
@@ -1008,5 +1052,5 @@ function debugStep(n, p1 = {}, renderEach = true) {
     if (renderEach) { ctx.time += STEP; render(STEP); }
   }
 }
-window.CW3D = { debugStep, start, stop, preview, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));
