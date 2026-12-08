@@ -367,3 +367,45 @@
 .vs4-side.p2 .vs4-tag::before { background: radial-gradient(ellipse at 70% 50%, rgba(3, 1, 6, .75), transparent 72%); }
 .vs4-tag b, .vs4-tag small { text-shadow: 0 .1cqw .4cqw #000, 0 0 1cqw #000; }
 .vs4.flash::after { animation-duration: .16s !important; }
+
+/* ============================================================ v0.79 opening player bar + Gallery cut scenes */
+#cwOpening .bar { position: absolute; left: 4%; right: 4%; bottom: 3.5%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; opacity: 0; transition: opacity .35s; pointer-events: none; }
+#cwOpening.ui .bar, #cwOpening.is-paused .bar { opacity: 1; pointer-events: auto; }
+#cwOpening:not(.gallery) .bar { right: 18%; }
+#cwOpening .act { font: 700 12px/1 Cinzel, Georgia, serif; letter-spacing: .22em; color: #f1e6ff; text-shadow: 0 0 10px #8a2cff, 0 2px 3px #000; white-space: nowrap; }
+#cwOpening .track { position: relative; height: 5px; background: rgba(255, 255, 255, .18); border-radius: 3px; cursor: pointer; }
+#cwOpening .track:hover { height: 8px; }
+#cwOpening .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: linear-gradient(90deg, #ff3a3a, #b44dff); box-shadow: 0 0 10px #b44dff; }
+#cwOpening .mark { position: absolute; top: 50%; width: 10px; height: 10px; transform: translate(-50%, -50%) rotate(45deg); background: #120018; border: 1px solid #e2b8ff; }
+#cwOpening .time { font: 600 11px/1 system-ui; letter-spacing: .1em; color: rgba(255, 255, 255, .7); white-space: nowrap; }
+#cwOpening .paused { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; color: rgba(255, 255, 255, .8); text-shadow: 0 0 30px #8a2cff; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#cwOpening.is-paused .paused { opacity: 1; }
+#cwOpening .skip { opacity: .4; } #cwOpening.ui .skip { opacity: .85; }
+.cw-cutscenes { position: absolute; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, rgba(20, 4, 34, .82), rgba(3, 1, 6, .94)); animation: cwOpenIn .3s ease-out; }
+.cw-cs-panel { width: min(980px, 92vw); padding: 26px 30px 24px; border: 1px solid rgba(200, 150, 255, .35); background: linear-gradient(180deg, rgba(22, 10, 34, .92), rgba(8, 4, 14, .95)); box-shadow: 0 0 60px rgba(120, 40, 255, .25), inset 0 0 0 1px rgba(255, 255, 255, .04); }
+.cw-cs-panel .kicker { font: 700 11px/1 system-ui; letter-spacing: .4em; color: #c79cff; margin-bottom: 16px; }
+.cw-cs-card { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+.cw-cs-card .poster { position: relative; aspect-ratio: 16 / 9; border: 2px solid #b47aff; background-size: cover; background-position: center; cursor: pointer; padding: 0; box-shadow: 0 0 24px rgba(180, 77, 255, .5); }
+.cw-cs-card .poster i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 54px; color: #fff; text-shadow: 0 0 20px #b44dff, 0 0 40px #000; background: radial-gradient(circle, rgba(0, 0, 0, .35), transparent 60%); transition: transform .2s; }
+.cw-cs-card .poster:hover i { transform: scale(1.15); }
+.cw-cs-card .meta small { font: 700 11px/1 system-ui; letter-spacing: .3em; color: #9d8ab2; text-transform: uppercase; }
+.cw-cs-card .meta h2 { margin: 8px 0 6px; font: 900 clamp(22px, 3vw, 34px)/1.05 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 0 16px rgba(170, 80, 255, .7); }
+.cw-cs-card .meta > span { font: 600 13px/1.4 Georgia, serif; color: #cfc2dc; }
+.cw-cs-card .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.cw-cs-card .actbtn { position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border: 1px solid rgba(255, 255, 255, .25); cursor: pointer; padding: 0; text-align: left; overflow: hidden; }
+.cw-cs-card .actbtn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, .85)); }
+.cw-cs-card .actbtn b, .cw-cs-card .actbtn em { position: absolute; left: 8px; z-index: 1; color: #fff; }
+.cw-cs-card .actbtn b { bottom: 22px; font: 800 9px/1 system-ui; letter-spacing: .3em; color: #d9a6ff; }
+.cw-cs-card .actbtn em { bottom: 7px; font: 700 12px/1 Cinzel, Georgia, serif; font-style: normal; }
+.cw-cs-card .actbtn:hover { border-color: #d9a6ff; box-shadow: 0 0 14px rgba(180, 77, 255, .7); }
+.cw-cs-panel .row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 22px; }
+.cw-cs-panel .row button { padding: 10px 20px; font: 800 12px/1 system-ui; letter-spacing: .25em; cursor: pointer; color: #fff; background: rgba(0, 0, 0, .4); border: 1px solid rgba(255, 255, 255, .35); }
+.cw-cs-panel .row .play { background: linear-gradient(180deg, #7a1fd0, #3d0a7a); border-color: #d9a6ff; box-shadow: 0 0 16px rgba(180, 77, 255, .6); }
+@media (max-width: 760px) { .cw-cs-card { grid-template-columns: 1fr; } .cw-cs-panel { padding: 16px; } }
+
+/* versus name colors: one color per side. Player 1 = red, Player 2 = purple (leaders and supports alike) */
+.vs4 .vs4-side.p1 .vs4-name b, .vs4 .vs4-side.p1 .vs4-name.sup.s1 b, .vs4 .vs4-side.p1 .vs4-name.sup.s2 b { background: linear-gradient(180deg, #ff6a4a, #d11f24 55%, #8a0c12) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .22cqw 0 rgba(0, 0, 0, .7)) drop-shadow(0 0 1cqw rgba(255, 40, 30, .45)) !important; }
+.vs4 .vs4-side.p2 .vs4-name b { background: linear-gradient(180deg, #d2a2ff, #9a52ff 55%, #5a1fb0) !important; -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .22cqw 0 rgba(0, 0, 0, .7)) drop-shadow(0 0 1cqw rgba(160, 80, 255, .45)) !important; }
+.vs4 .vs4-side.p1 .vs4-name small i { background: #e33 !important; box-shadow: 0 0 .6cqw #f44 !important; }
+.vs4 .vs4-side.p2 .vs4-name small i { background: #a05aff !important; box-shadow: 0 0 .6cqw #b47aff !important; }
+#cwOpening.gallery .skip { top: 4%; bottom: auto; right: 3%; }

@@ -156,8 +156,25 @@ class HUD {
       }
       if (this.moveT[s] > 0 && --this.moveT[s] === 0) this.moveNames[s].classList.remove('on');
       if (sd.team.length > 1) {
-        if (h.teamEls.length !== sd.team.length) { h.team.innerHTML = ''; h.teamEls = sd.team.map(m => { const t = el('div', 'cw3d-mate', h.team); t.style.backgroundImage = this.portrait(m.id); el('i', '', t); return t; }); }
-        sd.team.forEach((m, i) => { const t = h.teamEls[i]; t.classList.toggle('active', i === sd.active); t.classList.toggle('dead', m.hp <= 0); t.firstChild.style.width = (Math.max(0, m.hp) / m.maxHp * 100) + '%'; });
+        if (h.teamEls.length !== sd.team.length) {
+          // v0.79: one card per teammate (like Amber's HUD mockup): numbered portrait + that fighter's own health bar
+          h.team.innerHTML = '';
+          h.teamEls = sd.team.map((m, i) => {
+            const t = el('div', 'cw3d-mate', h.team);
+            const pic = el('div', 'pic', t); pic.style.backgroundImage = this.portrait(m.id);
+            el('b', 'n', t).textContent = String(i + 1); el('span', 'ko', t).textContent = 'KO';
+            const bar = el('div', 'hp', t); t._fill = el('i', '', bar); t._pct = el('em', '', t);
+            return t;
+          });
+          const human = s === 0 || !(ctx && ctx.brains && ctx.brains[1]);
+          if (human) { const k = el('div', 'cw3d-swap', h.team); k.textContent = s === 0 ? 'Q / E  SWITCH' : '0  SWITCH'; }
+        }
+        sd.team.forEach((m, i) => {
+          const t = h.teamEls[i], pct = Math.max(0, m.hp) / m.maxHp;
+          t.classList.toggle('active', i === sd.active); t.classList.toggle('dead', m.hp <= 0);
+          t._fill.style.width = (pct * 100).toFixed(1) + '%'; t._fill.classList.toggle('low', pct < .3);
+          t._pct.textContent = m.hp > 0 ? Math.ceil(pct * 100) + '%' : '';
+        });
       }
       const c = this.combos[s];
       if (f.combo >= 2 && f.comboShow > 0) { c.innerHTML = `<b>${f.combo}</b><span>HITS</span><small>${f.comboDmg} DMG</small>`; c.classList.add('on'); c.style.setProperty('--aura', f.aura); }

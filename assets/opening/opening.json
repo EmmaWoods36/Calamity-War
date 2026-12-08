@@ -1,4 +1,13 @@
 {
-  "enabled": false,
-  "video": "opening.mp4"
+  "enabled": true,
+  "video": "opening.mp4",
+  "poster": "poster.jpg",
+  "title": "Legacy Demands War",
+  "subtitle": "Opening · 1st draft",
+  "acts": [
+    { "t": 0, "name": "Introduction", "thumb": "act1.jpg" },
+    { "t": 30.042, "name": "Badge Trials", "thumb": "act2.jpg" },
+    { "t": 60.084, "name": "Coming Calamity", "thumb": "act3.jpg" },
+    { "t": 90.126, "name": "Grand Finale", "thumb": "act4.jpg" }
+  ]
 }

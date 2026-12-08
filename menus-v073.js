@@ -97,39 +97,96 @@
   };
 })();
 
-// ===================================================================== OPENING CINEMATIC (fullscreen, skippable)
-// Drop the finished video in assets/opening/ and enable it in opening.json. It plays once per session right after the
-// Emma Woods splash, then fades into the main menu. Skip: button, Esc, Enter, Space, or tap.
+// ===================================================================== OPENING CINEMATIC (fullscreen, skippable, replayable)
+// assets/opening/opening.json describes the video (+ poster, title and acts). It plays once per session right after the
+// Emma Woods splash and fades into the main menu. Skip: button, Esc, Enter, Space or tap. Gallery > Cut Scenes replays
+// it from the start or from any act, with a chapter bar, pause and seeking.
 (function () {
   'use strict';
-  // assets/opening/opening.json: { "enabled": true, "video": "opening.mp4" }; set enabled when the video is added.
-  let found = null, checked = false;
-  const check = fetch('assets/opening/opening.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-    .then(cfg => { found = cfg && cfg.enabled && cfg.video ? 'assets/opening/' + cfg.video : null; checked = true; if (found && !sessionStorage.getItem('cw.openingPlayed')) window.CWOpeningPending = true; });
+  let cfg = null, found = null, checked = false;
+  const base = 'assets/opening/';
+  const check = fetch(base + 'opening.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    .then(c => { cfg = c; found = c && c.enabled && c.video ? base + c.video : null; checked = true; if (found && !sessionStorage.getItem('cw.openingPlayed')) window.CWOpeningPending = true; });
+  const acts = () => (cfg && Array.isArray(cfg.acts) ? cfg.acts : []);
+  const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
-  function play(force) {
-    if (!found || (!force && sessionStorage.getItem('cw.openingPlayed'))) { window.CWOpeningPending = false; return false; }
-    sessionStorage.setItem('cw.openingPlayed', '1');
-    const wrap = document.createElement('div'); wrap.id = 'cwOpening';
-    wrap.innerHTML = `<video playsinline preload="auto"></video><button type="button" class="skip">SKIP ▸▸</button><button type="button" class="sound" hidden>🔊 TAP FOR SOUND</button>`;
+  function play(opts = {}) {
+    const gallery = !!opts.gallery;
+    if (!found || (!opts.force && !gallery && sessionStorage.getItem('cw.openingPlayed'))) { window.CWOpeningPending = false; return false; }
+    if (!gallery) sessionStorage.setItem('cw.openingPlayed', '1');
+    document.getElementById('cwOpening')?.remove();
+    const wrap = document.createElement('div'); wrap.id = 'cwOpening'; if (gallery) wrap.classList.add('gallery');
+    wrap.innerHTML = `<video playsinline preload="auto"></video>
+      <div class="bar"><div class="act"></div><div class="track"><i class="fill"></i>${acts().map((a, i) => `<b class="mark" data-i="${i}" title="${a.name}"></b>`).join('')}</div><div class="time"></div></div>
+      <button type="button" class="skip">${gallery ? 'CLOSE ✕' : 'SKIP ▸▸'}</button><button type="button" class="sound" hidden>🔊 TAP FOR SOUND</button><div class="paused">❚❚</div>`;
     document.body.appendChild(wrap);
     const v = wrap.querySelector('video'); v.src = found;
+    if (cfg.poster) v.poster = base + cfg.poster;
+    const track = wrap.querySelector('.track'), fill = wrap.querySelector('.fill'), actEl = wrap.querySelector('.act'), timeEl = wrap.querySelector('.time');
+    v.addEventListener('loadedmetadata', () => {
+      const d = v.duration || 120;
+      wrap.querySelectorAll('.mark').forEach(m => { m.style.left = (acts()[m.dataset.i].t / d * 100) + '%'; });
+      if (opts.at) v.currentTime = opts.at;
+    });
+    const actAt = t => { let k = 0; acts().forEach((a, i) => { if (t >= a.t - .05) k = i; }); return k; };
+    let lastAct = -1;
+    v.addEventListener('timeupdate', () => {
+      const d = v.duration || 120; fill.style.width = (v.currentTime / d * 100) + '%'; timeEl.textContent = `${fmt(v.currentTime)} / ${fmt(d)}`;
+      const k = actAt(v.currentTime);
+      if (k !== lastAct && acts()[k]) { lastAct = k; actEl.textContent = `ACT ${k + 1} · ${acts()[k].name.toUpperCase()}`; wake(); }
+    });
+    // controls fade in on mouse move / tap and fade out again
+    let hideT = 0; const wake = () => { wrap.classList.add('ui'); clearTimeout(hideT); hideT = setTimeout(() => wrap.classList.remove('ui'), 2600); };
+    wrap.addEventListener('mousemove', wake); wake();
+    track.addEventListener('click', ev => { const r = track.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (v.duration || 120); ev.stopPropagation(); wake(); });
+    const seekAct = dir => { const k = Math.max(0, Math.min(acts().length - 1, actAt(v.currentTime + (dir > 0 ? .1 : -2)) + dir)); if (acts()[k]) v.currentTime = acts()[k].t; wake(); };
+    const toggle = () => { if (v.paused) v.play().catch(() => {}); else v.pause(); wrap.classList.toggle('is-paused', v.paused); wake(); };
+    v.addEventListener('click', () => { if (gallery) toggle(); else wake(); });
     let done = false;
     const end = () => {
       if (done) return; done = true; wrap.classList.add('out');
       document.removeEventListener('keydown', key, true);
-      setTimeout(() => { wrap.remove(); window.CWOpeningPending = false; document.dispatchEvent(new CustomEvent('cwOpeningEnd')); }, 700);
+      setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); wrap.remove(); window.CWOpeningPending = false; document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery } })); }, 700);
     };
-    const key = ev => { if (['Escape', 'Enter', ' ', 'Spacebar'].includes(ev.key)) { ev.preventDefault(); ev.stopPropagation(); end(); } };
+    const key = ev => {
+      if (gallery) {
+        if (ev.key === 'Escape') end(); else if (ev.key === ' ' || ev.key === 'Spacebar' || ev.key === 'Enter') toggle();
+        else if (ev.key === 'ArrowRight') seekAct(1); else if (ev.key === 'ArrowLeft') seekAct(-1); else return;
+      } else if (['Escape', 'Enter', ' ', 'Spacebar'].includes(ev.key)) end(); else return;
+      ev.preventDefault(); ev.stopPropagation();
+    };
     document.addEventListener('keydown', key, true);
     wrap.querySelector('.skip').addEventListener('click', ev => { ev.stopPropagation(); end(); });
     const snd = wrap.querySelector('.sound');
     snd.addEventListener('click', ev => { ev.stopPropagation(); v.muted = false; snd.hidden = true; });
     v.addEventListener('ended', end); v.addEventListener('error', end);
     v.play().catch(() => { v.muted = true; snd.hidden = false; v.play().catch(end); }); // browsers block autoplay with sound until a tap
-    document.dispatchEvent(new CustomEvent('cwOpeningStart'));
+    document.dispatchEvent(new CustomEvent('cwOpeningStart', { detail: { gallery } }));
     return true;
   }
   document.addEventListener('emmaWoodsSplashComplete', () => { if (checked) play(); else check.then(() => play()); });
-  window.CWOpening = { play: () => play(true), available: () => !!found };
+
+  // Gallery > Cut Scenes: a card for each cinematic (only the opening so far), playable from the start or from an act.
+  function showCutscenes(host) {
+    check.then(() => {
+      host = host || document.getElementById('galleryScreen'); if (!host) return;
+      host.querySelector('.cw-cutscenes')?.remove();
+      const p = document.createElement('div'); p.className = 'cw-cutscenes';
+      if (!found) p.innerHTML = `<div class="cw-cs-panel"><h2>Cut Scenes</h2><p>No cinematics yet.</p><button type="button" class="close">CLOSE</button></div>`;
+      else p.innerHTML = `<div class="cw-cs-panel"><div class="kicker">GALLERY · CUT SCENES</div>
+        <div class="cw-cs-card"><button type="button" class="poster" style="background-image:url('${base}${cfg.poster || ''}')"><i>▶</i></button>
+          <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic · 2:00</span>
+            <div class="acts">${acts().map((a, i) => `<button type="button" class="actbtn" data-t="${a.t}" style="background-image:url('${base}${a.thumb || cfg.poster}')"><b>ACT ${i + 1}</b><em>${a.name}</em></button>`).join('')}</div></div></div>
+        <div class="row"><button type="button" class="play">▶ PLAY OPENING</button><button type="button" class="close">CLOSE</button></div></div>`;
+      host.appendChild(p);
+      const close = () => p.remove();
+      p.addEventListener('click', ev => { if (ev.target === p) close(); });
+      p.querySelectorAll('.close').forEach(b => b.addEventListener('click', close));
+      p.querySelector('.poster')?.addEventListener('click', () => play({ gallery: true }));
+      p.querySelector('.play')?.addEventListener('click', () => play({ gallery: true }));
+      p.querySelectorAll('.actbtn').forEach(b => b.addEventListener('click', () => play({ gallery: true, at: Number(b.dataset.t) })));
+    });
+  }
+  window.CWOpening = { play: (at) => play({ gallery: true, at }), available: () => !!found };
+  window.CWCutscenes = { show: showCutscenes };
 })();

@@ -1,3 +1,33 @@
+# Calamity War v0.79 — Opening Cinematic, Gallery Cut Scenes, Team HUD, Versus Fixes
+
+Date: 2026-12-08
+
+## Opening cinematic ("Legacy Demands War", 1st draft)
+- **When it plays:** fullscreen, once per session, right after the Emma Woods splash, then it fades into the main menu with the menu music starting after it.
+- **Skip:** the SKIP button, Esc, Enter or Space.
+- **Chapter bar:** appears when you move the mouse, showing the current act (Introduction, Badge Trials, Coming Calamity, Grand Finale), act markers, a seekable progress bar and the time.
+- **Gallery > Cut Scenes:** this now holds the opening, with a poster, a PLAY OPENING button and four act buttons that jump straight to each act.
+- **Replay controls:** Space or a click pauses, ← → jump between acts, and Esc closes back to the Gallery. Menu music pauses while it plays and resumes after.
+- **Streaming:** the video is remuxed so it starts streaming right away.
+
+## Team fights: HUD
+- **Team cards:** each team now shows a card per fighter, like the HUD mockup: a numbered portrait and that fighter's own health bar and percentage.
+  - The active fighter is highlighted.
+  - Knocked-out fighters are greyed out with a KO stamp.
+  - The switch key is shown (Q / E for Player 1, 0 for Player 2 when human).
+- **Already in the engine, now visible:** every teammate keeps independent health. When one is knocked out, the next living teammate jumps in, and the round only ends when the whole team is down. Switching works from neutral stance.
+
+## Versus screen
+- **Labels:** LEADER and SUPPORT tags removed.
+- **Name colors:** one color per side. Everyone on Player 1's team is red, everyone on Player 2's team is purple.
+- **Spacing:** leader names sit higher and supports a bit lower and smaller, so no name lands on another fighter's face.
+- **Akila:** his afro is back (the cut-out models lost it against the dark background).
+- **Semuda:** her braids are complete.
+- **Yuta:** his eye is fixed (one model had punched a hole through it).
+- **Frame traces:** the top edge of the card art is trimmed so no frame ornaments peek through.
+
+---
+
 # Calamity War v0.78 — Versus Screen Rebuilt From Amber's READY? Mockup
 
 Date: 2026-12-08

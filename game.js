@@ -2776,10 +2776,10 @@
       const supCx = sups.length === 1 ? [p1 ? 16 : 84] : (p1 ? [11.5, 29.5] : [70.5, 88.5]);
       return `<div class="vs4-side ${s}">
         <div class="vs4-aura"></div>
-        ${fig(lead, 'lead', lcx, lw, solo ? 31 : 28)}
-        <div class="vs4-name lead" style="left:${(lcx + (p1 ? -4 : 4)).toFixed(1)}%;top:${solo ? 60 : 51}%"><b style="font-size:${fit(nm(lead), solo ? 7 : 6.2, 8)}cqw">${nm(lead)}</b><small><i></i>LEADER</small></div>
-        ${sups.map((id, i) => fig(id, 'sup s' + (i + 1), supCx[i], 18, 75)).join('')}
-        ${sups.map((id, i) => `<div class="vs4-name sup s${i + 1}" style="left:${supCx[i]}%;top:89.5%"><b style="font-size:${fit(nm(id), 3.4, 7)}cqw">${nm(id)}</b><small><i></i>SUPPORT</small></div>`).join('')}
+        ${fig(lead, 'lead', lcx, lw, solo ? 31 : 25)}
+        <div class="vs4-name lead" style="left:${(lcx + (p1 ? -4 : 4)).toFixed(1)}%;top:${solo ? 62 : 45.5}%"><b style="font-size:${fit(nm(lead), solo ? 7 : 6, 8)}cqw">${nm(lead)}</b></div>
+        ${sups.map((id, i) => fig(id, 'sup s' + (i + 1), supCx[i], 16, 77)).join('')}
+        ${sups.map((id, i) => `<div class="vs4-name sup s${i + 1}" style="left:${supCx[i]}%;top:91%"><b style="font-size:${fit(nm(id), 3.1, 7)}cqw">${nm(id)}</b></div>`).join('')}
         <div class="vs4-tag"><img src="${U}emb${p1 ? 1 : 2}.webp" alt=""><img class="rule" src="${U}rule${p1 ? 1 : 2}.webp" alt=""><b>${label}</b><small>${sub}</small></div>
       </div>`;
     };
@@ -2906,7 +2906,7 @@
 
   function showGalleryPlaceholder(kind) {
     const labels = {
-      cutscenes: 'Cut Scenes placeholder: later this will show story CGs, intro sequences, win scenes, and unlocked cinematics.',
+      cutscenes: 'Cut Scenes: the opening cinematic lives here.',
       extras: 'Extras placeholder: later this can hold bonus art, credits, concepts, music tests, and unlockables.'
     };
     showGalleryHub(labels[kind] || t('galleryChoose'));
@@ -3063,7 +3063,7 @@
       if (action === 'gallery') showGalleryHub();
       if (action === 'gallery-characters') { renderRoster(); updateSelectedPanel(state.selected); showScreen('select'); }
       if (action === 'gallery-stages') { renderGallery(); showScreen('stageGallery'); }
-      if (action === 'gallery-cutscenes') showGalleryPlaceholder('cutscenes');
+      if (action === 'gallery-cutscenes') { if (window.CWCutscenes) window.CWCutscenes.show(document.getElementById('galleryScreen')); else showGalleryPlaceholder('cutscenes'); }
       if (action === 'gallery-extras') showGalleryPlaceholder('extras');
       if (action === 'options') showScreen('options');
       if (action === 'stage-back') { renderStageSelect(); showScreen('stageSelect'); }
@@ -4832,7 +4832,8 @@
   }
   // v0.74: if the opening cinematic plays, start menu music after it instead
   document.addEventListener('emmaWoodsSplashComplete', () => { if (window.CWOpeningPending) return; armMusicForSplash(); });
-  document.addEventListener('cwOpeningEnd', armMusicForSplash);
+  document.addEventListener('cwOpeningEnd', ev => { if (musicArmed) updateMusicForScreen(state.screen); else armMusicForSplash(); });
+  document.addEventListener('cwOpeningStart', () => { try { stopMusic(); } catch (e) {} }); // the cinematic has its own soundtrack
   // Fallback: if splash event already fired, arm on first interaction
   if (!document.getElementById('emma-woods-splash')) {
     armMusicForSplash();
