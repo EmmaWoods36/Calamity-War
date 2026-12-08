@@ -555,7 +555,8 @@ export class Sim {
     if (m.gaugeBoost && f.g >= 100) { f.useMul = m.gaugeBoost === 'pressure' ? 1.4 : 1.5; f.boosted = true; if (m.gaugeBoost === 'pressure') f.g = 0; } else f.boosted = false;
     if (!m.air && !m.rise && !m.leap) { f.vx *= .3; f.vz *= .3; }
     if (m.cost || m.super) this.emit({ t: 'special', s: f.side, move: name, label: m.label || name });
-    if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.super === 3 ? 44 : 30; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
+    if (m.buff === 'transform') { this.superFreeze = s + 18; this.superOwner = f.side; this.emit({ t: 'transformStart', s: f.side, label: m.label, overflow: f.kit.transform.overflow || null, color: f.kit.transform.visual?.aura || f.aura, dur: s }); }
+    else if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.super === 3 ? 44 : 30; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
     else if (m.super === 1) { this.superFreeze = 14; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: 1, label: m.label }); }
     if (m.autoTransform && f.kit?.transform && !f.transformT) this.addBuff(f, Object.assign({}, f.kit.transform, { id: 'transform', form: f.kit.transform.id }), true);
     // Rikku watches: copy the opponent's special (weaker)

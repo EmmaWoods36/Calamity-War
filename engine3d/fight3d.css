@@ -127,3 +127,31 @@
 .cw3d-moves .cw3d-ident{margin:0 0 6px;opacity:.85;font-size:13px}
 .cw3d-moves table+table{margin-top:6px}
 @media (max-width:700px){.cw3d-movename{font-size:15px;top:24%}.cw3d-movename.super{font-size:20px}.cw3d-gauge{width:38%}}
+
+/* ---- v0.72 super cut-in + transformation title card ---- */
+.cw3d-cutin{position:absolute;left:-10%;right:-10%;top:30%;height:30%;pointer-events:none;opacity:0;--aura:#fff;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 12%,rgba(0,0,0,.82) 88%,transparent);transform:skewY(-6deg) scaleY(0);transform-origin:center;
+  border-top:3px solid var(--aura);border-bottom:3px solid var(--aura);box-shadow:0 0 40px var(--aura);overflow:hidden}
+.cw3d-cutin .art{position:absolute;top:-40%;bottom:-40%;width:42%;background-size:cover;background-position:50% 22%;filter:saturate(1.2) contrast(1.1);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);transform:skewY(6deg)}
+.cw3d-cutin.s0 .art{left:12%}.cw3d-cutin.s1 .art{right:12%}
+.cw3d-cutin .txt{position:absolute;top:50%;transform:translateY(-50%) skewY(6deg);font:900 clamp(16px,2.8vw,38px)/1.05 Cinzel,Georgia,serif;letter-spacing:.08em;color:#fff;
+  -webkit-text-stroke:1.5px #000;text-shadow:0 0 18px var(--aura),0 4px 0 #000;white-space:nowrap}
+.cw3d-cutin.s0 .txt{left:52%}.cw3d-cutin.s1 .txt{right:52%;text-align:right}
+.cw3d-cutin .txt{max-width:36%;white-space:normal}
+.cw3d-cutin::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 22px,rgba(255,255,255,.06) 22px 24px);animation:cw3dCutLines .5s linear infinite}
+.cw3d-cutin.on{animation:cw3dCutin 1.2s cubic-bezier(.2,.8,.2,1) forwards}
+.cw3d-cutin.on.s0 .art{animation:cw3dArtL 1.2s ease-out forwards}.cw3d-cutin.on.s1 .art{animation:cw3dArtR 1.2s ease-out forwards}
+@keyframes cw3dCutin{0%{opacity:0;transform:skewY(-6deg) scaleY(0)}12%{opacity:1;transform:skewY(-6deg) scaleY(1.08)}20%{transform:skewY(-6deg) scaleY(1)}82%{opacity:1;transform:skewY(-6deg) scaleY(1)}100%{opacity:0;transform:skewY(-6deg) scaleY(0)}}
+@keyframes cw3dArtL{0%{transform:skewY(6deg) translateX(-60%)}25%{transform:skewY(6deg) translateX(0)}100%{transform:skewY(6deg) translateX(8%)}}
+@keyframes cw3dArtR{0%{transform:skewY(6deg) translateX(60%)}25%{transform:skewY(6deg) translateX(0)}100%{transform:skewY(6deg) translateX(-8%)}}
+@keyframes cw3dCutLines{to{background-position:48px 0}}
+.cw3d-banner{position:absolute;left:0;right:0;top:58%;text-align:center;pointer-events:none;opacity:0;--aura:#fff}
+.cw3d-banner small{display:block;font:800 clamp(10px,1.3vw,15px)/1 system-ui;letter-spacing:.42em;color:#fff;opacity:.85;text-shadow:0 2px 0 #000;margin-bottom:8px}
+.cw3d-banner b{display:inline-block;font:900 clamp(26px,4.8vw,62px)/1 Cinzel,Georgia,serif;letter-spacing:.1em;color:#fff;-webkit-text-stroke:2px #000;
+  text-shadow:0 0 30px var(--aura),0 0 70px var(--aura),0 6px 0 #000;padding:0 .4em;border-top:2px solid var(--aura);border-bottom:2px solid var(--aura);
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.6) 15%,rgba(0,0,0,.6) 85%,transparent)}
+.cw3d-banner.on{animation:cw3dBanner 2.2s ease-out forwards}
+.cw3d-banner.on b{animation:cw3dBannerB 2.2s ease-out forwards}
+@keyframes cw3dBanner{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+@keyframes cw3dBannerB{0%{transform:scale(1.8);letter-spacing:.5em;filter:blur(3px)}10%{transform:scale(1);letter-spacing:.1em;filter:none}100%{transform:scale(1.06);letter-spacing:.14em}}

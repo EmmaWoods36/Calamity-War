@@ -91,6 +91,19 @@ function auraMaterial(color) {
 // ---------------------------------------------------------------------------
 // FX manager
 // ---------------------------------------------------------------------------
+// Vertical streak texture for energy pillars (alpha fades to the top, scrolls upward)
+let streakTex = null;
+function streakTexture() {
+  if (streakTex) return streakTex;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 256, 0, 0); grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(.6, 'rgba(255,255,255,.45)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, 64, 256);
+  g.globalCompositeOperation = 'destination-out'; // thin out random columns (only inside each column)
+  for (let x = 0; x < 64; x += 2) { g.fillStyle = `rgba(0,0,0,${Math.random() * .7})`; g.fillRect(x, 0, 2, 256); }
+  streakTex = new THREE.CanvasTexture(c); streakTex.wrapS = streakTex.wrapT = THREE.RepeatWrapping;
+  return streakTex;
+}
+
 export class FX {
   constructor(scene) {
     this.scene = scene;
@@ -219,22 +232,50 @@ export class FX {
     t.mesh.geometry.attributes.position.needsUpdate = true; t.mesh.geometry.attributes.alpha.needsUpdate = true;
     t.mesh.visible = t.hist.length > 1;
   }
-  // Projectile visual
-  projectile(id, p, color, size, alive) {
+  // Projectile visual — shaped by style (blade crescent, spike, shadow orb, fire, glass, ground shock, bullet, default KANI orb)
+  projectile(id, p, color, size, alive, style = 'kani', vx = 0, vz = 1) {
     let o = this.projMeshes.get(id);
     if (!alive) { if (o) { this.scene.remove(o.g); this.projMeshes.delete(id); } return; }
+    const kind = ['blade', 'wind', 'cross', 'cuts', 'slash'].includes(style) ? 'arc' : ['spike', 'knife', 'thread', 'needle'].includes(style) ? 'spike' : style === 'bullet' ? 'bullet'
+      : ['shadow', 'flood', 'dark', 'void', 'chain'].includes(style) ? 'shadow' : ['explosive', 'fire'].includes(style) ? 'fire' : ['meteor', 'glass', 'crystal'].includes(style) ? 'glass' : style === 'shock' ? 'shock' : 'orb';
     if (!o) {
-      const g = new THREE.Group();
-      const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3), toneMapped: false }));
-      core.scale.setScalar(size * .55);
-      const shell = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.5), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-      shell.scale.setScalar(size);
-      const l = new THREE.PointLight(color, 14, 6, 1.5);
-      g.add(core, shell, l); this.scene.add(g); o = { g, shell, color: this.color(color) }; this.projMeshes.set(id, o);
+      const g = new THREE.Group(), c = this.color(color);
+      const glow = (col, op, mul) => new THREE.MeshBasicMaterial({ color: this.color(col).clone().multiplyScalar(mul), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+      let spin = null;
+      if (kind === 'arc') {
+        const geo = new THREE.TorusGeometry(size * 2.2, size * .32, 4, 24, Math.PI * .9);
+        const a = new THREE.Mesh(geo, glow(color, .9, 2.6)); a.rotation.set(Math.PI / 2, 0, Math.PI * .55); const core = new THREE.Mesh(geo, glow('#ffffff', .9, 2.8)); core.scale.set(1, 1, .35); a.add(core); g.add(a);
+        if (style === 'cross') { const b = a.clone(); b.rotation.z += Math.PI / 2; b.rotation.x += .9; g.add(b); }
+      } else if (kind === 'spike' || kind === 'bullet') {
+        const len = kind === 'bullet' ? size * 3 : size * 5;
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(size * .45, len, 6), kind === 'bullet' ? glow('#fff2c0', 1, 3) : new THREE.MeshToonMaterial({ color: new THREE.Color(style === 'spike' ? '#1a1012' : '#d8dde6') }));
+        sp.rotation.x = Math.PI / 2; g.add(sp);
+        const sh = new THREE.Mesh(this.flashGeo, glow(color, .5, 2.2)); sh.scale.set(size * .7, size * .7, len * .6); g.add(sh);
+      } else if (kind === 'shadow') {
+        const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: '#06020a' })); core.scale.setScalar(size * .8); g.add(core);
+        const sh = new THREE.Mesh(this.flashGeo, glow(color, .55, 2.4)); sh.scale.setScalar(size * 1.25); g.add(sh); spin = sh;
+      } else if (kind === 'glass') {
+        const cr = new THREE.Mesh(new THREE.OctahedronGeometry(size * 1.1, 0), glow('#e8fbff', .85, 2.2)); cr.scale.set(1, 1.5, 1); g.add(cr); spin = cr;
+        const sh = new THREE.Mesh(this.flashGeo, glow(color, .35, 2)); sh.scale.setScalar(size * 1.4); g.add(sh);
+      } else if (kind === 'shock') {
+        const r = new THREE.Mesh(new THREE.RingGeometry(size * .6, size * 1.4, 24), glow(color, .85, 2.4)); r.rotation.x = -Math.PI / 2; r.position.y = -p.y + .05; g.add(r); spin = r;
+      } else {
+        const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(kind === 'fire' ? '#fff0c0' : '#ffffff').multiplyScalar(3), toneMapped: false })); core.scale.setScalar(size * .55); g.add(core);
+        const sh = new THREE.Mesh(this.flashGeo, glow(kind === 'fire' ? '#ff6a1a' : color, .55, 2.5)); sh.scale.setScalar(size); g.add(sh); spin = sh;
+      }
+      if (kind !== 'spike' && kind !== 'bullet') g.add(new THREE.PointLight(kind === 'shadow' ? '#7a2aff' : color, 12, 6, 1.5));
+      this.scene.add(g); o = { g, color: c, kind, spin, size }; this.projMeshes.set(id, o);
     }
     o.g.position.copy(p);
-    o.shell.scale.setScalar(size * (1 + Math.sin(this.time * 40) * .12));
-    for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, size * .9, .25, 0, 3);
+    if (Math.abs(vx) + Math.abs(vz) > .01) o.g.rotation.y = Math.atan2(vx, vz);
+    if (o.spin) { if (o.kind === 'glass') { o.spin.rotation.y += .3; o.spin.rotation.x += .17; } else if (o.kind === 'shock') { o.spin.scale.setScalar(1 + Math.sin(this.time * 30) * .15); } else o.spin.scale.setScalar(o.size * (o.kind === 'shadow' ? 1.25 : 1) * (1 + Math.sin(this.time * 40) * .12)); }
+    // trails by kind
+    if (o.kind === 'shadow') { if (Math.random() < .35) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .6, .3 + Math.random() * .5, (Math.random() - .5) * .6), new THREE.Color('#1a0828'), o.size * .45, .35, -.4, 1.5, 2); this.add.spawn(p, new THREE.Vector3((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)), o.color, o.size * .6, .25, 0, 3); }
+    else if (o.kind === 'fire') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.2, .8 + Math.random() * 1.6, (Math.random() - .5) * 1.2), new THREE.Color(i % 2 ? '#ff6a1a' : '#ffd24a'), o.size * .7, .3, -2, 2); }
+    else if (o.kind === 'glass') { if (Math.random() < .6) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 2, (Math.random() - .5) * 2, (Math.random() - .5) * 2), new THREE.Color('#e8fbff'), .05, .35, 2, 1); }
+    else if (o.kind === 'shock') { if (Math.random() < .6) this.dust(_v.set(p.x, 0, p.z), .25); }
+    else if (o.kind === 'arc') { this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .5, .18, 0, 4); }
+    else if (o.kind === 'orb') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .9, .25, 0, 3); }
   }
   // Beam visual (ultimate)
   beam(id, from, dir, len, width, color, alive) {
@@ -256,6 +297,57 @@ export class FX {
     b.l.position.set(0, 0, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
   }
+  // ---- transformation / special-move effects (v0.72)
+  // Persistent energy pillar (transformation column). power 0 hides it.
+  pillar(key, pos, color, height, radius, power) {
+    if (!this._pillars) this._pillars = new Map();
+    let p = this._pillars.get(key);
+    if (!p) {
+      const tex = streakTexture().clone(); tex.needsUpdate = true;
+      const mk = (r, op) => new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.25, 1, 28, 1, true), new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.2), map: tex, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      const g = new THREE.Group(); const outer = mk(1, .3), inner = mk(.4, .35); g.add(outer, inner); this.scene.add(g);
+      p = { g, outer, inner, tex, pw: 0 }; this._pillars.set(key, p);
+    }
+    p.pw += (power - p.pw) * .18;
+    p.g.visible = p.pw > .02;
+    if (!p.g.visible) return;
+    p.outer.material.color.set(color).multiplyScalar(1.6); p.inner.material.color.set('#ffffff').lerp(this.color(color), .6).multiplyScalar(1.6);
+    p.tex.offset.y -= .045; p.tex.offset.x += .01;
+    const wob = 1 + Math.sin(this.time * 38) * .06;
+    p.g.position.set(pos.x, pos.y + height * p.pw / 2, pos.z);
+    p.g.scale.set(radius * wob * (.4 + p.pw * .6), height * p.pw, radius * wob * (.4 + p.pw * .6));
+    p.outer.material.opacity = .3 * Math.min(1, p.pw); p.inner.material.opacity = .35 * Math.min(1, p.pw);
+  }
+  // Jagged lightning bolt between two points (short-lived line, glows through bloom)
+  bolt(from, to, color, life = .12, jag = .25) {
+    const pts = [], n = 8;
+    for (let i = 0; i <= n; i++) { const t = i / n; const q = new THREE.Vector3().lerpVectors(from, to, t); if (i && i < n) q.add(new THREE.Vector3((Math.random() - .5) * jag, (Math.random() - .5) * jag, (Math.random() - .5) * jag)); pts.push(q); }
+    const geo = new THREE.BufferGeometry().setFromPoints(pts);
+    const mat = new THREE.LineBasicMaterial({ color: this.color(color).clone().multiplyScalar(3), transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+    const line = new THREE.Line(geo, mat); this.scene.add(line);
+    const line2 = new THREE.Line(geo, mat); line2.position.set(.01, .01, 0); this.scene.add(line2);
+    (this._bolts || (this._bolts = [])).push({ m: [line, line2], t: 0, dur: life, geo, mat });
+  }
+  // Energy sucked inward toward a point
+  converge(center, color, n = 12, radius = 2, life = .45, size = .1) {
+    const c = this.color(color);
+    for (let i = 0; i < n; i++) {
+      const d = new THREE.Vector3(Math.random() - .5, (Math.random() - .3) * .8, Math.random() - .5).normalize();
+      const r = radius * (.6 + Math.random() * .4), L = life * (.7 + Math.random() * .3);
+      this.add.spawn(_v.copy(center).addScaledVector(d, r), d.clone().multiplyScalar(-r / L), i % 4 ? c : new THREE.Color('#ffffff'), size * (.6 + Math.random() * .8), L, 0, 0);
+    }
+  }
+  // Crescent slash arc in front of a fighter (blade specials, kicks)
+  slashArc(pos, yaw, color, size = 1.4, tilt = 0, dur = .22) {
+    if (!this._arcGeo) { this._arcGeo = new THREE.TorusGeometry(1, .055, 4, 32, Math.PI * .95); }
+    const m = new THREE.Mesh(this._arcGeo, this.glowMat(color, .95, 2.6));
+    const core = new THREE.Mesh(this._arcGeo, this.glowMat('#ffffff', .9, 2.8)); core.scale.set(1, 1, .4); m.add(core);
+    m.position.copy(pos); m.rotation.set(Math.PI / 2 + tilt, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = yaw; m.rotation.z = Math.PI * .02;
+    m.scale.setScalar(size); this.scene.add(m);
+    (this._arcs || (this._arcs = [])).push({ m, t: 0, dur, size });
+  }
+  // Glowing crack ring on the ground under a powering-up fighter
+  crack(pos, color, size = 2.4, dur = .9) { this.ring(_v.set(pos.x, .03, pos.z), color, size, dur, new THREE.Vector3(0, 1, 0), true); this.ring(_v.set(pos.x, .03, pos.z), '#ffffff', size * .55, dur * .7, new THREE.Vector3(0, 1, 0), true); }
   // ---- battlefield objects (v0.71): one mesh per sim object id, created on first sight, removed when gone
   syncObjects(kind, list, make, update) {
     const key = '_' + kind; if (!this[key]) this[key] = new Map();
@@ -358,6 +450,8 @@ export class FX {
       if (k >= 1) { this.scene.remove(f.m); f.m.material.dispose(); this.flashes.splice(i, 1); continue; }
       f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.opacity = 1 - k;
     }
+    if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); b.mat.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
+    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (1 - k); a.m.children[0].material.opacity = .9 * (1 - k * 1.4); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (d.t > 40) { this.scene.remove(d.m); this.decals.splice(i, 1); } }
   }

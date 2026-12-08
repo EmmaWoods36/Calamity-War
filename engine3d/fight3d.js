@@ -107,6 +107,8 @@ class HUD {
     this.timer = el('div', 'cw3d-timer', top);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
     this.moveNames = [el('div', 'cw3d-movename s0', this.root), el('div', 'cw3d-movename s1', this.root)]; this.moveT = [0, 0];
+    this.cutinEl = el('div', 'cw3d-cutin', this.root); this.cutinArt = el('div', 'art', this.cutinEl); this.cutinText = el('div', 'txt', this.cutinEl);
+    this.bannerEl = el('div', 'cw3d-banner', this.root);
     this.announce = el('div', 'cw3d-announce', this.root);
     this.flash = el('div', 'cw3d-flash', this.root);
     this.vignette = el('div', 'cw3d-vignette', this.root);
@@ -169,6 +171,18 @@ class HUD {
   moveName(s, text, color, level) {
     const m = this.moveNames[s]; m.textContent = text; m.style.setProperty('--aura', color || '#fff');
     m.classList.remove('on', 'super'); void m.offsetWidth; m.classList.add('on'); m.classList.toggle('super', !!level); this.moveT[s] = level ? 110 : 70;
+  }
+  // DBZ / Marvel-style super cut-in: the fighter's card art slides across a slanted band
+  cutin(f, label, color) {
+    const c = this.cutinEl; c.classList.remove('on', 's0', 's1'); void c.offsetWidth;
+    c.classList.add('s' + f.side); c.style.setProperty('--aura', color || f.aura);
+    this.cutinArt.style.backgroundImage = this.portrait(f.id); this.cutinText.textContent = label || '';
+    c.classList.add('on'); clearTimeout(this.cutinT); this.cutinT = setTimeout(() => c.classList.remove('on'), 1250);
+  }
+  // Transformation title card
+  banner(title, sub, color) {
+    const b = this.bannerEl; b.classList.remove('on'); void b.offsetWidth; b.style.setProperty('--aura', color || '#fff');
+    b.innerHTML = `<small>${sub || ''}</small><b>${title}</b>`; b.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => b.classList.remove('on'), 2200);
   }
   say(text, big = false, frames = 70) {
     this.announce.textContent = text; this.announce.classList.remove('on'); void this.announce.offsetWidth;
@@ -264,7 +278,7 @@ function start(cfg) {
     cfg, root, scene, camera, stage, fx, sim, hud, audio, models, brains,
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
     paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
-    poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0
+    poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0
   };
   if (ctx.net) setupNet(ctx);
   window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp);
@@ -348,6 +362,7 @@ function loop(now) {
       if (n >= 5) ctx.acc = 0;
     }
   }
+  if (ctx.frozenRender) return; // debugStep owns rendering while a capture script drives the fight
   ctx.time += dt;
   render(dt);
 }
@@ -412,6 +427,16 @@ function handleEvents(evs) {
         if (!e.blocked && (e.pow >= 1.7 || e.counter)) { hud.doFlash(e.counter ? '#fff' : e.color, .22); }
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
         if (e.eff === 'slam' || e.eff === 'spike') fx.dust(pos, 1.4);
+        if (!e.blocked && e.style) { // style-specific impact flourish
+          const st = e.style;
+          if (st === 'shadow' || st === 'dark' || st === 'void' || st === 'flood' || st === 'fear') fx.smoke(pos, '#0a0410', 6);
+          else if (st === 'explosive' || st === 'fire') { fx.embers(pos, .4, '#ff6a1a', 10, 2); fx.flash(pos, '#ffb04a', .5, .12); }
+          else if (st === 'glass' || st === 'meteor') fx.sparkle(pos, '#e8fbff', 12, 1.5);
+          else if (st === 'wind' || st === 'tornado') fx.ring(pos, '#9affe0', 1.2, .25);
+          else if (st === 'slash' || st === 'blade' || st === 'claw') { const f = sim.f(e.a); if (Math.random() < .5) fx.slashArc(pos, Math.atan2(e.dx, e.dz), f.aura, .55, (Math.random() - .5) * 1.6, .16); }
+          else if (st === 'chemical' || st === 'pheromone') fx.smoke(pos, '#3aff6a', 4);
+          else if (st === 'gravity') fx.ring(pos, '#9a5aff', 1.4, .3, new THREE.Vector3(0, 1, 0));
+        }
         break;
       }
       case 'land': fx.dust(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
@@ -427,7 +452,7 @@ function handleEvents(evs) {
       case 'super': {
         const f = sim.f(e.s);
         audio.play('charge', 1, e.level >= 3 ? .65 : .8);
-        if (e.level >= 2) { hud.doFlash('#000', e.level >= 3 ? .7 : .5); hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 900); ctx.camShot = { type: 'super', side: e.s, t: 0, dur: e.level >= 3 ? 1.2 : .8 }; }
+        if (e.level >= 2) { hud.doFlash('#000', e.level >= 3 ? .7 : .5); hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 900); ctx.camShot = { type: 'super', side: e.s, t: 0, dur: e.level >= 3 ? 1.2 : .8 }; hud.cutin(f, e.label, f.aura); fx.converge(_b.set(f.x, f.y + f.H * .55, f.z), f.aura, 18, 3, .5, .08); }
         else { hud.doFlash(f.aura, .18); }
         const label = e.label || cfg.specialNames?.[f.id] || 'ULTIMATE';
         hud.moveName(e.s, label, f.aura, e.level);
@@ -436,13 +461,27 @@ function handleEvents(evs) {
         break;
       }
       // ---- kit mechanics (v0.71)
-      case 'transform': {
-        const f = sim.f(e.s); const p = _a.set(f.x, f.y + f.H * .5, f.z);
-        fx.explosion(p, f.aura, 1.6); fx.pulse(p, f.aura, 4, .7); ctx.camShake = .25; hud.doFlash('#000', .6);
-        audio.play('release', 1, .6);
-        hud.say(e.overflow === 'artificial' ? `${f.name}: ARTIFICIAL OVERFLOW` : e.label, true, 90);
+      case 'transformStart': {
+        const f = sim.f(e.s);
+        ctx.camShot = { type: 'transform', side: e.s, t: 0, dur: e.dur / FPS + .9, rel: e.dur / FPS };
+        hud.cutin(f, e.label, e.color); hud.doFlash('#000', .45);
+        audio.play('charge', 1, .55); setTimeout(() => ctx && ctx.audio.play('charge', .9, .7), 450);
+        ctx.vignette = 1;
+        break;
+      }
+      case 'transform': { // release: white-out, shockwave, debris, title card
+        const f = sim.f(e.s), col = (f.kit?.transform?.visual?.aura) || f.aura; const p = _a.set(f.x, f.y + f.H * .5, f.z);
+        hud.doFlash('#ffffff', .55); fx.explosion(p, col, 1.2); fx.pulse(p, col, 4.5, .7);
+        fx.crack(_a.set(f.x, 0, f.z), col, 4.5, 1.2); fx.dust(_a.set(f.x, 0, f.z), 1.1);
+        for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, sp = 4 + Math.random() * 8; fx.norm.spawn(_a.set(f.x, .3, f.z), new THREE.Vector3(Math.cos(a) * sp, 3 + Math.random() * 7, Math.sin(a) * sp), new THREE.Color('#2a2420'), .08 + Math.random() * .1, 1.2, 14, .3, 0); }
+        for (let i = 0; i < 6; i++) fx.bolt(_b.set(f.x, f.y + f.H * .6, f.z), _c.set(f.x + (Math.random() - .5) * 6, Math.random() * 4, f.z + (Math.random() - .5) * 6), e.overflow === 'artificial' ? '#ff2030' : col, .25, .6);
+        ctx.camShake = .35; audio.play('release', 1, .5); audio.play('heavy', 1, .45);
+        const sub = e.overflow === 'artificial' ? 'ARTIFICIAL OVERFLOW' : e.overflow === 'natural' ? 'NATURAL OVERFLOW' : e.overflow === 'attained' ? 'ATTAINED OVERFLOW' : e.overflow === 'valore' ? 'VALORE' : 'TRANSFORMATION';
+        const ttl = e.label.replace(/^(Overflow|Liberation|Beastman):\s*/i, '').toUpperCase(), who = cfg.names?.[f.id] || f.name;
+        hud.banner(ttl, ttl === sub ? who : `${who} · ${sub}`, col);
+        if (false) hud.banner(e.label.replace(/^(Overflow|Artificial Overflow|Liberation|Beastman):\s*/i, '').toUpperCase(), `${(cfg.names?.[f.id] || f.name)} · ${sub}`, col);
         cfg.announce && cfg.announce(e.label.replace(/[:.]/g, ' '));
-        ctx.camShot = { type: 'super', side: e.s, t: 0, dur: 1.4 };
+        ctx.vignette = 0;
         break;
       }
       case 'buff': { const f = sim.f(e.s); if (!e.transform) { fx.sparkle(_a.set(f.x, f.y + f.H * .5, f.z), e.visual?.aura || f.aura, 24, 2.5); if (e.label) hud.moveName(e.s, e.label, e.visual?.aura || f.aura, 0); } break; }
@@ -485,6 +524,7 @@ function handleEvents(evs) {
       case 'grab': audio.play('block', .6, .6); break;
       case 'break': hud.say('BREAK!', false, 40); fx.ring(new THREE.Vector3(e.x, e.y, e.z), '#ffffff', 2, .3); audio.play('block', 1, .8); break;
       case 'vanish': {
+        afterimage(e.s, e.from);
         const a = new THREE.Vector3(e.from.x, e.from.y + 1, e.from.z), b = new THREE.Vector3(e.to.x, e.to.y + 1, e.to.z);
         fx.flash(a, e.color, 1.2, .18); fx.ring(a, e.color, 1.8, .25); fx.flash(b, '#ffffff', .9, .12);
         for (let i = 0; i < 10; i++) fx.add.spawn(_a.copy(a).lerp(b, i / 10), new THREE.Vector3(0, 0, 0), new THREE.Color(e.color), .22, .25);
@@ -568,6 +608,85 @@ function poseFor(f, out, time) {
   return { p, alpha, rootRx };
 }
 
+// ---------------------------------------------------------------------------
+// Special-move & transformation animation (v0.72). Driven by sim state each render frame,
+// so it plays the same for host, guest, CPU and replays.
+// ---------------------------------------------------------------------------
+const _l = new THREE.Vector3();
+function limbPos(m, limb, out) { const rig = m.userData.rig; const j = limb === 'blade' ? (rig.drawnBlade || rig.handR) : rig[limb] || rig.handR; return j.getWorldPosition(out); }
+function moveFX(f, m, mv, fs, s, i) {
+  const fx = ctx.fx, rig = m.userData.rig, key = `${s}_${i}`;
+  const st = m.userData.fxState || (m.userData.fxState = { move: null, mf: 0, ai: 0 });
+  const newMove = st.move !== f.move; const prevMf = newMove ? 0 : st.mf;
+  st.move = f.move; st.mf = f.mf;
+  const transforming = mv && mv.buff === 'transform' && f.state === 'attack';
+  const col = (transforming && f.kit?.transform?.visual?.aura) || (rig.form && rig.form.aura) || f.aura;
+  const art = f.kit?.transform?.overflow === 'artificial';
+  // ---- transformation sequence
+  if (transforming) {
+    const u = Math.min(1, f.mf / fs[0]), chest = _l.set(f.x, f.y + f.H * .6, f.z);
+    const rel = f.mf >= fs[0];
+    fx.pillar(key, _c.set(f.x, 0, f.z), art ? '#b0102a' : col, f.H * 2.4 + 2, .5 + f.H * .18, rel ? 1.15 : u < .35 ? u * 1.2 : .42 + u * .45);
+    if (!rel) {
+      if (Math.random() < .6) fx.converge(chest, u > .7 && Math.random() < .25 ? '#ffffff' : col, 1 + Math.floor(u * 3), 2.4 - u, .4, .05 + u * .03);
+      if (Math.random() < .25 + u * .5) fx.bolt(_b.set(f.x + (Math.random() - .5) * .5, f.y + Math.random() * f.H, f.z + (Math.random() - .5) * .5), _c.set(f.x + (Math.random() - .5) * 2.4, f.y + Math.random() * f.H * 1.3, f.z + (Math.random() - .5) * 2.4), art ? (Math.random() < .5 ? '#ff2030' : '#3a0010') : Math.random() < .3 ? '#ffffff' : col, .1, .35);
+      if (f.mf % 16 === 1 && prevMf !== f.mf) fx.crack(_b.set(f.x, 0, f.z), col, 1.6 + u * 2.4, .7);
+      if (Math.random() < .5) { const a = Math.random() * 6.28, r = 1 + Math.random() * 2.5; fx.norm.spawn(_b.set(f.x + Math.cos(a) * r, .05, f.z + Math.sin(a) * r), new THREE.Vector3(0, .6 + u * 2.2, 0), new THREE.Color('#3a3430'), .06 + Math.random() * .08, 1.1, -.4, .2, 0); }
+      if (art && Math.random() < .5) fx.smoke(_b.set(f.x, f.y + f.H * .3, f.z), '#0a0206', 1);
+      rig.hips.position.x += (Math.random() - .5) * .05 * u; rig.hips.position.z += (Math.random() - .5) * .05 * u;
+      if (Math.random() < .5) fx.auraEmit(m.position, f.H, col, .3 + u * .7);
+    }
+  } else fx.pillar(key, _c.set(f.x, 0, f.z), col, 1, 1, 0);
+  // ---- special / super moves
+  if (mv && f.state === 'attack' && !transforming) {
+    const s0 = fs[0];
+    // charge-up glow gathering at the striking limb (specials) or whole body (supers)
+    if (mv.cost && f.mf < s0) {
+      const hand = limbPos(m, mv.limb === 'ftR' ? 'ftR' : mv.limb === 'handL' ? 'handL' : 'handR', _b);
+      if (mv.super) { if (Math.random() < .6) fx.converge(_c.set(f.x, f.y + f.H * .55, f.z), col, 2, 1.8, .3, .07); if (Math.random() < .5) fx.auraEmit(m.position, f.H, col, .6); }
+      else fx.converge(hand, col, 2, .8, .2, .07);
+      if (f.mf % 5 === 0 && prevMf !== f.mf) fx.light(hand, col, 10, .1);
+    }
+    // activation frame: slash arcs for blade specials and big kicks; burst for beams/projectiles
+    if (prevMf < s0 && f.mf >= s0 && (mv.cost || mv.super)) {
+      const yaw = f.yaw, fwd = _c.set(Math.sin(yaw), 0, Math.cos(yaw));
+      const at = _b.set(f.x + fwd.x * .7, f.y + f.H * .6, f.z + fwd.z * .7);
+      if (mv.blade && !mv.proj) { fx.slashArc(at, yaw, col, 1.1 + (mv.reach || 1) * .45, mv.anim === 'slash' ? -.6 : mv.anim === 'slash2' ? .6 : mv.anim === 'spinSlash' ? 0 : .3, .25); if (mv.anim === 'spinSlash' || mv.spin) fx.slashArc(_b.set(f.x, f.y + f.H * .5, f.z), yaw + Math.PI, col, 1.6, 0, .3); }
+      else if (mv.limb === 'ftR' && mv.dmg && !mv.proj) fx.slashArc(_b.set(f.x + fwd.x * .5, f.y + f.H * .45, f.z + fwd.z * .5), yaw, '#ffffff', 1.0, mv.anim === 'capoeira' ? 1.2 : .9, .18);
+      if (mv.proj || mv.beam) { fx.flash(limbPos(m, 'handR', _l), col, .45, .1); fx.ring(_l, col, .7, .18); }
+      if (mv.step >= 8 || mv.mobility || mv.flankFirst || mv.leap) afterimage(s, { x: f.x, y: f.y, z: f.z }, true);
+    }
+    // dash-type specials leave afterimages along the path
+    if ((mv.step >= 8 || mv.mobility?.speed) && f.mf >= s0 && f.mf <= s0 + fs[1] && f.mf % 3 === 0 && prevMf !== f.mf) afterimage(s, { x: f.x, y: f.y, z: f.z }, true);
+  }
+  if (f.state === 'rushing' && f.rushScript && f.rushT % 4 === 0 && st.rt !== f.rushT) { st.rt = f.rushT; if (f.rushScript.cinematic || f.rushScript.teleport) afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
+  if (f.state === 'dash' && f.t % 4 === 0 && st.dt !== f.t) { st.dt = f.t; afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
+}
+// Afterimages: pooled translucent copies of the fighter frozen in its current pose
+function afterimage(side, at, quiet) {
+  if (!ctx) return;
+  const sd = ctx.sim.sides[side]; const f = sd.team[sd.active], m = ctx.models[side][sd.active]; if (!m || !m.visible) return;
+  const pool = ctx.ghosts[f.id] || (ctx.ghosts[f.id] = []);
+  let g = pool.find(x => x.userData.life <= 0);
+  if (!g) {
+    if (pool.length >= 5) g = pool.reduce((a, b) => a.userData.life < b.userData.life ? a : b);
+    else {
+      g = buildFighterModel(f.id);
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(f.aura).multiplyScalar(1.6), transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      g.traverse(o => { if (o.isMesh) o.material = mat; }); g.userData.mat = mat; ctx.scene.add(g); pool.push(g);
+    }
+  }
+  const src = m.userData.rig, dst = g.userData.rig;
+  for (const k in src.all) dst.all[k].rotation.copy(src.all[k].rotation);
+  dst.hips.position.copy(src.hips.position);
+  g.position.set(at.x, at.y, at.z); g.rotation.copy(m.rotation); g.scale.copy(m.scale);
+  g.userData.mat.color.set((src.form && src.form.aura) || f.aura).multiplyScalar(1.6);
+  g.userData.life = .32; g.visible = true;
+}
+function updateGhosts(dt) {
+  for (const id in ctx.ghosts) for (const g of ctx.ghosts[id]) { if (g.userData.life > 0) { g.userData.life -= dt; g.userData.mat.opacity = Math.max(0, g.userData.life / .32) * .45; g.visible = g.userData.life > 0; } }
+}
+
 // Transformation visuals follow the sim's buff list (works identically for host, guest and replays).
 function formOf(f) {
   if (f.db && f.db.suppress > 0) return null; // Cancel suppresses Kekku states visually too
@@ -576,7 +695,14 @@ function formOf(f) {
   return v;
 }
 function syncForm(m, f) {
-  const v = formOf(f), key = v ? JSON.stringify(v) : '';
+  let v = formOf(f);
+  // during the transformation build-up the new form flickers in, faster and faster
+  const mv = f.state === 'attack' ? f.moves[f.move] : null;
+  if (!v && mv && mv.buff === 'transform' && f.kit?.transform && f.fs) {
+    const u = f.mf / f.fs[0];
+    if (u > .4 && (u > .9 || Math.floor(f.mf / Math.max(2, Math.round(8 - u * 6))) % 2 === 0)) v = Object.assign({}, f.kit.transform.visual || {}, f.kit.transform.scale ? { scale: f.kit.transform.scale } : {});
+  }
+  const key = v ? JSON.stringify(v) : '';
   if (m.userData.formKey === key) return;
   m.userData.formKey = key; setFormVisual(m, v);
 }
@@ -619,6 +745,7 @@ function updateModels(dt) {
       if (kmv && kmv.spin && f.mf >= kfs[0] - 2 && f.mf <= kfs[0] + kfs[1]) m.rotation.y = f.yaw + Math.max(0, (f.mf - kfs[0] + 2) / (kfs[1] + 2)) * Math.PI * 2 * kmv.spin;
       // transformation / buff visuals (derived from sim state so the online guest matches the host)
       syncForm(m, f);
+      moveFX(f, m, kmv, kfs, s, i);
       const { p, alpha, rootRx } = poseFor(f, ctx.poseTmp, time);
       m.rotation.x += (rootRx - m.rotation.x) * .25;
       const rig = m.userData.rig;
@@ -679,7 +806,7 @@ function updateModels(dt) {
   fx.decoys(sim.decoys, d => ghostModel(sim.f(d.side).id));
   // projectiles & beams
   const alive = new Set();
-  for (const p of sim.projectiles) { alive.add(p.id); fx.projectile(p.id, _a.set(p.x, p.y, p.z), p.color, p.size, true); }
+  for (const p of sim.projectiles) { if (p.delay > 0) continue; alive.add(p.id); fx.projectile(p.id, _a.set(p.x, p.y, p.z), p.color, p.size, true, p.style || 'kani', p.vx || 0, p.vz || 0); }
   for (const [id] of fx.projMeshes) if (!alive.has(id)) fx.projectile(id, null, null, 0, false);
   for (let s = 0; s < 2; s++) {
     const b = sim.beams[s];
@@ -719,6 +846,16 @@ function updateCamera(dt) {
       target.set(f.x + fx * dd + fz * side * dd, f.y + f.H * (shot.type === 'super' ? .55 : .7), f.z + fz * dd - fx * side * dd);
       look.set(f.x, f.y + f.H * .72, f.z); k = .2;
       if (shot.type === 'super' && u > .8) k = .1;
+    } else if (shot.type === 'transform') { // low, close, slow orbit while powering up; pull back hard on release
+      const f = sim.f(shot.side);
+      const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw);
+      const rel = shot.t > shot.rel, ur = rel ? Math.min(1, (shot.t - shot.rel) / .5) : 0, ub = Math.min(1, shot.t / shot.rel);
+      const ang = -.7 + ub * .9 + ur * .3;
+      const r = rel ? 2.9 + ur * 2.4 : (3.6 - ub * .9) * Math.max(1, f.H / 1.6);
+      const cx = fx2 * Math.cos(ang) - fz2 * Math.sin(ang), cz = fx2 * Math.sin(ang) + fz2 * Math.cos(ang);
+      target.set(f.x + cx * r, f.y + (rel ? f.H * .65 + ur * 1.1 : f.H * .35 + ub * .2), f.z + cz * r);
+      look.set(f.x, f.y + f.H * (rel ? .6 : .58), f.z); k = rel ? .2 : shot.t < .3 ? .3 : .12;
+      if (!rel) ctx.camShake = Math.max(ctx.camShake, .015 + ub * .03);
     } else if (shot.type === 'cine') { // cinematic super: slow orbit around attacker and victim, low angle
       const f = sim.f(shot.side), o = sim.f(1 - shot.side);
       const cx = (f.x + o.x) / 2, cz = (f.z + o.z) / 2, cy = Math.max(f.y, o.y);
@@ -748,7 +885,9 @@ function render(dt) {
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
   updateModels(dt);
+  updateGhosts(dt);
   updateCamera(dt);
+  hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
   fx.update(dt * slow, camera);
   if (stage.colors && Math.random() < .5) fx.embers(_a.set(ctx.camLook.x, 0, ctx.camLook.z), 12, stage.ambientColor, 1, .6);
   hud.update(sim);
@@ -859,5 +998,15 @@ function pvLoop(now) {
 const ctx_pose = lerpPose(POSES.stance, POSES.stance, 0);
 
 // ---------------------------------------------------------------------------
-window.CW3D = { start, stop, preview, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+// Test hook: advance the paused fight n frames with a scripted P1 input (used by tools/*.py capture scripts)
+function debugStep(n, p1 = {}, renderEach = true) {
+  if (!ctx) return; ctx.paused = true; ctx.frozenRender = true;
+  for (let k = 0; k < n; k++) {
+    const inp = Object.assign(blankInput(), typeof p1 === 'function' ? p1(k) : p1);
+    ctx.sim.step([inp, ctx.brains[1] ? ctx.brains[1].think(ctx.sim, 1) : blankInput()]);
+    handleEvents(ctx.sim.events.splice(0));
+    if (renderEach) { ctx.time += STEP; render(STEP); }
+  }
+}
+window.CW3D = { debugStep, start, stop, preview, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));

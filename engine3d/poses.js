@@ -99,6 +99,13 @@ export const ANIMS = {
   parry: [[0, V('stance', {})], [.12, V('guard', { hz: -.04, chest: [-.05, -.35, 0], uaL: [-1.6, 0, .25], faL: [-.9, 0, 0], handL: [0, 0, .5], uaR: [-.7, 0, -.4], faR: [-1.9, 0, 0] })], [.85, V('guard', { hz: -.04, chest: [-.05, -.35, 0], uaL: [-1.6, 0, .25], faL: [-.9, 0, 0], handL: [0, 0, .5], uaR: [-.7, 0, -.4], faR: [-1.9, 0, 0] })], [1, V('stance', {})]],
   // Install / power-up / transformation: crouch-gather then explode upward, arms flung wide
   install: [[0, V('stance', {})], [.3, V('charge', { hy: -.22, spine: [.4, 0, 0], chest: [.2, 0, 0], head: [.3, 0, 0], uaL: [-.4, 0, .2], faL: [-2.0, 0, 0], uaR: [-.4, 0, -.2], faR: [-2.0, 0, 0] })], [.5, V('charge', { hy: -.02, spine: [-.25, 0, 0], chest: [-.35, 0, 0], head: [-.55, 0, 0], uaL: [-.3, 0, 1.6], faL: [-.3, 0, 0], uaR: [-.3, 0, -1.6], faR: [-.3, 0, 0] })], [.85, V('charge', { hy: -.02, spine: [-.25, 0, 0], chest: [-.35, 0, 0], head: [-.55, 0, 0], uaL: [-.3, 0, 1.6], faL: [-.3, 0, 0], uaR: [-.3, 0, -1.6], faR: [-.3, 0, 0] })], [1, V('stance', {})]],
+  // Transformation: hunch and clench (building), then head back, arms flung wide (release at the activation frame)
+  transform: [[0, V('stance', {})],
+    [.1, V('charge', { hy: -.2, spine: [.55, 0, 0], chest: [.3, 0, 0], head: [.35, 0, 0], uaL: [-.2, 0, .55], faL: [-1.9, 0, 0], handL: [0, 0, .4], uaR: [-.2, 0, -.55], faR: [-1.9, 0, 0], handR: [0, 0, -.4], thL: [-.55, 0, .45], shL: [.95, 0, 0], thR: [-.55, 0, -.45], shR: [.95, 0, 0] })],
+    [.36, V('charge', { hy: -.26, spine: [.7, 0, 0], chest: [.35, 0, 0], head: [.45, 0, 0], uaL: [.05, 0, .7], faL: [-2.1, 0, 0], handL: [0, 0, .5], uaR: [.05, 0, -.7], faR: [-2.1, 0, 0], handR: [0, 0, -.5], thL: [-.7, 0, .5], shL: [1.15, 0, 0], thR: [-.7, 0, -.5], shR: [1.15, 0, 0] })],
+    [.44, V('charge', { hy: -.1, spine: [-.35, 0, 0], chest: [-.4, 0, 0], head: [-.7, 0, 0], uaL: [-.6, 0, 1.75], faL: [-.15, 0, 0], handL: [0, 0, .2], uaR: [-.6, 0, -1.75], faR: [-.15, 0, 0], handR: [0, 0, -.2], thL: [-.5, 0, .5], shL: [.7, 0, 0], thR: [-.5, 0, -.5], shR: [.7, 0, 0] })],
+    [.8, V('charge', { hy: -.1, spine: [-.3, 0, 0], chest: [-.35, 0, 0], head: [-.6, 0, 0], uaL: [-.6, 0, 1.7], faL: [-.2, 0, 0], uaR: [-.6, 0, -1.7], faR: [-.2, 0, 0], thL: [-.5, 0, .5], shL: [.7, 0, 0], thR: [-.5, 0, -.5], shR: [.7, 0, 0] })],
+    [1, V('stance', {})]],
   // Step / evasive slide
   step: [[0, V('stance', {})], [.3, V('dash', { spine: [.3, 0, .2], uaL: [-1.0, 0, .6], uaR: [-.8, 0, -.6] })], [.7, V('dash', { spine: [.3, 0, -.15], uaL: [-1.0, 0, .6], uaR: [-.8, 0, -.6] })], [1, V('stance', {})]],
   // Spinning blade: full-body turn with blade extended (model spin is added by the renderer)
