@@ -285,7 +285,10 @@ function start(cfg) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`);
+  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => {
+    // reflections: wet floors, metal and fighters pick up the stage painting
+    try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); } } catch (e) {}
+  }, cfg.stage?.id);
   const fx = new FX(scene); fx.blood = cfg.blood !== false;
   const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training });
   const hud = new HUD(root, cfg, sim);
@@ -471,11 +474,11 @@ function handleEvents(evs) {
         }
         break;
       }
-      case 'land': fx.dust(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
-      case 'bounce': fx.dust(new THREE.Vector3(e.x, 0, e.z), 1.6); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
+      case 'land': fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
+      case 'bounce': fx.footstep(new THREE.Vector3(e.x, 0, e.z), 1.6, ctx.stage.foot); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
       case 'wall': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
-      case 'dash': fx.dust(new THREE.Vector3(e.x, 0, e.z), .5); audio.play('whoosh', .35, 1.4); break;
+      case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
       case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
       case 'blast': audio.play('release', .7, 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, .9, .15); break;
       case 'projEnd': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, (e.pow || 1) * .8, false, false); fx.projectile(e.id, null, null, 0, false); break;
@@ -952,7 +955,9 @@ function render(dt) {
   updateCamera(dt);
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
   fx.update(dt * slow, camera);
-  if (stage.colors && Math.random() < .5) fx.embers(_a.set(ctx.camLook.x, 0, ctx.camLook.z), 12, stage.ambientColor, 1, .6);
+  if (stage.colors) fx.ambient(_a.set(ctx.camLook.x, 0, ctx.camLook.z), stage);
+  if (stage.update) stage.update(dt, performance.now() / 1000);
+  if (stage.fadeOccluders) stage.fadeOccluders(camera.position, ctx.camLook, dt);
   hud.update(sim);
   bloom.strength = .65 + (sim.beams[0] || sim.beams[1] ? .6 : 0) + (sim.superFreeze > 0 ? .4 : 0);
   composer.render(dt);
@@ -1086,7 +1091,7 @@ function preloadStage(url) { if (url) _preloader.load(url, () => {}, undefined, 
 // Stage select: a live 3D fly-around of the highlighted arena, drawn behind the stage-select skin.
 // stagePreview(canvas, url, onReady) builds/swaps the arena; stagePreviewZoom(1) dollies in for the lock-in.
 const sp = { renderer: null, scene: null, camera: null, stage: null, url: '', canvas: null, raf: 0, a: .7, last: 0, z: 0, zt: 0, ready: false };
-function stagePreview(canvas, url, onReady) {
+function stagePreview(canvas, url, onReady, stageId) {
   if (!canvas) { if (sp.raf) cancelAnimationFrame(sp.raf); sp.raf = 0; return; }
   if (!sp.renderer || sp.canvas !== canvas) {
     try {
@@ -1103,7 +1108,7 @@ function stagePreview(canvas, url, onReady) {
   if (url && url !== sp.url) {
     if (sp.stage) sp.stage.dispose();
     sp.url = url; sp.ready = false; sp.zt = 0;
-    sp.stage = buildStage(sp.scene, url, () => { sp.ready = true; if (onReady) onReady(); });
+    sp.stage = buildStage(sp.scene, url, () => { sp.ready = true; if (onReady) onReady(); }, stageId);
   } else if (onReady && sp.ready) onReady();
   if (!sp.raf) { sp.last = 0; sp.raf = requestAnimationFrame(spLoop); }
 }
@@ -1121,6 +1126,7 @@ function spLoop(now) {
   sp.camera.lookAt(Math.sin(sp.a + 1.2) * .8, 1.7, Math.cos(sp.a + 1.2) * .8);
   const w = sp.canvas.clientWidth || 640, h = sp.canvas.clientHeight || 360;
   if (sp.canvas.width !== Math.round(w * sp.renderer.getPixelRatio()) || sp.canvas.height !== Math.round(h * sp.renderer.getPixelRatio())) { sp.renderer.setSize(w, h, false); sp.camera.aspect = w / h; sp.camera.updateProjectionMatrix(); }
+  if (sp.stage && sp.stage.update) sp.stage.update(dt, now / 1000);
   sp.renderer.render(sp.scene, sp.camera);
 }
 

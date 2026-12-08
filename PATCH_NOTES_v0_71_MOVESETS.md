@@ -1,3 +1,22 @@
+# Calamity War v0.81 — Shun's Handoff, Part 2: Every Arena Gets Its Own Ground
+
+Date: 2026-12-08
+
+## Arena foregrounds (all 16 stages)
+- The gray practice platform is gone. Each stage now has its own floor, props, lighting and edge treatment, picked from a biome table in `engine3d/stage3d.js`.
+- Floors are sampled from the stage painting's walkable ground, flattened and tiled seamlessly, so the arena floor matches the backdrop. Special floors: airship deck planks, the dark esplanade's jagged void disc with a cliff edge, and wet stone with puddles in the fortress, corridor and lab stages.
+- Props match the location: trees, roots and grass in the forests, ruins and monoliths, torches and banners in the fortress, lanterns in the plaza and village, archery targets at the academy, deck rails and a cloud sea on the airship, chains and floating rocks on the esplanade, tanks and consoles in the labs.
+- Props are kept outside the fighting ring. Anything that comes between the camera and the fighters fades out.
+- Per-stage light rigs: moonlight, torchlight, blood-red, void, lab flicker. Torches and lanterns flicker. Wet floors reflect the painting through an environment map.
+- Footsteps, landings and dashes kick up the right material: leaves, dust, ash, water splashes or sparks.
+- An unknown stage ID logs a console warning and uses the generic biome instead of failing silently.
+
+## Fixes found while tuning
+- Bright white glare on the wet floors (hall, corridor, courtyard): it was low rim lights reflecting off the glossy floor. Rim lights were raised, and the wet floor and torch lights were toned down.
+- Lab floor cyan wash: metal floor reflectivity reduced.
+- Academy crash on load (props with multi-material meshes): fixed.
+- Esplanade: floating rocks moved out of the ring, made smaller and darker, and they fade when they block the view.
+
 # Calamity War v0.80 — Shun's Handoff, Part 1: Game Over, Countdown, Story Encounters, Controller Menus
 
 Date: 2026-12-08

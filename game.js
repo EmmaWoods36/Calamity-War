@@ -2697,9 +2697,9 @@
     ring.t3d = setTimeout(() => {
       const cv = document.querySelector('#stageSelectScreen .cw-ss-3d'); if (!cv || !window.CW3D || !window.CW3D.stagePreview) { if (cv) ring.t3d = setTimeout(ss3D, 600); return; }
       const st = ssAt(ring.pos), url = assets[st.id];
-      if (cv.dataset.url === url) { window.CW3D.stagePreview(cv, url); return; }
+      if (cv.dataset.url === url) { window.CW3D.stagePreview(cv, url, null, st.id); return; }
       cv.classList.add('swap');
-      setTimeout(() => { cv.dataset.url = url; window.CW3D.stagePreviewZoom && window.CW3D.stagePreviewZoom(0); window.CW3D.stagePreview(cv, url, () => cv.classList.remove('swap')); }, 220);
+      setTimeout(() => { cv.dataset.url = url; window.CW3D.stagePreviewZoom && window.CW3D.stagePreviewZoom(0); window.CW3D.stagePreview(cv, url, () => cv.classList.remove('swap'), st.id); }, 220);
     }, 240);
   }
   function stageRingGoTo(index, dur, extraTurns = 0) {

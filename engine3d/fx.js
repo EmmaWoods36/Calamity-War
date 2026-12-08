@@ -178,6 +178,34 @@ export class FX {
       this.norm.spawn(_v.set(pos.x, .08, pos.z), new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2.5) * power, .3 + Math.random() * .8, Math.sin(a) * (1 + Math.random() * 2.5) * power), c, .18 + Math.random() * .25, .5 + Math.random() * .4, .5, 2.2, 2);
     }
   }
+  // v0.81: footsteps / landings use the stage's ground: kicked-up leaves, splashes on wet stone, sparks on metal, ash, dust
+  footstep(pos, power = 1, foot = null) {
+    const kind = foot ? foot.kind : 'dust', base = foot ? foot.color : '#a89a88';
+    if (kind === 'leaves') {
+      const cols = ['#6a4a22', '#8a5a26', '#4a5a22', '#a06a2a'].map(c => this.color(c));
+      for (let i = 0; i < 9 * power; i++) { const a = Math.random() * 6.28; this.norm.spawn(_v.set(pos.x + (Math.random() - .5) * .4, .06, pos.z + (Math.random() - .5) * .4), new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2) * power, 1.2 + Math.random() * 1.8 * power, Math.sin(a) * (1 + Math.random() * 2) * power), cols[i % 4], .09 + Math.random() * .08, 1 + Math.random() * .7, 2.2, 1.6, 2); }
+      this.dust(pos, power * .4, '#5a4a36');
+    } else if (kind === 'splash') {
+      const c = this.color(base);
+      for (let i = 0; i < 12 * power; i++) { const a = Math.random() * 6.28; this.norm.spawn(_v.set(pos.x, .05, pos.z), new THREE.Vector3(Math.cos(a) * (.6 + Math.random() * 1.6) * power, 1.6 + Math.random() * 2.2 * power, Math.sin(a) * (.6 + Math.random() * 1.6) * power), c, .05 + Math.random() * .05, .45 + Math.random() * .25, 9, .4, 2); }
+      this.ring(_v.set(pos.x, .03, pos.z), '#c8d8ff', .9 * power, .45, new THREE.Vector3(0, 1, 0));
+    } else if (kind === 'sparks') {
+      const c = this.color(base).clone().multiplyScalar(2);
+      for (let i = 0; i < 8 * power; i++) { const a = Math.random() * 6.28; this.add.spawn(_v.set(pos.x, .05, pos.z), new THREE.Vector3(Math.cos(a) * (2 + Math.random() * 3) * power, .8 + Math.random() * 1.6, Math.sin(a) * (2 + Math.random() * 3) * power), c, .04 + Math.random() * .03, .25 + Math.random() * .2, 7, .5); }
+      this.dust(pos, power * .4, '#6a6a70');
+    } else if (kind === 'ash') {
+      this.dust(pos, power, base);
+      const e = this.color('#ff5a2a').clone().multiplyScalar(1.6);
+      for (let i = 0; i < 5 * power; i++) this.add.spawn(_v.set(pos.x + (Math.random() - .5) * .6, .1, pos.z + (Math.random() - .5) * .6), new THREE.Vector3((Math.random() - .5) * .8, .8 + Math.random() * 1.2, (Math.random() - .5) * .8), e, .04, .9 + Math.random() * .6, -.2, .6);
+    } else this.dust(pos, power, base);
+  }
+  // ambient life for the stage: drifting leaves in forests, dust motes in daylight, embers elsewhere
+  ambient(center, stage) {
+    const k = stage.foot ? stage.foot.kind : 'dust';
+    if (k === 'leaves') { if (Math.random() < .25) { const c = this.color(['#6a4a22', '#8a5a26', '#4a5a22'][Math.floor(Math.random() * 3)]); this.norm.spawn(_v.set(center.x + (Math.random() - .5) * 18, 7 + Math.random() * 3, center.z + (Math.random() - .5) * 18), new THREE.Vector3(.4 + Math.random() * .4, -.6, (Math.random() - .5) * .4), c, .1, 9, .05, .4, 2); } }
+    else if (stage.biome && /day|sunset/.test(stage.biome.light)) { if (Math.random() < .2) this.add.spawn(_v.set(center.x + (Math.random() - .5) * 14, .5 + Math.random() * 4, center.z + (Math.random() - .5) * 14), new THREE.Vector3((Math.random() - .5) * .15, .05, (Math.random() - .5) * .15), this.color('#fff0c8'), .025, 4, 0, .2); }
+    else if (Math.random() < .5) this.embers(_v.set(center.x, 0, center.z), 12, stage.ambientColor, 1, .6);
+  }
   embers(center, radius, color, count, upward = 1.2) {
     const c = this.color(color);
     for (let i = 0; i < count; i++) {
