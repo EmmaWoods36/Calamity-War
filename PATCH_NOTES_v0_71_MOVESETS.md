@@ -1,3 +1,21 @@
+# Calamity War v0.75 — Stage Wheel and Versus Screen, Redone to Amber's References
+
+Date: 2026-12-07
+
+## Stage select (matches Amber's sketch and the stage-select mockup)
+- **Layout:** a large purple-framed projection of the highlighted stage sits up top, with the stage name, tag and description inside its lower edge.
+- **The arc:** the stage cards wrap underneath in an arc, like the lower half of a wheel facing you. The front card sits lowest and biggest, and the cards lean in toward the center as they climb the sides, then fade out behind the projection.
+- **Controls:** ‹ ›, A/D, mouse wheel, swipe, or click a card to rotate it to the front. Random spins the arc fast and lands with a lightning burst.
+- **Look:** purple space void, a glowing rune arc under the cards, and lightning between cards and from the projection.
+
+## Versus screen (matches the READY? mockup)
+- **Leaders:** large illustrated art on each side, angled toward each other, names in big italic red (P1) or purple (P2), tagged LEADER.
+- **Supports:** smaller art underneath with names, tagged SUPPORT. 1v1 shows leaders only.
+- **Center:** the selected stage dimmed behind everything, then READY? (turning into FIGHT!), the stage name plate, a red-and-purple VS slam, and a 3 · 2 · 1 countdown that lights each number.
+- **Lightning:** blue crackle on the P1 side, purple on the P2 side, strikes into the VS, and screen flashes.
+
+---
+
 # Calamity War v0.74 — Stage Wheel, Versus Poster, Face Cut-ins, Opening Support
 
 Date: 2026-12-07
