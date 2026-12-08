@@ -99,3 +99,138 @@ export function attachMesh(model, data) {
   model.userData.mesh3d = mesh;
   return mesh;
 }
+
+// =====================================================================================================
+// Rigged GLB characters (v0.89): models from Tripo / Meshy / Rodin / an artist, any humanoid skeleton.
+// The engine's own fighter rig keeps doing all the animation (every move, reaction, dodge and special); each frame the
+// GLB's bones are aimed along the rig's limbs ("direction retargeting"), so rest pose, bone names and proportions of
+// the imported model don't have to match ours. Weapons stay with the engine and ride on the model's hands.
+// assets/models3d/index.json:  "rai": { "enabled": true, "glb": "rai/rai.glb", "yaw": 0 }
+// =====================================================================================================
+let _GLTF = null;
+async function gltfLoader() {
+  if (_GLTF) return _GLTF;
+  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+  return (_GLTF = new GLTFLoader());
+}
+// test any GLB in a real fight without touching the index: ?glb=rai:assets/models3d/rai/rai.glb (path from the site root)
+export function devGLB(id) {
+  const m = /[?&]glb=([^&]+)/.exec(location.search); if (!m) return null;
+  for (const part of decodeURIComponent(m[1]).split(',')) { const [k, path] = part.split(':'); if (k === id && path) return { glb: path, dev: true, yaw: 0 }; }
+  return null;
+}
+export function glbEntry(id) { return index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null; }
+export function loadGLB(id, e = glbEntry(id)) {
+  const key = 'glb:' + id + ':' + e.glb;
+  if (cache.has(key)) return cache.get(key);
+  const url = e.dev ? new URL('../' + e.glb.replace(/^\.?\//, ''), import.meta.url).href : BASE + e.glb;
+  const p = gltfLoader().then(L => new Promise((res, rej) => L.load(url, res, undefined, rej)));
+  cache.set(key, p); return p;
+}
+
+// which imported bone plays which part of our rig (names from Mixamo, Tripo, Meshy, Rodin, Blender/Rigify, VRM…)
+const SIDE = { L: /(^|[^a-z])(left|l)([^a-z]|$)|left|_l$|\.l$|^l_/i, R: /(^|[^a-z])(right|r)([^a-z]|$)|right|_r$|\.r$|^r_/i };
+const PART = {
+  hips: /hips?$|pelvis|^root_?hips/i, spine: /^spine$|spine0?1?$|abdomen|waist/i, chest: /spine0?2|chest|upper_?chest|spine3/i,
+  neck: /neck/i, head: /head$|^head/i,
+  ua: /upper_?arm|^arm$|(left|right)arm$|arm_?[lr]$|[lr]_?arm$|shoulder_?twist/i, fa: /fore_?arm|lower_?arm|elbow/i, hand: /hand$|wrist|^hand/i,
+  th: /up_?leg|upper_?leg|thigh/i, sh: /^leg$|(left|right)leg$|lower_?leg|calf|shin|knee|leg_?[lr]$|[lr]_?leg$/i, ft: /foot$|ankle|^foot/i
+};
+function mapBones(root) {
+  const bones = []; root.traverse(o => { if (o.isBone) bones.push(o); });
+  const clean = n => n.replace(/^mixamorig[:_]?|^armature[|_]|^bip0?1?[ _]|^def[-_]|^j_bip_[cl]?_?/i, '');
+  const find = (part, side) => bones.find(b => { const n = clean(b.name); return PART[part].test(n) && (!side || SIDE[side].test(b.name)) && (side || !(SIDE.L.test(n) || SIDE.R.test(n))) && !/twist|end|tip|toe|finger|thumb|index|middle|ring|pinky|eye|jaw/i.test(n); });
+  const m = { hips: find('hips'), spine: find('spine'), chest: find('chest'), neck: find('neck'), head: find('head') };
+  for (const s of ['L', 'R']) for (const p of ['ua', 'fa', 'hand', 'th', 'sh', 'ft']) m[p + s] = find(p, s);
+  return m;
+}
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _m = new THREE.Matrix4();
+// aim bone b (world) so its rest direction toward child points along d, keeping the rest of its rotation
+function aim(b, child, d) {
+  if (!b || !child || d.lengthSq() < 1e-8) return;
+  b.updateMatrixWorld(true);
+  b.getWorldPosition(_a); child.getWorldPosition(_b);
+  const cur = _b.sub(_a).normalize();
+  _q.setFromUnitVectors(cur, _c.copy(d).normalize());
+  b.getWorldQuaternion(_q2); _q2.premultiply(_q);
+  const pq = new THREE.Quaternion(); if (b.parent) b.parent.getWorldQuaternion(pq);
+  b.quaternion.copy(pq.invert().multiply(_q2));
+  b.updateMatrixWorld(true);
+}
+export function attachGLB(model, gltf, entry = {}, H = 1.7) {
+  const rig = model.userData.rig, L = model.userData.look || {};
+  const g = gltf.scene.clone(true);   // per fighter (mirror matches get their own)
+  // skinned clones need their skeletons rebound to the cloned bones
+  const srcBones = {}; gltf.scene.traverse(o => { if (o.isBone) srcBones[o.name] = o; });
+  const map = new Map(); g.traverse(o => { if (o.isBone) map.set(o.name, o); });
+  g.traverse(o => { if (o.isSkinnedMesh) { const sk = o.skeleton; o.bind(new THREE.Skeleton(sk.bones.map(b => map.get(b.name) || b), sk.boneInverses), o.bindMatrix); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  // fit: canon height, feet on the floor, facing +z
+  const holder = new THREE.Group(); holder.name = 'glbHolder'; holder.add(g); model.add(holder);
+  g.rotation.y = entry.yaw || 0;
+  holder.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(g); const h = box.max.y - box.min.y || 1;
+  const k = (entry.height || H) * (entry.hairAllowance ?? 1.03) / h;
+  g.scale.multiplyScalar(k); holder.updateMatrixWorld(true);
+  const box2 = new THREE.Box3().setFromObject(g); g.position.y -= box2.min.y; g.position.x -= (box2.min.x + box2.max.x) / 2; g.position.z -= (box2.min.z + box2.max.z) / 2;
+  holder.updateMatrixWorld(true);
+  const B = mapBones(g);
+  const missing = Object.entries(B).filter(([k2, v]) => !v).map(([k2]) => k2);
+  if (missing.length) console.warn('[CW3D] GLB bones not matched:', missing.join(', '));
+  const rest = new Map(); g.traverse(o => { if (o.isBone) rest.set(o, o.quaternion.clone()); });
+  const hip0 = new THREE.Vector3(); if (B.hips) { B.hips.getWorldPosition(hip0); holder.worldToLocal(hip0); }
+  // the engine's rig stays for animation; its own body hides (a hidden layer: face/blade parts toggle .visible every frame)
+  const keep = new Set(); (rig.weapons || []).forEach(w => w.traverse(o => keep.add(o)));
+  model.traverse(o => { if ((o.isMesh || o.isLine || o.isPoints) && !keep.has(o) && !isUnder(o, holder)) o.layers.set(5); });
+  model.userData.glb = { g, holder, B, rest, hip0: hip0.clone(), hipH: hip0.y, rigHip: rig.restHipY || 1 };
+  model.userData.mesh3dOn = true; model.userData.mesh3d = null;
+  return g;
+}
+function isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) return true; return false; }
+const J = (rig, k) => { rig.all[k].getWorldPosition(new THREE.Vector3()); return rig.all[k]; };
+const wp = (o, v) => o.getWorldPosition(v);
+// call every frame after the engine has posed the rig
+export function updateGLB(model) {
+  const G = model.userData.glb; if (!G) return;
+  const rig = model.userData.rig, B = G.B;
+  for (const [b, q] of G.rest) b.quaternion.copy(q);
+  // hips: same lift/shift as the rig's hips, scaled to the model's own hip height; same turn as the rig's pelvis
+  if (B.hips) {
+    const s = G.hipH / G.rigHip;
+    B.hips.position.copy(B.hips.position); // keep x/z from rest
+    const lift = (rig.hips.position.y - G.rigHip) * s;
+    G.holder.position.set(rig.hips.position.x * s, lift, rig.hips.position.z * s);
+    _q.copy(rig.hips.quaternion); B.hips.getWorldQuaternion(_q2);
+    G.holder.updateMatrixWorld(true);
+    // apply the rig hips rotation on top of the model's rest pelvis
+    const pq = new THREE.Quaternion(); if (B.hips.parent) B.hips.parent.getWorldQuaternion(pq);
+    const mq = new THREE.Quaternion(); model.getWorldQuaternion(mq);
+    const want = mq.clone().multiply(rig.hips.quaternion).multiply(mq.clone().invert()).multiply(_q2);
+    B.hips.quaternion.copy(pq.invert().multiply(want));
+  }
+  model.updateMatrixWorld(true);
+  const seg = (a, b, v) => { wp(rig.all[b], v); wp(rig.all[a], _b); return v.sub(_b); };
+  const d = new THREE.Vector3();
+  // spine chain, then head
+  if (B.spine && B.chest) aim(B.spine, B.chest, seg('spine', 'chest', d));
+  if (B.chest && B.neck) aim(B.chest, B.neck, seg('chest', 'neck', d));
+  if (B.neck && B.head) aim(B.neck, B.head, seg('neck', 'head', d));
+  if (B.head) { // head turns like the rig's head (relative to its neck)
+    const hq = new THREE.Quaternion(); rig.head.getWorldQuaternion(hq); const nq = new THREE.Quaternion(); rig.neck.getWorldQuaternion(nq);
+    const rel = nq.invert().multiply(hq); B.head.quaternion.multiply(rel); B.head.updateMatrixWorld(true);
+  }
+  for (const s of ['L', 'R']) {
+    aim(B['ua' + s], B['fa' + s], seg('ua' + s, 'fa' + s, d));
+    aim(B['fa' + s], B['hand' + s], seg('fa' + s, 'hand' + s, d));
+    aim(B['th' + s], B['sh' + s], seg('th' + s, 'sh' + s, d));
+    aim(B['sh' + s], B['ft' + s], seg('sh' + s, 'ft' + s, d));
+  }
+  // weapons follow the model's hands (the rig's hands sit where the rig's shorter/longer arms end)
+  for (const s of ['L', 'R']) {
+    const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
+    hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c);
+    for (const w of rh.children) if (rig.weapons && rig.weapons.includes(w)) {
+      if (!w.userData.basePos) w.userData.basePos = w.position.clone();
+      w.position.copy(w.userData.basePos).add(local);
+    }
+  }
+}

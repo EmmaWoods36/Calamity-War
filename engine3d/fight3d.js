@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh } from './mesh3d.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB } from './mesh3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
@@ -322,9 +322,17 @@ function start(cfg) {
   };
   // real 3D bodies (rebuilt from turnarounds) take priority over the 2.5D art when a fighter has one
   const thisCtx = ctx;
+  // rigged GLB models (Tripo/Meshy/Rodin/artist) are used whenever the index lists one, even with the experiment off
+  meshIndexReady.then(() => {
+    sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
+      const e = devGLB(f.id) || glbEntry(f.id); if (!e) return;
+      loadGLB(f.id, e).then(g => { if (ctx !== thisCtx) return; attachGLB(models[s][i], g, e, f.H); reportAssets(ctx); })
+        .catch(err => console.warn('[CW3D] rigged model failed, using the art instead:', f.id, err));
+    }));
+  });
   if (ctx.useMeshes) meshIndexReady.then(() => {
     sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
-      if (!hasMesh(f.id)) return;
+      if (!hasMesh(f.id) || devGLB(f.id) || glbEntry(f.id)) return;
       ctx.meshPending = (ctx.meshPending || 0) + 1;
       loadMesh(f.id).then(d => { if (ctx !== thisCtx) return; const m = models[s][i]; attachMesh(m, d); m.userData.mesh3dOn = true; reportAssets(ctx); })
         .catch(e => console.warn('[CW3D] 3D model failed, using the art instead:', f.id, e));
@@ -696,7 +704,7 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // ---------------------------------------------------------------------------
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
-  if (m.userData.mesh3dOn || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // the 3D body handles it
+  if (m.userData.mesh3dOn || (meshReadyFlag && (glbEntry(f.id) || devGLB(f.id))) || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // a 3D body handles it
   let sp = ctx.sprites[s][i];
   if (sp === undefined) {
     if (!spriteReadyFlag) return null; // manifest still loading: the rig shows meanwhile
@@ -728,7 +736,7 @@ function mirrorMatch(s, i) { if (s !== 1) return false; const id = ctx.sim.sides
 function reportAssets(c) {
   if (!c || !c.sim) return;
   const rows = c.sim.sides.flatMap((sd, s) => sd.team.map((f, i) => ({ side: `P${s + 1}`, id: f.id,
-    source: c.models[s][i].userData.mesh3dOn ? '3D model (rebuilt from turnaround)' : c.useMeshes && meshReadyFlag && hasMesh(f.id) ? '3D model (loading)' : c.useSprites && hasSprites(f.id) ? '2.5D character art' : 'procedural fallback' })));
+    source: c.models[s][i].userData.glb ? 'rigged 3D model (GLB)' : c.models[s][i].userData.mesh3dOn ? '3D model (rebuilt from turnaround)' : c.useMeshes && meshReadyFlag && hasMesh(f.id) ? '3D model (loading)' : c.useSprites && hasSprites(f.id) ? '2.5D character art' : 'procedural fallback' })));
   c.assetRows = rows;
   console.info('[CW3D] fighter assets:\n' + rows.map(r => `  ${r.side} ${r.id}: ${r.source}`).join('\n'));
 }
@@ -1052,6 +1060,7 @@ function updateModels(dt) {
       const visible = i === sd.active && f.state !== 'out';
       m.visible = visible;
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
+      if (m.userData.glb) { m.updateMatrixWorld(true); updateGLB(m); }
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);

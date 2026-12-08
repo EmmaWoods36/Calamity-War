@@ -1,3 +1,18 @@
+# Calamity War v0.89 — Ready for Rigged 3D Models (Tripo / Meshy / Rodin)
+
+Date: 2026-12-08
+
+- The engine now loads rigged 3D characters (GLB) from any of the AI 3D tools or an artist. The game's own fighter
+  skeleton keeps doing all the animation, and each frame the model's bones are aimed along it, so every existing move,
+  reaction, dodge, special and transformation works on day one. The model's bone names, proportions and rest pose don't
+  have to match ours (Mixamo, Tripo, Meshy, Rodin, Blender and VRM naming are recognized).
+- Models are scaled to canon height, feet on the floor. Weapons ride on the model's hands.
+- To add one: put it in assets/models3d/<id>/<id>.glb and list it in assets/models3d/index.json, e.g.
+  "rai": { "enabled": true, "glb": "rai/rai.glb", "yaw": 0 }. A rigged model takes priority over the art.
+- Test without installing: open the game with ?glb=rai:path/to/file.glb
+- engine3d/glb-test.html shows a model in several poses for a quick check.
+- tools/mesh3d/views.py can export each turnaround as four clean view images for multi-view 3D generation.
+
 # Calamity War v0.88 — Dammo Reveal
 
 Date: 2026-12-08

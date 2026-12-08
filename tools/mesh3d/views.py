@@ -23,7 +23,8 @@ def split(path, cid):
         if x - p > 25: segs.append((s0, p)); s0 = x
         p = x
     segs.append((s0, p))
-    assert len(segs) == 4, segs
+    if len(segs) != 4:   # views touching or a wide pose: fall back to four equal columns
+        W = im.shape[1]; segs = [(int(W * k / 4) + 8, int(W * (k + 1) / 4) - 8) for k in range(4)]
     out = {}
     for name, (a, b) in zip(['front', 'right', 'back', 'left'], segs):
         a = max(0, a - 12); b = min(im.shape[1], b + 12)
@@ -41,9 +42,25 @@ def split(path, cid):
     np.savez_compressed(f'tools/mesh3d/out/{cid}/views.npz', **out, ground=ground)
     return out, ground
 
+def export_views(cid, out, dest, size=1024):
+    """One clean square PNG per view (transparent background, same scale, feet on the same line) for image-to-3D tools."""
+    os.makedirs(dest, exist_ok=True)
+    names = {'front': 'front', 'right': 'right', 'back': 'back', 'left': 'left'}
+    tops = [np.nonzero((out[k][..., 3] > 128).any(1))[0].min() for k in names]
+    top = min(tops); H = out['front'].shape[0] - top
+    k = size * .9 / H
+    for key, nm in names.items():
+        a = out[key][top:]; im = Image.fromarray(a, 'RGBA')
+        im = im.resize((max(1, round(im.width * k)), round(im.height * k)), Image.LANCZOS)
+        canvas = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+        xs = np.nonzero((np.asarray(im)[..., 3] > 128).any(0))[0]; cx = (xs.min() + xs.max()) / 2
+        canvas.alpha_composite(im, (int(size / 2 - cx), int(size * .95 - im.height)))
+        canvas.save(os.path.join(dest, f'{cid}_{nm}.png'))
+
 if __name__ == '__main__':
     cid = sys.argv[1]
     out, ground = split(f'docs/reference_pack_2026-12-07/{cid}/turnaround.png', cid)
+    if len(sys.argv) > 2: export_views(cid, out, sys.argv[2])
     for k in ['front', 'right', 'back', 'left']:
         a = out[k][..., 3] > 128; ys, xs = np.nonzero(a)
         print(k, out[k].shape, 'top', ys.min(), 'cx', round(xs.mean(), 1))
