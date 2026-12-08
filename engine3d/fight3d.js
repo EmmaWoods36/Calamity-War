@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SpriteFighter, hasSprites, hideRig, showRig, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
 import { POSES, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
@@ -303,8 +304,10 @@ function start(cfg) {
     cfg, root, scene, camera, stage, fx, sim, hud, audio, models, brains,
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
     paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
-    poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0
+    poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
+    sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
+  spriteManifest.then(() => reportAssets(ctx));
   if (ctx.net) setupNet(ctx);
   window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp);
   window.addEventListener('keydown', onCtrlKey);
@@ -595,6 +598,87 @@ function handleEvents(evs) {
 // Rendering
 // ---------------------------------------------------------------------------
 const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'stanceBlade', brute: 'stanceBrute', mystic: 'stanceMystic', dummy: 'stance' };
+// ---------------------------------------------------------------------------
+// 2.5D fighters (v0.83): pick the character's own pose art for the sim state, plus a little motion
+// (anticipation, lunge, recoil, tilt) so single frames read as attacks and reactions.
+// ---------------------------------------------------------------------------
+function spriteFor(s, i, f, m) {
+  if (!ctx.useSprites) return null;
+  let sp = ctx.sprites[s][i];
+  if (sp === undefined) {
+    if (!spriteReadyFlag) return null; // manifest still loading: the rig shows meanwhile
+    sp = ctx.sprites[s][i] = hasSprites(f.id) ? new SpriteFighter(ctx.scene, f.id, f.H, ctx.stage.spriteTint) : null;
+    if (sp && mirrorMatch(s, i)) sp.base.multiply(new THREE.Color('#c4d0ff')); // mirror match: P2's copy reads cooler
+  }
+  return sp;
+}
+let spriteReadyFlag = false; spriteManifest.then(() => { spriteReadyFlag = true; });
+function mirrorMatch(s, i) { if (s !== 1) return false; const id = ctx.sim.sides[1].team[i].id; return ctx.sim.sides[0].team.some(f => f.id === id); }
+function reportAssets(c) {
+  if (!c || !c.sim) return;
+  const rows = c.sim.sides.flatMap((sd, s) => sd.team.map(f => ({ side: `P${s + 1}`, id: f.id, source: c.useSprites && hasSprites(f.id) ? '2.5D character art' : 'procedural fallback' })));
+  c.assetRows = rows;
+  console.info('[CW3D] fighter assets:\n' + rows.map(r => `  ${r.side} ${r.id}: ${r.source}`).join('\n'));
+}
+function spriteMoveKind(name, m) {
+  if (!m) return 'light';
+  if (m.anim === 'install' || m.anim === 'transform') return 'special';
+  if (m.cost || /ult|super|beam|blast/i.test(name) || m.anim === 'beam' || m.anim === 'blast') return 'special';
+  if (m.low || /sweep|low/i.test(name)) return 'crouch';
+  if ((m.pow || 1) >= 1.3 || /power|heavy|airH|launcher|throw/i.test(name)) return 'heavy';
+  return 'light';
+}
+const _ss = { pose: 'idle' };
+function spriteState(f, m, kmv, kfs, dt, petr) {
+  const o = _ss;
+  o.x = m.position.x; o.y = m.position.y; o.z = m.position.z; o.yaw = m.rotation.y; o.camera = ctx.camera; o.dt = dt;
+  o.visible = m.visible; o.lunge = 0; o.tilt = 0; o.squash = 0; o.shake = 0; o.opacity = 1;
+  o.flash = f.flash > 0 ? Math.min(1, f.flash / 6) : 0;
+  o.scale = m.userData.rig?.formScale || 1;
+  o.tint = petr ? _petrTint : null;
+  let p = 'idle';
+  switch (f.state) {
+    case 'intro': p = 'idle'; break;
+    case 'stand':
+      if (f.crouch) p = 'crouch';
+      else if (f.guarding) p = 'guard';
+      else if (f.walk) { p = f.walk > 0 ? 'walk_forward' : 'walk_back'; o.squash = Math.abs(Math.sin((f.walkPhase || 0) * Math.PI)) * .025; o.tilt = (f.walk > 0 ? -.03 : .03); }
+      break;
+    case 'jumpsquat': p = 'crouch'; o.squash = -.06; break;
+    case 'land': p = 'crouch'; o.squash = -.05; break;
+    case 'air': p = 'jump'; o.tilt = f.vy > 0 ? -.05 : .06; break;
+    case 'attack': {
+      p = spriteMoveKind(f.move, kmv);
+      if (kfs) {
+        const [S, A, R] = kfs, t = f.mf;
+        const reach = p === 'heavy' ? .34 : p === 'special' ? .26 : .22;
+        if (t < S) { o.lunge = -.1 * (t / Math.max(1, S)); o.squash = -.03 * (t / Math.max(1, S)); if (S > 6 && t < S * .5) p = 'guard'; }  // wind-up
+        else if (t <= S + A) { o.lunge = reach; o.squash = .02; }
+        else { const r = Math.min(1, (t - S - A) / Math.max(1, R)); o.lunge = reach * (1 - r); }
+        if (kmv && kmv.anim === 'install') p = 'victory';
+      }
+      break;
+    }
+    case 'dash': p = 'walk_forward'; o.tilt = -.12; o.lunge = .05; break;
+    case 'backdash': p = 'walk_back'; o.tilt = .1; break;
+    case 'side': p = 'walk_forward'; break;
+    case 'charge': p = 'special'; o.shake = .03; break;
+    case 'hit': p = 'hurt'; o.lunge = -.12 * Math.min(1, f.flash / 4 + .4); o.shake = f.flash > 0 ? .05 : 0; o.tilt = .08; break;
+    case 'block': p = 'guard'; o.lunge = -.06; o.shake = f.flash > 0 ? .025 : 0; break;
+    case 'launched': case 'thrown': p = 'hurt'; o.tilt = Math.min(1.2, (f.t || 0) * .05) * (f.state === 'thrown' ? 1.4 : 1); break;
+    case 'down': case 'ko': p = 'ko'; break;
+    case 'getup': p = 'crouch'; break;
+    case 'throwing': p = 'heavy'; o.lunge = .15; break;
+    case 'rushing': { const n = Math.floor((f.rushT || 0) / 6); p = n % 3 === 2 ? 'special' : n % 2 ? 'heavy' : 'light'; o.lunge = .2 + ((f.rushT || 0) % 6) * .02; break; }
+    case 'victory': p = 'victory'; break;
+    case 'vanishRec': p = 'idle'; o.opacity = .6; break;
+  }
+  o.pose = p;
+  o.front = f.state === 'attack' || f.state === 'rushing' || f.state === 'throwing' ? .45 : f.state === 'hit' || f.state === 'block' ? 0 : .15;
+  return o;
+}
+const _petrTint = new THREE.Color('#9fb4c0');
+
 function poseFor(f, out, time) {
   const base = POSES[STANCE_BY_ARCH[f.arch] || 'stance'];
   let p = base, alpha = .3, rootRx = 0;
@@ -701,6 +785,23 @@ function moveFX(f, m, mv, fs, s, i) {
 function afterimage(side, at, quiet) {
   if (!ctx) return;
   const sd = ctx.sim.sides[side]; const f = sd.team[sd.active], m = ctx.models[side][sd.active]; if (!m || !m.visible) return;
+  const spr = ctx.sprites && ctx.sprites[side][sd.active];
+  if (spr && spr.ready && spr.mesh.visible) { // 2.5D: the afterimage is the character's own art, glowing
+    const pool = ctx.ghosts[f.id + '#2d'] || (ctx.ghosts[f.id + '#2d'] = []);
+    let g = pool.find(x => x.userData.life <= 0);
+    if (!g) {
+      if (pool.length >= 6) g = pool.reduce((a, b) => a.userData.life < b.userData.life ? a : b);
+      else {
+        const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, side: THREE.DoubleSide });
+        g = new THREE.Mesh(spr.mesh.geometry, mat); g.rotation.order = 'YXZ'; g.userData.mat = mat; ctx.scene.add(g); pool.push(g);
+      }
+    }
+    g.userData.mat.map = spr.mesh.material.map; g.userData.mat.needsUpdate = true;
+    g.userData.mat.color.set((m.userData.rig?.form && m.userData.rig.form.aura) || f.aura).multiplyScalar(1.3);
+    g.position.copy(spr.mesh.position); g.rotation.copy(spr.mesh.rotation); g.scale.copy(spr.mesh.scale);
+    g.userData.life = .32; g.visible = true;
+    return;
+  }
   const pool = ctx.ghosts[f.id] || (ctx.ghosts[f.id] = []);
   let g = pool.find(x => x.userData.life <= 0);
   if (!g) {
@@ -799,7 +900,8 @@ function updateModels(dt) {
       const visible = i === sd.active && f.state !== 'out';
       m.visible = visible;
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
-      if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); return; }
+      const spr = spriteFor(s, i, f, m);
+      if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
       // shortest-path yaw smoothing
       let dy = f.yaw - m.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
@@ -844,6 +946,11 @@ function updateModels(dt) {
         if (mv.blade && rig.weapons.length) { const w = rig.drawnBlade || rig.weapons[0]; w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); trailOn = true; }
         else if (mv.limb === 'ftR') { rig.shR.getWorldPosition(_a); rig.ftR.getWorldPosition(_b); trailOn = true; }
         else if (mv.limb && rig[mv.limb] && (mv.pow || 1) >= 1) { rig[mv.limb === 'handL' ? 'faL' : 'faR'].getWorldPosition(_a); rig[mv.limb].getWorldPosition(_b); trailOn = true; }
+      }
+      if (spr && spr.ready) {
+        if (!m.userData.rigHidden || (ctx.frame || 0) % 30 === 0) { hideRig(m); m.userData.rigHidden = true; } // forms add parts later
+        trailOn = false; // the art carries its own slash arcs; the rig's limbs no longer line up with the picture
+        spr.update(spriteState(f, m, kmv, kfs, dt, petr));
       }
       fx.trail(`${s}_${i}`, _a, _b, f.aura, trailOn);
       // aura
@@ -1130,5 +1237,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));

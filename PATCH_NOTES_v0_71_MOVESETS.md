@@ -1,3 +1,28 @@
+# Calamity War v0.83 — The Real Characters in the Fight
+
+Date: 2026-12-08
+
+## Fighters now use the character art
+- Fights no longer show the stand-in practice models. 36 characters now fight as their own art: every pose from the
+  character sprite sets (idle, walk forward/back, guard, light, heavy, special, jump, hurt, crouch, knockdown, victory)
+  stands in the 3D arena as a camera-facing card at the character's canon height, flipped to face the opponent.
+- The pose follows the fight state: wind-up, lunge on the active frames, recoil when hit, shake on block, tilt when
+  launched, lying down on knockdown, victory pose at the end. Pose changes cross-fade, idle breathes, and dashes and
+  dash specials leave glowing afterimages of the art itself.
+- Each card is tinted by the stage's light and has a soft contact shadow. Whoever is attacking draws in front.
+- Mirror matches: Player 2's copy is tinted cooler so the two are easy to tell apart.
+- Fighters without art (Ambusher, Fortress Guard, Vasta, Wraith, the locked Danpen) keep the procedural model.
+  Nothing is invented for them.
+- The procedural rig still runs hidden underneath, so hit sparks, auras and camera shots stay in place.
+
+## Asset honesty (Shun's item 1)
+- Every fight logs which source each fighter loaded ("2.5D character art" or "procedural fallback") in the console,
+  and `CW3D.assetReport()` returns the list. `?rig=1` forces the procedural models for comparison.
+
+## Pipeline
+- `tools/fighters25d/build.py` builds the sets from `assets/sprites/`. It puts every pose of a character on one
+  scale, removes the five sets' flat gray backgrounds, drops stray labels, and detects facing. See its README.
+
 # Calamity War v0.82 — Shun's Handoff, Part 3: Mission Scenes
 
 Date: 2026-12-08
