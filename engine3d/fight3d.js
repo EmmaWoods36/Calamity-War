@@ -7,6 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh } from './mesh3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
@@ -90,7 +91,7 @@ class HUD {
     const top = el('div', 'cw3d-top', this.root);
     this.sides = [0, 1].map(s => {
       const box = el('div', `cw3d-side s${s}`, top);
-      const por = el('div', 'cw3d-portrait', box);
+      const por = el('div', 'cw3d-portrait', box); const pic = el('div', 'pic', por); el('div', 'frame', por);
       const col = el('div', 'cw3d-col', box);
       const label = el('div', 'cw3d-label', col, cfg.labels?.[s] || (s ? 'PLAYER 2' : 'PLAYER 1'));
       const name = el('div', 'cw3d-name', col);
@@ -104,7 +105,7 @@ class HUD {
       const layers = el('div', 'cw3d-layers', bar);
       const team = el('div', 'cw3d-team', col);
       const pips = el('div', 'cw3d-pips', col); const pp = [el('i', '', pips), el('i', '', pips)];
-      return { box, por, name, fill, red, num, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
+      return { box, por, pic, name, fill, red, num, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
     });
     this.timer = el('div', 'cw3d-timer', top);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
@@ -121,10 +122,18 @@ class HUD {
     this.annT = 0;
   }
   portrait(id) { return `url('${this.cfg.base || './'}assets/select_cards/${id}_select.png')`; }
+  // v0.86: the HUD bust is the character's cut-out art (same as the VS screen), framed on the face
+  setPortrait(h, id) {
+    let P = this.cfg.portraitFor && this.cfg.portraitFor(id);
+    if (!P) { const k = id === 'handler' ? 'tenganisha' : id, fy = window.CWFaceY ? window.CWFaceY(k) : .45; P = { src: `${this.cfg.base || './'}assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; }
+    if (P && P.src) {
+      const img = new Image(); img.onerror = () => { if (h.lastId === id) { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); } }; img.src = P.src; h.pic.style.backgroundImage = `url('${P.src}')`; h.pic.style.backgroundPosition = `50% ${Math.round((P.face ?? .3) * 100)}%`; h.por.classList.add('cut'); }
+    else { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); }
+  }
   update(sim) {
     for (let s = 0; s < 2; s++) {
       const sd = sim.sides[s], f = sim.f(s), h = this.sides[s];
-      if (h.lastId !== f.id) { h.lastId = f.id; h.por.style.backgroundImage = this.portrait(f.id); h.name.textContent = this.cfg.names?.[f.id] || f.name; h.box.style.setProperty('--aura', f.aura); }
+      if (h.lastId !== f.id) { h.lastId = f.id; this.setPortrait(h, f.id); h.name.textContent = this.cfg.names?.[f.id] || f.name; h.box.style.setProperty('--aura', f.aura); }
       // Multi-layer health: the bar shows the current layer; colour shifts blue → green → yellow → orange/red.
       const L = Math.max(1, Math.min(5, (this.cfg.healthLayers && this.cfg.healthLayers[s]) || 3));
       const per = f.maxHp / L, hp = Math.max(0, f.hp), red = Math.max(0, f.redHp);
@@ -306,9 +315,19 @@ function start(cfg) {
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
     paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
     poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
-    sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
+    sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: cfg.meshes !== false && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
-  spriteManifest.then(() => reportAssets(ctx));
+  // real 3D bodies (rebuilt from turnarounds) take priority over the 2.5D art when a fighter has one
+  const thisCtx = ctx;
+  if (ctx.useMeshes) meshIndexReady.then(() => {
+    sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
+      if (!hasMesh(f.id)) return;
+      ctx.meshPending = (ctx.meshPending || 0) + 1;
+      loadMesh(f.id).then(d => { if (ctx !== thisCtx) return; const m = models[s][i]; attachMesh(m, d); m.userData.mesh3dOn = true; reportAssets(ctx); })
+        .catch(e => console.warn('[CW3D] 3D model failed, using the art instead:', f.id, e));
+    }));
+  });
+  Promise.all([spriteManifest, meshIndexReady]).then(() => reportAssets(ctx));
   if (ctx.net) setupNet(ctx);
   window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp);
   window.addEventListener('keydown', onCtrlKey);
@@ -674,6 +693,7 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // ---------------------------------------------------------------------------
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
+  if (m.userData.mesh3dOn || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // the 3D body handles it
   let sp = ctx.sprites[s][i];
   if (sp === undefined) {
     if (!spriteReadyFlag) return null; // manifest still loading: the rig shows meanwhile
@@ -684,7 +704,7 @@ function spriteFor(s, i, f, m) {
   }
   return sp;
 }
-let spriteReadyFlag = false; spriteManifest.then(() => { spriteReadyFlag = true; });
+let spriteReadyFlag = false, meshReadyFlag = false; spriteManifest.then(() => { spriteReadyFlag = true; }); meshIndexReady.then(() => { meshReadyFlag = true; });
 // PvP palettes: an explicit choice (cfg.palettes[side][slot] or ?pal=p1,p2) wins; otherwise a mirror match gives
 // Player 2 a contrasting colourway. Story fights keep the canon look.
 function paletteFor(s, i, f) {
@@ -704,7 +724,8 @@ function paletteFor(s, i, f) {
 function mirrorMatch(s, i) { if (s !== 1) return false; const id = ctx.sim.sides[1].team[i].id; return ctx.sim.sides[0].team.some(f => f.id === id); }
 function reportAssets(c) {
   if (!c || !c.sim) return;
-  const rows = c.sim.sides.flatMap((sd, s) => sd.team.map(f => ({ side: `P${s + 1}`, id: f.id, source: c.useSprites && hasSprites(f.id) ? '2.5D character art' : 'procedural fallback' })));
+  const rows = c.sim.sides.flatMap((sd, s) => sd.team.map((f, i) => ({ side: `P${s + 1}`, id: f.id,
+    source: c.models[s][i].userData.mesh3dOn ? '3D model (rebuilt from turnaround)' : c.useMeshes && meshReadyFlag && hasMesh(f.id) ? '3D model (loading)' : c.useSprites && hasSprites(f.id) ? '2.5D character art' : 'procedural fallback' })));
   c.assetRows = rows;
   console.info('[CW3D] fighter assets:\n' + rows.map(r => `  ${r.side} ${r.id}: ${r.source}`).join('\n'));
 }
@@ -904,6 +925,29 @@ function afterimage(side, at, quiet) {
     g.userData.mat.color.set((m.userData.rig?.form && m.userData.rig.form.aura) || f.aura).multiplyScalar(1.3);
     g.position.copy(spr.mesh.position); g.rotation.copy(spr.mesh.rotation); g.scale.copy(spr.mesh.scale);
     g.userData.life = .32; g.visible = true;
+    return;
+  }
+  if (m.userData.mesh3dOn) { // 3D body: a glowing copy of the rebuilt mesh frozen in this pose
+    const src3 = m.userData.mesh3d; if (!src3) return;
+    const pool3 = ctx.ghosts[f.id + '#3d'] || (ctx.ghosts[f.id + '#3d'] = []);
+    let g3 = pool3.find(x => x.userData.life <= 0);
+    if (!g3) {
+      if (pool3.length >= 4) g3 = pool3.reduce((a, b) => a.userData.life < b.userData.life ? a : b);
+      else {
+        const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: .4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+        g3 = new THREE.Mesh(new THREE.BufferGeometry(), mat); g3.userData.mat = mat; g3.frustumCulled = false; ctx.scene.add(g3); pool3.push(g3);
+      }
+    }
+    // bake the current skinned pose into world-space positions (cheap enough a few times a second)
+    const pos = src3.geometry.attributes.position, n = pos.count;
+    let arr = g3.geometry.attributes.position?.array;
+    if (!arr || arr.length !== n * 3) { arr = new Float32Array(n * 3); g3.geometry.setAttribute('position', new THREE.BufferAttribute(arr, 3)); g3.geometry.setIndex(src3.geometry.index); }
+    const v = new THREE.Vector3();
+    src3.updateMatrixWorld(true); src3.skeleton.update();
+    for (let k = 0; k < n; k++) { src3.getVertexPosition(k, v); v.applyMatrix4(src3.matrixWorld); arr[k * 3] = v.x; arr[k * 3 + 1] = v.y; arr[k * 3 + 2] = v.z; }
+    g3.geometry.attributes.position.needsUpdate = true; g3.geometry.computeBoundingSphere();
+    g3.userData.mat.color.set((m.userData.rig?.form && m.userData.rig.form.aura) || f.aura).multiplyScalar(1.2);
+    g3.userData.life = .32; g3.visible = true;
     return;
   }
   const pool = ctx.ghosts[f.id] || (ctx.ghosts[f.id] = []);
@@ -1276,7 +1320,9 @@ function pvLoop(now) {
     // characters with art show the same picture they fight with (and the same colourway)
     pv.sprites = pv.sprites || {};
     Object.values(pv.sprites).forEach(sp => sp.update({ visible: false }));
-    if (spriteReadyFlag && hasSprites(e.id)) {
+    if (meshReadyFlag && hasMesh(e.id)) {
+      if (!m.userData.mesh3dOn && !m.userData.meshLoading) { m.userData.meshLoading = true; loadMesh(e.id).then(d => { attachMesh(m, d); m.userData.mesh3dOn = true; }); }
+    } else if (spriteReadyFlag && hasSprites(e.id)) {
       const key = e.id + '|' + (e.palette % Math.max(1, paletteCount(e.id)));
       const sp = pv.sprites[key] || (pv.sprites[key] = new SpriteFighter(pv.scene, e.id, L.h / 100, '#ffffff', paletteCount(e.id) ? e.palette % paletteCount(e.id) : 0));
       if (sp.ready) {

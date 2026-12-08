@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><title>3D fighter check</title>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>html,body{margin:0;background:#1b1d24;overflow:hidden}canvas{display:block}</style></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { buildFighterModel } from './characters3d.js';
+import { POSES, applyPose, lerpPose } from './poses.js';
+import { loadMesh, attachMesh, viewBlendMaterial } from './mesh3d.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || 'rai';
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; R.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color('#2a2e3a');
+const C = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 50); C.position.set(0, .95, +(q.get('cz') || 5.6)); C.lookAt(0, .82, 0);
+S.add(new THREE.HemisphereLight('#c8d4ff', '#3a3028', 1.1));
+const key = new THREE.DirectionalLight('#fff4e0', 2.2); key.position.set(3, 5, 4); key.castShadow = true; S.add(key);
+const rim = new THREE.DirectionalLight('#7aa8ff', 1.4); rim.position.set(-4, 3, -4); S.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: '#3a3a44' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+const models = [];
+const N = +(q.get('n') || 4);
+const data = await loadMesh(id);
+for (let i = 0; i < N; i++) {
+  let m; if (q.get('static')) { m = new THREE.Mesh(data.geometry, viewBlendMaterial(data.texture)); m.castShadow = true; S.add(m); } else { m = buildFighterModel(id); S.add(m); attachMesh(m, data); }
+  m.position.x = (i - (N - 1) / 2) * .95; m.rotation.y = q.get('pose') ? (+q.get('a0') || .5) : (+q.get('a0') || 0) + i * Math.PI / 2; models.push(m);
+}
+window.setPose = (name, t = 0) => { models.forEach((m, i) => { let P = POSES[name] || POSES.stance; if (Array.isArray(P)) P = P[Math.min(P.length - 1, 2)][1]; applyPose(m.userData.rig, lerpPose(P, P, 0), 1, 1); }); };
+const pose = q.get('pose'); if (pose) { const names = pose.split(','); models.forEach((m, i) => { let P = POSES[names[i % names.length]] || POSES.stance; if (Array.isArray(P)) P = P[Math.min(P.length - 1, 2)][1]; applyPose(m.userData.rig, lerpPose(P, P, 0), 1, 1); }); }
+function loop() { R.render(S, C); requestAnimationFrame(loop); } loop();
+window.ready = true;
+</script></body></html>

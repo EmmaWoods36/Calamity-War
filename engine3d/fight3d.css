@@ -184,3 +184,49 @@
 @keyframes cwBreak { 0% { opacity: 0; } 6% { opacity: .95; } 18% { opacity: .55; } 32% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes cwBreakWipe { 0% { background-position: 0 0; } 100% { background-position: 100% 0; } }
 @keyframes cwBreakDrop { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
+
+/* ================================================================ v0.86 HUD: bigger busts, ornate bars, KANI cells */
+.cw3d-top{padding:12px 16px 30px;gap:12px;background:linear-gradient(180deg,rgba(4,2,8,.78),rgba(4,2,8,.35) 60%,rgba(0,0,0,0))}
+.cw3d-side{gap:12px;max-width:45%}
+.cw3d-portrait{position:relative;width:112px;height:112px;border:0;border-radius:0;background:none;box-shadow:none;transform:none;margin-top:-4px;flex:none}
+.cw3d-side.s1 .cw3d-portrait{transform:none}
+.cw3d-portrait .pic{position:absolute;inset:6px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--aura) 55%,#000) 0%,#0b0610 72%) ;
+  background-size:cover;background-repeat:no-repeat}
+.cw3d-portrait.cut .pic{background-color:#0b0610;background-size:190% auto}
+.cw3d-portrait.cut .pic{box-shadow:inset 0 0 22px color-mix(in srgb,var(--aura) 60%,transparent)}
+.cw3d-portrait .pic{z-index:1}
+.cw3d-portrait .frame{position:absolute;inset:0;z-index:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:linear-gradient(135deg,#fff1b8,#c9a24a 35%,#6a4a16 60%,#e8c66a 85%)}
+.cw3d-portrait::after{content:'';position:absolute;inset:-6px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:radial-gradient(circle,color-mix(in srgb,var(--aura) 45%,transparent) 30%,transparent 70%);z-index:-1;filter:blur(6px)}
+.cw3d-side .cw3d-portrait.cut .pic{background-color:color-mix(in srgb,var(--aura) 22%,#0b0610)}
+.cw3d-label{font-size:10px;letter-spacing:.32em}
+.cw3d-name{font:400 26px/1.05 'CW Brush','Cinzel',Georgia,serif;letter-spacing:.04em;text-shadow:0 2px 0 #000,0 0 14px var(--aura),0 0 2px #000}
+.cw3d-hp{height:26px;margin-top:4px;border:0;background:#160808;
+  box-shadow:0 0 0 2px #120a04,0 0 0 4px #c9a24a,0 0 0 5px #3a2608,0 6px 14px rgba(0,0,0,.7)}
+.cw3d-hp::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,.08) 38%,rgba(0,0,0,0) 50%,rgba(0,0,0,.25) 100%),
+  repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(0,0,0,.45) calc(10% - 1px) 10%)}
+.cw3d-hp .num{font:800 13px/26px 'Cinzel',system-ui,sans-serif;z-index:2}
+.cw3d-kirow{margin-top:8px;gap:8px}
+.cw3d-kilabel{font:700 10px 'Cinzel',serif;letter-spacing:.22em;color:#cbb0ff;text-shadow:0 0 6px #7b3cff}
+.cw3d-ki{height:13px;background:#0e0618;border:1px solid #6a4aa8;box-shadow:0 0 0 1px #000,inset 0 0 8px rgba(0,0,0,.8)}
+.cw3d-ki i{background:linear-gradient(90deg,#4a10a0,#9a4aff 60%,#e0c0ff);box-shadow:0 0 12px #b46aff;
+  -webkit-mask:linear-gradient(90deg,#000,#000);background-size:200% 100%;animation:cw3dKiFlow 1.6s linear infinite}
+.cw3d-side.s1 .cw3d-ki i{background:linear-gradient(270deg,#4a10a0,#9a4aff 60%,#e0c0ff);background-size:200% 100%}
+@keyframes cw3dKiFlow{from{background-position:0 0}to{background-position:-200% 0}}
+.cw3d-ki s{width:4px;background:#05020a;box-shadow:0 0 0 1px rgba(160,120,255,.35)}
+.cw3d-ki .num{top:50%;right:auto;left:calc(100% + 10px);transform:translateY(-50%) rotate(45deg);width:18px;height:18px;
+  display:grid;place-items:center;background:linear-gradient(135deg,#e0c0ff,#7b3cff);border:1px solid #fff2;box-shadow:0 0 10px #9a4aff;color:#fff;font:900 11px 'Cinzel',serif}
+.cw3d-side.s1 .cw3d-ki .num{left:auto;right:calc(100% + 10px);transform:translateY(-50%) rotate(45deg)}
+.cw3d-ki .num{line-height:18px;text-align:center}
+.cw3d-ki{overflow:visible}
+.cw3d-ki .num::before{content:none}
+.cw3d-timer{font-size:46px;min-width:92px;padding:8px 12px;margin-top:2px;
+  box-shadow:0 0 18px rgba(201,48,42,.35);background:radial-gradient(#3a1010,#0a0404 70%)}
+@media (max-width:760px){
+  .cw3d-portrait{width:62px;height:62px}
+  .cw3d-name{font-size:17px}
+  .cw3d-hp{height:16px}.cw3d-hp .num{font-size:10px;line-height:16px}
+  .cw3d-ki{height:9px}.cw3d-ki .num{width:13px;height:13px;font-size:8px;line-height:13px}
+  .cw3d-timer{font-size:30px;min-width:58px}
+}

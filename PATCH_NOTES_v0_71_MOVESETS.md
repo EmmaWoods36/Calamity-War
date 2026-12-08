@@ -1,3 +1,25 @@
+# Calamity War v0.86 — Real 3D Rai and Nico, New Fight HUD
+
+Date: 2026-12-08
+
+## Rai and Nico are real 3D models now
+- Rebuilt from their four-view turnarounds (3D Assets pack): a full 3D body for each, painted with the turnaround art from
+  every side (front, profile, back), lit by the stage's real lights and casting real shadows.
+- Skinned to the engine's own fighter skeleton, with joints measured from each body, so every existing animation moves
+  them: stance, walking, dashing, strikes, kicks, guard, hit reactions, launches, knockdowns, specials and transformations.
+- Canon heights (Rai 5'1", Nico 5'2"). Weapons use the engine's blade models (the turnarounds have none).
+- Partly self-lit shading so the black outfits keep their design in dark arenas.
+- Dash afterimages are glowing copies of the 3D body.
+- Settings has a new switch: "3D character models". Turn it off to use the 2.5D character art instead.
+  `?sprites=1` does the same for a single test.
+- Every other fighter keeps the v0.84/v0.83 art until their 3D builds are checked.
+
+## Fight HUD
+- Big diamond-framed busts using the character's cut-out art (same as the VS screen), glowing in their aura colour.
+- Thicker gold-framed health bars with glossy highlights and 10% tick marks.
+- KANI meter: flowing energy cells with a diamond stock counter.
+- Brush-lettered names and a larger round timer. Scales down on phones.
+
 # Calamity War v0.85 — Closer Camera, Fighters Lit Into the Scene, Organic Energy
 
 Date: 2026-12-08

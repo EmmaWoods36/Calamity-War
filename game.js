@@ -3388,6 +3388,9 @@
   } catch (e) {}
   const toggle3D = document.getElementById('toggle3DEngine');
   if (toggle3D) { toggle3D.checked = state.settings.engine3d !== false; toggle3D.addEventListener('change', e => { state.settings.engine3d = e.target.checked; try { localStorage.setItem('cw.engine3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
+  const toggleModels3D = document.getElementById('toggle3DModels');
+  try { const v = localStorage.getItem('cw.models3d'); if (v !== null) state.settings.models3d = v === '1'; } catch (err) {}
+  if (toggleModels3D) { toggleModels3D.checked = state.settings.models3d !== false; toggleModels3D.addEventListener('change', e => { state.settings.models3d = e.target.checked; try { localStorage.setItem('cw.models3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   const toggleBlood = document.getElementById('toggleBlood');
   if (toggleBlood) { toggleBlood.checked = state.settings.blood !== false; toggleBlood.addEventListener('change', e => { state.settings.blood = e.target.checked; try { localStorage.setItem('cw.blood', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   document.getElementById('toggleAssist').addEventListener('change', e => state.storyAssist = e.target.checked);
@@ -4399,6 +4402,8 @@
       ai, aiLevel,
       training: o.isTraining, trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
+      portraitFor: id => { const k = SELECT_CARD_OVERRIDES[id] || id; const fy = window.CWFaceY ? window.CWFaceY(k) : .45;   // HUD busts
+        return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !o.isStory,
@@ -4406,7 +4411,7 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false,
+      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d !== false,
       helpText: help,
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

@@ -1,0 +1,12 @@
+{
+ "rai": {
+  "enabled": true,
+  "source": "turnaround",
+  "note": "v0.86 experiment"
+ },
+ "nico": {
+  "enabled": true,
+  "source": "turnaround",
+  "note": "v0.86 experiment"
+ }
+}
