@@ -571,7 +571,7 @@ export const KITS = {
       oneFate: R('One Fate', 'cross', 100, 3, CINE(6, 6, 30, 'fate', 200, 'fate', { walk: true, blade: true }), { blade: true, limb: 'blade', reach: 9, track: true, step: 0, crushHit: true, apply: { link: 900 } })
     }
   },
-  // =================================================================== MAHJE (The Qahri)
+  // =================================================================== MAHJE (The Qahri) — Rai's older sister; she/her
   mahje: {
     style: 'Defensive Specialist / Counter / Zone Control', identity: 'Barriers and Qahr',
     specials: { neutral: 'barrierWall', fwd: 'purpleFlash', down: 'barrierPrison', up: 'barrierDome', guard: 'silentJudgment', qcf: 'qahrMahje', qcb: 'rejectionField', dp: 'qahrChain', charge: 'boundaryCollapse', du: 'calmMind' },

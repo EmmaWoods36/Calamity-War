@@ -1145,7 +1145,7 @@
     nikki: { name: 'NIKKI', role: 'Hathor Mercenary', age: '??', style: 'Blades / Recon', color: '#d24b68', bio: 'A quick-witted Hathor mercenary built for speed, recon, and knife-pressure gameplay.', stats: [74, 90, 54, 84, 70], hp: 102, speed: 4.75, power: 1.0, special: 'Red Flash' },
     baburu: { name: 'BABURU', role: 'Aries Lieutenant', age: '??', style: 'Crimson Blade / Fire', color: '#49c36d', bio: 'An Aries Kingdom lieutenant designed as a frontline knight with fire pressure and blade reach.', stats: [84, 66, 82, 70, 86], hp: 128, speed: 3.55, power: 1.16, special: 'Crimson Blade' },
     machai: { name: 'MACHAI', role: 'Storm Strategist', age: 16, style: 'Lightning / Tactics', color: '#4fa7ff', bio: 'A tactical prodigy tied to the storm bloodline. Added to the select order as a future-ready playable slot.', stats: [82, 82, 72, 96, 84], hp: 118, speed: 4.1, power: 1.1, special: 'Stormweaver' },
-    mahje: { name: 'MAHJE', role: 'Storm Bringer', age: 18, style: 'Lightning / Mobility', color: '#b56cff', bio: 'Malachai’s twin sister and a lightning fighter with playful speed and dangerous burst damage.', stats: [86, 88, 64, 82, 92], hp: 116, speed: 4.65, power: 1.18, special: 'Storm Burst' },
+    mahje: { name: 'MAHJE', role: 'The Qahri', age: 18, style: 'Barriers / Qahr', color: '#b56cff', bio: 'Rai’s older sister. Short, calm, and almost impossible to get through: she walls off the fight with Kani barriers, then ends it with Qahr.', stats: [80, 70, 88, 92, 86], hp: 122, speed: 3.9, power: 1.12, special: 'Domain of Mahje' },
     raijin: { name: 'RAIJIN', role: 'Former Warlord', age: '??', style: 'Thunder Court', color: '#c8d6ff', bio: 'Elder statesman of the storm bloodline. Reserved as a high-tier legacy fighter slot.', stats: [90, 58, 94, 90, 92], hp: 150, speed: 3.25, power: 1.28, special: 'Thunder Court' },
     esther: { name: 'ESTHER', role: 'Lady of Thunder Court', age: '??', style: 'Thunder / Matriarch', color: '#f2d58a', bio: 'Elegant, controlled, and dangerous. Reserved as a future playable/legacy slot.', stats: [78, 72, 82, 92, 84], hp: 124, speed: 3.85, power: 1.08, special: 'Thunder Grace' },
     roger: { name: 'ROGER', role: 'Fortress Bruiser', age: '??', style: 'Heavy Brawler', color: '#b87333', bio: 'A smug fortress enforcer guarding the prisoner wing.', stats: [82, 48, 82, 44, 70], hp: 130, speed: 2.9, power: 1.18, special: 'Wall Breaker' },
@@ -3571,7 +3571,7 @@
           diego: { h: 182 }, akila: { h: 180 },
           // Tall/Adult fighters
           adrian: { h: 192 }, miwa: { h: 190 }, rose: { h: 188 },
-          machai: { h: 192 }, mahje: { h: 190 }, esther: { h: 188 },
+          machai: { h: 192 }, mahje: { h: 176 }, esther: { h: 188 },
           semuda: { h: 188 }, tenganisha: { h: 190 },
           raijin: { h: 192 }, roger: { h: 196 },
           // Heavy/Boss fighters
