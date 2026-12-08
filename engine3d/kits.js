@@ -572,7 +572,7 @@ export const KITS = {
       oneFate: R('One Fate', 'cross', 100, 3, CINE(6, 6, 30, 'fate', 200, 'fate', { walk: true, blade: true }), { blade: true, limb: 'blade', reach: 9, track: true, step: 0, crushHit: true, apply: { link: 900 } })
     }
   },
-  // =================================================================== MAHJE (The Qahri) — Rai's older sister; she/her
+  // =================================================================== MAHJE (The Qahri) — Rai's aunt; she/her
   mahje: {
     style: 'Defensive Specialist / Counter / Zone Control', identity: 'Barriers and Qahr',
     specials: { neutral: 'barrierWall', fwd: 'purpleFlash', down: 'barrierPrison', up: 'barrierDome', guard: 'silentJudgment', qcf: 'qahrMahje', qcb: 'rejectionField', dp: 'qahrChain', charge: 'boundaryCollapse', du: 'calmMind' },
@@ -724,6 +724,81 @@ export const KITS = {
       dancingSerpent: R('Dancing Serpent', 'slash', 50, 1, SCRIPT(8, 4, 22, 'slash', { dmg: 100, blade: true, anim: 'cross' }, 'cross', { blade: true, ranged: true }), { reach: 2.6, step: 0, track: true, blade: true, limb: 'blade', stretchBlade: 2.4 }),
       yogaMastery: B('Yoga Mastery', 75, 2, { id: 'yogaMastery', label: 'YOGA MASTERY', dur: 600, reachMul: 1.4, recovery: .75 }),
       infinityCoil: R('Infinity Coil', 'cross', 100, 3, CINE(12, 4, 24, 'slash', 190, 'cross', { blade: true, ranged: true, coil: true }), { blade: true, limb: 'blade', reach: 9, track: true, step: 0, crushHit: true, stretchBlade: 4 })
+    }
+  },
+  // =================================================================== DAISUKE TEN'NO — lightning + martial arts (per the author: "a strict lightning bender")
+  daisuke: {
+    style: 'Lightning Martial Artist', identity: 'Strikes at the speed of lightning',
+    specials: { neutral: 'lightningBolt', fwd: 'thunderclapPalm', back: 'risingThunder', dp: 'risingThunder', down: 'groundCurrent', up: 'skyStrike', guard: 'redirectLightning', qcf: 'chainLightning', qcb: 'lightningStep', charge: 'overcharge', du: 'stormKicks' },
+    normals: { fwdLight: 'flashJab' },
+    supers: { l1: 'thousandVolts', l2: 'lightJudgment', ult: 'heavensWrath' },
+    gauge: { kind: 'static', label: 'STATIC CHARGE', color: '#9fd8ff', onHit: 9, onHurt: 3, decayAfter: 240, decay: .2 },
+    moves: {
+      flashJab: S('Flash Jab', 'jab', 3, 3, 8, 36, 1.05, { push: .8, limb: 'handL', pow: .8, apply: { slow: 12 }, chain: { light: 'cross', heavy: 'roundhouse' } }),
+      lightningBolt: P('Lightning Bolt', 'blast', [K(.14, 30, 70, 'kani', '#bfe6ff', { apply: { slow: 40 } })], { s: 9, gaugeBoost: 'pressure' }),
+      thunderclapPalm: S('Thunderclap Palm', 'cross', 6, 6, 18, 80, 1.2, { cost: 25, step: 13, push: 4, eff: 'stagger', pow: 1.4, apply: { slow: 45 }, gaugeBoost: 'pressure' }),
+      risingThunder: S('Rising Thunder', 'uppercut', 5, 8, 26, 95, 1.1, { cost: 25, hs: 30, eff: 'launch', pow: 1.5, inv: [1, 9], rise: 6, apply: { slow: 30 } }),
+      groundCurrent: P('Ground Current', 'blast', [K(.4, 16, 70, 'shock', '#9fd8ff', { ground: true, h: 'low', eff: 'trip', apply: { slow: 40 } })], { s: 12 }),
+      skyStrike: { label: 'Sky Strike', anim: 'blast', s: 16, a: 4, r: 20, cost: 25, crush: { range: 7, dmg: 85, eff: 'launchSmall', stun: 24 }, apply: { slow: 50 }, pow: 1.5, vfx: 'lightning' },
+      redirectLightning: { ...C('Redirect Lightning', 'any', 'redirectBlast', { a: 20 }), projCounter: true, counter: { from: 2, to: 22, trigger: 'any', strike: 'redirectBlast', reflect: .6 } },
+      redirectBlast: S('Redirect Lightning', 'blast', 2, 5, 16, 95, 1.8, { push: 5, eff: 'blow', pow: 1.7, apply: { slow: 60 } }),
+      chainLightning: P('Chain Lightning', 'blast', [K(.12, 28, 34, 'kani', '#bfe6ff', { eff: 'none', apply: { slow: 25 } })], { s: 10, volley: { every: 6, count: 3 } }),
+      lightningStep: M('Lightning Step', { teleport: 3.2, inv: [1, 10] }, { cost: 15 }),
+      overcharge: B('Overcharge', 25, 0, { id: 'overcharge', label: 'OVERCHARGE', dur: 420, kaniDmg: 1.3, spd: 1.1, visual: { aura: '#bfe6ff' } }),
+      stormKicks: S('Storm Kicks', 'roundhouse', 7, 15, 18, 30, 1.25, { cost: 25, limb: 'ftR', multihit: { every: 5, count: 3 }, track: true, apply: { slow: 20 } }),
+      thousandVolts: R('Thousand Volts', 'rush', 50, 1, SCRIPT(9, 4, 22, 'kani', { dmg: 100, anim: 'frontkick' }, 'explosion', { kicks: true }), { step: 13 }),
+      lightJudgment: { label: 'Light Judgment', anim: 'beam', s: 20, a: 40, r: 26, cost: 75, super: 2, beam: { len: 22, w: .45, dmg: 28, every: 4, color: '#bfe6ff', cancelProj: true }, pow: 2 },
+      heavensWrath: R("Heaven's Wrath", 'rising', 100, 3, CINE(12, 4, 24, 'kani', 210, 'explosion', { teleport: true, kicks: true, aerial: true }), { reach: 9, track: true, step: 0, crushHit: true })
+    }
+  },
+  // =================================================================== YUTA TEN'NO — twin daggers + enhanced speed (per the author)
+  yuta: {
+    style: 'Speed Assassin / Dagger Rushdown', identity: 'Too fast to follow',
+    specials: { neutral: 'daggerToss', fwd: 'flashLunge', back: 'afterimageStep', down: 'ankleCutter', up: 'vaultStrike', guard: 'blurCounter', qcf: 'hundredCuts', qcb: 'blindSpotY', dp: 'risingFang', charge: 'overdrive', du: 'phantomRush' },
+    normals: { fwdLight: 'quickStab' },
+    supers: { l1: 'twinPurgatory', l2: 'overdriveMax', ult: 'zeroSecond' },
+    gauge: { kind: 'pressure', label: 'MOMENTUM', color: '#ffd27a', onHit: 11, decayAfter: 120, decay: .5 },
+    passive: { spd: 1.15 }, dashMul: 1.3,
+    moves: {
+      quickStab: S('Quick Stab', 'slash', 3, 2, 8, 30, 1.0, { push: .6, blade: true, limb: 'blade', pow: .7, chain: { light: 'cross', heavy: 'roundhouse' } }),
+      daggerToss: P('Dagger Toss', 'blast', [-.1, 0, .1].map(spread => K(.12, 26, 26, 'knife', '#ffe8b0', { eff: 'none', h: 'high', spread })), { s: 7, r: 12, cost: 15 }),
+      flashLunge: S('Flash Lunge', 'slash2', 4, 7, 16, 70, 1.2, { cost: 25, step: 17, passThrough: true, push: 3, eff: 'stagger', blade: true, limb: 'blade', pow: 1.3, gaugeBoost: 'pressure' }),
+      afterimageStep: M('Afterimage Step', { speed: 7, dir: -1, inv: [1, 14] }),
+      ankleCutter: S('Ankle Cutter', 'sweep', 6, 8, 16, 30, 1.3, { cost: 15, h: 'low', eff: 'trip', blade: true, limb: 'blade', multihit: { every: 4, count: 2 }, track: true }),
+      vaultStrike: S('Vault Strike', 'airkick', 6, 10, 16, 75, 1.2, { cost: 25, h: 'over', leap: { vy: 7, speed: 5.5, over: true }, eff: 'stagger', blade: true, limb: 'blade', pow: 1.3 }),
+      blurCounter: C('Blur Counter', 'hit', 'blurStrike'),
+      blurStrike: S('Blur Counter', 'slash2', 1, 4, 14, 85, 1.4, { push: 4, eff: 'blow', blade: true, limb: 'blade', pow: 1.5, flankFirst: 'behind' }),
+      hundredCuts: S('Hundred Cuts', 'slash', 6, 20, 18, 14, 1.25, { cost: 25, blade: true, limb: 'blade', multihit: { every: 3, count: 6 }, track: true, gaugeBoost: 'pressure' }),
+      blindSpotY: M('Blind Spot', { flank: true, inv: [1, 10] }, { cost: 15 }),
+      risingFang: S('Rising Fang', 'rising', 5, 8, 24, 85, 1.1, { cost: 25, hs: 28, eff: 'launch', blade: true, limb: 'blade', pow: 1.4, inv: [1, 8], rise: 6 }),
+      overdrive: B('Overdrive', 25, 0, { id: 'overdrive', label: 'OVERDRIVE', dur: 300, spd: 1.3, recovery: .8, visual: { aura: '#ffe08a' } }),
+      phantomRush: R('Phantom Rush', 'rush', 25, 0, SCRIPT(4, 5, 20, 'slash', { dmg: 55, blade: true }, 'cross', { blade: true, teleport: true }), { s: 6, a: 10, r: 16, step: 14, blade: true, limb: 'blade' }),
+      twinPurgatory: R('Twin Purgatory', 'slash', 50, 1, SCRIPT(10, 3, 16, 'slash', { dmg: 95, blade: true, anim: 'slash2' }, 'cross', { blade: true, teleport: true }), { step: 15, blade: true, limb: 'blade' }),
+      overdriveMax: B('Overdrive: Limit Break', 75, 2, { id: 'overdriveMax', label: 'LIMIT BREAK', dur: 600, spd: 1.4, recovery: .7, startup: -2, visual: { aura: '#fff0b0', floatHair: true } }),
+      zeroSecond: R('Zero Second', 'slash2', 100, 3, CINE(16, 3, 14, 'slash', 190, 'cross', { teleport: true, blade: true, endBehind: true }), { blade: true, limb: 'blade', reach: 9, track: true, step: 0, crushHit: true })
+    }
+  },
+  // =================================================================== GORO VOSS — big, strong, not bright; spiked club (per the author)
+  goro: {
+    style: 'Brute / Club Smasher', identity: 'Hits it until it stops moving',
+    specials: { neutral: 'clubSwing', fwd: 'bullCharge', back: 'upperSmash', dp: 'upperSmash', down: 'groundPound', up: 'bellyFlop', guard: 'notEvenHurt', qcf: 'earthquakeSlam', qcb: 'bearHug', charge: 'spinToWin', du: 'rageRoar' },
+    supers: { l1: 'judgmentG', l2: 'unstoppable', ult: 'clubOfJudgment' },
+    gauge: { kind: 'bloodlust', label: 'RAGE', color: '#e0402a', onHit: 7, onHurt: 9, decayAfter: 300, decay: .15 },
+    moves: {
+      clubSwing: S('Club Swing', 'overhead', 14, 5, 22, 115, 1.6, { cost: 15, push: 5, eff: 'blow', armor: 1, pow: 1.8, vfx: 'explode' }),
+      bullCharge: S('Bull Charge', 'dash', 10, 14, 22, 100, 1.3, { cost: 25, step: 12, armor: 2, push: 5, eff: 'blow', pow: 1.7 }),
+      upperSmash: S('Upper Smash', 'uppercut', 8, 6, 26, 100, 1.3, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, armor: 1 }),
+      groundPound: { label: 'Ground Pound', anim: 'overhead', s: 14, a: 4, r: 22, cost: 25, push: { radius: 2.6, dmg: 70, eff: 'trip' }, pow: 1.6, vfx: 'explode' },
+      bellyFlop: S('Belly Flop', 'airkick', 8, 12, 22, 120, 1.3, { cost: 25, h: 'over', leap: { vy: 8, speed: 5 }, eff: 'trip', pow: 1.8 }),
+      notEvenHurt: { ...C('Not Even Hurt', 'hit', 'clubBonk'), armorCounter: true },
+      clubBonk: S('Not Even Hurt', 'overhead', 4, 5, 18, 120, 1.6, { push: 6, eff: 'blow', pow: 1.9 }),
+      earthquakeSlam: P('Earthquake Slam', 'overhead', [K(.55, 11, 95, 'shock', '#c8a070', { ground: true, h: 'low', eff: 'trip' })], { s: 16, r: 20 }),
+      bearHug: G('Bear Hug', 150, { grab: { style: 'slams' } }),
+      spinToWin: S('Spin to Win', 'spinSlash', 10, 22, 26, 34, 1.5, { cost: 25, spin: 3, multihit: { every: 6, count: 4 }, armor: 1, track: true, pow: 1.3 }),
+      rageRoar: B('Rage Roar', 25, 0, { id: 'rageRoar', label: 'RAGE', dur: 300, armor: 99, powr: 1.15, visual: { aura: '#ff5a3a' } }),
+      judgmentG: R('Judgment', 'overhead', 50, 1, SCRIPT(5, 7, 34, 'kani', { dmg: 120, anim: 'overhead', eff: 'trip' }, 'slam'), { armor: 2, step: 10 }),
+      unstoppable: B('Unstoppable', 75, 2, { id: 'unstoppable', label: 'UNSTOPPABLE', dur: 600, armor: 99, powr: 1.25, spd: 1.1, visual: { aura: '#ff3a1a', vapor: '#2a0804' } }),
+      clubOfJudgment: R('Club of Judgment', 'overhead', 100, 3, CINE(6, 8, 40, 'kani', 230, 'crater', { walk: true }), { armor: 99, reach: 9, track: true, step: 0, crushHit: true })
     }
   }
 };

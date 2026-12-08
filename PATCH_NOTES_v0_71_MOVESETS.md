@@ -1,10 +1,56 @@
+# Calamity War v0.72 — Transformation Cutscenes, Special-Move Animation, 3 New Movesets
+
+Date: 2026-12-07
+
+## Transformations (↓+I)
+
+- Each transformation is now a 1.1-second cutscene. The opponent is frozen and the transformer can't be hit, Budokai-style.
+- **Build-up:** a power-up pose (hunched, fists clenched); a pillar of aura that grows; lightning crackling off the body (red and black for Artificial Overflow); energy pulling inward; the ground cracking; debris rising; and the new form flickering on, faster and faster.
+- **Release:** the fighter throws their head back with arms wide. A white flash, a shockwave and flying debris follow.
+- **Title card:** the form's name, e.g. "DARK IMPULSE · NATURAL OVERFLOW".
+- **Camera:** a low, slow orbit during the build-up that pulls back hard on release.
+
+## Special moves and supers
+
+- **Charge-up glow:** energy gathers at the striking hand or foot during the wind-up; supers gather around the whole body.
+- **Slash arcs:** blade specials and big kicks draw a slash arc; spinning moves draw full circles.
+- **Projectiles** are shaped by type: blade crescents (X-shaped for Cross Fang), spikes, knives, bullets, shadow orbs with a smoke trail, fireballs, spinning glass shards (Semuda's meteors), and ground shockwaves.
+- **Afterimages** on dashes, dash-strikes, teleports, vanishes and teleporting rush supers.
+- **Hit effects** match the attack: shadow smoke, fire embers, glass sparkle, wind rings, slash marks, chemical clouds, gravity rings.
+- **Portrait cut-ins:** Level 2+ supers and transformations show the character's select-card art sliding across a slanted band, DBZ / Marvel style.
+
+## New movesets (from the author's descriptions)
+
+- **Daisuke Ten'no — lightning plus martial arts** ("a strict lightning bender"). Lightning Bolt, Thunderclap Palm, Rising Thunder, Ground Current, Sky Strike, Chain Lightning, Lightning Step, Storm Kicks and Overcharge. Lightning slows the target briefly. **Redirect Lightning** catches projectiles, sends damage back and counter-strikes. Supers: Thousand Volts, Light Judgment (beam) and Heaven's Wrath. Gauge: Static Charge. His model now has an electric-blue aura and the sword on his back from his card.
+- **Yuta Ten'no — twin daggers plus enhanced speed.** He moves 15% faster with longer dashes. Moves: Dagger Toss, Flash Lunge (goes through), Hundred Cuts, Ankle Cutter, Vault Strike, Blur Counter, Blind Spot, Rising Fang, Phantom Rush and Overdrive. Supers: Twin Purgatory, Limit Break and Zero Second. Gauge: Momentum. His model now holds daggers instead of katanas.
+- **Goro Voss — big, strong, not bright, spiked club.** Armored Club Swing, Bull Charge, Upper Smash, Ground Pound, Belly Flop, Earthquake Slam (low shockwave), Bear Hug and Spin to Win. "Not Even Hurt" absorbs a hit and bonks back. Rage Roar gives full armor. Supers: Judgment, Unstoppable and Club of Judgment. Gauge: Rage.
+
+## Story fixes
+
+- **Mahje** is Rai's aunt: The Qahri, she/her, 147 cm.
+
+## Tests
+
+- 398 special/super trials across 31 movesets (0 crashes); 22/22 counters; 31 CPU matches.
+- Lore checks; Daisuke's Redirect Lightning against a projectile.
+- Browser: transformation frame-by-frame, eight special-move captures, cut-in and title card.
+- Online 2v3 host/guest sync; game modes.
+
+## Still open
+
+- Kuromaku (female) needs a picture.
+- Rai's cousins: notes coming from the author.
+- Nikki, Nox, Seccla and Esther still use the shared moveset.
+
+---
+
 # Calamity War v0.71 — Character Movesets, Overflow, Height Chart V2
 
 Date: 2026-12-07 · Engine: 3D (Three.js) · Builds on v0.70 (3D engine + online)
 
 ## What changed
 
-**28 characters now have their own moveset from the character sheets** (Danpen's kit is built, but Danpen stays locked as before).
+**28 characters got their own moveset from the character sheets** (31 as of v0.72) (Danpen's kit is built, but Danpen stays locked as before).
 Each character keeps the shared basics (strings, launcher, chase, throws, vanish, sidestep). Their special (L) and super (I) buttons now do that character's own moves.
 
 ### Inputs
@@ -78,5 +124,5 @@ The CPU now uses each character's specials by range, supers at close range, tran
 ## Known gaps
 
 - Kuromaku (Obsidian Marionettist) has no data yet, so no kit or model.
-- Characters without a sheet keep the shared archetype moveset: Yuta, Daisuke, Nikki, Goro, Nox, Seccla, Esther.
+- Characters without a sheet keep the shared archetype moveset: Nikki, Nox, Seccla, Esther. (Yuta, Daisuke and Goro got movesets in v0.72.)
 - Some sheet details are simplified to fit the button layout. Examples: a "battlefield-wide" effect becomes a large zone, and "hundreds of projectiles" becomes a capped volley.
