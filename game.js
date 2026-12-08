@@ -89,7 +89,7 @@
     return id === 'dummy' || id === 'training_dummy_shadow' || id === 'training_dummy_ninja';
   }
 
-  const SPRITE_CHARACTER_IDS = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle', 'nikki', 'awar_aries', 'rose', 'pierre', 'goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'diastre', 'roger', 'tenganisha', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'dummy', 'training_dummy_shadow', 'awar', 'handler'];
+  const SPRITE_CHARACTER_IDS = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle', 'nikki', 'awar_aries', 'rose', 'pierre', 'goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'diastre', 'roger', 'dammo', 'tenganisha', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'dummy', 'training_dummy_shadow', 'awar', 'handler'];
 
   function standardSpriteSet(id) {
     const fileId = SPRITE_FILE_ALIASES[id] || id;
@@ -1149,6 +1149,7 @@
     raijin: { name: 'RAIJIN', role: 'Former Warlord', age: '??', style: 'Thunder Court', color: '#c8d6ff', bio: 'Elder statesman of the storm bloodline. Reserved as a high-tier legacy fighter slot.', stats: [90, 58, 94, 90, 92], hp: 150, speed: 3.25, power: 1.28, special: 'Thunder Court' },
     esther: { name: 'ESTHER', role: 'Lady of Thunder Court', age: '??', style: 'Thunder / Matriarch', color: '#f2d58a', bio: 'Elegant, controlled, and dangerous. Reserved as a future playable/legacy slot.', stats: [78, 72, 82, 92, 84], hp: 124, speed: 3.85, power: 1.08, special: 'Thunder Grace' },
     roger: { name: 'ROGER', role: 'Fortress Bruiser', age: '??', style: 'Heavy Brawler', color: '#b87333', bio: 'A smug fortress enforcer guarding the prisoner wing.', stats: [82, 48, 82, 44, 70], hp: 130, speed: 2.9, power: 1.18, special: 'Wall Breaker' },
+    dammo: { name: 'DAMMO', role: 'Fortress Lab Enforcer', age: '30s', style: 'Shadow / Artificial Overflow', color: '#4a1a8a', bio: 'A calm man in a black suit who turns his own shadow into spikes, chains and floods of darkness. One of the fortress’s artificial Overflow users.', stats: [72, 66, 70, 62, 78], hp: 125, speed: 3.2, power: 1.1, special: 'Endless Darkness' },
     handler: { name: 'TENGANSHA', role: 'Fortress Handler', age: '??', style: 'Detachment / Body Split', color: '#111111', bio: 'A fortress elite linked to the captives, able to attack from bizarre angles through detachment.', stats: [76, 66, 70, 88, 92], hp: 128, speed: 3.75, power: 1.15, special: 'Detachment' },
     ambusher: { name: 'AMBUSHER', role: 'Masked Soldier', age: '??', style: 'Blade Mob', color: '#34343b', bio: 'Rank-and-file masked enemy.', stats: [48, 42, 40, 32, 25], hp: 80, speed: 2.8, power: .82, special: 'Rush Slash' },
     guard: { name: 'FORTRESS GUARD', role: 'Fortress Soldier', age: '??', style: 'Blade Guard', color: '#3f424d', bio: 'A stronger fortress soldier.', stats: [55, 46, 52, 44, 35], hp: 90, speed: 3.1, power: .9, special: 'Counter Slash' },
@@ -1189,7 +1190,7 @@
     // Heavy hitters / bosses / special row
     'goro', 'mammon', 'dante_aries', 'diastre',
     // Aries variants / final row
-    'nox_aries', 'seccla_aries', 'roger', 'tenganisha', 'baburu',
+    'nox_aries', 'seccla_aries', 'roger', 'dammo', 'tenganisha', 'baburu',
     'machai', 'mahje', 'raijin', 'esther', 'semuda',
     // locked future duo
     'danpen_shikake', 'danpen_tokei'
@@ -1201,7 +1202,7 @@
     hathor: ['miwa', 'michelle', 'nikki'],
     rebellion: ['awar_aries', 'rose', 'pierre'],
     aries: ['goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'baburu'],
-    special: ['diastre', 'roger', 'tenganisha', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'danpen_shikake', 'danpen_tokei']
+    special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'danpen_shikake', 'danpen_tokei']
   };
 
 

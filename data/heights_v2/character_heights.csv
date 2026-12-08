@@ -1,0 +1,42 @@
+﻿id,name,role,height_imperial,height_inches,height_cm,height_m,height_status,age_recovered_chart,age_prototype,notes,canonical_height_inches,canonical_height_m,estimated_height_inches,estimated_height_m
+rai,Rai,roster,"5'1""",61,154.94,1.5494,provisional_estimate_user_authorized,,12,"Headband must read 闇. Age 12; compact, athletic swordsman; slightly taller than Awar and Akila.",,,61,1.5494
+nico,Nico,roster,"5'2""",62,157.48,1.5748,provisional_estimate_user_authorized,,12,Age 12; agile young dual-blade fighter; slightly taller than Rai.,,,62,1.5748
+shanti,Shanti,roster,"5'5""",65,165.1,1.651,provisional_estimate_user_authorized,,15,"Age 15; athletic teenage guardian, taller than the younger protagonists.",,,65,1.651
+adrian,Adrian,roster,"6'0""",72,182.88,1.8288,provisional_estimate_user_authorized,,21,"Age 21; tall, lean adult shadow warrior.",,,72,1.8288
+malachai,Malachai,roster,"6'4""",76,193.04,1.9304,provisional_estimate_user_authorized,,36,"Prototype age 36; prior twin relationship conflicts with Mahje age 18; verify timeline. Adult guardian; imposing broad frame, below Mammon and Dante.",,,76,1.9304
+rikku,Rikku,roster,"5'3""",63,160.02,1.6002,recovered_june_chart,18,12,June chart age 18 takes precedence over prototype age 12 pending original creator verification.,63,1.6002,,
+mani,Mani,roster,"4'11""",59,149.86,1.4986,provisional_estimate_user_authorized,,12,"Age 12; compact, agile Dragon Knight; close to Akila in height.",,,59,1.4986
+diego,Diego,roster,"5'4""",64,162.56,1.6256,provisional_estimate_user_authorized,,12,Prototype age 12 conflicts with prior tentative age 15; neither established as canon. Young Dragon Knight with a longer-limbed build; compromise for conflicting age references.,,,64,1.6256
+akila,Akila,roster,"4'11""",59,149.86,1.4986,recovered_june_chart,12,12,,59,1.4986,,
+akira,Akira,roster,"5'11""",71,180.34,1.8034,recovered_june_chart,16,16,,71,1.8034,,
+shinichi,Shinichi Ten’no,roster,"5'5""",65,165.1,1.651,recovered_june_chart,14,14,,65,1.651,,
+yuta,Yuta Ten’no,roster,"4'10""",58,147.32,1.4732,recovered_june_chart,12,12,,58,1.4732,,
+daisuke,Daisuke Ten’no,roster,"4'8""",56,142.24,1.4224,recovered_june_chart,12,12,,56,1.4224,,
+miwa,Miwa,roster,"5'7""",67,170.18,1.7018,recovered_june_chart,21,21,,67,1.7018,,
+michelle,Michelle,roster,"5'2""",62,157.48,1.5748,provisional_estimate_user_authorized,,12,Prototype age 12 unverified; artwork appears older. Confirm age before model production; do not infer from art. Young fighter per unverified prototype age; height is plausible without inferring age from illustration.,,,62,1.5748
+nikki,Nikki,roster,"5'4""",64,162.56,1.6256,provisional_estimate_user_authorized,,,"Compact, agile reconnaissance fighter; age unknown.",,,64,1.6256
+awar_aries,Awar Aries,roster,"5'0""",60,152.4,1.524,recovered_june_chart,12,12,,60,1.524,,
+rose,Rose,roster,"5'7""",67,170.18,1.7018,recovered_june_chart,21,,Green hair and knight armor.,67,1.7018,,
+pierre,Pierre,roster,"5'10""",70,177.8,1.778,recovered_june_chart,13,13,,70,1.778,,
+goro,Goro Voss,roster,"5'7""",67,170.18,1.7018,recovered_june_chart,14,14,,67,1.7018,,
+mammon,Mammon,roster,"6'7""",79,200.66,2.0066,recovered_june_chart,34,34,,79,2.0066,,
+dante_aries,Dante Aries,roster,"7'2""",86,218.44,2.1844,recovered_june_chart,42,42,,86,2.1844,,
+diastre,Diastre,roster,"6'2""",74,187.96,1.8796,recovered_june_chart,,,Age unknown; height recovered.,74,1.8796,,
+nox_aries,Nox Aries,roster,"6'0""",72,182.88,1.8288,provisional_estimate_user_authorized,,,"Tall, lean humanoid silhouette in the original sprite; age unknown.",,,72,1.8288
+seccla_aries,Seccla Aries,roster,"6'1""",73,185.42,1.8542,provisional_estimate_user_authorized,,,"Tall, upright armored humanoid silhouette; age unknown.",,,73,1.8542
+roger,Roger,roster,"6'4""",76,193.04,1.9304,provisional_estimate_user_authorized,,,"Broad fortress bruiser, imposing but below Mammon and Dante.",,,76,1.9304
+tenganisha,Tenganisha,roster,"6'0""",72,182.88,1.8288,provisional_estimate_user_authorized,,,"Display spelling conflicts with Tengansha in older source; verify. Tall, lean coat-wearing humanoid silhouette.",,,72,1.8288
+baburu,Baburu,roster,"5'0""",60,152.4,1.524,recovered_june_chart,21,,,60,1.524,,
+machai,Machai,roster,"5'11""",71,180.34,1.8034,recovered_june_chart,16,16,,71,1.8034,,
+mahje,Mahje,roster,"4'10""",58,147.32,1.4732,recovered_june_chart,18,18,"Short adult, not a child.",58,1.4732,,
+raijin,Raijin,roster,"6'3""",75,190.5,1.905,recovered_june_chart,58,,,75,1.905,,
+esther,Esther,roster,"5'6""",66,167.64,1.6764,recovered_june_chart,54,,,66,1.6764,,
+semuda,Semuda,roster,"5'8""",68,172.72,1.7272,provisional_estimate_user_authorized,,,Original artwork only; new turnaround rejected. Tall athletic silhouette; age not established.,,,68,1.7272
+danpen_shikake,Danpen Shikake,roster,"6'1""",73,185.42,1.8542,provisional_estimate_user_authorized,,,"Locked future entry. Danpen duo artwork depicts similarly sized figures; equal provisional height, excluding cloak and hood.",,,73,1.8542
+danpen_tokei,Danpen Tokei,roster,"6'1""",73,185.42,1.8542,provisional_estimate_user_authorized,,,"Canonical spelling Tokei; legacy sprite path uses toukei. Locked future entry. Danpen duo artwork depicts similarly sized figures; equal provisional height, excluding cloak and hood.",,,73,1.8542
+vasta,Vasta,additional_or_npc,"5'11""",71,180.34,1.8034,provisional_npc_scale,,21,"Not counted among the 35 ordered roster entries. Prototype age 21; adult swordsman, plausible temporary scale.",,,71,1.8034
+dammo,Dammo,additional_or_npc,"5'10""",70,177.8,1.778,provisional_npc_scale,,,Not counted among the 35 ordered roster entries. No usable age or scale reference recovered; neutral humanoid placeholder only.,,,70,1.778
+ambusher,Forest Ambusher,additional_or_npc,"5'9""",69,175.26,1.7526,provisional_npc_scale,,,Not counted among the 35 ordered roster entries. Generic masked soldier; gameplay scale only.,,,69,1.7526
+guard,Fortress Guard,additional_or_npc,"6'0""",72,182.88,1.8288,provisional_npc_scale,,,Not counted among the 35 ordered roster entries. Generic fortress soldier; gameplay scale only.,,,72,1.8288
+wraith,Wraith,additional_or_npc,"6'3""",75,190.5,1.905,provisional_npc_scale,,,"Not counted among the 35 ordered roster entries. Supernatural NPC; approximate visual scale only, not biological height.",,,75,1.905
+dummy,Training Dummy,additional_or_npc,"5'10""",70,177.8,1.778,provisional_npc_scale,,,Not counted among the 35 ordered roster entries. Standard humanoid training target; gameplay scale only.,,,70,1.778

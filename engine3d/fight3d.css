@@ -98,3 +98,32 @@
 .cw3d-side.s1 .cw3d-layers{left:auto;right:6px;transform:skewX(-14deg)}
 .cw3d-layers i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5)}
 .cw3d-layers i.on{background:#fff}
+
+/* ---- v0.71 kit HUD: character gauge, status chips, move-name callouts ---- */
+.cw3d-grow{display:flex;align-items:center;gap:6px;margin-top:4px}
+.cw3d-side.s1 .cw3d-grow{flex-direction:row-reverse}
+.cw3d-glabel{font:800 9px/1 system-ui;letter-spacing:.12em;color:#d8d0e8;text-shadow:0 1px 0 #000;white-space:nowrap;min-width:0}
+.cw3d-gauge{position:relative;height:7px;width:46%;background:#0e0c12;border:1px solid rgba(255,255,255,.35);transform:skewX(-14deg);overflow:visible}
+.cw3d-side.s1 .cw3d-gauge{transform:skewX(14deg)}
+.cw3d-gauge i{position:absolute;top:0;bottom:0;left:0;transition:width .12s;box-shadow:0 0 6px currentColor}
+.cw3d-side.s1 .cw3d-gauge i{left:auto;right:0}
+.cw3d-gauge .num{position:absolute;left:calc(100% + 8px);top:-3px;font:800 10px/1 system-ui;color:#fff;white-space:nowrap;text-shadow:0 1px 0 #000;transform:skewX(14deg)}
+.cw3d-side.s1 .cw3d-gauge .num{left:auto;right:calc(100% + 8px);transform:skewX(-14deg)}
+.cw3d-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;min-height:0}
+.cw3d-side.s1 .cw3d-chips{justify-content:flex-end}
+.cw3d-chips i{font:800 8.5px/1 system-ui;letter-spacing:.08em;font-style:normal;padding:2px 5px;border-radius:2px;background:rgba(10,8,14,.82);border:1px solid rgba(255,255,255,.3);color:#fff}
+.cw3d-chips i.buff{border-color:#ffd24a;color:#ffe9a0}
+.cw3d-chips i.fear{border-color:#ff2a2a;color:#ff8a8a}.cw3d-chips i.poison{border-color:#6aff4a;color:#b8ffa8}
+.cw3d-chips i.slow{border-color:#6ab0ff;color:#b8dcff}.cw3d-chips i.suppress{border-color:#cfe8ff;color:#e8f4ff}
+.cw3d-chips i.gaze,.cw3d-chips i.petrify{border-color:#c8f0ff;color:#e8fbff}.cw3d-chips i.corruption{border-color:#9a5aff;color:#d4b8ff}
+.cw3d-chips i.mark{border-color:#ff4a3a;color:#ffb0a8}.cw3d-chips i.link{border-color:#ffd24a;color:#fff0b0}
+.cw3d-chips i.confuse{border-color:#ff7ae0;color:#ffc8f2}.cw3d-chips i.pressure{border-color:#d0a050;color:#f0d8a8}
+.cw3d-movename{position:absolute;top:21%;left:3%;max-width:40%;opacity:0;transform:translateX(-24px);transition:opacity .15s,transform .15s;
+  font:900 22px/1.05 Cinzel,Georgia,serif;letter-spacing:.06em;color:#fff;-webkit-text-stroke:1px #000;text-shadow:0 0 14px var(--aura),0 3px 0 #000;--aura:#fff;pointer-events:none}
+.cw3d-movename.s1{left:auto;right:3%;text-align:right;transform:translateX(24px)}
+.cw3d-movename.on{opacity:1;transform:none}
+.cw3d-movename.super{font-size:34px;top:17%;color:#fff8e0}
+.cw3d-moves h3{margin:14px 0 4px}
+.cw3d-moves .cw3d-ident{margin:0 0 6px;opacity:.85;font-size:13px}
+.cw3d-moves table+table{margin-top:6px}
+@media (max-width:700px){.cw3d-movename{font-size:15px;top:24%}.cw3d-movename.super{font-size:20px}.cw3d-gauge{width:38%}}

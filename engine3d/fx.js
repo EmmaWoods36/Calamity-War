@@ -256,6 +256,87 @@ export class FX {
     b.l.position.set(0, 0, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
   }
+  // ---- battlefield objects (v0.71): one mesh per sim object id, created on first sight, removed when gone
+  syncObjects(kind, list, make, update) {
+    const key = '_' + kind; if (!this[key]) this[key] = new Map();
+    const map = this[key], alive = new Set();
+    for (const o of list) { alive.add(o.id); let m = map.get(o.id); if (!m) { m = make.call(this, o); this.scene.add(m); map.set(o.id, m); } update.call(this, m, o); }
+    for (const [id, m] of map) if (!alive.has(id)) { this.scene.remove(m); m.traverse(x => { if (x.material) x.material.dispose?.(); }); map.delete(id); }
+  }
+  glowMat(color, opacity = .5, mul = 1.8) { return new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(mul), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); }
+  zones(list) {
+    this.syncObjects('zones', list, function (z) {
+      const g = new THREE.Group();
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), this.glowMat(z.color, .16, 1.2)); disc.rotation.x = -Math.PI / 2; disc.position.y = .02;
+      const edge = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 64), this.glowMat(z.color, .7, 2)); edge.rotation.x = -Math.PI / 2; edge.position.y = .03;
+      g.add(disc, edge);
+      if (z.effect === 'prison') { const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.glowMat(z.color, .14, 1.5)); g.add(dome); g.userData.dome = dome; }
+      g.userData.edge = edge; return g;
+    }, function (g, z) {
+      g.position.set(z.x, 0, z.z); g.scale.set(z.r, z.effect === 'prison' ? z.r * .8 : 1, z.r);
+      const life = Math.min(1, z.t / 30, (z.max - z.t + 1) / 12);
+      g.userData.edge.material.opacity = .7 * life * (.75 + Math.sin(this.time * 6) * .25);
+      g.children[0].material.opacity = .16 * life;
+      g.userData.edge.rotation.z = this.time * (z.effect === 'pull' ? 2 : .4);
+      if (Math.random() < .35) { const a = Math.random() * 6.28, r = Math.random() * z.r; this.add.spawn(_v.set(z.x + Math.cos(a) * r, .05, z.z + Math.sin(a) * r), new THREE.Vector3(0, z.effect === 'poison' ? .4 : z.effect === 'heal' ? 1.2 : .7, 0), this.color(z.color), .1, .9, -.2, .3); }
+    });
+  }
+  traps(list) {
+    this.syncObjects('traps', list, function (t) {
+      const c = t.style === 'shadow' || t.style === 'cuts' ? '#a040ff' : '#ff5a3a';
+      const g = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.RingGeometry(.8, 1, 6), this.glowMat(c, .8, 2.2)); ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
+      const inner = new THREE.Mesh(new THREE.RingGeometry(.35, .45, 3), this.glowMat(c, .8, 2.2)); inner.rotation.x = -Math.PI / 2; inner.position.y = .03;
+      g.add(ring, inner); g.userData = { ring, inner }; return g;
+    }, function (g, t) {
+      g.position.set(t.x, 0, t.z); g.scale.setScalar(t.radius || 1);
+      g.userData.ring.rotation.z = this.time * 1.5; g.userData.inner.rotation.z = -this.time * 3;
+      const warn = t.delay > 0 && t.delay < 20 ? .5 + Math.sin(this.time * 40) * .5 : .7; g.userData.ring.material.opacity = warn;
+    });
+  }
+  walls(list) {
+    this.syncObjects('walls', list, function () {
+      const g = new THREE.Group();
+      // a glowing slab with real thickness so it reads from the side camera, not just head-on
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .14), this.glowMat('#b070ff', .22, 1.6));
+      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, .14)), new THREE.LineBasicMaterial({ color: new THREE.Color('#d8a8ff').multiplyScalar(2), transparent: true, opacity: .8, toneMapped: false }));
+      g.add(pane, frame); return g;
+    }, function (g, w) {
+      g.position.set(w.x, 1.3, w.z); g.rotation.y = Math.atan2(w.nx, w.nz); g.scale.set(w.w, 2.6, 2.5);
+      g.children[0].material.opacity = (w.t < 30 ? w.t / 30 : 1) * (.18 + Math.sin(this.time * 5) * .05);
+    });
+  }
+  orbits(list, ownerPos) {
+    this.syncObjects('orbits', list, function (o) {
+      const g = new THREE.Group();
+      for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.ConeGeometry(.05, .55, 4), this.glowMat(o.both ? '#c070ff' : '#d0d8ff', .9, 2.2)); b.rotation.z = Math.PI / 2; const piv = new THREE.Group(); piv.add(b); b.position.x = 1; piv.rotation.y = i / 6 * Math.PI * 2; g.add(piv); }
+      return g;
+    }, function (g, o) {
+      const p = ownerPos(o.side); g.position.set(p.x, p.y + 1.0, p.z); g.rotation.y = o.ang; g.scale.setScalar(o.radius);
+      g.children.forEach((piv, i) => { piv.position.y = Math.sin(this.time * 4 + i) * .15; });
+    });
+  }
+  decoys(list, makeGhost) {
+    this.syncObjects('decoys', list, function (d) { return makeGhost(d); }, function (g, d) {
+      g.position.set(d.x, 0, d.z); g.rotation.y = d.yaw;
+      g.traverse(x => { if (x.material && x.material.opacity !== undefined) x.material.opacity = Math.min(.45, d.t / 40) * (.8 + Math.sin(this.time * 12) * .2); });
+    });
+  }
+  // ---- one-shot effects
+  pulse(pos, color, radius = 3, dur = .5) { // expanding ground shockwave
+    this.ring(_v.set(pos.x, .05, pos.z), color, radius * 2, dur, new THREE.Vector3(0, 1, 0), true);
+    this.ring(_v.set(pos.x, pos.y || 1, pos.z), color, radius * 1.2, dur * .7);
+    this.light(_v.set(pos.x, 1, pos.z), color, 40, dur * .6);
+    for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; this.add.spawn(_v.set(pos.x, .2, pos.z), new THREE.Vector3(Math.cos(a) * radius * 3, .5 + Math.random(), Math.sin(a) * radius * 3), this.color(color), .14, .35, 0, 3); }
+  }
+  sparkle(pos, color, n = 20, up = 2) {
+    const c = this.color(color);
+    for (let i = 0; i < n; i++) this.add.spawn(_v.set(pos.x + (Math.random() - .5) * .6, pos.y + (Math.random() - .5) * 1.2, pos.z + (Math.random() - .5) * .6), new THREE.Vector3((Math.random() - .5), up * (.5 + Math.random()), (Math.random() - .5)), c, .08 + Math.random() * .08, .6 + Math.random() * .5, -1, 1);
+  }
+  smoke(pos, color, n = 16) {
+    const c = this.color(color);
+    for (let i = 0; i < n; i++) this.norm.spawn(_v.set(pos.x + (Math.random() - .5) * .8, pos.y + Math.random() * 1.5, pos.z + (Math.random() - .5) * .8), new THREE.Vector3((Math.random() - .5) * .8, .3 + Math.random() * .6, (Math.random() - .5) * .8), c, .35 + Math.random() * .3, .8 + Math.random() * .6, -.3, 1.2, 2);
+  }
   explosion(pos, color, power = 1) {
     this.hit(pos, new THREE.Vector3(0, 1, 0), color, power * 1.4, false, false);
     this.ring(pos, color, 3 * power, .45, new THREE.Vector3(0, 1, 0));

@@ -18,6 +18,24 @@ const COMBOS = [
   [['throw']]
 ];
 
+// Sort a character's kit into what the CPU can use where (cached per character).
+const KIT_CACHE = new Map();
+function kitInfo(me) {
+  if (!me.kit) return null;
+  if (KIT_CACHE.has(me.id)) return KIT_CACHE.get(me.id);
+  const info = { far: [], mid: [], near: [], counter: [], util: [] };
+  for (const [slot, name] of Object.entries(me.kit.specials)) {
+    const m = me.kit.moves[name]; if (!m || m.needGauge || m.install === 'mirror') continue;
+    if (m.counter) info.counter.push(slot);
+    else if (m.proj || m.beam || m.meteor || m.pull || m.crush || m.crushHit || m.trap || m.zone || m.gaze) info.far.push(slot);
+    else if (m.buff || m.heal || m.install || m.wall || m.orbit || m.decoy || m.cleanse) info.util.push(slot);
+    else if (m.dmg && (m.step > 4 || m.leap || m.flankFirst || m.aboveFirst || m.rush || (m.reach || 0) > 1.8)) info.mid.push(slot);
+    else if (m.dmg || m.grab || m.push) info.near.push(slot);
+  }
+  KIT_CACHE.set(me.id, info); return info;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
 export class Brain {
   constructor(level = 'normal', mode = 'fight') {
     this.L = LEVELS[level] || LEVELS.normal; this.mode = mode;
@@ -47,6 +65,9 @@ export class Brain {
         return inp;
       }
     }
+    // Counter stances (Hyper Awareness, Stop Hit, Perfect Response…) instead of guarding, sometimes
+    const K = kitInfo(me);
+    if (K && K.counter.length && me.state === 'stand' && me.ki >= 10 && dist < 2.4 && op.state === 'attack' && op.mf < (op.moves[op.move]?.s || 0) && Math.random() < L.block * .35) { inp.special = 1; inp.kslot = pick(K.counter); this.plan = []; return inp; }
     // Vanish counter when getting comboed (hard+)
     if ((me.state === 'hit') && me.ki >= 33 && Math.random() < (L.block - .4) * .08) { inp.guard = 1; inp.special = 1; return inp; }
     // Quick rise
@@ -68,12 +89,13 @@ export class Brain {
     if (op.state === 'launched' && me.chaseWin > 0 && me.ki >= 10 && Math.random() < L.combo) { this.plan = [['up'], 10, ['light'], 8, ['light'], 8, ['heavy']]; return inp; }
 
     this.cool = L.think + Math.floor(Math.random() * L.think);
-    // Ultimate
-    if (me.ki >= 100 && dist < 14 && Math.random() < L.special * 1.6) { inp.ult = 1; return inp; }
+    if (K) { const k = this.kitChoice(me, op, dist, K); if (k) return Object.assign(inp, k); }
+    // Ultimate (characters without a kit)
+    if (!K && me.ki >= 100 && dist < 14 && Math.random() < L.special * 1.6) { inp.ult = 1; return inp; }
     // Low on HP and far → charge
     if (dist > 5 && me.ki < 60 && Math.random() < .35) { this.plan = [['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge']]; return inp; }
-    if (dist > 4 && me.ki >= 25 && Math.random() < L.special * 2) { inp.special = 1; return inp; }
-    if (dist > 2.2 && dist < 5 && me.ki >= 25 && Math.random() < L.special) { inp.special = 1; inp.fwd = 1; return inp; }
+    if (!K && dist > 4 && me.ki >= 25 && Math.random() < L.special * 2) { inp.special = 1; return inp; }
+    if (!K && dist > 2.2 && dist < 5 && me.ki >= 25 && Math.random() < L.special) { inp.special = 1; inp.fwd = 1; return inp; }
     // Punish whiffs / recovery
     const opRecovering = op.state === 'attack' && op.mf > (op.moves[op.move]?.s || 0) + (op.moves[op.move]?.a || 0);
     if (dist < 2.0 && (opRecovering || Math.random() < L.aggr)) {
@@ -84,6 +106,20 @@ export class Brain {
     }
     if (dist < 1.6 && op.state === 'stand' && op.guarding && Math.random() < .5) { inp.throw = 1; return inp; }
     return this.footsies(inp, me, op, dist);
+  }
+  kitChoice(me, op, dist, K) {
+    const L = this.L, su = me.kit.supers, r = Math.random;
+    if (op.state === 'down' || op.state === 'getup') return null;
+    if (su.transform && !me.transformT && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
+    if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };
+    if (me.ki >= 75 && su.l2 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l2' };
+    if (me.ki >= 50 && su.l1 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l1' };
+    if (me.ki < 25) return null;
+    if (K.far.length && dist > 3 && r() < L.special * 2) return { special: 1, kslot: pick(K.far) };
+    if (K.mid.length && dist > 1.6 && dist < 4.5 && r() < L.special * 1.3) return { special: 1, kslot: pick(K.mid) };
+    if (K.near.length && dist < 1.8 && r() < L.special) return { special: 1, kslot: pick(K.near) };
+    if (K.util.length && r() < L.special * .35) return { special: 1, kslot: pick(K.util) };
+    return null;
   }
   footsies(inp, me, op, dist) {
     if (me.state !== 'stand') return inp;

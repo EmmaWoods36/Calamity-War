@@ -5,9 +5,9 @@
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
-// HEIGHT CHART (cm). Values marked by age only (no `unverified`) come from the recovered June 2026
-// character chart (e.g. Daisuke 4'8" = 142, Dante Aries 7'2" = 218, Mahje 4'10" = 147 at age 18).
-// Entries flagged `unverified:true` are placeholders until the creator confirms height/age.
+// HEIGHT CHART (cm) — Calamity War Height Chart V2 (2026-12-07). 19 measurements recovered from the
+// creator's June 2026 chart; entries flagged `est:true` are approved production estimates, subject to
+// correction if the original chart is recovered. e.g. Daisuke 4'8" = 142, Rai 5'1" = 155, Dante Aries 7'2" = 218.
 // Body proportions follow AGE, not height, so short adults (Mahje, Baburu) don't read as children.
 // ---------------------------------------------------------------------------
 const SK = {
@@ -18,22 +18,22 @@ const SK = {
 // archetype: striker | blade | assassin | brute | mystic | dummy
 // hair styles: short, headband, dreads, braids, braidbun, afro, spiky, long, curly, mohawk, sweep, bald, mane, hood, none
 export const LOOKS = {
-  rai:       { sex:'m', h:150, age:12, unverified:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'back', color:'#c9d3e0'}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
-  nico:      { sex:'m', h:150, age:12, unverified:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true}, aura:'#1689ff', arch:'assassin', element:'blade' },
-  shanti:    { sex:'f', h:163, age:15, unverified:true, build:'slim', skin:SK.deep, hair:{style:'braids', color:'#d4237f', len:1.1}, top:{color:'#141016', type:'bodysuit'}, pants:{color:'#141016', baggy:.85}, skirt:{color:'#cdb6e6', len:.95, open:true}, boots:'#121014', bootsHigh:true, earrings:'#e6b84a', aura:'#ff3aa5', arch:'mystic', element:'force' },
-  adrian:    { sex:'m', h:180, age:21, unverified:true, build:'athletic', skin:SK.dark, hair:{style:'braidbun', color:'#5a2a9a'}, top:{color:'#18161c', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.9}, pants:{color:'#e9e7ee', baggy:1.2}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#cfd6e2'}, aura:'#7e43ff', arch:'blade', element:'shadow' },
-  malachai:  { sex:'m', h:188, age:36, unverified:true, build:'athletic', skin:SK.deep, hair:{style:'dreads', color:'#121212', len:1.0}, beard:'#121212', shades:true, top:{color:'#141414', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:1.0}, pants:{color:'#e6e4ea', baggy:1.35}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#d8dde6'}, aura:'#e8c66a', arch:'blade', element:'light' },
+  rai:       { sex:'m', h:155, age:12, est:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'back', color:'#c9d3e0'}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
+  nico:      { sex:'m', h:157, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true}, aura:'#1689ff', arch:'assassin', element:'blade' },
+  shanti:    { sex:'f', h:165, age:15, est:true, build:'slim', skin:SK.deep, hair:{style:'braids', color:'#d4237f', len:1.1}, top:{color:'#141016', type:'bodysuit'}, pants:{color:'#141016', baggy:.85}, skirt:{color:'#cdb6e6', len:.95, open:true}, boots:'#121014', bootsHigh:true, earrings:'#e6b84a', aura:'#ff3aa5', arch:'mystic', element:'force' },
+  adrian:    { sex:'m', h:183, age:21, est:true, build:'athletic', skin:SK.dark, hair:{style:'braidbun', color:'#5a2a9a'}, top:{color:'#18161c', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.9}, pants:{color:'#e9e7ee', baggy:1.2}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#cfd6e2'}, aura:'#7e43ff', arch:'blade', element:'shadow' },
+  malachai:  { sex:'m', h:193, age:36, est:true, build:'athletic', skin:SK.deep, hair:{style:'dreads', color:'#121212', len:1.0}, beard:'#121212', shades:true, top:{color:'#141414', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:1.0}, pants:{color:'#e6e4ea', baggy:1.35}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#d8dde6'}, aura:'#e8c66a', arch:'blade', element:'light' },
   rikku:     { sex:'f', h:160, age:18, build:'slim', skin:SK.brown, hair:{style:'braids', color:'#1a1412', len:1.0}, top:{color:'#141414', type:'vest'}, pants:{color:'#151515', baggy:1.2}, boots:'#111', wraps:'#202020', weapon:{type:'knife', where:'hands', color:'#cfd6e2'}, aura:'#d69c45', arch:'assassin', element:'shadow' },
-  mani:      { sex:'f', h:150, age:12, unverified:true, build:'athletic', skin:SK.medium, hair:{style:'dreads', color:'#22b5b0', len:.75, volume:1.4}, top:{color:'#e8e6e1', type:'armor', armor:'#d8d6d0', trim:'#d9b04a'}, pants:{color:'#1f5a5a', baggy:1.25}, boots:'#e8e6e1', bootTrim:'#d9b04a', chain:'#d9b04a', weapon:{type:'katana', where:'hip', color:'#cfe8ee'}, aura:'#42d8ff', arch:'blade', element:'wind' },
-  diego:     { sex:'m', h:160, age:15, unverified:true, build:'athletic', skin:SK.brown, hair:{style:'sweep', color:'#7c39ff'}, top:{color:'#2a2238', type:'tee', straps:'#5a3a24'}, scarf:'#4a2a7a', pants:{color:'#2a2238', baggy:1.2}, boots:'#1a1520', weapon:{type:'katana', where:'back', color:'#b8a8ff', count:2}, aura:'#8b45ff', arch:'blade', element:'dark' },
+  mani:      { sex:'f', h:150, age:12, est:true, build:'athletic', skin:SK.medium, hair:{style:'dreads', color:'#22b5b0', len:.75, volume:1.4}, top:{color:'#e8e6e1', type:'armor', armor:'#d8d6d0', trim:'#d9b04a'}, pants:{color:'#1f5a5a', baggy:1.25}, boots:'#e8e6e1', bootTrim:'#d9b04a', chain:'#d9b04a', weapon:{type:'katana', where:'hip', color:'#cfe8ee'}, aura:'#42d8ff', arch:'blade', element:'wind' },
+  diego:     { sex:'m', h:163, age:15, est:true, build:'athletic', skin:SK.brown, hair:{style:'sweep', color:'#7c39ff'}, top:{color:'#2a2238', type:'tee', straps:'#5a3a24'}, scarf:'#4a2a7a', pants:{color:'#2a2238', baggy:1.2}, boots:'#1a1520', weapon:{type:'katana', where:'back', color:'#b8a8ff', count:2}, aura:'#8b45ff', arch:'blade', element:'dark' },
   akila:     { sex:'m', h:150, age:12, build:'slim', skin:SK.brown, hair:{style:'afro', color:'#141010', band:'#e0731f'}, top:{color:'#2b4fa0', type:'gi'}, sash:'#e0731f', pants:{color:'#2b4fa0', baggy:1.2}, boots:'#7a5a3a', weapon:{type:'staff', where:'hands', color:'#6b4a2a'}, aura:'#ffc14a', arch:'striker', element:'gold', god:true },
   akira:     { sex:'m', h:180, age:16, build:'athletic', skin:SK.tan, hair:{style:'spiky', color:'#e4e9f2', len:.6}, top:{color:'#1b2236', type:'kimono', pattern:'#3a6ac8'}, pants:{color:'#121620', baggy:1.25}, boots:'#0f0f12', weapon:{type:'katana', where:'shoulder', color:'#d0d8e8'}, aura:'#59a7ff', arch:'striker', element:'lightning' },
   shinichi:  { sex:'m', h:165, age:14, build:'slim', skin:SK.light, hair:{style:'long', color:'#111114', len:.9}, top:{color:'#121216', type:'suit', tie:'#0a0a0a'}, coat:{color:'#121216', len:.85, tattered:true}, pants:{color:'#121216', baggy:.95}, boots:'#0b0b0b', weapon:{type:'katana', where:'hip', color:'#cfd3dd'}, aura:'#a98cff', arch:'blade', element:'shadow' },
   yuta:      { sex:'m', h:147, age:12, build:'athletic', skin:SK.brown, hair:{style:'spiky', color:'#f2ead8', root:'#2a2420', len:.45}, top:{color:'#151515', type:'vest'}, pants:{color:'#eeece6', baggy:1.25}, boots:'#1a1714', wraps:'#222', weapon:{type:'katana', where:'hip', color:'#d8c79a', count:2}, aura:'#d6b878', arch:'blade', element:'fire' },
   daisuke:   { sex:'m', h:142, age:12, build:'athletic', skin:SK.tan, hair:{style:'spiky', color:'#121212', len:.55}, top:{color:'#eeece6', type:'gi', pattern:'#9a9a9a'}, sash:'#121212', pants:{color:'#eeece6', baggy:1.2}, boots:'#222', aura:'#f6d365', arch:'mystic', element:'light' },
   miwa:      { sex:'f', h:170, age:21, build:'athletic', skin:SK.deep, hair:{style:'curly', color:'#1d2a6b', len:.9}, top:{color:'#2d5edb', type:'armor', armor:'#b8bcc4', trim:'#2d5edb'}, cape:'#24408f', pants:{color:'#1e2f6a', baggy:1.0}, boots:'#a8acb4', weapon:{type:'saber', where:'hands', color:'#d8e0ee'}, aura:'#3a78ff', arch:'blade', element:'wind' },
-  michelle:  { sex:'f', h:152, age:12, unverified:true, build:'athletic', skin:SK.caramel, hair:{style:'braids', color:'#2e8a4a', len:1.0}, top:{color:'#f0eee8', type:'tank'}, pants:{color:'#4d5135', baggy:1.1}, boots:'#2a241c', wraps:'#3a3328', aura:'#2ec471', arch:'striker', element:'nature' },
-  nikki:     { sex:'f', h:168, age:20, unverified:true, build:'slim', skin:SK.caramel, hair:{style:'curly', color:'#6e1626', len:.85}, top:{color:'#18161a', type:'tank'}, pants:{color:'#26262a', baggy:1.05}, boots:'#141414', weapon:{type:'knife', where:'hands', color:'#d6dbe4'}, aura:'#e0476e', arch:'assassin', element:'blood' },
+  michelle:  { sex:'f', h:157, age:12, est:true, build:'athletic', skin:SK.caramel, hair:{style:'braids', color:'#2e8a4a', len:1.0}, top:{color:'#f0eee8', type:'tank'}, pants:{color:'#4d5135', baggy:1.1}, boots:'#2a241c', wraps:'#3a3328', aura:'#2ec471', arch:'striker', element:'nature' },
+  nikki:     { sex:'f', h:163, age:20, est:true, build:'slim', skin:SK.caramel, hair:{style:'curly', color:'#6e1626', len:.85}, top:{color:'#18161a', type:'tank'}, pants:{color:'#26262a', baggy:1.05}, boots:'#141414', weapon:{type:'knife', where:'hands', color:'#d6dbe4'}, aura:'#e0476e', arch:'assassin', element:'blood' },
   awar_aries:{ sex:'m', h:152, age:12, build:'slim', skin:SK.light, hair:{style:'long', color:'#1a1012', len:.45}, top:{color:'#3a0e14', type:'armor', armor:'#2a0a0e', trim:'#b8862e'}, coat:{color:'#5a1218', len:.95, tattered:true}, pants:{color:'#22080c', baggy:1.0}, boots:'#140608', weapon:{type:'gunblade', where:'hands', color:'#cfd3dd'}, aura:'#c41e30', arch:'blade', element:'dark' },
   rose:      { sex:'f', h:170, age:21, build:'athletic', skin:SK.caramel, hair:{style:'curly', color:'#1f8a4a', len:1.0}, top:{color:'#c9a03a', type:'armor', armor:'#c9a03a', trim:'#f0d27a'}, cape:'#1f2d6b', pants:{color:'#1f2d6b', baggy:1.0}, boots:'#c9a03a', weapon:{type:'saber', where:'hands', color:'#e8d79a'}, aura:'#21c46e', arch:'blade', element:'nature' },
   pierre:    { sex:'m', h:178, age:13, build:'slim', skin:SK.pale, hair:{style:'long', color:'#121012', len:.75}, top:{color:'#2a0c10', type:'armor', armor:'#3a1216', trim:'#7a1a1e'}, coat:{color:'#3a1216', len:1.0, tattered:true}, pants:{color:'#1a0a0c', baggy:1.0}, boots:'#0e0a0a', weapon:{type:'katana', where:'hip', color:'#d0d4dc'}, aura:'#d02a32', arch:'blade', element:'blood' },
@@ -41,24 +41,25 @@ export const LOOKS = {
   mammon:    { sex:'m', h:201, age:34, build:'huge', skin:SK.brown, hair:{style:'mane', color:'#151210', len:.8}, beard:'#151210', top:{color:SK.brown, type:'bare'}, cape:'#3a2a1e', fur:'#4a3a2a', pants:{color:'#2a1e16', baggy:1.25}, boots:'#1a1410', weapon:{type:'greatsword', where:'hands', color:'#8a2a22'}, aura:'#d0943a', arch:'brute', element:'earth' },
   dante_aries:{ sex:'m', h:218, age:42, build:'huge', skin:SK.brown, hair:{style:'mane', color:'#151210', len:1.0}, beard:'#151210', top:{color:'#8a6a2a', type:'armor', armor:'#8a6a2a', trim:'#e0c060'}, cape:'#5a1414', pants:{color:'#2a1812', baggy:1.15}, boots:'#3a2a1a', weapon:{type:'spear', where:'hands', color:'#b87333'}, aura:'#ff7a2a', arch:'brute', element:'fire' },
   diastre:   { sex:'m', h:188, age:30, build:'huge', skin:SK.ember, hair:{style:'mane', color:'#e0201e', len:1.1, volume:1.6}, top:{color:SK.ember, type:'bare', marks:'#6a1a14'}, pants:{color:'#3a1414', baggy:1.3}, boots:SK.ember, wraps:'#2a1010', aura:'#ff1d24', arch:'brute', element:'fear' },
-  nox_aries: { sex:'m', h:185, age:25, unverified:true, build:'slim', skin:SK.light, hair:{style:'long', color:'#121016', len:.4}, top:{color:'#1e1426', type:'armor', armor:'#24182e', trim:'#8a1a2a'}, coat:{color:'#1e1426', len:1.05, tattered:true, inner:'#7a1424'}, pants:{color:'#140e18', baggy:1.0}, boots:'#0e0a10', aura:'#7a3cff', arch:'mystic', element:'void' },
-  seccla_aries:{ sex:'m', h:183, age:25, unverified:true, build:'athletic', skin:SK.tan, hair:{style:'long', color:'#1a1210', len:.4}, top:{color:'#5a1410', type:'armor', armor:'#6a1a14', trim:'#e0b050'}, coat:{color:'#6a1a14', len:1.0, inner:'#2a0a08'}, pants:{color:'#2a1210', baggy:1.0}, boots:'#3a2410', aura:'#ffc24a', arch:'mystic', element:'gold' },
-  roger:     { sex:'m', h:192, age:30, unverified:true, build:'heavy', skin:SK.tan, hair:{style:'mohawk', color:'#0e0e0e'}, top:{color:'#141414', type:'tee'}, coat:{color:'#151515', len:1.05}, pants:{color:'#121212', baggy:1.0}, boots:'#0a0a0a', aura:'#d8d8d8', arch:'brute', element:'smoke' },
-  tenganisha:{ sex:'m', h:186, age:28, unverified:true, build:'slim', skin:SK.light, hair:{style:'long', color:'#0e0e12', len:.55}, top:{color:'#121214', type:'turtleneck'}, coat:{color:'#141416', len:1.1}, pants:{color:'#101012', baggy:1.0}, boots:'#0a0a0a', chain:'#9a9a9a', aura:'#6a3ad0', arch:'mystic', element:'void' },
+  nox_aries: { sex:'m', h:183, age:25, est:true, build:'slim', skin:SK.light, hair:{style:'long', color:'#121016', len:.4}, top:{color:'#1e1426', type:'armor', armor:'#24182e', trim:'#8a1a2a'}, coat:{color:'#1e1426', len:1.05, tattered:true, inner:'#7a1424'}, pants:{color:'#140e18', baggy:1.0}, boots:'#0e0a10', aura:'#7a3cff', arch:'mystic', element:'void' },
+  seccla_aries:{ sex:'m', h:185, age:25, est:true, build:'athletic', skin:SK.tan, hair:{style:'long', color:'#1a1210', len:.4}, top:{color:'#5a1410', type:'armor', armor:'#6a1a14', trim:'#e0b050'}, coat:{color:'#6a1a14', len:1.0, inner:'#2a0a08'}, pants:{color:'#2a1210', baggy:1.0}, boots:'#3a2410', aura:'#ffc24a', arch:'mystic', element:'gold' },
+  roger:     { sex:'m', h:193, age:30, est:true, build:'heavy', skin:SK.tan, hair:{style:'mohawk', color:'#0e0e0e'}, top:{color:'#141414', type:'tee'}, coat:{color:'#151515', len:1.05}, pants:{color:'#121212', baggy:1.0}, boots:'#0a0a0a', aura:'#d8d8d8', arch:'brute', element:'smoke' },
+  tenganisha:{ sex:'m', h:183, age:28, est:true, build:'slim', skin:SK.light, hair:{style:'long', color:'#0e0e12', len:.55}, top:{color:'#121214', type:'turtleneck'}, coat:{color:'#141416', len:1.1}, pants:{color:'#101012', baggy:1.0}, boots:'#0a0a0a', chain:'#9a9a9a', aura:'#6a3ad0', arch:'mystic', element:'void' },
   baburu:    { sex:'f', h:152, age:21, build:'athletic', skin:SK.medium, hair:{style:'curly', color:'#2a7a3a', len:1.2}, top:{color:'#c9a03a', type:'armor', armor:'#c9a03a', trim:'#f0d27a'}, skirt:{color:'#a8231e', len:.75, open:true}, pants:{color:SK.medium, baggy:.8}, boots:'#c9a03a', weapon:{type:'saber', where:'hands', color:'#e0302a', glow:true}, aura:'#49c36d', arch:'blade', element:'fire' },
   machai:    { sex:'m', h:180, age:16, build:'athletic', skin:SK.deep, hair:{style:'braids', color:'#141010', len:.85}, earrings:'#b07ae0', top:{color:'#2a1f46', type:'kimono', pattern:'#d9b04a'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.95}, pants:{color:'#e6e4ea', baggy:1.25}, boots:'#141414', aura:'#4fa7ff', arch:'mystic', element:'lightning' },
   mahje:     { sex:'f', h:147, age:18, build:'athletic', skin:SK.deep, hair:{style:'curly', color:'#141010', len:.9, volume:1.5, beads:'#d9b04a'}, top:{color:'#3a2050', type:'tank', pattern:'#d9b04a'}, skirt:{color:'#3a2050', len:.85, open:true}, pants:{color:SK.deep, baggy:.8}, boots:'#c99a3a', earrings:'#d9b04a', aura:'#b56cff', arch:'mystic', element:'lightning' },
   raijin:    { sex:'m', h:191, age:58, build:'athletic', skin:SK.brown, hair:{style:'dreads', color:'#a9a9ad', len:1.0}, beard:'#a9a9ad', top:{color:'#1c1c22', type:'kimono', pattern:'#6a6a70'}, coat:{color:'#ecebe6', trim:'#d9b04a', len:1.15}, pants:{color:'#2a2a30', baggy:1.3}, boots:'#141414', aura:'#c8d6ff', arch:'mystic', element:'lightning' },
   esther:    { sex:'f', h:168, age:54, build:'slim', skin:SK.caramel, hair:{style:'curly', color:'#7a2a22', len:1.0}, top:{color:'#1e2a5a', type:'dress', pattern:'#d9b04a'}, skirt:{color:'#1e2a5a', len:1.05, open:true}, coat:{color:'#ecebe2', trim:'#d9b04a', len:1.0}, pants:{color:SK.caramel, baggy:.75}, boots:'#141414', earrings:'#b07ae0', weapon:{type:'guitar', where:'hands', color:'#1e2a5a'}, aura:'#f2d58a', arch:'mystic', element:'lightning' },
-  semuda:    { sex:'f', h:174, age:25, unverified:true, build:'athletic', skin:SK.deep, hair:{style:'braids', color:'#e0458f', len:1.15}, top:{color:'#2a1030', type:'bodysuit', pattern:'#7a2a8a'}, pants:{color:'#1a0a1e', baggy:.8}, boots:'#120812', bootsHigh:true, aura:'#ff3ab4', arch:'mystic', element:'fire' },
-  danpen_shikake:{ sex:'m', h:180, age:30, unverified:true, build:'slim', skin:'#1a1018', hair:{style:'hood', color:'#2a1030'}, eyes:'#ff2a8a', top:{color:'#1e0c22', type:'robe'}, coat:{color:'#24102a', len:1.2, tattered:true}, pants:{color:'#140810', baggy:1.0}, boots:'#0e080e', aura:'#c0287a', arch:'mystic', element:'void' },
-  danpen_tokei:  { sex:'m', h:180, age:30, unverified:true, build:'slim', skin:'#10121a', hair:{style:'hood', color:'#141a3a'}, eyes:'#4a7aff', top:{color:'#0e1022', type:'robe'}, coat:{color:'#121630', len:1.2, tattered:true}, pants:{color:'#0a0c18', baggy:1.0}, boots:'#080a12', aura:'#3a5aff', arch:'mystic', element:'void' },
+  semuda:    { sex:'f', h:173, age:25, est:true, build:'athletic', skin:SK.deep, hair:{style:'braids', color:'#e0458f', len:1.15}, top:{color:'#2a1030', type:'bodysuit', pattern:'#7a2a8a'}, pants:{color:'#1a0a1e', baggy:.8}, boots:'#120812', bootsHigh:true, aura:'#ff3ab4', arch:'mystic', element:'fire' },
+  danpen_shikake:{ sex:'m', h:185, age:30, est:true, build:'slim', skin:'#1a1018', hair:{style:'hood', color:'#2a1030'}, eyes:'#ff2a8a', top:{color:'#1e0c22', type:'robe'}, coat:{color:'#24102a', len:1.2, tattered:true}, pants:{color:'#140810', baggy:1.0}, boots:'#0e080e', aura:'#c0287a', arch:'mystic', element:'void' },
+  danpen_tokei:  { sex:'m', h:185, age:30, est:true, build:'slim', skin:'#10121a', hair:{style:'hood', color:'#141a3a'}, eyes:'#4a7aff', top:{color:'#0e1022', type:'robe'}, coat:{color:'#121630', len:1.2, tattered:true}, pants:{color:'#0a0c18', baggy:1.0}, boots:'#080a12', aura:'#3a5aff', arch:'mystic', element:'void' },
+  dammo:     { sex:'m', h:178, age:30, est:true, build:'athletic', skin:SK.light, hair:{style:'spiky', color:'#d8b24a', len:.55}, shades:true, top:{color:'#0e0e10', type:'tee', tie:'#060607'}, coat:{color:'#101012', len:.72}, pants:{color:'#0e0e10', baggy:1.0}, boots:'#080808', aura:'#4a1a8a', arch:'mystic', element:'shadow' },
   // Story-only enemies / extras
-  ambusher:  { sex:'m', h:178, age:25, unverified:true, build:'athletic', skin:SK.tan, hair:{style:'hood', color:'#1c1c22'}, mask:'#2a2a30', top:{color:'#26262c', type:'tee'}, pants:{color:'#1c1c22', baggy:1.0}, boots:'#111', weapon:{type:'katana', where:'hands', color:'#b8bcc4'}, aura:'#8a8a96', arch:'blade', element:'shadow' },
-  guard:     { sex:'m', h:184, age:30, unverified:true, build:'heavy', skin:SK.tan, hair:{style:'short', color:'#1a1410'}, helmet:'#4a4e5a', top:{color:'#3f424d', type:'armor', armor:'#5a5e6a', trim:'#8a8e9a'}, pants:{color:'#2a2c34', baggy:1.0}, boots:'#1a1a1e', weapon:{type:'saber', where:'hands', color:'#c0c4cc'}, aura:'#9aa0ac', arch:'blade', element:'steel' },
-  wraith:    { sex:'m', h:190, age:30, unverified:true, build:'slim', skin:'#120a1a', hair:{style:'hood', color:'#1a0a28'}, eyes:'#b04aff', top:{color:'#1a0a28', type:'robe'}, coat:{color:'#24103a', len:1.25, tattered:true}, pants:{color:'#120a1a', baggy:1.0}, boots:'#0a0510', aura:'#8a2aff', arch:'mystic', element:'void' },
-  vasta:     { sex:'m', h:180, age:21, unverified:true, build:'athletic', skin:SK.medium, hair:{style:'sweep', color:'#a755ff'}, top:{color:'#24142e', type:'tee'}, coat:{color:'#3a1a4a', len:.9}, pants:{color:'#1a1020', baggy:1.0}, boots:'#100a12', weapon:{type:'katana', where:'hands', color:'#ff7a2a', glow:true}, aura:'#ff6a2a', arch:'blade', element:'fire' },
-  dummy:     { sex:'m', h:178, age:25, unverified:true, build:'athletic', skin:'#2a2a32', hair:{style:'none', color:'#000'}, top:{color:'#2a2a32', type:'bare'}, pants:{color:'#22222a', baggy:.9}, boots:'#1a1a20', aura:'#9a9aaa', arch:'dummy', element:'shadow', mannequin:true }
+  ambusher:  { sex:'m', h:175, age:25, est:true, build:'athletic', skin:SK.tan, hair:{style:'hood', color:'#1c1c22'}, mask:'#2a2a30', top:{color:'#26262c', type:'tee'}, pants:{color:'#1c1c22', baggy:1.0}, boots:'#111', weapon:{type:'katana', where:'hands', color:'#b8bcc4'}, aura:'#8a8a96', arch:'blade', element:'shadow' },
+  guard:     { sex:'m', h:183, age:30, est:true, build:'heavy', skin:SK.tan, hair:{style:'short', color:'#1a1410'}, helmet:'#4a4e5a', top:{color:'#3f424d', type:'armor', armor:'#5a5e6a', trim:'#8a8e9a'}, pants:{color:'#2a2c34', baggy:1.0}, boots:'#1a1a1e', weapon:{type:'saber', where:'hands', color:'#c0c4cc'}, aura:'#9aa0ac', arch:'blade', element:'steel' },
+  wraith:    { sex:'m', h:191, age:30, est:true, build:'slim', skin:'#120a1a', hair:{style:'hood', color:'#1a0a28'}, eyes:'#b04aff', top:{color:'#1a0a28', type:'robe'}, coat:{color:'#24103a', len:1.25, tattered:true}, pants:{color:'#120a1a', baggy:1.0}, boots:'#0a0510', aura:'#8a2aff', arch:'mystic', element:'void' },
+  vasta:     { sex:'m', h:180, age:21, est:true, build:'athletic', skin:SK.medium, hair:{style:'sweep', color:'#a755ff'}, top:{color:'#24142e', type:'tee'}, coat:{color:'#3a1a4a', len:.9}, pants:{color:'#1a1020', baggy:1.0}, boots:'#100a12', weapon:{type:'katana', where:'hands', color:'#ff7a2a', glow:true}, aura:'#ff6a2a', arch:'blade', element:'fire' },
+  dummy:     { sex:'m', h:178, age:25, est:true, build:'athletic', skin:'#2a2a32', hair:{style:'none', color:'#000'}, top:{color:'#2a2a32', type:'bare'}, pants:{color:'#22222a', baggy:.9}, boots:'#1a1a20', aura:'#9a9aaa', arch:'dummy', element:'shadow', mannequin:true }
 };
 LOOKS.dante = LOOKS.dante_aries;
 LOOKS.awar = LOOKS.awar_aries;
@@ -356,9 +357,73 @@ export function buildFighterModel(id) {
   rig.height = H;
   rig.legLen = legLen;
   rig.root = root;
+  rig.hr = hr; rig.shoulderW = shoulderW; rig.torsoL = torsoL; rig.limbR = limbR;
+  // Per-model material copies (the cache is shared), tagged by role so transformations can recolor one fighter.
+  const roleOf = new Map([[skin, 'skin'], [toon(L.hair.color), 'hair'], [toon(eyeColor), 'eyes'], [glowMat(eyeColor, 3), 'eyes']]);
+  const cloneMap = new Map(); rig.mats = { skin: [], hair: [], eyes: [], all: [] };
+  const outl = outlineMat();
+  root.traverse(o => {
+    if (!o.isMesh || o.material === outl) return;
+    let c = cloneMap.get(o.material);
+    if (!c) {
+      c = o.material.clone(); cloneMap.set(o.material, c);
+      c.userData.baseColor = c.color.clone(); c.userData.baseEmissive = c.emissive ? c.emissive.clone() : null;
+      c.userData.baseMetal = c.metalness; c.userData.baseRough = c.roughness;
+      const r = roleOf.get(o.material); if (r) rig.mats[r].push(c);
+      rig.mats.all.push(c);
+    }
+    o.material = c;
+  });
+  rig.form = null;
   root.userData.rig = rig;
   root.userData.look = L;
   return root;
+}
+
+// ---------------------------------------------------------------------------
+// TRANSFORMATION VISUALS (Overflow states, installs). visual = kit transform/buff visual spec or null to revert.
+// Fields: skin, eyes, hair, hairGlow, marks, claws, horns, wings, spikes, metal, floatHair, scale, (aura/vapor/field handled by fight3d)
+// ---------------------------------------------------------------------------
+export function setFormVisual(root, visual) {
+  const rig = root.userData.rig; if (!rig) return;
+  const v = visual || {};
+  const tint = (list, col, glow) => list.forEach(m => {
+    if (col) m.color.set(col); else m.color.copy(m.userData.baseColor);
+    if (m.emissive) { if (glow) m.emissive.set(glow); else if (m.userData.baseEmissive) m.emissive.copy(m.userData.baseEmissive); }
+  });
+  tint(rig.mats.skin, v.skin, v.skin ? '#000000' : null);
+  tint(rig.mats.hair, v.hair, v.hairGlow ? new THREE.Color(v.hairGlow).multiplyScalar(.45) : null);
+  rig.mats.eyes.forEach(m => { if (v.eyes) m.color.set(new THREE.Color(v.eyes).multiplyScalar(m.isMeshBasicMaterial ? 3 : 1.6)); else m.color.copy(m.userData.baseColor); if (m.emissive) { if (v.eyes) m.emissive.set(v.eyes); else if (m.userData.baseEmissive) m.emissive.copy(m.userData.baseEmissive); } });
+  // metal skin (Machai's Iron Skin): skin turns to dark steel with sheen
+  rig.mats.skin.forEach(m => { if (v.metal) { m.color.set('#6a6e78'); if (m.emissive) m.emissive.set('#1a1c22'); } });
+  // accessory groups (built once, toggled after)
+  const acc = rig.acc || (rig.acc = {});
+  const H = rig.height, hr = rig.hr, sw = rig.shoulderW, tl = rig.torsoL, lr = rig.limbR;
+  const darkMat = c => new THREE.MeshToonMaterial({ color: new THREE.Color(c), gradientMap: toonGradient() });
+  const glow = c => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.4), toneMapped: false });
+  const make = (key, fn) => { if (!acc[key]) { acc[key] = new THREE.Group(); fn(acc[key]); } return acc[key]; };
+  const show = (key, on, fn, parent) => { if (!on && !acc[key]) return; const g = make(key, fn); if (!g.parent) parent.add(g); g.visible = !!on; };
+  show('claws', v.claws, g => { for (const hand of [rig.handL, rig.handR]) { const cg = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = part(cg, cone(lr * .22, H * .09, 5), darkMat('#e8e0d0'), [(i - 1) * lr * .45, -H * .06, lr * .3], [.25, 0, 0]); } hand.add(cg); g.userData.parts = (g.userData.parts || []).concat(cg); } }, rig.hips);
+  if (acc.claws) acc.claws.userData.parts.forEach(c => c.visible = !!v.claws);
+  show('horns', v.horns, g => { for (const sx of [1, -1]) part(g, cone(hr * .16, hr * .9, 7), darkMat('#2a2018'), [sx * hr * .55, hr * 1.55, -hr * .1], [-.35, 0, sx * -.5]); }, rig.head);
+  show('wings', v.wings, g => { // bat-like membrane wings with finger bones
+    const span = H * .42, memb = new THREE.MeshToonMaterial({ color: new THREE.Color('#3a2414'), gradientMap: toonGradient(), side: THREE.DoubleSide }), bone = darkMat('#1e140c');
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(span * .35, span * .32); sh.lineTo(span, span * .42); sh.quadraticCurveTo(span * .8, span * .1, span * .86, -span * .12); sh.quadraticCurveTo(span * .6, -span * .02, span * .55, -span * .3); sh.quadraticCurveTo(span * .35, -span * .1, span * .22, -span * .38); sh.quadraticCurveTo(span * .12, -span * .12, 0, -span * .05); sh.lineTo(0, 0);
+    const geo = new THREE.ShapeGeometry(sh, 8);
+    for (const sx of [1, -1]) {
+      const w = new THREE.Group(); w.position.set(sx * sw * .3, tl * .42, -sw * .4); w.rotation.set(.15, sx * -.55, 0); w.scale.x = sx;
+      const m = new THREE.Mesh(geo, memb); m.castShadow = true; w.add(m);
+      for (const [tx, ty] of [[1, .42], [.86, -.12], [.55, -.3], [.22, -.38]]) { const len = Math.hypot(tx, ty) * span; const b = part(w, cyl(lr * .14, lr * .08, len, 5), bone, [tx * span / 2, ty * span / 2, .005], [0, 0, Math.atan2(ty, tx) - Math.PI / 2], [1, 1, 1], false); }
+      g.add(w);
+    }
+  }, rig.chest);
+  show('spikes', v.spikes, g => { const n = 7; for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 1.6; part(g, cone(lr * .45, H * .13 * (v.spikes || 1), 5), darkMat('#1a1010'), [Math.sin(a) * sw * .5, tl * (.2 + .25 * Math.cos(a)), -sw * .42], [-1.1, 0, -a * .6]); } for (const ua of [rig.uaL, rig.uaR]) part(ua, cone(lr * .4, H * .08, 5), darkMat('#1a1010'), [0, -H * .05, -lr * 1.1], [-1.4, 0, 0]); }, rig.chest);
+  show('marks', v.marks, g => { const m = glow('#ff2a3a'); for (let i = 0; i < 5; i++) part(g, box(.012, tl * .3, .008), m, [(i - 2) * sw * .2, tl * .25, sw * .5], [0, 0, (i % 2 ? .5 : -.5)], [1, 1, 1], false); for (const sx of [1, -1]) part(g, box(.01, hr * .5, .008), m, [sx * hr * .45, tl * .75, sw * .3], [0, 0, sx * .3], [1, 1, 1], false); }, rig.chest);
+  if (acc.marks) acc.marks.children.forEach(c => { c.material.color.set(new THREE.Color(v.eyes || '#ff2a3a').multiplyScalar(2.4)); });
+  rig.floatHair = !!v.floatHair;
+  rig.formScale = v.scale || 1;
+  root.scale.setScalar(rig.formScale);
+  rig.form = visual || null;
 }
 
 const kanjiCache = new Map();
