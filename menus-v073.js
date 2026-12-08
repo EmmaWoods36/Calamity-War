@@ -166,6 +166,19 @@
   }
   document.addEventListener('emmaWoodsSplashComplete', () => { if (checked) play(); else check.then(() => play()); });
 
+  // a single cinematic clip, full screen; tap, Enter, Esc or the end closes it
+  function playClip(c, done) {
+    const w = document.createElement('div'); w.className = 'cw-clip';
+    w.innerHTML = `<video playsinline preload="auto" src="${base}${c.file}" poster="${base}${c.poster || ''}"></video><button type="button" class="x">CLOSE ✕</button>`;
+    document.body.appendChild(w);
+    const v = w.querySelector('video');
+    const end = () => { document.removeEventListener('keydown', key, true); v.pause(); w.remove(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
+    const key = ev => { if (['Escape', 'Enter', ' ', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); end(); } };
+    document.addEventListener('keydown', key, true);
+    w.querySelector('.x').addEventListener('click', end); v.addEventListener('ended', end); v.addEventListener('click', end);
+    document.dispatchEvent(new CustomEvent('cwOpeningStart', { detail: { gallery: true } }));
+    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  }
   // Gallery > Cut Scenes: a card for each cinematic (only the opening so far), playable from the start or from an act.
   function showCutscenes(host) {
     check.then(() => {
@@ -178,6 +191,14 @@
           <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic · 2:00</span>
             <div class="acts">${acts().map((a, i) => `<button type="button" class="actbtn" data-t="${a.t}" style="background-image:url('${base}${a.thumb || cfg.poster}')"><b>ACT ${i + 1}</b><em>${a.name}</em></button>`).join('')}</div></div></div>
         <div class="row"><button type="button" class="play">▶ PLAY OPENING</button><button type="button" class="close">CLOSE</button></div></div>`;
+      // v0.87: extra cinematics (character reveals etc.) listed in opening.json "clips"
+      if (found && Array.isArray(cfg.clips) && cfg.clips.length) {
+        const panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row');
+        const sec = document.createElement('div'); sec.className = 'cw-cs-story cw-cs-clips';
+        sec.innerHTML = `<small>CINEMATICS</small><div class="grid">${cfg.clips.map((c, i) => `<button type="button" data-clip="${i}" style="background-image:url('${base}${c.poster}')"><span><b>${c.subtitle || ''} · ${c.duration || ''}</b>${c.title}</span></button>`).join('')}</div>`;
+        panel.insertBefore(sec, row);
+        sec.querySelectorAll('[data-clip]').forEach(btn => btn.addEventListener('click', () => playClip(cfg.clips[+btn.dataset.clip], () => btn.focus())));
+      }
       // v0.82: story scene replays (talking-portrait scenes; chapters not reached yet stay locked)
       if (window.CWStoryScenes) {
         const list = window.CWStoryScenes.list(), panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row') || panel.querySelector('.close');

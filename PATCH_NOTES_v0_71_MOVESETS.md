@@ -1,3 +1,12 @@
+# Calamity War v0.88 — Dammo Reveal
+
+Date: 2026-12-08
+
+- Dammo's creator-approved reveal (Cinematics Batch 01, 8 seconds, original audio) is in Gallery → Cut Scenes under a new
+  CINEMATICS row. Tap, Enter or Esc closes it. Opening V1 is unchanged; the reveal is kept ready for Opening V2.
+- Dammo's fallback fighter model is broader-shouldered to match the reveal (blond spiked hair, sunglasses, dark suit
+  were already in place). He has no fight art yet.
+
 # Calamity War v0.87 — Closer to the Target Look
 
 Date: 2026-12-08
