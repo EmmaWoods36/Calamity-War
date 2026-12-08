@@ -2409,13 +2409,14 @@
           pick.innerHTML = '<button type="button" data-d="-1" aria-label="Previous color">◀</button><span></span><button type="button" data-d="1" aria-label="Next color">▶</button>';
           pick.addEventListener('click', ev => {
             const b = ev.target.closest('button'); ev.stopPropagation(); if (!b) return;
-            const cid = el.dataset.characterId, n = window.CW3D.palettes.length;
+            const cid = el.dataset.characterId, n = (window.CW3D.palettesFor ? window.CW3D.palettesFor(cid) : window.CW3D.palettes).length;
             setCostumePalette(side, cid, (costumePalette(side, cid) + Number(b.dataset.d) + n) % n);
             fillPreviewArt(el, cid);
           });
           el.appendChild(pick);
         }
-        pick.querySelector('span').textContent = `COLOR ${pal + 1} · ${window.CW3D.palettes[pal].toUpperCase()}`;
+        const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
+        pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
       }
       return;
     }
@@ -4398,6 +4399,7 @@
       ai, aiLevel,
       training: o.isTraining, trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
+      stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !o.isStory,
       stats: id => characters[id] || {},

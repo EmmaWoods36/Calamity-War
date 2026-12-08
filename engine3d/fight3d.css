@@ -175,3 +175,12 @@
 .cw3d-mate.dead .ko{display:grid}
 .cw3d-swap{align-self:center;margin:0 4px;font:700 9px/1.2 system-ui;letter-spacing:.14em;color:rgba(255,236,190,.65);white-space:nowrap}
 @media (max-width:760px){.cw3d-mate,.cw3d-mate .pic,.cw3d-mate .ko{width:38px}.cw3d-mate .pic,.cw3d-mate .ko{height:38px}.cw3d-mate .n{top:22px;font-size:11px}.cw3d-mate em{top:25px}.cw3d-swap{display:none}}
+
+/* v0.84 stage break: white impact flash, then a fast wipe into the next area */
+.cw3d-breakfade { position: absolute; inset: 0; pointer-events: none; z-index: 30; opacity: 0; background: #fff; }
+.cw3d-breakfade.go { animation: cwBreak 1.45s ease forwards; }
+.cw3d-breakfade.side.go { background: linear-gradient(90deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 300% 100%; animation-name: cwBreak, cwBreakWipe; }
+.cw3d-breakfade.down.go { background: linear-gradient(180deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 100% 300%; animation-name: cwBreak, cwBreakDrop; }
+@keyframes cwBreak { 0% { opacity: 0; } 6% { opacity: .95; } 18% { opacity: .55; } 32% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cwBreakWipe { 0% { background-position: 0 0; } 100% { background-position: 100% 0; } }
+@keyframes cwBreakDrop { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }

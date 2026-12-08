@@ -1,3 +1,47 @@
+# Calamity War v0.84 — Rai vs Nico Visual Pilot
+
+Date: 2026-12-08
+
+## Rai and Nico fight as their 3D-style character art (pilot before the roster)
+- Rai's and Nico's fights now use the Higgsfield 3D-style combat poses from the character expansion pack (the same
+  approach as Amy, Chloe and Mia in Swipe Left to Survive). Every pose keeps the sheet's own scale and is matched to
+  canon height (Rai 5'1", Nico 5'2"), feet on the ground line.
+- Rai: stance, relaxed intro pose, walk, dash, sword slash, heavy overhead slash, jump, landing, knockdown, victory,
+  and the purple Void Calamity charge, which only shows for Void Calamity. His other specials use the sword poses and
+  KANI charge uses his stance with his blue aura.
+- Nico: twin-blade stance, walk, dash, jump, light and second slash, crossed-blade guard, heavy sweep, Twin Arc special,
+  recoil, knockdown, victory.
+- Rai's sheet has no hit-reaction or guard art yet: those use his stance with recoil until the poses exist.
+- The rest of the roster keeps the v0.83 character art until the pilot is approved.
+
+## Facing and spacing
+- Fighters always face each other: the art flips by which side of the screen the opponent is on, not the sim's
+  turning angle. At point-blank range the two pictures ease apart so faces and blades stay readable (the sim is unchanged).
+- Rai's headband still reads 闇 when he faces left: the mirrored art has the symbol flipped back.
+
+## PvP palettes
+- Rai (5 colourways) and Nico (8) use the colourways from their palette sheets. Only the outfit changes; skin, hair,
+  eyes, jewellery, weapons and the headband stay canon.
+- The battle-setup color picker lists each character's own colourways. The select previews now show the same art and
+  colours the fight uses.
+- Mirror matches give Player 2 a contrasting colourway. Story fights keep the canon look.
+
+## Canon
+- Rai's aura stays blue. Dark Impulse turns the aura red (as before) and now also tints his art toward red.
+
+## Stages feel lived-in
+- New detail layer: leaves and twigs (forest) or rubble and cracks (stone halls) scattered across the arena floor,
+  light shafts, slow ground mist, fireflies or dust motes, and a soft out-of-focus foreground frame (foliage or dark
+  column edges) for depth. Visual only: no collision changes.
+
+## Stage breaks
+- Launch someone hard into the arena edge and they smash through the wall into a connected area
+  (Fortress Hall to Courtyard, Forest to Moonlit Ruins, Experiment Lab to Ruined Lab, and more). A throw slam can
+  break through the floor where there's a level below (Hall or Courtyard to Stone Corridor, Airship to Southern Ridge,
+  Academy to Terra Plaza).
+- Debris, a shock ring, "STAGE BREAK!" or "FLOOR BREAK!", a flash wipe, then the fight continues in the new area with
+  its name shown. Once per round. Off in training and online. Damage, positions and timing are untouched.
+
 # Calamity War v0.83 — The Real Characters in the Fight
 
 Date: 2026-12-08

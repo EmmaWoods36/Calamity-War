@@ -33,7 +33,7 @@ function tex(key, pose) {
 
 export function spriteKey(id) { const k = ALIAS[id] || id; return manifest && manifest[k] ? k : null; }
 export function hasSprites(id) { return !!spriteKey(id); }
-export function preload(id) { const k = spriteKey(id); if (!k) return; Object.keys(manifest[k].poses).forEach(p => tex(k, p)); }
+export function preload(id, withMasks) { const k = spriteKey(id); if (!k) return; const P = manifest[k].poses; const fl = manifest[k].flipFiles ? ['', '.f'] : ['']; Object.keys(P).forEach(p => { if (!P[p].src) fl.forEach(x => { tex(k, p + x); if (withMasks) tex(k, p + x + '.m'); }); }); }
 
 // soft round contact shadow
 let shadowTex = null;
@@ -49,33 +49,78 @@ function blobTex() {
 const GEO = new THREE.PlaneGeometry(1, 1).translate(0, .5, 0);
 const _c = new THREE.Color();
 
+// PvP palettes: outfit-only recolour from the set's mask textures (R = top garment, G = bottom garment).
+// Done in sRGB space to match tools/fighters25d/sheet.py, which measured each garment's shading range in the canon art.
+const PAL_GLSL = `
+#if defined(USE_PAL) && defined(USE_MAP)
+  {
+    vec3 pm = texture2D(palMask, vMapUv).rgb;
+    vec3 sc = pow(max(sampledDiffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2));
+    float lum = dot(sc, vec3(.299, .587, .114));
+    float sT = clamp((lum - palRefT.x) / max(palRefT.y - palRefT.x, .02), 0., 1.);
+    float sB = clamp((lum - palRefB.x) / max(palRefB.y - palRefB.x, .02), 0., 1.);
+    vec3 nT = clamp(palTop * (.42 + .95 * sT) + max(sT - .85, 0.) * .6, 0., 1.);
+    vec3 nB = clamp(palBot * (.42 + .95 * sB) + max(sB - .85, 0.) * .6, 0., 1.);
+    sc = mix(sc, nT, pm.r * palOn.x);
+    sc = mix(sc, nB, pm.g * palOn.y);
+    diffuseColor.rgb = diffuse * pow(sc, vec3(2.2));
+  }
+#endif
+`;
+function palMaterial(u, extra) {
+  const m = new THREE.MeshBasicMaterial(extra);
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, u);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D palMask; uniform vec3 palTop; uniform vec3 palBot; uniform vec2 palRefT; uniform vec2 palRefB; uniform vec2 palOn;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + PAL_GLSL);
+  };
+  m.customProgramCacheKey = () => 'cwpal' + (m.defines && m.defines.USE_PAL ? 1 : 0);
+  return m;
+}
+const _srgb = h => { const c = new THREE.Color(); c.setStyle(h, THREE.SRGBColorSpace); return new THREE.Vector3(...c.convertLinearToSRGB().toArray()); };
+
+export function paletteCount(id) { const k = spriteKey(id); return k && manifest[k].palettes ? manifest[k].palettes.list.length : 0; }
+export function paletteNames(id) { const k = spriteKey(id); return k && manifest[k].palettes ? manifest[k].palettes.list.map(p => p.name) : []; }
+
 export class SpriteFighter {
-  constructor(scene, id, H, tint) {
+  constructor(scene, id, H, tint, palette = 0) {
     this.key = spriteKey(id); this.set = manifest[this.key]; this.H = H;
     this.k = H / this.set.idleH;                 // metres per sprite pixel
     this.base = new THREE.Color(tint || '#ffffff');
-    const mk = () => new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true, color: this.base.clone(), fog: true });
+    const P = this.set.palettes, pal = P && palette > 0 ? P.list[palette % P.list.length] : null;
+    this.pal = pal;
+    this.u = { palMask: { value: null }, palTop: { value: _srgb(pal?.top || '#000') }, palBot: { value: _srgb(pal?.bot || '#000') },
+      palRefT: { value: new THREE.Vector2(...(P?.ref.top || [0, 1])) }, palRefB: { value: new THREE.Vector2(...(P?.ref.bot || [0, 1])) },
+      palOn: { value: new THREE.Vector2(pal?.top ? 1 : 0, pal?.bot ? 1 : 0) } };
+    this.ug = { ...this.u, palMask: { value: null } };   // the cross-fade ghost keeps the old pose's mask
+    const mk = (u = this.u) => { const m = palMaterial(u, { transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true, color: this.base.clone(), fog: true }); if (pal) m.defines = { USE_PAL: '' }; return m; };
     this.mesh = new THREE.Mesh(GEO, mk()); this.mesh.rotation.order = 'YXZ'; this.mesh.renderOrder = 2;
-    this.ghost = new THREE.Mesh(GEO, mk()); this.ghost.rotation.order = 'YXZ'; this.ghost.material.depthWrite = false; this.ghost.material.alphaTest = .05; this.ghost.visible = false;
+    this.ghost = new THREE.Mesh(GEO, mk(this.ug)); this.ghost.rotation.order = 'YXZ'; this.ghost.material.depthWrite = false; this.ghost.material.alphaTest = .05; this.ghost.visible = false;
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, color: '#000' }));
     this.shadow.rotation.x = -Math.PI / 2; this.shadow.renderOrder = 1;
     scene.add(this.mesh, this.ghost, this.shadow);
     this.pose = null; this.pop = 0; this.ghostT = 0; this.flipS = 1; this.t = 0;
-    preload(id);
-    this.idleTex = tex(this.key, 'idle');
+    preload(id, !!pal);
+    this.idleTex = tex(this.key, this.set.poses.idle.src || 'idle');
+    this.idleMask = pal ? tex(this.key, (this.set.poses.idle.src || 'idle') + '.m') : null;
   }
-  get ready() { return !!(this.idleTex.userData.ready); }
-  setPose(p) {
+  get ready() { return !!(this.idleTex.userData.ready && (!this.idleMask || this.idleMask.userData.ready)); }
+  setPose(p, mirrored = false) {
     if (!this.set.poses[p]) p = 'idle';
-    if (p === this.pose) return;
-    const t = tex(this.key, p);
+    const want = p + (mirrored ? '<' : '');
+    if (want === this.poseKey) return;
+    // a pose the sheet lacks borrows its closest one; sets with symbols (Rai's 闇) have pre-mirrored files
+    const file = (this.set.poses[p].src || p) + (mirrored ? '.f' : '');
+    const t = tex(this.key, file);
     if (!t.userData.ready && this.pose) return;   // keep the last pose until the new one has loaded
+    if (this.pal) { const mt = tex(this.key, file + '.m'); if (!mt.userData.ready && this.pose) return; this.ug.palMask.value = this.u.palMask.value; this.u.palMask.value = mt; }
     if (this.pose) { // cross-fade: the old pose lingers as a fading ghost
       this.ghost.material.map = this.mesh.material.map; this.ghost.material.needsUpdate = true;
       this.ghost.position.copy(this.mesh.position); this.ghost.rotation.copy(this.mesh.rotation); this.ghost.scale.copy(this.mesh.scale);
       this.ghostT = .11; this.ghost.visible = true;
     }
-    this.pose = p; this.mesh.material.map = t; this.mesh.material.needsUpdate = true; this.pop = 1;
+    this.pose = p; this.poseKey = want; this.mesh.material.map = t; this.mesh.material.needsUpdate = true; this.pop = 1;
   }
   // o: { pose, x, y, z, yaw, camera, dt, visible, lunge (m, +forward), tilt (rad), squash, flash, shake, scale, opacity, tint }
   update(o) {
@@ -83,14 +128,19 @@ export class SpriteFighter {
     this.mesh.visible = vis; this.shadow.visible = vis && o.y < 6;
     if (!vis) { this.ghost.visible = false; return; }
     this.t += o.dt;
-    this.setPose(o.pose);
-    const P = this.set.poses[this.pose] || this.set.poses.idle;
     const cam = o.camera.position;
     const ang = Math.atan2(cam.x - o.x, cam.z - o.z);
     const rx = Math.cos(ang), rz = -Math.sin(ang);               // camera-right on the ground plane
-    const fwd = Math.sin(o.yaw) * rx + Math.cos(o.yaw) * rz;      // fighter's forward, as seen on screen
-    if (Math.abs(fwd) > .2) this.flipS = Math.sign(fwd);
-    const flip = this.flipS * this.set.facing;
+    // face the opponent: their side of the screen decides the flip (the sim's yaw can lag during sidesteps)
+    const fwd = o.ox !== undefined && Math.hypot(o.ox - o.x, o.oz - o.z) > .05 ? (o.ox - o.x) * rx + (o.oz - o.z) * rz : Math.sin(o.yaw) * rx + Math.cos(o.yaw) * rz;
+    if (Math.abs(fwd) > .04) this.flipS = Math.sign(fwd);
+    let flip = this.flipS * this.set.facing;
+    const pre = !!this.set.flipFiles && flip < 0;       // use the pre-mirrored art instead of a negative scale
+    this.setPose(o.pose, pre);
+    const P = this.set.poses[this.pose] || this.set.poses.idle;
+    const usingPre = this.poseKey && this.poseKey.endsWith('<');
+    const ax = usingPre ? P.w - P.ax : P.ax;
+    if (usingPre) flip = 1;
     const sc = (o.scale || 1) * this.k;
     this.pop = Math.max(0, this.pop - o.dt * 12);
     const popK = 1 + this.pop * .035;
@@ -98,7 +148,7 @@ export class SpriteFighter {
     const sq = o.squash || 0;
     const w = P.w * sc * popK * (1 - breathe * .5 - sq * .5), h = P.h * sc * popK * (1 + breathe + sq);
     // the body centre (ax) sits on the fighter's position; lunge pushes the card toward the opponent
-    const off = (P.ax - P.w / 2) * sc * -flip + (o.lunge || 0) * this.flipS + (o.shake ? (Math.random() - .5) * o.shake : 0);
+    const off = (ax - P.w / 2) * sc * -flip + (o.lunge || 0) * this.flipS + (o.shake ? (Math.random() - .5) * o.shake : 0);
     // whoever is acting draws in front: nudge the card toward the camera so overlapping fighters don't slice through each other
     const fz = o.front || 0, fx = Math.sin(ang) * fz, fzz = Math.cos(ang) * fz;
     this.mesh.position.set(o.x + rx * off + fx, o.y, o.z + rz * off + fzz);
