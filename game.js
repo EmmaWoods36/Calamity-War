@@ -2747,67 +2747,95 @@
     return [a, b];
   }
   function renderVersusPoster(p1Team, p2Team, mode) {
-    // Layout follows the READY? mockup: leader art large on each side, supports below, READY? + stage plate,
-    // red/purple VS, 3 · 2 · 1 countdown, lightning everywhere, selected stage dimmed in the background.
+    // v0.78: built from Amber's READY? mockup. The Calamity War logo, the chrome READY?, the stage plate, the cracked
+    // red/purple VS, the 3 · 2 · 1 countdown and the player emblems are cut from the mockup itself; the fighters are
+    // cut out of their select art (assets/cutouts) so they come out of the darkness with their aura, like the mockup.
     const scr = document.getElementById('readyScreen'); if (!scr) return;
     scr.classList.add('vs2-on');
     scr.querySelector('.vs2')?.remove();
-    const v = document.createElement('div'); v.className = 'vs2 vs3';
+    const v = document.createElement('div'); v.className = 'vs2 vs4';
     const stageSrc = assets[state.battle.stage] || '';
-    const art = id => selectCardSrc(isTrainingDummyId(id) ? 'random' : id);
+    const U = './assets/ui/vs/';
+    const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return isTrainingDummyId(id) ? selectCardSrc('random') : `./assets/cutouts/${k}.webp`; };
     const nm = id => (characters[id] || {}).name || (isTrainingDummyId(id) ? 'TRAINING DUMMY' : id);
-    const sideHtml = (side, team) => {
-      const lead = team[0], c = characters[lead] || { color: '#d2202f' };
-      const label = side === 'p1' ? t('player1').toUpperCase() : (mode === 'training' ? t('trainingDummy').toUpperCase() : t('player2').toUpperCase());
-      const sup = team.slice(1).map((id, i) => `<div class="vs3-sup s${i + 1}" style="--c:${(characters[id] || {}).color || '#888'}">
-          <div class="art" style="background-image:url('${art(id)}');background-position:50% ${window.CWFacePos ? window.CWFacePos(id, 200, 230, 1.35).toFixed(1) : 30}%"></div>
-          <b>${nm(id)}</b><small>◆ SUPPORT</small></div>`).join('');
-      return `<div class="vs3-side ${side} ${team.length > 1 ? 'team' : 'solo'}" style="--c:${c.color}">
-        <div class="vs3-aura"></div>
-        <div class="vs3-lead"><div class="art" data-id="${lead}" style="background-image:url('${art(lead)}')"></div></div>
-        <div class="vs3-tag"><i></i><b>${label}</b><small>${team.length > 1 ? 'TEAM OF ' + team.length : (c.style || '')}</small></div>
-        <div class="vs3-name"><b>${nm(lead)}</b><small>◆ LEADER</small></div>
-        <div class="vs3-sups n${team.length - 1}">${sup}</div>
+    // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
+    const faceIn = id => { const fy = window.CWFaceY ? window.CWFaceY(SELECT_CARD_OVERRIDES[id] || id) : .45; return Math.max(.2, Math.min(.8, (fy - .035) / .765)); };
+    const ASPECT = 1.29; // cut-out height / width
+    const fig = (id, cls, cx, w, faceY) => { // cx, w in % of frame width; faceY in % of frame height
+      const top = faceY * 56.25 / 100 - faceIn(id) * w * ASPECT; // in cqw (frame height = 56.25cqw)
+      return `<img class="vs4-fig ${cls}" src="${cut(id)}" alt="" draggable="false" style="left:${(cx - w / 2).toFixed(2)}cqw;width:${w}cqw;top:${top.toFixed(2)}cqw" onerror="this.onerror=null;this.src='${selectCardSrc(isTrainingDummyId(id) ? 'random' : id)}'">`;
+    };
+    const solo = p1Team.length === 1 && p2Team.length === 1;
+    const fit = (name, base, chars) => (base * Math.min(1, chars / Math.max(1, name.length))).toFixed(2); // long names shrink to fit their slot
+    const side = (s, team) => {
+      const p1 = s === 'p1', lead = team[0], c = characters[lead] || {};
+      const label = p1 ? t('player1').toUpperCase() : (mode === 'training' ? t('trainingDummy').toUpperCase() : t('player2').toUpperCase());
+      const sub = team.length > 1 ? `TEAM ${nm(lead).split(' ')[0]}` : (c.style || '');
+      const lw = solo ? 40 : 36, lcx = p1 ? (solo ? 24 : 23) : (solo ? 76 : 77);
+      const sups = team.slice(1);
+      const supCx = sups.length === 1 ? [p1 ? 16 : 84] : (p1 ? [11.5, 29.5] : [70.5, 88.5]);
+      return `<div class="vs4-side ${s}">
+        <div class="vs4-aura"></div>
+        ${fig(lead, 'lead', lcx, lw, solo ? 31 : 28)}
+        <div class="vs4-name lead" style="left:${(lcx + (p1 ? -4 : 4)).toFixed(1)}%;top:${solo ? 60 : 51}%"><b style="font-size:${fit(nm(lead), solo ? 7 : 6.2, 8)}cqw">${nm(lead)}</b><small><i></i>LEADER</small></div>
+        ${sups.map((id, i) => fig(id, 'sup s' + (i + 1), supCx[i], 18, 75)).join('')}
+        ${sups.map((id, i) => `<div class="vs4-name sup s${i + 1}" style="left:${supCx[i]}%;top:89.5%"><b style="font-size:${fit(nm(id), 3.4, 7)}cqw">${nm(id)}</b><small><i></i>SUPPORT</small></div>`).join('')}
+        <div class="vs4-tag"><img src="${U}emb${p1 ? 1 : 2}.webp" alt=""><img class="rule" src="${U}rule${p1 ? 1 : 2}.webp" alt=""><b>${label}</b><small>${sub}</small></div>
       </div>`;
     };
-    v.innerHTML = `<div class="vs3-stage" style="background-image:url('${stageSrc}')"></div><div class="vs3-shade"></div>
-      ${sideHtml('p1', p1Team)}${sideHtml('p2', p2Team)}
-      <canvas class="vs2-bolts"></canvas>
-      <div class="vs3-center">
-        <div class="vs3-ready">READY?</div>
-        <div class="vs3-plate">${stageLabel(state.battle.stage)}</div>
-        <div class="vs3-vs"><span class="v">V</span><span class="s">S</span><i class="shock"></i></div>
-      </div>
-      <div class="vs3-count"><span data-n="3">3</span><em>◆</em><span data-n="2">2</span><em>◆</em><span data-n="1">1</span></div>
-      <div class="vs3-mode">${battleModeLabel(mode)}</div>`;
+    v.innerHTML = `<div class="vs4-stage" style="background-image:url('${stageSrc}')"></div><div class="vs4-shade"></div><canvas class="vs4-motes"></canvas>
+      <div class="vs4-frame">
+        ${side('p1', p1Team)}${side('p2', p2Team)}
+        <img class="vs4-logo" src="${U}logo.webp" alt="Calamity War">
+        <div class="vs4-ready"><img src="${U}ready.webp" alt="READY?"><b>FIGHT!</b></div>
+        <div class="vs4-plate"><img src="${U}plate.webp" alt=""><span>${stageLabel(state.battle.stage)}</span></div>
+        <div class="vs4-vs"><img src="${U}vs.webp" alt="VS"><i class="shock"></i></div>
+        <div class="vs4-count"><span data-n="3"><img src="${U}n3.webp" alt="3"></span><img class="dia" src="${U}dia.webp" alt=""><span data-n="2"><img src="${U}n2.webp" alt="2"></span><img class="dia" src="${U}dia.webp" alt=""><span data-n="1"><img src="${U}n1.webp" alt="1"></span><img class="line" src="${U}line.webp" alt=""></div>
+        <div class="vs4-mode">${battleModeLabel(mode)}</div>
+        <canvas class="vs2-bolts"></canvas>
+      </div>`;
     scr.appendChild(v);
-    // v0.76: frame each leader so the face sits high in the art and the name lands on the chest below it (like the mockup)
-    v.querySelectorAll('.vs3-lead .art').forEach(el => {
-      const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-      const zoom = 1.36, Hi = W * zoom * 1.5, fy = window.CWFaceY ? window.CWFaceY(el.dataset.id) : .45;
-      const want = H * .31, off = Math.max(0, Math.min(Hi - H, Hi * fy - want));
-      el.style.backgroundSize = `${zoom * 100}% auto`;
-      el.style.backgroundPosition = `50% ${Hi > H ? (off / (Hi - H) * 100).toFixed(1) : 0}%`;
-    });
     if (vsBolts) vsBolts.stop();
     let lastFlash = 0;
-    const flash = col => { const now = performance.now(); if (now - lastFlash < 1400) return; lastFlash = now; v.style.setProperty('--flash', col); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }; // throttled: no strobing
-    if (window.CWBolts) vsBolts = window.CWBolts.attach(v.querySelector('.vs2-bolts'), { rate: 3, width: 1.1, colors: ['#ffffff', '#b44dff', '#ff4fd8', '#5aa8ff', '#ff3a3a'], onFlash: flash, targets: () => {
-      const w = v.clientWidth, h = v.clientHeight, out = [];
-      out.push({ from: [w * (.08 + Math.random() * .25), h * (.15 + Math.random() * .6)], to: [w * (.12 + Math.random() * .25), h * (.1 + Math.random() * .7)], color: '#5aa8ff', width: 1, depth: 5, flash: false }); // P1 aura crackle
-      out.push({ from: [w * (.67 + Math.random() * .25), h * (.15 + Math.random() * .6)], to: [w * (.63 + Math.random() * .3), h * (.1 + Math.random() * .7)], color: '#b44dff', width: 1, depth: 5, flash: false }); // P2 aura crackle
-      out.push({ from: [w * .5 + (Math.random() - .5) * w * .1, 0], to: [w * .5, h * .5], width: 1.6 }); // into the VS
+    const flash = col => { const now = performance.now(); if (now - lastFlash < 2200) return; lastFlash = now; v.style.setProperty('--flash', col); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }; // throttled: no strobing
+    const frame = v.querySelector('.vs4-frame');
+    if (window.CWBolts) vsBolts = window.CWBolts.attach(v.querySelector('.vs2-bolts'), { rate: 3.2, width: 1, colors: ['#ffffff', '#b44dff', '#ff4fd8', '#5aa8ff', '#ff3a3a'], onFlash: flash, targets: () => {
+      const w = frame.clientWidth, h = frame.clientHeight, out = [];
+      const r = (a, b) => a + Math.random() * (b - a);
+      out.push({ from: [w * r(.02, .2), h * r(.1, .55)], to: [w * r(.08, .36), h * r(.05, .6)], color: '#5aa8ff', width: 1, depth: 5, flash: false }); // P1 blue storm
+      out.push({ from: [w * r(.8, .98), h * r(.1, .55)], to: [w * r(.64, .92), h * r(.05, .6)], color: '#b44dff', width: 1, depth: 5, flash: false }); // P2 violet storm
+      if (Math.random() < .5) out.push({ from: [w * r(.4, .6), 0], to: [w * .5, h * .45], width: 1.5 }); // into the VS
       return out;
     } });
+    motes(v.querySelector('.vs4-motes'));
     requestAnimationFrame(() => v.classList.add('go'));
-    setTimeout(() => { if (vsBolts) for (let i = 0; i < 4; i++) vsBolts.strike(null, [v.clientWidth * .5, v.clientHeight * .52], { width: 2 }); }, 560);
+    setTimeout(() => { if (vsBolts) for (let i = 0; i < 4; i++) vsBolts.strike(null, [frame.clientWidth * .5, frame.clientHeight * .45], { width: 2 }); }, 620);
     versusCount(3);
   }
+  function motes(cv) {
+    // drifting sparks: blue on P1's side, violet on P2's (the speckled storm light in the mockup)
+    const ctx = cv.getContext('2d'), P = []; let raf = 0;
+    const tick = () => {
+      if (!cv.isConnected) return; raf = requestAnimationFrame(tick);
+      const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+      if (cv.width !== w) { cv.width = w; cv.height = h; }
+      ctx.clearRect(0, 0, w, h);
+      while (P.length < 110) { const left = Math.random() < .5; P.push({ x: left ? Math.random() * w * .45 : w * .55 + Math.random() * w * .45, y: Math.random() * h, vx: (Math.random() - .5) * .5, vy: -(.2 + Math.random() * .7), s: .6 + Math.random() * 1.8, life: 0, max: 120 + Math.random() * 200, c: left ? (Math.random() < .25 ? '255,120,80' : '110,170,255') : (Math.random() < .25 ? '255,120,220' : '190,120,255') }); }
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = P.length - 1; i >= 0; i--) {
+        const p = P[i]; p.life++; p.x += p.vx; p.y += p.vy;
+        if (p.life > p.max) { P.splice(i, 1); continue; }
+        const a = Math.sin(Math.PI * p.life / p.max) * .9;
+        ctx.fillStyle = `rgba(${p.c},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    raf = requestAnimationFrame(tick);
+  }
   function versusCount(n) {
-    const v = document.querySelector('#readyScreen .vs3'); if (!v) return;
-    v.querySelectorAll('.vs3-count span').forEach(s => { const k = Number(s.dataset.n); s.classList.toggle('on', k === n); s.classList.toggle('done', k > n); });
-    v.querySelector('.vs3-count').classList.toggle('fight', n === 0);
-    if (n === 0) { v.querySelector('.vs3-ready').textContent = 'FIGHT!'; v.classList.add('fight'); }
+    const v = document.querySelector('#readyScreen .vs4'); if (!v) return;
+    v.querySelectorAll('.vs4-count span').forEach(s => { const k = Number(s.dataset.n); s.classList.toggle('on', k === n); s.classList.toggle('done', k > n); });
+    if (n === 0) v.classList.add('fight');
   }
 
   function startActualConfiguredBattle() {
@@ -2825,6 +2853,7 @@
 
   function startReadyCountdown() {
     clearReadyCountdown();
+    if (window.CWHoldVersus) return; // test hook: keep the versus screen up for screenshots
     playSfx('roundStart', 0.9);
     const countdownEl = document.getElementById('readyCountdown');
     let count = 3;

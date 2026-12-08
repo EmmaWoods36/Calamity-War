@@ -1,3 +1,28 @@
+# Calamity War v0.78 — Versus Screen Rebuilt From Amber's READY? Mockup
+
+Date: 2026-12-08
+
+## Versus screen
+- **From the mockup:** the Calamity War logo, the chrome READY?, the stage plate (its text erased so the real stage name goes in), the cracked red-and-purple VS, the gold 3 · 2 · 1 countdown with its sparkling line, and the red and violet player emblems are all cut from Amber's READY? mockup.
+- **Fighters:** they're now cut out of their art, so they come out of the darkness with their aura like in the mockup, instead of sitting in card frames.
+  - Every character was run through three background-removal models and the best result was picked by hand.
+  - Where none came out clean (Goro, Awar, Raijin, Mammon, Miwa, Pierre, Dante), the card art fades softly into the dark instead.
+- **Layout:**
+  - Leaders are big on each side, P1 in a blue storm and P2 in a violet one, with live lightning and drifting sparks.
+  - Leader names are in painted brush lettering on the chest (red for P1, violet for P2), each with a LEADER tag.
+  - Supports stand in front at the bottom with SUPPORT tags.
+  - Each side has PLAYER 1/2 and the team name next to its emblem.
+- **Names:** long names shrink to fit their space.
+- **Animation:**
+  - The fighters slide in, READY? drops in, and the VS slams with a shockwave.
+  - The countdown lights each number, then a fiery FIGHT! stamps over READY? while the leaders lean in and the VS shakes.
+- **Buttons:** Back and Settings moved up beside the logo so they don't cover the fighters.
+- **Lightning flashes:** softer and less frequent.
+- **Fonts:** Knewave (the brush lettering, open font license) and Cinzel now ship with the game, so they don't depend on Google Fonts loading.
+- **Tooling:** see `tools/cutouts/` (README inside).
+
+---
+
 # Calamity War v0.77 — Stage Select Is Now Amber's Mockup, Live, With a 3D Arena Behind It
 
 Date: 2026-12-07

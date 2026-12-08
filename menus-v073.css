@@ -38,7 +38,7 @@
 .vs2-splash { position: absolute; top: -4%; bottom: -42%; width: 70%; background-size: cover; background-position: 50% 0%; opacity: .62; mix-blend-mode: normal; filter: contrast(1.1) saturate(1.05); }
 .vs2-side.p1 .vs2-splash { left: -2%; -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
 .vs2-side.p2 .vs2-splash { right: -2%; transform: scaleX(-1); -webkit-mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); mask: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent); }
-.vs2-streaks { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 34px, rgba(255, 255, 255, .05) 34px 36px); animation: cwStreak .6s linear infinite; mix-blend-mode: screen; }
+.vs2-streaks { position: absolute; inset: 0; background: repeating-linear-gradient(100deg, transparent 0 34px, rgba(255, 255, 255, .05) 34px 36px); animation: cwStreak .6s linear infinite; }
 .vs2-side.p2 .vs2-streaks { animation-direction: reverse; }
 @keyframes cwStreak { to { background-position: 72px 0; } }
 .vs2-lead { position: absolute; bottom: 17%; height: 76%; width: 40%; z-index: 3; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--c) 80%, #fff)) drop-shadow(0 0 2px #fff); }
@@ -91,7 +91,7 @@
 @keyframes cwMateIn { from { opacity: 0; transform: translateY(-30px); } }
 @keyframes cwPlateIn { from { opacity: 0; transform: translateY(30px); } }
 .vs2.flash::after { content: ''; position: absolute; inset: 0; z-index: 11; pointer-events: none; background: var(--flash); mix-blend-mode: screen; animation: cwFlash .18s ease-out forwards; }
-@keyframes cwFlash { from { opacity: .22; } to { opacity: 0; } }
+@keyframes cwFlash { from { opacity: .14; } to { opacity: 0; } }
 @media (max-width: 760px) { .vs2-mates { top: 14%; } .vs2-mate { width: 92px; } .vs2-plate b { font-size: 26px; } .vs2-lead { width: 56%; } }
 
 /* ============================================================ OPENING CINEMATIC */
@@ -119,7 +119,7 @@
   linear-gradient(90deg, rgba(120, 10, 20, .35), transparent 30%, transparent 70%, rgba(80, 20, 140, .4)); }
 .vs3-side { position: absolute; top: 0; bottom: 0; width: 46%; z-index: 2; }
 .vs3-side.p1 { left: 0; } .vs3-side.p2 { right: 0; }
-.vs3-aura { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+.vs3-aura { position: absolute; inset: 0; pointer-events: none; }
 .vs3-side.p1 .vs3-aura { background: radial-gradient(ellipse at 30% 40%, rgba(60, 140, 255, .35), transparent 55%), radial-gradient(ellipse at 15% 70%, rgba(220, 30, 40, .25), transparent 50%); }
 .vs3-side.p2 .vs3-aura { background: radial-gradient(ellipse at 70% 40%, rgba(170, 70, 255, .38), transparent 55%), radial-gradient(ellipse at 85% 70%, rgba(110, 40, 200, .25), transparent 50%); }
 .vs3-lead { position: absolute; top: 4%; height: 74%; width: 74%; perspective: 900px; }
@@ -272,3 +272,98 @@
 @keyframes cwKen { from { transform: scale(1.02) translateX(-2%); } to { transform: scale(1.12) translateX(2%); } }
 @keyframes cwSig { 50% { transform: scale(1.25); opacity: .7; } }
 
+
+/* ============================================================ v0.78 VERSUS (Amber's READY? mockup) */
+@font-face { font-family: 'CW Brush'; src: url('./assets/fonts/knewave-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cinzel'; font-weight: 600; src: url('./assets/fonts/cinzel-latin-600-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cinzel'; font-weight: 700; src: url('./assets/fonts/cinzel-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cinzel'; font-weight: 900; src: url('./assets/fonts/cinzel-latin-900-normal.woff2') format('woff2'); font-display: swap; }
+.vs4 { background: #030106; }
+.vs4-stage { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: brightness(.42) saturate(.9) contrast(1.1); animation: cwVsDrift 14s ease-in-out infinite alternate; }
+@keyframes cwVsDrift { from { transform: scale(1.03); } to { transform: scale(1.09) translateY(-1%); } }
+.vs4-shade { position: absolute; inset: 0; background: radial-gradient(ellipse 32% 70% at 50% 55%, transparent 0%, rgba(3, 1, 6, .25) 55%, rgba(3, 1, 6, .8) 100%), linear-gradient(90deg, rgba(3, 1, 6, .75), transparent 30%, transparent 70%, rgba(3, 1, 6, .75)), linear-gradient(180deg, rgba(3, 1, 6, .5), transparent 25%, transparent 70%, rgba(3, 1, 6, .85)); }
+.vs4-motes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.vs4-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; container-type: inline-size; z-index: 3; }
+.vs4-frame > * { position: absolute; }
+.vs4 .vs2-bolts { inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; }
+.vs4-side { position: absolute; inset: 0; pointer-events: none; }
+.vs4-aura { position: absolute; inset: 0; }
+.vs4-side.p1 .vs4-aura { background: radial-gradient(ellipse 30% 45% at 18% 38%, rgba(40, 110, 255, .38), transparent 70%), radial-gradient(ellipse 20% 30% at 6% 30%, rgba(90, 170, 255, .35), transparent 70%); animation: cwAuraPulse 2.6s ease-in-out infinite; }
+.vs4-side.p2 .vs4-aura { background: radial-gradient(ellipse 30% 45% at 82% 38%, rgba(150, 60, 255, .4), transparent 70%), radial-gradient(ellipse 20% 30% at 94% 30%, rgba(200, 110, 255, .32), transparent 70%); animation: cwAuraPulse 2.6s 1.3s ease-in-out infinite; }
+@keyframes cwAuraPulse { 50% { opacity: .65; } }
+.vs4-fig { position: absolute; display: block; height: auto; pointer-events: none; }
+.vs4-fig.lead { z-index: 2; filter: drop-shadow(0 0 1.2cqw rgba(0, 0, 0, .8)) brightness(1.05) contrast(1.05); }
+.vs4-side.p1 .vs4-fig.lead { filter: drop-shadow(0 0 .5cqw rgba(90, 160, 255, .55)) drop-shadow(0 0 1.6cqw rgba(40, 100, 255, .35)) brightness(1.05) contrast(1.05); }
+.vs4-side.p2 .vs4-fig.lead { filter: drop-shadow(0 0 .5cqw rgba(180, 110, 255, .55)) drop-shadow(0 0 1.6cqw rgba(130, 50, 255, .35)) brightness(1.05) contrast(1.05); }
+.vs4-fig.sup { z-index: 4; filter: drop-shadow(0 -.4cqw 1.2cqw rgba(0, 0, 0, .9)) brightness(.98); }
+.vs4-name { position: absolute; z-index: 6; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.vs4-name b { display: block; font: 400 6.4cqw/1 'CW Brush', 'Knewave', Impact, sans-serif; letter-spacing: .02em; transform: rotate(-5deg) skewX(-6deg); -webkit-text-stroke: .08cqw rgba(0, 0, 0, .55); }
+.vs4-name.sup b { font-size: 3.5cqw; }
+.vs4-side.p1 .vs4-name.lead b { color: #e8392f; background: linear-gradient(180deg, #ff6a4a, #d11f24 55%, #8a0c12); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .25cqw 0 rgba(0, 0, 0, .7)) drop-shadow(0 0 1cqw rgba(255, 40, 30, .45)); }
+.vs4-side.p2 .vs4-name.lead b, .vs4-side.p1 .vs4-name.sup.s1 b, .vs4-name.sup b { background: linear-gradient(180deg, #d2a2ff, #9a52ff 55%, #5a1fb0); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .22cqw 0 rgba(0, 0, 0, .7)) drop-shadow(0 0 1cqw rgba(160, 80, 255, .45)); }
+.vs4-side.p1 .vs4-name.sup.s2 b { background: linear-gradient(180deg, #9cc8ff, #4a86ff 55%, #1d3fa8); -webkit-background-clip: text; background-clip: text; }
+.vs4-name small { display: flex; align-items: center; justify-content: center; gap: .6cqw; margin-top: .5cqw; font: 600 1.15cqw/1 Cinzel, Georgia, serif; letter-spacing: .08em; color: #e9dfd2; text-shadow: 0 .1cqw .3cqw #000; }
+.vs4-name.sup small { font-size: .95cqw; margin-top: .3cqw; }
+.vs4-name small i { width: .7cqw; height: .7cqw; transform: rotate(45deg); background: #e33; box-shadow: 0 0 .6cqw #f44; }
+.vs4-side.p2 .vs4-name small i, .vs4-name.sup small i { background: #a05aff; box-shadow: 0 0 .6cqw #b47aff; }
+.vs4-side.p1 .vs4-name.sup.s2 small i { background: #4a8aff; box-shadow: 0 0 .6cqw #6aa8ff; }
+.vs4-tag { position: absolute; top: 1.6%; z-index: 7; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: .8cqw; }
+.vs4-side.p1 .vs4-tag { left: 1%; } .vs4-side.p2 .vs4-tag { right: 1%; direction: rtl; }
+.vs4-tag img { width: 4.9cqw; grid-row: 1 / span 2; }
+.vs4-tag img.rule { position: absolute; width: 12cqw; top: .3cqw; grid-row: auto; }
+.vs4-side.p1 .vs4-tag img.rule { left: 4.5cqw; } .vs4-side.p2 .vs4-tag img.rule { right: 4.5cqw; }
+.vs4-tag b { font: 600 1.7cqw/1 Cinzel, Georgia, serif; letter-spacing: .04em; align-self: end; margin-top: 1.2cqw; }
+.vs4-side.p1 .vs4-tag b { color: #e8433a; } .vs4-side.p2 .vs4-tag b { color: #b078ff; }
+.vs4-tag small { font: 600 .95cqw/1 Cinzel, Georgia, serif; letter-spacing: .06em; color: #b9b0a6; align-self: start; margin-top: .5cqw; direction: ltr; }
+.vs4-logo { left: 50%; top: 0; width: 14cqw; transform: translateX(-50%); z-index: 7; }
+.vs4-ready { left: 50%; top: 14.2%; width: 27.2cqw; transform: translateX(-50%); z-index: 7; text-align: center; }
+.vs4-ready img { width: 100%; display: block; }
+.vs4-ready b { position: absolute; inset: 0; display: grid; place-items: center; font: 900 6.6cqw/1 Cinzel, Georgia, serif; letter-spacing: .02em; opacity: 0;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe9a8 35%, #ff9a2a 62%, #ff4a12 80%, #fff2c0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 .3cqw 0 #2a0800) drop-shadow(0 0 1.6cqw rgba(255, 140, 40, .8)); }
+.vs4.fight .vs4-ready img { opacity: 0; transition: opacity .1s; }
+.vs4.fight .vs4-ready b { animation: cwFight4 .45s cubic-bezier(.2, 1.5, .4, 1) forwards; }
+@keyframes cwFight4 { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: scale(1); } }
+.vs4-plate { left: 50%; top: 28.6%; width: 26cqw; transform: translateX(-50%); z-index: 7; }
+.vs4-plate img { width: 100%; display: block; }
+.vs4-plate span { position: absolute; inset: 0; display: grid; place-items: center; font: 600 1.6cqw/1 Cinzel, Georgia, serif; letter-spacing: .07em; text-transform: uppercase; color: #e8e0d6; text-shadow: 0 .1cqw .3cqw #000; white-space: nowrap; }
+.vs4-vs { left: 50%; top: 33.6%; width: 15.1cqw; transform: translateX(-50%); z-index: 8; }
+.vs4-vs img { width: 100%; display: block; }
+.vs4-vs .shock { position: absolute; left: 50%; top: 50%; width: 1cqw; height: 1cqw; border-radius: 50%; border: .4cqw solid #fff; transform: translate(-50%, -50%); opacity: 0; box-shadow: 0 0 2cqw #d98cff; }
+.vs4-count { left: 50%; top: 79%; width: 25cqw; height: 7.6cqw; transform: translateX(-50%); z-index: 7; display: flex; align-items: center; justify-content: center; gap: 1.6cqw; }
+.vs4-count span img { height: 5.6cqw; display: block; }
+.vs4-count span { opacity: .4; transition: opacity .2s, transform .25s, filter .25s; }
+.vs4-count span.on { opacity: 1; transform: scale(1.22); filter: drop-shadow(0 0 1.2cqw rgba(255, 170, 60, .9)) brightness(1.35); }
+.vs4-count span.done { opacity: .18; }
+.vs4-count img.dia { height: 1.5cqw; }
+.vs4-count img.line { position: absolute; left: -2%; bottom: -1.4cqw; width: 104%; }
+.vs4.fight .vs4-count { opacity: .35; transition: opacity .2s; }
+.vs4-mode { left: 50%; bottom: .8%; transform: translateX(-50%); z-index: 7; font: 600 .75cqw/1 Cinzel, Georgia, serif; letter-spacing: .3em; color: rgba(230, 220, 240, .5); white-space: nowrap; }
+/* entrance */
+.vs4 .vs4-side.p1 .vs4-fig.lead, .vs4 .vs4-side.p1 .vs4-name.lead { translate: -30cqw 0; opacity: 0; }
+.vs4 .vs4-side.p2 .vs4-fig.lead, .vs4 .vs4-side.p2 .vs4-name.lead { translate: 30cqw 0; opacity: 0; }
+.vs4 .vs4-fig.sup, .vs4 .vs4-name.sup { translate: 0 8cqw; opacity: 0; }
+.vs4 .vs4-logo, .vs4 .vs4-ready, .vs4 .vs4-plate, .vs4 .vs4-count, .vs4 .vs4-tag { opacity: 0; }
+.vs4 .vs4-vs { opacity: 0; scale: 3; }
+.vs4.go .vs4-side .vs4-fig.lead, .vs4.go .vs4-side .vs4-name.lead { translate: 0 0; opacity: 1; transition: translate .55s cubic-bezier(.2, .9, .25, 1.05), opacity .3s; }
+.vs4.go .vs4-side .vs4-name.lead { transition-delay: .18s; }
+.vs4.go .vs4-fig.sup, .vs4.go .vs4-name.sup { translate: 0 0; opacity: 1; transition: translate .45s .5s cubic-bezier(.2, .9, .25, 1.1), opacity .3s .5s; }
+.vs4.go .vs4-fig.sup.s2, .vs4.go .vs4-name.sup.s2 { transition-delay: .62s; }
+.vs4.go .vs4-logo, .vs4.go .vs4-tag { opacity: 1; transition: opacity .4s .2s; }
+.vs4.go .vs4-ready { opacity: 1; animation: cwReadyIn .5s .25s cubic-bezier(.2, 1.3, .4, 1) backwards; }
+@keyframes cwReadyIn { from { opacity: 0; transform: translateX(-50%) translateY(-3cqw) scale(1.3); filter: brightness(3); } }
+.vs4.go .vs4-plate { opacity: 1; transition: opacity .35s .45s; }
+.vs4.go .vs4-vs { opacity: 1; scale: 1; transition: scale .4s .55s cubic-bezier(.3, 1.6, .5, 1), opacity .15s .55s; }
+.vs4.go .vs4-vs .shock { animation: cwShock .6s .75s ease-out forwards; }
+.vs4.go .vs4-count { opacity: 1; transition: opacity .35s .8s; }
+.vs4.go.fight .vs4-side.p1 .vs4-fig.lead { translate: 2cqw 0; transition: translate .3s; } .vs4.go.fight .vs4-side.p2 .vs4-fig.lead { translate: -2cqw 0; transition: translate .3s; }
+.vs4.fight .vs4-vs { animation: cwVsShake .3s linear 2; }
+@keyframes cwVsShake { 25% { translate: -.4cqw .2cqw; } 75% { translate: .4cqw -.2cqw; } }
+/* keep the back / settings buttons out of the way of the emblems */
+#readyScreen.vs2-on .back-btn { top: 14px !important; bottom: auto !important; left: auto !important; right: calc(50% + 9vw) !important; opacity: .5; font-size: 11px !important; padding: 5px 10px !important; z-index: 20; }
+#readyScreen.vs2-on .back-btn:hover { opacity: 1; }
+#readyScreen.vs2-on .settings-shortcut { top: 14px !important; bottom: auto !important; right: auto !important; left: calc(50% + 9vw) !important; opacity: .5; z-index: 20; font-size: 11px !important; padding: 5px 10px !important; }
+
+.vs4-tag::before { content: ''; position: absolute; z-index: -1; inset: -.6cqw -3cqw -.8cqw -1cqw; background: radial-gradient(ellipse at 30% 50%, rgba(3, 1, 6, .75), transparent 72%); }
+.vs4-side.p2 .vs4-tag::before { background: radial-gradient(ellipse at 70% 50%, rgba(3, 1, 6, .75), transparent 72%); }
+.vs4-tag b, .vs4-tag small { text-shadow: 0 .1cqw .4cqw #000, 0 0 1cqw #000; }
+.vs4.flash::after { animation-duration: .16s !important; }
