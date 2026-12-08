@@ -1,3 +1,28 @@
+# Calamity War v0.76 — Stage Select Rebuilt to the Mockup; Versus Names Off the Faces
+
+Date: 2026-12-07
+
+## Stage select (Amber's "Select Battle Stage" mockup)
+- **Layout:** tall stage cards sit edge to edge on a curved band that bows away from you, with the band framed in dark metal and violet trim.
+- **Center card:** the highlighted stage is blown up in the middle with a glowing purple frame, a white-violet energy trace running around its edge, its tag, name, description and sigil inside, and a diamond ornament on each side. The diamonds are the rotate arrows.
+- **Dais:** the lava-cracked stone summoning circle (the stone-dais art) sits under the band, with the RANDOM STAGE plaque on it.
+- **Footer:** keys, then "Honor is not given. It is earned in war.", then the pips.
+- **Atmosphere:** the whole screen takes on the highlighted stage (blurred and darkened behind everything, cross-fading as you rotate). Red and violet embers rise, and lightning crawls along the band and strikes the center card.
+- **Random:** the band spins hard with motion blur and speed streaks, the "?" spins, and it lands with a shockwave ring, lightning and a flash.
+- **Confirm:** the stage punches forward, the other cards dim, and STAGE LOCKED stamps across the screen before the versus screen.
+- **Controls:** A/D, ← →, the diamonds, mouse wheel, swipe, tapping a card, R or X for random, Enter to confirm.
+- **Title:** carved-silver SELECT BATTLE STAGE with a red line and gem under it.
+- **Phones:** compact layout for short screens.
+- **Fixes:** removed the stray black bar at the bottom left and the "×" ornament that sat over the cards.
+
+## Versus screen
+- **Leader names:** moved below the faces, onto the chest, like the READY? mockup. Each leader's art is framed so the face sits high and the card's own engraved name plate stays hidden.
+- **Supports:** slightly smaller so the leader name has room.
+- **Lightning flashes:** capped at one every ~1.4 s and softened. Before this the screen could stay tinted, or strobe.
+- **Face framing:** corrected face heights for about a dozen characters (Goro, Diastre, Machai, Mahje, Semuda, Shanti, Adrian and others). This also improves their super cut-ins.
+
+---
+
 # Calamity War v0.75 — Stage Wheel and Versus Screen, Redone to Amber's References
 
 Date: 2026-12-07

@@ -87,7 +87,7 @@
   window.CWBolts = { attach };
 
   // Face height on each select card (fraction of card height, eyes-to-mouth center). Used to frame cut-ins and face tiles.
-  const FACE_Y = { yuta: .52, nico: .5, mani: .5, akila: .44, rai: .45, roger: .42, shinichi: .43, dammo: .42, akira: .42, miwa: .45, diastre: .46, goro: .46, malachai: .44, raijin: .45, mahje: .46, semuda: .46, shanti: .46, nikki: .46, esther: .46, rose: .47, rikku: .47, daisuke: .44, tenganisha: .44, adrian: .45, diego: .46 };
+  const FACE_Y = { yuta: .48, nico: .47, mani: .47, akila: .44, rai: .44, roger: .42, shinichi: .43, dammo: .42, akira: .39, miwa: .44, diastre: .41, goro: .34, malachai: .41, raijin: .44, mahje: .41, semuda: .40, shanti: .41, nikki: .42, esther: .42, rose: .43, rikku: .41, daisuke: .44, tenganisha: .44, tenagnisha: .44, adrian: .40, diego: .42, machai: .40, machi: .40, baburu: .40, awar: .40, awar_aries: .40, seccla_aries: .38, nox_aries: .43, dante: .42, dante_aries: .42, michelle: .43, pierre: .44, mammon: .45 };
   window.CWFaceY = id => FACE_Y[id] ?? .46;
   // Background-position Y (%) that puts the face center in the middle of a box, for a card drawn at background-size: <zoom*100>% auto.
   window.CWFacePos = (id, boxW, boxH, zoom = 1) => {
