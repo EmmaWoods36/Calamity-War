@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 929">
+  <!-- Named character whose portrait isn't made yet: a neutral dark bust with no invented features -->
+  <defs>
+    <linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset=".9" stop-color="#000"/></linearGradient>
+    <mask id="fade"><rect width="720" height="929" fill="url(#fadeG)"/></mask>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1420"/><stop offset=".65" stop-color="#0c0910"/><stop offset="1" stop-color="#050307" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff8a3a" stop-opacity=".85"/><stop offset=".3" stop-color="#ff8a3a" stop-opacity="0"/><stop offset=".7" stop-color="#b46aff" stop-opacity="0"/><stop offset="1" stop-color="#b46aff" stop-opacity=".8"/></linearGradient>
+  </defs>
+  <g mask="url(#fade)">
+  <path d="M360 170 C 280 170 236 235 236 320 C 236 410 272 480 300 520 L 296 600 C 200 625 110 670 72 760 L 50 929 L 670 929 L 648 760 C 610 670 520 625 424 600 L 420 520 C 448 480 484 410 484 320 C 484 235 440 170 360 170 Z" fill="url(#b)"/>
+  <path d="M360 170 C 280 170 236 235 236 320 C 236 410 272 480 300 520 L 296 600 C 200 625 110 670 72 760 L 50 929 L 670 929 L 648 760 C 610 670 520 625 424 600 L 420 520 C 448 480 484 410 484 320 C 484 235 440 170 360 170 Z" fill="none" stroke="url(#rim)" stroke-width="6"/>
+  <text x="360" y="385" text-anchor="middle" font-family="Georgia, serif" font-size="120" font-weight="700" fill="#2a2032">?</text>
+  </g>
+</svg>

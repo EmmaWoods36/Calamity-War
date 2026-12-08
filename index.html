@@ -467,16 +467,19 @@
 
 
     <div id="gameOverScreen" class="screen game-over-screen">
-      <div class="bg bg-game-over"></div>
-      <div class="shade defeat-shade"></div>
-      <section class="game-over-menu">
-        <div class="kicker">STORY MODE DEFEAT</div>
-        <h1>GAME OVER</h1>
-        <button id="retryStoryBattle" class="selected" type="button">Retry Battle</button>
-        <button id="loadStoryCheckpoint" type="button">Load Checkpoint</button>
-        <button id="gameOverMainMenu" type="button">Main Menu</button>
-        <p>Press Enter to retry, or Escape to return to the main menu.</p>
-      </section>
+      <div class="go-frame">
+        <img class="go-art" src="./assets/ui/gameover_bg.webp" alt="">
+        <div class="go-mission"></div>
+        <div class="go-prompt"></div>
+        <section class="game-over-menu">
+          <div class="kicker">STORY MODE DEFEAT</div>
+          <h1>GAME OVER</h1>
+          <button id="retryStoryBattle" class="selected" type="button">Retry Battle</button>
+          <button id="loadStoryCheckpoint" type="button">Load Checkpoint</button>
+          <button id="gameOverMainMenu" type="button">Main Menu</button>
+          <p>Press Enter to retry, or Escape to return to the main menu.</p>
+        </section>
+      </div>
     </div>
 
     <div id="fightScreen" class="screen fight-screen">

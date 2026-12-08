@@ -1077,6 +1077,11 @@ function debugStep(n, p1 = {}, renderEach = true) {
   }
 }
 
+
+// Stage textures are cached so the versus countdown can warm the arena before the cut (no hitch on the first frame)
+THREE.Cache.enabled = true;
+const _preloader = new THREE.TextureLoader();
+function preloadStage(url) { if (url) _preloader.load(url, () => {}, undefined, () => {}); }
 // ---------------------------------------------------------------------------
 // Stage select: a live 3D fly-around of the highlighted arena, drawn behind the stage-select skin.
 // stagePreview(canvas, url, onReady) builds/swaps the arena; stagePreviewZoom(1) dollies in for the lock-in.
@@ -1119,5 +1124,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));

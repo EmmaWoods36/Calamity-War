@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 929">
+  <!-- Generic fortress soldier (Fortress Guard): a deliberate shadow figure, not a named character -->
+  <defs>
+    <linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset=".9" stop-color="#000"/></linearGradient>
+    <mask id="fade"><rect width="720" height="929" fill="url(#fadeG)"/></mask>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23252e"/><stop offset=".6" stop-color="#101118"/><stop offset="1" stop-color="#050307" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6aa8ff" stop-opacity=".9"/><stop offset=".25" stop-color="#6aa8ff" stop-opacity="0"/><stop offset=".75" stop-color="#ff4a5a" stop-opacity="0"/><stop offset="1" stop-color="#ff4a5a" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff2a2a" stop-opacity="0"/><stop offset=".2" stop-color="#ff5a3a"/><stop offset=".5" stop-color="#ffe2c8"/><stop offset=".8" stop-color="#ff5a3a"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <g mask="url(#fade)">
+  <path d="M360 150 C 280 150 228 210 222 300 L 218 470 C 230 520 262 548 290 560 L 286 610 C 210 625 120 650 70 720 L 40 929 L 680 929 L 650 720 C 600 650 510 625 434 610 L 430 560 C 458 548 490 520 502 470 L 498 300 C 492 210 440 150 360 150 Z" fill="url(#b)"/>
+  <path d="M360 150 C 280 150 228 210 222 300 L 218 470 C 230 520 262 548 290 560 L 286 610 C 210 625 120 650 70 720 L 40 929 L 680 929 L 650 720 C 600 650 510 625 434 610 L 430 560 C 458 548 490 520 502 470 L 498 300 C 492 210 440 150 360 150 Z" fill="none" stroke="url(#rim)" stroke-width="6"/>
+  <path d="M360 150 L 360 520" stroke="#3a3c48" stroke-width="10"/>
+  <path d="M70 720 C 110 640 220 610 300 640 L 280 760 C 200 770 120 760 70 720 Z M650 720 C 610 640 500 610 420 640 L 440 760 C 520 770 600 760 650 720 Z" fill="#191a22" stroke="#33354a" stroke-width="5"/>
+  <rect x="246" y="370" width="228" height="26" rx="6" fill="#050407"/>
+  <rect x="256" y="376" width="208" height="14" rx="5" fill="url(#visor)" filter="url(#glow)"/>
+  <rect x="270" y="380" width="180" height="6" rx="3" fill="url(#visor)"/>
+  </g>
+</svg>

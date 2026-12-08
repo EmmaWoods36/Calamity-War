@@ -1,3 +1,34 @@
+# Calamity War v0.80 — Shun's Handoff, Part 1: Game Over, Countdown, Story Encounters, Controller Menus
+
+Date: 2026-12-08
+
+## Game Over: one screen
+- **Art as the screen:** the defeat art is now the screen, with its painted GAME OVER and "Story Mode Defeat" and nothing drawn twice.
+- **Buttons:** the three buttons are drawn live inside the art's empty frames. The art's permanently lit "Retry Battle" row was replaced with a plain one, so the red highlight bar moves with your selection (↑↓ / W S / mouse / D-pad). Enter or A picks the highlighted button, and Retry is selected by default.
+- **Mission line:** shows the mission and the opponent who beat you ("MISSION 02 · Forest Ambush — Defeated by Ambusher").
+- **Prompts:** the painted "Press Ⓐ" was removed and a live prompt drawn instead: keyboard keys normally, controller buttons when a pad is connected.
+- **Retry:** still drops you straight back into the same fight, without replaying the scene or the versus screen.
+
+## Versus countdown
+- **One number at a time:** one large numeral slams in, 3 → 2 → 1, each with a tick sound, instead of a faded "3 · 2 · 1" row.
+- **No false start:** the versus screen no longer shows FIGHT!. It wipes and cuts to the arena, where FIGHT! is called on the first frame you can act and the round timer starts (that part of the engine was already right).
+- **Steady beat:** the count runs on the clock, so a slow frame can't stretch one number longer than another.
+- **Preloading:** the arena's stage textures load during the count, so the cut doesn't hitch.
+
+## Story Mode: one encounter record drives everything
+- **No fighter picker:** Story Mode no longer opens a picker that showed a placeholder opponent (always Nico) and then replaced the mission's fighter with your pick, which broke canon matchups like "Shanti Alone" and "Nico vs Roger". Each mission's own data now decides who fights.
+- **Versus screen for story fights:** labelled with the mission ("MISSION 02 · Forest Ambush"), built from the same record as the fight.
+- **Fear Monger (Mission 15):** "Rai and Diego vs Diastre" is now actually Rai and Diego vs Diastre.
+- **Characters without art:** the Ambusher and Fortress Guard get deliberate shadow silhouettes with glowing eye slits. Vasta, a named character with no portrait yet, gets a neutral "art pending" bust; nothing was invented for her.
+
+## Controllers in menus
+- **New:** menus had no gamepad support. Outside of fights, the D-pad or left stick moves, A confirms and B goes back, with hold-to-repeat. Fights already read the pad on their own.
+
+## Not changed yet (next)
+- Per-stage arena foregrounds, illustrated pre-fight scenes, hit readability, training tools, and fighter models and heights. See the handoff task list.
+
+---
+
 # Calamity War v0.79 — Opening Cinematic, Gallery Cut Scenes, Team HUD, Versus Fixes
 
 Date: 2026-12-08

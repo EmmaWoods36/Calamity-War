@@ -87,7 +87,7 @@
   window.CWBolts = { attach };
 
   // Face height on each select card (fraction of card height, eyes-to-mouth center). Used to frame cut-ins and face tiles.
-  const FACE_Y = { yuta: .48, nico: .47, mani: .47, akila: .44, rai: .44, roger: .42, shinichi: .43, dammo: .42, akira: .39, miwa: .44, diastre: .41, goro: .34, malachai: .41, raijin: .44, mahje: .41, semuda: .40, shanti: .41, nikki: .42, esther: .42, rose: .43, rikku: .41, daisuke: .44, tenganisha: .44, tenagnisha: .44, adrian: .40, diego: .42, machai: .40, machi: .40, baburu: .40, awar: .40, awar_aries: .40, seccla_aries: .38, nox_aries: .43, dante: .42, dante_aries: .42, michelle: .43, pierre: .44, mammon: .45 };
+  const FACE_Y = { yuta: .48, nico: .47, mani: .47, akila: .44, rai: .44, roger: .42, shinichi: .43, dammo: .42, akira: .39, miwa: .44, diastre: .41, goro: .34, malachai: .41, raijin: .44, mahje: .41, semuda: .40, shanti: .41, nikki: .42, esther: .42, rose: .43, rikku: .41, daisuke: .44, tenganisha: .44, tenagnisha: .44, adrian: .40, diego: .42, machai: .40, machi: .40, baburu: .40, awar: .40, awar_aries: .40, seccla_aries: .38, nox_aries: .43, dante: .42, dante_aries: .42, michelle: .43, pierre: .44, mammon: .45, ambusher: .355, guard: .355, vasta: .36 };
   window.CWFaceY = id => FACE_Y[id] ?? .46;
   // Background-position Y (%) that puts the face center in the middle of a box, for a card drawn at background-size: <zoom*100>% auto.
   window.CWFacePos = (id, boxW, boxH, zoom = 1) => {
@@ -189,4 +189,32 @@
   }
   window.CWOpening = { play: (at) => play({ gallery: true, at }), available: () => !!found };
   window.CWCutscenes = { show: showCutscenes };
+})();
+
+// ===================================================================== MENU GAMEPAD (v0.80)
+// Menus had no controller support. Outside of fights this turns the D-pad / left stick into arrow keys, A into Enter and
+// B into Escape (with hold-to-repeat), so every keyboard-driven menu works on a controller. Fights read the pad themselves.
+(function () {
+  'use strict';
+  const MAP = [[12, 'ArrowUp'], [13, 'ArrowDown'], [14, 'ArrowLeft'], [15, 'ArrowRight'], [0, 'Enter'], [1, 'Escape'], [9, 'Enter']];
+  const held = {}, next = {};
+  let connected = false;
+  const fire = key => { const ev = new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }); (document.activeElement || document.body).dispatchEvent(ev); };
+  function poll(now) {
+    requestAnimationFrame(poll);
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const was = connected; connected = pads.length > 0;
+    if (was !== connected) document.dispatchEvent(new CustomEvent('cwPadChange', { detail: { connected } }));
+    if (!pads.length || (window.CW3D && window.CW3D.running)) { for (const k in held) held[k] = false; return; }
+    const p = pads[0], b = i => !!(p.buttons[i] && p.buttons[i].pressed);
+    const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    const state = { ArrowUp: b(12) || ay < -.6, ArrowDown: b(13) || ay > .6, ArrowLeft: b(14) || ax < -.6, ArrowRight: b(15) || ax > .6, Enter: b(0) || b(9), Escape: b(1) };
+    for (const key in state) {
+      if (state[key] && !held[key]) { fire(key); next[key] = now + 380; }
+      else if (state[key] && key.startsWith('Arrow') && now >= next[key]) { fire(key); next[key] = now + 120; }
+      held[key] = state[key];
+    }
+  }
+  requestAnimationFrame(poll);
+  window.CWPad = { connected: () => connected };
 })();

@@ -1360,7 +1360,7 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 13', title: 'Winner: Rai', text: 'Rai defeats Shinichi’s group, but the answer only opens more questions. Why does the Ten’no clan hate his family? What did Raijin do?', line: 'Rai: “I’m not finished yet.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', title: 'Nico vs Diastre', chapter: 'MISSION 14', intro: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre. Nico clears the mob. One remains.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 14', title: 'Valdore', text: 'Diastre’s kekku leaks fear through his sweat and skin. Strong warriors tremble. Nico does not reveal his own ability. He simply stands and fights.', line: 'Diastre: “Then let me show you true fear.”' },
-    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diastre', title: 'Rai and Diego vs Diastre', chapter: 'MISSION 15', intro: 'Diastre returns for a real test. Rai and Diego stand together against the Fear Monger’s Valdore.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Rai and Diego vs Diastre', chapter: 'MISSION 15', intro: 'Diastre returns for a real test. Rai and Diego stand together against the Fear Monger’s Valdore.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Dark Impulse / Dark Esplanade', text: 'Valdore drags out nightmares. Rai becomes Dark Impulse. Diego becomes Dark Esplanade. Their hatred takes shape — and Diastre only smiles.', line: 'Diastre: “I see in front of me Rai Ten’no and Diego Fernandez.”' },
     { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Memory of Blood', text: 'Diego’s inner world reveals the lab, the experiments, Mani’s suffering, and Danpen’s offer. He was made into a weapon and survived by burning the world that broke him.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
     { type: 'scene', bg: 'forest', arc: 'Arc 2', chapter: 'MISSION 17', title: 'The Assassin Arrives', text: 'Rikku reveals herself: assassin, observer, and not nearly as detached as she pretends. She was hired to watch Rai — attacking him was merely an option.', line: 'Rikku: “You’re cuter than I expected.”' },
@@ -1489,8 +1489,8 @@
     `).join('');
     grid.querySelectorAll('[data-mission-index]').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.storyPendingIndex = Number(btn.dataset.missionIndex);
-        beginStoryCharacterSelect();
+        state.storyPlayer = null;
+        openStory(Number(btn.dataset.missionIndex)); // the mission's own data decides who fights (no picker)
       });
     });
   }
@@ -1511,7 +1511,31 @@
     updateMusicForScreen(name);
   }
 
+  // Game Over menu: the art is the screen (its painted GAME OVER / title stay); the three buttons sit in its empty frames
+  // and the red highlight bar moves with the selection (arrows / W S / mouse; Enter picks it)
+  const gameOverButtons = () => ['retryStoryBattle', 'loadStoryCheckpoint', 'gameOverMainMenu'].map(id => document.getElementById(id)).filter(Boolean);
+  const gameOverIndex = () => Math.max(0, gameOverButtons().findIndex(b => b.classList.contains('selected')));
+  function gameOverSelect(i) {
+    const bs = gameOverButtons(); if (!bs.length) return;
+    const k = (i + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle('selected', j === k));
+    playSfx('menuCursor', .25);
+  }
+  gameOverButtons().forEach((b, j) => b.addEventListener('mouseenter', () => { if (!b.classList.contains('selected')) gameOverSelect(j); }));
+  function gameOverPrompt() {
+    const el = document.querySelector('#gameOverScreen .go-prompt'); if (!el) return;
+    const pad = window.CWPad && window.CWPad.connected();
+    el.innerHTML = pad ? '<kbd class="pad a">A</kbd> Select <kbd>✚</kbd> Choose <kbd class="pad b">B</kbd> Main Menu'
+      : '<kbd>Enter</kbd> Select <kbd>↑</kbd><kbd>↓</kbd> Choose <kbd>Esc</kbd> Main Menu';
+  }
+  document.addEventListener('cwPadChange', gameOverPrompt);
   function showStoryGameOver() {
+    gameOverButtons().forEach((b, j) => b.classList.toggle('selected', j === 0));
+    const item = state.lastFightItem || {};
+    const foe = item.enemy ? ((characters[item.enemy] || {}).name || String(item.enemy).replace(/_/g, ' ')) : '';
+    const mission = document.querySelector('#gameOverScreen .go-mission');
+    if (mission) mission.innerHTML = item.title ? `<small>${item.chapter || ''}</small><b>${item.title}</b>${foe ? `<span>Defeated by ${foe}</span>` : ''}` : '';
+    gameOverPrompt();
     showScreen('gameOver');
     playSfx('gameOver', 0.85);
     playEvilGameOverLaugh();
@@ -1543,11 +1567,23 @@
     const item = story[state.storyIndex];
     if (!item) return showScreen('main');
     if (item.type === 'fight') {
-      startFight(item, false);
+      showStoryVersus(item);
     } else {
       setStoryScreen(item);
       showScreen('story');
     }
+  }
+
+  // the VS poster for a story fight, built from the same encounter record the fight uses
+  function showStoryVersus(item) {
+    const p1 = clampTeam(item.team1 || [item.player || 'rai']), p2 = clampTeam(item.team2 || [item.enemy || 'guard']);
+    state.storyVersus = item;
+    state.battle.stage = item.stage || state.battle.stage;
+    showScreen('ready');
+    renderVersusPoster(p1, p2, 'story');
+    const v = document.querySelector('#readyScreen .vs4');
+    if (v) { const m = v.querySelector('.vs4-mode'); if (m) m.textContent = `${item.chapter || 'STORY'} · ${item.title || ''}`; }
+    startReadyCountdown();
   }
 
   function continueStory() {
@@ -1933,7 +1969,7 @@
     const p2Panel = document.getElementById('battleP2Preview');
     if (p2Panel) p2Panel.style.opacity = '0.3';
     const p2Controls = document.getElementById('battleP2SlotControls');
-    if (p2Controls) p2Controls.innerHTML = '<div style="text-align:center;padding:1rem;color:#8a7a6a;font-size:.7rem">Story-defined opponent</div>';
+    if (p2Controls) p2Controls.innerHTML = '<div style="text-align:center;padding:1rem;color:#8a7a6a;font-size:.7rem">Opponents are drawn as you climb the ladder</div>';
     const randomP2Btn = document.getElementById('randomP2');
     if (randomP2Btn) randomP2Btn.style.display = 'none';
     const randomBothBtn = document.getElementById('randomBoth');
@@ -2756,7 +2792,8 @@
     const v = document.createElement('div'); v.className = 'vs2 vs4';
     const stageSrc = assets[state.battle.stage] || '';
     const U = './assets/ui/vs/';
-    const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return isTrainingDummyId(id) ? selectCardSrc('random') : `./assets/cutouts/${k}.webp`; };
+    const SHADOW = { ambusher: 'ambusher', guard: 'guard', vasta: 'pending' }; // generic soldiers: shadow figures; named characters without art yet: neutral 'pending' bust
+    const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; if (SHADOW[k]) return `./assets/cutouts/${SHADOW[k]}.svg`; return isTrainingDummyId(id) ? selectCardSrc('random') : `./assets/cutouts/${k}.webp`; };
     const nm = id => (characters[id] || {}).name || (isTrainingDummyId(id) ? 'TRAINING DUMMY' : id);
     // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
     const faceIn = id => { const fy = window.CWFaceY ? window.CWFaceY(SELECT_CARD_OVERRIDES[id] || id) : .45; return Math.max(.2, Math.min(.8, (fy - .035) / .765)); };
@@ -2810,7 +2847,7 @@
     motes(v.querySelector('.vs4-motes'));
     requestAnimationFrame(() => v.classList.add('go'));
     setTimeout(() => { if (vsBolts) for (let i = 0; i < 4; i++) vsBolts.strike(null, [frame.clientWidth * .5, frame.clientHeight * .45], { width: 2 }); }, 620);
-    versusCount(3);
+    v.dataset.t0 = String(performance.now());
   }
   function motes(cv) {
     // drifting sparks: blue on P1's side, violet on P2's (the speckled storm light in the mockup)
@@ -2834,12 +2871,14 @@
   }
   function versusCount(n) {
     const v = document.querySelector('#readyScreen .vs4'); if (!v) return;
+    v.classList.add('counting');
     v.querySelectorAll('.vs4-count span').forEach(s => { const k = Number(s.dataset.n); s.classList.toggle('on', k === n); s.classList.toggle('done', k > n); });
-    if (n === 0) v.classList.add('fight');
+    if (n === 0) v.classList.add('cut');
   }
 
   function startActualConfiguredBattle() {
     clearReadyCountdown();
+    if (state.storyVersus) { const it = state.storyVersus; state.storyVersus = null; return startFight(it, 'story'); }
     const mode = state.battle.mode;
     const p1Team = getBattleTeam('p1');
     const p2Team = mode === 'training' ? ['dummy'] : getBattleTeam('p2');
@@ -2858,22 +2897,22 @@
     const countdownEl = document.getElementById('readyCountdown');
     let count = 3;
     if (countdownEl) countdownEl.textContent = String(count);
+    // warm the arena (stage textures) while the count runs, so the cut into the fight doesn't hitch
+    try { if (window.CW3D && window.CW3D.preloadStage) window.CW3D.preloadStage(assets[state.battle.stage]); } catch (e) {}
+    const tick = () => playSfx('characterLock', .55);
+    // clock-based beats (a busy frame can delay a tick but never stretches one number longer than another):
+    // 0.8s entrance, then 3 · 2 · 1 every 0.8s, then the cut; FIGHT! is called in the arena on the first actionable frame
+    const t0 = performance.now(), BEAT = 800; let shown = 4;
     state.readyTimer = setInterval(() => {
-      count -= 1;
-      if (count > 0) {
-        if (countdownEl) countdownEl.textContent = String(count);
-        versusCount(count);
-        return;
-      }
-      if (count === 0) {
-        if (countdownEl) countdownEl.textContent = 'FIGHT!';
-        versusCount(0);
-        playSfx('fightStart', 0.95);
-        return;
-      }
+      const beat = Math.floor((performance.now() - t0) / BEAT); // 1 → "3", 2 → "2", 3 → "1", 4 → cut, 5 → arena
+      const want = 4 - beat;
+      if (want >= shown) return;
+      shown = want;
+      if (want > 0) { if (countdownEl) countdownEl.textContent = String(want); versusCount(want); tick(); return; }
+      if (want === 0) { versusCount(0); playSfx('stageWhoosh', .8); return; }
       clearReadyCountdown();
       startActualConfiguredBattle();
-    }, 850);
+    }, 30);
   }
 
   function showReadyScreen() {
@@ -3041,7 +3080,7 @@
       if (action === 'story') { refreshDifficultyUI(); showScreen('storySetup'); }
       if (action === 'world-map') { renderWorldMap(); showScreen('worldMap'); }
       if (action === 'load-game') { renderSaveSlots(); showScreen('loadGame'); }
-      if (action === 'story-start') beginStoryCharacterSelect();
+      if (action === 'story-start') { state.storyPlayer = null; openStory(0); }
       if (action === 'story-missions') { renderMissions(); showScreen('mission'); }
       if (action === 'pvp') { refreshDifficultyUI(); renderBattleModeSetup(); showScreen('pvp'); }
       if (action === 'tournament') beginTournamentCharacterSelect();
@@ -3194,7 +3233,9 @@
     if ((key === 'arrowdown' || key === 's') && state.screen === 'main') selectMainMenuIndex((state.menuIndex || 0) + 1);
     if ((key === 'arrowup' || key === 'w') && state.screen === 'main') selectMainMenuIndex((state.menuIndex || 0) - 1);
     if (key === 'enter' && state.screen === 'main') activateMainMenuSelection();
-    if (key === 'enter' && state.screen === 'gameOver') retryStoryBattle();
+    if (state.screen === 'gameOver' && (key === 'arrowdown' || key === 's')) gameOverSelect(gameOverIndex() + 1);
+    if (state.screen === 'gameOver' && (key === 'arrowup' || key === 'w')) gameOverSelect(gameOverIndex() - 1);
+    if (key === 'enter' && state.screen === 'gameOver') { const b = gameOverButtons()[gameOverIndex()]; if (b) b.click(); else retryStoryBattle(); }
     if ((key === ' ' || key === 'enter') && state.screen === 'story') continueStory();
     if (key === 'escape' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) showScreen('main');
     // ===== Character Select keyboard navigation (v0.55) =====
@@ -4164,8 +4205,8 @@
     state.lastFightMode = fightMode;
     if (isStory) state.lastStoryIndex = state.storyIndex;
 
-    // Story mode: use the player-selected character from the character select screen
-    const storyPlayer = isStory && state.storyPlayer ? state.storyPlayer : null;
+    // Story mode: the mission's own fighters (canon). The picker no longer overrides them.
+    const storyPlayer = null;
     const p1Ids = clampTeam(item.team1 || [((isPvPLocal || isPvPAI || isTraining || isCpuCpu) ? (item.player || state.selected) : (storyPlayer || item.player))], storyPlayer || item.player || 'rai');
     const p2Ids = isTraining ? ['dummy'] : clampTeam(item.team2 || [((isPvPLocal || isPvPAI || isCpuCpu) ? (item.enemy || state.battle.p2 || 'nico') : item.enemy)], item.enemy || 'nico');
     const activeDifficulty = isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : (isStory ? state.storyDifficulty : (isPvPAI || isCpuCpu || isTournament ? state.cpuDifficulty : 'normal'));
@@ -4307,8 +4348,8 @@
   function returnToBattleCharacterSelect() {
     hideMatchOverPopup();
     if (state.lastFightMode === 'story') {
-      // Return to story character select
-      beginStoryCharacterSelect();
+      // Story fights are fixed by the mission: go back to the mission list instead of a fighter picker
+      renderMissions(); showScreen('mission');
     } else if (state.lastFightMode === 'tournament') {
       // Pick a (new) fighter and restart the 13-stage ladder
       beginTournamentCharacterSelect();

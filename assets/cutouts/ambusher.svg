@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 929">
+  <!-- Generic masked soldier (Ambusher): a deliberate shadow figure, not a named character -->
+  <defs>
+    <linearGradient id="fadeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".62" stop-color="#fff"/><stop offset=".9" stop-color="#000"/></linearGradient>
+    <mask id="fade"><rect width="720" height="929" fill="url(#fadeG)"/></mask>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1724"/><stop offset=".6" stop-color="#0e0a13"/><stop offset="1" stop-color="#050307" stop-opacity="0"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5cff" stop-opacity=".9"/><stop offset=".25" stop-color="#8a5cff" stop-opacity="0"/><stop offset=".75" stop-color="#ff4a5a" stop-opacity="0"/><stop offset="1" stop-color="#ff4a5a" stop-opacity=".7"/></linearGradient>
+    <radialGradient id="eye"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ff5a3a"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <g mask="url(#fade)">
+  <path d="M360 120 C 300 170 220 230 205 330 C 192 420 222 500 268 548 L 262 610 C 170 640 80 700 52 800 L 40 929 L 680 929 L 668 800 C 640 700 550 640 458 610 L 452 548 C 498 500 528 420 515 330 C 500 230 420 170 360 120 Z" fill="url(#b)"/>
+  <path d="M360 120 C 300 170 220 230 205 330 C 192 420 222 500 268 548 L 262 610 C 170 640 80 700 52 800 L 40 929 L 680 929 L 668 800 C 640 700 550 640 458 610 L 452 548 C 498 500 528 420 515 330 C 500 230 420 170 360 120 Z" fill="none" stroke="url(#rim)" stroke-width="6"/>
+  <path d="M262 300 C 300 285 420 285 458 300 L 470 430 C 430 470 290 470 250 430 Z" fill="#07050a"/>
+  <path d="M240 372 L 480 372 L 476 410 L 244 410 Z" fill="#2a2032"/>
+  <g filter="url(#glow)"><ellipse cx="312" cy="391" rx="34" ry="9" fill="url(#eye)"/><ellipse cx="408" cy="391" rx="34" ry="9" fill="url(#eye)"/></g>
+  <ellipse cx="312" cy="391" rx="22" ry="4" fill="#ffe2c8"/><ellipse cx="408" cy="391" rx="22" ry="4" fill="#ffe2c8"/>
+  <path d="M262 610 C 300 650 420 650 458 610" fill="none" stroke="#2a2032" stroke-width="10"/>
+  <path d="M150 700 L 250 760 M570 700 L 470 760 M300 690 L 330 929 M420 690 L 390 929" stroke="#241c2c" stroke-width="8" fill="none"/>
+  </g>
+</svg>
