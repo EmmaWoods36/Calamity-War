@@ -1,3 +1,21 @@
+# Calamity War v0.82 — Shun's Handoff, Part 3: Mission Scenes
+
+Date: 2026-12-08
+
+## Story scenes with talking portraits (stand-in until story videos exist)
+- Story text no longer sits on a static card. Each mission plays as an illustrated scene: the location painting slowly drifts behind, character portraits slide in, and a dialogue box types out the lines.
+- Everything comes from the existing story data. Narration uses each scene's `text`, dialogue uses its `line`, and the fight briefing uses the fight record (`intro`, team1/team2, stage). No new dialogue was written.
+- The speaking character is lit and their name plate uses their color. Everyone else on screen dims.
+- Sides are consistent: the coming fight's own side stands on the left and its opponents on the right, matching the VS screen.
+- Every fight opens with a **Briefing** beat: mission title, location, both teams with a VS mark, then the intro line. It then goes straight to the VS countdown. The briefing, VS and fight all read from the same encounter record, so they can't disagree.
+- Missions picked from the mission list play their briefing first. Retry after a loss still goes straight back into the fight.
+- Controls: click, Enter, Space or Ⓐ to advance (the first press finishes the line), A toggles auto-play, and Esc or Ⓑ skips the whole scene. There are also on-screen MENU, SAVE, AUTO and SKIP buttons.
+- Portraits and backgrounds preload before the scene starts, so nothing pops in mid-line.
+
+## Replay from the Gallery
+- Gallery → Cut Scenes now has a **Story Scenes** grid, one tile per mission chapter. Chapters you've reached can be replayed; the rest stay locked as "???".
+- The Cut Scenes panel scrolls on small screens.
+
 # Calamity War v0.81 — Shun's Handoff, Part 2: Every Arena Gets Its Own Ground
 
 Date: 2026-12-08

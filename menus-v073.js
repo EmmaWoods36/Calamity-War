@@ -178,6 +178,17 @@
           <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic · 2:00</span>
             <div class="acts">${acts().map((a, i) => `<button type="button" class="actbtn" data-t="${a.t}" style="background-image:url('${base}${a.thumb || cfg.poster}')"><b>ACT ${i + 1}</b><em>${a.name}</em></button>`).join('')}</div></div></div>
         <div class="row"><button type="button" class="play">▶ PLAY OPENING</button><button type="button" class="close">CLOSE</button></div></div>`;
+      // v0.82: story scene replays (talking-portrait scenes; chapters not reached yet stay locked)
+      if (window.CWStoryScenes) {
+        const list = window.CWStoryScenes.list(), panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row') || panel.querySelector('.close');
+        const sec = document.createElement('div'); sec.className = 'cw-cs-story';
+        const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        sec.innerHTML = `<small>STORY SCENES · ${list.filter(e => e.seen).length}/${list.length}</small><div class="grid">${list.map(e => e.seen
+          ? `<button type="button" data-ch="${esc(e.chapter)}" style="background-image:url('${esc(e.bg)}')"><span><b>${esc(e.chapter)}</b>${esc(e.title)}</span></button>`
+          : `<button type="button" disabled aria-label="Locked scene"><span><b>${esc(e.chapter)}</b>???</span></button>`).join('')}</div>`;
+        panel.insertBefore(sec, row);
+        sec.querySelectorAll('[data-ch]').forEach(btn => btn.addEventListener('click', () => window.CWStoryScenes.play(btn.dataset.ch, () => btn.focus())));
+      }
       host.appendChild(p);
       const close = () => p.remove();
       p.addEventListener('click', ev => { if (ev.target === p) close(); });

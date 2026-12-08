@@ -1565,13 +1565,23 @@
   function openStory(index = 0) {
     state.storyIndex = index;
     const item = story[state.storyIndex];
-    if (!item) return showScreen('main');
+    if (!item) { renderMissions(); return showScreen('mission'); }
     if (item.type === 'fight') {
-      showStoryVersus(item);
-    } else {
-      setStoryScreen(item);
-      showScreen('story');
+      // a mission picked straight from the list: its briefing, then the VS, all from the same encounter record
+      playStoryScenes(sceneBeats([], item), { chapter: item.chapter }, () => showStoryVersus(item));
+      return;
     }
+    // a run of scenes (same arc) and the fight that closes it
+    const block = []; let j = index;
+    while (story[j] && story[j].type === 'scene' && story[j].arc === item.arc) block.push(story[j++]);
+    const fight = story[j] && story[j].type === 'fight' && story[j].arc === item.arc ? story[j] : null;
+    setStoryScreen(item);
+    showScreen('story');
+    playStoryScenes(sceneBeats(block, fight), { chapter: item.chapter }, () => {
+      state.storyIndex = j;
+      if (fight) showStoryVersus(fight);
+      else openStory(j);
+    });
   }
 
   // the VS poster for a story fight, built from the same encounter record the fight uses
@@ -1595,6 +1605,249 @@
     const next = story.findIndex((item, i) => i >= state.storyIndex && item.type === 'fight');
     if (next >= 0) openStory(next);
   }
+
+  // ============================================================== v0.82 STORY SCENES (illustrated dialogue)
+  // Until story videos exist, every mission plays as a talking-portrait scene built from the story data itself:
+  // narration from `text`, dialogue from `line`, and a fight briefing from the fight record (`intro`, team1/team2),
+  // so the briefing, the VS poster and the fight always show the same encounter. Nothing here writes new dialogue.
+  const SCENE_SHADOW = { ambusher: 'ambusher', guard: 'guard', vasta: 'pending' };
+  const SCENE_SEEN_KEY = 'cw.scenesSeen';
+  const sceneCutout = id => {
+    const k = SELECT_CARD_OVERRIDES[id] || id;
+    if (SCENE_SHADOW[k] || SCENE_SHADOW[id]) return `./assets/cutouts/${SCENE_SHADOW[k] || SCENE_SHADOW[id]}.svg`;
+    return `./assets/cutouts/${k}.webp`;
+  };
+  const sceneName = id => (characters[id] || {}).name || String(id).toUpperCase();
+  const sceneColor = id => (characters[id] || {}).color || '#d6ae68';
+  // first names as they appear in the story text -> roster ids
+  const SCENE_NAMES = (() => {
+    const map = {};
+    ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon']
+      .forEach(id => { if (characters[id]) map[sceneName(id).split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase()] = id; });
+    map.tengansha = 'handler'; map.tenganisha = 'handler';
+    return map;
+  })();
+  const sceneSpeakerId = name => SCENE_NAMES[String(name || '').trim().split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase()] || null;
+  function sceneMentions(text) {
+    const out = [];
+    String(text || '').replace(/[A-Z][a-z]+/g, (w, at, all) => {
+      const id = SCENE_NAMES[w.toLowerCase()];
+      if (id && !/^\s+Manor/.test(all.slice(at + w.length)) && !out.includes(id)) out.push(id); // "Malachai Manor" is a place
+      return w;
+    });
+    return out;
+  }
+  // "Nico: “Truce?”  Rai: “For now.”" -> [{who:'Nico', say:'Truce?'}, ...]; anything without a quote is a system line
+  function sceneLines(line) {
+    const out = [], re = /([^:“”]+?):\s*“([^”]*)”/g; let m;
+    while ((m = re.exec(line || ''))) out.push({ who: m[1].trim(), say: m[2].trim() });
+    if (!out.length && line) out.push({ system: String(line).trim() });
+    return out;
+  }
+  // who stands where: the coming fight's own side on the left, its opponents on the right, everyone else fills in
+  function sceneSides(cast, fight) {
+    const t1 = fight ? clampTeam(fight.team1 || [fight.player || 'rai']) : [], t2 = fight ? clampTeam(fight.team2 || [fight.enemy || 'guard']) : [];
+    const L = [], R = [];
+    cast.forEach(id => (t2.includes(id) ? R : t1.includes(id) ? L : null)?.push(id));
+    cast.forEach(id => { if (!L.includes(id) && !R.includes(id)) (L.length <= R.length ? L : R).push(id); });
+    return [...L.slice(0, 2).map((id, k) => [id, 'L', k]), ...R.slice(0, 2).map((id, k) => [id, 'R', k])];
+  }
+  function sceneBeats(block, fight) {
+    const beats = [];
+    block.forEach((it, i) => {
+      const lines = sceneLines(it.line);
+      const speakers = lines.map(l => sceneSpeakerId(l.who)).filter(Boolean);
+      const cast = sceneSides([...new Set([...sceneMentions(it.text), ...speakers])].slice(0, 4), fight);
+      const head = { chapter: it.chapter, title: it.title, bg: assets[it.bg || 'forest'] || assets.forest };
+      if (it.text) beats.push({ ...head, kind: 'narr', cast, text: it.text, first: true });
+      lines.forEach((l, k) => {
+        if (l.system) beats.push({ ...head, kind: 'system', cast, text: l.system, first: !it.text && k === 0 });
+        else beats.push({ ...head, kind: 'say', cast, speaker: sceneSpeakerId(l.who), who: l.who, text: l.say, first: !it.text && k === 0 });
+      });
+    });
+    if (fight) {
+      const t1 = clampTeam(fight.team1 || [fight.player || 'rai']), t2 = clampTeam(fight.team2 || [fight.enemy || 'guard']);
+      const stage = stageOptions.find(st => st.id === fight.stage);
+      beats.push({ kind: 'brief', chapter: fight.chapter, title: fight.title, first: true, t1, t2,
+        bg: stage ? stageBgUrl(stage) : (assets[fight.stage] || assets.forest), text: fight.intro || '',
+        where: stage ? stage.name : '' });
+    }
+    return beats;
+  }
+  function stageBgUrl(st) { return stageUrlFor(st && st.id); }
+  function markSceneSeen(chapter) {
+    if (!chapter) return;
+    try { const seen = JSON.parse(safeStorage.getItem(SCENE_SEEN_KEY) || '[]'); if (!seen.includes(chapter)) { seen.push(chapter); safeStorage.setItem(SCENE_SEEN_KEY, JSON.stringify(seen)); } } catch (e) { /* storage off */ }
+  }
+
+  let scenePlayer = null;
+  function playStoryScenes(beats, opts = {}, done = () => {}) {
+    if (scenePlayer) scenePlayer.close(true);
+    if (!beats.length) { done(); return; }
+    const gallery = !!opts.gallery;
+    const root = document.createElement('div');
+    root.id = 'cwScene'; root.className = 'cw-scene' + (gallery ? ' gallery' : '');
+    root.innerHTML = `
+      <div class="sc-bg a"></div><div class="sc-bg b"></div><div class="sc-shade"></div>
+      <div class="sc-cast"></div>
+      <div class="sc-bar top"></div><div class="sc-bar bot"></div>
+      <div class="sc-head"><small class="sc-chap"></small><h2 class="sc-title"></h2><span class="sc-where"></span></div>
+      <div class="sc-vs" aria-hidden="true">VS</div>
+      <div class="sc-box" role="dialog" aria-live="polite"><div class="sc-name"></div><p class="sc-text"></p><i class="sc-next">▼</i></div>
+      <div class="sc-ui">
+        ${gallery ? '' : '<button type="button" class="sc-menu">MENU</button><button type="button" class="sc-save">SAVE</button>'}
+        <button type="button" class="sc-auto" aria-pressed="false">AUTO</button>
+        <button type="button" class="sc-skip">${gallery ? 'CLOSE' : 'SKIP'} <b>▸▸</b></button>
+      </div>
+      <div class="sc-hint"></div>`;
+    document.body.appendChild(root);
+    const $ = q => root.querySelector(q);
+    const cast = $('.sc-cast'), box = $('.sc-box'), nameEl = $('.sc-name'), textEl = $('.sc-text');
+    let i = -1, typing = 0, full = '', shown = 0, auto = false, autoT = 0, bgFlip = false, closed = false;
+    const figs = {};
+    const hint = () => { $('.sc-hint').textContent = window.CWPad && window.CWPad.connected() ? 'Ⓐ next · Ⓑ skip' : 'Click / Enter next · A auto · Esc skip'; };
+    hint();
+
+    function setBg(url) {
+      const a = $('.sc-bg.a'), b = $('.sc-bg.b'), on = bgFlip ? a : b, off = bgFlip ? b : a;
+      if (off.dataset.url === url) return;
+      on.style.backgroundImage = `url('${url}')`; on.dataset.url = url;
+      on.classList.add('on'); off.classList.remove('on'); bgFlip = !bgFlip;
+    }
+    function figure(id, side, slot, foe) {
+      let f = figs[id];
+      if (!f) {
+        f = document.createElement('figure'); f.className = 'sc-fig'; f.dataset.id = id;
+        const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = sceneCutout(id);
+        img.onerror = () => { img.onerror = null; img.src = './assets/cutouts/pending.svg'; };
+        f.appendChild(img); cast.appendChild(f); figs[id] = f;
+        f.classList.add(side === 'L' ? 'from-l' : 'from-r');
+        requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('in')));
+      }
+      f.dataset.side = side; f.dataset.slot = slot; f.classList.toggle('foe', !!foe);
+      return f;
+    }
+    function layout(b) {
+      const want = [];
+      if (b.kind === 'brief') {
+        b.t1.slice(0, 2).forEach((id, k) => want.push([id, 'L', k, false]));
+        b.t2.slice(0, 2).forEach((id, k) => want.push([id, 'R', k, true]));
+      } else {
+        b.cast.forEach(([id, side, slot]) => want.push([id, side, slot, false]));
+      }
+      const ids = want.map(w => w[0]);
+      Object.keys(figs).forEach(id => { if (!ids.includes(id)) { const f = figs[id]; delete figs[id]; f.classList.remove('in'); setTimeout(() => f.remove(), 450); } });
+      want.forEach(([id, side, slot, foe]) => {
+        const f = figure(id, side, slot, foe);
+        f.classList.toggle('talk', b.kind === 'say' ? b.speaker === id : b.kind !== 'say');
+        f.classList.toggle('dim', b.kind === 'say' && b.speaker !== id);
+      });
+      root.classList.toggle('solo', want.length === 1);
+    }
+    function type(text) {
+      full = text; shown = 0; textEl.textContent = ''; box.classList.remove('done');
+      clearInterval(typing);
+      typing = setInterval(() => {
+        shown = Math.min(full.length, shown + 2);
+        textEl.textContent = full.slice(0, shown);
+        if (shown >= full.length) finishType();
+      }, 28);
+    }
+    function finishType() {
+      clearInterval(typing); typing = 0; textEl.textContent = full; box.classList.add('done');
+      clearTimeout(autoT);
+      if (auto) autoT = setTimeout(next, 1500 + full.length * 32);
+    }
+    function show(b) {
+      setBg(b.bg);
+      if (b.first) {
+        $('.sc-chap').textContent = b.chapter || 'STORY';
+        $('.sc-title').textContent = b.title || '';
+        $('.sc-where').textContent = b.where || '';
+        const h = $('.sc-head'); h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
+        markSceneSeen(b.chapter);
+      }
+      root.dataset.kind = b.kind;
+      layout(b);
+      if (b.kind === 'say') {
+        const sid = b.speaker;
+        nameEl.textContent = sid ? sceneName(sid) : (b.who || '').toUpperCase();
+        nameEl.style.setProperty('--nc', sid ? sceneColor(sid) : '#d6ae68');
+        box.className = 'sc-box say';
+        type(`“${b.text}”`);
+      } else if (b.kind === 'system') {
+        nameEl.textContent = ''; box.className = 'sc-box system'; type(b.text);
+      } else if (b.kind === 'brief') {
+        nameEl.textContent = 'BRIEFING'; nameEl.style.setProperty('--nc', '#e8463a'); box.className = 'sc-box brief';
+        type(b.text);
+      } else {
+        nameEl.textContent = ''; box.className = 'sc-box narr'; type(b.text);
+      }
+    }
+    function next() {
+      if (closed) return;
+      clearTimeout(autoT);
+      if (typing) { finishType(); return; }
+      i += 1;
+      if (i >= beats.length) { close(false); return; }
+      if (i > 0) playSfx('characterLock', .35);
+      show(beats[i]);
+    }
+    function close(silent) {
+      if (closed) return; closed = true;
+      clearInterval(typing); clearTimeout(autoT);
+      window.removeEventListener('keydown', onKey, true);
+      root.classList.add('out');
+      setTimeout(() => root.remove(), 380);
+      if (scenePlayer === api) scenePlayer = null;
+      if (!silent) done();
+    }
+    function onKey(ev) {
+      const k = ev.key;
+      if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'z' || k === 'Z' || k === 'j' || k === 'J') { ev.preventDefault(); ev.stopImmediatePropagation(); next(); }
+      else if (k === 'Escape' || k === 'Backspace') { ev.preventDefault(); ev.stopImmediatePropagation(); close(false); }
+      else if (k === 'a' || k === 'A') { ev.preventDefault(); ev.stopImmediatePropagation(); toggleAuto(); }
+      else { ev.stopImmediatePropagation(); }
+    }
+    function toggleAuto() {
+      auto = !auto; const b = $('.sc-auto'); b.classList.toggle('on', auto); b.setAttribute('aria-pressed', String(auto));
+      if (auto && !typing) { clearTimeout(autoT); autoT = setTimeout(next, 900); }
+    }
+    window.addEventListener('keydown', onKey, true);
+    root.addEventListener('click', ev => { if (!ev.target.closest('.sc-ui')) next(); });
+    $('.sc-skip').addEventListener('click', ev => { ev.stopPropagation(); close(false); });
+    $('.sc-auto').addEventListener('click', ev => { ev.stopPropagation(); toggleAuto(); });
+    $('.sc-menu')?.addEventListener('click', ev => { ev.stopPropagation(); close(true); renderMissions(); showScreen('mission'); });
+    $('.sc-save')?.addEventListener('click', ev => { ev.stopPropagation(); close(true); renderSaveSlots(); showScreen('loadGame'); });
+    const api = { close, next };
+    scenePlayer = api;
+    // preload portraits + backgrounds so nothing pops in mid-line
+    [...new Set(beats.flatMap(b => [...(b.cast || []).map(c => c[0]), ...(b.t1 || []), ...(b.t2 || [])]))].forEach(id => { const im = new Image(); im.src = sceneCutout(id); });
+    [...new Set(beats.map(b => b.bg))].forEach(u => { const im = new Image(); im.src = u; });
+    requestAnimationFrame(() => { root.classList.add('on'); next(); });
+    return api;
+  }
+
+  // Gallery replay: one entry per mission chapter, in story order; chapters not reached yet stay locked
+  window.CWStoryScenes = {
+    list() {
+      let seen = [];
+      try { seen = JSON.parse(safeStorage.getItem(SCENE_SEEN_KEY) || '[]'); } catch (e) { /* ignore */ }
+      const out = [];
+      story.forEach(it => {
+        let e = out.find(o => o.chapter === it.chapter);
+        if (!e) { e = { chapter: it.chapter, arc: it.arc, title: it.title, bg: it.type === 'fight' ? stageBgUrl(stageOptions.find(st => st.id === it.stage)) : assets[it.bg || 'forest'], seen: seen.includes(it.chapter) }; out.push(e); }
+      });
+      return out;
+    },
+    play(chapter, onClose) {
+      const items = story.filter(it => it.chapter === chapter);
+      const fight = items.find(it => it.type === 'fight');
+      return playStoryScenes(sceneBeats(items.filter(it => it.type === 'scene'), fight || null), { gallery: true }, onClose || (() => {}));
+    },
+    beats: (index) => { const it = story[index]; return it ? sceneBeats(it.type === 'scene' ? [it] : [], it.type === 'fight' ? it : null) : []; },
+    get open() { return !!scenePlayer; }
+  };
 
   const rosterGrid = document.getElementById('rosterGrid');
 
