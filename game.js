@@ -1654,27 +1654,23 @@
 
   function randomizeStageSpin() {
     stopStageHoverPreview(true);
+    if (ring.spinning) return;
     const randomBtn = document.getElementById('randomStage');
-    if (state.stageSpinTimer) clearInterval(state.stageSpinTimer);
-    document.getElementById('stageWheel')?.classList.add('spinning');
     const target = Math.floor(Math.random() * stageOptions.length);
-    let ticks = 0;
-    const totalTicks = 18 + Math.floor(Math.random() * 10);
     if (randomBtn) randomBtn.disabled = true;
-    state.stageSpinTimer = setInterval(() => {
-      ticks += 1;
-      setStageByIndex(getStageIndex() + 1);
-      renderStageSelect(true);
-      if (ticks >= totalTicks) {
-        clearInterval(state.stageSpinTimer);
-        state.stageSpinTimer = null;
-        document.getElementById('stageWheel')?.classList.remove('spinning');
-        setStageByIndex(target);
-        renderStageSelect(false);
-        flashSmall(`AI chose ${stageLabel(state.battle.stage)}.`);
-        if (randomBtn) randomBtn.disabled = false;
-      }
-    }, 70);
+    ring.spinning = true; playSfx('stageWhoosh', .8);
+    document.getElementById('stageWheel')?.classList.add('spinning');
+    stageRingGoTo(target, 2600, 2 + Math.floor(Math.random() * 2));
+    setStageByIndex(target);
+    setTimeout(() => {
+      ring.spinning = false;
+      document.getElementById('stageWheel')?.classList.remove('spinning');
+      renderStageSelect(false);
+      if (ring.bolts) { const g = stageRingGeom(); if (g) { const q = stageRingPanelPos(g, target); for (let i = 0; i < 4; i++) ring.bolts.strike(null, [q.x, q.y], { width: 1.6 }); } }
+      playSfx('characterLock', .8);
+      flashSmall(`Random stage: ${stageLabel(state.battle.stage)}.`);
+      if (randomBtn) randomBtn.disabled = false;
+    }, 2650);
   }
 
   function startStageHoverPreview() {
@@ -2469,76 +2465,8 @@
     if (readout) readout.textContent = spinning ? `${t('aiShuffling')}: ${selectedStage.name}` : `${t('selected')}: ${selectedStage.name}`;
 
 
-    const wheel = document.getElementById('stageWheel');
-    if (wheel) {
-      wheel.innerHTML = '';
-      // v0.62: 3D cylindrical arc carousel
-      // Cards are arranged along a curved arc, angled in 3D perspective
-      // Side cards rotateY inward, creating a cylindrical carousel effect
-      stageOptions.forEach((stage, i) => {
-        let offset = i - selectedIndex;
-        const half = stageOptions.length / 2;
-        if (offset > half) offset -= stageOptions.length;
-        if (offset < -half) offset += stageOptions.length;
-        const maxOffset = window.innerWidth <= 900 ? 2 : 3;
-        const absOffset = Math.min(Math.abs(offset), maxOffset);
-        if (Math.abs(offset) > maxOffset) return;
-
-        const isActive = i === selectedIndex;
-
-        // 3D arc: cards curve along a cylinder
-        // Each step: translateX spreads horizontally, rotateY angles inward, translateZ pushes back
-        const angleStep = window.innerWidth <= 900 ? 26 : 18; // wider spread on mobile for stronger 3D
-        const radius = window.innerWidth <= 900 ? 280 : 580; // smaller radius on mobile for more cards
-        const ry = offset * angleStep; // rotateY angle
-        const tx = Math.sin(offset * angleStep * Math.PI / 180) * radius;
-        const tz = (Math.cos(offset * angleStep * Math.PI / 180) - 1) * radius; // push back on cylinder
-        const scale = isActive ? 1.0 : Math.max(0.55, 0.88 - absOffset * 0.06);
-        const opacity = isActive ? 1.0 : Math.max(0.5, 0.85 - absOffset * 0.08);
-        const zIndex = isActive ? 20 : Math.max(1, 15 - absOffset * 3);
-        // Push active card slightly forward to ensure it renders above side cards in 3D
-        const activeTz = isActive ? (window.innerWidth <= 900 ? 70 : 50) : 0;
-
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'stage-wheel-card visible' + (isActive ? ' active' : '');
-        card.style.setProperty('--card-opacity', opacity.toFixed(2));
-        card.style.setProperty('--tx', `${tx}px`);
-        card.style.setProperty('--tz', `${tz + activeTz}px`);
-        card.style.setProperty('--ry', `${ry}deg`);
-        card.style.setProperty('--scale', scale.toFixed(2));
-        card.style.zIndex = String(zIndex);
-        const stageSrc = assets[stage.id];
-        card.style.backgroundImage = `url('${stageSrc}')`;
-        card.innerHTML = `<span>${stage.tag}</span><strong>${stage.name}</strong><div class="stage-card-desc">${stage.desc}</div>`
-          + (isActive ? '<div class="corner-bracket tl"></div><div class="corner-bracket tr"></div><div class="corner-bracket bl"></div><div class="corner-bracket br"></div>' : '');
-        card.addEventListener('click', () => selectStage(stage.id));
-        wheel.appendChild(card);
-      });
-
-      // Add navigation chevrons integrated into the active card area
-      const prevChevron = document.createElement('button');
-      prevChevron.className = 'stage-nav-chevron prev';
-      prevChevron.type = 'button';
-      prevChevron.setAttribute('aria-label', 'Previous stage');
-      prevChevron.innerHTML = '‹';
-      prevChevron.addEventListener('click', () => {
-        const newIdx = (selectedIndex - 1 + stageOptions.length) % stageOptions.length;
-        selectStage(stageOptions[newIdx].id);
-      });
-      wheel.appendChild(prevChevron);
-
-      const nextChevron = document.createElement('button');
-      nextChevron.className = 'stage-nav-chevron next';
-      nextChevron.type = 'button';
-      nextChevron.setAttribute('aria-label', 'Next stage');
-      nextChevron.innerHTML = '›';
-      nextChevron.addEventListener('click', () => {
-        const newIdx = (selectedIndex + 1) % stageOptions.length;
-        selectStage(stageOptions[newIdx].id);
-      });
-      wheel.appendChild(nextChevron);
-    }
+    // v0.74: ring of stage panels facing the player (see stageRing* below)
+    stageRingShow(selectedIndex, spinning);
 
     // Render 5 stylized pips (progress cluster, not 16 individual dots)
     const pipsContainer = document.getElementById('stageSelectGrid');
@@ -2562,6 +2490,117 @@
     }
   }
 
+  // ===================================================================== v0.74 STAGE WHEEL
+  // A ring of glowing stage panels floating in a circle that faces the player, in an evil space-lair void.
+  // The selected stage rotates to the front (bottom of the ring) and is projected large in the middle.
+  const ring = { angle: 0, from: 0, to: 0, t0: 0, dur: 1, raf: 0, built: false, bolts: null, front: -1, panels: [], spinning: false };
+  const TAU = Math.PI * 2;
+  const ringStep = i => TAU / stageOptions.length * i;
+  function stageRingBuild() {
+    const wheel = document.getElementById('stageWheel'); if (!wheel) return null;
+    if (ring.built && wheel.querySelector('.cw-ring')) return wheel;
+    wheel.innerHTML = `<div class="cw-ring">
+      <div class="cw-ring-track"><i></i><i></i><i></i></div>
+      <div class="cw-ring-holo"><div class="img"></div><div class="scan"></div><b class="br tl"></b><b class="br tr"></b><b class="br bl"></b><b class="br br2"></b></div>
+      <div class="cw-ring-label"><span class="tag"></span><strong class="name"></strong><em class="desc"></em></div>
+      <canvas class="cw-ring-bolts"></canvas>
+      <button type="button" class="cw-ring-nav prev" aria-label="Previous stage">‹</button>
+      <button type="button" class="cw-ring-nav next" aria-label="Next stage">›</button>
+    </div>`;
+    const host = wheel.querySelector('.cw-ring');
+    ring.panels = stageOptions.map((stage, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cw-ring-panel';
+      b.style.backgroundImage = `url('${assets[stage.id]}')`; b.setAttribute('aria-label', stage.name);
+      b.innerHTML = `<span>${stage.name}</span>`;
+      b.addEventListener('click', () => { if (!ring.spinning) selectStage(stage.id); });
+      host.insertBefore(b, host.querySelector('.cw-ring-holo'));
+      return b;
+    });
+    host.querySelector('.cw-ring-nav.prev').addEventListener('click', () => { if (!ring.spinning) rotateStage(-1); });
+    host.querySelector('.cw-ring-nav.next').addEventListener('click', () => { if (!ring.spinning) rotateStage(1); });
+    let wheelLock = 0;
+    host.addEventListener('wheel', ev => { ev.preventDefault(); const now = performance.now(); if (ring.spinning || now - wheelLock < 170) return; wheelLock = now; rotateStage(ev.deltaY > 0 || ev.deltaX > 0 ? 1 : -1); }, { passive: false });
+    let tx = null;
+    host.addEventListener('touchstart', ev => { tx = ev.touches[0].clientX; }, { passive: true });
+    host.addEventListener('touchend', ev => { if (tx == null || ring.spinning) return; const d = ev.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) rotateStage(d < 0 ? 1 : -1); tx = null; });
+    if (window.CWBolts) ring.bolts = window.CWBolts.attach(host.querySelector('.cw-ring-bolts'), { rate: 2.2, colors: ['#b44dff', '#d98cff', '#ff4fd8', '#7b2cff', '#ffffff'], targets: stageRingTargets });
+    ring.built = true;
+    return wheel;
+  }
+  function stageRingGeom() {
+    const host = document.querySelector('#stageWheel .cw-ring'); if (!host) return null;
+    const w = host.clientWidth, h = host.clientHeight;
+    const R = Math.max(120, Math.min(w * .42, h * .44));
+    return { host, w, h, cx: w / 2, cy: h * .53, R };
+  }
+  function stageRingPanelPos(g, i) {
+    const a = ringStep(i) - ring.angle + Math.PI / 2;
+    return { x: g.cx + Math.cos(a) * g.R, y: g.cy + Math.sin(a) * g.R * .9, f: (1 + Math.sin(a)) / 2 };
+  }
+  function stageRingTargets() {
+    const g = stageRingGeom(); if (!g) return [];
+    const n = stageOptions.length, fi = ((Math.round(ring.angle / ringStep(1)) % n) + n) % n;
+    const fp = stageRingPanelPos(g, fi), out = [];
+    const holoBottom = [g.cx + (Math.random() - .5) * g.R * .5, g.cy + g.R * .2];
+    out.push({ from: holoBottom, to: [fp.x, fp.y - g.R * .08], width: 1.4, depth: 6 });
+    const i = Math.floor(Math.random() * n), j = (i + 1) % n, a = stageRingPanelPos(g, i), b = stageRingPanelPos(g, j);
+    out.push({ from: [a.x, a.y], to: [b.x, b.y], jag: .45, depth: 5, width: .8, branch: .1, flash: false });
+    const t1 = Math.random() * TAU, t2 = t1 + (Math.random() - .5) * 2.4;
+    out.push({ from: [g.cx + Math.cos(t1) * g.R * 1.25, g.cy + Math.sin(t1) * g.R * 1.15], to: [g.cx + Math.cos(t2) * g.R * .7, g.cy + Math.sin(t2) * g.R * .62], width: 1 });
+    return out;
+  }
+  function stageRingGoTo(index, dur, extraTurns = 0) {
+    const target = ringStep(index);
+    let d = ((target - ring.angle) % TAU + TAU) % TAU; if (d > Math.PI) d -= TAU;
+    if (extraTurns) d += TAU * extraTurns * (d >= 0 ? 1 : -1);
+    ring.from = ring.angle; ring.to = ring.angle + d; ring.t0 = performance.now(); ring.dur = Math.max(1, dur);
+    if (!ring.raf) ring.raf = requestAnimationFrame(stageRingFrame);
+  }
+  function stageRingFrame(now) {
+    ring.raf = 0;
+    const scr = document.getElementById('stageSelectScreen'); if (!scr || !scr.classList.contains('active')) return;
+    const k = Math.min(1, (now - ring.t0) / ring.dur), e = 1 - Math.pow(1 - k, ring.dur > 1000 ? 4 : 3);
+    ring.angle = ring.from + (ring.to - ring.from) * e;
+    const g = stageRingGeom();
+    if (g) {
+      ring.panels.forEach((p, i) => {
+        const q = stageRingPanelPos(g, i), f = q.f;
+        const sc = .58 + .62 * Math.pow(f, 2.4), bob = Math.sin(now / 650 + i * 1.7) * 5 * (1 - f * .6);
+        p.style.transform = `translate(-50%,-50%) translate(${q.x.toFixed(1)}px,${(q.y + bob).toFixed(1)}px) perspective(700px) rotateX(${((.5 - f) * 34).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        p.style.zIndex = String(10 + Math.round(f * 100));
+        p.style.opacity = (.42 + .58 * f).toFixed(2);
+        p.style.filter = `brightness(${(.5 + .62 * f).toFixed(2)}) saturate(${(.6 + .5 * f).toFixed(2)})`;
+        p.style.width = (g.R * .46).toFixed(0) + 'px';
+        p.classList.toggle('front', f > .985);
+      });
+      const track = g.host.querySelector('.cw-ring-track');
+      track.style.width = track.style.height = (g.R * 2.12).toFixed(0) + 'px';
+      track.style.transform = `translate(-50%,-50%) scaleY(.9) rotate(${(-ring.angle * 57.3).toFixed(1)}deg)`;
+      const holo = g.host.querySelector('.cw-ring-holo'); holo.style.width = (g.R * 1.12).toFixed(0) + 'px';
+      const label = g.host.querySelector('.cw-ring-label'); label.style.width = (g.R * 1.3).toFixed(0) + 'px'; label.style.top = (g.cy + g.R * .33).toFixed(0) + 'px';
+      // update the projection whenever a new panel reaches the front (also during the random spin)
+      const n = stageOptions.length, fi = ((Math.round(ring.angle / ringStep(1)) % n) + n) % n;
+      if (fi !== ring.front) {
+        ring.front = fi; const st = stageOptions[fi];
+        holo.querySelector('.img').style.backgroundImage = `url('${assets[st.id]}')`;
+        holo.classList.remove('glitch'); void holo.offsetWidth; holo.classList.add('glitch');
+        label.querySelector('.tag').textContent = st.tag; label.querySelector('.name').textContent = st.name; label.querySelector('.desc').textContent = st.desc;
+        if (ring.spinning) playSfx('menuCursor', .3);
+      }
+    }
+    ring.raf = requestAnimationFrame(stageRingFrame);
+  }
+  function stageRingShow(index, spinning) {
+    const fresh = !ring.built || !document.querySelector('#stageWheel .cw-ring');
+    if (!stageRingBuild()) return;
+    if (fresh || !document.getElementById('stageSelectScreen').classList.contains('active')) {
+      ring.angle = ringStep(index); ring.from = ring.to = ring.angle; ring.front = -1;
+      const host = document.querySelector('#stageWheel .cw-ring'); host.classList.remove('intro'); void host.offsetWidth; host.classList.add('intro');
+    }
+    if (!ring.spinning) stageRingGoTo(index, spinning ? 80 : 460);
+    requestAnimationFrame(() => { if (!ring.raf) ring.raf = requestAnimationFrame(stageRingFrame); });
+  }
+
   function showBattleStageSelect() {
     if (state.battle.mode === 'tournament') {
       state.selected = getBattleTeam('p1')[0] || state.selected || 'rai';
@@ -2582,30 +2621,65 @@
   }
 
   function renderReadyTeam(containerId, ids, side = 'p1') {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    el.innerHTML = '';
-    // Lead fighter shown big in 3D (or card art when the 3D engine is off)
-    const leadId = clampTeam(ids)[0];
-    const teamBox = el.closest('.ready-team');
-    if (teamBox && leadId) {
-      let lead = teamBox.querySelector('.ready-lead');
-      if (!lead) { lead = document.createElement('div'); lead.className = 'ready-lead'; teamBox.insertBefore(lead, teamBox.querySelector('h2')); }
-      lead.style.setProperty('--fighter-color', (characters[leadId] || {}).color || '#d2202f');
-      if (use3DEngine() && window.CW3D.preview) {
-        let cv = lead.querySelector('canvas'); if (!cv) { lead.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; lead.appendChild(cv); }
-        window.CW3D.preview(cv, leadId, { mirror: side === 'p2' });
-      } else {
-        lead.innerHTML = ''; lead.style.background = `url('${selectCardSrc(leadId)}') center 18% / contain no-repeat`;
-      }
+    // v0.74: the versus poster is built by renderVersusPoster(); keep the plain team list for accessibility
+    const el = document.getElementById(containerId); if (!el) return;
+    el.innerHTML = clampTeam(ids).map((id, i) => `<div class="ready-fighter-card"><div class="num">${i + 1}</div><div><strong>${(characters[id] || {}).name || id}</strong></div></div>`).join('');
+  }
+
+  // ===================================================================== v0.74 VERSUS POSTER
+  // Marvel-vs-Capcom style: P1 on the left facing right, P2 on the right facing left. Each team's lead is shown
+  // full body; teammates' faces sit behind. Lightning everywhere; VS slams in; countdown launches the fight.
+  let vsBolts = null;
+  function versusPalettes(p1, p2) {
+    const a = p1.map(id => costumePalette('p1', id)), b = p2.map(id => costumePalette('p2', id));
+    const n = (window.CW3D && window.CW3D.palettes) ? window.CW3D.palettes.length : 8;
+    b.forEach((pal, i) => { const used = p1.map((x, j) => x === p2[i] ? a[j] : -1).filter(x => x >= 0); if (used.includes(pal)) { let k = 1; while (used.includes(k) && k < n - 1) k++; b[i] = k; } });
+    return [a, b];
+  }
+  function renderVersusPoster(p1Team, p2Team, mode) {
+    const scr = document.getElementById('readyScreen'); if (!scr) return;
+    scr.classList.add('vs2-on');
+    let v = scr.querySelector('.vs2');
+    if (v) v.remove();
+    v = document.createElement('div'); v.className = 'vs2';
+    const [pal1, pal2] = versusPalettes(p1Team, p2Team);
+    const sideHtml = (side, team) => {
+      const lead = team[0], c = characters[lead] || { name: lead, style: '', color: '#d2202f' };
+      const label = side === 'p1' ? t('player1').toUpperCase() : (mode === 'training' ? t('trainingDummy').toUpperCase() : t('player2').toUpperCase());
+      const mates = team.slice(1).map((id, i) => `<div class="vs2-mate m${i + 1}" style="--c:${(characters[id] || {}).color || '#888'}"><div class="face" style="background-image:url('${selectCardSrc(id)}');background-position:50% ${window.CWFacePos ? window.CWFacePos(id, 100, 74, 2.3).toFixed(1) : 44}%"></div><span>${(characters[id] || {}).name || id}</span></div>`).join('');
+      return `<div class="vs2-side ${side}" style="--c:${c.color}">
+        <div class="vs2-band"></div>
+        <div class="vs2-splash" style="background-image:url('${selectCardSrc(lead)}')"></div>
+        <div class="vs2-streaks"></div>
+        <div class="vs2-mates">${mates}</div>
+        <div class="vs2-lead">${use3DEngine() && window.CW3D && window.CW3D.preview ? '<canvas class="cw3d-preview"></canvas>' : `<div class="card" style="background-image:url('${selectCardSrc(lead)}')"></div>`}</div>
+        <div class="vs2-plate"><small>${label}</small><b>${c.name}</b><span>${c.style || ''}${team.length > 1 ? ' · TEAM OF ' + team.length : ''}</span></div>
+      </div>`;
+    };
+    v.innerHTML = `${sideHtml('p1', p1Team)}${sideHtml('p2', p2Team)}
+      <div class="vs2-seam"></div>
+      <canvas class="vs2-bolts"></canvas>
+      <div class="vs2-top"><small>${battleModeLabel(mode)}</small><b>${stageLabel(state.battle.stage)}</b></div>
+      <div class="vs2-vs"><span>V</span><span>S</span><i class="shock"></i></div>`;
+    scr.appendChild(v);
+    const cd = document.getElementById('readyCountdown'); if (cd) v.appendChild(cd);
+    if (use3DEngine() && window.CW3D && window.CW3D.preview) {
+      const cv1 = v.querySelector('.vs2-side.p1 canvas'), cv2 = v.querySelector('.vs2-side.p2 canvas');
+      window.CW3D.preview(cv1, isTrainingDummyId(p1Team[0]) ? 'dummy' : p1Team[0], { yaw: .78, sway: .06, ring: false, palette: pal1[0] });
+      window.CW3D.preview(cv2, isTrainingDummyId(p2Team[0]) ? 'dummy' : p2Team[0], { yaw: -.78, sway: .06, ring: false, palette: pal2[0] });
     }
-    clampTeam(ids).forEach((id, index) => {
-      const c = characters[id];
-      const card = document.createElement('div');
-      card.className = 'ready-fighter-card';
-      card.innerHTML = `<div class="num">${index + 1}</div><div class="portrait" style="--fighter-color:${c.color};background-image:url('${selectCardSrc(id)}')"></div><div><strong>${c.name}</strong><span>${c.style}</span></div>`;
-      el.appendChild(card);
-    });
+    if (vsBolts) vsBolts.stop();
+    const flash = col => { v.style.setProperty('--flash', col); v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); };
+    if (window.CWBolts) vsBolts = window.CWBolts.attach(v.querySelector('.vs2-bolts'), { rate: 3.2, width: 1.2, colors: ['#ffffff', '#b44dff', '#ff4fd8', '#7ab8ff', '#ffd24a'], onFlash: flash, targets: () => {
+      const w = v.clientWidth, h = v.clientHeight, out = [];
+      const ty = Math.random() * h; // along the diagonal seam
+      out.push({ from: [w * .56 - (ty / h) * w * .12, ty], to: [w * .56 - ((ty + h * .3) / h) * w * .12, Math.min(h, ty + h * .3)], width: 1.6, depth: 6, flash: false });
+      out.push({ from: [Math.random() < .5 ? 0 : w, Math.random() * h], to: [w * (.3 + Math.random() * .4), h * (.2 + Math.random() * .6)], width: 1.3 });
+      out.push({ to: [w * .5, h * .45], width: 1.8 }); // strikes into the VS
+      return out;
+    } });
+    requestAnimationFrame(() => v.classList.add('go'));
+    setTimeout(() => { if (vsBolts) for (let i = 0; i < 5; i++) vsBolts.strike(null, [v.clientWidth * .5, v.clientHeight * .45], { width: 2 }); }, 520);
   }
 
   function startActualConfiguredBattle() {
@@ -2655,6 +2729,7 @@
     renderReadyTeam('readyP1Team', p1Team, 'p1');
     renderReadyTeam('readyP2Team', p2Team, 'p2');
     showScreen('ready');
+    renderVersusPoster(p1Team, p2Team, mode);
     startReadyCountdown();
   }
 
@@ -4598,7 +4673,9 @@
     document.addEventListener('keydown', unlock, true);
     document.addEventListener('touchstart', unlock, true);
   }
-  document.addEventListener('emmaWoodsSplashComplete', armMusicForSplash);
+  // v0.74: if the opening cinematic plays, start menu music after it instead
+  document.addEventListener('emmaWoodsSplashComplete', () => { if (window.CWOpeningPending) return; armMusicForSplash(); });
+  document.addEventListener('cwOpeningEnd', armMusicForSplash);
   // Fallback: if splash event already fired, arm on first interaction
   if (!document.getElementById('emma-woods-splash')) {
     armMusicForSplash();

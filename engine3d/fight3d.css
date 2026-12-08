@@ -132,7 +132,7 @@
 .cw3d-cutin{position:absolute;left:-10%;right:-10%;top:30%;height:30%;pointer-events:none;opacity:0;--aura:#fff;
   background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 12%,rgba(0,0,0,.82) 88%,transparent);transform:skewY(-6deg) scaleY(0);transform-origin:center;
   border-top:3px solid var(--aura);border-bottom:3px solid var(--aura);box-shadow:0 0 40px var(--aura);overflow:hidden}
-.cw3d-cutin .art{position:absolute;top:-40%;bottom:-40%;width:42%;background-size:cover;background-position:50% 22%;filter:saturate(1.2) contrast(1.1);
+.cw3d-cutin .art{position:absolute;top:0;bottom:0;width:34%;background-size:115% auto;background-position:50% 45%;background-repeat:no-repeat;filter:saturate(1.2) contrast(1.1);
   -webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);transform:skewY(6deg)}
 .cw3d-cutin.s0 .art{left:12%}.cw3d-cutin.s1 .art{right:12%}
 .cw3d-cutin .txt{position:absolute;top:50%;transform:translateY(-50%) skewY(6deg);font:900 clamp(16px,2.8vw,38px)/1.05 Cinzel,Georgia,serif;letter-spacing:.08em;color:#fff;

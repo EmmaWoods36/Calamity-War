@@ -177,7 +177,11 @@ class HUD {
     const c = this.cutinEl; c.classList.remove('on', 's0', 's1'); void c.offsetWidth;
     c.classList.add('s' + f.side); c.style.setProperty('--aura', color || f.aura);
     this.cutinArt.style.backgroundImage = this.portrait(f.id); this.cutinText.textContent = label || '';
-    c.classList.add('on'); clearTimeout(this.cutinT); this.cutinT = setTimeout(() => c.classList.remove('on'), 1250);
+    c.classList.add('on');
+    // frame the face (not the forehead): card is drawn width-fit, then shifted so the face sits mid-band
+    const aw = this.cutinArt.clientWidth || 400, ah = this.cutinArt.clientHeight || 200, zoom = 1.15;
+    this.cutinArt.style.backgroundSize = `${zoom * 100}% auto`;
+    this.cutinArt.style.backgroundPosition = `50% ${window.CWFacePos ? window.CWFacePos(f.id, aw, ah, zoom).toFixed(1) : 45}%`; clearTimeout(this.cutinT); this.cutinT = setTimeout(() => c.classList.remove('on'), 1250);
   }
   // Transformation title card
   banner(title, sub, color) {
@@ -1005,6 +1009,8 @@ function preview(canvas, id, opts = {}) {
   let e = pv.list.find(x => x.canvas === canvas);
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
+  // versus screen: fixed facing (yaw), small sway, no floor ring
+  e.yaw = opts.yaw; e.sway = opts.sway ?? .7; e.ring = opts.ring !== false;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
 }
 const PV_STANCE = { striker: 'stance', blade: 'stanceBlade', assassin: 'stanceBlade', brute: 'stanceBrute', mystic: 'stanceMystic', dummy: 'stance' };
@@ -1021,8 +1027,9 @@ function pvLoop(now) {
     const m = pvModel(e.id, e.palette); const L = lookFor(e.id); const rig = m.userData.rig;
     pv.models.forEach(o => o.visible = false); m.visible = true;
     e.angle += .012;
-    m.rotation.y = Math.sin(e.angle) * .7 + (e.mirror ? -.35 : .35);
-    const base = POSES[PV_STANCE[L.arch] || 'stance'];
+    m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.35 : .35));
+    pv.ring.visible = e.ring;
+    const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
     const p = lerpPose(base, base, 0, ctx_pose);
     p.chest[0] += Math.sin(pv.t * 3) * .04; p.hy += Math.sin(pv.t * 3) * .01;
     applyPose(rig, p, .25, L.h / 178);

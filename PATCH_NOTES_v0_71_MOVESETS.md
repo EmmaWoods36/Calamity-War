@@ -1,3 +1,39 @@
+# Calamity War v0.74 — Stage Wheel, Versus Poster, Face Cut-ins, Opening Support
+
+Date: 2026-12-07
+
+## Stage select: the wheel
+- **The ring:** every stage is a glowing, outlined panel floating in a circle that faces you, in a purple space-lair void with stars, nebula and a slowly turning rune ring.
+- **The projection:** the highlighted stage turns to the front (bottom of the ring) and is projected large in the middle. It pans slowly, shows hologram scanlines and glitches when the stage changes, with the stage's tag, name and description below.
+- **Controls:**
+  - ‹ › buttons, A/D, mouse wheel, swipe, or click any panel to rotate it to the front.
+  - **Random** spins the wheel fast for 2–3 full turns, ticks as stages pass, and lands with a lightning burst.
+- **Lightning:** purple and pink bolts arc between panels, from the projection down to the front panel, and across the void.
+
+## Versus screen: Marvel vs. Capcom-style poster
+- **Layout:** slanted halves, crimson for Player 1 on the left, blue for Player 2 on the right, split by a glowing lightning seam.
+- **Fighters:**
+  - Each team's lead is shown in full-body 3D, P1 facing right and P2 facing left, over large character card art with speed streaks.
+  - Teammates' faces (framed on the actual face) sit stacked behind the lead.
+  - In 1v1, only the leads are shown.
+- **Entrance:** the halves slam in, the gold VS crashes down with a shockwave, and lightning strikes all over the screen with flashes.
+- **Info:** name plates, team size, the stage name banner, and the countdown under the VS.
+
+## Cut-ins frame the face
+- Super and transformation cut-ins now show the character's face (eyes to chin) instead of the forehead. Each card has a face height, and the crop centers on it.
+
+## Opening cinematic support
+- **Playback:** a fullscreen opening video plays once per session after the Emma Woods splash, then fades into the main menu, where the menu music starts.
+- **Skip:** SKIP button, Esc, Enter, Space or a tap.
+- **Sound:** browsers block autoplay with sound, so it can start muted with a "TAP FOR SOUND" button.
+- **To enable:** add `assets/opening/opening.mp4` and set `"enabled": true` in `assets/opening/opening.json`. Tested with a placeholder clip, not shipped.
+
+## Other
+- Daisuke's Light Judgment beam is electric blue instead of white.
+- The 3D preview renderer supports a fixed facing direction, sway amount, pose and no floor ring.
+
+---
+
 # Calamity War v0.73 — Faces, Costume Colors, Pose Variety (from the reference pack)
 
 Date: 2026-12-07

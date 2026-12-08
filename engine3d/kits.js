@@ -749,7 +749,7 @@ export const KITS = {
       overcharge: B('Overcharge', 25, 0, { id: 'overcharge', label: 'OVERCHARGE', dur: 420, kaniDmg: 1.3, spd: 1.1, visual: { aura: '#bfe6ff' } }),
       stormKicks: S('Storm Kicks', 'roundhouse', 7, 15, 18, 30, 1.25, { cost: 25, limb: 'ftR', multihit: { every: 5, count: 3 }, track: true, apply: { slow: 20 } }),
       thousandVolts: R('Thousand Volts', 'rush', 50, 1, SCRIPT(9, 4, 22, 'kani', { dmg: 100, anim: 'frontkick' }, 'explosion', { kicks: true }), { step: 13 }),
-      lightJudgment: { label: 'Light Judgment', anim: 'beam', s: 20, a: 40, r: 26, cost: 75, super: 2, beam: { len: 22, w: .45, dmg: 28, every: 4, color: '#bfe6ff', cancelProj: true }, pow: 2 },
+      lightJudgment: { label: 'Light Judgment', anim: 'beam', s: 20, a: 40, r: 26, cost: 75, super: 2, beam: { len: 22, w: .45, dmg: 28, every: 4, color: '#3a9cff', cancelProj: true }, pow: 2 },
       heavensWrath: R("Heaven's Wrath", 'rising', 100, 3, CINE(12, 4, 24, 'kani', 210, 'explosion', { teleport: true, kicks: true, aerial: true }), { reach: 9, track: true, step: 0, crushHit: true })
     }
   },
