@@ -66,13 +66,24 @@ const PAL_GLSL = `
     diffuseColor.rgb = diffuse * pow(sc, vec3(2.2));
   }
 #endif
+#ifdef USE_MAP
+  {
+    // v0.85 lighting so the art sits in the scene: a rim of the stage's back light on the edge facing it,
+    // and a little contact darkening at the feet
+    float aHere = sampledDiffuseColor.a;
+    float aNext = texture2D(map, vMapUv + rimDir * texel * 5.0).a;
+    float rim = clamp(aHere - aNext, 0., 1.) * rimOn;
+    diffuseColor.rgb += rimCol * rim * .6;
+    diffuseColor.rgb *= mix(.7, 1., smoothstep(0., .13, vMapUv.y));
+  }
+#endif
 `;
 function palMaterial(u, extra) {
   const m = new THREE.MeshBasicMaterial(extra);
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D palMask; uniform vec3 palTop; uniform vec3 palBot; uniform vec2 palRefT; uniform vec2 palRefB; uniform vec2 palOn;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D palMask; uniform vec3 palTop; uniform vec3 palBot; uniform vec2 palRefT; uniform vec2 palRefB; uniform vec2 palOn; uniform vec3 rimCol; uniform vec2 rimDir; uniform vec2 texel; uniform float rimOn;')
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + PAL_GLSL);
   };
   m.customProgramCacheKey = () => 'cwpal' + (m.defines && m.defines.USE_PAL ? 1 : 0);
@@ -92,14 +103,18 @@ export class SpriteFighter {
     this.pal = pal;
     this.u = { palMask: { value: null }, palTop: { value: _srgb(pal?.top || '#000') }, palBot: { value: _srgb(pal?.bot || '#000') },
       palRefT: { value: new THREE.Vector2(...(P?.ref.top || [0, 1])) }, palRefB: { value: new THREE.Vector2(...(P?.ref.bot || [0, 1])) },
-      palOn: { value: new THREE.Vector2(pal?.top ? 1 : 0, pal?.bot ? 1 : 0) } };
-    this.ug = { ...this.u, palMask: { value: null } };   // the cross-fade ghost keeps the old pose's mask
+      palOn: { value: new THREE.Vector2(pal?.top ? 1 : 0, pal?.bot ? 1 : 0) },
+      rimCol: { value: new THREE.Color(0, 0, 0) }, rimDir: { value: new THREE.Vector2(1, 0) }, texel: { value: new THREE.Vector2(.002, .002) }, rimOn: { value: 0 } };
+    this.ug = { ...this.u, palMask: { value: null }, rimOn: { value: 0 } };   // the cross-fade ghost keeps the old pose's mask
     const mk = (u = this.u) => { const m = palMaterial(u, { transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true, color: this.base.clone(), fog: true }); if (pal) m.defines = { USE_PAL: '' }; return m; };
     this.mesh = new THREE.Mesh(GEO, mk()); this.mesh.rotation.order = 'YXZ'; this.mesh.renderOrder = 2;
     this.ghost = new THREE.Mesh(GEO, mk(this.ug)); this.ghost.rotation.order = 'YXZ'; this.ghost.material.depthWrite = false; this.ghost.material.alphaTest = .05; this.ghost.visible = false;
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ map: blobTex(), transparent: true, depthWrite: false, color: '#000' }));
     this.shadow.rotation.x = -Math.PI / 2; this.shadow.renderOrder = 1;
-    scene.add(this.mesh, this.ghost, this.shadow);
+    // a flat silhouette cast away from the key light: the strongest cue that the fighter stands on this floor
+    this.cast = new THREE.Mesh(GEO, new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .38, depthWrite: false, alphaTest: .25, fog: true }));
+    this.cast.rotation.order = 'YXZ'; this.cast.renderOrder = 1;
+    scene.add(this.mesh, this.ghost, this.shadow, this.cast);
     this.pose = null; this.pop = 0; this.ghostT = 0; this.flipS = 1; this.t = 0;
     preload(id, !!pal);
     this.idleTex = tex(this.key, this.set.poses.idle.src || 'idle');
@@ -121,11 +136,13 @@ export class SpriteFighter {
       this.ghostT = .11; this.ghost.visible = true;
     }
     this.pose = p; this.poseKey = want; this.mesh.material.map = t; this.mesh.material.needsUpdate = true; this.pop = 1;
+    this.cast.material.map = tex(this.key, this.set.poses[p].src || p); this.cast.material.needsUpdate = true;
+    this.u.texel.value.set(1 / this.set.poses[p].w, 1 / this.set.poses[p].h);
   }
   // o: { pose, x, y, z, yaw, camera, dt, visible, lunge (m, +forward), tilt (rad), squash, flash, shake, scale, opacity, tint }
   update(o) {
     const vis = o.visible && this.ready;
-    this.mesh.visible = vis; this.shadow.visible = vis && o.y < 6;
+    this.mesh.visible = vis; this.shadow.visible = vis && o.y < 6; this.cast.visible = vis && !!o.light && o.y < 4;
     if (!vis) { this.ghost.visible = false; return; }
     this.t += o.dt;
     const cam = o.camera.position;
@@ -159,6 +176,22 @@ export class SpriteFighter {
     m.color.copy(o.tint || this.base);
     if (o.flash) { _c.setRGB(2.2, 2.0, 2.0); m.color.lerp(_c, Math.min(1, o.flash)); }
     m.opacity = o.opacity ?? 1; m.transparent = true;
+    // rim light from the stage's back light, on whichever edge faces it on screen
+    if (o.rim) {
+      const lx = o.rim.pos.x - o.x, lz = o.rim.pos.z - o.z, side = Math.sign(lx * rx + lz * rz) || 1;
+      this.u.rimCol.value.copy(o.rim.color).multiplyScalar(o.rim.k ?? .8); this.u.rimOn.value = 1;
+      this.u.rimDir.value.set(side * (usingPre ? 1 : Math.sign(flip)), .35);
+    }
+    // cast silhouette: lies on the floor, pointing away from the key light, shortened by the light's height
+    if (o.light && this.cast.visible) {
+      const dx = o.x - o.light.x, dz = o.z - o.light.z, dl = Math.hypot(dx, dz) || 1;
+      const len = Math.min(1.1, Math.max(.35, (o.light.y > 0 ? dl / o.light.y : 1))) * .75;
+      this.cast.material.map = this.cast.material.map || m.map;
+      this.cast.rotation.set(-Math.PI / 2, Math.atan2(-dx / dl, -dz / dl), 0);
+      this.cast.position.set(o.x, .03, o.z);
+      this.cast.scale.set(P.w * sc * (usingPre ? -1 : flip) * .95, P.h * sc * len, 1);
+      this.cast.material.opacity = .36 / (1 + Math.max(0, o.y) * .8);
+    }
     // ghost fade
     if (this.ghostT > 0) { this.ghostT -= o.dt; this.ghost.material.opacity = Math.max(0, this.ghostT / .11) * .55 * (o.opacity ?? 1); this.ghost.material.color.copy(m.color); if (this.ghostT <= 0) this.ghost.visible = false; }
     // contact shadow shrinks as the fighter rises
@@ -168,7 +201,7 @@ export class SpriteFighter {
     this.shadow.material.opacity = .55 / (1 + lift * .5);
   }
   dispose(scene) {
-    scene.remove(this.mesh, this.ghost, this.shadow);
+    scene.remove(this.mesh, this.ghost, this.shadow, this.cast);
     this.mesh.material.dispose(); this.ghost.material.dispose(); this.shadow.material.dispose(); this.shadow.geometry.dispose();
   }
 }

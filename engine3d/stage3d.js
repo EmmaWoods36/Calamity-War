@@ -171,7 +171,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   group.add(key); group.add(key.target);
   const rimA = new THREE.DirectionalLight(L.rimA, 1.6); rimA.position.set(-8, 10, -6); group.add(rimA);
   const rimB = new THREE.DirectionalLight(L.rimB, 1.0); rimB.position.set(8, 10, -8); group.add(rimB);
-  state.key = key; state.hemi = hemi;
+  state.key = key; state.hemi = hemi; state.rim = rimA;
   // 2.5D fighter cards are unlit art: tint them toward the stage's key light so they sit in the scene
   state.spriteTint = new THREE.Color('#ffffff').lerp(new THREE.Color(L.key), .32).multiplyScalar(Math.min(1, Math.max(.78, .72 + .22 * L.hemiI + .04 * L.keyI)));
   let pointLights = 0; const MAX_POINTS = 4;

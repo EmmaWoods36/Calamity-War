@@ -75,6 +75,29 @@ class Particles {
 // ---------------------------------------------------------------------------
 // Fresnel aura shell shader (DBZ power-up glow)
 // ---------------------------------------------------------------------------
+// v0.85: shockwaves are layered, organic energy instead of a flat geometric ring:
+// a noisy, breaking-up front with wisps, a soft inner glow, and a hot core that burns out first.
+const SHOCK_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const SHOCK_FS = `
+uniform vec3 color; uniform float k; uniform float seed; uniform float thick; varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 17.0) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0., a = .55; for (int i = 0; i < 4; i++) { v += a * n(p); p *= 2.07; a *= .5; } return v; }
+void main(){
+  vec2 q = vUv * 2. - 1.; float r = length(q); if (r > 1.) discard;
+  float ang = atan(q.y, q.x);
+  float N = fbm(vec2(ang * 2.2 + seed, r * 3. - k * 2.5));
+  float W = fbm(vec2(ang * 7.0 - seed, k * 4.0));
+  float r0 = mix(.25, .92, sqrt(k));
+  float w = (.07 + thick * .08) * (.55 + N);
+  float front = exp(-pow((r - r0 + (N - .5) * .09) / w, 2.));
+  float wisps = smoothstep(.55, .95, W) * smoothstep(r0 + .02, r0 - .3, r) * smoothstep(0., .4, r);
+  float inner = (1. - smoothstep(0., r0, r)) * .35 * (1. - k);
+  float core = exp(-r * r * 30.) * (1. - smoothstep(0., .35, k)) * .9;
+  float a = (front * (.55 + .9 * N) + wisps * .5 + inner + core) * pow(1. - k, 1.25);
+  vec3 c = mix(color, vec3(1.), clamp(front * .55 + core, 0., 1.));
+  gl_FragColor = vec4(c * 1.35 * a, a);
+}`;
 function auraMaterial(color) {
   return new THREE.ShaderMaterial({
     uniforms: { color: { value: new THREE.Color(color) }, time: { value: 0 }, power: { value: 0 } },
@@ -117,7 +140,7 @@ export class FX {
     // decal resources
     this.decalGeo = new THREE.CircleGeometry(1, 12);
     this.decalMats = [0, 1, 2].map(i => new THREE.MeshBasicMaterial({ color: new THREE.Color(['#5a0006', '#3e0004', '#700a0c'][i]), transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    this.ringGeo = new THREE.RingGeometry(.9, 1, 48);
+    this.ringGeo = new THREE.PlaneGeometry(2, 2);
     this.flashGeo = new THREE.SphereGeometry(1, 16, 12);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#fff', 0, 9, 1.6); scene.add(l); this.lights.push({ l, t: 0 }); }
   }
@@ -127,9 +150,12 @@ export class FX {
     slot.l.position.copy(pos); slot.l.color.set(color); slot.l.intensity = intensity; slot.max = intensity; slot.t = dur; slot.dur = dur;
   }
   ring(pos, color, size = 1.6, dur = .3, normal = null, thick = false) {
-    const m = new THREE.Mesh(this.ringGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(1.6), transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    const mat = new THREE.ShaderMaterial({ uniforms: { color: { value: this.color(color).clone() }, k: { value: 0 }, seed: { value: Math.random() * 50 }, thick: { value: thick ? 1 : 0 } },
+      vertexShader: SHOCK_VS, fragmentShader: SHOCK_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+    const m = new THREE.Mesh(this.ringGeo, mat);
     m.position.copy(pos); if (normal) m.lookAt(_v.copy(pos).add(normal)); else m.userData.billboard = true;
-    this.scene.add(m); this.rings.push({ m, t: 0, dur, size });
+    m.rotation.z += Math.random() * 6.28;
+    this.scene.add(m); this.rings.push({ m, t: 0, dur: dur * 1.35, size: Math.min(size, 2.6) * .55 });
   }
   flash(pos, color, size = .5, dur = .12) {
     const m = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(1.8), transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
@@ -470,7 +496,7 @@ export class FX {
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i]; r.t += dt; const k = r.t / r.dur;
       if (k >= 1) { this.scene.remove(r.m); r.m.material.dispose(); this.rings.splice(i, 1); continue; }
-      r.m.scale.setScalar(r.size * (.2 + Math.sqrt(k) * .8)); r.m.material.opacity = 1 - k;
+      r.m.scale.setScalar(r.size); r.m.material.uniforms.k.value = k;
       if (r.m.userData.billboard) r.m.quaternion.copy(camera.quaternion);
     }
     for (let i = this.flashes.length - 1; i >= 0; i--) {

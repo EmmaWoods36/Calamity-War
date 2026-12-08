@@ -530,6 +530,7 @@ function handleEvents(evs) {
         if (e.blocked) audio.play('block', .9, 1 + Math.random() * .1);
         else audio.play(e.pow > 1.15 ? 'heavy' : 'light', .9, .9 + Math.random() * .2);
         ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .07) * (e.pow || 1));
+        if (!e.blocked && (e.pow || 1) >= 1.4) ctx.punch = Math.min(1, (ctx.punch || 0) + .6 * (e.pow || 1) - .5);
         if (!e.blocked && (e.pow >= 1.7 || e.counter)) { hud.doFlash(e.counter ? '#fff' : e.color, .22); }
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
         if (e.eff === 'slam' || e.eff === 'spike') fx.dust(pos, 1.4);
@@ -729,6 +730,8 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
   o.x = m.position.x; o.y = m.position.y; o.z = m.position.z; o.yaw = m.rotation.y; o.camera = ctx.camera; o.dt = dt;
   o.visible = m.visible; o.lunge = 0; o.tilt = 0; o.squash = 0; o.shake = 0; o.opacity = 1;
   o.flash = f.flash > 0 ? Math.min(1, f.flash / 6) : 0;
+  o.light = ctx.stage.key ? ctx.stage.key.position : null;
+  o.rim = ctx.stage.rim ? (_rimO.pos = ctx.stage.rim.position, _rimO.color = ctx.stage.rim.color, _rimO) : null;
   o.scale = m.userData.rig?.formScale || 1;
   o.tint = petr ? _petrTint : null;
   const form = m.userData.rig?.form;   // transformations (e.g. Dark Impulse) colour the art with their aura
@@ -777,6 +780,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
   o.front = f.state === 'attack' || f.state === 'rushing' || f.state === 'throwing' ? .45 : f.state === 'hit' || f.state === 'block' ? 0 : .15;
   return o;
 }
+const _rimO = { pos: null, color: null, k: .85 };
 const _petrTint = new THREE.Color('#9fb4c0'), _formTint = new THREE.Color(), _formCol = new THREE.Color(), _white = new THREE.Color('#fff');
 
 function poseFor(f, out, time) {
@@ -1098,9 +1102,21 @@ function updateCamera(dt) {
   const curX = ctx.camPos.x - mid.x, curZ = ctx.camPos.z - mid.z;
   if (px * curX + pz * curZ < 0) { px = -px; pz = -pz; }
   const maxY = Math.max(a.y, b.y);
-  const dist = Math.max(5.2, Math.min(14, sep * 1.0 + 3.9 + maxY * .5));
-  const target = _b.set(mid.x + px * dist, 1.35 + sep * .07 + maxY * .45, mid.z + pz * dist);
-  const look = _c.set(mid.x, .95 + maxY * .55, mid.z);
+  // v0.85 framing: tighter, scaled to who is fighting (two 12-year-olds sit closer than Mammon vs Dante), lower and
+  // more heroic; specials and big hits push in, then ease back out
+  const Hm = Math.max(a.H, b.H);
+  const act = [a, b].map((f, s) => { if (f.state !== 'attack' && f.state !== 'rushing') return 0; const mv = f.moves?.[f.move]; if (!mv) return 0;
+    return mv.cost || /ult|super|special|beam|blast/i.test(f.move) || mv.anim === 'beam' ? 1 : (mv.pow || 1) >= 1.3 ? .45 : 0; });
+  const want = Math.max(act[0], act[1]);
+  ctx.zoomK = (ctx.zoomK || 0) + (want - (ctx.zoomK || 0)) * Math.min(1, dt * (want > (ctx.zoomK || 0) ? 7 : 2.2));
+  ctx.punch = Math.max(0, (ctx.punch || 0) - dt * 2.5);
+  const zoom = 1 - .2 * ctx.zoomK - .1 * ctx.punch;
+  const dist = Math.max(3.4, Math.min(13, (sep * .92 + 1.7 + Hm * 1.1 + maxY * .5) * zoom));
+  // lean the frame toward whoever is doing the special
+  const lean = ctx.zoomK * .3 * (act[0] >= act[1] ? -1 : 1);
+  mid.x += ax * lean * .5; mid.z += az * lean * .5;
+  const target = _b.set(mid.x + px * dist, .75 + Hm * .38 + sep * .05 + maxY * .45 - ctx.zoomK * .15, mid.z + pz * dist);
+  const look = _c.set(mid.x, Hm * .5 + maxY * .55, mid.z);
   let k = .08;
   const shot = ctx.camShot;
   if (shot) {

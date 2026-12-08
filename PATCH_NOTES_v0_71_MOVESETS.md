@@ -1,3 +1,24 @@
+# Calamity War v0.85 — Closer Camera, Fighters Lit Into the Scene, Organic Energy
+
+Date: 2026-12-08
+
+## Camera
+- Regular combat is framed much closer, scaled to who is fighting (two 12-year-olds sit closer than Mammon vs Dante),
+  from a slightly lower, more heroic angle.
+- Specials and ultimates push the camera in and lean the frame toward the attacker, then ease back out. Big hits add a
+  short punch-in. Super, transformation, intro and KO camera shots are unchanged.
+
+## Fighters belong in the stage
+- Rim light: the edge of each character facing the stage's back light picks up that light's color (blue moonlight in
+  the forest, red in the Red Forest), so the art reads as lit by the scene instead of pasted on.
+- Contact darkening at the feet, plus a cast silhouette shadow on the floor pointing away from the key light, on top
+  of the soft contact shadow.
+
+## Energy effects
+- The flat geometric rings are gone. Every shockwave (hits, blocks, counters, bounces, auras pulsing, stage breaks) is now
+  a layered energy burst: a noisy front that breaks up as it expands, wisps, a soft inner glow and a hot core that
+  burns out first. They are also smaller, so they no longer cover the fighters.
+
 # Calamity War v0.84 — Rai vs Nico Visual Pilot
 
 Date: 2026-12-08
