@@ -1059,5 +1059,48 @@ function debugStep(n, p1 = {}, renderEach = true) {
     if (renderEach) { ctx.time += STEP; render(STEP); }
   }
 }
-window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+
+// ---------------------------------------------------------------------------
+// Stage select: a live 3D fly-around of the highlighted arena, drawn behind the stage-select skin.
+// stagePreview(canvas, url, onReady) builds/swaps the arena; stagePreviewZoom(1) dollies in for the lock-in.
+const sp = { renderer: null, scene: null, camera: null, stage: null, url: '', canvas: null, raf: 0, a: .7, last: 0, z: 0, zt: 0, ready: false };
+function stagePreview(canvas, url, onReady) {
+  if (!canvas) { if (sp.raf) cancelAnimationFrame(sp.raf); sp.raf = 0; return; }
+  if (!sp.renderer || sp.canvas !== canvas) {
+    try {
+      if (sp.renderer) sp.renderer.dispose();
+      sp.canvas = canvas;
+      sp.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    } catch (e) { sp.renderer = null; return; } // no WebGL: the skin still works on its own
+    sp.renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    sp.renderer.shadowMap.enabled = true; sp.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sp.renderer.toneMapping = THREE.ACESFilmicToneMapping; sp.renderer.toneMappingExposure = 1.1; sp.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    sp.scene = new THREE.Scene(); sp.camera = new THREE.PerspectiveCamera(48, 16 / 9, .1, 240);
+    sp.url = ''; sp.stage = null;
+  }
+  if (url && url !== sp.url) {
+    if (sp.stage) sp.stage.dispose();
+    sp.url = url; sp.ready = false; sp.zt = 0;
+    sp.stage = buildStage(sp.scene, url, () => { sp.ready = true; if (onReady) onReady(); });
+  } else if (onReady && sp.ready) onReady();
+  if (!sp.raf) { sp.last = 0; sp.raf = requestAnimationFrame(spLoop); }
+}
+function stagePreviewZoom(t = 1) { sp.zt = t; }
+function spLoop(now) {
+  sp.raf = 0;
+  if (!sp.canvas || !sp.canvas.isConnected || !sp.canvas.offsetParent || running || !sp.renderer) return; // restarted by the next stagePreview()
+  sp.raf = requestAnimationFrame(spLoop);
+  if (sp.last && now - sp.last < 32) return;
+  const dt = sp.last ? Math.min(.1, (now - sp.last) / 1000) : .033; sp.last = now;
+  sp.a += dt * .085; sp.z += (sp.zt - sp.z) * Math.min(1, dt * 4);
+  const ease = sp.z * sp.z * (3 - 2 * sp.z);
+  const r = 13 - ease * 7.5, hgt = 3.4 - ease * 1.6 + Math.sin(sp.a * 1.7) * .25;
+  sp.camera.position.set(Math.sin(sp.a) * r, hgt, Math.cos(sp.a) * r);
+  sp.camera.lookAt(Math.sin(sp.a + 1.2) * .8, 1.7, Math.cos(sp.a + 1.2) * .8);
+  const w = sp.canvas.clientWidth || 640, h = sp.canvas.clientHeight || 360;
+  if (sp.canvas.width !== Math.round(w * sp.renderer.getPixelRatio()) || sp.canvas.height !== Math.round(h * sp.renderer.getPixelRatio())) { sp.renderer.setSize(w, h, false); sp.camera.aspect = w / h; sp.camera.updateProjectionMatrix(); }
+  sp.renderer.render(sp.scene, sp.camera);
+}
+
+window.CW3D = { debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));

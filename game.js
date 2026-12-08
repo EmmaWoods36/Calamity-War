@@ -1660,7 +1660,7 @@
     if (randomBtn) randomBtn.disabled = true;
     ring.spinning = true; playSfx('stageWhoosh', .8);
     document.getElementById('stageWheel')?.classList.add('spinning');
-    stageRingGoTo(target, 2600, 1 + Math.floor(Math.random() * 2));
+    stageRingGoTo(target, 2500, 1);
     setStageByIndex(target);
     setTimeout(() => {
       ring.spinning = false;
@@ -2490,59 +2490,92 @@
     }
   }
 
-  // ===================================================================== v0.76 STAGE DRUM
-  // Follows Amber's "Select Battle Stage" mockup: tall stage cards on a curved band that bows away from you, the
-  // highlighted stage blown up in the middle in a glowing purple frame with its name and description, a lava-cracked
-  // stone dais underneath with the RANDOM STAGE plaque, and the keys / quote / pips below. On top of that: the whole
-  // screen takes on the highlighted stage, embers rise, lightning crawls the band, Random spins it hard and lands with a
-  // shockwave, and Confirm punches the stage forward with a STAGE LOCKED stamp.
-  const ring = { pos: 0, from: 0, to: 0, t0: 0, dur: 1, raf: 0, built: false, bolts: null, front: -1, panels: [], spinning: false, rimKey: '', locking: false, embers: null };
-  const wrapD = (d, n) => ((d % n) + n * 1.5) % n - n / 2; // shortest signed offset in [-n/2, n/2)
+  // ===================================================================== v0.77 STAGE SELECT (Amber's mockup is the skin)
+  // assets/ui/stage_select_skin.webp is Amber's "Select Battle Stage" mockup with the picture areas cut out and the
+  // background made see-through. Live stage art slides through the frames like reels, the highlighted stage fills the
+  // big arched frame with its name and description, and the real 3D arena flies by behind everything.
+  const SS_W = 2080, SS_H = 1170;
+  const SS_SLOTS = [ // [offset from the selected stage, picture-area polygon in mockup pixels]
+    [-4, [[60, 362], [204, 336], [204, 694], [60, 676]]],
+    [-3, [[220, 312], [404, 282], [404, 738], [220, 708]]],
+    [-2, [[424, 296], [574, 282], [574, 766], [424, 742]]],
+    [-1, [[592, 282], [744, 280], [744, 770], [592, 768]]],
+    [0, [[772, 252], [1040, 226], [1258, 250], [1258, 780], [772, 780]]],
+    [1, [[1286, 272], [1432, 272], [1432, 764], [1286, 766]]],
+    [2, [[1454, 282], [1588, 284], [1588, 752], [1454, 756]]],
+    [3, [[1610, 300], [1734, 304], [1734, 736], [1610, 740]]],
+    [4, [[1752, 318], [1864, 324], [1864, 720], [1752, 726]]],
+    [5, [[1884, 342], [2010, 352], [2010, 692], [1884, 700]]],
+  ];
+  const SS_HITS = { // clickable areas over the keys and ornaments painted into the skin
+    prevStage: [212, 1008, 450, 1062], nextStage: [526, 1008, 777, 1062], randomStage: [922, 1008, 1119, 1062],
+    stageBackInline: [1308, 1008, 1454, 1062], startConfiguredBattle: [1536, 1003, 1842, 1068], randomStagePlaque: [909, 838, 1164, 975],
+  };
+  const ring = { pos: 0, built: false, bolts: null, spinning: false, locking: false, embers: null, slots: [], token: 0, front: -1, t3d: 0 };
+  const ssN = () => stageOptions.length;
+  const ssAt = i => stageOptions[((i % ssN()) + ssN()) % ssN()];
+  const wrapD = (d, n) => ((d % n) + n * 1.5) % n - n / 2;
+  const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
+  function ssFill(lay, stage, k) {
+    lay.querySelector('.img').style.backgroundImage = `url('${assets[stage.id]}')`;
+    if (k === 0) { lay.querySelector('small').textContent = stage.tag; lay.querySelector('strong').textContent = stage.name; lay.querySelector('em').textContent = stage.desc; }
+    else lay.querySelector('.nm').textContent = stage.name;
+  }
   function stageRingBuild() {
-    const wheel = document.getElementById('stageWheel'); if (!wheel) return null;
-    if (ring.built && wheel.querySelector('.cw-ring')) return wheel;
-    const scr = document.getElementById('stageSelectScreen');
-    if (scr && !scr.querySelector('.cw-stage-bd')) {
-      const bd = document.createElement('div'); bd.className = 'cw-stage-bd'; bd.innerHTML = '<i></i><i></i><canvas class="cw-embers"></canvas><b class="cw-stage-flash"></b>';
-      scr.insertBefore(bd, scr.firstChild);
-      ring.embers = startEmbers(bd.querySelector('.cw-embers'));
-    }
-    wheel.innerHTML = `<div class="cw-ring">
-      <div class="cw-dais"><div class="disc"></div><div class="glow"></div></div>
-      <svg class="cw-rim" aria-hidden="true"><defs>
-        <linearGradient id="cwRimFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a0d24"/><stop offset=".5" stop-color="#0a050f"/><stop offset="1" stop-color="#160a1c"/></linearGradient>
-        <linearGradient id="cwRimLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b2cff" stop-opacity=".2"/><stop offset=".5" stop-color="#e2b8ff"/><stop offset="1" stop-color="#ff3a4a" stop-opacity=".35"/></linearGradient>
-      </defs><path class="band"/><path class="line1"/><path class="line2"/></svg>
-      <div class="cw-streaks"></div>
-      <div class="cw-shock"></div>
-      <canvas class="cw-ring-bolts"></canvas>
-      <button type="button" class="cw-ring-nav prev" aria-label="Previous stage"><i></i></button>
-      <button type="button" class="cw-ring-nav next" aria-label="Next stage"><i></i></button>
-      <div class="cw-lock"><b>STAGE LOCKED</b></div>
-    </div>`;
-    const host = wheel.querySelector('.cw-ring');
-    ring.panels = stageOptions.map((stage, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'cw-card';
-      b.setAttribute('aria-label', stage.name);
-      b.innerHTML = `<div class="img" style="background-image:url('${assets[stage.id]}')"></div><div class="veil"></div>
-        <span class="nm">${stage.name}</span>
-        <div class="info"><small>${stage.tag}</small><strong>${stage.name}</strong><em>${stage.desc}</em><i class="sig">✦</i></div>
-        <i class="edge"></i><i class="num">${String(i + 1).padStart(2, '0')}</i>`;
-      b.addEventListener('click', () => { if (!ring.spinning && !ring.locking) selectStage(stage.id); });
-      host.insertBefore(b, host.querySelector('.cw-streaks'));
-      return b;
+    const scr = document.getElementById('stageSelectScreen'); if (!scr) return null;
+    if (ring.built && scr.querySelector('.cw-ss')) return scr.querySelector('.cw-ss');
+    const ss = document.createElement('div'); ss.className = 'cw-ss';
+    ss.innerHTML = `<canvas class="cw-ss-3d"></canvas><div class="cw-ss-dim"></div><canvas class="cw-embers"></canvas>
+      <div class="cw-ss-frame"><img class="cw-ss-skin" src="./assets/ui/stage_select_skin.webp" alt="" draggable="false">
+        <svg class="cw-ss-glow" viewBox="0 0 ${SS_W} ${SS_H}" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="cwSsBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs></svg>
+        <div class="cw-ss-pips"></div>
+        <canvas class="cw-ring-bolts"></canvas><div class="cw-shock"></div><div class="cw-lock"><b>STAGE LOCKED</b></div>
+        <button type="button" class="cw-ss-dia prev" aria-label="Previous stage"></button><button type="button" class="cw-ss-dia next" aria-label="Next stage"></button>
+      </div><b class="cw-stage-flash"></b>`;
+    scr.appendChild(ss);
+    const frame = ss.querySelector('.cw-ss-frame'), skin = ss.querySelector('.cw-ss-skin'), svg = ss.querySelector('.cw-ss-glow');
+    ring.slots = SS_SLOTS.map(([k, q]) => {
+      const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0;
+      const el = document.createElement('div'); el.className = 'cw-ss-slot' + (k === 0 ? ' c0' : '');
+      Object.assign(el.style, { left: pct(x0, SS_W), top: pct(y0, SS_H), width: pct(w, SS_W), height: pct(h, SS_H),
+        clipPath: `polygon(${q.map(p => `${pct(p[0] - x0, w)} ${pct(p[1] - y0, h)}`).join(',')})` });
+      const lay = () => k === 0 ? `<div class="lay"><div class="img"></div><div class="veil"></div><div class="info"><small></small><strong></strong><em></em><i class="sig"></i></div></div>`
+        : `<div class="lay"><div class="img"></div><div class="veil"></div><span class="nm"></span></div>`;
+      el.innerHTML = lay() + lay();
+      const lays = el.querySelectorAll('.lay');
+      frame.insertBefore(el, skin);
+      const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+      poly.setAttribute('points', q.map(p => p.join(',')).join(' ')); poly.setAttribute('class', k === 0 ? 'c0' : 'hl'); svg.appendChild(poly);
+      if (k === 0) { const spark = poly.cloneNode(); spark.setAttribute('class', 'spark'); svg.appendChild(spark); const sp2 = poly.cloneNode(); sp2.setAttribute('class', 'spark s2'); svg.appendChild(sp2); }
+      const s = { k, el, cur: lays[0], other: lays[1], poly };
+      if (k !== 0) {
+        el.addEventListener('mouseenter', () => { poly.classList.add('on'); if (!ring.spinning) playSfx('menuCursor', .12); });
+        el.addEventListener('mouseleave', () => poly.classList.remove('on'));
+        el.addEventListener('click', () => { if (!ring.spinning && !ring.locking) selectStage(ssAt(ring.pos + k).id); });
+      }
+      return s;
     });
-    const plaque = document.getElementById('randomStagePlaque'); if (plaque) host.appendChild(plaque);
-    host.querySelector('.cw-ring-nav.prev').addEventListener('click', () => { if (!ring.spinning && !ring.locking) rotateStage(-1); });
-    host.querySelector('.cw-ring-nav.next').addEventListener('click', () => { if (!ring.spinning && !ring.locking) rotateStage(1); });
+    // move the real buttons over the keys painted in the skin (their handlers stay as they are)
+    Object.entries(SS_HITS).forEach(([id, r]) => {
+      const b = document.getElementById(id); if (!b) return;
+      b.classList.add('cw-ss-hit'); frame.appendChild(b);
+      Object.assign(b.style, { left: pct(r[0], SS_W), top: pct(r[1], SS_H), width: pct(r[2] - r[0], SS_W), height: pct(r[3] - r[1], SS_H) });
+    });
+    const dia = (sel, r) => { const b = frame.querySelector(sel); Object.assign(b.style, { left: pct(r[0], SS_W), top: pct(r[1], SS_H), width: pct(r[2] - r[0], SS_W), height: pct(r[3] - r[1], SS_H) }); return b; };
+    dia('.cw-ss-dia.prev', [712, 440, 790, 555]).addEventListener('click', () => { if (!ring.spinning && !ring.locking) rotateStage(-1); });
+    dia('.cw-ss-dia.next', [1246, 440, 1322, 555]).addEventListener('click', () => { if (!ring.spinning && !ring.locking) rotateStage(1); });
+    const pips = frame.querySelector('.cw-ss-pips'); pips.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
+    Object.assign(pips.style, { left: pct(930, SS_W), top: pct(1122, SS_H), width: pct(220, SS_W), height: pct(30, SS_H) });
     let wheelLock = 0;
-    host.addEventListener('wheel', ev => { ev.preventDefault(); const now = performance.now(); if (ring.spinning || ring.locking || now - wheelLock < 150) return; wheelLock = now; rotateStage(ev.deltaY > 0 || ev.deltaX > 0 ? 1 : -1); }, { passive: false });
+    frame.addEventListener('wheel', ev => { ev.preventDefault(); const now = performance.now(); if (ring.spinning || ring.locking || now - wheelLock < 140) return; wheelLock = now; rotateStage(ev.deltaY > 0 || ev.deltaX > 0 ? 1 : -1); }, { passive: false });
     let tx = null;
-    host.addEventListener('touchstart', ev => { tx = ev.touches[0].clientX; }, { passive: true });
-    host.addEventListener('touchend', ev => { if (tx == null || ring.spinning || ring.locking) return; const d = ev.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) rotateStage(d < 0 ? 1 : -1); tx = null; });
-    if (window.CWBolts) ring.bolts = window.CWBolts.attach(host.querySelector('.cw-ring-bolts'), { rate: 2.6, colors: ['#b44dff', '#d98cff', '#ff4fd8', '#7b2cff', '#ffffff', '#ff4a5a'], targets: stageRingTargets, onFlash: () => stageFlash(.35) });
+    frame.addEventListener('touchstart', ev => { tx = ev.touches[0].clientX; }, { passive: true });
+    frame.addEventListener('touchend', ev => { if (tx == null || ring.spinning || ring.locking) return; const d = ev.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) rotateStage(d < 0 ? 1 : -1); tx = null; });
+    ring.embers = startEmbers(ss.querySelector('.cw-embers'));
+    if (window.CWBolts) ring.bolts = window.CWBolts.attach(frame.querySelector('.cw-ring-bolts'), { rate: 2.4, colors: ['#b44dff', '#d98cff', '#ff4fd8', '#7b2cff', '#ffffff', '#ff4a5a'], targets: stageRingTargets, onFlash: () => stageFlash(.18) });
     ring.built = true;
-    return wheel;
+    return ss;
   }
   function startEmbers(cv) {
     // rising embers and spirit sparks over the whole screen (red from the lava below, violet from the void)
@@ -2555,7 +2588,7 @@
       const w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
       if (cv.width !== w) { cv.width = w; cv.height = h; }
       ctx.clearRect(0, 0, w, h);
-      if (P.length < 90) P.push({ x: Math.random() * w, y: h + 10, vx: (Math.random() - .5) * .6, vy: -(.6 + Math.random() * 1.8), s: .8 + Math.random() * 2.2, life: 0, max: 160 + Math.random() * 220, red: Math.random() < .62 });
+      if (P.length < 80) P.push({ x: Math.random() * w, y: h + 10, vx: (Math.random() - .5) * .6, vy: -(.5 + Math.random() * 1.6), s: .7 + Math.random() * 2, life: 0, max: 160 + Math.random() * 220, red: Math.random() < .6 });
       ctx.globalCompositeOperation = 'lighter';
       for (let i = P.length - 1; i >= 0; i--) {
         const p = P[i]; p.life++; p.x += p.vx + Math.sin((p.life + i * 13) / 22) * .45; p.y += p.vy * (ring.spinning ? 2.2 : 1);
@@ -2573,135 +2606,109 @@
   let stageFlashAt = 0;
   function stageFlash(strength = 1) {
     const f = document.querySelector('#stageSelectScreen .cw-stage-flash'); if (!f) return;
-    const now = performance.now(); if (strength < .5 && now - stageFlashAt < 1600) return; stageFlashAt = now; // ambient flashes are throttled
+    const now = performance.now(); if (strength < .5 && now - stageFlashAt < 2600) return; stageFlashAt = now; // ambient flashes are throttled
     f.style.setProperty('--fs', strength); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   }
+  // frame-local pixel geometry: mockup coords -> pixels inside .cw-ss-frame
   function stageRingGeom() {
-    const host = document.querySelector('#stageWheel .cw-ring'); if (!host) return null;
-    const w = host.clientWidth, h = host.clientHeight;
-    const Hs = Math.max(150, Math.min(h * .55, w * .36)), Ws = Hs * .27;           // side cards: tall and narrow
-    const Hf = Hs * 1.16, Wf = Math.min(Hs * 1.0, w * .44);                         // the center card: big, nearly square
-    const cy = h * .465, P = Math.max(900, w * 1.05);
-    return { host, w, h, cx: w / 2, cy, Hs, Ws, Hf, Wf, P, Sx: Ws * 1.04, push: (Wf - Ws) / 2 + Ws * .14, Kz: Hs * .06 };
+    const frame = document.querySelector('#stageSelectScreen .cw-ss-frame'); if (!frame) return null;
+    const w = frame.clientWidth, h = frame.clientHeight; if (!w) return null;
+    return { frame, w, h, sx: w / SS_W, sy: h / SS_H, P: (x, y) => [x * w / SS_W, y * h / SS_H] };
   }
-  // where card offset d sits. Cards are laid out edge to edge in SCREEN space (like the mockup), then pushed back in
-  // depth so the band bows away from you; x is converted back so perspective lands each card exactly on its slot.
-  function drumSlots(g) {
-    if (g._slots) return g._slots;
-    const sc = d => g.P / (g.P + g.Kz * d * d), gap = Math.max(4, g.Ws * .07), cs = [0];
-    let edge = g.Wf / 2 + gap * 1.4;
-    for (let k = 1; k <= 7; k++) { const w = g.Ws * sc(k); cs.push(edge + w / 2); edge += w + gap; }
-    return (g._slots = { cs, sc });
-  }
-  function drumAt(g, d) {
-    const ad = Math.abs(d), pop = ad >= 1 ? 0 : (1 - ad) * (1 - ad) * (3 - 2 * (1 - ad)) /* smoothstep */;
-    const sl = drumSlots(g), k = Math.min(6, Math.floor(ad)), t = Math.min(1, ad - k);
-    const screenOff = Math.sign(d) * (sl.cs[k] + (sl.cs[k + 1] - sl.cs[k]) * t);
-    const z = -g.Kz * d * d + pop * 40;
-    const s = g.P / (g.P - z);
-    return { x: screenOff / s, z, s, pop, ad, sx: g.cx + screenOff, sy: g.cy };
-  }
-  function stageRingPanelPos(g, i) { const q = drumAt(g, wrapD(i - ring.pos, stageOptions.length)); return { x: q.sx, y: g.cy, vis: q.ad < 5 ? 1 : 0 }; }
+  function stageRingPanelPos(g, i) { const s = ring.slots.find(s => s.k === wrapD(i - ring.pos, ssN())) || ring.slots[4]; const r = s.el.getBoundingClientRect(), f = g.frame.getBoundingClientRect(); return { x: r.left - f.left + r.width / 2, y: r.top - f.top + r.height / 2, vis: 1 }; }
   function stageRingTargets() {
     const g = stageRingGeom(); if (!g) return [];
-    const out = [], n = stageOptions.length;
-    const fw = g.Wf / 2, fh = g.Hf / 2;
-    const side = Math.random() < .5 ? -1 : 1;
-    out.push({ from: [g.cx + side * fw, g.cy + (Math.random() - .5) * fh * 1.6], to: [g.cx + side * (fw + g.Ws * (.8 + Math.random() * 1.6)), g.cy + (Math.random() - .5) * g.Hs], width: 1, depth: 5 }); // crackle off the frame
-    const d = 1 + Math.floor(Math.random() * 4), a = drumAt(g, d * side), b = drumAt(g, (d + 1) * side);
-    out.push({ from: [a.sx, g.cy - g.Hs * .5 * a.s], to: [b.sx, g.cy - g.Hs * .5 * b.s], jag: .5, depth: 5, width: .8, flash: false }); // along the band's top edge
-    if (Math.random() < .35) out.push({ from: [g.cx + (Math.random() - .5) * g.w * .5, -10], to: [g.cx + (Math.random() - .5) * fw, g.cy - fh], width: 1.8 }); // a real strike into the stage
+    const out = [], tops = SS_SLOTS.map(([, q]) => q);
+    const i = Math.floor(Math.random() * (tops.length - 1)), a = tops[i], b = tops[i + 1];
+    out.push({ from: g.P(a[1][0], a[1][1] - 6), to: g.P(b[0][0], b[0][1] - 6), jag: .6, depth: 4, width: .8, flash: false }); // arcs between frames along the band
+    const side = Math.random() < .5;
+    out.push({ from: g.P(side ? 750 : 1284, 497), to: g.P(side ? 560 - Math.random() * 300 : 1480 + Math.random() * 300, 300 + Math.random() * 450), width: 1, depth: 5 }); // crackle off the diamonds
+    if (Math.random() < .3) out.push({ from: g.P(1040, 170), to: g.P(1000 + Math.random() * 80, 232), width: 1.4, depth: 4, flash: false }); // the title gem feeds the frame
+    if (Math.random() < .25) out.push({ from: g.P(600 + Math.random() * 880, -20), to: g.P(900 + Math.random() * 280, 300 + Math.random() * 300), width: 1.8 }); // a real strike into the stage
     return out;
   }
+  function ssStep(dir, dur) {
+    ring.pos += dir;
+    const fast = dur < 110;
+    ring.slots.forEach(s => {
+      const nxt = s.other, cur = s.cur;
+      ssFill(nxt, ssAt(ring.pos + s.k), s.k);
+      nxt.style.transition = cur.style.transition = 'none';
+      nxt.style.transform = `translateX(${dir * 110}%)`; cur.style.transform = 'translateX(0)';
+      void nxt.offsetWidth;
+      const tr = `transform ${dur}ms cubic-bezier(.25,.75,.3,1)`;
+      nxt.style.transition = cur.style.transition = tr;
+      nxt.style.transform = 'translateX(0)'; cur.style.transform = `translateX(${-dir * 110}%)`;
+      s.cur = nxt; s.other = cur;
+      nxt.classList.add('live'); cur.classList.remove('live');
+    });
+    const frame = document.querySelector('#stageSelectScreen .cw-ss-frame');
+    if (frame) frame.classList.toggle('fast', fast);
+    playSfx('menuCursor', fast ? .14 : .28);
+    ssPips();
+  }
+  function ssPips() {
+    const pips = document.querySelectorAll('#stageSelectScreen .cw-ss-pips i'); const n = ssN(), i = ((ring.pos % n) + n) % n;
+    pips.forEach((p, k) => p.classList.toggle('on', k === Math.floor(i / n * 5)));
+  }
+  function ssFillAll() {
+    ring.slots.forEach(s => { ssFill(s.cur, ssAt(ring.pos + s.k), s.k); s.cur.style.transition = 'none'; s.cur.style.transform = 'translateX(0)'; s.other.style.transform = 'translateX(110%)'; s.cur.classList.add('live'); s.other.classList.remove('live'); });
+    ssPips();
+  }
+  function ss3D() {
+    // the live arena behind the skin follows the selected stage (debounced so spins don't rebuild it every step)
+    clearTimeout(ring.t3d);
+    ring.t3d = setTimeout(() => {
+      const cv = document.querySelector('#stageSelectScreen .cw-ss-3d'); if (!cv || !window.CW3D || !window.CW3D.stagePreview) { if (cv) ring.t3d = setTimeout(ss3D, 600); return; }
+      const st = ssAt(ring.pos), url = assets[st.id];
+      if (cv.dataset.url === url) { window.CW3D.stagePreview(cv, url); return; }
+      cv.classList.add('swap');
+      setTimeout(() => { cv.dataset.url = url; window.CW3D.stagePreviewZoom && window.CW3D.stagePreviewZoom(0); window.CW3D.stagePreview(cv, url, () => cv.classList.remove('swap')); }, 220);
+    }, 240);
+  }
   function stageRingGoTo(index, dur, extraTurns = 0) {
-    const n = stageOptions.length;
-    let d = wrapD(index - ring.pos, n);
-    if (extraTurns) d += n * extraTurns * (d >= 0 ? 1 : -1);
-    ring.from = ring.pos; ring.to = ring.pos + d; ring.t0 = performance.now(); ring.dur = Math.max(1, dur);
-    if (!ring.raf) ring.raf = requestAnimationFrame(stageRingFrame);
-  }
-  function stageRingRim(g) {
-    const key = `${g.w}x${g.h}`; if (ring.rimKey === key) return; ring.rimKey = key;
-    const svg = g.host.querySelector('.cw-rim'); svg.setAttribute('viewBox', `0 0 ${g.w} ${g.h}`);
-    const edge = (pad, k = 1) => { const top = [], bot = []; const last = drumAt(g, 4); const ends = last.sx - g.cx + g.Ws * last.s / 2 + 6; for (let d = -4.2; d <= 4.21; d += .05) { const q = drumAt(g, d); let off = q.sx - g.cx; if (Math.abs(d) > 4) off = Math.sign(d) * (last.sx - g.cx + (ends - last.sx + g.cx) * Math.min(1, (Math.abs(d) - 4) / .2)); const s = g.P / (g.P + g.Kz * d * d); top.push([g.cx + off, g.cy - (g.Hs / 2 + pad) * s * k]); bot.push([g.cx + off, g.cy + (g.Hs / 2 + pad) * s * k]); } return { top, bot }; };
-    const path = e => 'M' + e.top.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' L' + e.bot.reverse().map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
-    const line = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
-    svg.querySelector('.band').setAttribute('d', path(edge(g.Hs * .07)));
-    const e2 = edge(g.Hs * .11); svg.querySelector('.line1').setAttribute('d', line(e2.top));
-    svg.querySelector('.line2').setAttribute('d', line(e2.bot));
-    const dais = g.host.querySelector('.cw-dais'); const dw = Math.min(g.w * .92, g.Wf * 3.4);
-    dais.style.width = dw.toFixed(0) + 'px'; dais.style.height = (dw * .25).toFixed(0) + 'px';
-    dais.style.left = g.cx + 'px'; dais.style.top = (g.cy + g.Hf * .5 - dw * .07).toFixed(0) + 'px';
-    const pl = document.getElementById('randomStagePlaque');
-    if (pl) { pl.style.setProperty('left', g.cx + 'px', 'important'); pl.style.setProperty('top', (g.cy + g.Hf * .5 + dw * .03).toFixed(0) + 'px', 'important'); }
-    g.host.querySelectorAll('.cw-ring-nav').forEach((b, k) => { b.style.top = g.cy + 'px'; b.style.left = (g.cx + (k ? 1 : -1) * (g.Wf / 2 + 4)) + 'px'; });
-    g.host.style.perspective = g.P + 'px'; g.host.style.perspectiveOrigin = `50% ${g.cy}px`;
-  }
-  function stageRingFrame(now) {
-    ring.raf = 0;
-    const scr = document.getElementById('stageSelectScreen'); if (!scr || !scr.classList.contains('active')) return;
-    const k = Math.min(1, (now - ring.t0) / ring.dur), e = ring.dur > 1000 ? 1 - Math.pow(1 - k, 4) : 1 - Math.pow(1 - k, 3);
-    const prev = ring.pos;
-    ring.pos = ring.from + (ring.to - ring.from) * e;
-    const speed = Math.abs(ring.pos - prev);
-    const g = stageRingGeom();
-    if (g) {
-      stageRingRim(g);
-      const n = stageOptions.length;
-      ring.panels.forEach((p, i) => {
-        const d = wrapD(i - ring.pos, n), q = drumAt(g, d);
-        const vis = Math.max(0, Math.min(1, (4.7 - q.ad) / .5));
-        if (vis <= 0) { if (p.style.visibility !== 'hidden') p.style.visibility = 'hidden'; p.classList.remove('front'); return; }
-        const w = g.Ws + (g.Wf - g.Ws) * q.pop, h = g.Hs + (g.Hf - g.Hs) * q.pop;
-        p.style.visibility = 'visible';
-        p.style.width = w.toFixed(1) + 'px'; p.style.height = h.toFixed(1) + 'px';
-        p.style.left = (g.cx - w / 2).toFixed(1) + 'px'; p.style.top = (g.cy - h / 2).toFixed(1) + 'px';
-        const bob = (1 - q.pop) * Math.sin(now / 900 + i * 1.3) * 3;
-        p.style.transform = `translate3d(${q.x.toFixed(1)}px,${bob.toFixed(1)}px,${q.z.toFixed(1)}px) rotateY(${(Math.max(-5, Math.min(5, d)) * 5).toFixed(2)}deg)`;
-        p.style.zIndex = String(200 - Math.round(q.ad * 20));
-        p.style.opacity = vis.toFixed(2);
-        p.style.filter = q.pop > .5 ? '' : `brightness(${(1 - Math.min(.45, q.ad * .07)).toFixed(2)}) saturate(${(1 - Math.min(.35, q.ad * .05)).toFixed(2)})`;
-        p.style.pointerEvents = vis > .6 && !ring.spinning ? 'auto' : 'none';
-        p.classList.toggle('front', q.pop > .6);
-      });
-      g.host.classList.toggle('fast', speed > .12);
-      const fi = ((Math.round(ring.pos) % n) + n) % n;
-      if (fi !== ring.front) {
-        ring.front = fi; const st = stageOptions[fi];
-        const bd = scr.querySelector('.cw-stage-bd');
-        if (bd) { const [a, b] = bd.querySelectorAll('i'); const nxt = bd.classList.contains('alt') ? a : b; nxt.style.backgroundImage = `url('${assets[st.id]}')`; bd.classList.toggle('alt'); }
-        if (ring.spinning) playSfx('menuCursor', .25);
-      }
+    const n = ssN(), tok = ++ring.token;
+    let d = Math.round(wrapD(index - ring.pos, n)); if (extraTurns) d += n * extraTurns * (d >= 0 ? 1 : -1);
+    const steps = Math.abs(d), dir = Math.sign(d);
+    if (!steps) { ss3D(); return; }
+    // ease-out schedule: quick steps first, slowing into the landing (uniform for short moves)
+    const T = i => steps <= 4 ? Math.min(dur, steps * 150) * i / steps : dur * (1 - Math.pow(1 - i / steps, 1 / 2.6));
+    for (let i = 0; i < steps; i++) {
+      const t0 = T(i), t1 = T(i + 1), slide = Math.max(60, Math.min(360, (t1 - t0) * (steps <= 4 ? 1.4 : .95)));
+      setTimeout(() => { if (tok !== ring.token) return; ssStep(dir, slide); if (i === steps - 1) { const f = document.querySelector('#stageSelectScreen .cw-ss-frame'); setTimeout(() => f && f.classList.remove('fast'), slide); ss3D(); } }, t0);
     }
-    ring.raf = requestAnimationFrame(stageRingFrame); // keeps the cards' float and the drum animation going while the screen is up
   }
   function stageRingLand() {
-    // shockwave + strikes + flash when the drum lands (random spin, or a regular rotate)
     const g = stageRingGeom(); if (!g) return;
-    const sh = g.host.querySelector('.cw-shock'); sh.style.left = g.cx + 'px'; sh.style.top = g.cy + 'px';
+    const sh = g.frame.querySelector('.cw-shock'); const c = g.P(1015, 515); sh.style.left = c[0] + 'px'; sh.style.top = c[1] + 'px';
     sh.classList.remove('on'); void sh.offsetWidth; sh.classList.add('on');
-    if (ring.bolts) for (let i = 0; i < 5; i++) ring.bolts.strike(null, [g.cx + (Math.random() - .5) * g.Wf * .6, g.cy - g.Hf * .3], { width: 1.8 });
+    if (ring.bolts) for (let i = 0; i < 5; i++) ring.bolts.strike(g.P(700 + Math.random() * 680, -20), g.P(900 + Math.random() * 230, 330 + Math.random() * 250), { width: 1.8 });
     stageFlash(.8);
+    const c0 = g.frame.querySelector('.cw-ss-slot.c0'); c0.classList.remove('landed'); void c0.offsetWidth; c0.classList.add('landed');
   }
   function stageRingShow(index, spinning) {
-    const fresh = !ring.built || !document.querySelector('#stageWheel .cw-ring');
-    if (!stageRingBuild()) return;
-    if (fresh || !document.getElementById('stageSelectScreen').classList.contains('active')) {
-      ring.pos = index; ring.from = ring.to = ring.pos; ring.front = -1; ring.rimKey = ''; ring.locking = false;
-      const host = document.querySelector('#stageWheel .cw-ring'); host.classList.remove('intro', 'locking'); void host.offsetWidth; host.classList.add('intro');
+    const fresh = !ring.built || !document.querySelector('#stageSelectScreen .cw-ss');
+    const ss = stageRingBuild(); if (!ss) return;
+    const scr = document.getElementById('stageSelectScreen');
+    if (fresh || !scr.classList.contains('active')) {
+      ring.token++; ring.pos = index; ring.locking = false; ssFillAll();
+      ss.classList.remove('intro', 'locking'); void ss.offsetWidth; ss.classList.add('intro');
+      if (window.CW3D && window.CW3D.stagePreviewZoom) window.CW3D.stagePreviewZoom(0);
+      ss3D();
+      return;
     }
-    if (!ring.spinning) stageRingGoTo(index, spinning ? 80 : 420);
-    requestAnimationFrame(() => { if (!ring.raf) ring.raf = requestAnimationFrame(stageRingFrame); });
+    if (!ring.spinning) stageRingGoTo(index, spinning ? 80 : 300);
   }
   function stageLockIn(done) {
-    // Confirm: the front stage punches toward you, the screen flashes, STAGE LOCKED stamps in, then the versus screen
-    const host = document.querySelector('#stageWheel .cw-ring');
+    // Confirm: the arena dollies in, the big frame punches, STAGE LOCKED stamps in, then the versus screen
+    const ss = document.querySelector('#stageSelectScreen .cw-ss');
     if (ring.locking) return;
-    if (!host || state.screen !== 'stageSelect') { done(); return; }
-    ring.locking = true; host.classList.add('locking');
+    if (!ss || state.screen !== 'stageSelect') { done(); return; }
+    ring.locking = true; ss.classList.add('locking');
+    if (window.CW3D && window.CW3D.stagePreviewZoom) window.CW3D.stagePreviewZoom(1);
     playSfx('characterLock', .9); stageFlash(1);
-    if (ring.bolts) { const g = stageRingGeom(); if (g) for (let i = 0; i < 6; i++) ring.bolts.strike([g.cx + (Math.random() - .5) * g.w, -10], [g.cx, g.cy], { width: 2.2 }); }
-    setTimeout(() => { ring.locking = false; host.classList.remove('locking'); done(); }, 760);
+    const g = stageRingGeom(); if (ring.bolts && g) for (let i = 0; i < 6; i++) ring.bolts.strike(g.P(Math.random() * SS_W, -20), g.P(1015, 515), { width: 2.2 });
+    setTimeout(() => { ring.locking = false; ss.classList.remove('locking'); done(); }, 900);
   }
 
   function showBattleStageSelect() {
@@ -3043,10 +3050,6 @@
   document.getElementById('confirmBattleCharacters').addEventListener('click', showBattleStageSelect);
   document.getElementById('randomStage').addEventListener('click', randomizeStageSpin);
   document.getElementById('randomStagePlaque')?.addEventListener('click', randomizeStageSpin);
-  document.getElementById('randomStage').addEventListener('mouseenter', startStageHoverPreview);
-  document.getElementById('randomStage').addEventListener('mouseleave', () => stopStageHoverPreview(true));
-  document.getElementById('randomStage').addEventListener('focus', startStageHoverPreview);
-  document.getElementById('randomStage').addEventListener('blur', () => stopStageHoverPreview(true));
   document.getElementById('prevStage').addEventListener('click', () => rotateStage(-1));
   document.getElementById('nextStage').addEventListener('click', () => rotateStage(1));
   document.getElementById('startConfiguredBattle').addEventListener('click', startConfiguredBattle);
@@ -4814,7 +4817,8 @@
     playable: () => playableCharacters(),
     isLocked: id => isLockedCharacter(id),
     start3D: cfg => { state.fight = null; showScreen('fight'); document.getElementById('fightScreen').classList.add('engine-3d'); window.CW3D.start({ root: document.getElementById('fight3dRoot'), base: './', volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, announce: t => speakAnnouncer(t), ...cfg }); startMusic(musicForScreen('fight')); },
-    menuTone: k => playMenuTone(k)
+    menuTone: k => playMenuTone(k),
+    showStageSelect: () => showBattleStageSelect()
   };
   const on3DReady = () => {
     try { updateSelectedPanel(state.selected); if (state.screen === 'battleCharacters') { updateBattlePrimaryPreview(); updateBattleSidePreview(); } } catch (e) { console.warn(e); }
