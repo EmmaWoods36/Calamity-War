@@ -89,6 +89,7 @@ class HUD {
     this.root = el('div', 'cw3d-ui', root);
     this.cfg = cfg; this.sim = sim;
     const top = el('div', 'cw3d-top', this.root);
+    this.bottomBar = el('div', 'cw3d-bottom', this.root);   // v0.87: KANI level meters live in the bottom corners
     this.sides = [0, 1].map(s => {
       const box = el('div', `cw3d-side s${s}`, top);
       const por = el('div', 'cw3d-portrait', box); const pic = el('div', 'pic', por); el('div', 'frame', por);
@@ -96,7 +97,7 @@ class HUD {
       const label = el('div', 'cw3d-label', col, cfg.labels?.[s] || (s ? 'PLAYER 2' : 'PLAYER 1'));
       const name = el('div', 'cw3d-name', col);
       const bar = el('div', 'cw3d-hp', col); const red = el('i', 'red', bar); const fill = el('i', 'fill', bar); const num = el('b', 'num', bar);
-      const kiRow = el('div', 'cw3d-kirow', col); el('span', 'cw3d-kilabel', kiRow, 'KANI');
+      const kiRow = el('div', 'cw3d-kirow', el('div', `cw3d-bot s${s}`, this.bottomBar)); el('span', 'cw3d-kilabel', kiRow, 'KANI');
       const ki = el('div', 'cw3d-ki', kiRow); const kiFill = el('i', 'fill', ki);
       const kiNum = el('b', 'num', ki);
       const gRow = el('div', 'cw3d-grow', col); const gLabel = el('span', 'cw3d-glabel', gRow);
@@ -108,6 +109,8 @@ class HUD {
       return { box, por, pic, name, fill, red, num, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
     });
     this.timer = el('div', 'cw3d-timer', top);
+    this.stageName = el('div', 'cw3d-stagename', this.root, cfg.stageName || (cfg.stage?.id || '').replace(/([A-Z])/g, ' $1'));
+    this.logo = el('div', 'cw3d-logo', this.root);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
     this.moveNames = [el('div', 'cw3d-movename s0', this.root), el('div', 'cw3d-movename s1', this.root)]; this.moveT = [0, 0];
     this.cutinEl = el('div', 'cw3d-cutin', this.root); this.cutinArt = el('div', 'art', this.cutinEl); this.cutinText = el('div', 'txt', this.cutinEl);
@@ -315,7 +318,7 @@ function start(cfg) {
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
     paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
     poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
-    sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: cfg.meshes !== false && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
+    sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: (cfg.meshes === true || /[?&]meshes=1/.test(location.search)) && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
   // real 3D bodies (rebuilt from turnarounds) take priority over the 2.5D art when a fighter has one
   const thisCtx = ctx;
@@ -752,6 +755,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
   o.visible = m.visible; o.lunge = 0; o.tilt = 0; o.squash = 0; o.shake = 0; o.opacity = 1;
   o.flash = f.flash > 0 ? Math.min(1, f.flash / 6) : 0;
   o.light = ctx.stage.key ? ctx.stage.key.position : null;
+  o.reflect = ctx.stage.wet ? .42 : ctx.stage.biome && ctx.stage.biome.kind === 'metal' ? .22 : 0;
   o.rim = ctx.stage.rim ? (_rimO.pos = ctx.stage.rim.position, _rimO.color = ctx.stage.rim.color, _rimO) : null;
   o.scale = m.userData.rig?.formScale || 1;
   o.tint = petr ? _petrTint : null;
@@ -1155,12 +1159,13 @@ function updateCamera(dt) {
   ctx.zoomK = (ctx.zoomK || 0) + (want - (ctx.zoomK || 0)) * Math.min(1, dt * (want > (ctx.zoomK || 0) ? 7 : 2.2));
   ctx.punch = Math.max(0, (ctx.punch || 0) - dt * 2.5);
   const zoom = 1 - .2 * ctx.zoomK - .1 * ctx.punch;
-  const dist = Math.max(3.4, Math.min(13, (sep * .92 + 1.7 + Hm * 1.1 + maxY * .5) * zoom));
+  // v0.87: fighters fill most of the frame height, like the target art (reference: ~65% of the screen)
+  const dist = Math.max(2.8, Math.min(12, (sep * .66 + .55 + Hm * 1.45 + maxY * .6) * zoom));
   // lean the frame toward whoever is doing the special
   const lean = ctx.zoomK * .3 * (act[0] >= act[1] ? -1 : 1);
   mid.x += ax * lean * .5; mid.z += az * lean * .5;
-  const target = _b.set(mid.x + px * dist, .75 + Hm * .38 + sep * .05 + maxY * .45 - ctx.zoomK * .15, mid.z + pz * dist);
-  const look = _c.set(mid.x, Hm * .5 + maxY * .55, mid.z);
+  const target = _b.set(mid.x + px * dist, .5 + Hm * .4 + sep * .04 + maxY * .45 - ctx.zoomK * .12, mid.z + pz * dist);
+  const look = _c.set(mid.x, Hm * .52 + maxY * .55, mid.z);
   let k = .08;
   const shot = ctx.camShot;
   if (shot) {

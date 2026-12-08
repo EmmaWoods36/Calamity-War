@@ -16,8 +16,8 @@ const PROFILES = {
   redForest: { scatter: 'ash', shafts: '#ff6a4a', mist: '#5a1a14', motes: 'embers', frame: 'foliage' },
   ridge:    { scatter: 'pebbles', shafts: null, mist: '#8a90a0', motes: 'dust', frame: null },
   hall:     { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns' },
-  corridor: { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns' },
-  courtyard: { scatter: 'rubble', shafts: '#c8d0ff', mist: '#4a4a62', motes: 'dust', frame: 'columns' },
+  corridor: { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns', rain: true },
+  courtyard: { scatter: 'rubble', shafts: '#c8d0ff', mist: '#4a4a62', motes: 'dust', frame: 'columns', rain: true },
   village:  { scatter: 'leaves', shafts: null, mist: '#4a3a3a', motes: 'fireflies', frame: 'foliage' },
 };
 
@@ -168,8 +168,23 @@ export function buildDetail(scene, stageState, opts = {}) {
     group.add(pts); anim.push(pts);
   }
 
+  // ---- rain: thin bright streaks falling through the arena (wet stone stages)
+  if (P.rain) {
+    const N = 1400, pos = new Float32Array(N * 6), spd = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const a = r() * 6.28, rad = Math.sqrt(r()) * (ARENA_R + 7), y = r() * 11, x = Math.cos(a) * rad, z = Math.sin(a) * rad;
+      pos.set([x, y, z, x + .05, y + .42, z], i * 6); spd[i] = 11 + r() * 6; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#c8d4ff', transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending }));
+    rain.frustumCulled = false; rain.userData.rain = spd; group.add(rain); anim.push(rain);
+  }
   det.update = (dt, time) => {
     for (const o of anim) {
+      if (o.userData.rain) {
+        const p = o.geometry.attributes.position.array, sp = o.userData.rain;
+        for (let i = 0; i < sp.length; i++) { const d = sp[i] * dt; p[i * 6 + 1] -= d; p[i * 6 + 4] -= d; p[i * 6] -= d * .02; p[i * 6 + 3] -= d * .02;
+          if (p[i * 6 + 1] < 0) { p[i * 6 + 1] += 11; p[i * 6 + 4] += 11; p[i * 6] += d * .02 * 0; } }
+        o.geometry.attributes.position.needsUpdate = true; continue;
+      }
       if (o.isPoints) {
         const p = o.geometry.attributes.position, b = o.userData.base, sd = o.userData.seed, fl = o.userData.kind === 'fireflies';
         for (let i = 0; i < sd.length; i++) {

@@ -1,3 +1,16 @@
+# Calamity War v0.87 — Closer to the Target Look
+
+Date: 2026-12-08
+
+- Detailed character art is the default again. The experimental 3D Rai/Nico models stay available behind a Settings
+  switch ("Experimental 3D models"), because silhouette-rebuilt 3D can't reach the target's level of detail.
+- Fighters fill most of the screen height (camera much closer, eye-level), like the target screenshot.
+- Wet stages reflect the fighters in the floor, fading away from the feet.
+- Rain falls through the Stone Corridor and Fortress Courtyard.
+- HUD after the target screenshot: stage name under the timer, KANI LEVEL meters in the bottom corners (purple for
+  Player 1, blue for Player 2) with big diamond level counters, and the Calamity War logo at the bottom centre.
+  The controls line fades away after the first few seconds.
+
 # Calamity War v0.86 — Real 3D Rai and Nico, New Fight HUD
 
 Date: 2026-12-08

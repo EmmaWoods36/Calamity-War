@@ -114,7 +114,14 @@ export class SpriteFighter {
     // a flat silhouette cast away from the key light: the strongest cue that the fighter stands on this floor
     this.cast = new THREE.Mesh(GEO, new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .38, depthWrite: false, alphaTest: .25, fog: true }));
     this.cast.rotation.order = 'YXZ'; this.cast.renderOrder = 1;
-    scene.add(this.mesh, this.ghost, this.shadow, this.cast);
+    // wet floors mirror the fighter (fading with distance from the feet), like the reference's rain-soaked stone
+    this.refl = new THREE.Mesh(GEO, (() => { const m = palMaterial(this.u, { transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, color: this.base.clone(), fog: true });
+      if (pal) m.defines = { USE_PAL: '' };
+      const ob = m.onBeforeCompile; m.onBeforeCompile = sh => { ob(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a *= pow(clamp(1.0 - vMapUv.y * 1.6, 0.0, 1.0), 1.6) * reflK;\n#include <opaque_fragment>').replace('#include <common>', '#include <common>\nuniform float reflK;'); sh.uniforms.reflK = this.reflK; };
+      m.customProgramCacheKey = () => 'cwrefl' + (pal ? 1 : 0); return m; })());
+    this.reflK = { value: 0 };
+    this.refl.rotation.order = 'YXZ'; this.refl.renderOrder = 1; this.refl.visible = false;
+    scene.add(this.mesh, this.ghost, this.shadow, this.cast, this.refl);
     this.pose = null; this.pop = 0; this.ghostT = 0; this.flipS = 1; this.t = 0;
     preload(id, !!pal);
     this.idleTex = tex(this.key, this.set.poses.idle.src || 'idle');
@@ -192,6 +199,15 @@ export class SpriteFighter {
       this.cast.scale.set(P.w * sc * (usingPre ? -1 : flip) * .95, P.h * sc * len, 1);
       this.cast.material.opacity = .36 / (1 + Math.max(0, o.y) * .8);
     }
+    // floor reflection
+    this.refl.visible = !!o.reflect && vis;
+    if (this.refl.visible) {
+      this.refl.material.map = m.map; this.refl.material.color.copy(m.color);
+      this.refl.position.set(this.mesh.position.x, -Math.max(0, o.y) - .01, this.mesh.position.z);
+      this.refl.rotation.copy(this.mesh.rotation); this.refl.rotation.z = -this.mesh.rotation.z;
+      this.refl.scale.set(this.mesh.scale.x, -this.mesh.scale.y, 1);
+      this.reflK.value = o.reflect / (1 + Math.max(0, o.y) * 1.2);
+    }
     // ghost fade
     if (this.ghostT > 0) { this.ghostT -= o.dt; this.ghost.material.opacity = Math.max(0, this.ghostT / .11) * .55 * (o.opacity ?? 1); this.ghost.material.color.copy(m.color); if (this.ghostT <= 0) this.ghost.visible = false; }
     // contact shadow shrinks as the fighter rises
@@ -201,7 +217,7 @@ export class SpriteFighter {
     this.shadow.material.opacity = .55 / (1 + lift * .5);
   }
   dispose(scene) {
-    scene.remove(this.mesh, this.ghost, this.shadow, this.cast);
+    scene.remove(this.mesh, this.ghost, this.shadow, this.cast, this.refl);
     this.mesh.material.dispose(); this.ghost.material.dispose(); this.shadow.material.dispose(); this.shadow.geometry.dispose();
   }
 }

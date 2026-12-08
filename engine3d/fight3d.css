@@ -230,3 +230,38 @@
   .cw3d-ki{height:9px}.cw3d-ki .num{width:13px;height:13px;font-size:8px;line-height:13px}
   .cw3d-timer{font-size:30px;min-width:58px}
 }
+
+/* ================================================================ v0.87 HUD layout after the target screenshot */
+.cw3d-stagename{position:absolute;top:96px;left:50%;transform:translateX(-50%);font:700 13px 'Cinzel',serif;letter-spacing:.22em;color:#e8dcc4;text-transform:uppercase;text-shadow:0 2px 6px #000;white-space:nowrap;pointer-events:none}
+.cw3d-bottom{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;background:linear-gradient(0deg,rgba(4,2,8,.7),rgba(4,2,8,0))}
+.cw3d-bot{position:absolute;bottom:22px;width:min(40vw,560px)}
+.cw3d-bot.s0{left:110px}.cw3d-bot.s1{right:110px}
+.cw3d-bottom .cw3d-kirow{margin:0;gap:10px}
+.cw3d-bot.s1 .cw3d-kirow{flex-direction:row-reverse}
+.cw3d-bottom .cw3d-ki{flex:1;height:16px !important;width:auto !important;border:1px solid #8a5ae8;box-shadow:0 0 0 2px #120a1c,0 0 14px rgba(140,80,255,.35)}
+.cw3d-bot.s1 .cw3d-ki{border-color:#4a8ae8;box-shadow:0 0 0 2px #0a1220,0 0 14px rgba(60,140,255,.35)}
+.cw3d-bot.s1 .cw3d-ki i{background:linear-gradient(270deg,#0a3aa0,#3a8aff 60%,#c0e0ff);box-shadow:0 0 12px #3a8aff;background-size:200% 100%}
+.cw3d-bottom .cw3d-ki .num{position:absolute;top:50%;width:64px;height:64px;font:900 30px/64px 'Cinzel',serif;
+  background:radial-gradient(circle,#2a1050,#0a0414 70%);border:2px solid #b47aff;box-shadow:0 0 18px #9a4aff,inset 0 0 14px rgba(180,120,255,.5)}
+.cw3d-bot.s0 .cw3d-ki .num{left:auto;right:calc(100% + 26px)}
+.cw3d-bot.s1 .cw3d-ki .num{right:auto;left:calc(100% + 26px);border-color:#5aa0ff;box-shadow:0 0 18px #3a8aff,inset 0 0 14px rgba(90,160,255,.5);background:radial-gradient(circle,#0a2050,#040a14 70%)}
+.cw3d-bottom .cw3d-ki .num{transform:translateY(-50%) rotate(45deg)}
+.cw3d-bottom .cw3d-kilabel{font-size:11px}
+.cw3d-bot::after{content:'LEVEL';position:absolute;bottom:-16px;font:700 10px 'Cinzel',serif;letter-spacing:.2em;color:#d8c8f0}
+.cw3d-bot.s0::after{left:-86px}.cw3d-bot.s1::after{right:-86px}
+.cw3d-logo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:150px;height:62px;pointer-events:none;
+  background:url('../assets/ui/vs/logo.webp') center/contain no-repeat;opacity:.9;filter:drop-shadow(0 2px 6px #000)}
+@media (max-width:760px){
+  .cw3d-stagename{top:62px;font-size:9px}.cw3d-bottom{height:70px}
+  .cw3d-bot{bottom:12px;width:34vw}.cw3d-bot.s0{left:56px}.cw3d-bot.s1{right:56px}
+  .cw3d-bottom .cw3d-ki{height:9px !important}.cw3d-bottom .cw3d-ki .num{width:32px;height:32px;font-size:15px;line-height:32px}
+  .cw3d-bot.s0 .cw3d-ki .num{right:calc(100% + 12px)}.cw3d-bot.s1 .cw3d-ki .num{left:calc(100% + 12px)}
+  .cw3d-bot::after{display:none}.cw3d-logo{width:80px;height:34px}
+}
+.cw3d-bottom .cw3d-bot{width:38vw;max-width:540px}
+.cw3d-bottom .cw3d-kirow{display:flex;width:100%;align-items:center}
+.cw3d-help{bottom:84px !important;font-size:11px;opacity:.75}
+@media (max-width:760px){.cw3d-bottom .cw3d-bot{width:32vw}}
+/* the controls line shows at the start of a fight, then gets out of the picture */
+.cw3d-help{animation:cw3dHelpFade 9s ease forwards}
+@keyframes cw3dHelpFade{0%,70%{opacity:.75}100%{opacity:0}}
