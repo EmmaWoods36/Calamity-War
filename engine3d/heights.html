@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Calamity War — in-engine height chart</title>
+<style>html,body{margin:0;background:#120f18;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head><body>
+<script type="module">
+// In-engine height chart (v0.98). Every rigged fighter at the exact scale the fight uses (attachGLB with the same
+// height), front-on, neutral pose, feet on one floor line, orthographic camera (no perspective, so equal camera depth).
+// Measures, per fighter: head-joint height (base of the skull: compares bodies without hair), top of the model including
+// hair, and the scale factor applied to the Tripo file. Results are in window.result for tools/heights_chart.py.
+//   heights.html?ids=rai,diastre   (default: every enabled model in the index)
+import * as THREE from 'three';
+import { buildFighterModel, lookFor } from './characters3d.js';
+import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from './mesh3d.js';
+const q = new URLSearchParams(location.search);
+const W = +(q.get('w') || 1800), H = +(q.get('h') || 760), gap = +(q.get('gap') || .8);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#15121c');
+scene.add(new THREE.HemisphereLight('#c8d0ff', '#2a2018', 1.6));
+const key = new THREE.DirectionalLight('#fff2dd', 2.4); key.position.set(2, 5, 8); scene.add(key);
+const index = await meshIndexReady;
+const all = Object.keys(index).filter(k => index[k].enabled !== false && index[k].glb && !index[k].static && !/^training_dummy/.test(k));
+let ids = (q.get('ids') ? q.get('ids').split(',') : all).filter(id => glbEntry(id));
+if (q.get('sort') !== '0') ids.sort((a, b) => lookFor(a).h - lookFor(b).h);
+const res = [], v = new THREE.Vector3();
+for (const [i, id] of ids.entries()) {
+  const e = glbEntry(id), L = lookFor(id), g = await loadGLB(id, e, 5);
+  const m = buildFighterModel(id); scene.add(m);
+  m.position.x = (i - (ids.length - 1) / 2) * gap; m.rotation.y = 0;
+  attachGLB(m, g, e, L.h / 100);              // the same call and height the fight uses
+  m.updateMatrixWorld(true); updateGLB(m); m.updateMatrixWorld(true);
+  const G = m.userData.glb; let top = -1e9, bot = 1e9, hb = null;
+  G.g.traverse(o => {
+    if (o.isBone && !hb && /^head$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) hb = o;
+    if (o.isSkinnedMesh) { const n = o.geometry.attributes.position.count; for (let k = 0; k < n; k += 2) { o.getVertexPosition(k, v); o.localToWorld(v); top = Math.max(top, v.y); bot = Math.min(bot, v.y); } }
+  });
+  const hp = new THREE.Vector3(); if (hb) hb.getWorldPosition(hp);
+  res.push({ id, name: id, h: L.h, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x });
+}
+const half = (ids.length * gap) / 2 + .2, top = 2.3, bottom = -+(q.get('foot') || .25);
+const cam = new THREE.OrthographicCamera(-half, half, top, bottom, .1, 50);
+const aspect = W / H, span = (top - bottom) * aspect; cam.left = -span / 2; cam.right = span / 2;
+if (2 * half > span) { const s = (2 * half) / span; cam.left *= s; cam.right *= s; cam.top = bottom + (top - bottom) * s; }
+cam.updateProjectionMatrix(); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0);
+// floor line and 10 cm guides
+const lineM = new THREE.LineBasicMaterial({ color: '#5a5068' });
+for (let y = 0; y <= 2.3; y += .1) { const gg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(cam.left, y, -2), new THREE.Vector3(cam.right, y, -2)]); const L2 = new THREE.Line(gg, y === 0 ? new THREE.LineBasicMaterial({ color: '#d9b04a' }) : lineM); L2.material.transparent = true; L2.material.opacity = y === 0 ? 1 : (Math.round(y * 10) % 5 === 0 ? .55 : .18); scene.add(L2); }
+r.render(scene, cam);
+window.result = { res, cam: { left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom }, W, H };
+window.ready = true;
+</script></body></html>

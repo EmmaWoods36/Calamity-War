@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody } from './mesh3d.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor } from './mesh3d.js';
 import { Destruction } from './destruction.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
@@ -304,7 +304,7 @@ function ensureRenderer(root) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.className = 'cw3d-canvas';
   }
-  root.appendChild(renderer.domElement);
+  if (root) root.appendChild(renderer.domElement);
   return renderer;
 }
 
@@ -353,27 +353,31 @@ function start(cfg) {
   // real 3D bodies (rebuilt from turnarounds) take priority over the 2.5D art when a fighter has one
   const thisCtx = ctx;
   // rigged GLB models (Tripo/Meshy/Rodin/artist) are used whenever the index lists one, even with the experiment off
-  meshIndexReady.then(() => {
-    sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
-      // the training dummy's model follows the Dummy setting (shadow / ninja / stationary)
-      const gid = glbId(f);
-      const e = devGLB(gid) || glbEntry(gid); if (!e) return;
-      Promise.all([loadGLB(gid, e), physicsReady]).then(([g]) => {
-        if (ctx !== thisCtx) return;
-        const m = models[s][i]; attachGLB(m, g, e, f.H); const G = m.userData.glb;
-        // v0.97 transformation models (Dark Impulse, Pitch Black, ...): loaded in the background, swapped in by syncForm
-        for (const [form, path] of Object.entries(e.forms || {})) loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw })
-          .then(fg => { if (ctx === thisCtx) { attachGLB(m, fg, { yaw: e.yaw, height: e.height }, f.H, { form }); m.userData.formKey = null; } })
-          .catch(err => console.warn('[CW3D] form model failed:', gid, form, err));
-        if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
-        m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);       // hair / cloth / accessories (+ age-gated body)
-        m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
-        console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)');
-        reportAssets(ctx);
-      })
-        .catch(err => console.warn('[CW3D] rigged model failed, using the art instead:', f.id, err));
-    }));
-  });
+  // v0.98: models prepared during the VS screen (CW3D.prepareFight) attach right here, before the first frame is drawn,
+  // so nobody starts as a stand-in. Anything not prepared (dev links, a skipped VS screen) still loads in the background.
+  const attachBody = (s, i, f, g, e, gid) => {
+    const m = models[s][i]; if (m.userData.glbBase) return;
+    attachGLB(m, g, e, f.H); const G = m.userData.glb;
+    for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
+      const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
+      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height }, f.H, { form }); m.userData.formKey = null; } };
+      if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
+    }
+    if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
+    m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
+    physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
+      console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
+    reportAssets(ctx);
+  };
+  let attachedNow = 0;
+  const eachGLB = fn => sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { const gid = glbId(f); const e = devGLB(gid) || glbEntry(gid); if (e) fn(s, i, f, e, gid); }));
+  if (meshReadyFlag) eachGLB((s, i, f, e, gid) => { const g = glbNow(gid, e); if (g) { attachBody(s, i, f, g, e, gid); attachedNow++; } });
+  if (attachedNow) { try { renderer.compile(scene, camera); } catch (err) { /* compiles on first draw instead */ } }   // shaders now, not at FIGHT
+  meshIndexReady.then(() => eachGLB((s, i, f, e, gid) => {
+    if (models[s][i].userData.glbBase) return;
+    loadGLB(gid, e, i === 0 ? 9 : 6).then(g => { if (ctx === thisCtx) attachBody(s, i, f, g, e, gid); })
+      .catch(err => console.error('[CW3D] rigged model failed, using the art instead:', { fighter: f.id, variant: 'base', path: e.glb, reason: err.reason || String(err) }));
+  }));
   if (ctx.useMeshes) meshIndexReady.then(() => {
     sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
       if (!hasMesh(f.id) || devGLB(f.id) || glbEntry(f.id)) return;
@@ -763,7 +767,7 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // (anticipation, lunge, recoil, tilt) so single frames read as attacks and reactions.
 // ---------------------------------------------------------------------------
 // which model-index entry a fighter uses: the training dummy follows the Dummy setting (shadow / ninja / stationary)
-function glbId(f) { return f.id === 'dummy' ? 'training_dummy_' + ((ctx && ctx.cfg.dummyType) || 'shadow') : f.id; }
+function glbId(f) { return glbIdFor(f.id, ctx && ctx.cfg.dummyType); }
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
   if (m.userData.mesh3dOn || (meshReadyFlag && (glbEntry(glbId(f)) || devGLB(glbId(f)))) || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // a 3D body handles it
@@ -1381,6 +1385,33 @@ function guestStep() {
 
 
 // ---------------------------------------------------------------------------
+// v0.98 prepareFight: called by the VS screen before its 3-2-1. Downloads every rigged body the match can show (both
+// teams, bench included, plus transformation forms) and uploads their textures to the GPU, so the arena opens with the
+// real models already drawn. Rejects with err.failures = [{ id, variant, path, reason }] so the menu can offer Retry/Back.
+async function prepareFight(o = {}, onProgress) {
+  await meshIndexReady;
+  const jobs = [];
+  (o.teams || []).forEach(team => (team || []).forEach((id, i) => {
+    const gid = glbIdFor(id, o.dummyType), e = devGLB(gid) || glbEntry(gid); if (!e) return;   // no rigged model: uses its art
+    jobs.push({ id: gid, variant: 'base', path: e.glb, run: () => loadGLB(gid, e, i === 0 ? 9 : 7) });
+    for (const [form, path] of Object.entries(e.forms || {})) jobs.push({ id: gid, variant: form, path, run: () => loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw }, 4) });
+  }));
+  let done = 0; const total = jobs.length; if (onProgress) onProgress(0, total);
+  const t0 = performance.now();
+  const res = await Promise.allSettled(jobs.map(j => j.run().then(g => { done++; if (onProgress) onProgress(done, total); return g; })));
+  const failures = res.map((r, k) => r.status === 'rejected' ? { id: jobs[k].id, variant: jobs[k].variant, path: jobs[k].path, reason: (r.reason && r.reason.reason) || String(r.reason) } : null).filter(Boolean);
+  if (failures.length) { failures.forEach(f => console.error('[CW3D] fighter model failed to load', f)); const er = new Error('fighter models failed to load'); er.failures = failures; throw er; }
+  const r = ensureRenderer(null);
+  for (const x of res) x.value.scene.traverse(n => {
+    if (!n.isMesh) return;
+    for (const m of [].concat(n.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (m && m[k]) r.initTexture(m[k]);
+  });
+  const ms = Math.round(performance.now() - t0);
+  console.info('[CW3D] fight prepared:', total, 'models in', ms, 'ms');
+  return { total, ms };
+}
+
+// ---------------------------------------------------------------------------
 // Menu previews: one offscreen renderer draws rotating 3D fighters into any number of 2D canvases.
 // ---------------------------------------------------------------------------
 const pv = { list: [], renderer: null, scene: null, camera: null, models: new Map(), raf: 0, t: 0, ring: null };
@@ -1407,9 +1438,11 @@ function preview(canvas, id, opts = {}) {
   pvInit();
   let e = pv.list.find(x => x.canvas === canvas);
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
+  if (e.id !== id) e.drawn = null;   // a new fighter never inherits the previous one's last frame
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
-  // versus screen: fixed facing (yaw), small sway, no floor ring
-  e.yaw = opts.yaw; e.sway = opts.sway ?? .7; e.ring = opts.ring !== false;
+  e.glbId = opts.glbId || id; e.portrait = opts.portrait || null;
+  // facing inward (P1 looks right, P2 looks left) with only a small sway, so the pose reads; fixed yaw on request
+  e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
 }
 const PV_STANCE = { striker: 'stance', blade: 'stanceBlade', assassin: 'stanceBlade', brute: 'stanceBrute', mystic: 'stanceMystic', dummy: 'stance' };
@@ -1428,23 +1461,36 @@ function pvLoop(now) {
     // characters with art show the same picture they fight with (and the same colourway)
     pv.sprites = pv.sprites || {};
     Object.values(pv.sprites).forEach(sp => sp.update({ visible: false }));
-    if (meshReadyFlag && hasMesh(e.id)) {
-      if (!m.userData.mesh3dOn && !m.userData.meshLoading) { m.userData.meshLoading = true; loadMesh(e.id).then(d => { attachMesh(m, d); m.userData.mesh3dOn = true; }); }
+    // v0.98: the rigged model the fighter fights with; until it (or the art) is ready, the portrait with a loading badge
+    let waitMsg = null;
+    const ge = meshReadyFlag ? glbEntry(e.glbId) : null;
+    if (!meshReadyFlag) waitMsg = 'LOADING';
+    else if (ge) {
+      if (!m.userData.glbBase) {
+        const g = glbNow(e.glbId, ge);
+        if (g) attachGLB(m, g, ge, L.h / 100);
+        else {
+          if (!m.userData.glbReq) { m.userData.glbReq = true; loadGLB(e.glbId, ge, 10).catch(err => { m.userData.glbFail = true; console.error('[CW3D] preview model failed', { fighter: e.glbId, path: ge.glb, reason: err.reason || String(err) }); }); }
+          waitMsg = m.userData.glbFail ? 'MODEL FAILED TO LOAD' : 'LOADING 3D';
+        }
+      }
     } else if (spriteReadyFlag && hasSprites(e.id)) {
       const key = e.id + '|' + (e.palette % Math.max(1, paletteCount(e.id)));
       const sp = pv.sprites[key] || (pv.sprites[key] = new SpriteFighter(pv.scene, e.id, L.h / 100, '#ffffff', paletteCount(e.id) ? e.palette % paletteCount(e.id) : 0));
       if (sp.ready) {
         m.visible = false;
         sp.update({ visible: true, pose: 'idle', x: 0, y: 0, z: 0, yaw: 0, ox: e.mirror ? -1 : 1, oz: 0, camera: pv.camera, dt: .033 });
-      }
-    }
+      } else waitMsg = 'LOADING';
+    } else if (!spriteReadyFlag) waitMsg = 'LOADING';
+    if (waitMsg) { pvPortrait(e, waitMsg); continue; }
     e.angle += .012;
-    m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.35 : .35));
+    m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.6 : .6));
     pv.ring.visible = e.ring;
     const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
     const p = lerpPose(base, base, 0, ctx_pose);
     p.chest[0] += Math.sin(pv.t * 3) * .04; p.hy += Math.sin(pv.t * 3) * .01;
     applyPose(rig, p, .25, L.h / 178);
+    if (m.userData.glbBase) { m.updateMatrixWorld(true); updateGLB(m); }
     setExpression(m, 'confident', (pv.t + e.angle) % 3.4 < .1);
     for (const h of rig.hairStrands) h.pivot.rotation.x = h.rx + Math.sin(pv.t * 2 + h.len * 9) * .05;
     for (const c of rig.cloth) c.pivot.rotation.x = .06 + Math.sin(pv.t * 2 + c.base) * .04;
@@ -1459,6 +1505,20 @@ function pvLoop(now) {
   }
 }
 const ctx_pose = lerpPose(POSES.stance, POSES.stance, 0);
+// portrait stand-in for a preview whose model is still on its way (the card art, with a small status badge)
+const pvImgs = new Map();
+function pvPortrait(e, msg) {
+  const w = e.canvas.width = e.canvas.clientWidth || 300, h = e.canvas.height = e.canvas.clientHeight || 400, c = e.ctx;
+  c.clearRect(0, 0, w, h);
+  if (e.portrait) {
+    let im = pvImgs.get(e.portrait); if (!im) { im = new Image(); im.src = e.portrait; pvImgs.set(e.portrait, im); }
+    if (im.complete && im.naturalWidth) { const k = Math.min(w / im.naturalWidth, h / im.naturalHeight) * .92, iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.globalAlpha = .9; c.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); c.globalAlpha = 1; }
+  }
+  const t = performance.now() / 400, bw = Math.min(w * .8, 170), bx = (w - bw) / 2, by = h - 34;
+  c.fillStyle = 'rgba(8,8,14,.78)'; c.fillRect(bx, by, bw, 22);
+  c.fillStyle = msg.startsWith('MODEL FAILED') ? '#ff6a6a' : '#f2d48a'; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(msg + (msg.startsWith('MODEL') ? '' : '.'.repeat(1 + (Math.floor(t) % 3))), w / 2, by + 11);
+}
 
 // ---------------------------------------------------------------------------
 // Test hook: advance the paused fight n frames with a scripted P1 input (used by tools/*.py capture scripts)
@@ -1522,5 +1582,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));

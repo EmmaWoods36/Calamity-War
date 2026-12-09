@@ -11,6 +11,8 @@ const q = new URLSearchParams(location.search);
 const t1 = (q.get('p1') || 'rai').split(','), t2 = (q.get('p2') || 'goro').split(',');
 const ai = (q.get('ai') || '0,1').split(',').map(x => x === '1');
 window.result = null;
+// ?prep=1: load every model first, like the VS screen does (v0.98)
+if (q.get('prep') === '1') { const t = performance.now(); await window.CW3D.prepareFight({ teams: [t1, t2], dummyType: q.get('dummyType') || 'shadow' }); window.prepMs = performance.now() - t; }
 window.CW3D.start({
   root: document.getElementById('root'), base: '../', teams: [t1, t2], ai, aiLevel: q.get('lvl') || 'normal',
   stage: { id: q.get('sid') || null, url: '../assets/' + (q.get('stage') || 'bg_forest.jpg') }, roundSeconds: +(q.get('time') || 99), bestOf3: true,

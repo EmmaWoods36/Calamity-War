@@ -1,7 +1,7 @@
 {
  "rai": {
   "enabled": true,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glb": "rai/rai.glb",
   "yaw": 0,
   "forms": {
@@ -11,7 +11,7 @@
  },
  "nico": {
   "enabled": true,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glb": "nico/nico.glb",
   "yaw": 0
  },
@@ -19,7 +19,7 @@
   "enabled": true,
   "glb": "adrian/adrian.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "forms": {
    "elementalBlack": "adrian/adrian_elemental_black.glb"
   }
@@ -28,37 +28,37 @@
   "enabled": true,
   "glb": "shanti/shanti.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "akila": {
   "enabled": true,
   "glb": "akila/akila.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "akira": {
   "enabled": true,
   "glb": "akira/akira.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "daisuke": {
   "enabled": true,
   "glb": "daisuke/daisuke.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "baburu": {
   "enabled": true,
   "glb": "baburu/baburu.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "semuda": {
   "enabled": true,
   "glb": "semuda/semuda.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "semuda_ponytail": {
   "enabled": false,
@@ -70,57 +70,57 @@
   "enabled": true,
   "glb": "michelle/michelle.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "nikki": {
   "enabled": true,
   "glb": "nikki/nikki.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "mani": {
   "enabled": true,
   "glb": "mani/mani.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "machai": {
   "enabled": true,
   "glb": "machai/machai.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "mammon": {
   "enabled": true,
   "glb": "mammon/mammon.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "goro": {
   "enabled": true,
   "glb": "goro/goro.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
   "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
  },
  "esther": {
   "enabled": true,
   "glb": "esther/esther.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "story/cutscene character only, not playable"
  },
  "mahje": {
   "enabled": true,
   "glb": "mahje/mahje.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "malachai": {
   "enabled": true,
   "glb": "malachai/malachai.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
   "forms": {
    "pitchBlack": "malachai/malachai_pitch_black.glb"
   },
@@ -130,7 +130,7 @@
   "enabled": true,
   "glb": "diego/diego.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "forms": {
    "darkEsplanade": "diego/diego_dark_esplanade.glb"
   }
@@ -139,87 +139,87 @@
   "enabled": true,
   "glb": "danpen_tokei/danpen_tokei.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "danpen_shikake": {
   "enabled": true,
   "glb": "danpen_shikake/danpen_shikake.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "awar_aries": {
   "enabled": true,
   "glb": "awar_aries/awar_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "rose": {
   "enabled": true,
   "glb": "rose/rose.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "roger": {
   "enabled": true,
   "glb": "roger/roger.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "rikku": {
   "enabled": true,
   "glb": "rikku/rikku.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "raijin": {
   "enabled": true,
   "glb": "raijin/raijin.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
   "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
  },
  "nox_aries": {
   "enabled": true,
   "glb": "nox_aries/nox_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "pierre": {
   "enabled": true,
   "glb": "pierre/pierre.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "dammo": {
   "enabled": true,
   "glb": "dammo/dammo.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "yuta": {
   "enabled": true,
   "glb": "yuta/yuta.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "shinichi": {
   "enabled": true,
   "glb": "shinichi/shinichi.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "long coat still lifts a little with raised arms"
  },
  "seccla_aries": {
   "enabled": true,
   "glb": "seccla_aries/seccla_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
  },
  "diastre": {
   "enabled": true,
   "glb": "diastre/diastre.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), raw Tripo weights (shirtless: the cleanup pulled his forearm skin)",
   "forms": {
    "liberation": "diastre/diastre_liberation.glb"
   }
@@ -228,7 +228,7 @@
   "enabled": true,
   "glb": "training_dummy_shadow/training_dummy_shadow.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "finger joints slightly off in the auto-rig; cloak tatters lift with raised arms"
  },
  "training_dummy_stationary": {
@@ -243,14 +243,14 @@
   "enabled": true,
   "glb": "guard/guard.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "Ninja Fortress Guard"
  },
  "training_dummy_ninja": {
   "enabled": true,
   "glb": "guard/guard.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "same model as the Fortress Guard (Ninja_Fortress_Guard)"
  },
  "tenganisha": {

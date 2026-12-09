@@ -1604,7 +1604,7 @@
     renderVersusPoster(p1, p2, 'story');
     const v = document.querySelector('#readyScreen .vs4');
     if (v) { const m = v.querySelector('.vs4-mode'); if (m) m.textContent = `${item.chapter || 'STORY'} · ${item.title || ''}`; }
-    startReadyCountdown();
+    prepareThenCount(p1, p2, () => showScreen('story'));
   }
 
   function continueStory() {
@@ -1913,7 +1913,7 @@
       let cv = avatar.querySelector('canvas.cw3d-preview');
       if (!cv) { avatar.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; avatar.appendChild(cv); }
       avatar.classList.add('has-3d');
-      window.CW3D.preview(cv, id);
+      window.CW3D.preview(cv, id, { glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: selectCardSrc(id) });
     }
     const labels = ['Attack', 'Speed', 'Defense', 'Technique', 'Power'];
     document.getElementById('selectedStats').innerHTML = labels.map((l, i) => `<div>${l}<span><i style="width:${c.stats[i]}%"></i></span></div>`).join('');
@@ -2412,7 +2412,8 @@
       // Costume color picker (battle setup previews only): ◀ ▶ cycles the fighter's color slot for that side
       const side = el.id === 'battleP1PreviewArt' ? 'p1' : el.id === 'battleSidePreviewArt' ? 'p2' : null;
       const pal = side ? costumePalette(side, id) : 0;
-      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal });
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal,
+        glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: isTrainingDummyId(id) ? null : selectCardSrc(id) });
       if (side && !isTrainingDummyId(id) && window.CW3D.palettes) {
         let pick = el.querySelector('.cw3d-colorpick');
         if (!pick) {
@@ -3194,7 +3195,35 @@
     renderReadyTeam('readyP2Team', p2Team, 'p2');
     showScreen('ready');
     renderVersusPoster(p1Team, p2Team, mode);
-    startReadyCountdown();
+    prepareThenCount(p1Team, p2Team, () => showScreen('battleCharacters'));
+  }
+
+  // v0.98: the countdown only starts once the fighters' 3D models are downloaded and uploaded to the GPU (bench and
+  // transformation forms included), so the arena never opens on stand-ins. A warm (cached) match shows nothing extra;
+  // a slow one shows LOADING FIGHTERS n / m; a failure says which fighter and why, with Retry and Back.
+  function prepareThenCount(p1, p2, back) {
+    if (!(use3DEngine() && window.CW3D && window.CW3D.prepareFight)) return startReadyCountdown();
+    const v = document.querySelector('#readyScreen .vs4');
+    let box = v && v.querySelector('.vs4-load');
+    if (v && !box) { box = document.createElement('div'); box.className = 'vs4-load'; v.appendChild(box); }
+    const token = state.prepToken = (state.prepToken || 0) + 1;
+    const live = () => token === state.prepToken && screens.ready.classList.contains('active');
+    const show = (html, cls) => { if (box) { box.className = 'vs4-load' + (cls ? ' ' + cls : ''); box.innerHTML = html; } };
+    let settled = false, n = 0, total = 0;
+    const slow = setTimeout(() => { if (!settled && live()) show(`<b>LOADING FIGHTERS</b><i>${n} / ${total}</i>`, 'on'); }, 250);
+    window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType() }, (d, t) => {
+      n = d; total = t; const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
+    }).then(() => {
+      settled = true; clearTimeout(slow); if (!live()) return;
+      show('', ''); startReadyCountdown();
+    }).catch(err => {
+      settled = true; clearTimeout(slow); if (!live()) return;
+      const fails = err.failures || [];
+      const who = fails.map(f => (characters[f.id] ? characters[f.id].name : f.id) + (f.variant !== 'base' ? ` (${f.variant})` : '')).join(', ') || 'FIGHTERS';
+      show(`<b>COULDN'T LOAD ${who}</b><small>${(fails[0] && fails[0].reason) || err.message}</small><div><button type="button" data-a="retry">Retry</button><button type="button" data-a="back">Back</button></div>`, 'on fail');
+      box.querySelector('[data-a="retry"]').onclick = () => prepareThenCount(p1, p2, back);
+      box.querySelector('[data-a="back"]').onclick = () => { state.prepToken++; state.storyVersus = null; back(); };
+    });
   }
 
   function startConfiguredBattle() {

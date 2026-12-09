@@ -550,3 +550,14 @@
 .cw-clip{position:fixed;inset:0;z-index:9500;background:#000;display:grid;place-items:center}
 .cw-clip video{width:100%;height:100%;object-fit:contain;background:#000}
 .cw-clip .x{position:absolute;top:2vh;right:2vw;font:700 1.7vh 'Cinzel',serif;letter-spacing:.2em;color:#e9dcc4;background:rgba(20,12,30,.7);border:1px solid rgba(214,174,104,.5);border-radius:.5vh;padding:.7vh 1.4vh;cursor:pointer}
+
+/* v0.98: the VS screen holds its 3-2-1 until the fighters' 3D models are ready */
+.vs4-load { position: absolute; left: 50%; top: 79%; transform: translate(-50%, -50%); z-index: 9; display: none; flex-direction: column; align-items: center; gap: .5cqw;
+  padding: 1cqw 2.4cqw; background: rgba(8, 8, 14, .82); border: 1px solid rgba(242, 212, 138, .55); color: #f2d48a; font: 600 1.25cqw/1.2 system-ui, sans-serif; letter-spacing: .12em; text-align: center; }
+.vs4-load.on { display: flex; }
+.vs4-load i { font-style: normal; opacity: .8; letter-spacing: .05em; }
+.vs4-load small { max-width: 40cqw; color: #e8c9c9; font-weight: 400; letter-spacing: 0; font-size: .95cqw; }
+.vs4-load.fail { border-color: #ff6a6a; color: #ff8a8a; }
+.vs4-load div { display: flex; gap: 1cqw; margin-top: .4cqw; }
+.vs4-load button { font: 600 1.1cqw system-ui, sans-serif; padding: .45cqw 1.6cqw; background: #1c1a24; color: #f2d48a; border: 1px solid #f2d48a; cursor: pointer; }
+.vs4-load button:hover { background: #2c2836; }

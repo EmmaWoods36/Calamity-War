@@ -1,3 +1,34 @@
+# Calamity War v0.98 — Real models from the first frame, in-engine heights, Diastre fixed
+
+Date: 2026-12-09
+
+- **No more stand-ins:**
+  - The VS screen holds its 3-2-1 until every rigged body in the match is downloaded and its textures are on the GPU:
+    both teams, the bench and transformation forms. Shaders compile before the arena's first frame.
+  - The arena opens with the real models drawn. Checked on cold starts and rematches: Rai/Nico, Rai/Diastre (both
+    sides) and a 3v3 with all forms.
+  - A slow connection shows "LOADING FIGHTERS n / m". A failure names the fighter and the reason (fighter, variant,
+    path and reason are also logged), with Retry and Back.
+- **Character select shows the real 3D fighters:**
+  - Facing inward, at the same scale as the fight, with a fixed camera so heights compare.
+  - Until a model is ready, you see the fighter's card with a "LOADING 3D" badge, never the mannequin. Switching fast
+    never shows the previous fighter.
+  - Only previewed and picked fighters load (highlighted ones first), not the whole roster.
+- **Loading order:** a small priority queue (3 at once) puts base bodies ahead of transformation forms.
+  Before, Rai's two forms competed with Diastre's body, which is why Diastre stayed a stand-in.
+- **Heights:**
+  - Models are now fitted by the head joint instead of their outline, so big hair (Diastre) no longer shrinks the body.
+  - On these rigs the head joint sits at mouth level: measured at ~91% of skull height for adults and ~87.5% for
+    under-14s.
+  - New `tools/heights_chart.py` + `engine3d/heights.html` render the in-engine chart at fight scale (feet on one line,
+    orthographic camera) and list the listed and measured heights and scale factors.
+  - Listed heights marked * are estimates, not approved canon.
+- **Diastre's arm:** v0.97's surface pass in `fix_weights.py` dragged his bare forearm skin toward his hips. Diastre
+  now uses his clean raw weights. The surface pass is kept only for Raijin, Malachai and Goro (wide sleeves), and
+  everyone else is back on the v3 cleanup.
+- **Late-loading models** are now centred on their own fighter. Before, a model that attached after the fighter had
+  moved was centred in world space.
+
 # Calamity War v0.97 — Third batch, transformation models, three Rais, training dummies
 
 Date: 2026-12-09

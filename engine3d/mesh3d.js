@@ -120,13 +120,36 @@ export function devGLB(id) {
   return null;
 }
 export function glbEntry(id) { return index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null; }
-export function loadGLB(id, e = glbEntry(id)) {
+// v0.98 loading: a small priority queue (3 downloads at once). Character-select previews and the picked fighters jump
+// the line; transformation forms come after base bodies. Finished models are also kept in `ready` so a fight that was
+// prepared can attach them on its very first frame (no stand-in flash).
+const Q = { active: 0, max: 3, wait: [] }, ready = new Map(), waiting = new Map();
+function pump() {
+  while (Q.active < Q.max && Q.wait.length) {
+    Q.wait.sort((x, y) => y.prio - x.prio); const w = Q.wait.shift(); waiting.delete(w.key); Q.active++;
+    w.run().then(w.res, w.rej).finally(() => { Q.active--; pump(); });
+  }
+}
+export function glbUrl(e) { return e.dev ? new URL('../' + e.glb.replace(/^\.?\//, ''), import.meta.url).href : BASE + e.glb; }
+export function loadGLB(id, e = glbEntry(id), prio = 1) {
   const key = 'glb:' + id + ':' + e.glb;
-  if (cache.has(key)) return cache.get(key);
-  const url = e.dev ? new URL('../' + e.glb.replace(/^\.?\//, ''), import.meta.url).href : BASE + e.glb;
-  const p = gltfLoader().then(L => new Promise((res, rej) => L.load(url, res, undefined, rej)));
+  if (cache.has(key)) { const w = waiting.get(key); if (w && prio > w.prio) w.prio = prio; return cache.get(key); }
+  const url = glbUrl(e);
+  const p = new Promise((res, rej) => {
+    const w = { key, prio, res, rej, run: () => gltfLoader().then(L => new Promise((ok, bad) => L.load(url, ok, undefined, bad))) };
+    waiting.set(key, w); Q.wait.push(w); pump();
+  }).then(g => { ready.set(key, g); return g; }, err => {
+    cache.delete(key);   // so Retry really retries
+    const why = String(err && (err.message || err.type || err));
+    const er = new Error('[CW3D] model failed: ' + id + ' (' + e.glb + ') - ' + why);
+    er.fighter = id; er.path = url; er.reason = why; throw er;
+  });
   cache.set(key, p); return p;
 }
+// already downloaded and parsed? (sync)
+export function glbNow(id, e = glbEntry(id)) { return e ? ready.get('glb:' + id + ':' + e.glb) || null : null; }
+// which index entry a fighter id uses (the training dummy follows the Dummy setting)
+export function glbIdFor(id, dummyType) { return id === 'dummy' ? 'training_dummy_' + (dummyType || 'shadow') : id; }
 
 // which imported bone plays which part of our rig (names from Mixamo, Tripo, Meshy, Rodin, Blender/Rigify, VRM…)
 const SIDE = { L: /(^|[^a-z])(left|l)([^a-z]|$)|left|_l$|\.l$|^l_/i, R: /(^|[^a-z])(right|r)([^a-z]|$)|right|_r$|\.r$|^r_/i };
@@ -191,13 +214,26 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
   g.traverse(o => { if (o.isSkinnedMesh) { const sk = o.skeleton; o.bind(new THREE.Skeleton(sk.bones.map(b => map.get(b.name) || b), sk.boneInverses), o.bindMatrix); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   g.traverse(o => { if (o.isMesh && o.material) o.material = fighterMaterial(o.material); });
   // fit: canon height, feet on the floor, facing +z
-  const holder = new THREE.Group(); holder.name = 'glbHolder'; holder.add(g); model.add(holder);
+  const holder = new THREE.Group(); holder.name = 'glbHolder';
   g.rotation.y = entry.yaw || 0;
-  holder.updateMatrixWorld(true);
+  // v0.98: fit the model on its own (not yet parented), so where the fighter stands, which way it faces or a form's scale
+  // can't skew the centring or the height. (Late loads used to be centred in world space.)
+  g.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(g); const h = box.max.y - box.min.y || 1;
-  const k = (entry.height || H) * (entry.hairAllowance ?? 1.03) / h;
-  g.scale.multiplyScalar(k); holder.updateMatrixWorld(true);
+  // v0.98 height: fit by the head joint, not the outline, so big hair, horns or a raised weapon don't shrink the body.
+  // On these Tripo/Mixamo rigs the Head joint sits at about mouth level: measured on the short-haired cast (Goro, Dammo)
+  // it is ~91% of the top of the skull for adults, ~87.5% for under-14s (bigger heads for their height). With those
+  // ratios the top of the skull, not the top of the hair, lands on the fighter's listed height (tools/heights_chart.py).
+  let headB = null; g.traverse(o => { if (o.isBone && !headB && /^head$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) headB = o; });
+  let k;
+  if (headB && !entry.static && !entry.bboxFit) {
+    const hp = new THREE.Vector3(); headB.getWorldPosition(hp);
+    const hh = hp.y - box.min.y, ratio = L.age && L.age < 14 ? .875 : .91;
+    k = (entry.height || H) * ratio / Math.max(hh, 1e-3);
+  } else k = (entry.height || H) * (entry.hairAllowance ?? 1.03) / h;
+  g.scale.multiplyScalar(k); g.updateMatrixWorld(true);
   const box2 = new THREE.Box3().setFromObject(g); g.position.y -= box2.min.y; g.position.x -= (box2.min.x + box2.max.x) / 2; g.position.z -= (box2.min.z + box2.max.z) / 2;
+  holder.add(g); model.add(holder);
   holder.updateMatrixWorld(true);
   const B = mapBones(g);
   const missing = Object.entries(B).filter(([k2, v]) => !v).map(([k2]) => k2);
