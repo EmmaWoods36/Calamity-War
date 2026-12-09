@@ -15,7 +15,7 @@ import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
-import { POSES, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
+import { POSES, JOINTS, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
 import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
 import { Sim, FPS, blankInput } from './sim.js';
@@ -1505,13 +1505,11 @@ function pvLoop(now) {
     m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.45 : .45));
     pv.ring.visible = e.ring;
     if (m.userData.glbBase && e.pose === 'stance') {
-      // v0.99 character select: rigged fighters stand neutral (their rest pose, arms down), breathing, not in a fight stance
-      if (!rig.neutral) { rig.neutral = new Map(); m.traverse(o => { if (o.isObject3D && o !== m) rig.neutral.set(o, { q: o.quaternion.clone(), p: o.position.clone() }); }); }
-      for (const [o, r] of rig.neutral) { o.quaternion.copy(r.q); o.position.copy(r.p); }
-      for (const w of rig.weapons || []) w.rotateX(Math.PI / 2);   // blades hang point-down at the side, not straight out
-      const br = Math.sin(pv.t * 2.2);
-      if (rig.chest) rig.chest.rotation.x += br * .012;
-      if (rig.head) rig.head.rotation.x -= br * .008;
+      // v1.00 character select: standing ready and alive (target: a paused Kingdom Hearts menu) - arms a little out,
+      // elbows and knees soft, breathing, weight drifting from foot to foot. Procedural, so every fighter gets it.
+      if (!rig.wpn0) rig.wpn0 = (rig.weapons || []).map(w => w.quaternion.clone());
+      (rig.weapons || []).forEach((w, i) => { w.quaternion.copy(rig.wpn0[i]); w.rotateX(Math.PI / 2); });   // blades hang at the side
+      applyPose(rig, readyIdle(e.id, pv.t, L), 1, L.h / 178);
       m.updateMatrixWorld(true); updateGLB(m);
     } else {
       const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
@@ -1535,6 +1533,31 @@ function pvLoop(now) {
   }
 }
 const ctx_pose = lerpPose(POSES.stance, POSES.stance, 0);
+// v1.00 ready idle for character select. breath: in over ~40%, out over ~60% of a 3.4-4.6 s cycle (bigger fighters
+// breathe slower); a slower weight shift rolls the hips over one foot then the other; each fighter has its own phase.
+const idlePose = Object.fromEntries(JOINTS.map(j => [j, [0, 0, 0]]));
+function readyIdle(id, t, L) {
+  let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+  const period = 3.4 + Math.min(1.2, Math.max(0, ((L.h || 170) - 150) / 50)), ph = h / 997;
+  const u = ((t / period) + ph) % 1;
+  const br = u < .4 ? .5 - .5 * Math.cos(u / .4 * Math.PI) : .5 + .5 * Math.cos((u - .4) / .6 * Math.PI);   // 0..1..0
+  const sw = Math.sin((t / (period * 2.3) + ph) * Math.PI * 2);                                           // weight shift -1..1
+  const look = Math.sin((t / 7.3 + ph * 3) * Math.PI * 2);
+  const P = idlePose, set = (j, x, y, z) => { P[j][0] = x; P[j][1] = y; P[j][2] = z; };
+  P.hy = -.03 + br * .008 - Math.abs(sw) * .005; P.hx = sw * .018; P.hz = 0; P.lie = false;
+  set('hips', 0, sw * .035, -sw * .035);
+  set('spine', .04 - br * .02, -sw * .02, sw * .02);
+  set('chest', -.01 - br * .085, sw * .015, 0);                    // chest lifts on the in-breath
+  set('neck', .02 + br * .03, 0, 0);
+  set('head', -.03 + br * .01, look * .06, -sw * .015);
+  // arms a little out and forward, elbows soft; the shoulders rise and the arms float out slightly as he breathes in
+  set('uaL', -.2 - br * .05, .08, .26 + br * .06); set('faL', -.62 - br * .08, 0, 0); set('handL', .18, 0, -.12);
+  set('uaR', -.2 - br * .05, -.08, -.26 - br * .06); set('faR', -.62 - br * .08, 0, 0); set('handR', .18, 0, .12);
+  // feet a little apart, knees soft; the leg taking the weight straightens a touch
+  set('thL', -.08 - Math.max(0, -sw) * .04, .1, .08); set('shL', .16 + Math.max(0, -sw) * .08, 0, 0); set('ftL', -.08, 0, 0);
+  set('thR', -.05 - Math.max(0, sw) * .04, -.1, -.08); set('shR', .14 + Math.max(0, sw) * .08, 0, 0); set('ftR', -.09, 0, 0);
+  return P;
+}
 // portrait stand-in for a preview whose model is still on its way (the card art, with a small status badge)
 const pvImgs = new Map();
 function pvPortrait(e, msg) {

@@ -1,3 +1,16 @@
+# Calamity War v0.99.1 — Fighters stand ready and breathe in Character Select
+
+Date: 2026-12-09
+
+- The previews now stand ready instead of slack: arms a little out and forward, elbows and knees soft, feet apart.
+- They're alive the way a paused Kingdom Hearts menu is:
+  - the chest and shoulders rise on each breath (in over ~40% of the cycle, out over ~60%);
+  - the weight drifts from foot to foot, the hips rolling with it;
+  - the head turns slightly now and then.
+- Bigger fighters breathe slower (3.4 s for Rai, about 4.5 s for Diastre). Each fighter has their own timing, so two
+  previews never move in sync.
+- Procedural, so it works for every rigged fighter with no animation files.
+
 # Calamity War v0.99 — Menus and fight screen matched to the target art
 
 Date: 2026-12-09
