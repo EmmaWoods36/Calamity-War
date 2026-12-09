@@ -317,7 +317,7 @@ export function updateGLB(model, o = {}) {
   followWeapons(rig, B);
 }
 // weapons follow the model's hands (the rig's hands sit where the rig's shorter/longer arms end)
-function followWeapons(rig, B) {
+export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
     hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c);

@@ -1,0 +1,45 @@
+id,variant,enabled,file_mb,tris,materials,textures,max_tex,rigged,bones,naming,fingers,missing_std,hierarchy_errors,up_axis,facing,rest_pose,arm_deg_below_horizontal,mirror_err_pct,mirror_worst,leg_ratio,arm_ratio,head_joint_ratio,hips_ratio,bind_diff_max_deg,bind_diff_mean_deg,max_influences,weights_unnormalised_pct,arm_bound_far_pct,path,note
+rai,base,True,4.73,17250,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,64.0,0.4,UpLeg,0.43,0.259,0.842,0.525,0.0,0.0,4,0.0,1.81,rai/rai.glb,
+rai,overflow1,True,5.35,18540,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.4,4.1,Hand,0.43,0.314,0.842,0.525,0.0,0.0,4,0.0,0.0,rai/rai_overflow1.glb,
+rai,darkImpulse,True,5.53,19002,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,67.7,1.3,Hand,0.424,0.26,0.838,0.529,0.0,0.0,4,0.0,0.0,rai/rai_dark_impulse.glb,
+nico,base,True,5.51,18572,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.8,0.2,Hand,0.43,0.239,0.799,0.533,0.0,0.0,4,0.0,0.94,nico/nico.glb,
+adrian,base,True,8.91,18623,1,3,4096,True,65,mixamo,30,,,z+,x+,arms-down,68.4,0.8,Foot,0.502,0.265,0.877,0.58,0.0,0.0,4,0.0,0.41,adrian/adrian.glb,
+adrian,elementalBlack,True,6.03,18389,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,73.8,2.4,Hand,0.476,0.229,0.865,0.557,0.0,0.0,4,0.0,0.0,adrian/adrian_elemental_black.glb,
+shanti,base,True,5.65,18730,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,63.2,0.6,Hand,0.466,0.263,0.873,0.592,0.0,0.0,4,0.0,0.44,shanti/shanti.glb,
+akila,base,True,5.55,19787,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,60.5,0.5,Hand,0.343,0.219,0.725,0.455,0.0,0.0,4,0.0,0.16,akila/akila.glb,
+akira,base,True,5.05,17504,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,68.6,0.5,Hand,0.477,0.285,0.873,0.541,0.0,0.0,4,0.0,1.44,akira/akira.glb,
+daisuke,base,True,6.35,19238,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,64.5,0.4,Hand,0.437,0.259,0.799,0.51,0.0,0.0,4,0.0,0.13,daisuke/daisuke.glb,
+baburu,base,True,6.64,20451,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,62.6,0.4,UpLeg,0.471,0.275,0.877,0.584,0.0,0.0,4,0.0,0.45,baburu/baburu.glb,
+semuda,base,True,7.01,19926,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,66.2,1.9,Hand,0.475,0.244,0.873,0.596,0.0,0.0,4,0.0,0.02,semuda/semuda.glb,
+semuda_ponytail,base,False,6.2,19519,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,66.4,0.8,Foot,0.499,0.254,0.889,0.631,0.0,0.0,4,0.0,0.33,semuda/semuda_ponytail.glb,
+michelle,base,True,6.01,19551,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,64.1,0.5,Hand,0.467,0.271,0.869,0.568,0.0,0.0,4,0.0,0.1,michelle/michelle.glb,
+nikki,base,True,6.19,19784,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.8,0.7,Hand,0.471,0.274,0.877,0.572,0.0,0.0,4,0.0,0.16,nikki/nikki.glb,
+mani,base,True,6.21,19384,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,70.7,0.6,Hand,0.41,0.257,0.775,0.502,0.0,0.0,4,0.0,0.86,mani/mani.glb,
+machai,base,True,6.74,19335,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,74.4,0.9,Hand,0.502,0.266,0.885,0.58,0.0,0.0,4,0.0,0.81,machai/machai.glb,
+mammon,base,True,6.7,19757,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,67.5,0.7,Hand,0.479,0.312,0.924,0.572,0.0,0.0,4,0.0,0.89,mammon/mammon.glb,
+goro,base,True,6.2,19084,1,3,2048,True,65,mixamo,30,,,z+,y-,A,58.6,2.3,Hand,0.459,0.335,0.912,0.51,0.0,0.0,4,0.0,1.88,goro/goro.glb,wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up
+esther,base,True,6.59,19633,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.0,2.0,Foot,0.487,0.268,0.877,0.58,0.0,0.0,4,0.0,0.21,esther/esther.glb,"story/cutscene character only, not playable"
+mahje,base,True,5.96,18890,1,3,2048,True,65,mixamo,30,,,z+,y-,A,58.0,0.2,Hand,0.431,0.245,0.807,0.533,0.0,0.0,4,0.0,0.66,mahje/mahje.glb,
+malachai,base,True,5.78,19258,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,74.6,0.2,Hand,0.476,0.291,0.881,0.553,0.0,0.0,4,0.0,0.21,malachai/malachai.glb,wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up
+malachai,pitchBlack,True,6.34,19145,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.4,2.4,Hand,0.499,0.288,0.908,0.58,0.0,0.0,4,0.0,0.0,malachai/malachai_pitch_black.glb,
+diego,base,True,5.49,18496,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,65.7,0.6,Hand,0.369,0.267,0.807,0.443,0.0,0.0,4,0.0,0.53,diego/diego.glb,
+diego,darkEsplanade,True,6.33,19709,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,72.7,1.5,Hand,0.439,0.294,0.865,0.533,0.0,0.0,4,0.0,0.0,diego/diego_dark_esplanade.glb,
+danpen_tokei,base,True,5.85,18583,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.6,0.3,Hand,0.474,0.285,0.904,0.564,0.0,0.0,4,0.0,0.27,danpen_tokei/danpen_tokei.glb,
+danpen_shikake,base,True,5.69,19072,1,3,2048,True,65,mixamo,30,,,z+,y-,A,59.8,1.6,Hand,0.464,0.279,0.9,0.541,0.0,0.0,4,0.0,0.42,danpen_shikake/danpen_shikake.glb,
+awar_aries,base,True,6.58,20339,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,65.6,0.4,Hand,0.428,0.265,0.857,0.541,0.0,0.0,4,0.0,0.18,awar_aries/awar_aries.glb,
+rose,base,True,6.25,19827,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,61.9,0.1,Hand,0.499,0.262,0.908,0.588,0.0,0.0,4,0.0,0.28,rose/rose.glb,
+roger,base,True,4.98,18507,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,62.1,0.5,Hand,0.468,0.322,0.865,0.541,0.0,0.0,4,0.0,0.61,roger/roger.glb,
+rikku,base,True,5.19,18439,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,64.8,0.4,Hand,0.453,0.28,0.842,0.541,0.0,0.0,4,0.0,0.6,rikku/rikku.glb,
+raijin,base,True,6.3,19430,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,69.3,0.4,Hand,0.449,0.308,0.881,0.502,0.0,0.0,4,0.0,1.15,raijin/raijin.glb,wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up
+nox_aries,base,True,5.85,19224,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,70.0,1.1,Hand,0.413,0.255,0.865,0.521,0.0,0.0,4,0.0,0.13,nox_aries/nox_aries.glb,
+pierre,base,True,5.97,19066,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,73.8,3.1,Hand,0.42,0.281,0.865,0.51,0.0,0.0,4,0.0,0.66,pierre/pierre.glb,
+dammo,base,True,5.22,19237,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,75.6,0.2,Hand,0.467,0.284,0.896,0.553,0.0,0.0,4,0.0,0.08,dammo/dammo.glb,
+yuta,base,True,5.8,18815,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,64.6,0.4,Hand,0.376,0.267,0.756,0.479,0.0,0.0,4,0.0,0.43,yuta/yuta.glb,
+shinichi,base,True,5.63,18693,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,76.8,2.3,Hand,0.434,0.258,0.885,0.506,0.0,0.0,4,0.0,0.78,shinichi/shinichi.glb,long coat still lifts a little with raised arms
+seccla_aries,base,True,6.34,19645,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,65.9,0.8,Hand,0.468,0.271,0.885,0.557,0.0,0.0,4,0.0,0.25,seccla_aries/seccla_aries.glb,
+diastre,base,True,6.08,18797,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,66.8,1.3,Hand,0.464,0.278,0.846,0.553,0.0,0.0,4,0.0,1.33,diastre/diastre.glb,
+diastre,liberation,True,6.47,18973,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,66.2,3.4,Hand,0.505,0.295,0.885,0.58,0.0,0.0,4,0.0,1.44,diastre/diastre_liberation.glb,
+training_dummy_shadow,base,True,6.22,20440,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,70.4,3.0,Hand,0.44,0.25,0.865,0.525,0.0,0.0,4,0.0,0.57,training_dummy_shadow/training_dummy_shadow.glb,finger joints slightly off in the auto-rig; cloak tatters lift with raised arms
+training_dummy_stationary,base,True,9.84,10102,1,3,4096,True,40,mixamo,18,HeadTop_End,,y+,x-,T,1.8,4.2,Hand,0.403,0.192,0.834,0.51,0.0,0.0,4,0.0,0.0,training_dummy_stationary/training_dummy_stationary.glb,"straw post: played as a solid prop (rocks and topples, limbs not animated)"
+guard,base,True,5.01,19067,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,75.6,0.2,Hand,0.48,0.273,0.904,0.549,0.0,0.0,4,0.0,0.43,guard/guard.glb,Ninja Fortress Guard
+training_dummy_ninja,base,True,5.01,19067,1,3,2048,True,65,mixamo,30,,,z+,y-,arms-down,75.6,0.2,Hand,0.48,0.273,0.904,0.549,0.0,0.0,4,0.0,0.43,guard/guard.glb,same model as the Fortress Guard (Ninja_Fortress_Guard)

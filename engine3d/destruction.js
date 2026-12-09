@@ -12,6 +12,7 @@
 // Built to grow: collision changes, alternate terrain meshes and secondary areas plug into the same state machine.
 // =====================================================================================================
 import * as THREE from 'three';
+import { PropSet } from './props3d.js';
 
 export const STATES = ['intact', 'light', 'heavy', 'devastated'];
 // Abilities allowed to devastate a whole battlefield. Aaron's canon decides who has that scale of power, so this list
@@ -22,7 +23,7 @@ const SIZE = 32;   // metres covered by the ground damage layer (the ring plus i
 
 export class Destruction {
   constructor(scene, fx, quality = 'high') {
-    this.scene = scene; this.fx = fx; this.points = 0; this.state = 0; this.kit = null; this.stage = null;
+    this.scene = scene; this.fx = fx; this.quality = quality; this.points = 0; this.state = 0; this.kit = null; this.stage = null;
     this.debris = []; this.falling = []; this.cap = quality === 'low' ? 50 : quality === 'medium' ? 100 : 160;
     const W = quality === 'low' ? 1024 : 2048;
     this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = W; this.g = this.canvas.getContext('2d');
@@ -39,6 +40,10 @@ export class Destruction {
     this.props = [];
     if (this.kit) this.kit.destructibles.forEach(d => this.props.push(Object.assign({ broken: false, dmg: 0 }, d)));
     (stage.lanterns || []).forEach(l => this.props.push({ kind: 'lantern', pos: l.pos, radius: .6, hp: 1, broken: false, dmg: 0, l }));
+    // v1.01: authored GLB props placed for this stage (assets/props/index.json) join the same damage system
+    if (this.propSet) this.propSet.dispose();
+    this.propSet = new PropSet(this.scene, this, this.quality);
+    this.propSet.build(stage.id, this.kit ? this.kit.heightAt : undefined);
   }
   // ------------------------------------------------------------------ ground marks
   px(x) { return (x / SIZE + .5) * this.canvas.width; }
@@ -92,8 +97,9 @@ export class Destruction {
     if (!this.props) return;
     for (const p of this.props) { if (p.broken || p.kind === 'tree') continue; const d = Math.hypot(p.pos.x - x, p.pos.z - z); if (d < radius + p.radius && p.radius < 1.3) { p.dmg += power; if (p.dmg >= p.hp) this.breakProp(p, new THREE.Vector3(p.pos.x - x, 0, p.pos.z - z).normalize()); } }
   }
-  chipProp(p) { this.fx && this.fx.dust(p.pos.clone().setY(.2), .8); for (let i = 0; i < 6; i++) this.chunk(p.pos.clone().setY(.6 + Math.random()), new THREE.Vector3((Math.random() - .5) * 4, 3 + Math.random() * 2, (Math.random() - .5) * 4), .05 + Math.random() * .06, this.rubbleGeo, this.rubbleMat); }
+  chipProp(p) { if (p.kind === 'glb') return p.set.chip(p); this.fx && this.fx.dust(p.pos.clone().setY(.2), .8); for (let i = 0; i < 6; i++) this.chunk(p.pos.clone().setY(.6 + Math.random()), new THREE.Vector3((Math.random() - .5) * 4, 3 + Math.random() * 2, (Math.random() - .5) * 4), .05 + Math.random() * .06, this.rubbleGeo, this.rubbleMat); }
   breakProp(p, dir) {
+    if (p.kind === 'glb') return p.set.break(p, dir);
     p.broken = true; const kit = this.kit;
     if (p.kind === 'tree' && kit) {
       const tr = kit.trees[p.tpl]; if (!tr) return;
@@ -163,18 +169,22 @@ export class Destruction {
       if (d.sleep) continue;
       d.v.y -= 22 * dt; d.m.position.addScaledVector(d.v, dt); d.m.rotation.x += d.w.x * dt; d.m.rotation.y += d.w.y * dt; d.m.rotation.z += d.w.z * dt;
       const gy = hAt(d.m.position.x, d.m.position.z) + d.size * .5;
+      if (this.propSet && this.propSet.items.length && d.m.position.y < 6) {   // debris bounces off props still standing
+        const it = this.propSet.hit(d.m.position.x, d.m.position.z, d.size * .5);
+        if (it && d.m.position.y < it.pos.y + it.collider.h) { const n = d.m.position.clone().sub(it.pos).setY(0).normalize(); const vn = d.v.x * n.x + d.v.z * n.z; if (vn < 0) { d.v.x -= 1.6 * vn * n.x; d.v.z -= 1.6 * vn * n.z; } d.m.position.addScaledVector(n, .05); }
+      }
       if (d.m.position.y < gy) { d.m.position.y = gy; d.v.y *= -.32; d.v.x *= .55; d.v.z *= .55; d.w.multiplyScalar(.5); if (Math.abs(d.v.y) < .6 && Math.hypot(d.v.x, d.v.z) < .4) d.sleep = true; }
     }
     for (const f of this.falling) {
       if (f.land) continue;
       f.w += dt * (f.small ? 6 : 2.4) * (.3 + Math.sin(f.a) * 1.5); f.a = Math.min(f.small ? 1.45 : 1.48, f.a + f.w * dt);
       f.grp.quaternion.setFromAxisAngle(f.axis, f.a);
-      if (f.a >= (f.small ? 1.45 : 1.48)) { f.land = true; const tip = f.pos.clone().addScaledVector(f.dir, f.h * .6); if (this.fx) { this.fx.dust(tip.setY(.2), f.small ? .6 : 2.2); this.fx.dust(f.pos.clone().addScaledVector(f.dir, f.h * .3).setY(.2), f.small ? .4 : 1.5); } if (this.onLand) this.onLand(f.small ? .05 : .16); }
+      if (f.a >= (f.small ? 1.45 : 1.48)) { f.land = true; if (f.onLand) f.onLand(); const tip = f.pos.clone().addScaledVector(f.dir, f.h * .6); if (this.fx) { this.fx.dust(tip.setY(.2), f.small ? .6 : 2.2); this.fx.dust(f.pos.clone().addScaledVector(f.dir, f.h * .3).setY(.2), f.small ? .4 : 1.5); } if (this.onLand) this.onLand(f.small ? .05 : .16); }
     }
   }
   dispose() {
     this.scene.remove(this.layer); this.tex.dispose(); this.layer.geometry.dispose(); this.layer.material.dispose();
     for (const d of this.debris) this.scene.remove(d.m); for (const f of this.falling) if (!f.small) this.scene.remove(f.grp);
-    this.debris = []; this.falling = [];
+    this.debris = []; this.falling = []; if (this.propSet) { this.propSet.dispose(); this.propSet = null; }
   }
 }

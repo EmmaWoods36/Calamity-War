@@ -1,0 +1,366 @@
+// =====================================================================================================================
+// Calamity War animation system (v1.01)
+//
+// One humanoid animation pipeline for every rigged fighter.
+//
+//  * Pose sources: the procedural rig (the engine's hand-keyed poses, driven by the game's frame data) and authored
+//    clips (Mixamo / Tripo / Blender) played on their OWN skeleton. Both are read into the same neutral form, a DirPose:
+//    pelvis offset and turn, plus the direction of every limb segment, hand, foot and finger in the fighter's own space.
+//  * Retargeting by direction: each model bone is aimed along the source segment. That works across T-pose, A-pose and
+//    arms-down rests, across Mixamo and Tripo bind orientations, and at any height, because only directions are copied:
+//    a child keeps a child's limb lengths, Diastre keeps his. Root motion is scaled by hip height.
+//  * Hands: aimed AND rolled (palm orientation), fingers aimed joint by joint from clips, or curled procedurally
+//    (fist / grip / open / relaxed) when the source is the procedural rig, so strikes land with closed fists.
+//  * AnimGraph: per fighter, picks the source for each game state (character set, then style set, then default set,
+//    then procedural), crossfades between sources with per-transition times, and time-warps attack clips so the
+//    clip's contact key lands exactly on the move's first active frame: hitboxes, hit sparks, sound and damage come
+//    from the deterministic sim on that frame, so everything stays in sync by construction.
+//
+// Library: assets/anim/library.json (see docs/ANIMATION_PIPELINE.md). An empty library means every state stays
+// procedural, so nothing changes until clips are added.
+// =====================================================================================================================
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+
+// ---------------------------------------------------------------------------------------------------------------- names
+const MX = {
+  hips: 'Hips', spine: 'Spine', chest: 'Spine2', neck: 'Neck', head: 'Head', headTop: 'HeadTop_End',
+  uaL: 'LeftArm', faL: 'LeftForeArm', handL: 'LeftHand', uaR: 'RightArm', faR: 'RightForeArm', handR: 'RightHand',
+  thL: 'LeftUpLeg', shL: 'LeftLeg', ftL: 'LeftFoot', toeL: 'LeftToeBase', thR: 'RightUpLeg', shR: 'RightLeg', ftR: 'RightFoot', toeR: 'RightToeBase'
+};
+const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
+for (const s of ['Left', 'Right']) for (const f of FINGERS) for (let i = 1; i <= 4; i++) MX[`${s[0]}${f}${i}`] = `${s}Hand${f}${i}`;
+export const SEGS = [['spine', 'chest'], ['chest', 'neck'], ['neck', 'head'], ['uaL', 'faL'], ['faL', 'handL'], ['uaR', 'faR'], ['faR', 'handR'],
+  ['thL', 'shL'], ['shL', 'ftL'], ['thR', 'shR'], ['shR', 'ftR']];
+const clean = n => n.replace(/^mixamorig\d*[:_]?|^armature[|_]|^Bip0?1?[ _]|^DEF[-_]/i, '');
+
+// map a skeleton (any Mixamo-named rig: Tripo exports, Mixamo FBX/GLB) to our joint keys
+export function boneMap(root) {
+  const byName = new Map(); root.traverse(o => { if (o.isBone || o.type === 'Bone') byName.set(clean(o.name), o); });
+  const m = {}; for (const [k, n] of Object.entries(MX)) { const b = byName.get(n); if (b) m[k] = b; }
+  return m;
+}
+
+// ------------------------------------------------------------------------------------------------------------- DirPose
+export function newPose() {
+  const d = {}; for (const [a] of SEGS) d[a] = new THREE.Vector3(0, 1, 0);
+  return { hipsOff: new THREE.Vector3(), hipsQ: new THREE.Quaternion(), dirs: d, headQ: null, headDir: null,
+    toe: { L: null, R: null }, hand: { L: null, R: null }, across: { L: null, R: null }, fingers: null, curl: { L: 'relaxed', R: 'relaxed' } };
+}
+const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
+const _v1 = V(), _v2 = V(), _v3 = V(), _q1 = Q(), _q2 = Q(), _q3 = Q(), _m1 = new THREE.Matrix4();
+function cp(dst, src) { return src ? (dst || V()).copy(src) : null; }
+
+export function copyPose(src, out = newPose()) {
+  out.hipsOff.copy(src.hipsOff); out.hipsQ.copy(src.hipsQ);
+  for (const k in src.dirs) out.dirs[k].copy(src.dirs[k]);
+  out.headQ = src.headQ ? (out.headQ || Q()).copy(src.headQ) : null; out.headDir = cp(out.headDir, src.headDir);
+  for (const s of ['L', 'R']) { out.toe[s] = cp(out.toe[s], src.toe[s]); out.hand[s] = cp(out.hand[s], src.hand[s]); out.across[s] = cp(out.across[s], src.across[s]); out.curl[s] = src.curl[s]; }
+  if (src.fingers) { out.fingers = out.fingers || {}; for (const k in src.fingers) out.fingers[k] = cp(out.fingers[k], src.fingers[k]); } else out.fingers = null;
+  return out;
+}
+// blend a -> b by w (directions nlerp, pelvis slerp); optional parts fall back to whichever pose has them
+export function blendPose(a, b, w, out = newPose()) {
+  out.hipsOff.lerpVectors(a.hipsOff, b.hipsOff, w); out.hipsQ.slerpQuaternions(a.hipsQ, b.hipsQ, w);
+  for (const k in a.dirs) out.dirs[k].lerpVectors(a.dirs[k], b.dirs[k], w).normalize();
+  const mix = (x, y, o) => x && y ? (o || V()).lerpVectors(x, y, w).normalize() : (x || y) ? (o || V()).copy(w < .5 ? (x || y) : (y || x)) : null;
+  out.headDir = mix(a.headDir, b.headDir, out.headDir);
+  out.headQ = a.headQ && b.headQ ? (out.headQ || Q()).slerpQuaternions(a.headQ, b.headQ, w) : (w < .5 ? a.headQ : b.headQ);
+  if (out.headDir && w > .5 && !b.headDir) out.headDir = null;
+  for (const s of ['L', 'R']) { out.toe[s] = mix(a.toe[s], b.toe[s], out.toe[s]); out.hand[s] = mix(a.hand[s], b.hand[s], out.hand[s]); out.across[s] = mix(a.across[s], b.across[s], out.across[s]); out.curl[s] = w < .5 ? a.curl[s] : b.curl[s]; }
+  if (a.fingers && b.fingers) { out.fingers = out.fingers || {}; for (const k in a.fingers) if (b.fingers[k]) out.fingers[k] = (out.fingers[k] || V()).lerpVectors(a.fingers[k], b.fingers[k], w).normalize(); }
+  else out.fingers = w < .5 ? a.fingers : b.fingers;
+  return out;
+}
+
+// read a DirPose from a Mixamo-named skeleton. `space` is the object whose local frame is the character frame
+// (+Y up, facing +Z), `rest` the skeleton's own rest snapshot (from captureRest).
+const posOf = (b, inv, out) => b.getWorldPosition(out).applyMatrix4(inv);
+export function poseFromSkeleton(J, space, rest, out = newPose()) {
+  space.updateMatrixWorld(true); const inv = _m1.copy(space.matrixWorld).invert();
+  const sq = space.getWorldQuaternion(_q3).invert();
+  if (J.hips) {
+    posOf(J.hips, inv, out.hipsOff).sub(rest.hipsPos).divideScalar(rest.hipH);
+    J.hips.getWorldQuaternion(out.hipsQ).premultiply(sq).multiply(rest.hipsQinv);   // pelvis turn relative to its rest
+  }
+  for (const [a, b] of SEGS) if (J[a] && J[b]) out.dirs[a].copy(posOf(J[b], inv, _v1)).sub(posOf(J[a], inv, _v2)).normalize();
+  out.headQ = null;
+  out.headDir = J.head && J.headTop ? (out.headDir || V()).copy(posOf(J.headTop, inv, _v1)).sub(posOf(J.head, inv, _v2)).normalize() : null;
+  for (const s of ['L', 'R']) {
+    const ft = J['ft' + s], toe = J['toe' + s], h = J['hand' + s], mid = J[s + 'Middle1'], ix = J[s + 'Index1'], pk = J[s + 'Pinky1'];
+    out.toe[s] = ft && toe ? (out.toe[s] || V()).copy(posOf(toe, inv, _v1)).sub(posOf(ft, inv, _v2)).normalize() : null;
+    out.hand[s] = h && mid ? (out.hand[s] || V()).copy(posOf(mid, inv, _v1)).sub(posOf(h, inv, _v2)).normalize() : null;
+    out.across[s] = ix && pk ? (out.across[s] || V()).copy(posOf(pk, inv, _v1)).sub(posOf(ix, inv, _v2)).normalize() : null;
+  }
+  let any = false; out.fingers = out.fingers || {};
+  for (const s of ['L', 'R']) for (const f of FINGERS) for (let i = 1; i <= 2; i++) {
+    const a = J[s + f + i], b = J[s + f + (i + 1)];
+    if (a && b) { out.fingers[s + f + i] = (out.fingers[s + f + i] || V()).copy(posOf(b, inv, _v1)).sub(posOf(a, inv, _v2)).normalize(); any = true; }
+  }
+  if (!any) out.fingers = null;
+  return out;
+}
+export function captureRest(J, space) {
+  space.updateMatrixWorld(true); const inv = _m1.copy(space.matrixWorld).invert(), sq = space.getWorldQuaternion(Q()).invert();
+  const hipsPos = J.hips ? posOf(J.hips, inv, V()) : V();
+  const foot = Math.min(...['ftL', 'ftR', 'toeL', 'toeR'].filter(k => J[k]).map(k => posOf(J[k], inv, V()).y));
+  return { hipsPos, hipH: Math.max(.05, hipsPos.y - (Number.isFinite(foot) ? foot : 0)), hipsQinv: J.hips ? J.hips.getWorldQuaternion(Q()).premultiply(sq).invert() : Q() };
+}
+
+// read a DirPose from the engine's procedural rig (rig.all.*), in the model's frame
+export function poseFromRig(model, out = newPose()) {
+  const rig = model.userData.rig; if (!rig) return out;
+  model.updateWorldMatrix(true, false); const inv = _m1.copy(model.matrixWorld).invert();
+  const R = rig.restHipY || 1;
+  out.hipsOff.set(rig.hips.position.x / R, (rig.hips.position.y - R) / R, rig.hips.position.z / R);
+  out.hipsQ.copy(rig.hips.quaternion);
+  for (const [a, b] of SEGS) if (rig.all[a] && rig.all[b]) out.dirs[a].copy(posOf(rig.all[b], inv, _v1)).sub(posOf(rig.all[a], inv, _v2)).normalize();
+  rig.neck.getWorldQuaternion(_q1); rig.head.getWorldQuaternion(_q2); out.headQ = (out.headQ || Q()).copy(_q1.invert().multiply(_q2)); out.headDir = null;
+  for (const s of ['L', 'R']) { out.toe[s] = null; out.hand[s] = null; out.across[s] = null; }
+  out.fingers = null;
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------- apply to a model
+// aim bone b so its rest direction toward `child` points along world direction d (minimal rotation from rest)
+function aim(b, child, d) {
+  if (!b || !child || d.lengthSq() < 1e-8) return;
+  b.getWorldPosition(_v1); child.getWorldPosition(_v2);
+  const cur = _v2.sub(_v1).normalize();
+  _q1.setFromUnitVectors(cur, _v3.copy(d).normalize());
+  b.getWorldQuaternion(_q2); _q2.premultiply(_q1);
+  if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
+  b.quaternion.copy(_q3.invert().multiply(_q2));
+}
+// roll bone b about its own aim axis so the vector (p -> q) lines up with world direction `want` (projected)
+function roll(b, axisChild, p, q, want) {
+  if (!b || !axisChild || !p || !q || !want) return;
+  const ax = b.getWorldPosition(V()); ax.subVectors(axisChild.getWorldPosition(_v1), ax).normalize();
+  const cur = q.getWorldPosition(V()).sub(p.getWorldPosition(_v1));
+  cur.addScaledVector(ax, -cur.dot(ax)); const w = _v2.copy(want).addScaledVector(ax, -want.dot(ax));
+  if (cur.lengthSq() < 1e-8 || w.lengthSq() < 1e-8) return;
+  cur.normalize(); w.normalize();
+  const ang = Math.atan2(_v3.crossVectors(cur, w).dot(ax), cur.dot(w));
+  _q1.setFromAxisAngle(ax, ang); b.getWorldQuaternion(_q2).premultiply(_q1);
+  if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
+  b.quaternion.copy(_q3.invert().multiply(_q2));
+}
+const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.15, 1.35, 1.1, .5, .6], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], claw: [.6, .9, .9, .3, .5] };
+
+// target-side data, computed once per model (palm side, finger chains)
+function prep(model) {
+  const G = model.userData.glb; if (G.T) return G.T;
+  const T = G.T = { J: boneMap(G.g), palm: { L: 1, R: 1 } };
+  // palms face the body in the rest pose: decide which side of (index -> pinky) x (hand -> middle) is the palm
+  model.updateMatrixWorld(true);
+  const hips = T.J.hips ? T.J.hips.getWorldPosition(V()) : model.getWorldPosition(V());
+  for (const s of ['L', 'R']) {
+    const h = T.J['hand' + s], mid = T.J[s + 'Middle1'], ix = T.J[s + 'Index1'], pk = T.J[s + 'Pinky1']; if (!h || !mid || !ix || !pk) continue;
+    const hp = h.getWorldPosition(V()), dir = mid.getWorldPosition(V()).sub(hp), acr = pk.getWorldPosition(V()).sub(ix.getWorldPosition(V()));
+    const n = V().crossVectors(acr, dir).normalize(), toBody = hips.clone().sub(hp); toBody.y = 0;
+    T.palm[s] = n.dot(toBody) >= 0 ? 1 : -1;
+  }
+  return T;
+}
+function curlFingers(T, s, kind) {
+  const k = CURL[kind] || CURL.relaxed, h = T.J['hand' + s], mid = T.J[s + 'Middle1'], ix = T.J[s + 'Index1'], pk = T.J[s + 'Pinky1'];
+  if (!h || !mid || !ix || !pk) return;
+  const hp = h.getWorldPosition(V()), dir = mid.getWorldPosition(V()).sub(hp).normalize();
+  const palmN = V().crossVectors(pk.getWorldPosition(V()).sub(ix.getWorldPosition(_v1)), dir).normalize().multiplyScalar(T.palm[s]);
+  FINGERS.forEach(f => {
+    const thumb = f === 'Thumb';
+    for (let i = 1; i <= 3; i++) {
+      const b = T.J[s + f + i]; if (!b) continue;
+      const ang = thumb ? k[3 + (i > 1 ? 1 : 0)] : k[i - 1];
+      const nb = T.J[s + f + (i + 1)];
+      const fd = nb ? nb.getWorldPosition(V()).sub(b.getWorldPosition(_v1)).normalize() : dir;
+      const axis = V().crossVectors(fd, palmN); if (axis.lengthSq() < 1e-6) continue; axis.normalize();
+      _q1.setFromAxisAngle(axis, ang); b.getWorldQuaternion(_q2).premultiply(_q1);
+      if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
+      b.quaternion.copy(_q3.invert().multiply(_q2));
+    }
+  });
+}
+
+// drive the model's rigged body (model.userData.glb) from a DirPose
+export function applyDirPose(model, P, followWeapons) {
+  const G = model.userData.glb; if (!G) return;
+  const T = prep(model), J = T.J;
+  for (const [b, q] of G.rest) b.quaternion.copy(q);
+  G.holder.position.set(P.hipsOff.x * G.hipH, P.hipsOff.y * G.hipH, P.hipsOff.z * G.hipH);
+  model.updateWorldMatrix(true, false);
+  const mq = model.getWorldQuaternion(Q());
+  if (J.hips) {
+    J.hips.getWorldQuaternion(_q2);                                   // rest world orientation
+    const want = mq.clone().multiply(P.hipsQ).multiply(mq.clone().invert()).multiply(_q2);
+    if (J.hips.parent) J.hips.parent.getWorldQuaternion(_q3); else _q3.identity();
+    J.hips.quaternion.copy(_q3.invert().multiply(want));
+  }
+  const W = d => _v3.copy(d).transformDirection(model.matrixWorld);
+  for (const [a, b] of SEGS) aim(J[a], J[b], W(P.dirs[a]).clone());
+  if (P.headDir && J.head && J.headTop) aim(J.head, J.headTop, W(P.headDir).clone());
+  else if (P.headQ && J.head) J.head.quaternion.multiply(P.headQ);
+  for (const s of ['L', 'R']) {
+    if (P.toe[s]) aim(J['ft' + s], J['toe' + s], W(P.toe[s]).clone());
+    if (P.hand[s]) aim(J['hand' + s], J[s + 'Middle1'], W(P.hand[s]).clone());
+    if (P.across[s]) roll(J['hand' + s], J[s + 'Middle1'], J[s + 'Index1'], J[s + 'Pinky1'], W(P.across[s]).clone());
+    if (P.fingers) { for (const f of FINGERS) for (let i = 1; i <= 2; i++) { const d = P.fingers[s + f + i]; if (d) aim(J[s + f + i], J[s + f + (i + 1)], W(d).clone()); } }
+    else curlFingers(T, s, P.curl[s]);
+  }
+  G.holder.updateMatrixWorld(true);
+  if (followWeapons) followWeapons();
+}
+
+// ------------------------------------------------------------------------------------------------------------- library
+// assets/anim/library.json:
+//   { "sources": { "<srcId>": { "file": "assets/anim/clips/x.fbx" } },
+//     "clips":   { "<clipId>": { "src": "<srcId>", "clip": "<name in file>", "loop": true,
+//                                "keys": { "contact": 0.42, "recover": 0.62 } } },          // attack timing (seconds)
+//     "sets":    { "default": { "idle": "<clipId>", ... }, "brawler": { "inherit": "default", ... },
+//                  "rai": { "inherit": "blade", "move:voidCalamity": "<clipId>" } } }
+// Set resolution for a fighter: its id, then its fighting style (look.arch), then "default". A state with no clip
+// anywhere stays procedural.
+const fbxLoader = () => import('three/addons/loaders/FBXLoader.js').then(m => new m.FBXLoader());
+const gltfLoader = () => import('three/addons/loaders/GLTFLoader.js').then(m => new m.GLTFLoader());
+export const LIB = { ready: false, man: { sources: {}, clips: {}, sets: {} }, src: new Map(), loading: new Map() };
+let libPromise = null;
+export function loadLibrary(url) {
+  if (libPromise) return libPromise;
+  const u = url || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('animlib')) || new URL('../assets/anim/library.json', import.meta.url).href;
+  libPromise = fetch(u).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { LIB.man = j; LIB.base = new URL('.', new URL(u, location.href)).href; } LIB.ready = true; return LIB; });
+  return libPromise;
+}
+export function setFor(id, arch) {
+  const S = LIB.man.sets || {}, out = {};
+  const chain = []; const add = k => { if (!k || chain.includes(k) || !S[k]) return; chain.push(k); add(S[k].inherit); };
+  add(id); add(arch); add('default');
+  for (const k of chain.reverse()) Object.assign(out, S[k]);
+  delete out.inherit; return out;
+}
+// load (once) the skeleton + clips of a source file
+export function loadSource(srcId) {
+  if (LIB.loading.has(srcId)) return LIB.loading.get(srcId);
+  const s = LIB.man.sources[srcId]; if (!s) return Promise.resolve(null);
+  const url = new URL(s.file, LIB.base || location.href).href;
+  const p = (/\.fbx$/i.test(s.file) ? fbxLoader().then(L => L.loadAsync(url)).then(o => ({ scene: o, animations: o.animations || [] }))
+    : gltfLoader().then(L => L.loadAsync(url)))
+    .then(g => { const rec = { id: srcId, scene: g.scene, clips: new Map((g.animations || []).map(c => [c.name, c])) }; LIB.src.set(srcId, rec); return rec; })
+    .catch(err => { console.error('[CW3D anim] source failed', srcId, url, err); return null; });
+  LIB.loading.set(srcId, p); return p;
+}
+export function preloadFor(id, arch) {
+  return loadLibrary().then(() => { const set = setFor(id, arch); const srcs = new Set(Object.values(set).map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
+}
+
+// a private copy of a source skeleton for one fighter (clips are sampled on it, then read as a DirPose)
+class SourceRig {
+  constructor(rec) {
+    this.root = new THREE.Group(); this.obj = cloneSkinned(rec.scene); this.root.add(this.obj);
+    this.obj.traverse(o => { if (o.isMesh) o.visible = false; });
+    this.J = boneMap(this.obj); this.mixer = new THREE.AnimationMixer(this.obj); this.actions = new Map();
+    this.root.updateMatrixWorld(true); this.rest = captureRest(this.J, this.root);
+    // face +Z: Mixamo exports face +Z already; correct any other facing from the toes
+    const toe = V(); for (const s of ['L', 'R']) if (this.J['ft' + s] && this.J['toe' + s]) toe.add(this.J['toe' + s].getWorldPosition(V()).sub(this.J['ft' + s].getWorldPosition(V())));
+    toe.y = 0; if (toe.lengthSq() > 1e-8) { this.root.rotation.y = Math.atan2(-toe.x, toe.z); this.root.updateMatrixWorld(true); this.rest = captureRest(this.J, this.root); }
+  }
+  sample(clip, t, out) {
+    let a = this.actions.get(clip); if (!a) { a = this.mixer.clipAction(clip); a.play(); this.actions.set(clip, a); }
+    for (const [c, x] of this.actions) x.weight = c === clip ? 1 : 0;
+    a.time = Math.max(0, Math.min(clip.duration, t)); this.mixer.update(0);
+    return poseFromSkeleton(this.J, this.root, this.rest, out);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------ AnimGraph
+// Game state -> animation state names (also the keys a set may define)
+export function animState(f) {
+  switch (f.state) {
+    case 'stand': case 'idle': return f.crouch ? 'crouch' : f.guarding ? 'guard' : f.walk ? (Math.sign(f.walk) > 0 ? 'walk_forward' : 'walk_back') : 'idle';
+    case 'walk': return 'walk_forward';
+    case 'dash': case 'rushing': return 'dash'; case 'backdash': return 'backdash'; case 'side': return 'sidestep';
+    case 'jumpsquat': return 'jump_start'; case 'air': return f.vy > 0 ? 'jump' : 'fall'; case 'land': return 'land';
+    case 'block': return f.crouch ? 'crouch_guard' : 'guard';
+    case 'hit': return f.hitHeight === 'high' ? 'hit_high' : f.hitHeight === 'low' ? 'hit_low' : 'hit_mid';
+    case 'launched': return 'launched'; case 'thrown': return 'thrown'; case 'down': return 'down'; case 'ko': return 'ko'; case 'getup': return 'getup';
+    case 'charge': return 'charge'; case 'throwing': return 'throw'; case 'attack': return 'attack';
+    case 'victory': return 'victory'; case 'intro': return 'intro';
+    default: return f.state || 'idle';
+  }
+}
+// crossfade times (seconds) by destination state; hits cut in fast, recoveries ease out
+const FADE = { attack: .05, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
+  idle: .16, walk_forward: .14, walk_back: .14, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12 };
+// when a set has no clip for a specific state, try the broader one before falling back to the procedural rig
+const BROADER = { hit_high: 'hit', hit_mid: 'hit', hit_low: 'hit', crouch_guard: 'crouch', jump: 'air', fall: 'air', backdash: 'dash', jump_start: 'land', select_idle: 'idle' };
+const ARMED = /blade|sword|katana|odachi|scythe|spear|staff|bow|dual/i;
+
+export class AnimGraph {
+  constructor(model, id, look = {}) {
+    this.model = model; this.id = id; this.arch = look.arch || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
+    this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
+    this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
+    loadLibrary().then(() => { this.set = setFor(id, this.arch); });
+  }
+  clipFor(state, f) {
+    if (!this.set) return null;
+    const mv = state === 'attack' ? f.move : null;
+    const id = (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
+      (state === 'attack' ? this.set[attackClass(f)] : this.set[BROADER[state]]);
+    const C = id && LIB.man.clips[id]; if (!C) return null;
+    const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); return null; }
+    const clip = rec.clips.get(C.clip); if (!clip) return null;
+    let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
+    return { C, clip, sr };
+  }
+  // clip time for this frame; attacks are warped onto the move's frame data (startup -> contact, active -> recover)
+  clipTime(state, f, c, dt) {
+    const d = c.clip.duration;
+    if (state === 'attack' && f.moves) {
+      const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
+      const [s, a, r] = fs, mf = f.mf || 0, k = c.C.keys || {};
+      const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
+      return mf < s ? (mf / Math.max(1, s)) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.min(1, (mf - s - a) / Math.max(1, r)) * (d - tr);
+    }
+    this.clock += dt * (c.C.speed || 1);
+    return c.C.loop ? this.clock % d : Math.min(this.clock, d);
+  }
+  curlFor(state, f) {
+    if (this.armed) return 'grip';
+    if (state === 'attack') { const a = f.moves?.[f.move]?.anim || ''; return /blast|beam|install|charge|parry|lotus/.test(a) ? 'open' : /grab|throw/.test(a) ? 'claw' : 'fist'; }
+    if (/guard|crouch_guard|charge/.test(state)) return 'fist';
+    if (/hit|launched|thrown|down|ko/.test(state)) return 'open';
+    return 'relaxed';
+  }
+  // per render frame, after the procedural rig has been posed for this frame
+  update(f, dt, followWeapons, opts = {}) {
+    const state = opts.state || animState(f);
+    const c = opts.procedural ? null : this.clipFor(state, f);
+    const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : '') + '|' + (c ? c.C.clip : 'rig');
+    if (key !== this.key) {
+      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = FADE[state] ?? .12; }
+      if (!this.key || state !== this.key.split('|')[0]) this.clock = 0;
+      this.key = key;
+    }
+    let P;
+    if (c) {
+      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose);
+      // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
+      if (c.C.root !== 'keep') { P.hipsOff.x = 0; P.hipsOff.z = 0; }
+    }
+    else P = poseFromRig(this.model, this.rigPose);
+    const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
+    if (this.fade < 1 && this.from) { this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
+    copyPose(P, this.cur);
+    applyDirPose(this.model, P, followWeapons);
+    return !!c;
+  }
+}
+function attackClass(f) {
+  const m = f.moves?.[f.move]; if (!m) return 'attack_light';
+  if (m.cost || /ult|super/i.test(f.move)) return 'attack_super';
+  if (m.proj || /blast|beam/.test(m.anim || '')) return 'attack_special';
+  if (m.grab || /grab|throw/.test(m.anim || '')) return 'attack_grab';
+  if (m.air) return 'attack_air';
+  if ((m.pow || 1) >= 1.3 || (m.dmg || 0) >= 14) return m.limb && /^ft|^sh|^th/.test(m.limb) ? 'attack_heavy_kick' : 'attack_heavy';
+  return m.limb && /^ft|^sh|^th/.test(m.limb) ? 'attack_light_kick' : 'attack_light';
+}

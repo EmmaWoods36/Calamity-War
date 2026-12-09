@@ -7,7 +7,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor } from './mesh3d.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons } from './mesh3d.js';
+import { AnimGraph, preloadFor } from './animlib.js';
+import { preloadStageProps } from './props3d.js';
 import { Destruction } from './destruction.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
@@ -1153,14 +1155,17 @@ function updateModels(dt) {
         m.updateMatrixWorld(true);
         const U = m.userData, cp = U.clips, mv = f.state === 'attack' ? f.moves[f.move] : null;
         let clipOn = false;
+        if (f.state === 'attack' && (U.lastMf === undefined || f.mf < U.lastMf || U.lastMove !== f.move)) U.atkSerial = (U.atkSerial || 0) + 1;
+        U.lastMf = f.state === 'attack' ? f.mf : undefined; U.lastMove = f.move; f.atkSerial = U.atkSerial;
         if (cp && cp.count) {
-          if (f.state === 'attack' && (U.lastMf === undefined || f.mf < U.lastMf || U.lastMove !== f.move)) U.atkSerial = (U.atkSerial || 0) + 1;
-          U.lastMf = f.state === 'attack' ? f.mf : undefined; U.lastMove = f.move;
           const st = clipState(f, mv), fs = f.fs || (mv ? [mv.s, mv.a, mv.r] : null);
           clipOn = cp.play(st, { move: f.move, frames: /light|heavy|special|throw/.test(st) && fs ? fs[0] + fs[1] + fs[2] : 0, serial: f.state === 'attack' ? U.atkSerial : 0 });
           cp.update(dt);
         }
-        updateGLB(m, { clip: clipOn });
+        // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
+        // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
+        if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
+        else (U.anim || (U.anim = new AnimGraph(m, f.id, lookFor(f.id)))).update(f, dt, () => followWeapons(U.rig, U.glb.B));
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);
@@ -1410,13 +1415,17 @@ async function prepareFight(o = {}, onProgress) {
     jobs.push({ id: gid, variant: 'base', path: e.glb, run: () => loadGLB(gid, e, i === 0 ? 9 : 7) });
     for (const [form, path] of Object.entries(e.forms || {})) jobs.push({ id: gid, variant: form, path, run: () => loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw }, 4) });
   }));
+  // animation clips this matchup uses (their sets in assets/anim/library.json) load with the models, before the countdown
+  const animIds = [...new Set((o.teams || []).flat().filter(Boolean))];
+  if (o.stageId) jobs.push({ id: 'props', variant: o.stageId, path: 'assets/props/index.json', run: () => preloadStageProps(o.stageId) });   // authored stage props
+  if (animIds.length) jobs.push({ id: 'anim', variant: 'clips', path: 'assets/anim/library.json', run: () => Promise.all(animIds.map(id => preloadFor(id, lookFor(id).arch))) });
   let done = 0; const total = jobs.length; if (onProgress) onProgress(0, total);
   const t0 = performance.now();
   const res = await Promise.allSettled(jobs.map(j => j.run().then(g => { done++; if (onProgress) onProgress(done, total); return g; })));
   const failures = res.map((r, k) => r.status === 'rejected' ? { id: jobs[k].id, variant: jobs[k].variant, path: jobs[k].path, reason: (r.reason && r.reason.reason) || String(r.reason) } : null).filter(Boolean);
   if (failures.length) { failures.forEach(f => console.error('[CW3D] fighter model failed to load', f)); const er = new Error('fighter models failed to load'); er.failures = failures; throw er; }
   const r = ensureRenderer(null);
-  for (const x of res) x.value.scene.traverse(n => {
+  for (const x of res) if (x.value && x.value.scene) x.value.scene.traverse(n => {
     if (!n.isMesh) return;
     for (const m of [].concat(n.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (m && m[k]) r.initTexture(m[k]);
   });
@@ -1510,7 +1519,8 @@ function pvLoop(now) {
       if (!rig.wpn0) rig.wpn0 = (rig.weapons || []).map(w => w.quaternion.clone());
       (rig.weapons || []).forEach((w, i) => { w.quaternion.copy(rig.wpn0[i]); w.rotateX(Math.PI / 2); });   // blades hang at the side
       applyPose(rig, readyIdle(e.id, pv.t, L), 1, L.h / 178);
-      m.updateMatrixWorld(true); updateGLB(m);
+      m.updateMatrixWorld(true);
+      (m.userData.anim || (m.userData.anim = new AnimGraph(m, e.id, L))).update({ state: 'stand' }, .033, () => followWeapons(rig, m.userData.glb.B), { state: 'select_idle', curl: 'relaxed' });
     } else {
       const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
       const p = lerpPose(base, base, 0, ctx_pose);
@@ -1635,5 +1645,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.01' };
 window.dispatchEvent(new Event('cw3d-ready'));

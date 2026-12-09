@@ -3356,7 +3356,7 @@
     const show = (html, cls) => { if (box) { box.className = 'vs4-load' + (cls ? ' ' + cls : ''); box.innerHTML = html; } };
     let settled = false, n = 0, total = 0;
     const slow = setTimeout(() => { if (!settled && live()) show(`<b>LOADING FIGHTERS</b><i>${n} / ${total}</i>`, 'on'); }, 250);
-    window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType() }, (d, t) => {
+    window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType(), stageId: state.battle.stage }, (d, t) => {
       n = d; total = t; const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
     }).then(() => {
       settled = true; clearTimeout(slow); if (!live()) return;
