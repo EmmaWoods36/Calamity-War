@@ -66,6 +66,12 @@ LOOKS.awar = LOOKS.awar_aries;
 LOOKS.handler = LOOKS.tenganisha;
 LOOKS.danpen = LOOKS.danpen_shikake;
 LOOKS.training_dummy_shadow = LOOKS.dummy;
+// Kekkushin (creator-approved training dummy, replaces the shadow dummy): matte-black body, electric-blue eyes, golden-orange
+// mouth; black steam is emitted at runtime (fight3d.js). This look is the stand-in body until the Kekkushin model is
+// delivered; its own GLB then replaces it (assets/models3d/index.json "training_dummy_kekkushin").
+LOOKS.training_dummy_kekkushin = Object.assign({}, LOOKS.dummy, { skin: '#0a0a0c', top: { color: '#0a0a0c', type: 'bare' }, pants: { color: '#09090b', baggy: .9 },
+  boots: '#070709', aura: '#2ad4ff', eyeGlow: '#2ad4ff', mouthGlow: '#ffa21a', matte: true });
+export function hasLook(id) { return !!LOOKS[id]; }
 
 export function lookFor(id) { return LOOKS[id] || LOOKS.ambusher; }
 
@@ -260,6 +266,7 @@ export function buildFighterModel(id, palette = 0) {
       continue;
     }
     if (L.shades) continue;
+    if (L.eyeGlow) { face.eyes.push(part(head, sphere(hr * .15, 12, 10), glowMat(L.eyeGlow, 4), [sx * hr * .32, hr * 1.0, hr * .82], [0, 0, 0], [1.25, .7, .45], false)); continue; }
     face.eyes.push(part(head, sphere(hr * .19, 12, 10), eyeWhite, [sx * hr * .33, hr * 1.0, hr * .80], [0, 0, 0], [1.0, 1.25, .45], false));
     face.eyes.push(part(head, sphere(hr * .12, 10, 8), toon(eyeColor), [sx * hr * .32, hr * .98, hr * .86], [0, 0, 0], [1, 1.3, .4], false));
     face.brows.push({ sx, m: part(head, box(hr * .38, hr * .06, hr * .05), toon(L.hair.color === '#e4e9f2' || L.hair.color === '#f2ead8' || L.hair.color === '#a9a9ad' ? '#5a5a60' : '#141010'), [sx * hr * .33, hr * 1.25, hr * .83], [0, 0, sx * -.18], [1, 1, 1], false) });
@@ -270,10 +277,11 @@ export function buildFighterModel(id, palette = 0) {
   // Mouth: line (neutral), teeth (grit), open (shout/surprise), arc (smile / smirk)
   if (L.hair.style !== 'hood') {
     const mouth = new THREE.Group(); mouth.position.set(0, hr * .45, hr * .78); head.add(mouth);
-    face.line = part(mouth, box(hr * .25, hr * .04, hr * .05), toon('#2a1414'), [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
+    face.line = part(mouth, box(hr * (L.mouthGlow ? .42 : .25), hr * (L.mouthGlow ? .07 : .04), hr * .05), L.mouthGlow ? glowMat(L.mouthGlow, 3.2) : toon('#2a1414'), [0, 0, 0], [0, 0, 0], [1, 1, 1], false);
     face.open = part(mouth, sphere(hr * .13, 10, 8), toon('#3a0a10'), [0, -hr * .03, -.004], [0, 0, 0], [1.15, .8, .35], false);
     face.teeth = part(mouth, box(hr * .27, hr * .075, hr * .04), toon('#f4f2ee'), [0, 0, .003], [0, 0, 0], [1, 1, 1], false);
     face.smile = part(mouth, new THREE.TorusGeometry(hr * .13, hr * .022, 4, 12, Math.PI * .8), toon('#2a1414'), [0, hr * .1, 0], [0, 0, Math.PI * 1.1], [1, .7, 1], false);
+    if (L.mouthGlow) face.open.material = face.teeth.material = face.smile.material = glowMat(L.mouthGlow, 3.2);
     face.open.visible = face.teeth.visible = face.smile.visible = false;
     rig.face = face;
   }
@@ -360,7 +368,9 @@ export function buildFighterModel(id, palette = 0) {
   rig.weapons = [];
   if (L.weapon) buildWeapon(rig, L, H, chest, hips, torsoL);
 
-  if (L.mannequin) root.traverse(o => { if (o.isMesh && o.material !== outlineMat()) o.material = toon('#3a3a46', { emissive: new THREE.Color('#0a0a14') }); });
+  if (L.mannequin && !L.matte) root.traverse(o => { if (o.isMesh && o.material !== outlineMat()) o.material = toon('#3a3a46', { emissive: new THREE.Color('#0a0a14') }); });
+  // Kekkushin: one matte-black material for the whole body; the glowing eyes and mouth keep their own
+  if (L.matte) { const mat = new THREE.MeshStandardMaterial({ color: '#0b0b0d', roughness: 1, metalness: 0 }); root.traverse(o => { if (o.isMesh && o.material !== outlineMat() && !o.material.userData?.glow && !(o.material.isMeshBasicMaterial)) o.material = mat; }); }
 
   // Rest-state record for pose blending
   rig.all = {};

@@ -256,5 +256,12 @@
  "tenganisha": {
   "enabled": false,
   "note": "not installed: Tripo auto-rig misplaced both hand joints (right hand at the knee); needs a re-rig"
+ },
+ "training_dummy_kekkushin": {
+  "enabled": false,
+  "glb": "training_dummy_kekkushin/training_dummy_kekkushin.glb",
+  "yaw": 0,
+  "source": "awaiting the creator-approved Kekkushin model (Amber / Aaron)",
+  "note": "replaces the shadow dummy; until the GLB is delivered the procedural stand-in body is used (matte black, electric-blue eyes, golden-orange mouth); black steam from head, hands, elbows and feet is added at runtime"
  }
 }

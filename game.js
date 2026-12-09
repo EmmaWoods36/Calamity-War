@@ -78,20 +78,22 @@
   };
 
   // v0.97: three dummies - shadow, ninja (the fortress guard model) and the stationary straw post
-  const DUMMY_TYPES = ['shadow', 'ninja', 'stationary'];
-  function trainingDummyType(v = state?.settings?.trainingDummyType) { return DUMMY_TYPES.includes(v) ? v : 'shadow'; }
-  function trainingDummyColor() { return { shadow: '#777777', ninja: '#7e43ff', stationary: '#b08a4a' }[trainingDummyType()]; }
+  // v1.02: the creator-approved Kekkushin replaces the shadow dummy (saved 'shadow' settings carry over); the stationary
+  // straw dummy and the ninja stay
+  const DUMMY_TYPES = ['kekkushin', 'ninja', 'stationary'];
+  function trainingDummyType(v = state?.settings?.trainingDummyType) { if (v === 'shadow') v = 'kekkushin'; return DUMMY_TYPES.includes(v) ? v : 'kekkushin'; }
+  function trainingDummyColor() { return { kekkushin: '#2ad4ff', ninja: '#7e43ff', stationary: '#b08a4a' }[trainingDummyType()]; }
 
   function trainingDummyVariantKey() {
     return 'training_dummy_' + trainingDummyType();
   }
 
   function trainingDummyDisplayName() {
-    return { shadow: 'TRAINING DUMMY SHADOW', ninja: 'TRAINING DUMMY NINJA', stationary: 'STATIONARY DUMMY' }[trainingDummyType()];
+    return { kekkushin: 'KEKKUSHIN', ninja: 'TRAINING DUMMY NINJA', stationary: 'STATIONARY DUMMY' }[trainingDummyType()];
   }
 
   function isTrainingDummyId(id) {
-    return id === 'dummy' || id === 'training_dummy_shadow' || id === 'training_dummy_ninja' || id === 'training_dummy_stationary';
+    return id === 'dummy' || id === 'training_dummy_shadow' || id === 'training_dummy_kekkushin' || id === 'training_dummy_ninja' || id === 'training_dummy_stationary';
   }
 
   const SPRITE_CHARACTER_IDS = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle', 'nikki', 'awar_aries', 'rose', 'pierre', 'goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'diastre', 'roger', 'dammo', 'tenganisha', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'dummy', 'training_dummy_shadow', 'awar', 'handler'];
@@ -505,7 +507,7 @@
     cpuDifficulty: 'normal',
     handicap: 'off',
     menuIndex: 0,
-    settings: { mute: false, volume: 0.7, language: 'english', announcer: true, roundTimeSeconds: 120, p1HealthBars: 3, p2HealthBars: 3, trainingDummyType: 'shadow', trainingDummyBehavior: 'idle', trainingDummyDifficulty: 'normal' },
+    settings: { mute: false, volume: 0.7, language: 'english', announcer: true, roundTimeSeconds: 120, p1HealthBars: 3, p2HealthBars: 3, trainingDummyType: 'kekkushin', trainingDummyBehavior: 'idle', trainingDummyDifficulty: 'normal' },
     pvp: false,
     fightMode: 'story',
     lastFightItem: null,
@@ -2752,7 +2754,7 @@
       <div class="training-dummy-config-row">
         <span>Dummy</span>
         <div class="training-dummy-choice-buttons">
-          ${button('type','shadow','Shadow', type === 'shadow')}
+          ${button('type','kekkushin','Kekkushin', type === 'kekkushin')}
           ${button('type','ninja','Ninja', type === 'ninja')}
           ${button('type','stationary','Stationary', type === 'stationary')}
         </div>
@@ -4595,7 +4597,7 @@
       ? `TRAINING · Dummy: ${trainingDummyBehaviorLabel()} · R reset · Esc pause / move list`
       : p2Human
         ? 'P1: WASD · J K L · Q/E team · U throw · I ultimate · O charge · Z/X sidestep  |  P2: Arrows · 1 2 3 · 0 team · 4-9 extras  |  Esc pause'
-        : 'A/D move · W jump · S guard · J light · K heavy · L KANI · Q/E team · U throw · I ultimate · O charge · Z/X sidestep · Esc pause';
+        : 'A/D move · W jump (again in air: glide) · S duck · Space guard · J punch · K kick · L KANI · U throw · I ultimate · O charge (+J shot, +K blast) · Z/X sidestep · Guard+dir roll · Guard+W teleport · Guard+K deflect · Q/E team · Esc pause';
     state.fight = null;
     state.fight3d = { mode: o.fightMode };
     showScreen('fight');
@@ -4953,7 +4955,7 @@
           <h4>Training Dummy</h4>
           <label class="select-label">Dummy Type
             <select id="trainingDummyTypeSelect" class="language-select-control">
-              <option value="shadow" ${trainingDummyType() === 'shadow' ? 'selected' : ''}>Shadow</option>
+              <option value="kekkushin" ${trainingDummyType() === 'kekkushin' ? 'selected' : ''}>Kekkushin</option>
               <option value="ninja" ${trainingDummyType() === 'ninja' ? 'selected' : ''}>Ninja</option>
               <option value="stationary" ${trainingDummyType() === 'stationary' ? 'selected' : ''}>Stationary</option>
             </select>

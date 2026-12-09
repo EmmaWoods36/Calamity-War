@@ -3,6 +3,7 @@
 // Character kits (engine3d/kits.js) are data; this file implements their building blocks.
 import { lookFor } from './characters3d.js';
 import { KITS, ELEMENTS, FORMULAS, kaniOf } from './kits.js';
+import { MOVE_FD, UNIVERSAL_MOVES, profileFor } from './movement.js';
 
 export const FPS = 60;
 const DT = 1 / FPS;
@@ -94,7 +95,9 @@ export class Fighter {
     this.kit = KITS[id] || null;
     this.kekku = new Set(this.kit?.kekku || []);
     this.moves = archMoves(this.arch);
+    Object.assign(this.moves, clone(UNIVERSAL_MOVES));        // v1.02 shared movement/energy moves (kits may override)
     if (this.kit) Object.assign(this.moves, clone(this.kit.moves));
+    this.prof = profileFor(id, this.arch);                      // movement personality (engine3d/movement.js)
     this.radius = BODY_R * Math.max(.85, Math.min(1.35, this.H / 1.78 * (L.build === 'huge' ? 1.18 : L.build === 'heavy' ? 1.25 : 1)));
     this.reachScale = Math.max(.82, this.H / 1.78);
     this.refuseUsed = false;
@@ -114,6 +117,7 @@ export class Fighter {
     this.clones = this.kit?.passive?.clones || 0; this.copy = null; this.mimicKey = ''; this.copyKey = ''; delete this.moves.mimicCopy; delete this.moves.copyMove;
     this.stillT = 0; this.sinceHit = 999; this.vet = 0; this.stealth = 0; this.useMul = 1; this.volley = null; this.counterFired = false;
     this.secondWindUsed = false; this.hitCount = 0; this.ui = null; this.status = '';
+    this.glideT = 0; this.gliding = false; this.jumpKind = ''; this.rollDir = null; this.rollKind = ''; this.vanished = false; this.guardHeld = 0;
   }
   get airborne() { return this.y > .02; }
   hasBuff(id) { return this.buffs.some(b => b.id === id); }
@@ -142,6 +146,10 @@ export class Sim {
       team: (cfg.teams[s] || ['rai']).map((id, i) => new Fighter(id, s, i, Object.assign({}, cfg.stats?.(id) || {}, (cfg.mods && cfg.mods[s]) || {}))),
       active: 0, wins: 0
     }));
+    if (cfg.timing) for (const sd of this.sides) for (const f of sd.team) {
+      const t = cfg.timing[f.id]; if (!t) continue;
+      for (const [mv, fs] of Object.entries(t)) { const m = f.moves[mv]; if (m && Array.isArray(fs) && fs.length === 3) { [m.s, m.a, m.r] = fs.map(v => Math.max(1, Math.round(v))); } }
+    }
     this.round = 1; this.events = []; this.projectiles = []; this.beams = [null, null];
     this.zones = []; this.traps = []; this.walls = []; this.orbits = []; this.decoys = [];
     this.hitstop = 0; this.slowmo = 0; this.frame = 0; this.matchFrame = 0;
@@ -416,7 +424,9 @@ export class Sim {
     if (inp.back && !f.prev.back) { if (f.frame - f.backTap < 13) f.buf.backdash = 6; f.backTap = f.frame; }
     if (inp.side && !f.prev.side) f.buf.side = 6;
     for (const k in f.buf) if (f.buf[k] > 0) f.buf[k]--;
+    const was = f.prev;
     f.prev = Object.assign({}, inp);
+    f.guardHeld = inp.guard ? f.guardHeld + 1 : 0;
     const anyPress = pressed.light || pressed.heavy || pressed.special || pressed.throw;
     if (f.inv > 0) f.inv--;
     if (f.tagCD > 0) f.tagCD--;
@@ -471,18 +481,61 @@ export class Sim {
         // ↑ + L pressed together = up-slot special (e.g. Semuda's Black Dust, Roger's Savage Leap)
         if (f.buf.special > 0 && f.kit?.specials.up) { f.buf.special = 0; f.bufDir = Object.assign({}, f.bufDir || {}, { up: 1, kslot: 'up' }); return this.trySpecial(f, inp); }
         if (f.buf.ult > 0 && f.kit?.supers.l3) { f.buf.ult = 0; f.bufDir = { kslot: 'l3' }; return this.trySuper(f, inp); }
-        if (f.t >= 4) { f.state = 'air'; f.t = 0; f.vy = 8.4 * M.jump; f.y = .02; const h = inp.fwd ? 2.8 : inp.back ? -2.4 : 0; f.vx = fwdX * h; f.vz = fwdZ * h; this.emit({ t: 'jump', s: f.side }); }
+        if (inp.back) f.jumpBack = true; if (inp.fwd) f.jumpFwd = true;
+        if (f.t >= 4) {
+          f.state = 'air'; f.t = 0; f.y = .02; f.glideT = 0; f.gliding = false;
+          if (f.jumpBack && !f.jumpFwd) {   // back jump: a committed evasive flip away from the opponent
+            const B = MOVE_FD.backjump; f.vy = B.vy * M.jump; f.vx = -ux * B.back; f.vz = -uz * B.back; f.inv = Math.max(f.inv, B.inv); f.jumpKind = 'back';
+          } else { f.vy = 8.4 * M.jump; const h = f.jumpFwd ? 2.8 : 0; f.vx = fwdX * h; f.vz = fwdZ * h; f.jumpKind = f.jumpFwd ? 'fwd' : 'up'; }
+          this.emit({ t: 'jump', s: f.side, kind: f.jumpKind });
+        }
         return;
       }
-      if (use('light')) return this.startMove(f, 'airL');
-      if (use('heavy')) return this.startMove(f, 'airH');
-      if (use('special') && f.ki >= 25) return this.startMove(f, 'blast');
-      this.physics(f, false, 0, f.hover > 0 ? .25 : 1);
+      if (use('light')) { f.gliding = false; return this.startMove(f, 'airL'); }
+      if (use('heavy')) { f.gliding = false; return this.startMove(f, 'airH'); }
+      if (use('special') && f.ki >= 25) { f.gliding = false; return this.startMove(f, 'blast'); }
+      // glide: press up again in the air and hold; drift relative to the opponent, slow controlled fall
+      const GL = MOVE_FD.glide;
+      if (!f.gliding && pressed.up && f.vy < 2 && f.glideT < GL.max) { f.gliding = true; this.emit({ t: 'glide', s: f.side }); }
+      if (f.gliding && (!inp.up || f.glideT >= GL.max)) f.gliding = false;
+      if (f.gliding) {
+        f.glideT++; faceOpp();
+        const h = inp.fwd ? 1 : inp.back ? -1 : 0, sd = inp.side || 0, sp = GL.speed * (f.prof?.glide || 1);
+        const tx = (ux * h + uz * sd) * sp, tz = (uz * h - ux * sd) * sp;
+        f.vx += (tx - f.vx) * .12; f.vz += (tz - f.vz) * .12;
+        this.physics(f, false, 0, .12); if (f.vy < -GL.fall) f.vy = -GL.fall;
+      } else {
+        this.physics(f, false, 0, f.hover > 0 ? .25 : 1);
+      }
       if (f.hover > 0) f.hover--;
-      if (f.y <= 0 && f.vy <= 0) { f.state = 'land'; f.t = 0; this.emit({ t: 'land', x: f.x, z: f.z }); }
+      if (f.y <= 0 && f.vy <= 0) { f.landLag = f.gliding || f.glideT > 20 ? GL.land : 4; f.gliding = false; f.glideT = 0; f.jumpKind = ''; f.state = 'land'; f.t = 0; this.emit({ t: 'land', x: f.x, z: f.z }); }
       return;
     }
-    if (f.state === 'land') { if (f.t >= 4) { f.state = 'stand'; f.t = 0; } this.physics(f, false, 20); return; }
+    if (f.state === 'land') { if (f.t >= (f.landLag || 4)) { f.state = 'stand'; f.t = 0; f.landLag = 0; } this.physics(f, false, 20); return; }
+    // dodge roll: committed, invulnerable early, punishable recovery; direction fixed relative to the opponent at the start
+    if (f.state === 'roll') {
+      const R = MOVE_FD.roll, k = f.t / R.dur;
+      const sp = R.speed * (f.prof?.roll || 1) * Math.max(0, 1 - k * k * 1.1);
+      f.vx = f.rollDir.x * sp; f.vz = f.rollDir.z * sp; faceOpp();
+      if (f.t >= R.inv[0] && f.t <= R.inv[1]) { f.inv = Math.max(f.inv, 1); if (f.t === R.inv[0]) this.evaded(f); }
+      f.x += f.vx * DT; f.z += f.vz * DT; this.clampArena(f);
+      if (f.t >= R.dur) { f.state = 'stand'; f.t = 0; f.vx = f.vz = 0; f.rollDir = null; }
+      return;
+    }
+    // teleport behind the opponent: vanish, reappear at their back, short recovery
+    if (f.state === 'teleport') {
+      const T = MOVE_FD.teleport;
+      if (f.t <= T.out) f.inv = Math.max(f.inv, 1);
+      if (f.t === T.out) {
+        const from = { x: f.x, y: f.y, z: f.z }, bx = Math.sin(o.yaw), bz = Math.cos(o.yaw), d = o.radius + f.radius + .55;
+        f.x = o.x - bx * d; f.z = o.z - bz * d; f.y = 0; f.vx = f.vy = f.vz = 0; this.clampArena(f); faceOpp(); f.vanished = false;
+        f.inv = T.inv - T.out;
+        this.emit({ t: 'vanish', s: f.side, from, to: { x: f.x, y: f.y, z: f.z }, color: f.aura, teleport: true, fx: f.prof?.teleportFx });
+      }
+      if (f.t > T.out) faceOpp();
+      if (f.t >= T.out + T.rec) { f.state = 'stand'; f.t = 0; }
+      return;
+    }
     if (f.state === 'dash' || f.state === 'backdash' || f.state === 'side') {
       const dur = f.state === 'dash' ? 16 : f.state === 'backdash' ? 14 : 18;
       const dm = (f.kit?.dashMul || 1) * (1 - .4 * f.db.pressure / 100);
@@ -496,6 +549,8 @@ export class Sim {
     }
     if (f.state === 'charge') {
       faceOpp();
+      if (f.buf.light > 0 && f.ki >= MOVE_FD.shot.cost) { f.buf.light = 0; f.charging = false; return this.startMove(f, 'kaniShot'); }
+      if (f.buf.heavy > 0) { f.buf.heavy = 0; f.charging = false; return this.startMove(f, 'blast'); }
       if (!inp.charge || f.ki >= f.maxKi || (f.db.suppress > 0 && f.kekku.size)) { f.state = 'stand'; f.t = 0; f.charging = false; }
       else { f.ki = Math.min(f.maxKi, f.ki + .75); f.charging = true; if (f.t % 20 === 1) this.emit({ t: 'charge', s: f.side }); }
       this.physics(f, false, 20); return;
@@ -513,6 +568,32 @@ export class Sim {
     f.neutralT++;
     if (pressed.tag && f.tagCD === 0) { const next = this.nextTeammate(f.side, inp.tag < 0 ? -1 : 1); if (next >= 0) return this.tagSwap(f.side, next); }
     if (pressed.up && f.chaseWin > 0 && (f.ki >= 10 || f.kit?.passive?.freeChase) && o.state === 'launched') return this.chase(f, o);
+    // v1.02 universal movement (engine3d/movement.js)
+    if (inp.guard) {
+      if (pressed.up) {
+        f.buf.up = 0;
+        const T = MOVE_FD.teleport;
+        if (f.ki < T.cost) { this.emit({ t: 'noki', s: f.side }); return; }
+        if ((f.cd.teleport || 0) > 0) return;
+        f.ki -= T.cost; f.cd.teleport = T.cd; f.state = 'teleport'; f.t = 0; f.vanished = true; f.inv = T.out + 1;
+        this.emit({ t: 'vanishOut', s: f.side, x: f.x, y: f.y, z: f.z, color: f.aura, fx: f.prof?.teleportFx });
+        return;
+      }
+      if (f.buf.heavy > 0 && !f.buf.light) { f.buf.heavy = 0; return this.startMove(f, 'deflectSwat'); }
+      if (f.guardHeld > 1 && !f.crouch) {
+        const nf = inp.fwd && !was.fwd, nb = inp.back && !was.back, ns = f.buf.side > 0 && inp.side;
+        if (nf || nb || ns) {
+          let rx, rz;
+          if (ns) { rx = uz * inp.side; rz = -ux * inp.side; f.buf.side = 0; } else { const k = nf ? 1 : -1; rx = ux * k; rz = uz * k; }
+          f.state = 'roll'; f.t = 0; f.rollDir = { x: rx, z: rz }; f.rollKind = ns ? 'side' : nf ? 'fwd' : 'back'; f.guarding = false;
+          this.emit({ t: 'roll', s: f.side, x: f.x, z: f.z, kind: f.rollKind }); return;
+        }
+      }
+    }
+    if (inp.charge) {
+      if (f.buf.light > 0 && f.ki >= MOVE_FD.shot.cost) { f.buf.light = 0; return this.startMove(f, 'kaniShot'); }
+      if (f.buf.heavy > 0) { f.buf.heavy = 0; return this.startMove(f, 'blast'); }
+    }
     if (f.buf.ult > 0) { f.buf.ult = 0; return this.trySuper(f, inp); }
     if (use('throw') || (f.buf.light > 0 && f.buf.heavy > 0 && (f.buf.light = f.buf.heavy = 0, true))) return this.startMove(f, 'throw');
     if (f.buf.special > 0) { f.buf.special = 0; return this.trySpecial(f, inp); }
@@ -522,7 +603,7 @@ export class Sim {
     if (use('dash')) { f.state = 'dash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (use('backdash')) { f.state = 'backdash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (f.buf.side > 0 && inp.side) { f.buf.side = 0; f.state = 'side'; f.t = 0; f.sideDir = inp.side; this.evaded(f); return; }
-    if (inp.up && !f.crouch) { f.state = 'jumpsquat'; f.t = 0; return; }
+    if (inp.up && !f.crouch) { f.state = 'jumpsquat'; f.t = 0; f.jumpBack = !!inp.back; f.jumpFwd = !!inp.fwd; return; }
     let walk = 0;
     if (!f.crouch && !inp.guard) { if (inp.fwd) walk = 1; else if (inp.back) walk = -.8; }
     if (walk) { const sp = 2.4 * f.spd * M.spd * walk; f.vx = ux * sp; f.vz = uz * sp; f.walkPhase += .2 * f.spd * Math.sign(walk); }
@@ -567,7 +648,7 @@ export class Sim {
     // gauge-boosted moves (Pressure / Discipline)
     if (m.gaugeBoost && f.g >= 100) { f.useMul = m.gaugeBoost === 'pressure' ? 1.4 : 1.5; f.boosted = true; if (m.gaugeBoost === 'pressure') f.g = 0; } else f.boosted = false;
     if (!m.air && !m.rise && !m.leap) { f.vx *= .3; f.vz *= .3; }
-    if (m.cost || m.super) this.emit({ t: 'special', s: f.side, move: name, label: m.label || name });
+    if ((m.cost || m.super) && !m.quiet) this.emit({ t: 'special', s: f.side, move: name, label: m.label || name });
     if (m.buff === 'transform') { this.superFreeze = s + 18; this.superOwner = f.side; this.emit({ t: 'transformStart', s: f.side, label: m.label, overflow: f.tfNext.overflow || null, color: f.tfNext.visual?.aura || f.aura, dur: s }); }
     else if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.super === 3 ? 44 : 30; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
     else if (m.super === 1) { this.superFreeze = 14; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: 1, label: m.label }); }
@@ -615,7 +696,7 @@ export class Sim {
       const g = this.geom(f, o);
       if (g.along > 0 && g.dist < m.gaze.range && g.lat < 1.2) { this.applyDebuffs(f, o, { gaze: m.gaze.perFrame }); if (f.mf % 6 === 0) this.emit({ t: 'gazeTick', a: f.side, x: o.x, y: o.y + o.H * .8, z: o.z }); }
     }
-    if (m.deflect && f.mf > s && f.mf <= s + a) this.deflectProjectiles(f, m.deflect.radius);
+    if (m.deflect && f.mf > s && f.mf <= s + a) this.deflectProjectiles(f, m.deflect.radius, !!m.deflect.reflect);
     if (m.suck && f.mf > s && f.mf <= s + a && dist < m.suck + 1) { o.vx -= ux * .6; o.vz -= uz * .6; }
     // counter stance triggers that are not "being hit"
     if (m.counter && !f.counterFired && f.mf >= m.counter.from && f.mf <= m.counter.to) this.counterWatch(f, o, m);
@@ -1001,10 +1082,21 @@ export class Sim {
       const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
       this.projectiles.push({ id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
     }
-    if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun) });
+    if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && m.quiet) });
   }
-  deflectProjectiles(f, radius) {
-    for (const p of this.projectiles) if (p.side !== f.side && Math.hypot(p.x - f.x, p.z - f.z) < radius) { p.dead = true; this.emit({ t: 'deflect', s: f.side, x: p.x, y: p.y, z: p.z }); }
+  deflectProjectiles(f, radius, reflect = false) {
+    for (const p of this.projectiles) if (p.side !== f.side && !p.dead && Math.hypot(p.x - f.x, p.z - f.z) < radius) {
+      if (reflect && p.style !== 'meteor') this.reflectProjectile(f, p); else { p.dead = true; this.emit({ t: 'deflect', s: f.side, x: p.x, y: p.y, z: p.z }); }
+    }
+  }
+  // v1.02: send a projectile back at the fighter who threw it (it now belongs to the deflector)
+  reflectProjectile(f, p) {
+    const tgt = this.f(1 - f.side), sp = Math.hypot(p.vx, p.vy, p.vz) * MOVE_FD.deflect.speedUp || 14;
+    const tx = tgt.x - p.x, ty = (tgt.y + tgt.H * .55) - p.y, tz = tgt.z - p.z, d = Math.hypot(tx, ty, tz) || 1;
+    p.side = f.side; p.vx = tx / d * sp; p.vy = ty / d * sp * .5; p.vz = tz / d * sp; p.life = 140; p.hitOnce = false; p.home = 0; p.reflected = true;
+    if (f.state === 'stand' || f.state === 'block') { f.state = 'stand'; f.t = 0; }
+    this.addGauge && this.addGauge(f, 6);
+    this.emit({ t: 'deflect', s: f.side, x: p.x, y: p.y, z: p.z, reflect: true, color: p.color });
   }
   updateProjectiles() {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
@@ -1025,7 +1117,9 @@ export class Sim {
       if (!dead && !p.dead) {
         const dx = o.x - p.x, dz = o.z - p.z;
         const yIn = p.y > o.y - .2 && p.y < o.y + o.H * (o.crouch && o.state === 'stand' ? .6 : 1) + .1;
-        if (Math.hypot(dx, dz) < o.radius + p.size && yIn && !p.hitOnce) {
+        const touching = Math.hypot(dx, dz) < o.radius + p.size && yIn && !p.hitOnce;
+        if (touching && o.state === 'stand' && o.guarding && o.frame - (o.guardStart ?? -99) <= MOVE_FD.deflect.window && p.style !== 'meteor') { this.reflectProjectile(o, p); continue; }
+        if (touching) {
           const sp = Math.hypot(p.vx, p.vz) || 1;
           const m = { dmg: p.dmg, h: p.h, eff: p.eff, push: 2.5, hs: 22, bs: 14, pow: p.pow, ki: 5, anim: 'blast', apply: p.apply, shadow: p.shadow, style: p.style };
           const dir = sp > .5 ? { x: p.vx / sp, z: p.vz / sp } : { x: Math.sin(f.yaw), z: Math.cos(f.yaw) };
@@ -1340,7 +1434,8 @@ export class Sim {
     return {
       fr: this.frame, ph: this.phase, pt: this.phaseT, tm: this.timer === Infinity ? -1 : this.timer, rd: this.round, hs: this.hitstop, sm: this.slowmo, sf: this.superFreeze || 0, so: this.superOwner,
       sd: this.sides.map(sd => ({ a: sd.active, w: sd.wins, t: sd.team.map(f => [R(f.x), R(f.y), R(f.z), R(f.yaw), f.state, f.move, f.mf, f.t, Math.round(f.hp), Math.round(f.redHp), R(f.ki), f.combo, f.comboDmg, f.comboShow, f.crouch ? 1 : 0, f.guarding ? 1 : 0, R(f.walkPhase), f.walk, f.charging ? 1 : 0, f.flash, f.hitHeight || '', f.inv, f.rushT, f.throwT, R(f.vy), f.hover || 0,
-        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks } : null, f.injury, f.clones]) })),
+        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks } : null, f.injury, f.clones,
+        [f.gliding ? 1 : 0, f.jumpKind, f.rollKind, f.vanished ? 1 : 0, f.rollDir ? R(f.rollDir.x) : 0, f.rollDir ? R(f.rollDir.z) : 0, f.glideT]]) })),
       pj: this.projectiles.map(p => [p.id, R(p.x), R(p.y), R(p.z), p.size, p.color, p.style || '', R(p.vx), R(p.vz), p.delay || 0]),
       bm: this.beams.map(b => b && [R(b.x), R(b.y), R(b.z), R(b.dx), R(b.dz), R(b.len), b.w, b.color]),
       zn: this.zones.map(z => [z.id, z.side, R(z.x), R(z.z), z.r, z.t, z.max, z.effect, z.color]),
@@ -1364,6 +1459,7 @@ export class Sim {
         f.mimicKey = v[31];
         if (v[32] && v[32] !== f.copyKey) { const [oid, mv] = v[32].split(':'); const src = KITS[oid]?.moves[mv] || BASE_MOVES[mv]; if (src) f.moves.copyMove = clone(src); }
         f.copyKey = v[32]; f.element = v[33]; f.formula = v[34]; f.g = v[35]; f.stealth = v[36]; f.rushScript = v[37]; f.injury = v[38]; f.clones = v[39];
+        if (v[40]) { const w = v[40]; f.gliding = !!w[0]; f.jumpKind = w[1]; f.rollKind = w[2]; f.vanished = !!w[3]; f.rollDir = w[4] || w[5] ? { x: w[4], z: w[5] } : null; f.glideT = w[6]; }
         f.dead = f.hp <= 0;
       });
     });

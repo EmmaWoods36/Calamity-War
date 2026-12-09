@@ -97,6 +97,28 @@ export class Destruction {
     if (!this.props) return;
     for (const p of this.props) { if (p.broken || p.kind === 'tree') continue; const d = Math.hypot(p.pos.x - x, p.pos.z - z); if (d < radius + p.radius && p.radius < 1.3) { p.dmg += power; if (p.dmg >= p.hp) this.breakProp(p, new THREE.Vector3(p.pos.x - x, 0, p.pos.z - z).normalize()); } }
   }
+  // v1.02: energy and heavy impacts reach any prop (trees and big authored props included), scaled by power
+  blastAt(x, y, z, power = 1, radius = 2) {
+    if (!this.props) return;
+    for (const p of this.props) {
+      if (p.broken) continue; const d = Math.hypot(p.pos.x - x, p.pos.z - z); if (d > radius + p.radius) continue;
+      const h = p.collider ? p.collider.h : p.kind === 'tree' ? 6 : 3; if (y > (p.pos.y || 0) + h + .5) continue;
+      p.dmg += power * (1 - Math.min(.7, Math.max(0, d - p.radius) / Math.max(.5, radius)));
+      if (p.dmg >= p.hp) this.breakProp(p, new THREE.Vector3(p.pos.x - x, 0, p.pos.z - z).normalize()); else this.chipProp(p);
+    }
+  }
+  // v1.02: a shot or beam flying through scenery hits it (once per projectile per prop)
+  projectileTouch(id, x, y, z, size = .3, power = 1) {
+    if (!this.props) return;
+    for (const p of this.props) {
+      if (p.broken || (p.shotBy && p.shotBy.has(id))) continue;
+      const h = p.collider ? p.collider.h : p.kind === 'tree' ? 6 : 3; if (y > (p.pos.y || 0) + h) continue;
+      if (Math.hypot(p.pos.x - x, p.pos.z - z) > p.radius + size) continue;
+      (p.shotBy || (p.shotBy = new Set())).add(id);
+      p.dmg += power >= 1.15 || size >= .34 ? 1.5 * power : .5;   // a full Kani Blast breaks a pillar or a rock; small shots chip
+      if (p.dmg >= p.hp) this.breakProp(p, new THREE.Vector3(p.pos.x, 0, p.pos.z).normalize()); else this.chipProp(p);
+    }
+  }
   chipProp(p) { if (p.kind === 'glb') return p.set.chip(p); this.fx && this.fx.dust(p.pos.clone().setY(.2), .8); for (let i = 0; i < 6; i++) this.chunk(p.pos.clone().setY(.6 + Math.random()), new THREE.Vector3((Math.random() - .5) * 4, 3 + Math.random() * 2, (Math.random() - .5) * 4), .05 + Math.random() * .06, this.rubbleGeo, this.rubbleMat); }
   breakProp(p, dir) {
     if (p.kind === 'glb') return p.set.break(p, dir);

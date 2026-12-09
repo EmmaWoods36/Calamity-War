@@ -406,7 +406,7 @@ export class FX {
         const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(kind === 'fire' ? '#fff0c0' : '#ffffff').multiplyScalar(3), toneMapped: false })); core.scale.setScalar(size * .55); g.add(core);
         const sh = new THREE.Mesh(this.flashGeo, glow(kind === 'fire' ? '#ff6a1a' : color, .55, 2.5)); sh.scale.setScalar(size); g.add(sh); spin = sh;
       }
-      if (kind !== 'spike' && kind !== 'bullet') g.add(new THREE.PointLight(kind === 'shadow' ? '#7a2aff' : color, 12, 6, 1.5));
+      if (kind !== 'spike' && kind !== 'bullet') g.add(new THREE.PointLight(kind === 'shadow' ? '#7a2aff' : color, 12 * Math.min(1, size / .26) ** 2, 6, 1.5));   // small shots light less
       this.scene.add(g); o = { g, color: c, kind, spin, size }; this.projMeshes.set(id, o);
     }
     o.g.position.copy(p);

@@ -230,10 +230,10 @@ export function loadLibrary(url) {
   libPromise = fetch(u).then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (j) { LIB.man = j; LIB.base = new URL('.', new URL(u, location.href)).href; } LIB.ready = true; return LIB; });
   return libPromise;
 }
-export function setFor(id, arch) {
+export function setFor(id, arch, style) {
   const S = LIB.man.sets || {}, out = {};
   const chain = []; const add = k => { if (!k || chain.includes(k) || !S[k]) return; chain.push(k); add(S[k].inherit); };
-  add(id); add(arch); add('default');
+  add(id); add(style); add(arch); add('default');
   for (const k of chain.reverse()) Object.assign(out, S[k]);
   delete out.inherit; return out;
 }
@@ -248,8 +248,20 @@ export function loadSource(srcId) {
     .catch(err => { console.error('[CW3D anim] source failed', srcId, url, err); return null; });
   LIB.loading.set(srcId, p); return p;
 }
-export function preloadFor(id, arch) {
-  return loadLibrary().then(() => { const set = setFor(id, arch); const srcs = new Set(Object.values(set).map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
+// frames (60 fps) for moves whose library clip is marked "timing": "clip": startup = contact key, active = contact..recover
+export function clipTimings(id, arch, style) {
+  if (!LIB.ready) return null;
+  const set = setFor(id, arch, style), out = {};
+  for (const [k, cid] of Object.entries(set)) {
+    if (!k.startsWith('move:')) continue; const C = LIB.man.clips[cid]; if (!C || C.timing !== 'clip' || !C.keys) continue;
+    const rec = LIB.src.get(C.src), clip = rec && rec.clips.get(C.clip); if (!clip) continue;
+    const c = C.keys.contact, r = C.keys.recover ?? c + .08, d = clip.duration;
+    out[k.slice(5)] = [Math.round(c * 60), Math.max(1, Math.round((r - c) * 60)), Math.max(2, Math.round((d - r) * 60))];
+  }
+  return Object.keys(out).length ? out : null;
+}
+export function preloadFor(id, arch, style) {
+  return loadLibrary().then(() => { const set = setFor(id, arch, style); const srcs = new Set(Object.values(set).map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
 }
 
 // a private copy of a source skeleton for one fighter (clips are sampled on it, then read as a DirPose)
@@ -278,7 +290,8 @@ export function animState(f) {
     case 'stand': case 'idle': return f.crouch ? 'crouch' : f.guarding ? 'guard' : f.walk ? (Math.sign(f.walk) > 0 ? 'walk_forward' : 'walk_back') : 'idle';
     case 'walk': return 'walk_forward';
     case 'dash': case 'rushing': return 'dash'; case 'backdash': return 'backdash'; case 'side': return 'sidestep';
-    case 'jumpsquat': return 'jump_start'; case 'air': return f.vy > 0 ? 'jump' : 'fall'; case 'land': return 'land';
+    case 'jumpsquat': return 'jump_start'; case 'air': return f.gliding ? 'glide' : f.jumpKind === 'back' && f.t < 40 ? 'backflip' : f.vy > 0 ? 'jump' : 'fall'; case 'land': return 'land';
+    case 'roll': return 'roll_' + (f.rollKind || 'fwd'); case 'teleport': return f.vanished ? 'teleport_out' : 'teleport_in';
     case 'block': return f.crouch ? 'crouch_guard' : 'guard';
     case 'hit': return f.hitHeight === 'high' ? 'hit_high' : f.hitHeight === 'low' ? 'hit_low' : 'hit_mid';
     case 'launched': return 'launched'; case 'thrown': return 'thrown'; case 'down': return 'down'; case 'ko': return 'ko'; case 'getup': return 'getup';
@@ -289,17 +302,19 @@ export function animState(f) {
 }
 // crossfade times (seconds) by destination state; hits cut in fast, recoveries ease out
 const FADE = { attack: .05, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
-  idle: .16, walk_forward: .14, walk_back: .14, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12 };
+  idle: .16, walk_forward: .14, walk_back: .14, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12,
+  roll_fwd: .04, roll_back: .04, roll_side: .04, backflip: .05, glide: .14, teleport_out: .03, teleport_in: .02 };
 // when a set has no clip for a specific state, try the broader one before falling back to the procedural rig
-const BROADER = { hit_high: 'hit', hit_mid: 'hit', hit_low: 'hit', crouch_guard: 'crouch', jump: 'air', fall: 'air', backdash: 'dash', jump_start: 'land', select_idle: 'idle' };
+const BROADER = { hit_high: 'hit', hit_mid: 'hit', hit_low: 'hit', crouch_guard: 'crouch', jump: 'air', fall: 'air', backdash: 'dash', jump_start: 'land', select_idle: 'idle',
+  roll_fwd: 'roll', roll_back: 'roll', roll_side: 'roll', backflip: 'jump', glide: 'fall', teleport_out: 'teleport', teleport_in: 'teleport' };
 const ARMED = /blade|sword|katana|odachi|scythe|spear|staff|bow|dual/i;
 
 export class AnimGraph {
   constructor(model, id, look = {}) {
-    this.model = model; this.id = id; this.arch = look.arch || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
+    this.model = model; this.id = id; this.arch = look.arch || ''; this.style = look.style2 || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
     this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
-    loadLibrary().then(() => { this.set = setFor(id, this.arch); });
+    loadLibrary().then(() => { this.set = setFor(id, this.arch, this.style); });
   }
   clipFor(state, f) {
     if (!this.set) return null;

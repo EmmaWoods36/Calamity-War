@@ -8,9 +8,11 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons } from './mesh3d.js';
-import { AnimGraph, preloadFor } from './animlib.js';
+import { AnimGraph, preloadFor, clipTimings } from './animlib.js';
+import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
 import { Destruction } from './destruction.js';
+import { hasLook } from './characters3d.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
 import { ClipPlayer, clipState } from './motion3d.js';
@@ -24,7 +26,7 @@ import { Sim, FPS, blankInput } from './sim.js';
 import { Brain } from './ai.js';
 
 const STEP = 1 / FPS;
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion();
 
 // ---------------------------------------------------------------------------
 // Input
@@ -344,14 +346,16 @@ function start(cfg) {
   const fx = new FX(scene); fx.blood = cfg.blood !== false;
   const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
-  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training, quickIntro: !!cfg.quickIntro });
+  // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
+  const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
+  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
 
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
-  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { const m = buildFighterModel(f.id, palettes[s][i]); scene.add(m); m.visible = false; return m; }));
+  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
   destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
@@ -636,6 +640,11 @@ function handleEvents(evs) {
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
         if (e.eff === 'slam' || e.eff === 'spike') fx.dust(pos, 1.4);
         if (e.eff === 'slam' && e.move === 'throw' && !e.blocked) tryStageBreak('below', e);
+        if (!e.blocked && ctx.destruction) {   // v1.02: throws, launches and big hits reach the arena
+          const df = sim.f(e.d), r = Math.hypot(df.x, df.z);
+          if (e.move === 'throw' && df.y < .5) { ctx.destruction.crater(df.x, df.z, 1.1); ctx.destruction.blastAt(df.x, 0, df.z, 1, 2.2); }
+          if ((e.eff === 'launch' || e.eff === 'blow' || heavyHit) && r > 6.2) ctx.destruction.knockInto(df.x / r * 9, df.z / r * 9, Math.min(2, (e.pow || 1)));
+        }
         if (!e.blocked && e.style) { // style-specific impact flourish
           const st = e.style;
           if (st === 'shadow' || st === 'dark' || st === 'void' || st === 'flood' || st === 'fear') fx.smoke(pos, '#0a0410', 6);
@@ -648,15 +657,16 @@ function handleEvents(evs) {
         }
         break;
       }
-      case 'land': if (e.heavy && ctx.destruction) ctx.destruction.crack(e.x, e.z, .55); fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
+      case 'land': if (e.heavy && ctx.destruction) { ctx.destruction.crack(e.x, e.z, .55); ctx.destruction.blastAt(e.x, 0, e.z, .7, 1.4); } fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
       case 'bounce': ctx.destruction && ctx.destruction.crater(e.x, e.z, 1.1); fx.footstep(new THREE.Vector3(e.x, 0, e.z), 1.6, ctx.stage.foot); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
       case 'wall': if (tryStageBreak('side', e)) break; if (ctx.destruction) { ctx.destruction.knockInto(e.x, e.z, 1.5); ctx.destruction.crack(e.x * .97, e.z * .97, .8); } fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
       case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
       case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
       case 'whiff': fx.whiff(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(e.dx, 0, e.dz), sim.f(e.s).aura, e.blade, e.heavy); break;
-      case 'blast': audio.play('release', .7, 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, .9, .15); break;
-      case 'projEnd': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, (e.pow || 1) * .8, false, false); fx.projectile(e.id, null, null, 0, false); break;
+      case 'blast': audio.play('release', e.small ? .45 : .7, e.small ? 1.5 : 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, e.small ? .22 : .9, e.small ? .08 : .15); break;
+      case 'projEnd': if (ctx.destruction && (e.pow || 1) >= 1.1 && (e.y || 0) < 4) { ctx.destruction.blastAt(e.x, e.y || 0, e.z, (e.pow || 1) * .8, .8 + (e.pow || 1)); if ((e.y || 0) < 1) ctx.destruction.scorch(e.x, e.z, .5 + (e.pow || 1) * .4, e.color); }
+        fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, (e.pow || 1) * .8, false, false); fx.projectile(e.id, null, null, 0, false); break;
       case 'clash': fx.explosion(new THREE.Vector3(e.x, e.y, e.z), e.color, 1); ctx.camShake = .1; audio.play('heavy', 1, .6); break;
       case 'special': { audio.play('charge', .6, 1.2); const f = sim.f(e.s); if (!e.label || e.label === e.move && !f.moves[e.move]?.label) break; hud.moveName(e.s, e.label, f.aura, 0); break; }
       case 'super': {
@@ -708,7 +718,21 @@ function handleEvents(evs) {
       case 'counter': fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', 1.4, .14); fx.ring(_a.set(e.x, e.y, e.z), e.color, 2.4, .3); hud.doFlash('#fff', .25); audio.play('block', 1, 1.3); hud.say(e.label ? `${e.label.toUpperCase()}!` : 'COUNTER!', false, 45); ctx.camShake = .1; break;
       case 'reflect': fx.ring(_a.set(e.x, e.y, e.z), '#ffffff', 1.4, .25); break;
       case 'perfect': fx.ring(_a.set(e.x, e.y, e.z), '#9fd4ff', 1.6, .3); hud.say('PERFECT GUARD', false, 35); audio.play('block', 1, 1.5); break;
-      case 'deflect': fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', .6, .1); audio.play('block', .6, 1.6); break;
+      case 'deflect':
+        fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', e.reflect ? 1 : .6, .1); audio.play('block', e.reflect ? .9 : .6, e.reflect ? 1.9 : 1.6);
+        if (e.reflect) { fx.ring(_a.set(e.x, e.y, e.z), e.color || '#ffffff', 1.4, .22); fx.sparkle(_a, e.color || '#ffffff', 14, 3); hud.say('DEFLECT!', false, 30); ctx.camShake = Math.max(ctx.camShake, .05); }
+        break;
+      // v1.02 universal movement
+      case 'vanishOut': {
+        const at = _a.set(e.x, (e.y || 0) + 1, e.z), k = e.fx || 'flash';
+        if (k === 'shadow') fx.smoke(at, '#07040c', 18); else if (k === 'wind') { fx.ring(_b.set(e.x, .05, e.z), '#cfe8ff', 2.2, .3, new THREE.Vector3(0, 1, 0)); fx.dust(_b, .8); }
+        else if (k === 'lightning') for (let i = 0; i < 4; i++) fx.bolt(_b.set(e.x, (e.y || 0) + Math.random() * 2, e.z), _c.set(e.x + (Math.random() - .5) * 2, (e.y || 0) + Math.random() * 2.4, e.z + (Math.random() - .5) * 2), e.color, .08, .25);
+        else fx.flash(at, e.color, .35, .08);
+        fx.sparkle(at, e.color, 10, 1.5); audio.play('whoosh', .6, 2.2);
+        break;
+      }
+      case 'roll': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .7, ctx.stage.foot); audio.play('whoosh', .3, 1.2); break;
+      case 'glide': audio.play('whoosh', .25, .8); break;
       case 'pull': for (let i = 0; i < 16; i++) fx.add.spawn(_a.set(e.x, e.y, e.z), new THREE.Vector3((Math.random() - .5) * 4, (Math.random() - .5) * 4, (Math.random() - .5) * 4), new THREE.Color(e.color), .12, .3, 0, 4); audio.play('whoosh', .7, .6); break;
       case 'shock': if (ctx.destruction) { ctx.destruction.scorch(e.x, e.z, (e.r || 2) * .65, e.color); ctx.destruction.shockwave(e.x, e.z, e.r || 2); } fx.pulse(_a.set(e.x, e.y, e.z), e.color, e.r || 2, .45); if (e.style === 'shadow') fx.smoke(_a.set(e.x, 0, e.z), '#120818', 24); ctx.camShake = Math.max(ctx.camShake, .1); audio.play('heavy', .9, .7); break;
       case 'crush': { const p = _a.set(e.x, e.y, e.z); if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
@@ -740,7 +764,8 @@ function handleEvents(evs) {
       case 'vanish': {
         afterimage(e.s, e.from);
         const a = new THREE.Vector3(e.from.x, e.from.y + 1, e.from.z), b = new THREE.Vector3(e.to.x, e.to.y + 1, e.to.z);
-        fx.flash(a, e.color, 1.2, .18); fx.ring(a, e.color, 1.8, .25); fx.flash(b, '#ffffff', .9, .12);
+        if (e.teleport) { fx.flash(a, e.color, .4, .1); fx.ring(b, e.color, 1.2, .2); fx.flash(b, e.color, .3, .08); }   // v1.02 neutral teleport: quieter than the vanish counter
+        else { fx.flash(a, e.color, 1.2, .18); fx.ring(a, e.color, 1.8, .25); fx.flash(b, '#ffffff', .9, .12); }
         for (let i = 0; i < 10; i++) fx.add.spawn(_a.copy(a).lerp(b, i / 10), new THREE.Vector3(0, 0, 0), new THREE.Color(e.color), .22, .25);
         audio.play('whoosh', .7, 2); if (e.counter) hud.say('VANISH!', false, 40);
         break;
@@ -782,9 +807,12 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // ---------------------------------------------------------------------------
 // which model-index entry a fighter uses: the training dummy follows the Dummy setting (shadow / ninja / stationary)
 function glbId(f) { return glbIdFor(f.id, ctx && ctx.cfg.dummyType); }
+// the procedural body to build: the training dummy uses its type's look when one exists (Kekkushin stand-in)
+function modelLookId(id, dummyType) { if (id !== 'dummy') return id; const k = glbIdFor(id, dummyType); return hasLook(k) ? k : id; }
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
   if (m.userData.mesh3dOn || (meshReadyFlag && (glbEntry(glbId(f)) || devGLB(glbId(f)))) || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // a 3D body handles it
+  if (f.id === 'dummy' && modelLookId(f.id, ctx.cfg.dummyType) !== 'dummy') return null;   // a dummy type with its own procedural body (Kekkushin stand-in)
   let sp = ctx.sprites[s][i];
   if (sp === undefined) {
     if (!spriteReadyFlag) return null; // manifest still loading: the rig shows meanwhile
@@ -898,8 +926,8 @@ const _rimO = { pos: null, color: null, k: .85 };
 const _petrTint = new THREE.Color('#9fb4c0'), _formTint = new THREE.Color(), _formCol = new THREE.Color(), _white = new THREE.Color('#fff');
 
 function poseFor(f, out, time) {
-  const base = POSES[STANCE_BY_ARCH[f.arch] || 'stance'];
-  let p = base, alpha = .3, rootRx = 0;
+  const base = POSES[(f.prof && f.prof.stance && POSES[f.prof.stance] && f.prof.stance) || STANCE_BY_ARCH[f.arch] || 'stance'];
+  let p = base, alpha = .3, rootRx = 0, rootRz = 0, pivot = false;
   switch (f.state) {
     case 'intro': p = f.arch === 'striker' || f.arch === 'mystic' ? (idHash(f.id) % 2 ? POSES.introBow : POSES.taunt) : (idHash(f.id) % 2 ? POSES.introPoint : POSES.taunt); alpha = .08; break;
     case 'stand':
@@ -910,7 +938,27 @@ function poseFor(f, out, time) {
       alpha = .28; break;
     case 'jumpsquat': p = POSES.crouch; alpha = .5; break;
     case 'land': p = POSES.crouch; alpha = .4; break;
-    case 'air': p = f.vy > 0 || f.hover > 0 ? POSES.jump : POSES.fall; alpha = .25; break;
+    case 'air':
+      if (f.gliding) {   // v1.02 glide: flat body, banked into the drift
+        p = f.prof && f.prof.glidePose === 'arms_out' ? POSES.glideOut : POSES.glideBack; alpha = .18;
+        const c = Math.cos(f.yaw), sn = Math.sin(f.yaw), lat = (f.vx || 0) * c - (f.vz || 0) * sn, fwd = (f.vx || 0) * sn + (f.vz || 0) * c;
+        rootRx = .35 + Math.max(-.2, Math.min(.25, fwd * .06)); rootRz = Math.max(-.45, Math.min(.45, -lat * .12)); pivot = true;
+      } else if (f.jumpKind === 'back' && f.t < 40) {   // back jump: a tucked backflip
+        const u = Math.min(1, f.t / 32); p = u > .08 && u < .82 ? POSES.tuck : POSES.jump; alpha = .4; rootRx = -u * Math.PI * 2; pivot = true;
+      } else { p = f.vy > 0 || f.hover > 0 ? POSES.jump : POSES.fall; alpha = .25; }
+      break;
+    case 'roll': {   // v1.02 dodge roll, shaped by the fighter's movement style
+      const u = Math.min(1, (f.t || 0) / 24), kind = (f.prof && f.prof.rollKind) || 'roll', dirK = f.rollKind || 'fwd';
+      if (kind === 'slide') { p = u < .75 ? POSES.slide : base; alpha = .35; }
+      else if (kind === 'shadow') { p = u < .6 ? POSES.vanish : base; alpha = .4; }
+      else {
+        const a = Math.min(1, u / .72) * Math.PI * 2; p = u < .7 ? (kind === 'flip' && dirK === 'side' ? POSES.glideOut : POSES.tuck) : base; alpha = .45; pivot = true;
+        if (dirK === 'side') { const sx = f.rollDir ? Math.sign((f.rollDir.x * Math.cos(f.yaw) - f.rollDir.z * Math.sin(f.yaw)) || 1) : 1; rootRz = -sx * a; }
+        else rootRx = dirK === 'back' ? -a : a;
+      }
+      break;
+    }
+    case 'teleport': p = f.vanished || (f.t || 0) < 12 ? POSES.vanish : base; alpha = .45; break;
     case 'attack': {
       const m0 = f.moves[f.move]; if (!m0) break;
       const m = f.fs ? { anim: m0.anim, s: f.fs[0], a: f.fs[1], r: f.fs[2] } : m0;
@@ -942,7 +990,7 @@ function poseFor(f, out, time) {
     case 'victory': p = f.arch === 'blade' || f.arch === 'assassin' ? POSES.victoryShoulder : f.arch === 'brute' ? POSES.victoryCross : idHash(f.id) % 3 === 0 ? POSES.victoryCross : POSES.victory; alpha = .12; break;
     case 'vanishRec': p = base; alpha = .5; break;
   }
-  return { p, alpha, rootRx };
+  return { p, alpha, rootRx, rootRz, pivot };
 }
 
 // ---------------------------------------------------------------------------
@@ -1049,7 +1097,7 @@ function afterimage(side, at, quiet) {
   if (!g) {
     if (pool.length >= 5) g = pool.reduce((a, b) => a.userData.life < b.userData.life ? a : b);
     else {
-      g = buildFighterModel(f.id);
+      g = buildFighterModel(modelLookId(f.id, ctx && ctx.cfg.dummyType));
       const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(f.aura).multiplyScalar(1.6), transparent: true, opacity: .45, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
       g.traverse(o => { if (o.isMesh) o.material = mat; }); g.userData.mat = mat; ctx.scene.add(g); pool.push(g);
     }
@@ -1142,6 +1190,26 @@ function statusFX(f, m) {
   }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Kekkushin (creator-approved training dummy): continuous black steam from the head, both hands, both elbows and both
+// feet. Emitters follow the animated skeleton, so the steam trails every movement. Rate is per second (frame-rate safe).
+// ---------------------------------------------------------------------------------------------------------------------
+const KEKKUSHIN_EMITTERS = [['head', 9, .17, [0, .08, 0]], ['handL', 7, .12], ['handR', 7, .12], ['faL', 5, .1], ['faR', 5, .1], ['ftL', 5, .12], ['ftR', 5, .12]];
+const _steamCol = new THREE.Color('#060608'), _steamCol2 = new THREE.Color('#202028');   // black steam with a smoky edge so it reads on dark stages
+function kekkushinSteam(m, f, dt) {
+  const rig = m.userData.rig, fx = ctx.fx; if (!rig || !fx) return;
+  const st = m.userData.steam || (m.userData.steam = {}), q = (ctx.cfg.quality || 'high') === 'low' ? .5 : 1;
+  for (const [j, rate, size, off] of KEKKUSHIN_EMITTERS) {
+    const b = rig.all[j]; if (!b) continue;
+    st[j] = Math.max(0, st[j] || 0) + rate * q * Math.min(.1, Math.max(0, dt));   // the live loop can hand a negative dt on its first frames
+    while (st[j] >= 1) {
+      st[j] -= 1; b.getWorldPosition(_b); if (off) _b.y += off[1] * f.H;
+      _b.x += (Math.random() - .5) * .05; _b.z += (Math.random() - .5) * .05;
+      _c.set((Math.random() - .5) * .35 - f.vx * .15, .45 + Math.random() * .45, (Math.random() - .5) * .35 - f.vz * .15);
+      fx.norm.spawn(_b, _c, Math.random() < .7 ? _steamCol : _steamCol2, size * (.8 + Math.random() * .5), .75 + Math.random() * .45, -.55, 1.4, 2);
+    }
+  }
+}
 function updateModels(dt) {
   const { sim, models, fx, time } = ctx;
   for (let s = 0; s < 2; s++) {
@@ -1165,7 +1233,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (U.anim || (U.anim = new AnimGraph(m, f.id, lookFor(f.id)))).update(f, dt, () => followWeapons(U.rig, U.glb.B));
+        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B));
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);
@@ -1181,8 +1249,21 @@ function updateModels(dt) {
       syncForm(m, f);
       moveFX(f, m, kmv, kfs, s, i);
       setExpression(m, exprFor(f, kmv, kfs), blinkNow(m, f, dt));
-      const { p, alpha, rootRx } = poseFor(f, ctx.poseTmp, time);
-      m.rotation.x += (rootRx - m.rotation.x) * .25;
+      const { p, alpha, rootRx, rootRz, pivot } = poseFor(f, ctx.poseTmp, time);
+      if (m.rotation.order !== 'YXZ') m.rotation.order = 'YXZ';   // pitch/roll about the fighter's own axes, after its facing
+      if (pivot && !f.gliding) { m.rotation.x = rootRx; m.rotation.z = rootRz; }
+      else {
+        const wrap = v => { v %= Math.PI * 2; return v > Math.PI ? v - Math.PI * 2 : v < -Math.PI ? v + Math.PI * 2 : v; };
+        m.rotation.x = wrap(m.rotation.x); m.rotation.z = wrap(m.rotation.z);
+        const k = pivot ? .35 : .25; m.rotation.x += (rootRx - m.rotation.x) * k; m.rotation.z += (rootRz - m.rotation.z) * k;
+      }
+      if (pivot || Math.abs(m.rotation.z) > .01) {   // rotate about the body centre, not the feet
+        const c = f.H * .48; _q0.setFromEuler(m.rotation); _a.set(0, c, 0).applyQuaternion(_q0); m.position.x -= _a.x; m.position.y += c - _a.y; m.position.z -= _a.z;
+      }
+      if (f.vanished) m.visible = false;
+      if (f.state === 'roll' && f.prof && f.prof.rollKind === 'shadow' && f.t >= 2 && f.t <= 13) m.visible = (ctx.frame || 0) % 5 < 2;
+      if (f.gliding && m.visible && Math.random() < .5) { const rig = m.userData.rig; rig.handL.getWorldPosition(_b); fx.add.spawn(_b, _c.set(-f.vx * .3, .2, -f.vz * .3), new THREE.Color(f.aura), .07, .35); rig.handR.getWorldPosition(_b); fx.add.spawn(_b, _c.set(-f.vx * .3, .2, -f.vz * .3), new THREE.Color(f.aura), .07, .35); }
+      if (m.visible && glbId(f) === 'training_dummy_kekkushin') kekkushinSteam(m, f, dt);
       const rig = m.userData.rig;
       applyPose(rig, p, Math.min(1, alpha * dt * 60), f.H / 1.78);
       // hit flinch shake
@@ -1351,7 +1432,12 @@ function render(dt) {
   if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') acts.push({ x: f.x, z: f.z, r: .9 + f.H * .25, k: 1 }); } stage.kit.setView(camera.position, ctx.camLook, acts); }
   if (stage.update) stage.update(dt, performance.now() / 1000);
   if (ctx.detail) { if (!ctx.detail.cam) ctx.detail.attachCamera(ctx.camera); ctx.detail.update(dt, performance.now() / 1000); }
-  if (ctx.destruction) ctx.destruction.update(dt);
+  if (ctx.destruction) {
+    ctx.destruction.update(dt);
+    // v1.02: shots and beams that fly into the scenery hit it
+    for (const p of sim.projectiles) if (!(p.delay > 0)) ctx.destruction.projectileTouch(p.id, p.x, p.y, p.z, p.size || .3, p.pow || 1);
+    sim.beams.forEach((b, i) => { if (!b) return; for (let d = 2; d < b.len; d += 1.2) ctx.destruction.projectileTouch('beam' + i + ':' + Math.floor(sim.frame / 10), b.x + b.dx * d, b.y, b.z + b.dz * d, .6, 1.6); });
+  }
   if (/[?&]fps=1/.test(location.search)) {   // performance overlay for testing on real hardware
     const P = ctx.fpsO || (ctx.fpsO = { t: 0, n: 0, el: Object.assign(document.createElement('div'), { style: 'position:fixed;left:8px;bottom:60px;z-index:99;font:12px monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 8px;pointer-events:none' }) });
     if (!P.el.parentNode) document.body.appendChild(P.el);
@@ -1418,7 +1504,7 @@ async function prepareFight(o = {}, onProgress) {
   // animation clips this matchup uses (their sets in assets/anim/library.json) load with the models, before the countdown
   const animIds = [...new Set((o.teams || []).flat().filter(Boolean))];
   if (o.stageId) jobs.push({ id: 'props', variant: o.stageId, path: 'assets/props/index.json', run: () => preloadStageProps(o.stageId) });   // authored stage props
-  if (animIds.length) jobs.push({ id: 'anim', variant: 'clips', path: 'assets/anim/library.json', run: () => Promise.all(animIds.map(id => preloadFor(id, lookFor(id).arch))) });
+  if (animIds.length) jobs.push({ id: 'anim', variant: 'clips', path: 'assets/anim/library.json', run: () => Promise.all(animIds.map(id => { const a = lookFor(id).arch; return preloadFor(id, a, profileFor(id, a).style); })) });
   let done = 0; const total = jobs.length; if (onProgress) onProgress(0, total);
   const t0 = performance.now();
   const res = await Promise.allSettled(jobs.map(j => j.run().then(g => { done++; if (onProgress) onProgress(done, total); return g; })));
@@ -1656,5 +1742,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.01' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.02' };
 window.dispatchEvent(new Event('cw3d-ready'));

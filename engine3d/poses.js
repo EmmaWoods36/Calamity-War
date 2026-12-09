@@ -175,3 +175,49 @@ export function applyPose(rig, pose, alpha, scaleH = 1) {
   rig.hips.position.z += ((pose.hz || 0) * scaleH - rig.hips.position.z) * alpha;
   rig.hips.position.x += ((pose.hx || 0) * scaleH - rig.hips.position.x) * alpha;
 }
+
+// ---------------------------------------------------------------------------
+// v1.02 universal movement: style stances, rolls, glide, teleport, Kani Shot, deflect
+// ---------------------------------------------------------------------------
+Object.assign(POSES, {
+  // orthodox kickboxing (Akira): lead left side, both fists up at the cheekbones, chin tucked, rear heel up
+  stanceKick: P({ hy: -.06, hips: [0, -.38, 0], spine: [.1, .12, 0], chest: [.06, .1, 0], neck: [.08, 0, 0], head: [.04, .22, 0],
+    uaL: [-1.25, 0, .22], faL: [-2.35, 0, 0], handL: [.2, 0, 0], uaR: [-1.05, 0, -.18], faR: [-2.5, 0, 0], handR: [.2, 0, 0],
+    thL: [-.32, .28, .1], shL: [.42, 0, 0], ftL: [-.08, 0, 0], thR: [.3, .32, -.12], shR: [.48, 0, 0], ftR: [-.42, 0, 0] }),
+  // iaido (Shinichi): side-on and low, left hand on the scabbard at the hip, right hand across the body near the hilt
+  stanceIaido: P({ hy: -.14, hips: [0, -.72, 0], spine: [.16, .22, 0], chest: [.1, .18, 0], head: [-.1, .58, 0],
+    uaL: [-.2, 0, .14], faL: [-1.25, 0, 0], handL: [.1, 0, 0], uaR: [-.75, 0, .48], faR: [-1.55, 0, 0], handR: [.3, 0, 0],
+    thL: [-.62, .3, .16], shL: [.82, 0, 0], ftL: [-.1, 0, 0], thR: [.46, .3, -.2], shR: [.72, 0, 0], ftR: [-.42, 0, 0] }),
+  // staff (Akila): both hands forward holding the staff across the body, weight low and springy
+  stanceStaff: P({ hy: -.1, hips: [0, -.5, 0], spine: [.12, .14, 0], chest: [.06, .12, 0], head: [-.06, .3, 0],
+    uaL: [-.92, 0, .16], faL: [-1.05, 0, 0], uaR: [-.5, 0, -.34], faR: [-1.6, 0, 0],
+    thL: [-.5, .3, .14], shL: [.62, 0, 0], thR: [.36, .3, -.14], shR: [.56, 0, 0], ftR: [-.36, 0, 0] }),
+  // tucked ball for rolls and flips: chin down, knees to chest, arms wrapped
+  tuck: P({ hy: -.42, spine: [.95, 0, 0], chest: [.45, 0, 0], neck: [.3, 0, 0], head: [.35, 0, 0],
+    uaL: [-1.15, 0, .28], faL: [-2.25, 0, 0], uaR: [-1.15, 0, -.28], faR: [-2.25, 0, 0],
+    thL: [-2.05, 0, .12], shL: [2.4, 0, 0], ftL: [.3, 0, 0], thR: [-2.05, 0, -.12], shR: [2.4, 0, 0], ftR: [.3, 0, 0] }),
+  // low slide (heavy and mercenary rolls): lead leg out, trailing knee bent, torso back, one hand to the floor
+  slide: P({ hy: -.58, spine: [-.45, 0, 0], chest: [-.1, 0, 0], head: [.25, 0, 0],
+    uaL: [.3, 0, .7], faL: [-.3, 0, 0], uaR: [-.6, 0, -.6], faR: [-1.4, 0, 0],
+    thL: [-1.35, 0, .08], shL: [.25, 0, 0], ftL: [-.3, 0, 0], thR: [-.25, 0, -.1], shR: [1.7, 0, 0], ftR: [.2, 0, 0] }),
+  // low coiled step before a teleport / shadow step
+  vanish: P({ hy: -.26, spine: [.42, 0, 0], chest: [.2, 0, 0], head: [-.32, 0, 0],
+    uaL: [-.35, 0, .32], faL: [-1.8, 0, 0], uaR: [-.35, 0, -.32], faR: [-1.8, 0, 0],
+    thL: [-.85, 0, .1], shL: [1.25, 0, 0], thR: [.42, 0, -.1], shR: [.95, 0, 0], ftR: [-.45, 0, 0] }),
+  // glide: body flat and forward, arms swept back (or spread wide), legs trailing
+  glideBack: P({ hy: 0, spine: [.55, 0, 0], chest: [.12, 0, 0], neck: [-.2, 0, 0], head: [-.55, 0, 0],
+    uaL: [.65, 0, .42], faL: [-.15, 0, 0], handL: [.3, 0, 0], uaR: [.65, 0, -.42], faR: [-.15, 0, 0], handR: [.3, 0, 0],
+    thL: [.28, 0, .06], shL: [.55, 0, 0], ftL: [.4, 0, 0], thR: [.12, 0, -.06], shR: [.3, 0, 0], ftR: [.4, 0, 0] }),
+  glideOut: P({ hy: 0, spine: [.35, 0, 0], chest: [.05, 0, 0], head: [-.42, 0, 0],
+    uaL: [-.15, 0, 1.3], faL: [-.12, 0, 0], uaR: [-.15, 0, -1.3], faR: [-.12, 0, 0],
+    thL: [.32, 0, .12], shL: [.6, 0, 0], ftL: [.35, 0, 0], thR: [.1, 0, -.12], shR: [.35, 0, 0], ftR: [.35, 0, 0] })
+});
+Object.assign(ANIMS, {
+  // Kani Shot: quick open-palm thrust from the lead hand, shoulder turned in
+  shot: [[0, V('stance', {})], [.42, V('stance', { chest: [.05, -.55, 0], head: [-.04, .3, 0], uaL: [-1.62, 0, .04], faL: [-.06, 0, 0], handL: [-.95, 0, 0], hz: .05 })],
+    [.72, V('stance', { chest: [.05, -.5, 0], head: [-.04, .28, 0], uaL: [-1.55, 0, .06], faL: [-.12, 0, 0], handL: [-.8, 0, 0], hz: .04 })], [1, V('stance', {})]],
+  // deflect: rear hand winds across the chest, then a backhand swat out to the side
+  deflect: [[0, V('guard', {})], [.3, V('stance', { chest: [0, .55, 0], uaR: [-1.3, 0, .55], faR: [-1.45, 0, 0], handR: [.3, 0, 0] })],
+    [.55, V('stance', { hips: [0, -.2, 0], chest: [0, -.55, 0], uaR: [-1.25, 0, -1.25], faR: [-.2, 0, 0], handR: [-.5, 0, 0] })],
+    [.75, V('stance', { chest: [0, -.4, 0], uaR: [-1.1, 0, -1.1], faR: [-.4, 0, 0] })], [1, V('guard', {})]]
+});

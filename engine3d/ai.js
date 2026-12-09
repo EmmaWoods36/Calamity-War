@@ -56,8 +56,13 @@ export class Brain {
 
     if (this.mode === 'block') { inp.guard = 1; if (opAttacking && op.moves[op.move]?.h === 'low') inp.down = 1; return inp; }
 
-    // Defensive layer
-    if ((me.state === 'stand' || me.state === 'block') && (opAttacking && this.seen >= L.react && dist < 3.2 || projIncoming || beamIncoming)) {
+    // Defensive layer (skipped while a committed movement plan - roll, teleport - plays out)
+    if (this.lock > 0) this.lock--;
+    if (!this.lock && (me.state === 'stand' || me.state === 'block') && (opAttacking && this.seen >= L.react && dist < 3.2 || projIncoming || beamIncoming)) {
+      // v1.02: time a guard to deflect a shot back, or roll out of the way of a strike
+      const shotClose = sim.projectiles.some(p => p.side !== side && Math.hypot(p.x - me.x, p.z - me.z) < 1.8 && ((me.x - p.x) * p.vx + (me.z - p.z) * p.vz) > 0);
+      if (shotClose && me.state === 'stand' && !me.prev.guard && Math.random() < L.block * .45) { inp.guard = 1; this.plan = []; return inp; }
+      if (opAttacking && me.state === 'stand' && dist < 2.8 && op.mf < (op.moves[op.move]?.s || 0) && Math.random() < L.block * .3) { const sd = Math.random() < .5 ? 1 : -1; this.plan = [['guard'], ['guard', 'side'], 20]; this.plan[1].sideDir = sd; this.lock = 6; inp.guard = 1; return inp; }
       if ((projIncoming || beamIncoming) && Math.random() < L.block * .5 && me.state === 'stand') { inp.side = Math.random() < .5 ? 1 : -1; this.plan = []; return inp; }
       if (Math.random() < L.block * (beamIncoming ? .6 : 1)) {
         inp.guard = 1; const mv = op.moves[op.move]; if (mv && mv.h === 'low') inp.down = 1;
@@ -79,8 +84,9 @@ export class Brain {
       const step = this.plan.shift();
       if (typeof step === 'number') { this.wait = step; return inp; }
       for (const k of step) inp[k] = 1;
+      if (step.sideDir) inp.side = step.sideDir;
       // drop combos when they stop making sense
-      if (me.state !== 'attack' && me.state !== 'stand' && me.state !== 'air' && !step.includes('up')) this.plan = [];
+      if (me.state !== 'attack' && me.state !== 'stand' && me.state !== 'air' && me.state !== 'charge' && me.state !== 'teleport' && !step.includes('up')) this.plan = [];
       return inp;
     }
     if (this.cool > 0) { this.cool--; return this.footsies(inp, me, op, dist); }
@@ -89,7 +95,7 @@ export class Brain {
     if (op.state === 'launched' && me.chaseWin > 0 && me.ki >= 10 && Math.random() < L.combo) { this.plan = [['up'], 10, ['light'], 8, ['light'], 8, ['heavy']]; return inp; }
 
     this.cool = L.think + Math.floor(Math.random() * L.think);
-    if (K) { const k = this.kitChoice(me, op, dist, K); if (k) return Object.assign(inp, k); }
+    if (K && Math.random() < .75) { const k = this.kitChoice(me, op, dist, K); if (k) return Object.assign(inp, k); }
     // Ultimate (characters without a kit)
     if (!K && me.ki >= 100 && dist < 14 && Math.random() < L.special * 1.6) { inp.ult = 1; return inp; }
     // Low on HP and far → charge
@@ -98,6 +104,10 @@ export class Brain {
     if (!K && dist > 2.2 && dist < 5 && me.ki >= 25 && Math.random() < L.special) { inp.special = 1; inp.fwd = 1; return inp; }
     // Punish whiffs / recovery
     const opRecovering = op.state === 'attack' && op.mf > (op.moves[op.move]?.s || 0) + (op.moves[op.move]?.a || 0);
+    // v1.02: teleport behind a fighter stuck in recovery, or pepper from range with Kani Shots
+    if (opRecovering && dist < 4.5 && me.ki >= 30 && Math.random() < L.combo * .35) { this.plan = [['guard'], ['guard', 'up'], 16, ['light'], 6, ['light'], 6, ['heavy']]; this.lock = 20; return inp; }
+    if (dist < 3.4 && me.ki >= 30 && op.state === 'stand' && Math.random() < L.special * .25) { this.plan = [['guard'], ['guard', 'up'], 16, ['heavy']]; this.lock = 20; return inp; }
+    if (dist > 3.8 && me.ki >= 24 && Math.random() < L.special * 1.6) { this.plan = [['charge'], ['charge'], ['charge', 'light'], 14, ['charge'], ['charge', 'light']]; return inp; }
     if (dist < 2.0 && (opRecovering || Math.random() < L.aggr)) {
       const pool = Math.random() < L.combo ? COMBOS : COMBOS.slice(0, 1);
       this.plan = JSON.parse(JSON.stringify(pool[Math.floor(Math.random() * pool.length)]));
