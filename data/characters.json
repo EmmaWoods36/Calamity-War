@@ -466,7 +466,8 @@
     "age": "??",
     "style": "Thunder / Matriarch",
     "color": "#f2d58a",
-    "bio": "Elegant, controlled, and dangerous. Reserved as a future playable/legacy slot.",
+    "bio": "Elegant, controlled, and dangerous. Story character: appears in cutscenes, not playable.",
+    "playable": false,
     "stats": [
       78,
       72,

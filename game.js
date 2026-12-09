@@ -1147,7 +1147,7 @@
     machai: { name: 'MACHAI', role: 'Storm Strategist', age: 16, style: 'Lightning / Tactics', color: '#4fa7ff', bio: 'A tactical prodigy tied to the storm bloodline. Added to the select order as a future-ready playable slot.', stats: [82, 82, 72, 96, 84], hp: 118, speed: 4.1, power: 1.1, special: 'Stormweaver' },
     mahje: { name: 'MAHJE', role: 'The Qahri', age: 18, style: 'Barriers / Qahr', color: '#b56cff', bio: 'Rai’s aunt. Short, calm, and almost impossible to get through: she walls off the fight with Kani barriers, then ends it with Qahr.', stats: [80, 70, 88, 92, 86], hp: 122, speed: 3.9, power: 1.12, special: 'Domain of Mahje' },
     raijin: { name: 'RAIJIN', role: 'Former Warlord', age: '??', style: 'Thunder Court', color: '#c8d6ff', bio: 'Elder statesman of the storm bloodline. Reserved as a high-tier legacy fighter slot.', stats: [90, 58, 94, 90, 92], hp: 150, speed: 3.25, power: 1.28, special: 'Thunder Court' },
-    esther: { name: 'ESTHER', role: 'Lady of Thunder Court', age: '??', style: 'Thunder / Matriarch', color: '#f2d58a', bio: 'Elegant, controlled, and dangerous. Reserved as a future playable/legacy slot.', stats: [78, 72, 82, 92, 84], hp: 124, speed: 3.85, power: 1.08, special: 'Thunder Grace' },
+    esther: { name: 'ESTHER', role: 'Lady of Thunder Court', age: '??', style: 'Thunder / Matriarch', color: '#f2d58a', bio: 'Elegant, controlled, and dangerous. Story character: appears in cutscenes, not playable.', stats: [78, 72, 82, 92, 84], hp: 124, speed: 3.85, power: 1.08, special: 'Thunder Grace' },
     roger: { name: 'ROGER', role: 'Fortress Bruiser', age: '??', style: 'Heavy Brawler', color: '#b87333', bio: 'A smug fortress enforcer guarding the prisoner wing.', stats: [82, 48, 82, 44, 70], hp: 130, speed: 2.9, power: 1.18, special: 'Wall Breaker' },
     dammo: { name: 'DAMMO', role: 'Fortress Lab Enforcer', age: '30s', style: 'Shadow / Artificial Overflow', color: '#4a1a8a', bio: 'A calm man in a black suit who turns his own shadow into spikes, chains and floods of darkness. One of the fortress’s artificial Overflow users.', stats: [72, 66, 70, 62, 78], hp: 125, speed: 3.2, power: 1.1, special: 'Endless Darkness' },
     handler: { name: 'TENGANSHA', role: 'Fortress Handler', age: '??', style: 'Detachment / Body Split', color: '#111111', bio: 'A fortress elite linked to the captives, able to attack from bizarre angles through detachment.', stats: [76, 66, 70, 88, 92], hp: 128, speed: 3.75, power: 1.15, special: 'Detachment' },
@@ -1191,7 +1191,7 @@
     'goro', 'mammon', 'dante_aries', 'diastre',
     // Aries variants / final row
     'nox_aries', 'seccla_aries', 'roger', 'dammo', 'tenganisha', 'baburu',
-    'machai', 'mahje', 'raijin', 'esther', 'semuda',
+    'machai', 'mahje', 'raijin', 'semuda',   // Esther: story/cutscene character only (Aaron), not on the roster
     // locked future duo
     'danpen_shikake', 'danpen_tokei'
   ];
@@ -1202,7 +1202,7 @@
     hathor: ['miwa', 'michelle', 'nikki'],
     rebellion: ['awar_aries', 'rose', 'pierre'],
     aries: ['goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'baburu'],
-    special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'danpen_shikake', 'danpen_tokei']
+    special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'semuda', 'danpen_shikake', 'danpen_tokei']
   };
 
 
@@ -1268,8 +1268,10 @@
     return CHARACTER_ALIASES[id] || id;
   }
 
+  // story-only characters: appear in cutscenes, never selectable or used as random / CPU picks (Aaron: Esther is not playable)
+  const NON_PLAYABLE = new Set(['esther']);
   function isLockedCharacter(id) {
-    return id === 'danpen' || id === 'danpen_shikake' || id === 'danpen_tokei';
+    return id === 'danpen' || id === 'danpen_shikake' || id === 'danpen_tokei' || NON_PLAYABLE.has(id);
   }
 
 
