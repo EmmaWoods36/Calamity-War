@@ -140,7 +140,7 @@ class HUD {
     this.pause = el('div', 'cw3d-pause hidden', this.root);
     this.annT = 0;
   }
-  portrait(id) { return `url('${this.cfg.base || './'}assets/select_cards/${id}_select.png')`; }
+  portrait(id) { return `url('${this.cfg.base || './'}assets/select_cards/web/${id}.webp')`; }
   // v0.86: the HUD bust is the character's cut-out art (same as the VS screen), framed on the face
   setPortrait(h, id) {
     let P = this.cfg.portraitFor && this.cfg.portraitFor(id);
@@ -1447,6 +1447,10 @@ function pvInit() {
   pv.scene.add(new THREE.HemisphereLight('#c8d0ff', '#3a2418', 1.5));
   const key = new THREE.DirectionalLight('#fff0dc', 2.6); key.position.set(2, 4, 5); pv.scene.add(key);
   pv.rim = new THREE.DirectionalLight('#ff4a6a', 3); pv.rim.position.set(-3, 2, -4); pv.scene.add(pv.rim);
+  // v1.01 select screen: the arena's side light (P1 red, P2 blue) outlines the fighter from behind and spills onto the
+  // near side; the key dims a touch so the colour reads
+  pv.kick = new THREE.DirectionalLight('#ff2a2a', 0); pv.kick.position.set(-4, 1.2, 1.5); pv.scene.add(pv.kick);
+  pv.key = key;
   pv.camera = new THREE.PerspectiveCamera(30, 360 / 480, .1, 50);
   pv.ring = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 48), new THREE.MeshBasicMaterial({ color: '#ff4a6a', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   pv.ring.rotation.x = -Math.PI / 2; pv.ring.position.y = .01; pv.scene.add(pv.ring);
@@ -1465,7 +1469,7 @@ function preview(canvas, id, opts = {}) {
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
   e.glbId = opts.glbId || id; e.portrait = opts.portrait || null;
   // facing inward (P1 looks right, P2 looks left) with only a small sway, so the pose reads; fixed yaw on request
-  e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false;
+  e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false; e.side = opts.side || null;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
 }
 const PV_STANCE = { striker: 'stance', blade: 'stanceBlade', assassin: 'stanceBlade', brute: 'stanceBrute', mystic: 'stanceMystic', dummy: 'stance' };
@@ -1531,7 +1535,14 @@ function pvLoop(now) {
     setExpression(m, 'confident', (pv.t + e.angle) % 3.4 < .1);
     for (const h of rig.hairStrands) h.pivot.rotation.x = h.rx + Math.sin(pv.t * 2 + h.len * 9) * .05;
     for (const c of rig.cloth) c.pivot.rotation.x = .06 + Math.sin(pv.t * 2 + c.base) * .04;
-    pv.rim.color.set(L.aura); pv.ring.material.color.set(L.aura);
+    if (e.side) {
+      const red = e.side === 'p1', out = red ? -1 : 1;
+      pv.rim.color.set(red ? '#ff2a22' : '#2f6bff'); pv.rim.intensity = 9; pv.rim.position.set(3.2 * out, 2.4, -3.6);
+      pv.kick.color.set(red ? '#ff3a2a' : '#3a78ff'); pv.kick.intensity = 1.6; pv.kick.position.set(4 * out, 1.2, 1.5);
+      pv.key.intensity = 2.1; pv.ring.material.color.set(red ? '#ff3030' : '#3f7dff');
+    } else {
+      pv.rim.color.set(L.aura); pv.rim.intensity = 3; pv.rim.position.set(-3, 2, -4); pv.kick.intensity = 0; pv.key.intensity = 2.6; pv.ring.material.color.set(L.aura);
+    }
     // framed to the tallest fighter shown (+ room for hair), so heights read relative to each other at the largest size
     const w = e.canvas.width = e.canvas.clientWidth || 300, h = e.canvas.height = e.canvas.clientHeight || 400;
     pv.camera.aspect = w / h; pv.camera.updateProjectionMatrix(); pv.renderer.setSize(w, h, false);

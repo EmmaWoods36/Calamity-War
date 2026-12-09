@@ -28,7 +28,7 @@
     selectTeamTemplate: './assets/character_select_team_template.png',
     stageSelectTemplate: './assets/stage_select_template.png',
     readyVsTemplate: './assets/ready_vs_template.png',
-    randomSelectCard: './assets/select_cards/random_card.jpg',
+    randomSelectCard: './assets/select_cards/web/random_card.webp',
     gameOverDefeat: './assets/game_over_story_defeat.png',
     dojo: './assets/bg_dojo_ruins.jpg',
     forest: './assets/bg_forest.jpg',
@@ -1254,10 +1254,14 @@
     danpen: 'danpen_shikake'
   };
 
+  // v1.01: the game loads 512x768 web copies (~90 KB) of Amber's 1024x1536 card masters (~2.6 MB each, 108 MB in all);
+  // tools/make_card_thumbs.py rebuilds them after a card changes
   function selectCardSrc(id) {
     const key = SELECT_CARD_OVERRIDES[id] || id;
-    return `./assets/select_cards/${key}_select.png`;
+    return `./assets/select_cards/web/${key}.webp`;
   }
+  // cards whose art has no nameplate of its own get a matching gold plate (every current card has one designed in)
+  const CARD_NEEDS_NAMEPLATE = new Set([]);
 
   function spritePreviewSrc(id, pose='idle') {
     const key = SPRITE_FILE_ALIASES[id] || id;
@@ -2519,7 +2523,7 @@
       // Costume color picker (battle setup previews only): ◀ ▶ cycles the fighter's color slot for that side
       const side = el.id === 'battleP1PreviewArt' ? 'p1' : el.id === 'battleSidePreviewArt' ? 'p2' : null;
       const pal = side ? costumePalette(side, id) : 0;
-      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal,
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal, side,
         glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: isTrainingDummyId(id) ? null : selectCardSrc(id) });
       if (side && !isTrainingDummyId(id) && window.CW3D.palettes) {
         let pick = el.querySelector('.cw3d-colorpick');
@@ -2877,8 +2881,16 @@
       card.dataset.characterId = id;
       card.dataset.rosterIndex = String(rosterIndex + 1);
       card.dataset.assetKey = `${id}_portrait`;
-      const badges = `${p1Slot >= 0 ? `<span class="slot-badge p1-badge">P1-${p1Slot + 1}</span>` : ''}${p2Slot >= 0 ? `<span class="slot-badge p2-badge">P2-${p2Slot + 1}</span>` : ''}${selected ? '<span class="p1 active-slot">ACTIVE</span>' : ''}`;
-      card.innerHTML = `<span class="portrait-slot" data-overlay-role="portrait" data-asset-key="${id}_portrait"></span><strong>${c.name}${locked ? '<br>LOCKED' : ''}</strong>${badges}`;
+      const badges = `${p1Slot >= 0 ? `<span class="slot-badge p1-badge" aria-hidden="true">P1${p1Team.length > 1 ? '-' + (p1Slot + 1) : ''}</span>` : ''}${p2Slot >= 0 ? `<span class="slot-badge p2-badge" aria-hidden="true">P2${p2Team.length > 1 ? '-' + (p2Slot + 1) : ''}</span>` : ''}${selected ? '<span class="p1 active-slot" aria-hidden="true">ACTIVE</span>' : ''}`;
+      // v1.01: the card art carries the fighter's name; the full name (and state) stays in the accessible label
+      card.type = 'button';
+      card.setAttribute('aria-label', [c.name, locked ? 'locked' : '', p1Slot >= 0 ? `Player 1 pick ${p1Slot + 1}` : '', p2Slot >= 0 ? `Player 2 pick ${p2Slot + 1}` : ''].filter(Boolean).join(', '));
+      if (locked) card.setAttribute('aria-disabled', 'true');
+      if (CARD_NEEDS_NAMEPLATE.has(id)) card.classList.add('needs-plate');
+      const lockSvg = locked ? '<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7zm2.5 0h5V7a2.5 2.5 0 0 0-5 0v3z"/></svg></span>' : '';
+      card.innerHTML = `<span class="portrait-slot" data-overlay-role="portrait" data-asset-key="${id}_portrait"></span><strong>${c.name}</strong>${badges}${lockSvg}`;
+      // art that fails to load falls back to the gold nameplate, so a fighter is never a blank card
+      { const probe = new Image(); probe.onerror = () => card.classList.add('needs-plate'); probe.src = selectCardSrc(id); }
       card.addEventListener('click', () => setBattleCharacter(id));
       // v0.99: hovering a card previews that fighter on the side being picked (loads only that model, on demand)
       card.addEventListener('mouseenter', () => {
