@@ -3390,6 +3390,9 @@
   if (toggle3D) { toggle3D.checked = state.settings.engine3d !== false; toggle3D.addEventListener('change', e => { state.settings.engine3d = e.target.checked; try { localStorage.setItem('cw.engine3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   const toggleModels3D = document.getElementById('toggle3DModels');
   try { const v = localStorage.getItem('cw.models3d'); if (v !== null) state.settings.models3d = v === '1'; } catch (err) {}
+  const physicsLevel = document.getElementById('physicsLevel');
+  try { const v = localStorage.getItem('cw.physics'); if (v !== null) state.settings.physics = +v; } catch (err) {}
+  if (physicsLevel) { physicsLevel.value = String(state.settings.physics ?? 1); if (!physicsLevel.value) physicsLevel.value = '1'; physicsLevel.addEventListener('change', e => { state.settings.physics = +e.target.value; try { localStorage.setItem('cw.physics', e.target.value); } catch (err) {} }); }
   if (toggleModels3D) { toggleModels3D.checked = state.settings.models3d === true; toggleModels3D.addEventListener('change', e => { state.settings.models3d = e.target.checked; try { localStorage.setItem('cw.models3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   const toggleBlood = document.getElementById('toggleBlood');
   if (toggleBlood) { toggleBlood.checked = state.settings.blood !== false; toggleBlood.addEventListener('change', e => { state.settings.blood = e.target.checked; try { localStorage.setItem('cw.blood', e.target.checked ? '1' : '0'); } catch (err) {} }); }
@@ -4412,7 +4415,7 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true,
+      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1,
       helpText: help,
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

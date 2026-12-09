@@ -8,6 +8,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB } from './mesh3d.js';
+import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
+import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
 import { KITS, kitMoveList } from './kits.js';
@@ -314,6 +316,7 @@ function start(cfg) {
   const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
+  { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
 
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
@@ -333,7 +336,15 @@ function start(cfg) {
   meshIndexReady.then(() => {
     sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
       const e = devGLB(f.id) || glbEntry(f.id); if (!e) return;
-      loadGLB(f.id, e).then(g => { if (ctx !== thisCtx) return; attachGLB(models[s][i], g, e, f.H); reportAssets(ctx); })
+      Promise.all([loadGLB(f.id, e), physicsReady]).then(([g]) => {
+        if (ctx !== thisCtx) return;
+        const m = models[s][i]; attachGLB(m, g, e, f.H); const G = m.userData.glb;
+        if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
+        m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);       // hair / cloth / accessories (+ age-gated body)
+        m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
+        console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)');
+        reportAssets(ctx);
+      })
         .catch(err => console.warn('[CW3D] rigged model failed, using the art instead:', f.id, err));
     }));
   });
@@ -1067,7 +1078,20 @@ function updateModels(dt) {
       const visible = i === sd.active && f.state !== 'out';
       m.visible = visible;
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
-      if (m.userData.glb) { m.updateMatrixWorld(true); updateGLB(m); }
+      if (m.userData.glb && visible) {
+        m.updateMatrixWorld(true);
+        const U = m.userData, cp = U.clips, mv = f.state === 'attack' ? f.moves[f.move] : null;
+        let clipOn = false;
+        if (cp && cp.count) {
+          if (f.state === 'attack' && (U.lastMf === undefined || f.mf < U.lastMf || U.lastMove !== f.move)) U.atkSerial = (U.atkSerial || 0) + 1;
+          U.lastMf = f.state === 'attack' ? f.mf : undefined; U.lastMove = f.move;
+          const st = clipState(f, mv), fs = f.fs || (mv ? [mv.s, mv.a, mv.r] : null);
+          clipOn = cp.play(st, { move: f.move, frames: /light|heavy|special|throw/.test(st) && fs ? fs[0] + fs[1] + fs[2] : 0, serial: f.state === 'attack' ? U.atkSerial : 0 });
+          cp.update(dt);
+        }
+        updateGLB(m, { clip: clipOn });
+        if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
+      }
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);

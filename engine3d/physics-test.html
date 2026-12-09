@@ -1,0 +1,50 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Secondary motion check</title>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>html,body{margin:0;background:#1b1d24;overflow:hidden;font:13px system-ui;color:#ccd}#info{position:fixed;left:10px;top:8px;white-space:pre}</style></head><body><div id="info"></div>
+<script type="module">
+// Usage: physics-test.html?src=../assets/models3d/<id>/<id>.glb&id=<id>   (add &dev=1 to add test chains to a model without SM_ bones)
+// Runs a scripted sequence (idle, run, stop, jump, land, get hit) and shows every secondary-motion bone as a dot.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { buildFighterModel } from './characters3d.js';
+import { POSES, applyPose, lerpPose } from './poses.js';
+import { attachGLB, updateGLB } from './mesh3d.js';
+import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity, kindOf } from './secondary.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || 'rai', src = q.get('src') || '../.devtest/Xbot.glb', H = +(q.get('h') || 1.6);
+setPhysicsIntensity(+(q.get('phys') || 1));
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(innerWidth, innerHeight); R.shadowMap.enabled = true; document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); S.background = new THREE.Color('#2a2e3a');
+const C = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .1, 50); C.position.set(3.2, 1.25, 3.6); C.lookAt(0, .9, 0);
+S.add(new THREE.HemisphereLight('#c8d4ff', '#3a3028', 1.4)); const key = new THREE.DirectionalLight('#fff', 2.5); key.position.set(3, 5, 4); key.castShadow = true; S.add(key);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: '#3a3a44' })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+await physicsReady;
+const gltf = await new GLTFLoader().loadAsync(src);
+const m = buildFighterModel(id); S.add(m); attachGLB(m, gltf, {}, H);
+const G = m.userData.glb;
+if (q.get('dev') === '1' || src.includes('.devtest')) devTestChains(G.g, G.B, H);
+const sec = new SecondaryRig(id, G.g, G.B, H);
+const f = { x: 0, y: 0, z: 0, yaw: Math.PI / 2, state: 'stand', flash: 0, move: null }, prev = {};
+// mark every simulated bone
+const dots = []; G.g.traverse(b => { if (b.isBone && kindOf(b.name)) dots.push(b); });
+let t = 0; const dt = 1 / 60; const info = document.getElementById('info');
+window.probe = () => sec.joints.filter(j => /_05$|_04$/.test(j.bone.name)).map(j => { const w = j.bone.getWorldPosition(new THREE.Vector3()); const l = m.worldToLocal(w.clone()); const hd = G.B.head.getWorldPosition(new THREE.Vector3()); return j.bone.name + ' local(' + l.x.toFixed(2) + ',' + l.y.toFixed(2) + ',' + l.z.toFixed(2) + ')'; });
+if (q.get('side')) { C.position.set(0, 1.1, 6); }
+window.stepTo = (T) => {
+  while (t < T) {
+    t += dt;
+    // script: 0-1 idle, 1-2.2 run right, 2.2-3 stop, 3-3.9 jump + land, 4.3 hit
+    if (t > 1 && t < 2.2) f.x = Math.min(2, f.x + 3.2 * dt); if (t >= 2.2 && t < 2.3) f.x += .5 * dt;
+    f.y = t > 3 && t < 3.9 ? Math.sin((t - 3) / .9 * Math.PI) * 1.1 : 0; f.state = f.y > 0 ? 'air' : 'stand';
+    if (t > 4.3 && t < 4.6) { f.state = 'hit'; f.flash = t < 4.32 ? 6 : 0; f.x -= 1.5 * dt; }
+    m.position.set(f.x - 1, f.y, f.z); m.rotation.y = f.yaw;
+    applyPose(m.userData.rig, lerpPose(POSES.stance, POSES.stance, 0), 1, 1);
+    m.updateMatrixWorld(true); updateGLB(m);
+    driveFromFighter(sec, f, prev, dt); sec.update(dt);
+  }
+  if (q.get('side')) C.position.x = m.position.x; C.lookAt(q.get('side') ? m.position.x : m.position.x * .5, .9, 0);
+  R.render(S, C);
+  info.textContent = `${sec.report()}\nt=${t.toFixed(2)}  bones simulated: ${sec.joints.length}`;
+  return { t, joints: sec.joints.length };
+};
+stepTo(.5); window.ready = true;
+</script></body></html>

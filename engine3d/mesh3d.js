@@ -189,9 +189,11 @@ function isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) ret
 const J = (rig, k) => { rig.all[k].getWorldPosition(new THREE.Vector3()); return rig.all[k]; };
 const wp = (o, v) => o.getWorldPosition(v);
 // call every frame after the engine has posed the rig
-export function updateGLB(model) {
+// o.clip: an animation clip is driving the bones this frame - only the weapons follow the hands
+export function updateGLB(model, o = {}) {
   const G = model.userData.glb; if (!G) return;
   const rig = model.userData.rig, B = G.B;
+  if (o.clip) { G.holder.position.set(0, 0, 0); model.updateMatrixWorld(true); followWeapons(rig, B); return; }
   for (const [b, q] of G.rest) b.quaternion.copy(q);
   // hips: same lift/shift as the rig's hips, scaled to the model's own hip height; same turn as the rig's pelvis
   if (B.hips) {
@@ -224,7 +226,10 @@ export function updateGLB(model) {
     aim(B['th' + s], B['sh' + s], seg('th' + s, 'sh' + s, d));
     aim(B['sh' + s], B['ft' + s], seg('sh' + s, 'ft' + s, d));
   }
-  // weapons follow the model's hands (the rig's hands sit where the rig's shorter/longer arms end)
+  followWeapons(rig, B);
+}
+// weapons follow the model's hands (the rig's hands sit where the rig's shorter/longer arms end)
+function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
     hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c);
