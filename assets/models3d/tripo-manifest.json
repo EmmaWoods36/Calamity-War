@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "pilot": {
+    "characterLimit": 1,
+    "engineContract": "docs/SECONDARY_MOTION.md",
+    "runtimeIndex": "assets/models3d/index.json"
+  },
+  "characters": {
+    "rai": {
+      "character": "Rai",
+      "references": {
+        "approvedArtwork": "assets/select_cards/rai_select.png",
+        "turnaround": "docs/reference_pack_2026-12-07/rai/turnaround.png",
+        "requiredReview": "Compare each view with Aaron’s artwork before generation. Preserve 闇 on the headband, the canon face, hair, outfit and back-carried katana."
+      },
+      "canon": {
+        "runtimeHeightCm": 155,
+        "runtimeAge": 12,
+        "valuesProvisional": true,
+        "chestPhysics": false
+      },
+      "model": {
+        "provider": "Tripo Studio",
+        "status": "awaiting_reference_upload",
+        "assetId": null,
+        "taskId": null,
+        "exportTaskId": null,
+        "format": "glb",
+        "targetPath": "assets/models3d/rai/rai.glb"
+      },
+      "textures": {
+        "status": "pending",
+        "basePalette": "canon",
+        "alternatePalettes": "pending material masks and approved colors"
+      },
+      "rig": {
+        "status": "pending",
+        "type": "humanoid",
+        "secondaryMotion": [
+          "Hair or headband tails if present in approved art",
+          "Loose wrap ends if present in approved art"
+        ],
+        "attachments": [
+          "Right hand",
+          "Left hand",
+          "Back sheath"
+        ]
+      },
+      "animations": {
+        "status": "pending",
+        "embeddedClips": [],
+        "runtimeSource": "Existing engine poses",
+        "verify": [
+          "armed and unarmed states",
+          "locomotion",
+          "guard and hits",
+          "signature moves and canonical forms"
+        ]
+      },
+      "facialExpressions": {
+        "status": "pending",
+        "verify": [
+          "neutral",
+          "blink",
+          "guard",
+          "exertion",
+          "hit reaction"
+        ]
+      },
+      "credits": {
+        "spent": 0,
+        "source": "No Tripo tasks submitted for this pilot"
+      },
+      "integration": {
+        "status": "awaiting_reference_upload",
+        "enabled": false,
+        "verify": [
+          "GLB skin, materials and humanoid joints",
+          "Canonical proportions, forward orientation and grounded feet",
+          "Weapon visibility and socket alignment",
+          "Expression and palette behavior",
+          "Retargeting and secondary motion in a playable fight",
+          "Existing teams, offline and online combat behavior"
+        ]
+      }
+    }
+  }
+}
