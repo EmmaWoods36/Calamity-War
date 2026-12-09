@@ -77,16 +77,21 @@
     danpen: 'danpen_shikake'
   };
 
+  // v0.97: three dummies - shadow, ninja (the fortress guard model) and the stationary straw post
+  const DUMMY_TYPES = ['shadow', 'ninja', 'stationary'];
+  function trainingDummyType(v = state?.settings?.trainingDummyType) { return DUMMY_TYPES.includes(v) ? v : 'shadow'; }
+  function trainingDummyColor() { return { shadow: '#777777', ninja: '#7e43ff', stationary: '#b08a4a' }[trainingDummyType()]; }
+
   function trainingDummyVariantKey() {
-    return state?.settings?.trainingDummyType === 'ninja' ? 'training_dummy_ninja' : 'training_dummy_shadow';
+    return 'training_dummy_' + trainingDummyType();
   }
 
   function trainingDummyDisplayName() {
-    return state?.settings?.trainingDummyType === 'ninja' ? 'TRAINING DUMMY NINJA' : 'TRAINING DUMMY SHADOW';
+    return { shadow: 'TRAINING DUMMY SHADOW', ninja: 'TRAINING DUMMY NINJA', stationary: 'STATIONARY DUMMY' }[trainingDummyType()];
   }
 
   function isTrainingDummyId(id) {
-    return id === 'dummy' || id === 'training_dummy_shadow' || id === 'training_dummy_ninja';
+    return id === 'dummy' || id === 'training_dummy_shadow' || id === 'training_dummy_ninja' || id === 'training_dummy_stationary';
   }
 
   const SPRITE_CHARACTER_IDS = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle', 'nikki', 'awar_aries', 'rose', 'pierre', 'goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'diastre', 'roger', 'dammo', 'tenganisha', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'semuda', 'dummy', 'training_dummy_shadow', 'awar', 'handler'];
@@ -1053,7 +1058,7 @@
     fighter.dummyDifficulty = diffKey;
     fighter.name = trainingDummyDisplayName();
     fighter.id = 'dummy';
-    fighter.c = { ...fighter.c, name: trainingDummyDisplayName(), color: state.settings.trainingDummyType === 'ninja' ? '#7e43ff' : '#777777' };
+    fighter.c = { ...fighter.c, name: trainingDummyDisplayName(), color: trainingDummyColor() };
     fighter.isAI = behavior === 'attack';
     fighter.guard = behavior === 'block';
     fighter.aiAggression = diff.aiAggression;
@@ -1094,7 +1099,7 @@
     const difficultyRow = document.getElementById('trainingDummyDifficultyRow');
     const status = document.getElementById('trainingDummySettingsStatus');
     const sync = () => {
-      if (typeSelect) state.settings.trainingDummyType = typeSelect.value === 'ninja' ? 'ninja' : 'shadow';
+      if (typeSelect) state.settings.trainingDummyType = trainingDummyType(typeSelect.value);
       if (behaviorSelect) state.settings.trainingDummyBehavior = ['idle','block','attack'].includes(behaviorSelect.value) ? behaviorSelect.value : 'idle';
       if (difficultySelect) state.settings.trainingDummyDifficulty = ['easy','normal','hard','extreme'].includes(difficultySelect.value) ? difficultySelect.value : 'normal';
       if (difficultyRow) difficultyRow.classList.toggle('muted-row', state.settings.trainingDummyBehavior !== 'attack');
@@ -2427,7 +2432,7 @@
       return;
     }
     const visualId = isTrainingDummyId(id) ? trainingDummyVariantKey() : id;
-    const c = isTrainingDummyId(id) ? { ...(characters.dummy || characters.rai), name: trainingDummyDisplayName(), color: state.settings.trainingDummyType === 'ninja' ? '#7e43ff' : '#777777' } : (characters[id] || characters.rai);
+    const c = isTrainingDummyId(id) ? { ...(characters.dummy || characters.rai), name: trainingDummyDisplayName(), color: trainingDummyColor() } : (characters[id] || characters.rai);
     el.dataset.characterId = visualId;
     el.style.setProperty('--fighter-color', c.color);
     el.style.backgroundImage = '';
@@ -2595,7 +2600,7 @@
       panel.innerHTML = '';
       return;
     }
-    const type = state.settings.trainingDummyType === 'ninja' ? 'ninja' : 'shadow';
+    const type = trainingDummyType();
     const behavior = ['idle','block','attack'].includes(state.settings.trainingDummyBehavior) ? state.settings.trainingDummyBehavior : 'idle';
     const diff = ['easy','normal','hard','extreme'].includes(state.settings.trainingDummyDifficulty) ? state.settings.trainingDummyDifficulty : 'normal';
     const button = (kind, value, label, active) => `<button type="button" data-training-${kind}="${value}" class="${active ? 'active' : ''}">${label}</button>`;
@@ -2609,6 +2614,7 @@
         <div class="training-dummy-choice-buttons">
           ${button('type','shadow','Shadow', type === 'shadow')}
           ${button('type','ninja','Ninja', type === 'ninja')}
+          ${button('type','stationary','Stationary', type === 'stationary')}
         </div>
       </div>
       <div class="training-dummy-config-row">
@@ -2631,7 +2637,7 @@
     `;
     panel.querySelectorAll('[data-training-type]').forEach(btn => {
       btn.onclick = () => {
-        state.settings.trainingDummyType = btn.dataset.trainingType === 'ninja' ? 'ninja' : 'shadow';
+        state.settings.trainingDummyType = trainingDummyType(btn.dataset.trainingType);
         renderBattleCharacters();
       };
     });
@@ -4412,7 +4418,7 @@
       teams: [o.p1Ids.slice(), o.p2Ids.slice()],
       palettes: o.isStory ? null : [o.p1Ids.map(id => costumePalette('p1', id)), o.p2Ids.map(id => costumePalette('p2', id))], // story keeps canon colors
       ai, aiLevel,
-      training: o.isTraining, trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
+      training: o.isTraining, dummyType: trainingDummyType(), trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
       portraitFor: id => { const k = SELECT_CARD_OVERRIDES[id] || id; const fy = window.CWFaceY ? window.CWFaceY(k) : .45;   // HUD busts
         return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
@@ -4761,8 +4767,9 @@
           <h4>Training Dummy</h4>
           <label class="select-label">Dummy Type
             <select id="trainingDummyTypeSelect" class="language-select-control">
-              <option value="shadow" ${state.settings.trainingDummyType !== 'ninja' ? 'selected' : ''}>Shadow</option>
-              <option value="ninja" ${state.settings.trainingDummyType === 'ninja' ? 'selected' : ''}>Ninja</option>
+              <option value="shadow" ${trainingDummyType() === 'shadow' ? 'selected' : ''}>Shadow</option>
+              <option value="ninja" ${trainingDummyType() === 'ninja' ? 'selected' : ''}>Ninja</option>
+              <option value="stationary" ${trainingDummyType() === 'stationary' ? 'selected' : ''}>Stationary</option>
             </select>
           </label>
           <label class="select-label">Dummy Action

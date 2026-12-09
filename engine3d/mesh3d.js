@@ -181,7 +181,8 @@ function fighterMaterial(src) {
   return m;
 }
 
-export function attachGLB(model, gltf, entry = {}, H = 1.7) {
+// opts.form: attach as a transformation form (hidden until setGLBForm switches to it)
+export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
   const rig = model.userData.rig, L = model.userData.look || {};
   const g = gltf.scene.clone(true);   // per fighter (mirror matches get their own)
   // skinned clones need their skeletons rebound to the cloned bones
@@ -204,13 +205,33 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7) {
   const rest = new Map(); g.traverse(o => { if (o.isBone) rest.set(o, o.quaternion.clone()); });
   const hip0 = new THREE.Vector3(); if (B.hips) { B.hips.getWorldPosition(hip0); holder.worldToLocal(hip0); }
   // the engine's rig stays for animation; its own body hides (a hidden layer: face/blade parts toggle .visible every frame)
-  const keep = new Set(); (rig.weapons || []).forEach(w => w.traverse(o => keep.add(o)));
-  model.traverse(o => { if ((o.isMesh || o.isLine || o.isPoints) && !keep.has(o) && !isUnder(o, holder)) o.layers.set(5); });
-  model.userData.glb = { g, holder, B, rest, hip0: hip0.clone(), hipH: hip0.y, rigHip: rig.restHipY || 1 };
+  hideRigBody(model);
+  const G = { g, holder, B, rest, hip0: hip0.clone(), hipH: hip0.y, rigHip: rig.restHipY || 1, static: !!entry.static };
+  if (opts.form) {   // v0.97 transformation model: kept ready, shown only while that form is active
+    holder.visible = false;
+    (model.userData.glbForms ||= {})[opts.form] = G;
+    return g;
+  }
+  model.userData.glb = model.userData.glbBase = G;
   model.userData.mesh3dOn = true; model.userData.mesh3d = null;
   return g;
 }
-function isUnder(o, root) { for (let p = o; p; p = p.parent) if (p === root) return true; return false; }
+function underHolder(o) { for (let p = o; p; p = p.parent) if (p.name === 'glbHolder') return true; return false; }
+// the engine's procedural body stays for animation but is hidden (layer 5); called again after form visuals add parts
+export function hideRigBody(model) {
+  const rig = model.userData.rig || {}; const keep = new Set(); (rig.weapons || []).forEach(w => w.traverse(o => keep.add(o)));
+  model.traverse(o => { if ((o.isMesh || o.isLine || o.isPoints) && !keep.has(o) && !underHolder(o)) o.layers.set(5); });
+}
+// v0.97: switch to a transformation model (or back to the base model with null). Returns true if a model exists for it.
+export function setGLBForm(model, formId) {
+  const base = model.userData.glbBase; if (!base) return false;
+  const forms = model.userData.glbForms || {}; const want = (formId && forms[formId]) || base;
+  if (model.userData.glb !== want) {
+    base.holder.visible = want === base; for (const k in forms) forms[k].holder.visible = forms[k] === want;
+    model.userData.glb = want;
+  }
+  return want !== base;
+}
 const J = (rig, k) => { rig.all[k].getWorldPosition(new THREE.Vector3()); return rig.all[k]; };
 const wp = (o, v) => o.getWorldPosition(v);
 // call every frame after the engine has posed the rig
@@ -220,6 +241,12 @@ export function updateGLB(model, o = {}) {
   const rig = model.userData.rig, B = G.B;
   if (o.clip) { G.holder.position.set(0, 0, 0); model.updateMatrixWorld(true); followWeapons(rig, B); return; }
   for (const [b, q] of G.rest) b.quaternion.copy(q);
+  if (G.static) {   // props (the stationary straw dummy): no limbs to aim, the whole thing rocks, lifts and topples with the hips
+    const s = G.hipH / G.rigHip;
+    G.holder.position.set(rig.hips.position.x * s, (rig.hips.position.y - G.rigHip) * s, rig.hips.position.z * s);
+    G.holder.quaternion.copy(rig.hips.quaternion);
+    model.updateMatrixWorld(true); return;
+  }
   // hips: same lift/shift as the rig's hips, scaled to the model's own hip height; same turn as the rig's pelvis
   if (B.hips) {
     const s = G.hipH / G.rigHip;

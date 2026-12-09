@@ -53,7 +53,14 @@ export const KITS = {
     specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry' },
     supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
     gauge: { kind: 'mimic', label: 'MIMICRY' },
-    transform: { overflow: 'natural', id: 'darkImpulse', label: 'DARK IMPULSE', dur: 720, powr: 1.2, spd: 1.15, visual: { eyes: '#ff1a1a', marks: '#120006', vapor: '#14000a', aura: '#b0102a' } },
+    // three Rais (per Amber + Aaron's transformation pages): base (blue aura) -> Overflow Level 1 (red eyes, cracked skin,
+    // purple-black darkness; same black gi) -> press again in Level 1 -> Overflow Level 2: Dark Impulse (black body, red gi
+    // and headband ties, red aura). Level 1's numbers are placeholders between base and Dark Impulse until Aaron sets them.
+    transform: { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.1, spd: 1.08, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
+    transformStages: [
+      { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.1, spd: 1.08, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
+      { overflow: 'natural', id: 'darkImpulse', label: 'OVERFLOW LEVEL 2: DARK IMPULSE', dur: 720, powr: 1.2, spd: 1.15, visual: { eyes: '#ff1a1a', marks: '#120006', vapor: '#14000a', aura: '#b0102a' } }
+    ],
     moves: {
       bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#ff9a3a')], { s: 11 }),
       risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
@@ -62,7 +69,7 @@ export const KITS = {
       mimicry: { label: 'Mimicry', anim: 'install', s: 10, a: 2, r: 14, cost: 25, install: 'mimicry' },
       bakuhatsuInfinite: R('Bakuhatsu Infinite', 'rush', 50, 1, SCRIPT(5, 6, 26, 'explosive', { dmg: 95, blade: true, anim: 'slash' }, 'explosion')),
       darkFang: R('Dark Fang', 'slash', 75, 2, SCRIPT(8, 4, 22, 'dark', { dmg: 120, blade: true, anim: 'slash2' }, 'void', { blade: true }), { blade: true, limb: 'blade', step: 11 }),
-      darkImpulse: TF('Dark Impulse'),
+      darkImpulse: TF('Overflow'),   // Level 1 first, Level 2 (Dark Impulse) from inside Level 1
       overflow2: R('Overflow Level 2', 'power', 100, 3, CINE(10, 5, 30, 'void', 170, 'void', { blade: true, teleport: true }), { overflow: true })
     }
   },
@@ -129,7 +136,7 @@ export const KITS = {
     supers: { l1: 'esplanadeRush', l2: 'darkPredator', transform: 'darkEsplanade', ult: 'esplanadeUlt' },
     gauge: { kind: 'instinct', label: 'PREDATOR INSTINCT' },
     passive: { lowHp: { below: .3, spd: 1.18, startup: -1 } }, dashMul: 1.3,
-    transform: { overflow: 'natural', id: 'darkEsplanade', label: 'OVERFLOW: DARK ESPLANADE', dur: 780, spd: 1.3, tkBoost: 1.6, visual: { skin: '#141018', eyes: '#c070ff', vapor: '#1a0828', aura: '#7c39ff', floatHair: true, field: '#9a5aff' } },
+    transform: { overflow: 'natural', id: 'darkEsplanade', label: 'OVERFLOW LEVEL 2: DARK ESPLANADE', dur: 780, spd: 1.3, tkBoost: 1.6, visual: { skin: '#141018', eyes: '#c070ff', vapor: '#1a0828', aura: '#7c39ff', floatHair: true, field: '#9a5aff' } },
     moves: {
       twinFangD: S('Twin Fang', 'slash', 5, 4, 12, 34, 1.25, { hs: 20, push: 1, blade: true, limb: 'blade', pow: .9, multihit: { every: 5, count: 2 }, chain: { light: 'jab', heavy: 'launcher' } }),
       risingPredator: S('Rising Predator', 'uppercut', 5, 8, 24, 90, 1.2, { hs: 30, eff: 'launch', blade: true, limb: 'blade', pow: 1.4, inv: [1, 8], rise: 6 }),
@@ -393,7 +400,7 @@ export const KITS = {
     supers: { l1: 'dragonKing', l2: 'slowCollapse', transform: 'pitchBlack', ult: 'pitchBlackUlt' },
     gauge: { kind: 'presence', label: "DRAGON'S PRESENCE" },
     passive: { onHitDebuff: { debuff: 'pressure', n: 6 } },
-    transform: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
+    transform: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
     moves: {
       chainPunch: S('Chain Punch', 'jab', 3, 10, 10, 18, 1.1, { hs: 16, push: .5, multihit: { every: 3, count: 4 }, limb: 'handL', pow: .7, chain: { light: 'cross', heavy: 'roundhouse' } }),
       kaniBurstM: { label: 'Kani Burst', anim: 'blast', s: 8, a: 4, r: 14, cost: 25, push: { radius: 2.2, dmg: 75, eff: 'blow' }, pow: 1.4 },

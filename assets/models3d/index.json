@@ -1,13 +1,17 @@
 {
  "rai": {
   "enabled": true,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
   "glb": "rai/rai.glb",
-  "yaw": 0
+  "yaw": 0,
+  "forms": {
+   "overflow1": "rai/rai_overflow1.glb",
+   "darkImpulse": "rai/rai_dark_impulse.glb"
+  }
  },
  "nico": {
   "enabled": true,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
   "glb": "nico/nico.glb",
   "yaw": 0
  },
@@ -15,43 +19,46 @@
   "enabled": true,
   "glb": "adrian/adrian.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "forms": {
+   "elementalBlack": "adrian/adrian_elemental_black.glb"
+  }
  },
  "shanti": {
   "enabled": true,
   "glb": "shanti/shanti.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "akila": {
   "enabled": true,
   "glb": "akila/akila.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "akira": {
   "enabled": true,
   "glb": "akira/akira.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "daisuke": {
   "enabled": true,
   "glb": "daisuke/daisuke.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "baburu": {
   "enabled": true,
   "glb": "baburu/baburu.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "semuda": {
   "enabled": true,
   "glb": "semuda/semuda.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "semuda_ponytail": {
   "enabled": false,
@@ -63,88 +70,191 @@
   "enabled": true,
   "glb": "michelle/michelle.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "nikki": {
   "enabled": true,
   "glb": "nikki/nikki.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
- },
- "miwa": {
-  "enabled": true,
-  "glb": "miwa/miwa.glb",
-  "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
-  "note": "model hair is green; card shows dark blue-black hair - check with Aaron"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "mani": {
   "enabled": true,
   "glb": "mani/mani.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "machai": {
   "enabled": true,
   "glb": "machai/machai.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "mammon": {
   "enabled": true,
   "glb": "mammon/mammon.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "goro": {
   "enabled": true,
   "glb": "goro/goro.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
-  "note": "wide sleeves stretch a little with raised arms; Blender weight touch-up recommended"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
  },
  "esther": {
   "enabled": true,
   "glb": "esther/esther.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
   "note": "story/cutscene character only, not playable"
  },
  "mahje": {
   "enabled": true,
   "glb": "mahje/mahje.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "malachai": {
   "enabled": true,
   "glb": "malachai/malachai.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
-  "note": "wide sleeves stretch a little with raised arms; Blender weight touch-up recommended"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "forms": {
+   "pitchBlack": "malachai/malachai_pitch_black.glb"
+  },
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
  },
  "diego": {
   "enabled": true,
   "glb": "diego/diego.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "forms": {
+   "darkEsplanade": "diego/diego_dark_esplanade.glb"
+  }
  },
  "danpen_tokei": {
   "enabled": true,
   "glb": "danpen_tokei/danpen_tokei.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "danpen_shikake": {
   "enabled": true,
   "glb": "danpen_shikake/danpen_shikake.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "awar_aries": {
   "enabled": true,
   "glb": "awar_aries/awar_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "rose": {
+  "enabled": true,
+  "glb": "rose/rose.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "roger": {
+  "enabled": true,
+  "glb": "roger/roger.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "rikku": {
+  "enabled": true,
+  "glb": "rikku/rikku.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "raijin": {
+  "enabled": true,
+  "glb": "raijin/raijin.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
+ },
+ "nox_aries": {
+  "enabled": true,
+  "glb": "nox_aries/nox_aries.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "pierre": {
+  "enabled": true,
+  "glb": "pierre/pierre.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "dammo": {
+  "enabled": true,
+  "glb": "dammo/dammo.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "yuta": {
+  "enabled": true,
+  "glb": "yuta/yuta.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "shinichi": {
+  "enabled": true,
+  "glb": "shinichi/shinichi.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "long coat still lifts a little with raised arms"
+ },
+ "seccla_aries": {
+  "enabled": true,
+  "glb": "seccla_aries/seccla_aries.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4"
+ },
+ "diastre": {
+  "enabled": true,
+  "glb": "diastre/diastre.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "forms": {
+   "liberation": "diastre/diastre_liberation.glb"
+  }
+ },
+ "training_dummy_shadow": {
+  "enabled": true,
+  "glb": "training_dummy_shadow/training_dummy_shadow.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "finger joints slightly off in the auto-rig; cloak tatters lift with raised arms"
+ },
+ "training_dummy_stationary": {
+  "enabled": true,
+  "glb": "training_dummy_stationary/training_dummy_stationary.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "static": true,
+  "note": "straw post: played as a solid prop (rocks and topples, limbs not animated)"
+ },
+ "guard": {
+  "enabled": true,
+  "glb": "guard/guard.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "Ninja Fortress Guard"
+ },
+ "training_dummy_ninja": {
+  "enabled": true,
+  "glb": "guard/guard.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "note": "same model as the Fortress Guard (Ninja_Fortress_Guard)"
+ },
+ "tenganisha": {
+  "enabled": false,
+  "note": "not installed: Tripo auto-rig misplaced both hand joints (right hand at the knee); needs a re-rig"
  }
 }

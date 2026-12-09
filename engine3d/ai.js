@@ -110,7 +110,7 @@ export class Brain {
   kitChoice(me, op, dist, K) {
     const L = this.L, su = me.kit.supers, r = Math.random;
     if (op.state === 'down' || op.state === 'getup') return null;
-    if (su.transform && !me.transformT && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
+    if (su.transform && me.tfNext && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
     if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };
     if (me.ki >= 75 && su.l2 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l2' };
     if (me.ki >= 50 && su.l1 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l1' };

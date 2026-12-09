@@ -118,6 +118,17 @@ export class Fighter {
   get airborne() { return this.y > .02; }
   hasBuff(id) { return this.buffs.some(b => b.id === id); }
   get transformT() { const b = this.buffs.find(b => b.id === 'transform'); return b ? b.t : 0; }
+  // v0.97 staged transformations (Rai: Overflow Level 1 -> Level 2 / Dark Impulse). kit.transformStages lists them in
+  // order; kit.transform is the single form for everyone else. tf = the form in effect (or the first one), tfNext = what
+  // the transformation input does now (null when there's nowhere further to go).
+  get tf() { const b = this.buffs.find(b => b.id === 'transform'); return b ? b.def : (this.kit?.transformStages?.[0] || this.kit?.transform || null); }
+  get tfNext() {
+    const k = this.kit; if (!k) return null;
+    const b = this.buffs.find(b => b.id === 'transform'), st = k.transformStages;
+    if (!st) return b ? null : (k.transform || null);
+    if (!b) return st[0];
+    const i = st.findIndex(d => d.id === b.def.form); return i >= 0 ? st[i + 1] || null : null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -278,7 +289,7 @@ export class Sim {
     if (f.M?.regenMul > 1 && !P.regen && f.hp > 0) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * .002 * (f.M.regenMul - 1) / FPS * 60 / 60);
     if (P.aura && pOn && o.state !== 'out' && o.state !== 'ko') {
       const d = Math.hypot(o.x - f.x, o.z - f.z);
-      if (d < P.aura.radius) o.db[P.aura.debuff] = Math.min(100, o.db[P.aura.debuff] + P.aura.perFrame * (f.M?.auraMul || 1) * (f.transformT ? (f.kit.transform.auraMul || 1) : 1));
+      if (d < P.aura.radius) o.db[P.aura.debuff] = Math.min(100, o.db[P.aura.debuff] + P.aura.perFrame * (f.M?.auraMul || 1) * (f.transformT ? (f.tf.auraMul || 1) : 1));
     }
     if (P.veteran) f.vet = Math.min(P.veteran.max, Math.floor(this.matchFrame / P.veteran.every) * P.veteran.step);
     if (P.numb && !f.lastBreathUsed && f.hp > 0 && f.hp / f.maxHp < .15) { f.lastBreathUsed = true; this.addBuff(f, { id: 'lastBreath', label: 'LAST BREATH', dur: 360, armor: 99, spd: 1.15, startup: -1 }, false); this.emit({ t: 'announce', text: 'LAST BREATH' }); }
@@ -314,7 +325,7 @@ export class Sim {
   }
   addGauge(f, n) {
     if (!f.kit?.gauge || n <= 0) return;
-    const mul = f.transformT && f.kit.transform?.gaugeMul ? f.kit.transform.gaugeMul : 1;
+    const mul = f.transformT && f.tf?.gaugeMul ? f.tf.gaugeMul : 1;
     f.g = Math.min(100, f.g + n * mul); f.gT = f.frame;
   }
   addBuff(f, def, kekku) {
@@ -326,7 +337,7 @@ export class Sim {
     if (!apply) return;
     const db = def.db;
     for (const [k, v] of Object.entries(apply)) {
-      if (k === 'gaze') db.gaze = Math.min(100, db.gaze + v * (att.M?.gazeMul || 1) * (att.transformT ? (att.kit?.transform?.gazeMul || 1) : 1) * mul);
+      if (k === 'gaze') db.gaze = Math.min(100, db.gaze + v * (att.M?.gazeMul || 1) * (att.transformT ? (att.tf?.gazeMul || 1) : 1) * mul);
       else if (k === 'fear' || k === 'corruption' || k === 'pressure') db[k] = Math.min(100, db[k] + v * mul);
       else if (k === 'slow') { db.slow = Math.max(db.slow, v); db.slowStr = Math.min(db.slowStr, clamp(.55 / (att.M?.slowMul || 1), .25, .8)); }
       else if (k === 'suppress') { if (def.kekku.size || def.kit?.kekkuPassive) { db.suppress = Math.max(db.suppress, v); this.emit({ t: 'suppress', s: def.side }); } else this.emit({ t: 'noKekku', s: def.side }); }
@@ -358,7 +369,7 @@ export class Sim {
     const d = f.bufDir || inp;
     if (!f.kit) return d.fwd ? 'rush' : (d.back || d.down) ? 'rising' : 'blast';
     let sp = f.kit.specials;
-    const ov = f.transformT && f.db.suppress <= 0 ? f.kit.transform?.specialsOverride : null;
+    const ov = f.transformT && f.db.suppress <= 0 ? f.tf?.specialsOverride : null;
     const pick = slot => (ov && ov[slot]) || sp[slot];
     let slot = d.kslot || null;
     if (!slot) {
@@ -537,13 +548,12 @@ export class Sim {
   startMove(f, name) {
     const m = f.moves[name]; if (!m) return;
     const o = this.f(1 - f.side);
-    if (m.buff === 'transform' && !f.kit?.transform) return;
+    if (m.buff === 'transform' && !f.tfNext) return;   // no form, or already at the last stage
     if (f.db.suppress > 0 && (this.isKekkuMove(f, name) || m.buff === 'transform')) { this.emit({ t: 'suppressed', s: f.side }); return; }
     if (m.cooldown && f.cd[name] > 0) { this.emit({ t: 'cooldown', s: f.side }); return; }
     if (m.oncePerRound && f.secondWindUsed) { this.emit({ t: 'noki', s: f.side }); return; }
     if (m.needGauge && f.g < m.needGauge) { this.emit({ t: 'noki', s: f.side }); return; }
     if (m.install === 'mirror' && !f.copy) { this.emit({ t: 'announce', text: 'NOTHING COPIED YET' }); return; }
-    if (m.buff === 'transform' && f.transformT > 0) return;
     if (m.cost) { if (f.ki < m.cost) { this.emit({ t: 'noki', s: f.side }); return; } f.ki -= m.cost; }
     if (m.oncePerRound) f.secondWindUsed = true;
     if (m.cooldown) f.cd[name] = m.cooldown;
@@ -558,10 +568,10 @@ export class Sim {
     if (m.gaugeBoost && f.g >= 100) { f.useMul = m.gaugeBoost === 'pressure' ? 1.4 : 1.5; f.boosted = true; if (m.gaugeBoost === 'pressure') f.g = 0; } else f.boosted = false;
     if (!m.air && !m.rise && !m.leap) { f.vx *= .3; f.vz *= .3; }
     if (m.cost || m.super) this.emit({ t: 'special', s: f.side, move: name, label: m.label || name });
-    if (m.buff === 'transform') { this.superFreeze = s + 18; this.superOwner = f.side; this.emit({ t: 'transformStart', s: f.side, label: m.label, overflow: f.kit.transform.overflow || null, color: f.kit.transform.visual?.aura || f.aura, dur: s }); }
+    if (m.buff === 'transform') { this.superFreeze = s + 18; this.superOwner = f.side; this.emit({ t: 'transformStart', s: f.side, label: m.label, overflow: f.tfNext.overflow || null, color: f.tfNext.visual?.aura || f.aura, dur: s }); }
     else if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.super === 3 ? 44 : 30; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
     else if (m.super === 1) { this.superFreeze = 14; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: 1, label: m.label }); }
-    if (m.autoTransform && f.kit?.transform && !f.transformT) this.addBuff(f, Object.assign({}, f.kit.transform, { id: 'transform', form: f.kit.transform.id }), true);
+    if (m.autoTransform && f.tfNext && !f.transformT) this.addBuff(f, Object.assign({}, f.tfNext, { id: 'transform', form: f.tfNext.id }), true);
     // Rikku watches: copy the opponent's special (weaker)
     if (o.kit?.passive?.copycat && (m.cost || 0) > 0 && !m.super && name !== 'mimicCopy' && name !== 'copyMove' && !m.install) {
       const c = clone(m); c.cost = 25; c.label = m.label || name; if (c.dmg) c.dmg = Math.round(c.dmg * o.kit.passive.copycat); if (c.projKinds) c.projKinds.forEach(k => k.dmg = Math.round(k.dmg * o.kit.passive.copycat));
@@ -654,7 +664,7 @@ export class Sim {
   // Moves that do something on their activation frame
   activate(f, o, m) {
     const M = f.M || this.mods(f);
-    const tk = (m.tk ? M.tkBoost * (f.transformT ? (f.kit?.transform?.tkBoost || 1) : 1) : 1);
+    const tk = (m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1);
     if (m.proj) { this.fireProjectile(f, o, m); if (m.volley) f.volley = { left: m.volley.count - 1, every: m.volley.every }; }
     if (m.install === 'mimicry') this.doMimicry(f, o, m);
     if (m.install === 'mirror') { const c = f.moves.copyMove; if (c) { this.emit({ t: 'announce', text: `MIRROR: ${c.label}` }); const keep = f.copy; f.copy = null; f.ki += 25; this.startMove(f, 'copyMove'); f.copy = null; delete f.copyLabel; } return; }
@@ -665,9 +675,10 @@ export class Sim {
     }
     if (m.install === 'formula') { f.formula = (f.formula + 1) % FORMULAS.length; this.emit({ t: 'announce', text: `FORMULA: ${FORMULAS[f.formula].label}` }); }
     if (m.buff) {
-      const def = m.buff === 'transform' ? Object.assign({}, f.kit.transform, { id: 'transform', form: f.kit.transform.id }) : m.buffDef;
+      const nx = m.buff === 'transform' ? f.tfNext : null; if (m.buff === 'transform' && !nx) return;
+      const def = nx ? Object.assign({}, nx, { id: 'transform', form: nx.id }) : m.buffDef;
       if (def) this.addBuff(f, def, m.buff === 'transform' || this.isKekkuMove(f, f.move));
-      if (m.buff === 'transform') this.emit({ t: 'transform', s: f.side, id: f.kit.transform.id, label: f.kit.transform.label, overflow: f.kit.transform.overflow || null });
+      if (nx) this.emit({ t: 'transform', s: f.side, id: nx.id, label: nx.label, overflow: nx.overflow || null });
     }
     if (m.heal) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * m.heal); f.redHp = Math.max(f.redHp, f.hp); this.emit({ t: 'heal', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z }); }
     if (m.teamHeal) for (const t of this.sides[f.side].team) if (t !== f && t.hp > 0) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * m.teamHeal);
@@ -741,7 +752,7 @@ export class Sim {
     this.emit({ t: 'vanish', s: f.side, from, to: { x: f.x, y: f.y, z: f.z }, color: f.aura });
   }
   elementBonus(f, o, m) {
-    const e = ELEMENTS[f.element].id, boost = (f.M?.elementBoost || 1) * (f.transformT ? (f.kit?.transform?.elementBoost || 1) : 1);
+    const e = ELEMENTS[f.element].id, boost = (f.M?.elementBoost || 1) * (f.transformT ? (f.tf?.elementBoost || 1) : 1);
     if (e === 'fire') { const extra = Math.round(30 * boost); o.hp -= extra; f.comboDmg += extra; }
     if (e === 'water') { o.state = 'launched'; o.vy = 6.5 * boost; o.y = Math.max(o.y, .05); o.juggles++; f.chaseWin = 40; }
     if (e === 'earth') { o.hitstun += Math.round(14 * boost); o.vx *= 1.6; o.vz *= 1.6; }
@@ -804,7 +815,7 @@ export class Sim {
     const g = this.geom(f, o);
     const M = f.M || this.mods(f);
     if (g.along < -.2 && !m.behind) return null;
-    const reach = (m.reach || 1) * f.reachScale * M.reachMul * (f.transformT ? (f.kit?.transform?.reachMul || 1) : 1) + o.radius;
+    const reach = (m.reach || 1) * f.reachScale * M.reachMul * (f.transformT ? (f.tf?.reachMul || 1) : 1) + o.radius;
     const lat = (m.narrow ? .3 : m.track ? 1.0 : .42) + o.radius * .6;
     if (Math.abs(g.along) > reach || g.lat > lat) return null;
     if (Math.abs((f.y + f.H * .5) - (o.y + o.H * .5)) > 1.3 && !(o.state === 'launched')) return null;
@@ -891,7 +902,7 @@ export class Sim {
     const scale = m.noScale ? 1 : Math.max(opts.scripted ? .6 : .3, 1 - (opts.scripted ? .05 : .085) * f.combo);
     let dmg = (m.dmg || 0) * f.powr * FM.powr * scale * (counter ? 1.25 : 1) * (o.state === 'down' ? .5 : 1) * (opts.useMul || f.useMul || 1);
     if (m.blade) dmg *= FM.bladeDmg;
-    if (isProj || m.push || m.crush) dmg *= FM.kaniDmg * (f.transformT ? (f.kit?.transform?.kaniDmg || 1) : 1);
+    if (isProj || m.push || m.crush) dmg *= FM.kaniDmg * (f.transformT ? (f.tf?.kaniDmg || 1) : 1);
     if (f.kit?.passive?.lowHpTarget && o.hp / o.maxHp < f.kit.passive.lowHpTarget.below) dmg *= f.kit.passive.lowHpTarget.dmg;
     if (m.markBonus && o.db.mark > 0) dmg *= 1.25;
     if ((m.shadow || opts.shadow) && o.db.corruption >= 100) dmg *= 1.25;
@@ -987,7 +998,7 @@ export class Sim {
       const yaw = f.yaw + (k.spread || 0);
       let dx = Math.sin(yaw), dz = Math.cos(yaw), dy = 0;
       if (above) { const tx = o.x - f.x, ty = (o.y + o.H * .5) - f.y, tz = o.z - f.z, d = Math.hypot(tx, ty, tz) || 1; dx = tx / d; dy = ty / d; dz = tz / d; }
-      const sp = k.speed || 14, kd = (f.transformT && f.kit?.transform?.kaniDmg) || 1;
+      const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
       this.projectiles.push({ id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
     }
     if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun) });
@@ -1184,7 +1195,7 @@ export class Sim {
     if (gr.style === 'slams' && (f.throwT === 12 || f.throwT === 18)) { this.emit({ t: 'land', x: o.x, z: o.z, heavy: true }); this.hitstop = 4; }
     if (f.throwT === 24) {
       o.y = 0; f.y = 0;
-      const mul = (f.M?.grabMul || 1) * (f.transformT ? (f.kit?.transform?.grabMul || 1) : 1);
+      const mul = (f.M?.grabMul || 1) * (f.transformT ? (f.tf?.grabMul || 1) : 1);
       const dmg = Math.round((gr.dmg || 120) * f.powr * (f.M?.powr || 1) * mul * (o.M?.defense || 1));
       o.hp -= dmg; o.state = 'down'; o.t = 0; o.lastHitBy = f.side; o.sinceHit = 0;
       if (gr.heal) f.hp = Math.min(f.maxHp, f.hp + f.maxHp * gr.heal);

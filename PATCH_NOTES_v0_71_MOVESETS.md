@@ -1,3 +1,41 @@
+# Calamity War v0.97 — Third batch, transformation models, three Rais, training dummies
+
+Date: 2026-12-09
+
+- **14 more characters fight as rigged 3D models:** Rose, Roger, Rikku, Raijin, Nox Aries, Pierre, Dammo, Yuta,
+  Shinichi, Seccla Aries, Diastre and the Fortress Guard, plus the shadow and stationary training dummies.
+  - The Ninja Fortress Guard is the same model as the ninja training dummy, so both use it.
+- **Transformations swap to the transformed model:**
+  - Rai: Overflow Level 1, then Overflow Level 2: Dark Impulse;
+  - Diego: Overflow Level 2: Dark Esplanade;
+  - Malachai: Overflow Level 3: Pitch Black;
+  - Adrian: Elemental Black;
+  - Diastre: Liberation: Valore Lv.3.
+
+  The new body flickers in during the build-up, takes over on release and goes back when the form ends or is cancelled.
+- **Three Rais (per Amber):** the transformation input takes Rai to Overflow Level 1; the same input inside Level 1
+  takes him to Level 2: Dark Impulse. The CPU uses both steps.
+  - Level 1's stats are placeholders between base and Dark Impulse until Aaron sets them.
+  - The visuals follow Aaron's transformation pages: Level 1 has red eyes and purple-black darkness; Dark Impulse is red.
+- **Level names on the title cards:** Dark Esplanade now reads Overflow Level 2 and Pitch Black reads Overflow
+  Level 3, as on Aaron's pages. The pages are saved in `assets/cutscenes/transformations/` as canon reference.
+- **Training:**
+  - New "Stationary" dummy: a straw post that rocks and topples as one solid piece.
+  - The Dummy setting (Shadow / Ninja / Stationary) now reaches the 3D fight. Before, it always showed the shadow art.
+- **`fix_weights.py` v4** adds a surface-distance pass. A sleeve is reached from its hand by walking along the arm;
+  a coat panel beside the hand is only reached by going over the shoulder and down the body. Those panels now follow
+  the body. This clearly improves Raijin, Malachai and Goro. Every model was re-cleaned with it.
+- **Fixes:**
+  - The model delivered as "Miwa" is a Rose variant (green hair, gold armour, blue cape), so Miwa keeps her 2.5D art.
+  - The red-haired model from the last batch labelled "Dante" was Diastre.
+- **Not installed:** Tenganisha. Tripo's auto-rig put his hand joints in the wrong place (the right hand sits at the
+  knee), so he needs a re-rig in Tripo.
+- **Known issues:**
+  - Shinichi's coat and the shadow dummy's cloak still throw a sheet when the arms go fully up.
+  - The training dummies' fingers are slightly off.
+- **Checked:** transformation swaps for all five forms; Rai base → L1 → L2 → no third step; all three dummies in
+  training; two 3v3 fights with the 12 new fighters (correct facing, no page errors); menu regression.
+
 # Calamity War v0.96 — Rigged 3D fighters (second batch)
 
 Date: 2026-12-09

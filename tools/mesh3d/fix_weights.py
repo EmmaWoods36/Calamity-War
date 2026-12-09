@@ -53,9 +53,57 @@ def seg_dist(p, a, b):
     ab = b - a; t = np.clip(((p - a) @ ab) / max(ab @ ab, 1e-12), 0, 1)
     return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
 
+def geo_pass(P, tris, Jn, W, sides, jpos, body, height, R):
+    """Second pass: surface distance. A sleeve is reachable from its hand by walking along the arm; a coat panel or
+    wide drape that merely hangs next to the hand in the rest pose is only reachable by going up the arm, across the
+    shoulder and back down the body. Vertices whose walk from the hand is much longer than the straight line are
+    blended toward the body bones (smoothly, so there's no seam). Works on W/Jn in place; returns vertices changed."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra, connected_components
+    from scipy.spatial import cKDTree
+    # weld split vertices (UV seams) so the surface is one graph
+    key = np.round(P / (2e-4 * height)).astype(np.int64)
+    _, u = np.unique(key, axis=0, return_inverse=True); u = u.ravel(); nu = u.max() + 1
+    Pu = np.zeros((nu, 3)); np.add.at(Pu, u, P); Pu /= np.maximum(np.bincount(u, minlength=nu), 1)[:, None]
+    e = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]]); a, b = u[e[:, 0]], u[e[:, 1]]
+    m = a != b; a, b = a[m], b[m]; d = np.linalg.norm(Pu[a] - Pu[b], axis=1) + 1e-9
+    G = coo_matrix((np.r_[d, d], (np.r_[a, b], np.r_[b, a])), shape=(nu, nu)).tocsr()
+    ncomp, comp = connected_components(G, directed=False)
+    changed = np.zeros(len(P), bool); nb = len(jpos)
+    A0, B0 = .05 * height, .07 * height
+    for s, (chain, fingers) in sides.items():
+        side_bones = set(c for c in chain[1:] if c is not None) | set(fingers)
+        armw = np.zeros(len(P))
+        for k in range(4): armw += np.where(np.isin(Jn[:, k], list(side_bones)), W[:, k], 0)
+        pts = [jpos[c] for c in chain[1:]]
+        tips = jpos[fingers] if fingers else np.zeros((0, 3))
+        handtip = pts[-1] + (tips.mean(0) - pts[-1]) * 1.4 if len(tips) else pts[-1]
+        seeds = np.where(seg_dist(Pu, pts[2], handtip) < .5 * R)[0]
+        if len(seeds) < 8: continue
+        geo = dijkstra(G, indices=seeds, min_only=True, limit=.8 * height)
+        eu, _ = cKDTree(Pu[seeds]).query(Pu)
+        seeded = np.zeros(ncomp, bool); seeded[comp[seeds]] = True
+        detour = np.where(np.isfinite(geo), geo - eu, 9 * height)
+        frac_u = np.clip(1 - (detour - A0) / B0, 0, 1)          # 1 = keep on the arm, 0 = move to the body
+        frac_u[~seeded[comp]] = 1                                 # separate shells (e.g. a loose sleeve) are left alone
+        frac = frac_u[u]
+        sel = np.where((armw > .05) & (frac < .98))[0]
+        if not len(sel): continue
+        # dense blend for the selected vertices, then back to the 4 strongest influences
+        M = np.zeros((len(sel), nb))
+        for k in range(4): np.add.at(M, (np.arange(len(sel)), Jn[sel, k].astype(np.int64)), W[sel, k])
+        sb = list(side_bones); moved = M[:, sb].sum(1) * (1 - frac[sel]); M[:, sb] *= frac[sel][:, None]
+        bp = jpos[body]; dd = np.linalg.norm(P[sel, None, :] - bp[None], axis=2); order = np.argsort(dd, 1)[:, :3]
+        w = 1 / np.maximum(np.take_along_axis(dd, order, 1), 1e-4) ** 2; w /= w.sum(1, keepdims=True)
+        for k in range(3): np.add.at(M, (np.arange(len(sel)), np.array(body)[order[:, k]]), moved * w[:, k])
+        top = np.argsort(-M, 1)[:, :4]; tw = np.take_along_axis(M, top, 1); tw /= np.maximum(tw.sum(1, keepdims=True), 1e-9)
+        Jn[sel] = top.astype(Jn.dtype); W[sel] = tw; changed[sel] = True
+    return int(changed.sum())
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst')
     ap.add_argument('--radius', type=float, default=.06, help='sleeve/hand radius as a fraction of model height')
+    ap.add_argument('--no-geo', action='store_true', help='skip the surface-distance pass (v3 behaviour)')
     ap.add_argument('--report', action='store_true'); o = ap.parse_args()
     js, bin_ = load(o.src)
     skin = js['skins'][0]; joints = skin['joints']; names = [js['nodes'][j].get('name', '') for j in joints]
@@ -118,6 +166,12 @@ def main():
                 keep = ~np.isin(Jn[idx], list(arm_bones)) & (W[idx] > 0)
                 Jn[idx] = newJ; Wn = newW
                 W[idx] = Wn
+            if not o.no_geo and prim.get('mode', 4) == 4:
+                # indexed or plain triangle list (the browser FBX converter writes plain lists)
+                tris = view(js, bin_, prim['indices'])[0] if 'indices' in prim else np.arange(len(P) - len(P) % 3)
+                g = geo_pass(P, tris.reshape(-1, 3).astype(np.int64), Jn, W, sides, jpos, body, height, R)
+                total += g
+                if o.report: print(f"surface-distance pass: {g} more vertices moved toward the body")
             # write back (renormalised)
             W = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
             write(bin_, Jn, jm)

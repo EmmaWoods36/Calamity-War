@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK } from './mesh3d.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody } from './mesh3d.js';
 import { Destruction } from './destruction.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
@@ -171,21 +171,22 @@ class HUD {
       h.kiFill.style.width = (f.ki / f.maxKi * 100) + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
       h.kiNum.textContent = Math.floor(f.ki / 25);
       // transformation: tell a human player when it's available and how to do it (it used to be hidden behind down + ultimate)
-      { const tn = f.kit?.transform && f.kit.supers?.transform, tm = tn && f.moves[tn];
+      { const nx = f.tfNext, tn = f.kit?.supers?.transform, tm = tn && f.moves[tn];   // nx: next stage (Rai has two)
         const human = !(this.cfg.ai && this.cfg.ai[s]);
-        const ready = human && tm && !f.transformT && f.ki >= (tm.cost || 50) && this.sim.phase === 'fight' && !(f.db && f.db.suppress > 0);
+        const ready = human && tm && nx && f.ki >= (tm.cost || 50) && this.sim.phase === 'fight' && !(f.db && f.db.suppress > 0);
         const keys = s === 0 ? (window.CWPad && window.CWPad.connected && window.CWPad.connected() ? '↓ + ULT' : '↓ + I') : '↓ + ULT';
-        const key = ready ? keys + '|' + f.kit.transform.label : f.transformT ? 'on|' + f.kit.transform.label : '';
+        const cur = f.transformT && f.tf ? f.tf.label : '';
+        const key = ready ? keys + '|' + nx.label + '|' + cur : f.transformT ? 'on|' + cur : '';
         if (key !== h.xKey) { h.xKey = key;
           h.xform.className = 'cw3d-xform' + (ready ? ' ready' : f.transformT && human ? ' active' : '');
-          h.xform.innerHTML = ready ? `<kbd>${keys}</kbd><span>${f.kit.transform.label}</span>` : f.transformT && human ? `<span>${f.kit.transform.label}</span>` : '';
-          if (ready) h.xform.style.setProperty('--xc', f.kit.transform.visual?.aura || f.aura); } }
+          h.xform.innerHTML = ready ? `<kbd>${keys}</kbd><span>${nx.label}</span>` : f.transformT && human ? `<span>${cur}</span>` : '';
+          if (ready) h.xform.style.setProperty('--xc', nx.visual?.aura || f.aura); } }
       h.pips.forEach((p, i) => p.classList.toggle('won', i < sd.wins));
       // character gauge (Mimicry, Bloodlust, Gaze, Element, Formula…) + status chips
       const ui = f.ui;
       if (ui) { h.gRow.style.display = ''; h.gLabel.textContent = ui.label; h.gFill.style.width = (Math.max(0, Math.min(1, ui.value)) * 100) + '%'; h.gFill.style.background = ui.color; h.gText.textContent = ui.text || ''; }
       else h.gRow.style.display = 'none';
-      const chipKey = (f.status || '') + '|' + f.buffs.map(b => b.id).join(',');
+      const chipKey = (f.status || '') + '|' + f.buffs.map(b => b.id + (b.def && b.def.form || '')).join(',');   // form: Rai's Level 1 -> 2 keeps the same buff id
       if (h.chipKey !== chipKey) {
         h.chipKey = chipKey;
         h.chips.innerHTML = [...f.buffs.filter(b => b.def && b.def.label).map(b => `<i class="buff">${b.def.label}</i>`),
@@ -354,10 +355,16 @@ function start(cfg) {
   // rigged GLB models (Tripo/Meshy/Rodin/artist) are used whenever the index lists one, even with the experiment off
   meshIndexReady.then(() => {
     sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => {
-      const e = devGLB(f.id) || glbEntry(f.id); if (!e) return;
-      Promise.all([loadGLB(f.id, e), physicsReady]).then(([g]) => {
+      // the training dummy's model follows the Dummy setting (shadow / ninja / stationary)
+      const gid = glbId(f);
+      const e = devGLB(gid) || glbEntry(gid); if (!e) return;
+      Promise.all([loadGLB(gid, e), physicsReady]).then(([g]) => {
         if (ctx !== thisCtx) return;
         const m = models[s][i]; attachGLB(m, g, e, f.H); const G = m.userData.glb;
+        // v0.97 transformation models (Dark Impulse, Pitch Black, ...): loaded in the background, swapped in by syncForm
+        for (const [form, path] of Object.entries(e.forms || {})) loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw })
+          .then(fg => { if (ctx === thisCtx) { attachGLB(m, fg, { yaw: e.yaw, height: e.height }, f.H, { form }); m.userData.formKey = null; } })
+          .catch(err => console.warn('[CW3D] form model failed:', gid, form, err));
         if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
         m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);       // hair / cloth / accessories (+ age-gated body)
         m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
@@ -656,15 +663,18 @@ function handleEvents(evs) {
         break;
       }
       case 'transform': { // release: white-out, shockwave, debris, title card
-        const f = sim.f(e.s), col = (f.kit?.transform?.visual?.aura) || f.aura; const p = _a.set(f.x, f.y + f.H * .5, f.z);
+        const f = sim.f(e.s), col = (f.tf?.visual?.aura) || f.aura; const p = _a.set(f.x, f.y + f.H * .5, f.z);
         hud.doFlash('#ffffff', .55); fx.explosion(p, col, 1.2); fx.pulse(p, col, 4.5, .7);
         fx.crack(_a.set(f.x, 0, f.z), col, 4.5, 1.2); fx.dust(_a.set(f.x, 0, f.z), 1.1);
         for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, sp = 4 + Math.random() * 8; fx.norm.spawn(_a.set(f.x, .3, f.z), new THREE.Vector3(Math.cos(a) * sp, 3 + Math.random() * 7, Math.sin(a) * sp), new THREE.Color('#2a2420'), .08 + Math.random() * .1, 1.2, 14, .3, 0); }
         for (let i = 0; i < 6; i++) fx.bolt(_b.set(f.x, f.y + f.H * .6, f.z), _c.set(f.x + (Math.random() - .5) * 6, Math.random() * 4, f.z + (Math.random() - .5) * 6), e.overflow === 'artificial' ? '#ff2030' : col, .25, .6);
         ctx.camShake = .35; audio.play('release', 1, .5); audio.play('heavy', 1, .45);
         const sub = e.overflow === 'artificial' ? 'ARTIFICIAL OVERFLOW' : e.overflow === 'natural' ? 'NATURAL OVERFLOW' : e.overflow === 'attained' ? 'ATTAINED OVERFLOW' : e.overflow === 'valore' ? 'VALORE' : 'TRANSFORMATION';
-        const ttl = e.label.replace(/^(Overflow|Liberation|Beastman):\s*/i, '').toUpperCase(), who = cfg.names?.[f.id] || f.name;
-        hud.banner(ttl, ttl === sub ? who : `${who} · ${sub}`, col);
+        // "OVERFLOW LEVEL 2: DARK ESPLANADE" -> title DARK ESPLANADE, subtitle DIEGO · OVERFLOW LEVEL 2 (Aaron's pages name the level)
+        const lv = /^Overflow Level (\d)/i.exec(e.label);
+        const ttl = e.label.replace(/^(Overflow(?: Level \d)?|Liberation|Beastman):\s*/i, '').toUpperCase(), who = cfg.names?.[f.id] || f.name;
+        const sub2 = lv ? 'OVERFLOW LEVEL ' + lv[1] : sub;
+        hud.banner(ttl, ttl === sub2 ? who : `${who} · ${sub2}`, col);
         if (false) hud.banner(e.label.replace(/^(Overflow|Artificial Overflow|Liberation|Beastman):\s*/i, '').toUpperCase(), `${(cfg.names?.[f.id] || f.name)} · ${sub}`, col);
         cfg.announce && cfg.announce(e.label.replace(/[:.]/g, ' '));
         ctx.vignette = 0;
@@ -752,9 +762,11 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // 2.5D fighters (v0.83): pick the character's own pose art for the sim state, plus a little motion
 // (anticipation, lunge, recoil, tilt) so single frames read as attacks and reactions.
 // ---------------------------------------------------------------------------
+// which model-index entry a fighter uses: the training dummy follows the Dummy setting (shadow / ninja / stationary)
+function glbId(f) { return f.id === 'dummy' ? 'training_dummy_' + ((ctx && ctx.cfg.dummyType) || 'shadow') : f.id; }
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
-  if (m.userData.mesh3dOn || (meshReadyFlag && (glbEntry(f.id) || devGLB(f.id))) || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // a 3D body handles it
+  if (m.userData.mesh3dOn || (meshReadyFlag && (glbEntry(glbId(f)) || devGLB(glbId(f)))) || (ctx.useMeshes && meshReadyFlag && hasMesh(f.id))) return null;   // a 3D body handles it
   let sp = ctx.sprites[s][i];
   if (sp === undefined) {
     if (!spriteReadyFlag) return null; // manifest still loading: the rig shows meanwhile
@@ -927,8 +939,9 @@ function moveFX(f, m, mv, fs, s, i) {
   const newMove = st.move !== f.move; const prevMf = newMove ? 0 : st.mf;
   st.move = f.move; st.mf = f.mf;
   const transforming = mv && mv.buff === 'transform' && f.state === 'attack';
-  const col = (transforming && f.kit?.transform?.visual?.aura) || (rig.form && rig.form.aura) || f.aura;
-  const art = f.kit?.transform?.overflow === 'artificial';
+  const tfx = transforming && f.fs && f.mf < f.fs[0] ? (f.tfNext || f.tf) : f.tf;
+  const col = (transforming && tfx?.visual?.aura) || (rig.form && rig.form.aura) || f.aura;
+  const art = tfx?.overflow === 'artificial';
   // ---- transformation sequence
   if (transforming) {
     const u = Math.min(1, f.mf / fs[0]), chest = _l.set(f.x, f.y + f.H * .6, f.z);
@@ -1072,15 +1085,24 @@ function formOf(f) {
 }
 function syncForm(m, f) {
   let v = formOf(f);
+  const tb = f.db && f.db.suppress > 0 ? null : f.buffs.find(b => b.id === 'transform');
+  let fid = tb && tb.def ? tb.def.form : null;
   // during the transformation build-up the new form flickers in, faster and faster
   const mv = f.state === 'attack' ? f.moves[f.move] : null;
-  if (!v && mv && mv.buff === 'transform' && f.kit?.transform && f.fs) {
+  const nx = f.tfNext;
+  if (mv && mv.buff === 'transform' && nx && f.fs && f.mf < f.fs[0]) {   // only before the release frame
     const u = f.mf / f.fs[0];
-    if (u > .4 && (u > .9 || Math.floor(f.mf / Math.max(2, Math.round(8 - u * 6))) % 2 === 0)) v = Object.assign({}, f.kit.transform.visual || {}, f.kit.transform.scale ? { scale: f.kit.transform.scale } : {});
+    if (u > .4 && (u > .9 || Math.floor(f.mf / Math.max(2, Math.round(8 - u * 6))) % 2 === 0)) { v = Object.assign({}, nx.visual || {}, nx.scale ? { scale: nx.scale } : {}); fid = nx.id; }
   }
-  const key = v ? JSON.stringify(v) : '';
+  const key = (v ? JSON.stringify(v) : '') + '|' + (fid || '');
   if (m.userData.formKey === key) return;
-  m.userData.formKey = key; setFormVisual(m, v);
+  m.userData.formKey = key;
+  if (m.userData.glbBase) {
+    // rigged models: a form with its own model swaps bodies; the procedural extras (marks, spikes...) never show on a GLB
+    const swapped = setGLBForm(m, fid);
+    setFormVisual(m, swapped && v ? Object.assign({}, v, { skin: undefined, hair: undefined }) : v);
+    hideRigBody(m);
+  } else setFormVisual(m, v);
 }
 const ghostCache = new Map();
 function ghostModel(id) {
