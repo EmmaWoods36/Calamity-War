@@ -11,17 +11,26 @@
       "references": {
         "approvedArtwork": "assets/select_cards/rai_select.png",
         "turnaround": "docs/reference_pack_2026-12-07/rai/turnaround.png",
-        "requiredReview": "Compare each view with Aaron’s artwork before generation. Preserve 闇 on the headband, the canon face, hair, outfit and back-carried katana."
+        "requiredReview": "Compare each view with Aaron’s artwork before generation. Preserve 闇 on the headband, the canon face, hair, outfit and back-carried katana.",
+        "preparedViews": "Four external PNG views and original turnaround supplied by the project owner; orientation check pending."
       },
       "canon": {
         "runtimeHeightCm": 155,
         "runtimeAge": 12,
         "valuesProvisional": true,
-        "chestPhysics": false
+        "chestPhysics": false,
+        "ageGroup": [
+          12,
+          13
+        ],
+        "auras": {
+          "normal": "blue",
+          "darkImpulse": "red"
+        }
       },
       "model": {
         "provider": "Tripo Studio",
-        "status": "awaiting_reference_upload",
+        "status": "blocked_on_reference_transfer",
         "assetId": null,
         "taskId": null,
         "exportTaskId": null,
@@ -72,7 +81,7 @@
         "source": "No Tripo tasks submitted for this pilot"
       },
       "integration": {
-        "status": "awaiting_reference_upload",
+        "status": "blocked_on_reference_transfer",
         "enabled": false,
         "verify": [
           "GLB skin, materials and humanoid joints",
@@ -80,8 +89,10 @@
           "Weapon visibility and socket alignment",
           "Expression and palette behavior",
           "Retargeting and secondary motion in a playable fight",
-          "Existing teams, offline and online combat behavior"
-        ]
+          "Existing teams, offline and online combat behavior",
+          "Blue aura in normal form and red aura during Dark Impulse"
+        ],
+        "blocker": "Workspace shell launch and escalated execution are denied. A shell with outbound HTTPS is needed to inspect the ZIP and PUT the original PNG bytes to Tripo upload grants."
       }
     }
   }
