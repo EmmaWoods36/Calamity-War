@@ -1231,8 +1231,8 @@ function updateCamera(dt) {
     const u = shot.t / shot.dur;
     if (u >= 1) ctx.camShot = null;
     else if (shot.type === 'intro') {
-      const ang = (1 - u) * 1.9;
-      const r = 4.5 + u * (dist - 4.5);
+      const ang = (1 - u) * 1.15;   // starts off to the side (was 1.9: behind a fighter, so a giant's back filled the screen)
+      const r = 5.2 + u * (dist - 5.2);
       const cx = Math.cos(ang) * px - Math.sin(ang) * pz, cz = Math.sin(ang) * px + Math.cos(ang) * pz;
       target.set(mid.x + cx * r, .9 + u * .7, mid.z + cz * r); look.set(mid.x, 1.1, mid.z); k = .25;
     } else if (shot.type === 'super' || shot.type === 'victory') {

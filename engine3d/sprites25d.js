@@ -10,7 +10,10 @@
 import * as THREE from 'three';
 
 const BASE = new URL('../assets/fighters/', import.meta.url).href;
-const ALIAS = { handler: 'tenganisha', dummy: 'training_dummy_shadow', training_dummy: 'training_dummy_shadow' };
+// dante_aries: the game's Dante id. His art is the bearded greatsword warlord in fighters/dante/ (matches his select card,
+// portrait and VS art). The fighters/dante_aries/ folder holds a spear fighter in Awar Aries' design (same spear,
+// coat and red flames as fighters/awar/), mislabeled in the source pack, so it is never used for Dante.
+const ALIAS = { handler: 'tenganisha', dummy: 'training_dummy_shadow', training_dummy: 'training_dummy_shadow', dante_aries: 'dante' };
 export const HIDDEN_LAYER = 5;
 
 let manifest = null;

@@ -1,3 +1,14 @@
+# Calamity War v0.93 — Dante faces the right way (and uses his own art)
+
+Date: 2026-12-08
+
+- Dante Aries now fights with his own art: the bearded greatsword warlord that matches his select card, portrait and
+  VS art. The 3D engine had been loading the fighters/dante_aries/ folder, which holds a spear fighter in Awar
+  Aries' design (same spear, coat and red flames as Awar's set), mislabeled in the source pack and drawn facing the
+  other way. That is why Dante looked like he faced the wrong direction.
+- Round intro camera: the opening swing starts off to the side instead of from behind a fighter, so big characters
+  like Dante no longer fill the screen with their back before ROUND 1.
+
 # Calamity War v0.92 — Story handoff, countdown, Southern Ridge Gate, readable combat (Shun's first milestone)
 
 Date: 2026-12-08
