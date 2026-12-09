@@ -242,8 +242,8 @@ export class FX {
     }
     if (o.heavy) {   // heavy damage: the floor answers too
       const ground = new THREE.Vector3(pos.x, .05, pos.z);
-      this.pulse(ground, c, 1.6 + P * .6, .45);
-      this.ring(pos, '#ffffff', .9 + P * .5, .2);
+      this.ring(ground, c, 1.6 + P * .7, .32, new THREE.Vector3(0, 1, 0), true);   // flat ground ring only (the upright 'pulse' read as a dome over everything)
+      this.ring(pos, '#ffffff', .55 + P * .3, .16);
       const rockC = new THREE.Color('#6a5a4a');
       for (let i = 0; i < 10 * P; i++) { const a = Math.random() * 6.28; this.norm.spawn(ground, new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 3), 2 + Math.random() * 4, Math.sin(a) * (1 + Math.random() * 3)), rockC, .05 + Math.random() * .06, .9, 14, .3); }
       this.dust(ground, .8 * P);

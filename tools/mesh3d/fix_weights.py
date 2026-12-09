@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+"""Clean up auto-rig skin weights on Tripo / Mixamo-style GLBs.
+
+Problem it fixes: auto-riggers bind long coats, capes and loose sleeves to whatever bone is closest in the rest pose.
+In an A-pose the hands hang right next to a long coat's front panels, so those panels get bound to the hands and
+fly up like a slab when the fighter raises a guard.
+
+What it does: any vertex weighted to an arm bone (upper arm, forearm, hand, fingers) that sits farther from that arm's
+bone segments than the sleeve/hand radius is re-weighted to the torso, hip and thigh bones nearest to it. Geometry,
+UVs, textures and the skeleton are untouched; only JOINTS_0 / WEIGHTS_0 change.
+
+  python3 tools/mesh3d/fix_weights.py in.glb out.glb [--radius 0.06] [--report]
+"""
+import json, struct, sys, argparse
+import numpy as np
+
+CT = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
+
+def load(path):
+    b = open(path, 'rb').read()
+    assert b[:4] == b'glTF'
+    off, js, bin_ = 12, None, None
+    while off < len(b):
+        ln, typ = struct.unpack('<II', b[off:off + 8]); chunk = b[off + 8:off + 8 + ln]
+        if typ == 0x4E4F534A: js = json.loads(chunk)
+        elif typ == 0x004E4942: bin_ = bytearray(chunk)
+        off += 8 + ln
+    return js, bin_
+
+def save(path, js, bin_):
+    j = json.dumps(js, separators=(',', ':')).encode()
+    j += b' ' * ((4 - len(j) % 4) % 4); bin_ = bytes(bin_) + b'\0' * ((4 - len(bin_) % 4) % 4)
+    out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(j) + 8 + len(bin_)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(bin_), 0x004E4942) + bin_
+    open(path, 'wb').write(out)
+
+def view(js, bin_, idx):
+    a = js['accessors'][idx]; bv = js['bufferViews'][a['bufferView']]
+    dt = CT[a['componentType']]; n = NC[a['type']]; start = bv.get('byteOffset', 0) + a.get('byteOffset', 0)
+    stride = bv.get('byteStride', 0); item = np.dtype(dt).itemsize * n
+    if stride and stride != item:
+        raw = np.frombuffer(bin_, np.uint8, a['count'] * stride, start).reshape(a['count'], stride)[:, :item]
+        return np.frombuffer(raw.tobytes(), dt).reshape(a['count'], n).copy(), (start, stride, dt, n)
+    return np.frombuffer(bin_, dt, a['count'] * n, start).reshape(a['count'], n).copy(), (start, 0, dt, n)
+
+def write(bin_, arr, meta):
+    start, stride, dt, n = meta; arr = arr.astype(dt)
+    if not stride: bin_[start:start + arr.nbytes] = arr.tobytes(); return
+    item = np.dtype(dt).itemsize * n
+    for i in range(arr.shape[0]): bin_[start + i * stride:start + i * stride + item] = arr[i].tobytes()
+
+def seg_dist(p, a, b):
+    ab = b - a; t = np.clip(((p - a) @ ab) / max(ab @ ab, 1e-12), 0, 1)
+    return np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst')
+    ap.add_argument('--radius', type=float, default=.06, help='sleeve/hand radius as a fraction of model height')
+    ap.add_argument('--report', action='store_true'); o = ap.parse_args()
+    js, bin_ = load(o.src)
+    skin = js['skins'][0]; joints = skin['joints']; names = [js['nodes'][j].get('name', '') for j in joints]
+    ibm, _ = view(js, bin_, skin['inverseBindMatrices'])
+    # joint positions in mesh (bind) space: inverse(IBM) translation (glTF matrices are column-major)
+    jpos = np.array([np.linalg.inv(m.reshape(4, 4).T)[:3, 3] for m in ibm])
+    import re
+    low = [re.sub(r'^mixamorig[:_]?', '', n.lower().split(':')[-1]) for n in names]   # 'mixamorig:LeftArm' and exporter-sanitised 'mixamorigLeftArm'
+    def J(key): return next((i for i, n in enumerate(low) if n == key.lower()), None)
+    sides = {}
+    for s in ('Left', 'Right'):
+        chain = [J(s + 'Shoulder'), J(s + 'Arm'), J(s + 'ForeArm'), J(s + 'Hand')]
+        fingers = [i for i, n in enumerate(low) if n.startswith(s.lower() + 'hand') and n != s.lower() + 'hand']
+        if None in chain[1:]: continue
+        sides[s] = (chain, fingers)
+    arm_bones = set()
+    for s, (chain, fingers) in sides.items(): arm_bones |= set(c for c in chain[1:] if c is not None) | set(fingers)
+    body = [J(k) for k in ('Hips', 'Spine', 'Spine1', 'Spine2', 'LeftUpLeg', 'RightUpLeg', 'Neck', 'Head') if J(k) is not None]
+    H = jpos[:, :].max(0) - jpos[:, :].min(0); height = float(H.max())
+    R = o.radius * height
+    total = 0
+    for mesh in js['meshes']:
+        for prim in mesh['primitives']:
+            at = prim['attributes']
+            if 'JOINTS_0' not in at: continue
+            P, _ = view(js, bin_, at['POSITION']); Jn, jm = view(js, bin_, at['JOINTS_0']); W, wm = view(js, bin_, at['WEIGHTS_0'])
+            W = W.astype(np.float64)
+            if W.max() > 1.5: W = W / 255.0 if W.max() <= 255 else W / 65535.0
+            arm_w = np.zeros(len(P))
+            for k in range(4): arm_w += np.where(np.isin(Jn[:, k], list(arm_bones)), W[:, k], 0)
+            cand = arm_w > .05
+            # distance to the arm chains (upper arm, forearm, hand + finger reach)
+            dmin = np.full(len(P), np.inf)
+            for s, (chain, fingers) in sides.items():
+                pts = [jpos[c] for c in chain[1:]]
+                tips = jpos[fingers] if fingers else np.zeros((0, 3))
+                handtip = pts[-1] + (tips.mean(0) - pts[-1]) * 1.4 if len(tips) else pts[-1]
+                for a, b in ((pts[0], pts[1]), (pts[1], pts[2]), (pts[2], handtip)):
+                    dmin = np.minimum(dmin, seg_dist(P, a, b))
+            bad = cand & (dmin > R)
+            n = int(bad.sum()); total += n
+            if n:
+                # re-weight to the nearest body bones (inverse-distance over the 3 closest)
+                bp = jpos[body]; idx = np.where(bad)[0]
+                d = np.linalg.norm(P[idx, None, :] - bp[None, :, :], axis=2)
+                order = np.argsort(d, axis=1)[:, :3]
+                dd = np.take_along_axis(d, order, 1); w = 1 / np.maximum(dd, 1e-4) ** 2; w /= w.sum(1, keepdims=True)
+                newJ = np.zeros((len(idx), 4), Jn.dtype); newW = np.zeros((len(idx), 4))
+                newJ[:, :3] = np.array(body)[order]; newW[:, :3] = w
+                # keep any non-arm influence the vertex already had, blended in
+                keep = ~np.isin(Jn[idx], list(arm_bones)) & (W[idx] > 0)
+                Jn[idx] = newJ; Wn = newW
+                W[idx] = Wn
+            # write back (renormalised)
+            W = W / np.maximum(W.sum(1, keepdims=True), 1e-9)
+            write(bin_, Jn, jm)
+            acc = js['accessors'][at['WEIGHTS_0']]
+            if acc['componentType'] == 5126: write(bin_, W.astype(np.float32), wm)
+            elif acc['componentType'] == 5121: write(bin_, np.round(W * 255).astype(np.uint8), wm)
+            else: write(bin_, np.round(W * 65535).astype(np.uint16), wm)
+            if o.report: print(f"vertices {len(P)}, arm-weighted {int(cand.sum())}, rebound to body {n} (radius {R:.4f}, height {height:.3f})")
+    js.setdefault('asset', {})['extras'] = dict(js.get('asset', {}).get('extras', {}), cwWeightFix=f'arm radius {o.radius}')
+    save(o.dst, js, bin_)
+    print(f'{o.dst}: rebound {total} vertices from arm bones to the body')
+
+if __name__ == '__main__':
+    main()

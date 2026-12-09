@@ -30,12 +30,12 @@ export class Destruction {
     this.layer = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), new THREE.MeshStandardMaterial({ map: this.tex, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4 }));
     this.layer.rotation.x = -Math.PI / 2; this.layer.position.y = .03; this.layer.renderOrder = 2; this.layer.receiveShadow = true; scene.add(this.layer);
     this.rubbleGeo = new THREE.DodecahedronGeometry(1, 0);
-    this.rubbleMat = new THREE.MeshStandardMaterial({ color: '#6a5e52', roughness: .95, flatShading: true });
+    this.rubbleMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: .95, flatShading: true });
     this.dirty = false;
   }
   attach(stage) {   // called when the arena (and its kit) is ready
     this.stage = stage; this.kit = stage.kit || null;
-    if (stage.colors) this.rubbleMat.color.copy(stage.colors.ground).lerp(new THREE.Color('#5a5048'), .5);
+    if (stage.colors) this.rubbleMat.color.copy(stage.colors.ground).lerp(new THREE.Color('#3a332c'), .6).multiplyScalar(.75);   // dark, earthy: rubble shouldn't out-shine the fighters
     this.props = [];
     if (this.kit) this.kit.destructibles.forEach(d => this.props.push(Object.assign({ broken: false, dmg: 0 }, d)));
     (stage.lanterns || []).forEach(l => this.props.push({ kind: 'lantern', pos: l.pos, radius: .6, hp: 1, broken: false, dmg: 0, l }));
@@ -75,7 +75,7 @@ export class Destruction {
     this.crack(x, z, size * 1.3);
     // a rim of real rubble (persistent geometry, not just paint)
     const n = Math.round(8 + size * 8);
-    for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * .3, r = size * (.75 + Math.random() * .35); this.chunk(new THREE.Vector3(x + Math.cos(a) * r, .05, z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * 2, 2 + Math.random() * 2, Math.sin(a) * 2), .06 + Math.random() * .12 * size, this.rubbleGeo, this.rubbleMat); }
+    for (let i = 0; i < n; i++) { const a = i / n * 6.28 + Math.random() * .3, r = size * (.75 + Math.random() * .35); this.chunk(new THREE.Vector3(x + Math.cos(a) * r, .05, z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * 1.6, 1.5 + Math.random() * 1.5, Math.sin(a) * 1.6), .035 + Math.random() * .06 * size, this.rubbleGeo, this.rubbleMat); }
     this.add(14 * size);
   }
   // ------------------------------------------------------------------ props

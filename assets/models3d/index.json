@@ -1,12 +1,62 @@
 {
  "rai": {
   "enabled": true,
-  "source": "turnaround",
-  "note": "v0.86 experiment"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "glb": "rai/rai.glb",
+  "yaw": 0
  },
  "nico": {
   "enabled": true,
-  "source": "turnaround",
-  "note": "v0.86 experiment"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "glb": "nico/nico.glb",
+  "yaw": 0
+ },
+ "adrian": {
+  "enabled": true,
+  "glb": "adrian/adrian.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "shanti": {
+  "enabled": true,
+  "glb": "shanti/shanti.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "akila": {
+  "enabled": true,
+  "glb": "akila/akila.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "akira": {
+  "enabled": true,
+  "glb": "akira/akira.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "daisuke": {
+  "enabled": true,
+  "glb": "daisuke/daisuke.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "baburu": {
+  "enabled": true,
+  "glb": "baburu/baburu.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "semuda": {
+  "enabled": true,
+  "glb": "semuda/semuda.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "semuda_ponytail": {
+  "enabled": false,
+  "glb": "semuda/semuda_ponytail.glb",
+  "yaw": 0,
+  "source": "tripo alternate outfit (ponytail); not wired to the roster yet"
  }
 }

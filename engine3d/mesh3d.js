@@ -157,6 +157,30 @@ function aim(b, child, d) {
   b.quaternion.copy(pq.invert().multiply(_q2));
   b.updateMatrixWorld(true);
 }
+// v0.95 fighter look for rigged models: the painted 2.5D art had its own rim light and fill; real 3D materials under a
+// moonlit stage go nearly black. This adds the same treatment: a soft fill from the model's own colours (so dark
+// outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
+export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .9 }, fillK: { value: .22 } };
+const _rimU = { value: FIGHTER_LOOK.rim };
+function fighterMaterial(src) {
+  const m = src.clone();
+  if (m.isMeshStandardMaterial) {
+    if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.emissive = new THREE.Color('#ffffff'); }
+    m.metalness = Math.min(m.metalness ?? 0, .35);   // Tripo metallic maps read as chrome under night lights
+    m.onBeforeCompile = sh => {
+      sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK;
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  totalEmissiveRadiance *= cwFillK;
+  { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 3.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
+    };
+    m.customProgramCacheKey = () => 'cwFighter';
+    m.needsUpdate = true;
+  }
+  return m;
+}
+
 export function attachGLB(model, gltf, entry = {}, H = 1.7) {
   const rig = model.userData.rig, L = model.userData.look || {};
   const g = gltf.scene.clone(true);   // per fighter (mirror matches get their own)
@@ -164,6 +188,7 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7) {
   const srcBones = {}; gltf.scene.traverse(o => { if (o.isBone) srcBones[o.name] = o; });
   const map = new Map(); g.traverse(o => { if (o.isBone) map.set(o.name, o); });
   g.traverse(o => { if (o.isSkinnedMesh) { const sk = o.skeleton; o.bind(new THREE.Skeleton(sk.bones.map(b => map.get(b.name) || b), sk.boneInverses), o.bindMatrix); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+  g.traverse(o => { if (o.isMesh && o.material) o.material = fighterMaterial(o.material); });
   // fit: canon height, feet on the floor, facing +z
   const holder = new THREE.Group(); holder.name = 'glbHolder'; holder.add(g); model.add(holder);
   g.rotation.y = entry.yaw || 0;

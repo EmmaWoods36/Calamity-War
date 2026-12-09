@@ -1,3 +1,23 @@
+# Calamity War v0.95 — Rigged 3D fighters (first nine)
+
+Date: 2026-12-09
+
+- Nine characters now fight as rigged 3D models made in Tripo: Adrian, Rai, Nico, Shanti, Akila, Akira, Daisuke,
+  Baburu and Semuda (story look, loose locs). Semuda's ponytail alternate is installed but not wired to the roster yet.
+  They use the existing moves (retargeted onto each model's Mixamo skeleton), canon heights, opponent facing,
+  weapons, tag-ins and the 3v3 flow. Every other character keeps their 2.5D art.
+- FBX exports were converted to GLB in the browser with Three.js (textures embedded, capped at 2K; 5–9 MB per
+  character).
+- New `tools/mesh3d/fix_weights.py`: Tripo's auto-rig binds long coats, drapes, loincloths and hair to the arms when
+  they hang next to the hands in the rest pose, so they flew up with the arms (Adrian's coat became a "slab" in his
+  guard). The tool rebinds those parts to the torso, hips and head; sleeves and gloves still follow the arms.
+  Applied to all nine.
+- 3D fighter lighting: a soft fill from the model's own colours plus a rim light in each stage's rim colour, so dark
+  outfits read under night stages, like the 2.5D art's rim light.
+- Effects: heavy hits now throw a flat ground ring instead of an upright "dome", which was covering fighters in busy
+  fights. Crater rubble is darker and smaller.
+- Esther is a story/cutscene character only (per Aaron): removed from the roster and every pick path.
+
 # Calamity War v0.94 — Environment pilot (Southern Ridge Gate + forest), destruction, blood stains, battle damage
 
 Date: 2026-12-08
