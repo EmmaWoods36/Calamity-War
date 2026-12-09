@@ -1,3 +1,16 @@
+# Calamity War v0.90 — Forged Health Bars
+
+Date: 2026-12-08
+
+- Health bars rebuilt: angled forged-gold frames with blade end caps, engraved liquid-metal fill, a glint that travels
+  along the bar, and a jewel at the inner end in each player's colour (red / blue). HP shows as "current / max" above
+  the bar, like the target screenshot. The timer now sits between the two bars.
+- Damage reads instantly: the bar flashes white and shakes on every hit, and the red damage trail holds for a beat
+  before draining, so you can see how much a combo took. Healing sweeps green.
+- Below 25%: the frame pulses red like a heartbeat, the jewel throbs and the portrait frame turns red. At KO the
+  portrait greys out.
+- Rai's and Nico's art no longer has a pale halo around the edges (leftover sheet background removed from soft edges).
+
 # Calamity War v0.89 — Ready for Rigged 3D Models (Tripo / Meshy / Rodin)
 
 Date: 2026-12-08

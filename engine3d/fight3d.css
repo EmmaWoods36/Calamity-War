@@ -265,3 +265,56 @@
 /* the controls line shows at the start of a fight, then gets out of the picture */
 .cw3d-help{animation:cw3dHelpFade 9s ease forwards}
 @keyframes cw3dHelpFade{0%,70%{opacity:.75}100%{opacity:0}}
+
+/* ================================================================ v0.90 HEALTH BARS (forged gold, alive) */
+.cw3d-hpwrap{position:relative;margin-top:16px;height:30px;padding:0 10px}
+.cw3d-hpwrap .cw3d-hp{height:30px;margin:0;border:0;transform:skewX(-18deg);overflow:hidden;
+  background:repeating-linear-gradient(135deg,#140707 0 6px,#1d0b0b 6px 12px);
+  box-shadow:0 0 0 2px #0d0703,0 0 0 4px #d8b45a,0 0 0 5px #5a3c10,0 0 0 7px #0d0703,0 8px 18px rgba(0,0,0,.75),inset 0 0 12px rgba(0,0,0,.9)}
+.cw3d-side.s1 .cw3d-hpwrap .cw3d-hp{transform:skewX(18deg)}
+/* fill: liquid metal with fine engraved lines */
+.cw3d-hpwrap .cw3d-hp .fill{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 8px rgba(0,0,0,.35),0 0 18px rgba(255,200,80,.35);
+  background-blend-mode:normal;transition:width .06s linear}
+.cw3d-hpwrap .cw3d-hp .fill::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 23px,rgba(0,0,0,.22) 23px 24px),linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 45%)}
+/* damage trail: holds for a beat, then drains (so you can read how much a combo took) */
+.cw3d-hpwrap .cw3d-hp .red{background:linear-gradient(180deg,#ffe6d0 0%,#ff6a4a 35%,#b0120c 100%);transition:width .55s cubic-bezier(.4,0,.6,1) .42s;box-shadow:0 0 14px rgba(255,60,40,.6)}
+/* travelling glint */
+.cw3d-hp .shine{position:absolute;top:0;bottom:0;left:-40%;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:cw3dGlint 3.4s ease-in-out infinite;pointer-events:none;mix-blend-mode:screen}
+.cw3d-side.s1 .cw3d-hp .shine{animation-delay:1.7s}
+@keyframes cw3dGlint{0%,55%{left:-40%}100%{left:120%}}
+.cw3d-hp .flashw{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cw3d-hpwrap.hit .cw3d-hp .flashw{animation:cw3dHpFlash .22s ease-out}
+.cw3d-hpwrap.hit{animation:cw3dHpShake .26s linear}
+@keyframes cw3dHpFlash{0%{opacity:.85}100%{opacity:0}}
+@keyframes cw3dHpShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.cw3d-hpwrap.heal .cw3d-hp .flashw{background:linear-gradient(90deg,transparent,#9effa0,transparent);animation:cw3dHpFlash .6s ease-out}
+/* ornate ends: a gold blade cap by the portrait, a glowing gem by the timer */
+.cw3d-hpwrap .cap{position:absolute;top:-7px;bottom:-7px;width:26px;background:linear-gradient(135deg,#fff0b8,#c9a24a 40%,#6a4a16 70%,#e8c66a);clip-path:polygon(0 50%,60% 0,100% 0,55% 50%,100% 100%,60% 100%);filter:drop-shadow(0 2px 3px #000);z-index:2}
+.cw3d-side.s0 .cw3d-hpwrap .cap{left:-12px}
+.cw3d-side.s1 .cw3d-hpwrap .cap{right:-12px;transform:scaleX(-1)}
+.cw3d-hpwrap .jewel{position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;transform:rotate(45deg);z-index:3;border:2px solid #f0d080;
+  background:radial-gradient(circle at 35% 35%,#fff,var(--gem,#ff3040) 40%,#300 100%);box-shadow:0 0 12px var(--gem,#ff3040),0 0 0 2px #120a04}
+.cw3d-side.s0{--gem:#ff3a4a}.cw3d-side.s1{--gem:#3aa0ff}
+.cw3d-side.s0 .cw3d-hpwrap .jewel{right:-6px}.cw3d-side.s1 .cw3d-hpwrap .jewel{left:-6px}
+/* numbers sit above the bar like the target screenshot */
+.cw3d-hpwrap .num{position:absolute;top:-17px;right:22px;left:auto;transform:none;font:700 12px/1 'Cinzel',serif;letter-spacing:.08em;color:#f4ead0;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.8)}
+.cw3d-side.s1 .cw3d-hpwrap .num{right:auto;left:22px}
+/* danger: heartbeat glow, red gem, bar edge burns */
+.cw3d-side.danger .cw3d-hpwrap .cw3d-hp{animation:cw3dDanger .9s ease-in-out infinite}
+.cw3d-side.danger{--gem:#ff1a1a}
+.cw3d-side.danger .cw3d-hpwrap .jewel{animation:cw3dGem .45s ease-in-out infinite alternate}
+.cw3d-side.danger .cw3d-portrait .frame{background:linear-gradient(135deg,#ffb0a0,#c02020 40%,#4a0808 70%,#ff5a4a)}
+@keyframes cw3dDanger{0%,100%{box-shadow:0 0 0 2px #0d0703,0 0 0 4px #d8b45a,0 0 0 5px #5a3c10,0 0 0 7px #0d0703,0 0 10px rgba(255,30,30,.3)}
+  50%{box-shadow:0 0 0 2px #0d0703,0 0 0 4px #ff5a4a,0 0 0 5px #7a1010,0 0 0 7px #0d0703,0 0 26px rgba(255,30,30,.85)}}
+@keyframes cw3dGem{from{box-shadow:0 0 6px #ff1a1a,0 0 0 2px #120a04}to{box-shadow:0 0 22px #ff1a1a,0 0 0 2px #120a04}}
+.cw3d-side.ko .cw3d-portrait .pic{filter:grayscale(1) brightness(.5)}
+.cw3d-side.ko .cw3d-hpwrap .jewel{background:#222;box-shadow:none}
+@media (max-width:760px){
+  .cw3d-hpwrap{height:18px;margin-top:12px;padding:0 6px}.cw3d-hpwrap .cw3d-hp{height:18px}
+  .cw3d-hpwrap .cap{width:16px;top:-5px;bottom:-5px}.cw3d-hpwrap .jewel{width:14px;height:14px;margin-top:-7px}
+  .cw3d-hpwrap .num{font-size:9px;top:-12px}
+}
+/* timer sits between the two bars, like the target screenshot */
+.cw3d-top .cw3d-side.s0{order:0;flex:1 1 0;max-width:none}.cw3d-top .cw3d-timer{order:1}.cw3d-top .cw3d-side.s1{order:2;flex:1 1 0;max-width:none}
+.cw3d-stagename{top:118px}
+@media (max-width:760px){.cw3d-stagename{top:78px}}

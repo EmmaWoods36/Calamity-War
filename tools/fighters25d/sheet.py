@@ -181,6 +181,19 @@ def unmirrored(im, ref=None):
     out.paste(ImageOps.mirror(patch), box)
     return out
 
+def decontaminate(im):
+    """Remove the sheet's light background from soft edges: edge pixels take the colour of the nearest solid pixel,
+    and the faintest fringe is dropped (no pale halo around the fighter on dark stages)."""
+    a = np.asarray(im).astype(np.float32)
+    al = a[..., 3]
+    solid = al > 245
+    if solid.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+        edge = (al > 0) & ~solid
+        a[..., :3][edge] = a[..., :3][iy[edge], ix[edge]]
+    a[..., 3] = np.where(al < 70, 0, np.clip((al - 70) * 255 / 185, 0, 255))
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
 def anchor(im, legs=True):
     a = np.asarray(im)[..., 3] > 80
     ys, xs = np.nonzero(a)
@@ -209,7 +222,7 @@ def build(cid):
         # feet stay on the ground line: crop from the top of the figure down to the ground row
         crop = im.crop((bb[0], bb[1], bb[2], bb[3] if name == 'jump' else max(bb[3], gy)))   # airborne art keeps only itself
         w, h = max(1, round(crop.width * k)), max(1, round(crop.height * k))
-        crop = crop.resize((w, h), Image.LANCZOS)
+        crop = decontaminate(crop.resize((w, h), Image.LANCZOS))
         crop.save(os.path.join(OUT, cid, f'{name}.webp'), 'WEBP', quality=88, method=4)
         poses[name] = {'w': w, 'h': h, 'ax': round(anchor(crop, name not in ('ko', 'jump')), 1)}
         if cfg.get('unmirror'):

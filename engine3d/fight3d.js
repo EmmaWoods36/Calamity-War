@@ -96,7 +96,8 @@ class HUD {
       const col = el('div', 'cw3d-col', box);
       const label = el('div', 'cw3d-label', col, cfg.labels?.[s] || (s ? 'PLAYER 2' : 'PLAYER 1'));
       const name = el('div', 'cw3d-name', col);
-      const bar = el('div', 'cw3d-hp', col); const red = el('i', 'red', bar); const fill = el('i', 'fill', bar); const num = el('b', 'num', bar);
+      const hpWrap = el('div', 'cw3d-hpwrap', col); el('i', 'cap', hpWrap); el('i', 'jewel', hpWrap);
+      const bar = el('div', 'cw3d-hp', hpWrap); const red = el('i', 'red', bar); const fill = el('i', 'fill', bar); const num = el('b', 'num', hpWrap); el('i', 'shine', bar); el('i', 'flashw', bar);
       const kiRow = el('div', 'cw3d-kirow', el('div', `cw3d-bot s${s}`, this.bottomBar)); el('span', 'cw3d-kilabel', kiRow, 'KANI');
       const ki = el('div', 'cw3d-ki', kiRow); const kiFill = el('i', 'fill', ki);
       const kiNum = el('b', 'num', ki);
@@ -106,7 +107,7 @@ class HUD {
       const layers = el('div', 'cw3d-layers', bar);
       const team = el('div', 'cw3d-team', col);
       const pips = el('div', 'cw3d-pips', col); const pp = [el('i', '', pips), el('i', '', pips)];
-      return { box, por, pic, name, fill, red, num, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
+      return { box, por, pic, name, fill, red, num, bar, hpWrap, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
     });
     this.timer = el('div', 'cw3d-timer', top);
     this.stageName = el('div', 'cw3d-stagename', this.root, cfg.stageName || (cfg.stage?.id || '').replace(/([A-Z])/g, ' $1'));
@@ -152,7 +153,13 @@ class HUD {
       h.box.dataset.under = layerIdx > 0 ? (cls === 'layer-blue' ? 'layer-green' : cls === 'layer-green' ? 'layer-yellow' : cls === 'layer-yellow' ? 'layer-orange' : 'layer-red') : '';
       if (h.layers.childElementCount !== L) { h.layers.innerHTML = ''; for (let i = 0; i < L; i++) el('i', '', h.layers); }
       [...h.layers.children].forEach((d, i) => d.classList.toggle('on', i <= layerIdx));
-      h.num.textContent = Math.max(0, Math.ceil(f.hp));
+      h.num.textContent = `${Math.max(0, Math.ceil(f.hp))} / ${Math.ceil(f.maxHp)}`;
+      // v0.90: the bar reacts — white flash + shake on damage, heartbeat glow when nearly out
+      if (h.lastHp !== undefined && f.hp < h.lastHp - .5) { h.hpWrap.classList.remove('hit'); void h.hpWrap.offsetWidth; h.hpWrap.classList.add('hit'); h.hitAt = performance.now(); }
+      if (h.lastHp !== undefined && f.hp > h.lastHp + .5) { h.hpWrap.classList.remove('heal'); void h.hpWrap.offsetWidth; h.hpWrap.classList.add('heal'); }
+      h.lastHp = f.hp;
+      const frac = f.hp / f.maxHp;
+      h.box.classList.toggle('danger', frac > 0 && frac < .25); h.box.classList.toggle('ko', f.hp <= 0);
       const segs = Math.floor(f.maxKi / 25);
       if (h.kiSegs !== segs) { h.kiSegs = segs; h.ki.querySelectorAll('s').forEach(x => x.remove()); for (let i = 1; i < segs; i++) el('s', '', h.ki).style.left = (i / segs * 100) + '%'; h.ki.style.width = (72 * f.maxKi / 100) + '%'; }
       h.kiFill.style.width = (f.ki / f.maxKi * 100) + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
