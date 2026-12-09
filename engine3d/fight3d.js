@@ -8,6 +8,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB } from './mesh3d.js';
+import { Destruction } from './destruction.js';
+import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
 import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
@@ -324,7 +326,10 @@ function start(cfg) {
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false });
+  setKitQuality(cfg.quality || (/[?&]q=(low|medium|high)/.exec(location.search) || [])[1] || 'high');
   const fx = new FX(scene); fx.blood = cfg.blood !== false;
+  const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
+  if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training, quickIntro: !!cfg.quickIntro });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
@@ -335,7 +340,9 @@ function start(cfg) {
   const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { const m = buildFighterModel(f.id, palettes[s][i]); scene.add(m); m.visible = false; return m; }));
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
+  destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
   ctx = {
+    destruction, renderer,
     cfg, root, scene, camera, stage, detail, fx, sim, hud, audio, models, brains,
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
     paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
@@ -381,6 +388,8 @@ function start(cfg) {
 // Costume colors: requested slots, then mirror matches (same fighter on both sides) get a different slot automatically.
 // reflections: wet floors, metal and fighters pick up the stage painting
 function stageEnv(scene, st) {
+  if (ctx && ctx.fx) ctx.fx.wetFloor = !!st.wet;
+  setTimeout(() => { if (ctx && ctx.scene === scene && ctx.destruction && (ctx.stage === st || !ctx.destruction.stage)) ctx.destruction.attach(st); }, 0);
   try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); } } catch (e) {}
 }
 
@@ -435,6 +444,7 @@ function updateStageBreak(dt) {
     c.breakSwapped = true;
     const info = stageInfo(c.cfg, c.breakTo);
     c.detail && c.detail.dispose(); c.stage.dispose && c.stage.dispose();
+    if (c.destruction) { c.destruction.dispose(); c.destruction = new Destruction(c.scene, c.fx, c.cfg.quality || 'high'); c.destruction.onLand = k => { c.camShake = Math.max(c.camShake, k); }; }
     c.stage = buildStage(c.scene, info.url, st => stageEnv(c.scene, st), c.breakTo);
     c.stageId = c.breakTo;
     c.detail = buildDetail(c.scene, c.stage, { off: c.cfg.stageDetail === false }); c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
@@ -590,6 +600,7 @@ function handleEvents(evs) {
         const heavyHit = !e.blocked && (e.heavyHit || (e.pow || 1) >= 1.4 || e.counter);
         fx.impact(pos, dir, e.color, { power: (e.pow || 1) * (cine ? .5 : 1), blocked: e.blocked, blade: e.blade, heavy: heavyHit && !cine,
           blood: e.blood !== false && !e.blocked && (e.blade ? (e.pow || 1) >= .9 : (e.pow || 1) >= 1.25 || e.counter) });
+        if (heavyHit && ctx.destruction) { const df = sim.f(e.d); if (df.y < .4) { if (e.eff === 'slam' || e.eff === 'spike') ctx.destruction.crater(df.x, df.z, 1); else if ((e.pow || 1) >= 1.5) ctx.destruction.crack(df.x, df.z, .6); } }
         if (heavyHit && !cine) { hud.speed.classList.add('on'); clearTimeout(ctx.speedT); ctx.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 170); if (!(e.pow >= 1.7 || e.counter)) hud.doFlash('#ffffff', .1); }
         if (e.blocked) audio.play('block', .9, (e.blade ? 1.3 : .95) + Math.random() * .1);   // blade blocks ring higher (steel), fist blocks thud
         else audio.play(e.pow > 1.15 ? 'heavy' : 'light', .9, .9 + Math.random() * .2);
@@ -611,9 +622,9 @@ function handleEvents(evs) {
         }
         break;
       }
-      case 'land': fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
-      case 'bounce': fx.footstep(new THREE.Vector3(e.x, 0, e.z), 1.6, ctx.stage.foot); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
-      case 'wall': if (tryStageBreak('side', e)) break; fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
+      case 'land': if (e.heavy && ctx.destruction) ctx.destruction.crack(e.x, e.z, .55); fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
+      case 'bounce': ctx.destruction && ctx.destruction.crater(e.x, e.z, 1.1); fx.footstep(new THREE.Vector3(e.x, 0, e.z), 1.6, ctx.stage.foot); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
+      case 'wall': if (tryStageBreak('side', e)) break; if (ctx.destruction) { ctx.destruction.knockInto(e.x, e.z, 1.5); ctx.destruction.crack(e.x * .97, e.z * .97, .8); } fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
       case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
       case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
@@ -625,6 +636,7 @@ function handleEvents(evs) {
       case 'super': {
         const f = sim.f(e.s);
         audio.play('charge', 1, e.level >= 3 ? .65 : .8);
+        if (e.level >= 3 && ctx.destruction) ctx.destruction.calamity(f.move);   // only creator-approved abilities devastate the arena
         if (e.level >= 2) { hud.doFlash('#000', e.level >= 3 ? .7 : .5); hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 900); ctx.camShot = { type: 'super', side: e.s, t: 0, dur: e.level >= 3 ? 1.2 : .8 }; hud.cutin(f, e.label, f.aura); fx.converge(_b.set(f.x, f.y + f.H * .55, f.z), f.aura, 18, 3, .5, .08); }
         else { hud.doFlash(f.aura, .18); }
         const label = e.label || cfg.specialNames?.[f.id] || 'ULTIMATE';
@@ -669,7 +681,7 @@ function handleEvents(evs) {
       case 'perfect': fx.ring(_a.set(e.x, e.y, e.z), '#9fd4ff', 1.6, .3); hud.say('PERFECT GUARD', false, 35); audio.play('block', 1, 1.5); break;
       case 'deflect': fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', .6, .1); audio.play('block', .6, 1.6); break;
       case 'pull': for (let i = 0; i < 16; i++) fx.add.spawn(_a.set(e.x, e.y, e.z), new THREE.Vector3((Math.random() - .5) * 4, (Math.random() - .5) * 4, (Math.random() - .5) * 4), new THREE.Color(e.color), .12, .3, 0, 4); audio.play('whoosh', .7, .6); break;
-      case 'shock': fx.pulse(_a.set(e.x, e.y, e.z), e.color, e.r || 2, .45); if (e.style === 'shadow') fx.smoke(_a.set(e.x, 0, e.z), '#120818', 24); ctx.camShake = Math.max(ctx.camShake, .1); audio.play('heavy', .9, .7); break;
+      case 'shock': if (ctx.destruction) { ctx.destruction.scorch(e.x, e.z, (e.r || 2) * .65, e.color); ctx.destruction.shockwave(e.x, e.z, e.r || 2); } fx.pulse(_a.set(e.x, e.y, e.z), e.color, e.r || 2, .45); if (e.style === 'shadow') fx.smoke(_a.set(e.x, 0, e.z), '#120818', 24); ctx.camShake = Math.max(ctx.camShake, .1); audio.play('heavy', .9, .7); break;
       case 'crush': { const p = _a.set(e.x, e.y, e.z); if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
       case 'zone': audio.play('release', .6, .8); break;
       case 'trapFire': fx.pulse(_a.set(e.x, .4, e.z), e.style === 'shadow' || e.style === 'cuts' ? '#a040ff' : '#ff5a3a', 1.2, .35); audio.play('heavy', .7, 1.2); break;
@@ -715,12 +727,14 @@ function handleEvents(evs) {
       }
       case 'ko': {
         audio.play('ko', 1); ctx.camShake = .2; hud.doFlash('#fff', .7);
+        if (e.final && ctx.destruction && (e.y || 0) < 1) ctx.destruction.crater(e.x, e.z, 1.3);
         if (e.final) ctx.camShot = { type: 'ko', side: e.s, t: 0, dur: 2.2 };
         cfg.announce && cfg.announce(e.final ? 'K O' : 'Down');
         break;
       }
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
-      case 'round': ctx.breaksThisRound = 0; ctx.fx.clearAll(); ctx.camShot = { type: 'intro', t: 0, dur: e.n === 1 && cfg.quickIntro ? 1.75 : 2.8 }; break;
+      case 'round': ctx.breaksThisRound = 0; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
+        ctx.camShot = { type: 'intro', t: 0, dur: e.n === 1 && cfg.quickIntro ? 1.75 : 2.8 }; break;
       case 'victory': ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8); break;
       case 'matchEnd':
         if (!ctx.ended) { ctx.ended = true; const cb = cfg.onResult; const w = e.winner; setTimeout(() => { cb && cb(w); }, 900); }
@@ -797,6 +811,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
   o.x = m.position.x; o.y = m.position.y; o.z = m.position.z; o.yaw = m.rotation.y; o.camera = ctx.camera; o.dt = dt;
   o.visible = m.visible; o.lunge = 0; o.tilt = 0; o.squash = 0; o.shake = 0; o.opacity = 1;
   o.flash = f.flash > 0 ? Math.min(1, f.flash / 6) : 0;
+  o.damage = ctx.cfg.battleDamage === false ? 0 : Math.pow(Math.max(0, 1 - f.hp / f.maxHp), .8); o.blood = ctx.fx.blood;   // v0.94 battle damage on the art
   o.light = ctx.stage.key ? ctx.stage.key.position : null;
   o.reflect = ctx.stage.wet ? .42 : ctx.stage.biome && ctx.stage.biome.kind === 'metal' ? .22 : 0;
   o.rim = ctx.stage.rim ? (_rimO.pos = ctx.stage.rim.position, _rimO.color = ctx.stage.rim.color, _rimO) : null;
@@ -1287,8 +1302,15 @@ function render(dt) {
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
   fx.update(dt * slow, camera);
   if (stage.colors) fx.ambient(_a.set(ctx.camLook.x, 0, ctx.camLook.z), stage);
+  if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') acts.push({ x: f.x, z: f.z, r: .9 + f.H * .25, k: 1 }); } stage.kit.setView(camera.position, ctx.camLook, acts); }
   if (stage.update) stage.update(dt, performance.now() / 1000);
   if (ctx.detail) { if (!ctx.detail.cam) ctx.detail.attachCamera(ctx.camera); ctx.detail.update(dt, performance.now() / 1000); }
+  if (ctx.destruction) ctx.destruction.update(dt);
+  if (/[?&]fps=1/.test(location.search)) {   // performance overlay for testing on real hardware
+    const P = ctx.fpsO || (ctx.fpsO = { t: 0, n: 0, el: Object.assign(document.createElement('div'), { style: 'position:fixed;left:8px;bottom:60px;z-index:99;font:12px monospace;color:#9f9;background:rgba(0,0,0,.6);padding:4px 8px;pointer-events:none' }) });
+    if (!P.el.parentNode) document.body.appendChild(P.el);
+    P.t += dt; P.n++; if (P.t > .5) { const i = renderer.info.render; P.el.textContent = `${Math.round(P.n / P.t)} fps · ${i.calls} calls · ${(i.triangles / 1000).toFixed(0)}k tris · ${ctx.stage.kit ? ctx.stage.kit.stats.instances + ' kit instances · ' : ''}damage: ${ctx.destruction ? ['intact', 'light', 'heavy', 'devastated'][ctx.destruction.state] : '-'}`; P.t = 0; P.n = 0; }
+  }
   if (stage.fadeOccluders) stage.fadeOccluders(camera.position, ctx.camLook, dt);
   hud.update(sim);
   bloom.strength = .65 + (sim.beams[0] || sim.beams[1] ? .6 : 0) + (sim.superFreeze > 0 ? .4 : 0);
@@ -1435,6 +1457,7 @@ function preloadStage(url) { if (url) _preloader.load(url, () => {}, undefined, 
 // ---------------------------------------------------------------------------
 // Stage select: a live 3D fly-around of the highlighted arena, drawn behind the stage-select skin.
 // stagePreview(canvas, url, onReady) builds/swaps the arena; stagePreviewZoom(1) dollies in for the lock-in.
+const _spLook = new THREE.Vector3(0, 1, 0);
 const sp = { renderer: null, scene: null, camera: null, stage: null, url: '', canvas: null, raf: 0, a: .7, last: 0, z: 0, zt: 0, ready: false };
 function stagePreview(canvas, url, onReady, stageId) {
   if (!canvas) { if (sp.raf) cancelAnimationFrame(sp.raf); sp.raf = 0; return; }
@@ -1471,6 +1494,7 @@ function spLoop(now) {
   sp.camera.lookAt(Math.sin(sp.a + 1.2) * .8, 1.7, Math.cos(sp.a + 1.2) * .8);
   const w = sp.canvas.clientWidth || 640, h = sp.canvas.clientHeight || 360;
   if (sp.canvas.width !== Math.round(w * sp.renderer.getPixelRatio()) || sp.canvas.height !== Math.round(h * sp.renderer.getPixelRatio())) { sp.renderer.setSize(w, h, false); sp.camera.aspect = w / h; sp.camera.updateProjectionMatrix(); }
+  if (sp.stage && sp.stage.kit) sp.stage.kit.setView(sp.camera.position, _spLook, []);
   if (sp.stage && sp.stage.update) sp.stage.update(dt, now / 1000);
   sp.renderer.render(sp.scene, sp.camera);
 }

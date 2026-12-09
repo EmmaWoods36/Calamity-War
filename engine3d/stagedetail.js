@@ -11,10 +11,10 @@ import * as THREE from 'three';
 
 const ARENA_R = 9;
 const PROFILES = {
-  forest:   { scatter: 'leaves', shafts: '#b8c8ff', mist: '#5a6a8a', motes: 'fireflies', frame: 'foliage' },
+  forest:   { scatter: 'leaves', shafts: '#b8c8ff', mist: '#4a5068', mistA: .13, motes: 'fireflies', frame: 'foliage' },
   forestRuins: { scatter: 'leaves', shafts: '#b8c8ff', mist: '#5a6a8a', motes: 'fireflies', frame: 'foliage' },
   redForest: { scatter: 'ash', shafts: '#ff6a4a', mist: '#5a1a14', motes: 'embers', frame: 'foliage' },
-  ridge:    { scatter: 'pebbles', shafts: '#9fb4ff', mist: '#2e3a5e', motes: 'fireflies', frame: null },
+  ridge:    { scatter: 'pebbles', shafts: '#9fb4ff', mist: '#2e3a5e', mistA: .16, motes: 'fireflies', frame: null },
   hall:     { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns' },
   corridor: { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns', rain: true },
   courtyard: { scatter: 'rubble', shafts: '#c8d0ff', mist: '#4a4a62', motes: 'dust', frame: 'columns', rain: true },
@@ -149,7 +149,7 @@ export function buildDetail(scene, stageState, opts = {}) {
   if (P.mist) {
     for (let i = 0; i < 2; i++) {
       const t = mistTex().clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3);
-      const m = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + 14, 40), new THREE.MeshBasicMaterial({ map: t, color: P.mist, transparent: true, opacity: .35, depthWrite: false, fog: false }));
+      const m = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + 14, 40), new THREE.MeshBasicMaterial({ map: t, color: P.mist, transparent: true, opacity: P.mistA ?? .35, depthWrite: false, fog: false }));
       m.rotation.x = -Math.PI / 2; m.position.y = .18 + i * .32; m.userData.mist = i ? -1 : 1;
       group.add(m); anim.push(m);
     }

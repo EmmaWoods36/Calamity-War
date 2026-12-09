@@ -55,7 +55,7 @@ class Particles {
       this.vel[k] *= d; this.vel[k + 2] *= d; this.vel[k + 1] = this.vel[k + 1] * d - this.grav[i] * dt;
       this.pos[k] += this.vel[k] * dt; this.pos[k + 1] += this.vel[k + 1] * dt; this.pos[k + 2] += this.vel[k + 2] * dt;
       if (this.pos[k + 1] < .01 && this.grav[i] > 0) {
-        if (this.kind[i] === 1 && this.onLand) this.onLand(this.pos[k], this.pos[k + 2], this.s0[i]);
+        if (this.kind[i] === 1 && this.onLand) this.onLand(this.pos[k], this.pos[k + 2], this.s0[i], this.vel[k], this.vel[k + 2]);
         if (this.kind[i] === 1) { this.life[i] = 0; continue; }
         this.pos[k + 1] = .01; this.vel[k + 1] *= -.3; this.vel[k] *= .6; this.vel[k + 2] *= .6;
       }
@@ -132,6 +132,22 @@ function streakTexture() {
   return streakTex;
 }
 
+function splatTexture(i) {
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  let seed = i * 9301 + 49297; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const dir = i >= 4, cx = dir ? S * .4 : S / 2, cy = S / 2;
+  const blob = (x, y, R, a = 1) => { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); const n = 18; for (let k = 0; k <= n; k++) { const t = k / n * 6.28, rr = R * (.78 + r() * .34); g.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); } g.fill(); };
+  blob(cx, cy, S * (dir ? .2 : .26));
+  if (dir) { for (let k = 0; k < 5; k++) blob(cx + S * (.14 + k * .08), cy + (r() - .5) * S * .06, S * (.1 - k * .014));   // splash tail
+    g.strokeStyle = 'rgba(255,255,255,.9)'; for (let k = 0; k < 4; k++) { g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + S * (.3 + r() * .2), cy + (r() - .5) * S * .3); g.stroke(); } }
+  for (let k = 0; k < 14; k++) { const a = r() * 6.28, d = S * (.24 + r() * .22) * (dir && Math.cos(a) > 0 ? 1.25 : 1); blob(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 1.5 + r() * 4, .95); }   // satellite drops
+  // darker rim where the blood pools, lighter middle (alpha encodes thickness; the material colours it)
+  const im = g.getImageData(0, 0, S, S), D = im.data;
+  for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) { const j = (y * S + x) * 4; if (!D[j + 3]) continue; const edge = D[j + 3 - 4] === 0 || D[j + 3 + 4] === 0 || D[j + 3 - S * 4] === 0 || D[j + 3 + S * 4] === 0; const v = edge ? 150 : 230 + r() * 25; D[j] = D[j + 1] = D[j + 2] = v; D[j + 3] = edge ? 255 : 225; }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 export class FX {
   constructor(scene) {
     this.scene = scene;
@@ -141,10 +157,15 @@ export class FX {
     this.decals = [];
     this.rings = []; this.flashes = []; this.lights = []; this.trails = new Map(); this.auras = new Map(); this.projMeshes = new Map(); this.beams = new Map();
     this.time = 0;
-    this.norm.onLand = (x, z, s) => { if (Math.random() < .28) this.splat(x, z, s); };   // v0.92: a few drops mark the ground, not every one
+    this.norm.onLand = (x, z, s, vx, vz) => { if (Math.random() < .28) this.splat(x, z, s, vx, vz); };   // a few drops mark the ground, not every one
     // decal resources
-    this.decalGeo = new THREE.CircleGeometry(1, 12);
-    this.decalMats = [0, 1, 2].map(i => new THREE.MeshBasicMaterial({ color: new THREE.Color(['#5a0006', '#3e0004', '#700a0c'][i]), transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    // v0.94 blood stains: 8 painted splatter shapes (round pools, directional splashes with satellite drops), glossy
+    // when fresh, drying darker and matte; thinner on wet floors
+    this.decalGeo = new THREE.PlaneGeometry(2, 2);
+    this.splatTex = Array.from({ length: 8 }, (_, i) => splatTexture(i));
+    const mk = (t, fresh) => new THREE.MeshStandardMaterial({ map: t, color: fresh ? '#8a0a10' : '#3a0a08', roughness: fresh ? .22 : .85, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, alphaTest: .02 });
+    this.decalFresh = this.splatTex.map(t => mk(t, true)); this.decalDry = this.splatTex.map(t => mk(t, false));
+    this.wetFloor = false;
     this.ringGeo = new THREE.PlaneGeometry(2, 2);
     this.flashGeo = new THREE.SphereGeometry(1, 16, 12);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#fff', 0, 9, 1.6); scene.add(l); this.lights.push({ l, t: 0 }); }
@@ -226,7 +247,7 @@ export class FX {
       const rockC = new THREE.Color('#6a5a4a');
       for (let i = 0; i < 10 * P; i++) { const a = Math.random() * 6.28; this.norm.spawn(ground, new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 3), 2 + Math.random() * 4, Math.sin(a) * (1 + Math.random() * 3)), rockC, .05 + Math.random() * .06, .9, 14, .3); }
       this.dust(ground, .8 * P);
-      this.light(pos, '#ffffff', 30 + 14 * P, .16);
+      this.light(pos, '#fff4e0', 14 + 8 * P, .14);
     }
   }
   guard(pos, dir, c, P = 1, blade = false) {
@@ -255,11 +276,14 @@ export class FX {
       this.norm.spawn(pos, v, i % 2 ? deep : bright, .035 + Math.random() * .05 * power, 1.4, 14, .4, 1);
     }
   }
-  splat(x, z, s) {
-    if (this.decals.length > 120) { const d = this.decals.shift(); this.scene.remove(d.m); }
-    const m = new THREE.Mesh(this.decalGeo, this.decalMats[Math.floor(Math.random() * 3)]);
-    m.rotation.x = -Math.PI / 2; m.position.set(x, .012 + Math.random() * .004, z);
-    const r = s * (1.5 + Math.random() * 2.5); m.scale.set(r, r * (.6 + Math.random() * .8), 1); m.rotation.z = Math.random() * 6.28;
+  splat(x, z, s, vx = 0, vz = 0) {
+    if (this.decals.length > 140) { const d = this.decals.shift(); this.scene.remove(d.m); }
+    const sp = Math.hypot(vx, vz), dirn = sp > 1.2;   // fast drops leave stretched splashes pointing where they flew
+    const k = dirn ? 4 + Math.floor(Math.random() * 4) : Math.floor(Math.random() * 4);
+    const m = new THREE.Mesh(this.decalGeo, this.decalFresh[k]); m.userData.k = k;
+    m.rotation.x = -Math.PI / 2; m.position.set(x, .014 + Math.random() * .006, z);
+    const r = s * (1.6 + Math.random() * 2.2) * (this.wetFloor ? 1.5 : 1), stretch = dirn ? 1 + Math.min(1.6, sp * .12) : 1;
+    m.scale.set(r * stretch, r, 1); m.rotation.z = dirn ? -Math.atan2(vz, vx) : Math.random() * 6.28;
     this.scene.add(m); this.decals.push({ m, t: 0 });
   }
   dust(pos, power = 1, color = '#a89a88') {
@@ -573,11 +597,11 @@ export class FX {
     if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
-    for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (d.t > 40) { this.scene.remove(d.m); this.decals.splice(i, 1); } }
+    for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (!d.dry && d.t > 14) { d.dry = true; d.m.material = this.decalDry[d.m.userData.k]; } }   // stains dry and stay for the match
   }
   clearDecals() { for (const d of this.decals) this.scene.remove(d.m); this.decals = []; }
-  clearAll() {
-    this.clearDecals(); this.add.clear(); this.norm.clear();
+  clearAll(keepDecals = false) {
+    if (!keepDecals) this.clearDecals(); this.add.clear(); this.norm.clear();
     for (const [k] of this.projMeshes) this.projectile(k, null, null, 0, false);
     for (const [k] of this.beams) this.beam(k, null, null, 0, 0, null, false);
     for (const [, t] of this.trails) { t.hist.length = 0; t.mesh.visible = false; }

@@ -10,16 +10,17 @@
 //  • props that come between the camera and the fighters fade out, so they never block the fight
 //  • an unknown stage id gets an explicit, logged generic arena instead of silently recycling one
 import * as THREE from 'three';
+import { buildKit } from './stagekit.js';
 
 export const ARENA_R = 9;
 
 // ---------------------------------------------------------------------------------------------- biome table
 // floor: rectangle (fractions of the painting) where its walkable ground is; kind: surface type
 const BIOMES = {
-  forest:        { floor: [.3, .80, .7, .95], kind: 'earth', props: 'forest', light: 'moon', foot: 'leaves' },
+  forest:        { floor: [.3, .80, .7, .95], kind: 'earth', detail: 'forestFloor', kit: true, props: 'forest', light: 'forestMoon', foot: 'leaves' },
   moonlitRuins:  { floor: [.3, .80, .7, .95], kind: 'earth', props: 'forestRuins', light: 'moon', foot: 'leaves' },
   stoneRuins:    { floor: [.3, .70, .7, .80], kind: 'stone', props: 'monoliths', light: 'moonTeal', foot: 'dust' },
-  southernRidge: { floor: [.25, .83, .75, .97], kind: 'earth', detail: 'dirt', props: 'ridge', light: 'ridgeMoon', foot: 'dust' },
+  southernRidge: { floor: [.25, .83, .75, .97], kind: 'earth', detail: 'dirt', kit: true, props: 'ridge', light: 'ridgeMoon', foot: 'dust' },
   redForest:     { floor: [.3, .74, .7, .86], kind: 'earth', props: 'redForest', light: 'blood', foot: 'ash' },
   stoneCorridor: { floor: [.3, .76, .7, .88], kind: 'wet', props: 'corridor', light: 'blueTorch', foot: 'splash' },
   terraPlaza:    { floor: [.3, .80, .7, .93], kind: 'tile', props: 'plaza', light: 'day', foot: 'dust' },
@@ -36,6 +37,7 @@ const BIOMES = {
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
   ridgeMoon:   { key: '#ffdcb4', keyI: 1.45, hemiI: .6, rimA: '#6f9cff', rimB: '#b8ccff', torch: '#ffb45a', rimI: .55, floorTint: '#d2b08a' },   // card: warm-lit path under a blue moon
+  forestMoon:  { key: '#ffdcb4', keyI: 2.3, hemiI: .85, rimA: '#5f8cff', rimB: '#a8c0ff', rimI: .5, floorTint: '#f0c8a0' },   // card: warm-lit road, blue night canopy
   moonTeal:    { key: '#a8e4ff', keyI: 1.7, hemiI: .85, rimA: '#4affd8', rimB: '#9fc0ff' },
   blood:       { key: '#ff8a70', keyI: 1.5, hemiI: .65, rimA: '#ff3a2a', rimB: '#ff7a5a' },
   blueTorch:   { key: '#9ab8ff', keyI: 1.0, hemiI: .6, rimA: '#4a8aff', rimB: '#9ab8ff', torch: '#4a9aff' },
@@ -101,6 +103,20 @@ function dirtDetail(c, seed = 1) {
     g.fillStyle = `rgb(${tone + 12},${tone + 2},${tone - 14})`; g.beginPath(); g.ellipse(x, y, rr, rr * sq, rot, 0, 6.28); g.fill();
     g.fillStyle = 'rgba(255,240,215,.35)'; g.beginPath(); g.ellipse(x - rr * .25, y - rr * .25, rr * .5, rr * sq * .45, rot, 0, 6.28); g.fill();       // lit top
   }
+  return c;
+}
+// Forest floor: dark loam, leaf litter, moss patches, twigs and small roots over the painting's ground colour
+function forestFloorDetail(c, seed = 3) {
+  const g = c.getContext('2d'), S = c.width; let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) { const x = rnd() * S, y = rnd() * S, rr = 20 + rnd() * 70; const gr = g.createRadialGradient(x, y, 0, x, y, rr); const moss = rnd() < .4;
+    gr.addColorStop(0, moss ? `rgba(60,80,30,${.18 + rnd() * .2})` : `rgba(20,14,8,${.15 + rnd() * .2})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill(); }
+  const leafCols = ['#5a3a1a', '#7a4a1e', '#6a5a22', '#4a3a18', '#8a5a22', '#3e3418'];
+  for (let i = 0; i < 420; i++) { const x = rnd() * S, y = rnd() * S, s = 3 + rnd() * 6; g.save(); g.translate(x, y); g.rotate(rnd() * 6.28);
+    g.fillStyle = 'rgba(10,6,2,.35)'; g.beginPath(); g.ellipse(1.5, 2, s, s * .45, 0, 0, 6.28); g.fill();
+    g.fillStyle = leafCols[Math.floor(rnd() * leafCols.length)]; g.beginPath(); g.moveTo(-s, 0); g.quadraticCurveTo(0, -s * .55, s, 0); g.quadraticCurveTo(0, s * .55, -s, 0); g.fill();
+    g.strokeStyle = 'rgba(20,12,4,.5)'; g.lineWidth = .7; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); g.restore(); }
+  g.lineCap = 'round';
+  for (let i = 0; i < 40; i++) { let x = rnd() * S, y = rnd() * S, a = rnd() * 6.28; g.strokeStyle = `rgba(${40 + rnd() * 30},${28 + rnd() * 20},${16},.9)`; g.lineWidth = 1 + rnd() * 2.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4 + rnd() * 5; k++) { a += (rnd() - .5) * .7; x += Math.cos(a) * 12; y += Math.sin(a) * 12; g.lineTo(x, y); } g.stroke(); }
   return c;
 }
 // Flagstone path texture (alpha edges), like the stone path climbing to the gate on the stage card
@@ -323,6 +339,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   // ---- per-biome dressing (big props start beyond the arena edge; anything that crosses the camera's view fades)
   const dress = {
     forest() {
+      if (biome.kit) return;   // the stage kit (stagekit.js) builds this forest at full fidelity
       around(14, ARENA_R + 3.5, ARENA_R + 14).forEach(([x, z]) => tree(x, z, .55 + rng() * .5));
       around(10, ARENA_R + 16, 30).forEach(([x, z]) => tree(x, z, .8 + rng() * .6, 22));
       around(16, ARENA_R + 1.5, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .25 + rng() * .6));
@@ -359,6 +376,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       // path: a winding ribbon from behind the arena centre to the gate
       const pts = [new THREE.Vector3(2.5, 0, 6), new THREE.Vector3(.8, 0, 0), new THREE.Vector3(-1.2, 0, -7), new THREE.Vector3(1.8, 0, -14), new THREE.Vector3(-.5, 0, -20), GATE.clone().add(new THREE.Vector3(0, 0, 1.5))];
       const curve = new THREE.CatmullRomCurve3(pts), N = 90, w = 1.9, pos = [], uv = [], idx = [];
+      state.pathCurve = curve; state.lanterns = [];
       const len = curve.getLength();
       for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), nx = -t.z, nz = t.x, ww = w * (1 - u * .25);
         pos.push(p.x + nx * ww, .025, p.z + nz * ww, p.x - nx * ww, .025, p.z - nz * ww); uv.push(0, u * len / 4.2, 1, u * len / 4.2);
@@ -377,8 +395,8 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
         const base = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, .55, 6), stoneMat); base.position.y = .27; g.add(base);
         const box = new THREE.Mesh(new THREE.BoxGeometry(.42, .38, .42), new THREE.MeshStandardMaterial({ color: '#2a2018', emissive: '#ffa040', emissiveIntensity: 2.4, roughness: .6 })); box.position.y = .74; g.add(box);
         const cap = new THREE.Mesh(new THREE.ConeGeometry(.42, .32, 4), stoneMat); cap.position.y = 1.08; cap.rotation.y = Math.PI / 4; g.add(cap);
-        if (lit < 2 && addPoint(new THREE.Vector3(x, 1, z), LIGHTS.ridgeMoon.torch, 5, 9)) lit++;
-        occluder(g, .6);
+        const pl = lit < 2 ? addPoint(new THREE.Vector3(x, 1, z), LIGHTS.ridgeMoon.torch, 5, 9) : null; if (pl) lit++;
+        occluder(g, .6); state.lanterns.push({ group: g, light: pl, pos: new THREE.Vector3(x, 0, z) });
       }
       // the gate: twin pillars with stepped bases and finials, joined by an arch
       { const g = new THREE.Group(); g.position.copy(GATE); g.rotation.y = .12;
@@ -392,6 +410,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
         const arch = new THREE.Mesh(new THREE.TorusGeometry(3.1, .48, 8, 24, Math.PI), brickMat); arch.position.y = 7.2; g.add(arch);
         const key = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.1, .9), stoneMat); key.position.y = 10.6; g.add(key);
         g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); group.add(g); }
+      if (biome.kit) return;   // terrain, cliff, rocks, pines and grass come from the stage kit
       // cliff: layered rock slabs rising on the side opposite the valley
       const rockGeo = () => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3(), ph = rng() * 9;
         for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .16 * Math.sin(v.x * 3.1 + ph) * Math.cos(v.z * 2.7 + ph) + .08 * Math.sin(v.y * 7 + ph * 2) + (v.y > .35 ? -.12 * (v.y - .35) : 0); v.multiplyScalar(n); v.y = Math.round(v.y * 4) / 4 * .35 + v.y * .65; p.setXYZ(i, v.x, v.y, v.z); }   // lumpy, with layered ledges
@@ -486,7 +505,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     // floor: the painting's own ground (deck stages get planks in the deck's wood colour)
     let fc;
     if (biome.kind === 'deck') { const g = canvas(4); g.getContext('2d').drawImage(tex0.image, tex0.image.width * .3, tex0.image.height * .7, tex0.image.width * .4, tex0.image.height * .1, 0, 0, 4, 4); const p = g.getContext('2d').getImageData(1, 1, 1, 1).data; fc = plankCanvas(`rgb(${p[0]},${p[1]},${p[2]})`); }
-    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); }
+    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); if (biome.detail === 'forestFloor') forestFloorDetail(fc, hash(stageId || 'x') % 9999 + 3); }
     const rep = biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;
     floorMat.map = tex(fc, rep, rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
     // tint the props from the painting
@@ -507,12 +526,14 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     hemi.color.copy(col.sky).lerp(new THREE.Color(L.key), .5); hemi.groundColor.copy(col.ground).multiplyScalar(.6);
     dome.material.color.copy(col.sky).multiplyScalar(.8);
     state.ambientColor = col.accent.clone();
+    if (biome.kit) { try { state.kit = buildKit(state, { group, floorMat, col, scene }); } catch (err) { console.warn('[stage3d] stage kit failed, keeping the basic arena:', err); } }
     onReady && onReady(state);
   }, undefined, () => { (dress[biome.props] || dress.generic)(); onReady && onReady(state); });
 
   // per-frame: flames flicker, banners sway, chains swing, rocks float, torch lights breathe
   state.update = (dt, time) => {
     state.t += dt; const t = state.t;
+    if (state.kit) state.kit.update(dt, time);
     for (const a of state.animated) {
       if (a.type === 'flame') { const s = 1 + Math.sin(t * 13 + a.ph) * .08 + Math.sin(t * 23 + a.ph * 2) * .05; a.obj.scale.set(.9 * s, 1.6 * (2 - s), 1); }
       else if (a.type === 'sway') a.obj.rotation.y = Math.sin(t * 1.3 + a.ph) * .18;
@@ -535,7 +556,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       o.obj.traverse(m => { if (m.isMesh || m.isSprite) for (const mm of (Array.isArray(m.material) ? m.material : [m.material])) { mm.opacity = m.isSprite ? Math.max(0, (o.fade - .3) / .7) : o.fade; if (m.isMesh) mm.depthWrite = o.fade > .95; } });
     }
   };
-  state.dispose = () => { scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
+  state.dispose = () => { if (state.kit && state.kit.dispose) state.kit.dispose(); scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
   return state;
 }
 

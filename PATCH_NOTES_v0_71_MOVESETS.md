@@ -1,3 +1,34 @@
+# Calamity War v0.94 — Environment pilot (Southern Ridge Gate + forest), destruction, blood stains, battle damage
+
+Date: 2026-12-08
+
+- New stage kits (`engine3d/stagekit.js`) for the two pilot stages:
+  - terrain with elevation (cliffs, rolling ground, distant ridges), using the same ground texture as the combat floor
+    so there's no seam;
+  - instanced vegetation: pines with layered needle tiers; tall forest trees with branches and foliage cards; ferns,
+    bushes and grass that sway in the wind and part around the fighters;
+  - sculpted rock formations;
+  - generated normal and roughness maps for ground, bark and rock;
+  - fog toned to each card's night sky, and a horizon haze that blends the terrain into the painted backdrop;
+  - fallen logs and stumps in the forest.
+
+  Anything between the camera and the fighters dissolves, so nothing hides a fighter. The forest gets the card's dirt
+  road running away behind the fighters. The stage carousel's live preview builds the same kit.
+- Destruction foundation (`engine3d/destruction.js`):
+  - The arena keeps its damage for the whole match: cracks, craters with real rubble rims, scorch marks.
+  - Knocking a fighter into the arena edge breaks what's behind them (trees fall from the stump, rocks shatter into
+    chunks that stay, lanterns topple and go dark).
+  - States: intact → light → heavy → devastated. Devastated is reserved for abilities Aaron approves; the
+    CALAMITY_APPROVED list starts empty.
+- Blood stains: painted splatter shapes (pools, directional splashes, satellite drops). Glossy when fresh, then they
+  dry darker and matte. Stretched in the direction the drop flew, thinner on wet floors, and kept across rounds.
+- Battle damage: fighters' art picks up grime, scuffs and darkening as health drops, plus a few small cuts when blood
+  is on.
+- Settings → Graphics quality (Low / Medium / High). Distant trees use a light LOD mesh. `?fps=1` shows FPS, draw
+  calls and triangles for testing on real hardware.
+- Docs: `docs/ENVIRONMENT_ROADMAP.md` (kit structure, destruction design, performance numbers, engine evaluation for
+  Steam) and `docs/environment_asset_requests.csv` (asset manifest for ChatGPT and Codex).
+
 # Calamity War v0.93 — Dante faces the right way (and uses his own art)
 
 Date: 2026-12-08

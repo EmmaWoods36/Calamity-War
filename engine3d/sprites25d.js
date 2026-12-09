@@ -78,6 +78,28 @@ const PAL_GLSL = `
     float rim = clamp(aHere - aNext, 0., 1.) * rimOn;
     diffuseColor.rgb += rimCol * rim * .6;
     diffuseColor.rgb *= mix(.7, 1., smoothstep(0., .13, vMapUv.y));
+    // v0.94 battle damage: grime, scuffs and bruise-darkening build up as the fighter loses health (inside the art only),
+    // plus a few small cuts when blood is on. Restrained on purpose: the drawing must stay readable.
+    if (dmgK > .02) {
+      vec2 q = vMapUv * vec2(7., 13.);
+      vec2 qi = floor(q), qf = fract(q); qf = qf * qf * (3. - 2. * qf);
+      float h00 = fract(sin(dot(qi, vec2(127.1, 311.7))) * 43758.5), h10 = fract(sin(dot(qi + vec2(1, 0), vec2(127.1, 311.7))) * 43758.5);
+      float h01 = fract(sin(dot(qi + vec2(0, 1), vec2(127.1, 311.7))) * 43758.5), h11 = fract(sin(dot(qi + vec2(1, 1), vec2(127.1, 311.7))) * 43758.5);
+      float nz = mix(mix(h00, h10, qf.x), mix(h01, h11, qf.x), qf.y);
+      float fine = fract(sin(dot(floor(vMapUv * 240.), vec2(12.99, 78.23))) * 43758.5);
+      float grime = smoothstep(1. - dmgK * .85, 1.05 - dmgK * .85, nz + fine * .12) * aHere;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.6, .54, .5), grime * .7);
+      // scuffs: short pale scratches in random cells
+      vec2 cq = vMapUv * vec2(16., 30.), ci = floor(cq), cf = fract(cq);
+      float cr = fract(sin(dot(ci, vec2(41.3, 289.1))) * 43758.5);
+      if (cr > 1. - dmgK * .18) {
+        float ang = cr * 31.4; vec2 dir2 = vec2(cos(ang), sin(ang));
+        float dl = abs(dot(cf - .5, vec2(-dir2.y, dir2.x))), along = abs(dot(cf - .5, dir2));
+        float line = (1. - smoothstep(.02, .07, dl)) * (1. - smoothstep(.25, .38, along)) * aHere;
+        vec3 cutC = dmgBlood > .5 && cr > 1. - dmgK * .07 ? vec3(.42, .03, .04) : diffuseColor.rgb * 1.35 + .04;
+        diffuseColor.rgb = mix(diffuseColor.rgb, cutC, line * .8);
+      }
+    }
   }
 #endif
 `;
@@ -86,7 +108,7 @@ function palMaterial(u, extra) {
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, u);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D palMask; uniform vec3 palTop; uniform vec3 palBot; uniform vec2 palRefT; uniform vec2 palRefB; uniform vec2 palOn; uniform vec3 rimCol; uniform vec2 rimDir; uniform vec2 texel; uniform float rimOn;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D palMask; uniform vec3 palTop; uniform vec3 palBot; uniform vec2 palRefT; uniform vec2 palRefB; uniform vec2 palOn; uniform vec3 rimCol; uniform vec2 rimDir; uniform vec2 texel; uniform float rimOn; uniform float dmgK; uniform float dmgBlood;')
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + PAL_GLSL);
   };
   m.customProgramCacheKey = () => 'cwpal' + (m.defines && m.defines.USE_PAL ? 1 : 0);
@@ -107,7 +129,7 @@ export class SpriteFighter {
     this.u = { palMask: { value: null }, palTop: { value: _srgb(pal?.top || '#000') }, palBot: { value: _srgb(pal?.bot || '#000') },
       palRefT: { value: new THREE.Vector2(...(P?.ref.top || [0, 1])) }, palRefB: { value: new THREE.Vector2(...(P?.ref.bot || [0, 1])) },
       palOn: { value: new THREE.Vector2(pal?.top ? 1 : 0, pal?.bot ? 1 : 0) },
-      rimCol: { value: new THREE.Color(0, 0, 0) }, rimDir: { value: new THREE.Vector2(1, 0) }, texel: { value: new THREE.Vector2(.002, .002) }, rimOn: { value: 0 } };
+      rimCol: { value: new THREE.Color(0, 0, 0) }, rimDir: { value: new THREE.Vector2(1, 0) }, texel: { value: new THREE.Vector2(.002, .002) }, rimOn: { value: 0 }, dmgK: { value: 0 }, dmgBlood: { value: 1 } };
     this.ug = { ...this.u, palMask: { value: null }, rimOn: { value: 0 } };   // the cross-fade ghost keeps the old pose's mask
     const mk = (u = this.u) => { const m = palMaterial(u, { transparent: true, alphaTest: .3, side: THREE.DoubleSide, depthWrite: true, color: this.base.clone(), fog: true }); if (pal) m.defines = { USE_PAL: '' }; return m; };
     this.mesh = new THREE.Mesh(GEO, mk()); this.mesh.rotation.order = 'YXZ'; this.mesh.renderOrder = 2;
@@ -152,6 +174,7 @@ export class SpriteFighter {
   // o: { pose, x, y, z, yaw, camera, dt, visible, lunge (m, +forward), tilt (rad), squash, flash, shake, scale, opacity, tint }
   update(o) {
     const vis = o.visible && this.ready;
+    if (o.damage !== undefined) { this.u.dmgK.value += (Math.max(0, Math.min(1, o.damage)) - this.u.dmgK.value) * .2; this.u.dmgBlood.value = o.blood === false ? 0 : 1; }
     this.mesh.visible = vis; this.shadow.visible = vis && o.y < 6; this.cast.visible = vis && !!o.light && o.y < 4;
     if (!vis) { this.ghost.visible = false; return; }
     this.t += o.dt;
