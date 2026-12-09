@@ -153,8 +153,11 @@ export class Sim {
     this.phaseT++;
     const a = this.f(0), b = this.f(1);
     if (this.phase === 'intro') {
-      if (this.phaseT === 100 && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
-      if (this.phaseT >= (this.training ? 30 : 170)) { this.phase = 'fight'; this.phaseT = 0; a.state = b.state = 'stand'; if (this.training) this.trainingRefill(); this.emit({ t: 'announce', text: 'FIGHT!', sfx: 'fight', big: true }); }
+      // the VS screen already counted 3-2-1, so round 1 goes straight from the cut to ROUND 1 -> FIGHT! (input and
+      // the round timer start on that same FIGHT! frame); later rounds keep the full intro
+      const introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 105 : 170;
+      if (this.phaseT === introLen - 70 && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
+      if (this.phaseT >= introLen) { this.phase = 'fight'; this.phaseT = 0; a.state = b.state = 'stand'; if (this.training) this.trainingRefill(); this.emit({ t: 'announce', text: 'FIGHT!', sfx: 'fight', big: true }); }
       a.yaw = Math.atan2(b.x - a.x, b.z - a.z); b.yaw = Math.atan2(a.x - b.x, a.z - b.z);
       return;
     }
@@ -619,6 +622,11 @@ export class Sim {
       if (res === 'hit' && m.delayedCuts) this.spawnTrap(f, o, { delay: m.delayedCuts.delay, radius: 1.2, dmg: m.delayedCuts.dmg, eff: 'none', style: 'cuts', count: m.delayedCuts.hits, at: { x: o.x, z: o.z }, spreadT: 6 });
       if (res === 'hit' && m.elemental) this.elementBonus(f, o, m);
     }
+    // whiff: the active frames ran out without touching anything (lets the renderer show the miss, not just play a sound)
+    if (strike && f.mf === s + a + 1 && !f.hitCount && !f.hitDone) {
+      const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), r = (m.reach || 1) * f.reachScale * .9;
+      this.emit({ t: 'whiff', s: f.side, blade: !!m.blade, heavy: (m.pow || 1) > 1.1, limb: m.limb, x: f.x + fx * r, y: f.y + f.H * (m.h === 'low' ? .25 : .62), z: f.z + fz * r, dx: fx, dz: fz });
+    }
     // cancels / chains
     if (f.mf > s) {
       const canCancel = f.mf <= total - 2;
@@ -678,7 +686,7 @@ export class Sim {
         this.emit({ t: 'pull', a: f.side, x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura });
       }
     }
-    if (m.push) {
+    if (m.push && typeof m.push === 'object') {   // a KANI push wave (normals use a plain number for knockback)
       this.emit({ t: 'shock', a: f.side, x: f.x, y: f.y + .4, z: f.z, r: m.push.radius, color: f.aura, style: m.vfx || (m.shadow ? 'shadow' : 'kani') });
       const d = Math.hypot(o.x - f.x, o.z - f.z);
       if (d <= m.push.radius + o.radius) {
@@ -857,7 +865,7 @@ export class Sim {
         if (gk?.onBlock) this.addGauge(o, gk.onBlock);
         if (o.kit?.passive?.counterData) this.addGauge(o, 8);
         this.hitstop = Math.max(this.hitstop, 4);
-        this.emit({ t: 'hit', a: f.side, d: o.side, blocked: true, pow: (m.pow || 1) * .8, limb: isProj ? null : m.limb, x: o.x - dirX * o.radius, y: o.y + o.H * (m.h === 'low' ? .2 : .65), z: o.z - dirZ * o.radius, dx: dirX, dz: dirZ, color: f.aura, move: m.anim, style: m.style });
+        this.emit({ t: 'hit', a: f.side, d: o.side, blocked: true, pow: (m.pow || 1) * .8, limb: isProj ? null : m.limb, x: o.x - dirX * o.radius, y: o.y + o.H * (m.h === 'low' ? .2 : .65), z: o.z - dirZ * o.radius, dx: dirX, dz: dirZ, color: f.aura, move: m.anim, style: m.style, blade: !isProj && !!m.blade });
         return 'block';
       }
     }
@@ -939,7 +947,7 @@ export class Sim {
     o.mf = 0;
     const big = (m.pow || 1);
     if (!m.noStop) this.hitstop = Math.max(this.hitstop, Math.round(3 + big * 4 + (counter ? 3 : 0)));
-    this.emit({ t: 'hit', a: f.side, d: o.side, blocked: false, counter, pow: big * (counter ? 1.2 : 1), dmg, combo: f.combo, limb: isProj ? null : m.limb, blood: big >= .9 || f.combo > 3, x: o.x - dirX * o.radius * .8, y: o.y + o.H * (m.h === 'low' ? .2 : m.h === 'high' ? .82 : .62), z: o.z - dirZ * o.radius * .8, dx: dirX, dz: dirZ, color: f.aura, eff, move: m.anim, style: opts.style || m.style || (m.vfx) || null, vfx: m.vfx || null });
+    this.emit({ t: 'hit', a: f.side, d: o.side, blocked: false, counter, pow: big * (counter ? 1.2 : 1), dmg, combo: f.combo, limb: isProj ? null : m.limb, blood: big >= .9 || f.combo > 3, x: o.x - dirX * o.radius * .8, y: o.y + o.H * (m.h === 'low' ? .2 : m.h === 'high' ? .82 : .62), z: o.z - dirZ * o.radius * .8, dx: dirX, dz: dirZ, color: f.aura, eff, move: m.anim, style: opts.style || m.style || (m.vfx) || null, vfx: m.vfx || null, blade: !isProj && !!m.blade, heavyHit: big >= 1.3 || dmg >= 110 });
     if (o.hp <= 0) this.lethal(o);
     return 'hit';
   }
@@ -1255,10 +1263,10 @@ export class Sim {
   }
   tagSwap(s, next) {
     const sd = this.sides[s]; const cur = sd.team[sd.active], nf = sd.team[next];
-    const x = cur.x, z = cur.z, yaw = cur.yaw, hp = nf.hp;
+    const x = cur.x, z = cur.z, hp = nf.hp;
     cur.state = 'out'; sd.active = next;
     const ki = cur.ki;
-    nf.reset(x, z, yaw); nf.hp = hp; nf.ki = Math.max(nf.ki, ki * .5); nf.y = 4; nf.vy = -6; nf.state = 'air'; nf.inv = 30; nf.tagCD = 180;
+    const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.ki = Math.max(nf.ki, ki * .5);   // tag-ins enter facing the opponent nf.y = 4; nf.vy = -6; nf.state = 'air'; nf.inv = 30; nf.tagCD = 180;
     this.emit({ t: 'tag', s, from: cur.id, to: nf.id, x, z, color: nf.aura });
   }
   onKO(f, s) {
@@ -1277,7 +1285,7 @@ export class Sim {
     if (this.phaseT >= 70) {
       const next = this.nextTeammate(s);
       const x = f.x, z = f.z; f.state = 'out';
-      sd.active = next; const nf = sd.team[next]; const hp = nf.hp; nf.reset(x, z, f.yaw); nf.hp = hp; nf.y = 5; nf.vy = -8; nf.state = 'air'; nf.inv = 40;
+      sd.active = next; const nf = sd.team[next]; const hp = nf.hp; const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.y = 5; nf.vy = -8; nf.state = 'air'; nf.inv = 40;
       this.emit({ t: 'tag', s, to: nf.id, x, z, color: nf.aura, entrance: true });
       this.emit({ t: 'announce', text: `${nf.name} ENTERS!` });
       this.phase = 'fight'; this.phaseT = 0;

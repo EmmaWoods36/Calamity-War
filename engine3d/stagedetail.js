@@ -14,7 +14,7 @@ const PROFILES = {
   forest:   { scatter: 'leaves', shafts: '#b8c8ff', mist: '#5a6a8a', motes: 'fireflies', frame: 'foliage' },
   forestRuins: { scatter: 'leaves', shafts: '#b8c8ff', mist: '#5a6a8a', motes: 'fireflies', frame: 'foliage' },
   redForest: { scatter: 'ash', shafts: '#ff6a4a', mist: '#5a1a14', motes: 'embers', frame: 'foliage' },
-  ridge:    { scatter: 'pebbles', shafts: null, mist: '#8a90a0', motes: 'dust', frame: null },
+  ridge:    { scatter: 'pebbles', shafts: '#9fb4ff', mist: '#2e3a5e', motes: 'fireflies', frame: null },
   hall:     { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns' },
   corridor: { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns', rain: true },
   courtyard: { scatter: 'rubble', shafts: '#c8d0ff', mist: '#4a4a62', motes: 'dust', frame: 'columns', rain: true },

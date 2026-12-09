@@ -100,7 +100,9 @@ class HUD {
       const name = el('div', 'cw3d-name', col);
       const hpWrap = el('div', 'cw3d-hpwrap', col); el('i', 'cap', hpWrap); el('i', 'jewel', hpWrap);
       const bar = el('div', 'cw3d-hp', hpWrap); const red = el('i', 'red', bar); const fill = el('i', 'fill', bar); const num = el('b', 'num', hpWrap); el('i', 'shine', bar); el('i', 'flashw', bar);
-      const kiRow = el('div', 'cw3d-kirow', el('div', `cw3d-bot s${s}`, this.bottomBar)); el('span', 'cw3d-kilabel', kiRow, 'KANI');
+      const botBox = el('div', `cw3d-bot s${s}`, this.bottomBar);
+      const xform = el('div', 'cw3d-xform', botBox);   // v0.92: transformation ready prompt (input + form name)
+      const kiRow = el('div', 'cw3d-kirow', botBox); el('span', 'cw3d-kilabel', kiRow, 'KANI');
       const ki = el('div', 'cw3d-ki', kiRow); const kiFill = el('i', 'fill', ki);
       const kiNum = el('b', 'num', ki);
       const gRow = el('div', 'cw3d-grow', col); const gLabel = el('span', 'cw3d-glabel', gRow);
@@ -109,7 +111,7 @@ class HUD {
       const layers = el('div', 'cw3d-layers', bar);
       const team = el('div', 'cw3d-team', col);
       const pips = el('div', 'cw3d-pips', col); const pp = [el('i', '', pips), el('i', '', pips)];
-      return { box, por, pic, name, fill, red, num, bar, hpWrap, ki, kiFill, kiNum, team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
+      return { box, por, pic, name, fill, red, num, bar, hpWrap, ki, kiFill, kiNum, xform, xKey: '', team, layers, pips: pp, lastId: null, teamEls: [], kiSegs: 0, gRow, gLabel, gFill, gText, chips, chipKey: '' };
     });
     this.timer = el('div', 'cw3d-timer', top);
     this.stageName = el('div', 'cw3d-stagename', this.root, cfg.stageName || (cfg.stage?.id || '').replace(/([A-Z])/g, ' $1'));
@@ -166,6 +168,16 @@ class HUD {
       if (h.kiSegs !== segs) { h.kiSegs = segs; h.ki.querySelectorAll('s').forEach(x => x.remove()); for (let i = 1; i < segs; i++) el('s', '', h.ki).style.left = (i / segs * 100) + '%'; h.ki.style.width = (72 * f.maxKi / 100) + '%'; }
       h.kiFill.style.width = (f.ki / f.maxKi * 100) + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
       h.kiNum.textContent = Math.floor(f.ki / 25);
+      // transformation: tell a human player when it's available and how to do it (it used to be hidden behind down + ultimate)
+      { const tn = f.kit?.transform && f.kit.supers?.transform, tm = tn && f.moves[tn];
+        const human = !(this.cfg.ai && this.cfg.ai[s]);
+        const ready = human && tm && !f.transformT && f.ki >= (tm.cost || 50) && this.sim.phase === 'fight' && !(f.db && f.db.suppress > 0);
+        const keys = s === 0 ? (window.CWPad && window.CWPad.connected && window.CWPad.connected() ? '↓ + ULT' : '↓ + I') : '↓ + ULT';
+        const key = ready ? keys + '|' + f.kit.transform.label : f.transformT ? 'on|' + f.kit.transform.label : '';
+        if (key !== h.xKey) { h.xKey = key;
+          h.xform.className = 'cw3d-xform' + (ready ? ' ready' : f.transformT && human ? ' active' : '');
+          h.xform.innerHTML = ready ? `<kbd>${keys}</kbd><span>${f.kit.transform.label}</span>` : f.transformT && human ? `<span>${f.kit.transform.label}</span>` : '';
+          if (ready) h.xform.style.setProperty('--xc', f.kit.transform.visual?.aura || f.aura); } }
       h.pips.forEach((p, i) => p.classList.toggle('won', i < sd.wins));
       // character gauge (Mimicry, Bloodlust, Gaze, Element, Formula…) + status chips
       const ui = f.ui;
@@ -313,7 +325,7 @@ function start(cfg) {
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false });
   const fx = new FX(scene); fx.blood = cfg.blood !== false;
-  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training });
+  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training, quickIntro: !!cfg.quickIntro });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
@@ -573,9 +585,13 @@ function handleEvents(evs) {
         if (e.limb) { const w = limbWorld(e.a, e.limb, _c); if (w && w.distanceTo(pos) < 1.4) pos.lerp(w, .6); }
         const dir = new THREE.Vector3(e.dx, .15, e.dz).normalize();
         const cine = ctx.camShot && ctx.camShot.type === 'cine' || (sim.f(e.a).state === 'rushing');
-        fx.hit(pos, dir, e.color, (e.pow || 1) * (cine ? .5 : 1), e.blocked, e.blood !== false && !e.blocked && (e.pow >= .9 || e.counter));
-        if (e.armor) { audio.play('block', .8, .7); break; }
-        if (e.blocked) audio.play('block', .9, 1 + Math.random() * .1);
+        if (e.armor) { fx.hit(pos, dir, e.color, 1, true, false); audio.play('block', .8, .7); break; }
+        // v0.92: blade vs fist, guard vs clean vs heavy all look different; blood backs up a solid hit instead of carrying it
+        const heavyHit = !e.blocked && (e.heavyHit || (e.pow || 1) >= 1.4 || e.counter);
+        fx.impact(pos, dir, e.color, { power: (e.pow || 1) * (cine ? .5 : 1), blocked: e.blocked, blade: e.blade, heavy: heavyHit && !cine,
+          blood: e.blood !== false && !e.blocked && (e.blade ? (e.pow || 1) >= .9 : (e.pow || 1) >= 1.25 || e.counter) });
+        if (heavyHit && !cine) { hud.speed.classList.add('on'); clearTimeout(ctx.speedT); ctx.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 170); if (!(e.pow >= 1.7 || e.counter)) hud.doFlash('#ffffff', .1); }
+        if (e.blocked) audio.play('block', .9, (e.blade ? 1.3 : .95) + Math.random() * .1);   // blade blocks ring higher (steel), fist blocks thud
         else audio.play(e.pow > 1.15 ? 'heavy' : 'light', .9, .9 + Math.random() * .2);
         ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .07) * (e.pow || 1));
         if (!e.blocked && (e.pow || 1) >= 1.4) ctx.punch = Math.min(1, (ctx.punch || 0) + .6 * (e.pow || 1) - .5);
@@ -601,6 +617,7 @@ function handleEvents(evs) {
       case 'jump': audio.play('jump', .5); break;
       case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
       case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
+      case 'whiff': fx.whiff(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(e.dx, 0, e.dz), sim.f(e.s).aura, e.blade, e.heavy); break;
       case 'blast': audio.play('release', .7, 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, .9, .15); break;
       case 'projEnd': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, (e.pow || 1) * .8, false, false); fx.projectile(e.id, null, null, 0, false); break;
       case 'clash': fx.explosion(new THREE.Vector3(e.x, e.y, e.z), e.color, 1); ctx.camShake = .1; audio.play('heavy', 1, .6); break;
@@ -703,7 +720,7 @@ function handleEvents(evs) {
         break;
       }
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
-      case 'round': ctx.breaksThisRound = 0; ctx.fx.clearAll(); ctx.camShot = { type: 'intro', t: 0, dur: 2.8 }; break;
+      case 'round': ctx.breaksThisRound = 0; ctx.fx.clearAll(); ctx.camShot = { type: 'intro', t: 0, dur: e.n === 1 && cfg.quickIntro ? 1.75 : 2.8 }; break;
       case 'victory': ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8); break;
       case 'matchEnd':
         if (!ctx.ended) { ctx.ended = true; const cb = cfg.onResult; const w = e.winner; setTimeout(() => { cb && cb(w); }, 900); }
@@ -1188,7 +1205,8 @@ function updateCamera(dt) {
   let px = -az / sep, pz = ax / sep;
   // keep camera on the same side (avoid flipping when fighters cross)
   const curX = ctx.camPos.x - mid.x, curZ = ctx.camPos.z - mid.z;
-  if (px * curX + pz * curZ < 0) { px = -px; pz = -pz; }
+  // ...except during the round intro, which orbits round to the canonical side: P1 on the left when FIGHT! is called
+  if (!(ctx.camShot && ctx.camShot.type === 'intro') && px * curX + pz * curZ < 0) { px = -px; pz = -pz; }
   const maxY = Math.max(a.y, b.y);
   // v0.85 framing: tighter, scaled to who is fighting (two 12-year-olds sit closer than Mammon vs Dante), lower and
   // more heroic; specials and big hits push in, then ease back out

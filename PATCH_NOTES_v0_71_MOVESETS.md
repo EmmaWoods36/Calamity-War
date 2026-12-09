@@ -1,3 +1,32 @@
+# Calamity War v0.92 — Story handoff, countdown, Southern Ridge Gate, readable combat (Shun's first milestone)
+
+Date: 2026-12-08
+
+- Mission Select lists every story fight in manga order, built from the same records as the briefing, VS card and
+  fight. Each card says who you play, who you face and where (e.g. "You play Rai & Diego · vs Diastre · Valdore
+  Nightmare Forest"). Start Full Story still assigns each mission's canon fighter; there is no global character pick.
+- VS countdown: one live numeral at a time at about half the old size, below the VS mark, clear of the portraits and
+  the stage label. Round 1 now goes from the cut to ROUND 1 and FIGHT! in about 1.75 s instead of 2.8 s. Input and
+  the round timer start on the FIGHT! frame (verified: the timer holds until FIGHT! and counts from the next frame).
+- Fight camera: the round intro no longer flips sides partway through. P1 is always on the left when FIGHT! is called.
+- Southern Ridge Gate matches its stage card: warm packed-dirt ground with pebbles and cracks, a flagstone path
+  winding from the clearing up to a stone arch gate, small stone lanterns lighting the path, a cliff of layered rock,
+  flat-topped pines, cool moon rim light and blue mist. The blue rim lights no longer bleach the floor grey.
+- Combat reads (blade vs fist, guard vs clean vs heavy):
+  - Blade hits: a cut line with metal sparks along it. Fist hits: a radial impact burst and a compression ring.
+  - Guard: a blue hex shield flash with sparks thrown back at the attacker; blade blocks ring higher. Never blood.
+  - Whiff: a faint air-cut where the attack missed.
+  - Heavy damage: ground shockwave, debris, a white impact flash and speed lines.
+  - Blood only backs up a solid hit (clean blade cuts; heavy or counter fist hits) and leaves fewer floor splats.
+  - Dust is soft, billowing puffs instead of solid discs.
+- Fixed: every normal attack was firing a KANI push-wave effect (dome rings, camera shake, heavy-hit sound) because
+  normals store their knockback in the same field name. Visual only, no gameplay change.
+- Transformation is discoverable: when a human player's fighter has the KANI for their form, a pulsing prompt above
+  the KANI meter shows the input and the form ("↓ + I · DARK IMPULSE"). It reads the form name from the kit, so it
+  works for every character with a canon transformation.
+- Tag-ins and KO replacements enter facing the opponent (they used to copy the outgoing fighter's facing).
+- QA hook: `window.CWVersusBeat` slows the VS count for screenshots.
+
 # Calamity War v0.91 — Secondary Motion, Character Physics and Animation Clips (ready for the Tripo models)
 
 Date: 2026-12-08

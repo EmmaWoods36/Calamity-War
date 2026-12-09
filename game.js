@@ -1370,19 +1370,23 @@
     { type: 'scene', bg: 'nightForest', arc: 'CURRENT END', chapter: 'CURRENT CANON ENDPOINT', title: 'The Path Forges Ahead', text: 'Akila knows exactly where the entrance to the next phase is. For now, everyone treats it like goofy luck — but the game flags him as a hidden powerhouse, not weak comic relief. The Badge Trials are not over.', line: 'Akila: “I know exactly where the entrance to the next phase is!”' }
   ];
 
-  const missions = [
-    { title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Rai’s recommendation mission through the current Badge Trials endpoint.' },
-    { title: 'Arc 1: Recommendation Mission', index: 0, tag: 'ARC 1', desc: 'Explosion, forest ambush, Rai vs Nico, and the fortress rescue.' },
-    { title: 'Forest Ambush', index: 2, tag: 'MISSION 02', desc: 'First playable survival fight.' },
-    { title: 'Rai vs Nico', index: 5, tag: 'MISSION 04', desc: 'Rival misunderstanding fight.' },
-    { title: 'Fortress Rescue', index: 8, tag: 'MISSION 05–07', desc: 'Courtyard guards, Roger, and Tengansha.' },
-    { title: 'Arc 2: Badge Trials Opening', index: 14, tag: 'ARC 2', desc: 'Registration, written exam, falling trial, and labyrinth split.' },
-    { title: 'Stone Wall Labyrinth', index: 19, tag: 'MISSION 12', desc: 'Rai vs Ten’no clan conflict.' },
-    { title: 'Fear Monger', index: 23, tag: 'MISSION 14–15', desc: 'Nico, Diego, and Rai collide with Diastre.' },
-    { title: 'Fire and Steel', index: 29, tag: 'MISSION 18', desc: 'Miwa vs Vasta and wind against concentrated fire.' },
-    { title: 'Current Endpoint', index: 31, tag: 'CURRENT END', desc: 'Reunion, Akila’s hidden-god foreshadowing, and the next phase cliffhanger.' }
-  ];
-
+  // Mission Select (replay / testing): the arc starts plus every story fight in manga order, built from the same
+  // records the briefing, VS card and fight use, so each card names exactly who you play, who you face and where.
+  const missions = (() => {
+    const nm = id => (characters[id] || {}).name || String(id).replace(/_/g, ' ');
+    const stg = id => (stageOptions.find(x => x.id === id) || {}).name || id;
+    const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Rai’s recommendation mission through the current Badge Trials endpoint.' }];
+    let arc = '';
+    story.forEach((it, i) => {
+      if (it.arc !== arc && /^Arc/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials Opening' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
+      if (it.type !== 'fight') return;
+      const you = (it.team1 || [it.player]).map(nm).join(' & '), foe = (it.team2 || [it.enemy]).map(nm).join(' & ');
+      list.push({ title: it.title, index: i, tag: it.chapter, desc: `You play ${you} · vs ${foe} · ${stg(it.stage)}`, fight: true });
+    });
+    const end = story.findIndex(it => it.arc === 'CURRENT END');
+    if (end >= 0) list.push({ title: 'Current Endpoint', index: end, tag: 'CURRENT END', desc: 'Reunion, Akila’s hidden-god foreshadowing, and the next phase cliffhanger.' });
+    return list;
+  })();
 
   const SAVE_KEY_PREFIX = 'calamityWarStorySlot';
   const MAX_SAVE_SLOTS = 5;
@@ -3156,7 +3160,7 @@
     const tick = () => playSfx('characterLock', .55);
     // clock-based beats (a busy frame can delay a tick but never stretches one number longer than another):
     // 0.8s entrance, then 3 · 2 · 1 every 0.8s, then the cut; FIGHT! is called in the arena on the first actionable frame
-    const t0 = performance.now(), BEAT = 800; let shown = 4;
+    const t0 = performance.now(), BEAT = window.CWVersusBeat || 800; let shown = 4;   // CWVersusBeat: QA hook to slow the count for screenshots
     state.readyTimer = setInterval(() => {
       const beat = Math.floor((performance.now() - t0) / BEAT); // 1 → "3", 2 → "2", 3 → "1", 4 → cut, 5 → arena
       const want = 4 - beat;
@@ -4416,7 +4420,7 @@
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
       volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1,
-      helpText: help,
+      helpText: help, quickIntro: !o.isTraining,   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),
       onExit: () => showScreen('main')

@@ -19,7 +19,7 @@ const BIOMES = {
   forest:        { floor: [.3, .80, .7, .95], kind: 'earth', props: 'forest', light: 'moon', foot: 'leaves' },
   moonlitRuins:  { floor: [.3, .80, .7, .95], kind: 'earth', props: 'forestRuins', light: 'moon', foot: 'leaves' },
   stoneRuins:    { floor: [.3, .70, .7, .80], kind: 'stone', props: 'monoliths', light: 'moonTeal', foot: 'dust' },
-  southernRidge: { floor: [.25, .83, .75, .97], kind: 'earth', props: 'ridge', light: 'moon', foot: 'dust' },
+  southernRidge: { floor: [.25, .83, .75, .97], kind: 'earth', detail: 'dirt', props: 'ridge', light: 'ridgeMoon', foot: 'dust' },
   redForest:     { floor: [.3, .74, .7, .86], kind: 'earth', props: 'redForest', light: 'blood', foot: 'ash' },
   stoneCorridor: { floor: [.3, .76, .7, .88], kind: 'wet', props: 'corridor', light: 'blueTorch', foot: 'splash' },
   terraPlaza:    { floor: [.3, .80, .7, .93], kind: 'tile', props: 'plaza', light: 'day', foot: 'dust' },
@@ -35,6 +35,7 @@ const BIOMES = {
 };
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
+  ridgeMoon:   { key: '#ffdcb4', keyI: 1.45, hemiI: .6, rimA: '#6f9cff', rimB: '#b8ccff', torch: '#ffb45a', rimI: .55, floorTint: '#d2b08a' },   // card: warm-lit path under a blue moon
   moonTeal:    { key: '#a8e4ff', keyI: 1.7, hemiI: .85, rimA: '#4affd8', rimB: '#9fc0ff' },
   blood:       { key: '#ff8a70', keyI: 1.5, hemiI: .65, rimA: '#ff3a2a', rimB: '#ff7a5a' },
   blueTorch:   { key: '#9ab8ff', keyI: 1.0, hemiI: .6, rimA: '#4a8aff', rimB: '#9ab8ff', torch: '#4a9aff' },
@@ -85,6 +86,44 @@ function floorFromPainting(img, r) {
   }
   ag.putImageData(A, 0, 0);
   return a;
+}
+// Packed-dirt detail painted over the painting's ground: pebbles with lit tops and contact shadows, hairline cracks,
+// darker scuffs. Keeps the painting's colour, adds the close-range texture the painting can't have.
+function dirtDetail(c, seed = 1) {
+  const g = c.getContext('2d'), S = c.width; let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) { const x = rnd() * S, y = rnd() * S, rr = 14 + rnd() * 60; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(40,26,14,${.08 + rnd() * .12})`); gr.addColorStop(1, 'rgba(40,26,14,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 6.28); g.fill(); }
+  g.lineCap = 'round';
+  for (let i = 0; i < 26; i++) { let x = rnd() * S, y = rnd() * S, a = rnd() * 6.28; g.strokeStyle = `rgba(30,18,8,${.25 + rnd() * .25})`; g.lineWidth = .8 + rnd() * 1.4; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5 + rnd() * 6; k++) { a += (rnd() - .5) * 1.1; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 420; i++) {
+    const x = rnd() * S, y = rnd() * S, rr = 1.5 + Math.pow(rnd(), 3) * 11, sq = .55 + rnd() * .4, rot = rnd() * 3;
+    const tone = 95 + rnd() * 70;
+    g.fillStyle = 'rgba(20,12,6,.45)'; g.beginPath(); g.ellipse(x + rr * .35, y + rr * .45, rr * 1.05, rr * sq * 1.05, rot, 0, 6.28); g.fill();          // contact shadow
+    g.fillStyle = `rgb(${tone + 12},${tone + 2},${tone - 14})`; g.beginPath(); g.ellipse(x, y, rr, rr * sq, rot, 0, 6.28); g.fill();
+    g.fillStyle = 'rgba(255,240,215,.35)'; g.beginPath(); g.ellipse(x - rr * .25, y - rr * .25, rr * .5, rr * sq * .45, rot, 0, 6.28); g.fill();       // lit top
+  }
+  return c;
+}
+// Flagstone path texture (alpha edges), like the stone path climbing to the gate on the stage card
+function flagstoneCanvas() {
+  const W = 256, H = 1024, c = canvas(W, H), g = c.getContext('2d'); let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let y = -40; y < H + 40; y += 46 + rnd() * 20) {
+    let x = 18 + rnd() * 20;
+    while (x < W - 30) {
+      const w = 50 + rnd() * 60, h = 40 + rnd() * 26, pts = [];
+      for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28, rx = w / 2 * (.8 + rnd() * .25), ry = h / 2 * (.8 + rnd() * .25); pts.push([x + w / 2 + Math.cos(a) * rx, y + h / 2 + Math.sin(a) * ry]); }
+      const tone = 118 + rnd() * 50;
+      g.fillStyle = 'rgba(18,12,8,.55)'; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px + 3, py + 4) : g.moveTo(px + 3, py + 4)); g.fill();
+      g.fillStyle = `rgb(${tone},${tone - 6},${tone - 18})`; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.fill();
+      g.fillStyle = 'rgba(255,236,205,.16)'; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px - (px - x - w / 2) * .25 - 3, py - (py - y - h / 2) * .25 - 3) : g.moveTo(px - (px - x - w / 2) * .25 - 3, py - (py - y - h / 2) * .25 - 3)); g.fill();
+      for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(0,0,0,${rnd() * .12})`; g.fillRect(x + rnd() * w, y + rnd() * h, 2 + rnd() * 6, 1 + rnd() * 3); }
+      x += w + 6 + rnd() * 10;
+    }
+  }
+  // soft edges + moss in the joints
+  const m = g.getImageData(0, 0, W, H), d = m.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; const e = Math.min(1, Math.min(x, W - 1 - x) / 34); if (d[i + 3] === 0) { d[i] = 52; d[i + 1] = 58; d[i + 2] = 30; d[i + 3] = 120 * e; } else d[i + 3] = Math.round(d[i + 3] * Math.min(1, e * 1.4)); }
+  g.putImageData(m, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
 }
 function noiseCanvas(S, base, specks, dark = .16, light = .07) {
   const c = canvas(S), g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, S, S);
@@ -169,8 +208,8 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02;
   Object.assign(key.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 1, far: 40 });
   group.add(key); group.add(key.target);
-  const rimA = new THREE.DirectionalLight(L.rimA, 1.6); rimA.position.set(-8, 10, -6); group.add(rimA);
-  const rimB = new THREE.DirectionalLight(L.rimB, 1.0); rimB.position.set(8, 10, -8); group.add(rimB);
+  const rimA = new THREE.DirectionalLight(L.rimA, 1.6 * (L.rimI ?? 1)); rimA.position.set(-8, 10, -6); group.add(rimA);
+  const rimB = new THREE.DirectionalLight(L.rimB, 1.0 * (L.rimI ?? 1)); rimB.position.set(8, 10, -8); group.add(rimB);
   state.key = key; state.hemi = hemi; state.rim = rimA;
   // 2.5D fighter cards are unlit art: tint them toward the stage's key light so they sit in the scene
   state.spriteTint = new THREE.Color('#ffffff').lerp(new THREE.Color(L.key), .32).multiplyScalar(Math.min(1, Math.max(.78, .72 + .22 * L.hemiI + .04 * L.keyI)));
@@ -314,9 +353,66 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       addPoint(new THREE.Vector3(0, 6, 0), '#4affd8', 10, 26);
     },
     ridge() {
-      around(18, ARENA_R + 2, ARENA_R + 12, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
-      around(7, ARENA_R + 12, 26).forEach(([x, z]) => tree(x, z, .6 + rng() * .4, 14));
-      around(40, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .6 + rng() * .5]));
+      // Southern Ridge Gate, as on its stage card: a flagstone path winds from the clearing up to a stone arch gate,
+      // small stone lanterns light it warm, a cliff of layered rock rises on one side, flat-topped pines, mist below.
+      const GATE = new THREE.Vector3(-3, 0, -27);
+      // path: a winding ribbon from behind the arena centre to the gate
+      const pts = [new THREE.Vector3(2.5, 0, 6), new THREE.Vector3(.8, 0, 0), new THREE.Vector3(-1.2, 0, -7), new THREE.Vector3(1.8, 0, -14), new THREE.Vector3(-.5, 0, -20), GATE.clone().add(new THREE.Vector3(0, 0, 1.5))];
+      const curve = new THREE.CatmullRomCurve3(pts), N = 90, w = 1.9, pos = [], uv = [], idx = [];
+      const len = curve.getLength();
+      for (let i = 0; i <= N; i++) { const u = i / N, p = curve.getPointAt(u), t = curve.getTangentAt(u), nx = -t.z, nz = t.x, ww = w * (1 - u * .25);
+        pos.push(p.x + nx * ww, .025, p.z + nz * ww, p.x - nx * ww, .025, p.z - nz * ww); uv.push(0, u * len / 4.2, 1, u * len / 4.2);
+        if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }   // wound to face up
+      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); pg.setIndex(idx); pg.computeVertexNormals();
+      const pathMat = new THREE.MeshStandardMaterial({ map: flagstoneCanvas(), transparent: true, roughness: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+      pathMat.color.copy(stoneMat.color).lerp(new THREE.Color('#d8ccb8'), .55);
+      const path = new THREE.Mesh(pg, pathMat); path.receiveShadow = true; path.renderOrder = 1; group.add(path);
+      // stone lanterns along the path (warm), two of them lit
+      let lit = 0;
+      for (const u of [.12, .3, .48, .66, .84]) for (const sd of [-1, 1]) {
+        if ((u * 10 + sd) % 2 < 1 && u < .4) continue;
+        const p = curve.getPointAt(u), t = curve.getTangentAt(u); const x = p.x - t.z * sd * (w + .9), z = p.z + t.x * sd * (w + .9);
+        if (Math.hypot(x, z) < ARENA_R + .6) continue;   // never inside the fighting ring
+        const g = new THREE.Group(); g.position.set(x, 0, z);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, .55, 6), stoneMat); base.position.y = .27; g.add(base);
+        const box = new THREE.Mesh(new THREE.BoxGeometry(.42, .38, .42), new THREE.MeshStandardMaterial({ color: '#2a2018', emissive: '#ffa040', emissiveIntensity: 2.4, roughness: .6 })); box.position.y = .74; g.add(box);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(.42, .32, 4), stoneMat); cap.position.y = 1.08; cap.rotation.y = Math.PI / 4; g.add(cap);
+        if (lit < 2 && addPoint(new THREE.Vector3(x, 1, z), LIGHTS.ridgeMoon.torch, 5, 9)) lit++;
+        occluder(g, .6);
+      }
+      // the gate: twin pillars with stepped bases and finials, joined by an arch
+      { const g = new THREE.Group(); g.position.copy(GATE); g.rotation.y = .12;
+        for (const sx of [-3.1, 3.1]) {
+          const b0 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.1, 1.9), brickMat); b0.position.set(sx, .55, 0); g.add(b0);
+          const col = new THREE.Mesh(new THREE.BoxGeometry(1.25, 7.5, 1.25), brickMat); col.position.set(sx, 4.8, 0); g.add(col);
+          const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, .45, 1.6), stoneMat); c1.position.set(sx, 8.75, 0); g.add(c1);
+          const fin = new THREE.Mesh(new THREE.ConeGeometry(.55, 1.6, 8), stoneMat); fin.position.set(sx, 9.8, 0); g.add(fin);
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 8), stoneMat); ball.position.set(sx, 10.7, 0); g.add(ball);
+        }
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(3.1, .48, 8, 24, Math.PI), brickMat); arch.position.y = 7.2; g.add(arch);
+        const key = new THREE.Mesh(new THREE.BoxGeometry(.9, 1.1, .9), stoneMat); key.position.y = 10.6; g.add(key);
+        g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); group.add(g); }
+      // cliff: layered rock slabs rising on the side opposite the valley
+      const rockGeo = () => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3(), ph = rng() * 9;
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = 1 + .16 * Math.sin(v.x * 3.1 + ph) * Math.cos(v.z * 2.7 + ph) + .08 * Math.sin(v.y * 7 + ph * 2) + (v.y > .35 ? -.12 * (v.y - .35) : 0); v.multiplyScalar(n); v.y = Math.round(v.y * 4) / 4 * .35 + v.y * .65; p.setXYZ(i, v.x, v.y, v.z); }   // lumpy, with layered ledges
+        g.computeVertexNormals(); return g; };
+      const slabMat = stoneMat.clone(); slabMat.color.lerp(new THREE.Color('#3a3a48'), .35); slabMat.flatShading = true;
+      const slab = (x, z, sx, sy, sz, ry) => { const m = new THREE.Mesh(rockGeo(), slabMat); m.scale.set(sx, sy, sz); m.position.set(x, sy * .55, z); m.rotation.set((rng() - .5) * .2, ry, (rng() - .5) * .2); return occluder(m, Math.max(sx, sz)); };
+      for (let i = 0; i < 16; i++) { const a = 2.2 + (i / 15) * 1.9 + (rng() - .5) * .15, r = ARENA_R + 5 + rng() * 5; slab(Math.cos(a) * r, Math.sin(a) * r, 2 + rng() * 2.5, 1.6 + rng() * 3.5 + (r - ARENA_R - 5) * .5, 1.6 + rng() * 1.8, rng() * 3); }
+      for (let i = 0; i < 9; i++) { const a = 2.3 + rng() * 1.7, r = ARENA_R + 11 + rng() * 6; slab(Math.cos(a) * r, Math.sin(a) * r, 3 + rng() * 3, 5 + rng() * 5, 2.5 + rng() * 2, rng() * 3); }
+      // loose rocks on the ground edge
+      around(16, ARENA_R + 1.2, ARENA_R + 8, 1).forEach(([x, z]) => rock(x, z, .25 + rng() * .8));
+      // flat-topped pines (layered canopies, like the card)
+      const pine = (x, z, h) => { const g = new THREE.Group(); g.position.set(x, 0, z);
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.22, .45, h, 8, 4), barkMat); trunk.position.y = h / 2; trunk.rotation.z = (rng() - .5) * .25; g.add(trunk);
+        for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) {   // each tier: a few irregular needle clumps, not one disc
+          const c = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), leafMat); const s2 = (1.5 - k * .22) * (.7 + rng() * .5);
+          c.scale.set(s2, .38 + rng() * .2, s2 * (.7 + rng() * .4)); const a2 = rng() * 6.28, d2 = (1.4 - k * .25) * rng();
+          c.position.set(Math.cos(a2) * d2 + (rng() - .5) * .8, h * (.52 + k * .15) + (rng() - .5) * .5, Math.sin(a2) * d2); c.rotation.y = rng() * 3; g.add(c); }
+        return occluder(g, 2); };
+      around(6, ARENA_R + 9, ARENA_R + 16).forEach(([x, z]) => { if (Math.hypot(x - GATE.x * .5, z - GATE.z * .5) > 6) pine(x, z, 7 + rng() * 5); });
+      around(10, ARENA_R + 15, 32).forEach(([x, z]) => pine(x, z, 9 + rng() * 7));
+      around(46, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .45 + rng() * .4]));
     },
     corridor() { wallRing(24, 9); around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); curb(ARENA_R + .35); },
     courtyard() { wallRing(26, 8); around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
@@ -390,17 +486,18 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     // floor: the painting's own ground (deck stages get planks in the deck's wood colour)
     let fc;
     if (biome.kind === 'deck') { const g = canvas(4); g.getContext('2d').drawImage(tex0.image, tex0.image.width * .3, tex0.image.height * .7, tex0.image.width * .4, tex0.image.height * .1, 0, 0, 4, 4); const p = g.getContext('2d').getImageData(1, 1, 1, 1).data; fc = plankCanvas(`rgb(${p[0]},${p[1]},${p[2]})`); }
-    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); }
+    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); }
     const rep = biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;
-    floorMat.map = tex(fc, rep, rep); floorMat.color.set({ wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
+    floorMat.map = tex(fc, rep, rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
     // tint the props from the painting
     const groundCol = col.ground.clone().lerp(col.mid, .25).multiplyScalar(.55);
     stoneMat.color.copy(col.mid).lerp(new THREE.Color('#5a5048'), .5).multiplyScalar(.9);
     brickMat = new THREE.MeshStandardMaterial({ map: tex(brickCanvas(hex(col.mid.clone().lerp(new THREE.Color('#4a4450'), .55))), 3, 1), roughness: .9 });
     barkMat.map = tex(barkCanvas(hex(groundCol.clone().lerp(new THREE.Color('#2a1e16'), .5))), 1, 3); barkMat.color.set('#ffffff'); barkMat.needsUpdate = true;
-    leafMat.color.copy(col.mid).lerp(new THREE.Color(biome.props === 'redForest' ? '#3a0808' : '#14200f'), .7);
+    leafMat.color.copy(col.mid).lerp(new THREE.Color(biome.props === 'redForest' ? '#3a0808' : '#14200f'), biome.props === 'ridge' ? .9 : .7);
+    if (biome.props === 'ridge') { leafMat.color.multiplyScalar(.7); leafMat.flatShading = false; leafMat.needsUpdate = true; }
     woodMat.color.copy(groundCol).lerp(new THREE.Color('#5a3e26'), .6);
-    grassMat = new THREE.MeshStandardMaterial({ map: grassCanvas(hex(col.mid.clone().lerp(new THREE.Color(biome.props === 'redForest' ? '#5a1010' : '#2e4a22'), .6))), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: 1, depthWrite: true });
+    grassMat = new THREE.MeshStandardMaterial({ map: grassCanvas(hex(col.mid.clone().lerp(new THREE.Color(biome.props === 'redForest' ? '#5a1010' : '#2e4a22'), biome.props === 'ridge' ? .85 : .6).multiplyScalar(biome.props === 'ridge' ? .8 : 1))), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: 1, depthWrite: true });
     // the props (built now so they get the tinted materials)
     (dress[biome.props] || dress.generic)();
     grassSpots.forEach(([x, z, s]) => grass(x, z, s));

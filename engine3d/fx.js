@@ -17,14 +17,19 @@ class Particles {
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('psize', new THREE.BufferAttribute(this.size, 1).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('palpha', new THREE.BufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.kindF = new Float32Array(cap); g.setAttribute('pkind', new THREE.BufferAttribute(this.kindF, 1).setUsage(THREE.DynamicDrawUsage));
     this.geo = g;
     const mat = new THREE.ShaderMaterial({
       uniforms: { scale: { value: 600 } },
-      vertexShader: `attribute float psize; attribute float palpha; attribute vec3 color; varying vec3 vC; varying float vA; uniform float scale;
-        void main(){ vC=color; vA=palpha; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = psize*scale/-mv.z; gl_Position = projectionMatrix*mv; }`,
+      vertexShader: `attribute float psize; attribute float palpha; attribute float pkind; attribute vec3 color; varying vec3 vC; varying float vA; varying float vK; uniform float scale;
+        void main(){ vC=color; vA=palpha; vK=pkind; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = psize*scale/-mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: additive
         ? `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float f = smoothstep(.5,0.,r); gl_FragColor=vec4(vC*(f*f*1.6+f*.4), vA*f); }`
-        : `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float f = smoothstep(.5,.32,r); gl_FragColor=vec4(vC*(.75+.25*(1.-r*2.)), vA*f); }`,
+        : `varying vec3 vC; varying float vA; varying float vK; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard;
+          if (vK > 1.5) { // dust / smoke: a soft, ragged puff (v0.92 - no more solid discs)
+            float a2 = atan(d.y, d.x); float edge = .5 - .1 * (.5 + .5 * sin(a2 * 5. + vC.r * 40.)) * (.5 + .5 * sin(a2 * 3. - vC.g * 30.));
+            float f = smoothstep(edge, 0., r); f = f * f; gl_FragColor = vec4(vC * (.8 + .3 * (1. - r * 2.)), vA * f * .42); return; }
+          float f = smoothstep(.5,.32,r); gl_FragColor=vec4(vC*(.75+.25*(1.-r*2.)), vA*f); }`,
       transparent: true, depthWrite: false,
       blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       toneMapped: false
@@ -38,7 +43,7 @@ class Particles {
     let i = this.n < this.cap ? this.n++ : Math.floor(Math.random() * this.cap);
     this.pos.set([p.x, p.y, p.z], i * 3); this.vel.set([v.x, v.y, v.z], i * 3);
     this.col.set([color.r, color.g, color.b], i * 3);
-    this.size[i] = size; this.s0[i] = size; this.life[i] = life; this.max[i] = life; this.grav[i] = grav; this.drag[i] = drag; this.alpha[i] = 1; this.kind[i] = kind;
+    this.size[i] = size; this.s0[i] = size; this.life[i] = life; this.max[i] = life; this.grav[i] = grav; this.drag[i] = drag; this.alpha[i] = 1; this.kind[i] = kind; this.kindF[i] = kind;
   }
   update(dt) {
     let n = this.n;
@@ -55,18 +60,18 @@ class Particles {
         this.pos[k + 1] = .01; this.vel[k + 1] *= -.3; this.vel[k] *= .6; this.vel[k + 2] *= .6;
       }
       const t = this.life[i] / this.max[i];
-      this.alpha[i] = Math.min(1, t * 2.2);
-      if (this.kind[i] === 2) this.size[i] = this.s0[i] * (1.6 - t * .6); // smoke grows
+      this.alpha[i] = this.kind[i] === 2 ? Math.min(1, (1 - t) * 6) * Math.min(1, t * 1.6) : Math.min(1, t * 2.2);
+      if (this.kind[i] === 2) this.size[i] = this.s0[i] * (2.4 - t * 1.6); // dust / smoke billows out
       else if (this.kind[i] !== 1) this.size[i] = this.s0[i] * (.35 + t * .65);
     }
     this.n = n;
     this.geo.setDrawRange(0, n);
-    for (const a of ['position', 'color', 'psize', 'palpha']) this.geo.attributes[a].needsUpdate = true;
+    for (const a of ['position', 'color', 'psize', 'palpha', 'pkind']) this.geo.attributes[a].needsUpdate = true;
   }
   _kill(i, last) {
     if (i !== last) {
       this.pos.copyWithin(i * 3, last * 3, last * 3 + 3); this.vel.copyWithin(i * 3, last * 3, last * 3 + 3); this.col.copyWithin(i * 3, last * 3, last * 3 + 3);
-      for (const a of [this.size, this.alpha, this.life, this.max, this.grav, this.drag, this.s0, this.kind]) a[i] = a[last];
+      for (const a of [this.size, this.alpha, this.life, this.max, this.grav, this.drag, this.s0, this.kind, this.kindF]) a[i] = a[last];
     }
   }
   clear() { this.n = 0; this.geo.setDrawRange(0, 0); }
@@ -136,7 +141,7 @@ export class FX {
     this.decals = [];
     this.rings = []; this.flashes = []; this.lights = []; this.trails = new Map(); this.auras = new Map(); this.projMeshes = new Map(); this.beams = new Map();
     this.time = 0;
-    this.norm.onLand = (x, z, s) => this.splat(x, z, s);
+    this.norm.onLand = (x, z, s) => { if (Math.random() < .28) this.splat(x, z, s); };   // v0.92: a few drops mark the ground, not every one
     // decal resources
     this.decalGeo = new THREE.CircleGeometry(1, 12);
     this.decalMats = [0, 1, 2].map(i => new THREE.MeshBasicMaterial({ color: new THREE.Color(['#5a0006', '#3e0004', '#700a0c'][i]), transparent: true, opacity: .85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
@@ -182,6 +187,66 @@ export class FX {
     this.light(pos, blocked ? '#7ac4ff' : c, 10 + 14 * power, .12 + .05 * power);
     if (!blocked && blood && this.blood) this.bleed(pos, dir, power);
   }
+  // ---- v0.92 readable impacts: what hit, and how it landed, is visible at a glance under the fight camera
+  // blade: a cut line + metal sparks along it; fist: a radial burst + compression ring; guard: shield flash and sparks
+  // thrown back at the attacker (never blood); heavy: ground shockwave, debris, big light. Blood only backs up a solid hit.
+  impact(pos, dir, color, o = {}) {
+    const P = o.power || 1, c = this.color(color);
+    if (o.blocked) return this.guard(pos, dir, c, P, o.blade);
+    const yaw = Math.atan2(dir.x, dir.z);
+    const side = _v.set(Math.cos(yaw), 0, -Math.sin(yaw)).clone();   // across the body, perpendicular to the blow
+    if (o.blade) {
+      const tilt = (Math.random() - .5) * 1.5;
+      this.slashArc(pos, yaw + Math.PI / 2, c, .6 + .28 * P, tilt, .2);
+      this.slashArc(pos, yaw + Math.PI / 2, '#ffffff', .48 + .22 * P, tilt, .12);
+      const hot = new THREE.Color('#fff2c8'), warm = new THREE.Color('#ffb04a');
+      for (let i = 0; i < 12 + 10 * P; i++) {   // metal sparks along the cut
+        const sg = Math.random() < .5 ? -1 : 1, v = side.clone().multiplyScalar(sg * (5 + Math.random() * 8)).add(new THREE.Vector3((Math.random() - .5) * 3, Math.random() * 4, (Math.random() - .5) * 3)).addScaledVector(dir, 2);
+        this.add.spawn(pos, v, i % 3 ? hot : warm, .035 + Math.random() * .03, .16 + Math.random() * .2, 14, 1.5);
+      }
+      this.flash(pos, '#ffffff', .14 + .08 * P, .06);
+      this.light(pos, '#fff0d8', 10 + 10 * P, .1);
+      if (o.blood && this.blood) this.bleed(pos, side.clone().multiplyScalar(Math.random() < .5 ? -1 : 1).addScaledVector(dir, .6).normalize(), P * .7);
+    } else {
+      const white = new THREE.Color('#fff6e0');
+      // impact star: very fast, very short streaks in the plane facing the blow
+      const up = new THREE.Vector3(0, 1, 0);
+      for (let i = 0; i < 12 + 8 * P; i++) { const a = Math.random() * 6.28; const v = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).multiplyScalar(9 + Math.random() * 8 * P).addScaledVector(dir, 3); this.add.spawn(pos, v, i % 4 ? white : c, .05 + Math.random() * .04, .07 + Math.random() * .07, 0, 6); }
+      this.ring(pos, '#ffffff', .4 + .32 * P, .14);
+      this.ring(pos, c, .55 + .45 * P, .22);
+      this.flash(pos, c, .18 + .1 * P, .07);
+      for (let i = 0; i < Math.round(8 * P); i++) { const v = new THREE.Vector3(Math.random() - .5, Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(1.5 + Math.random() * 3); this.add.spawn(pos, v, c, .1 + Math.random() * .12, .3 + Math.random() * .3, -1.5, 2.5); }
+      this.light(pos, c, 10 + 12 * P, .12);
+      if (o.blood && this.blood && P >= 1.25) this.bleed(pos, dir, P * .55);
+    }
+    if (o.heavy) {   // heavy damage: the floor answers too
+      const ground = new THREE.Vector3(pos.x, .05, pos.z);
+      this.pulse(ground, c, 1.6 + P * .6, .45);
+      this.ring(pos, '#ffffff', .9 + P * .5, .2);
+      const rockC = new THREE.Color('#6a5a4a');
+      for (let i = 0; i < 10 * P; i++) { const a = Math.random() * 6.28; this.norm.spawn(ground, new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 3), 2 + Math.random() * 4, Math.sin(a) * (1 + Math.random() * 3)), rockC, .05 + Math.random() * .06, .9, 14, .3); }
+      this.dust(ground, .8 * P);
+      this.light(pos, '#ffffff', 30 + 14 * P, .16);
+    }
+  }
+  guard(pos, dir, c, P = 1, blade = false) {
+    if (!this._hexGeo) this._hexGeo = new THREE.RingGeometry(.62, 1, 6, 1);
+    const m = new THREE.Mesh(this._hexGeo, this.glowMat('#7ac8ff', .85, 2.2));
+    const fill = new THREE.Mesh(new THREE.CircleGeometry(.62, 6), this.glowMat('#4a9aff', .25, 1.6)); m.add(fill);
+    m.position.copy(pos).addScaledVector(dir, -.12); m.lookAt(_v.copy(m.position).sub(dir)); m.rotation.z += Math.PI / 6;
+    m.userData.billboard = true; m.scale.setScalar(.24 + .08 * P); this.scene.add(m); (this._shields || (this._shields = [])).push({ m, t: 0, dur: .18, size: .24 + .08 * P });
+    const k1 = new THREE.Color(blade ? '#ffd27a' : '#bfe4ff'), k2 = new THREE.Color(blade ? '#ffffff' : '#7ac4ff');
+    for (let i = 0; i < (blade ? 16 : 9) * P; i++) {   // deflected back toward the attacker
+      const v = dir.clone().multiplyScalar(-(3 + Math.random() * 5)).add(new THREE.Vector3((Math.random() - .5) * 5, Math.random() * 3.5, (Math.random() - .5) * 5));
+      this.add.spawn(pos, v, i % 2 ? k1 : k2, .03 + Math.random() * .03, .14 + Math.random() * .16, blade ? 12 : 4, 2);
+    }
+    this.light(pos, '#7ac4ff', 8 + 6 * P, .1);
+  }
+  whiff(pos, dir, color, blade = false, heavy = false) {
+    const yaw = Math.atan2(dir.x, dir.z);
+    if (blade) this.slashArc(pos, yaw + Math.PI / 2, color, heavy ? .8 : .6, (Math.random() - .5) * 1.2, .16, .32);
+    else { this.ring(pos, '#dfe8ff', heavy ? .5 : .32, .14); const w = new THREE.Color('#dfe8ff'); for (let i = 0; i < 5; i++) this.add.spawn(pos, dir.clone().multiplyScalar(6 + Math.random() * 4).add(new THREE.Vector3((Math.random() - .5), (Math.random() - .5), (Math.random() - .5))), w, .025, .1, 0, 8); }
+  }
   bleed(pos, dir, power = 1) {
     const deep = new THREE.Color('#8a0008'), bright = new THREE.Color('#c0101a');
     const n = Math.round(10 + 22 * power);
@@ -199,9 +264,9 @@ export class FX {
   }
   dust(pos, power = 1, color = '#a89a88') {
     const c = this.color(color);
-    for (let i = 0; i < 14 * power; i++) {
-      const a = Math.random() * 6.28;
-      this.norm.spawn(_v.set(pos.x, .08, pos.z), new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 2.5) * power, .3 + Math.random() * .8, Math.sin(a) * (1 + Math.random() * 2.5) * power), c, .18 + Math.random() * .25, .5 + Math.random() * .4, .5, 2.2, 2);
+    for (let i = 0; i < 9 * power; i++) {
+      const a = Math.random() * 6.28, k = c.clone().multiplyScalar(.75 + Math.random() * .35);
+      this.norm.spawn(_v.set(pos.x + Math.cos(a) * .2, .12 + Math.random() * .1, pos.z + Math.sin(a) * .2), new THREE.Vector3(Math.cos(a) * (1.2 + Math.random() * 2.2) * power, .25 + Math.random() * .6, Math.sin(a) * (1.2 + Math.random() * 2.2) * power), k, .3 + Math.random() * .3, .6 + Math.random() * .5, .15, 2.6, 2);
     }
   }
   // v0.81: footsteps / landings use the stage's ground: kicked-up leaves, splashes on wet stone, sparks on metal, ash, dust
@@ -392,13 +457,13 @@ export class FX {
     }
   }
   // Crescent slash arc in front of a fighter (blade specials, kicks)
-  slashArc(pos, yaw, color, size = 1.4, tilt = 0, dur = .22) {
+  slashArc(pos, yaw, color, size = 1.4, tilt = 0, dur = .22, alpha = 1) {
     if (!this._arcGeo) { this._arcGeo = new THREE.TorusGeometry(1, .055, 4, 32, Math.PI * .95); }
-    const m = new THREE.Mesh(this._arcGeo, this.glowMat(color, .95, 2.6));
-    const core = new THREE.Mesh(this._arcGeo, this.glowMat('#ffffff', .9, 2.8)); core.scale.set(1, 1, .4); m.add(core);
+    const m = new THREE.Mesh(this._arcGeo, this.glowMat(color, .95 * alpha, 2.6));
+    const core = new THREE.Mesh(this._arcGeo, this.glowMat('#ffffff', .9 * alpha, 2.8)); core.scale.set(1, 1, .4); m.add(core);
     m.position.copy(pos); m.rotation.set(Math.PI / 2 + tilt, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = yaw; m.rotation.z = Math.PI * .02;
     m.scale.setScalar(size); this.scene.add(m);
-    (this._arcs || (this._arcs = [])).push({ m, t: 0, dur, size });
+    (this._arcs || (this._arcs = [])).push({ m, t: 0, dur, size, alpha });
   }
   // Glowing crack ring on the ground under a powering-up fighter
   crack(pos, color, size = 2.4, dur = .9) { this.ring(_v.set(pos.x, .03, pos.z), color, size, dur, new THREE.Vector3(0, 1, 0), true); this.ring(_v.set(pos.x, .03, pos.z), '#ffffff', size * .55, dur * .7, new THREE.Vector3(0, 1, 0), true); }
@@ -505,7 +570,8 @@ export class FX {
       f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.opacity = 1 - k;
     }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); b.mat.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
-    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (1 - k); a.m.children[0].material.opacity = .9 * (1 - k * 1.4); }
+    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
+    if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (d.t > 40) { this.scene.remove(d.m); this.decals.splice(i, 1); } }
   }

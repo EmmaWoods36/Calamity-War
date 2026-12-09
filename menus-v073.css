@@ -439,12 +439,12 @@
 #gameOverScreen .go-prompt kbd.a { color: #6ee06e; border-color: #6ee06e; } #gameOverScreen .go-prompt kbd.b { color: #ff6a5a; border-color: #ff6a5a; }
 
 /* v0.80 VS countdown: one large numeral at a time (no faded row), then a hard cut to the arena where FIGHT! is called */
-.vs4 .vs4-count { width: 20cqw; height: 13cqw; top: 73%; }
+.vs4 .vs4-count { width: 12cqw; height: 8cqw; top: 76%; }   /* v0.92: one live numeral, readable but no longer covering the portraits */
 .vs4 .vs4-count .dia { display: none; }
 .vs4 .vs4-count span { position: absolute; left: 50%; top: 46%; opacity: 0 !important; transform: translate(-50%, -50%) scale(.6); filter: none; transition: none; }
-.vs4 .vs4-count span img { height: 14cqw; }
+.vs4 .vs4-count span img { height: 7.2cqw; }
 .vs4 .vs4-count span.on { opacity: 1 !important; animation: cwNumSlam .8s cubic-bezier(.2, 1.4, .4, 1) forwards; }
-@keyframes cwNumSlam { 0% { transform: translate(-50%, -50%) scale(2.4); filter: brightness(3) drop-shadow(0 0 2cqw #ffb040); } 22% { transform: translate(-50%, -50%) scale(1); filter: brightness(1.5) drop-shadow(0 0 1.6cqw #ff9a2a); } 100% { transform: translate(-50%, -50%) scale(.94); filter: brightness(1.2) drop-shadow(0 0 1.2cqw #ff9a2a); } }
+@keyframes cwNumSlam { 0% { transform: translate(-50%, -50%) scale(1.7); filter: brightness(2.6) drop-shadow(0 0 1.2cqw #ffb040); } 22% { transform: translate(-50%, -50%) scale(1); filter: brightness(1.45) drop-shadow(0 0 .9cqw #ff9a2a); } 100% { transform: translate(-50%, -50%) scale(.96); filter: brightness(1.2) drop-shadow(0 0 .7cqw #ff9a2a); } }
 .vs4 .vs4-count img.line { bottom: 0; }
 .vs4:not(.counting) .vs4-count span { opacity: 0 !important; }
 .vs4.cut::before { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none; background: linear-gradient(105deg, transparent 40%, #fff 49%, #ffd9a0 51%, transparent 60%) no-repeat; background-size: 300% 100%; animation: cwCutWipe .45s ease-in forwards; }
