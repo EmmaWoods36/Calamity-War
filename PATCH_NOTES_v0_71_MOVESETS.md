@@ -1,3 +1,22 @@
+# Calamity War v0.96 — Rigged 3D fighters (second batch)
+
+Date: 2026-12-09
+
+- Eleven more playable characters now fight as Amber's rigged Tripo models: Michelle, Nikki, Miwa, Mani, Machai,
+  Mammon, Goro, Mahje, Malachai, Diego and Awar Aries. With v0.95's nine, 20 playable fighters are now real 3D.
+- Danpen (Tokei and Shikake) models are installed but stay locked, as before.
+- Esther's model is stored for story/cutscene use only; she is still not playable.
+- `fix_weights.py` v3: besides the radius check, it now rebinds anything hanging below the fingertips or rising
+  above the shoulders that was tied to the arms (coat tails, skirts, collar flaps, hair). All 20 models (and
+  Semuda's ponytail alternate) were re-cleaned with it.
+- Known issue: Malachai's and Goro's wide sleeves still stretch into sheets when their arms are high. Better than
+  the raw rig, but they need a short weight touch-up in Blender for a clean result.
+- Not installed, waiting on Aaron: the rigged red-haired shirtless man and the unrigged armoured man in the flame
+  cape (both labelled Dante; neither matches Dante's card). Miwa's model has green hair; her card shows dark
+  blue-black, so that's flagged too.
+- Checked: two full 3v3 fights (Southern Ridge, forest) with all 12 new fighters tagging in and out, facing the
+  opponent, no page errors; menu regression passes.
+
 # Calamity War v0.95 — Rigged 3D fighters (first nine)
 
 Date: 2026-12-09

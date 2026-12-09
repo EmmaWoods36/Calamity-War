@@ -58,5 +58,93 @@
   "glb": "semuda/semuda_ponytail.glb",
   "yaw": 0,
   "source": "tripo alternate outfit (ponytail); not wired to the roster yet"
+ },
+ "michelle": {
+  "enabled": true,
+  "glb": "michelle/michelle.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "nikki": {
+  "enabled": true,
+  "glb": "nikki/nikki.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "miwa": {
+  "enabled": true,
+  "glb": "miwa/miwa.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "note": "model hair is green; card shows dark blue-black hair - check with Aaron"
+ },
+ "mani": {
+  "enabled": true,
+  "glb": "mani/mani.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "machai": {
+  "enabled": true,
+  "glb": "machai/machai.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "mammon": {
+  "enabled": true,
+  "glb": "mammon/mammon.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "goro": {
+  "enabled": true,
+  "glb": "goro/goro.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "note": "wide sleeves stretch a little with raised arms; Blender weight touch-up recommended"
+ },
+ "esther": {
+  "enabled": true,
+  "glb": "esther/esther.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "note": "story/cutscene character only, not playable"
+ },
+ "mahje": {
+  "enabled": true,
+  "glb": "mahje/mahje.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "malachai": {
+  "enabled": true,
+  "glb": "malachai/malachai.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py",
+  "note": "wide sleeves stretch a little with raised arms; Blender weight touch-up recommended"
+ },
+ "diego": {
+  "enabled": true,
+  "glb": "diego/diego.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "danpen_tokei": {
+  "enabled": true,
+  "glb": "danpen_tokei/danpen_tokei.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "danpen_shikake": {
+  "enabled": true,
+  "glb": "danpen_shikake/danpen_shikake.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
+ },
+ "awar_aries": {
+  "enabled": true,
+  "glb": "awar_aries/awar_aries.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py"
  }
 }

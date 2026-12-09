@@ -95,7 +95,16 @@ def main():
                 handtip = pts[-1] + (tips.mean(0) - pts[-1]) * 1.4 if len(tips) else pts[-1]
                 for a, b in ((pts[0], pts[1]), (pts[1], pts[2]), (pts[2], handtip)):
                     dmin = np.minimum(dmin, seg_dist(P, a, b))
-            bad = cand & (dmin > R)
+            # anything bound to an arm but hanging below the fingertips (the lowest point of an arm in the rest pose)
+            # can't be sleeve or hand: it's coat, skirt, drape or hair
+            hip = jpos[J('Hips')]; headj = jpos[J('Head')] if J('Head') is not None else jpos.max(0)
+            up = (headj - hip); up /= np.linalg.norm(up)
+            tipH = min(float((jpos[f] - hip) @ up) for s2, (ch, fing) in sides.items() for f in (fing or [ch[-1]]))
+            below = ((P - hip) @ up) < tipH - .015 * height
+            # ...and nothing on an arm rises above the shoulder in the rest pose: collars, hoods and hair up there are body
+            shH = max(float((jpos[ch[1]] - hip) @ up) for s2, (ch, fing) in sides.items())
+            above = ((P - hip) @ up) > shH + .03 * height
+            bad = cand & ((dmin > R) | (below & (dmin > R * .35)) | above)
             n = int(bad.sum()); total += n
             if n:
                 # re-weight to the nearest body bones (inverse-distance over the 3 closest)
