@@ -329,3 +329,41 @@
 .cw3d-xform.active span{border-color:#fff;opacity:.8;font-size:11px}
 @keyframes cwXformPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45) drop-shadow(0 0 8px var(--xc,#ff3a4a))}}
 @media (max-width:700px){.cw3d-xform{font-size:10px}.cw3d-xform kbd{font-size:10px}}
+
+/* ===== v0.99 HUD matched to the target art (IMG_0488) ===================================================== */
+.cw3d-top { padding-right: 78px; }
+.cw3d-side.s0 .cw3d-label { color: #ff4a4a; } .cw3d-side.s1 .cw3d-label { color: #5b9bff; }
+.cw3d-label { font: 700 12px/1 Cinzel, Georgia, serif; letter-spacing: .2em; opacity: 1; text-shadow: 0 1px 2px #000; }
+.cw3d-name { font: 700 28px/1.05 Cinzel, Georgia, serif; letter-spacing: .05em; color: #f1e7d6; text-shadow: 0 2px 0 #000, 0 0 10px rgba(0, 0, 0, .8); }
+/* ornate timer: gold ring with a crown of spikes */
+.cw3d-top .cw3d-timer { position: relative; isolation: isolate; width: 96px; min-width: 96px; height: 96px; padding: 0; display: grid; place-items: center; margin-top: 2px;
+  clip-path: none; border: 0; border-radius: 50%; background: radial-gradient(circle, #24120f 0 52%, #0b0607 53% 100%);
+  box-shadow: 0 0 0 3px #b8914a, 0 0 0 5px #2a1a08, 0 0 0 7px #7b5a2a, 0 6px 18px rgba(0, 0, 0, .85);
+  font: 700 50px/1 Cinzel, Georgia, serif; color: #f6e8c8; text-shadow: 0 2px 0 #000, 0 0 16px rgba(255, 190, 110, .35); }
+.cw3d-top .cw3d-timer::before { content: ''; position: absolute; inset: -16px; z-index: -1; border-radius: 50%;
+  background: repeating-conic-gradient(from 11.25deg, #c9a24a 0 5deg, transparent 5deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 0 60%, #000 61% 74%, transparent 75%); mask: radial-gradient(circle, transparent 0 60%, #000 61% 74%, transparent 75%); filter: drop-shadow(0 0 3px #000); }
+.cw3d-top .cw3d-timer::after { content: ''; position: absolute; left: 50%; top: -30px; width: 14px; height: 26px; transform: translateX(-50%); z-index: -1;
+  background: linear-gradient(180deg, #f3d79c, #8a6428); clip-path: polygon(50% 0, 100% 100%, 0 100%); filter: drop-shadow(0 0 4px rgba(0, 0, 0, .9)); }
+.cw3d-top .cw3d-timer.urgent { color: #ff6a5a; }
+.cw3d-stagename { top: 128px; font: 600 15px Cinzel, Georgia, serif; letter-spacing: .14em; color: #efe4cf; }
+/* combo counter: big red number, italic HITS, red damage */
+.cw3d-combo { top: 26%; left: 3%; }
+.cw3d-combo b { display: inline-block; font: 900 92px/0.85 Cinzel, Georgia, serif; color: #ff2a2a; -webkit-text-stroke: 1px #3a0000;
+  text-shadow: 0 0 22px rgba(255, 30, 30, .55), 0 4px 0 #2a0000; vertical-align: bottom; }
+.cw3d-combo span { display: inline-block; margin-left: 6px; font: 700 italic 34px Cinzel, Georgia, serif; letter-spacing: .02em; color: #f4ede2; text-shadow: 0 2px 0 #000, 0 0 10px rgba(0, 0, 0, .8); vertical-align: bottom; }
+.cw3d-combo small { display: block; margin-top: 6px; font: 700 italic 30px Georgia, serif; color: #ff3a3a; text-shadow: 0 2px 0 #000; }
+.cw3d-combo small::after { content: ''; }
+.cw3d-combo.s1 span { margin-left: 0; margin-right: 6px; }
+/* FIRST STRIKE! */
+.cw3d-first { position: absolute; top: 46%; left: 0; padding: 8px 40px 8px 6%; opacity: 0; pointer-events: none; transform: translateX(-30px);
+  font: 700 italic 30px Cinzel, Georgia, serif; letter-spacing: .02em; color: #c08cff; text-shadow: 0 0 14px rgba(150, 80, 255, .75), 0 2px 0 #000;
+  background: linear-gradient(90deg, rgba(60, 20, 120, .55), rgba(60, 20, 120, 0)); border-top: 1px solid rgba(190, 140, 255, .5); border-bottom: 1px solid rgba(190, 140, 255, .25);
+  transition: opacity .18s, transform .18s; }
+.cw3d-first.s1 { left: auto; right: 0; padding: 8px 6% 8px 40px; transform: translateX(30px); background: linear-gradient(270deg, rgba(60, 20, 120, .55), rgba(60, 20, 120, 0)); text-align: right; }
+.cw3d-first.on { opacity: 1; transform: none; }
+/* settings / pause buttons */
+.cw3d-corner { position: absolute; top: 16px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 5; }
+.cw3d-corner button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; cursor: pointer; pointer-events: auto;
+  font: 700 22px/1 system-ui, sans-serif; color: #e9dfcc; background: rgba(14, 10, 14, .82); border: 1px solid rgba(180, 140, 75, .6); border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .5); }
+.cw3d-corner button:hover { color: #fff; border-color: #e9c98a; }

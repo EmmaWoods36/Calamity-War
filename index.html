@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="engine3d/fight3d.css" />
   <link rel="stylesheet" href="menus-v070.css" />
   <link rel="stylesheet" href="menus-v073.css" />
+  <link rel="stylesheet" href="menus-v099.css" />
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -148,6 +149,28 @@
       <div class="shade stronger"></div>
       <button class="back-btn" data-action="back">← Main Menu</button>
       <button class="settings-shortcut" data-action="options">⚙ Settings</button>
+      <!-- v0.99 Battle Mode (target art IMG_0489). Drives the same setup state as the classic panel below, which stays for logic. -->
+      <section class="cw-bm" aria-label="Battle Mode setup">
+        <header class="cw-bm-head"><div class="cw-bm-title">BATTLE MODE</div><p>SET UP YOUR MATCH. ANY COMBINATION. ANY CALAMITY.</p></header>
+        <div class="cw-bm-row"><i class="ico">⚔</i><div class="lbl"><b>BATTLE TYPE</b><span>Single fighter or a team of up to three.</span></div>
+          <div class="opts"><button type="button" data-bm="type" data-v="single">SINGLE</button><button type="button" data-bm="type" data-v="team">TEAM</button></div></div>
+        <div class="cw-bm-row" data-needs="team"><i class="ico p1">✦</i><div class="lbl"><b>PLAYER 1 TEAM SIZE</b><span>Number of fighters on your team.</span></div>
+          <div class="opts three"><button type="button" data-bm="p1" data-v="1">1</button><button type="button" data-bm="p1" data-v="2">2</button><button type="button" data-bm="p1" data-v="3">3</button></div></div>
+        <div class="cw-bm-row" data-needs="team"><i class="ico p2">✦</i><div class="lbl"><b>PLAYER 2 TEAM SIZE</b><span>Number of fighters on the opposing team.</span></div>
+          <div class="opts three"><button type="button" data-bm="p2" data-v="1">1</button><button type="button" data-bm="p2" data-v="2">2</button><button type="button" data-bm="p2" data-v="3">3</button></div></div>
+        <div class="cw-bm-vs"><div class="side p1" id="cwBmP1"></div><b class="vs">VS</b><div class="side p2" id="cwBmP2"></div><div class="combos" id="cwBmCombos"></div></div>
+        <div class="cw-bm-row"><i class="ico p1">🎮</i><div class="lbl"><b>PLAYER 1 CONTROL</b><span>Who controls Player 1's team.</span></div>
+          <div class="opts"><button type="button" data-bm="c1" data-v="player">PLAYER</button><button type="button" data-bm="c1" data-v="cpu">CPU</button></div></div>
+        <div class="cw-bm-row"><i class="ico p2">🎮</i><div class="lbl"><b>PLAYER 2 CONTROL</b><span>Who controls Player 2's team.</span></div>
+          <div class="opts"><button type="button" data-bm="c2" data-v="player">PLAYER</button><button type="button" data-bm="c2" data-v="cpu">CPU</button><button type="button" data-bm="c2" data-v="online">ONLINE</button></div></div>
+        <div class="cw-bm-row" data-needs="cpu"><i class="ico">☠</i><div class="lbl"><b>CPU DIFFICULTY</b><span>How hard the CPU fights.</span></div>
+          <div class="opts four"><button type="button" data-bm="diff" data-v="easy">EASY</button><button type="button" data-bm="diff" data-v="normal">NORMAL</button><button type="button" data-bm="diff" data-v="hard">HARD</button><button type="button" data-bm="diff" data-v="extreme">EXTREME</button></div></div>
+        <div class="cw-bm-row"><i class="ico">🎲</i><div class="lbl"><b>RANDOMIZE MATCH</b><span>Randomly pick fighters for both teams.</span></div>
+          <div class="opts"><button type="button" data-bm="rnd" data-v="off">OFF</button><button type="button" data-bm="rnd" data-v="on">ON</button></div></div>
+        <p class="cw-bm-tip">◆ TIP: YOU CAN CHANGE YOUR TEAM AND CONTROL SETTINGS AT ANY TIME BEFORE THE MATCH BEGINS. ◆</p>
+        <button type="button" class="cw-bm-back" data-bm="back">← BACK</button>
+        <button type="button" class="cw-bm-go" data-bm="go">CONTINUE →</button>
+      </section>
       <section class="mode-card battle-mode-card">
         <div class="kicker">BATTLE MODE</div>
         <h1>Battle Setup</h1>
@@ -210,6 +233,7 @@
       <button class="settings-shortcut" data-action="options">⚙ Settings</button>
       <section class="select-layout battle-select-layout overlay-ui-shell" data-overlay-screen="character-select">
         <aside id="battleP1Preview" class="selected-panel battle-side-panel p1-side" data-overlay-zone="p1-preview" data-side-focus="p1">
+          <div class="cw-ptag p1"><b>P1</b><span>PLAYER 1</span></div>
           <div class="kicker" id="battleSetupKicker">PLAYER 1</div>
           <h2 id="battleSetupTitle">Player 1 · Rai</h2>
           <p id="battleSetupCopy">Select Player 1 on this side.</p>
@@ -221,6 +245,7 @@
 
         <div class="roster-panel battle-roster-panel">
           <h1 id="battleRosterTitle">CHARACTER SELECT</h1>
+          <div id="battleFormatSub" class="cw-sel-sub">1V1 SINGLE BATTLE</div>
           <p id="battleActiveTarget" class="sub">Pick Player 1</p>
           <div id="battleRosterGrid" class="roster-grid battle-roster-grid"></div>
           <div id="battleActionBar" class="battle-action-bar">
@@ -234,7 +259,9 @@
           </div>
         </div>
 
+        <div id="battleInfoCard" class="cw-infocard" aria-live="polite"></div>
         <aside id="battleP2Preview" class="selected-panel battle-side-panel p2-side" data-overlay-zone="p2-preview" data-side-focus="p2">
+          <div class="cw-ptag p2"><b>P2</b><span>PLAYER 2</span></div>
           <div class="kicker">PLAYER 2</div>
           <h2 id="battleSidePreviewTitle">Player 2 Preview</h2>
           <p class="side-copy">Select Player 2 on this side.</p>
@@ -243,6 +270,12 @@
           <div id="battleP2SlotControls" class="side-slot-controls" data-side="p2"></div>
         </aside>
       </section>
+      <div class="cw-hints" data-hints="select">
+        <button type="button" data-hint="confirm"><kbd>Enter</kbd><i class="pad a">A</i>CONFIRM</button>
+        <button type="button" data-hint="back"><kbd>Esc</kbd><i class="pad b">B</i>BACK</button>
+        <button type="button" data-hint="random"><i class="pad x">X</i>RANDOM</button>
+        <button type="button" data-hint="options"><i class="pad m">☰</i>OPTIONS</button>
+      </div>
     </div>
 
     <div id="stageSelectScreen" class="screen stage-select-screen">

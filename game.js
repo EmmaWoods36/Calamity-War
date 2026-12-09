@@ -2097,7 +2097,114 @@
       btn.disabled = !custom;
     });
     if (p2Row) p2Row.querySelector('span').textContent = t('p2Fighters');
+    renderCwBattleMode();
   }
+
+  // v0.99 Settings screen (target art IMG_0491): category tabs on the left, rows on the right. The existing controls are
+  // moved (not copied) into the rows, so every listener and saved setting keeps working. Only real settings appear.
+  function buildCwSettings() {
+    const scr = document.getElementById('optionsScreen'), card = scr && scr.querySelector('.options-card');
+    if (!card || scr.querySelector('.cw-set')) return;
+    const $ = id => document.getElementById(id);
+    const labelOf = id => { const e = $(id); return e ? e.closest('label') : null; };
+    const TABS = [
+      { key: 'gameplay', label: 'GAMEPLAY', ico: '⚔', groups: [
+        ['ROUNDS', [['block', '.round-time-setting', 'Round Time'], ['block', '.health-layer-setting', 'Health Bars']]],
+        ['MATCH', [['select', 'handicapSelect', 'Handicap'], ['select', 'languageSelect', 'Language']]] ] },
+      { key: 'audio', label: 'AUDIO', ico: '🔊', groups: [
+        ['VOLUME', [['range', 'gameVolumeSlider', 'Game Volume', 'gameVolumeReadout']]],
+        ['SOUND', [['toggle', 'toggleMenuMute', 'Mute Menu Sounds'], ['toggle', 'toggleAnnouncerVoice', 'Announcer Voice']]] ] },
+      { key: 'video', label: 'VIDEO', ico: '🖥', groups: [
+        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects']]],
+        ['EXPERIMENTAL', [['toggle', 'toggle3DModels', 'Turnaround Models (Rai, Nico)']]] ] },
+      { key: 'access', label: 'ACCESSIBILITY', ico: '♿', groups: [
+        ['ASSISTS', [['toggle', 'toggleAssist', 'Story Assist Hints'], ['toggle', 'toggleDebug', 'Show Hitboxes']]] ] }
+    ];
+    const wrap = document.createElement('div'); wrap.className = 'cw-set';
+    wrap.innerHTML = '<div class="cw-set-title">SETTINGS</div><nav class="cw-set-nav"></nav><div class="cw-set-panel"></div>' +
+      '<div class="cw-set-hints"><span><kbd>↵</kbd>Confirm</span><span><kbd>Esc</kbd>Back</span></div>';
+    const nav = wrap.querySelector('.cw-set-nav'), panel = wrap.querySelector('.cw-set-panel');
+    const pages = {};
+    for (const T of TABS) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.tab = T.key; b.innerHTML = `<i>${T.ico}</i>${T.label}`; nav.appendChild(b);
+      const pg = document.createElement('div'); pg.className = 'cw-set-page'; pg.dataset.tab = T.key; panel.appendChild(pg); pages[T.key] = pg;
+      for (const [title, items] of T.groups) {
+        const h = document.createElement('h3'); h.textContent = title; pg.appendChild(h);
+        for (const [kind, ref, text, extra] of items) {
+          const row = document.createElement('div'); row.className = 'cw-set-row ' + kind;
+          const name = document.createElement('span'); name.className = 'nm'; name.textContent = text; row.appendChild(name);
+          const ctl = document.createElement('div'); ctl.className = 'ctl'; row.appendChild(ctl);
+          if (kind === 'block') { const blk = card.querySelector(ref); if (!blk) continue; blk.querySelector('h2')?.remove(); ctl.appendChild(blk); row.classList.add('wide'); }
+          else {
+            const input = $(ref); if (!input) continue; const lab = input.closest('label');
+            if (kind === 'toggle') {
+              const tg = document.createElement('div'); tg.className = 'cw-tog';
+              tg.innerHTML = '<button type="button" data-d="-1">‹</button><b></b><button type="button" data-d="1">›</button>';
+              const sync = () => { tg.querySelector('b').textContent = input.checked ? 'ON' : 'OFF'; tg.classList.toggle('on', input.checked); };
+              tg.addEventListener('click', ev => { if (ev.target.closest('button') || ev.target.tagName === 'B') { input.click(); sync(); } });
+              input.addEventListener('change', sync); input.classList.add('cw-hidden-input'); ctl.appendChild(input); ctl.appendChild(tg); sync();
+            } else if (kind === 'select') { ctl.appendChild(input); }
+            else if (kind === 'range') { ctl.appendChild(input); const ro = $(extra); if (ro) ctl.appendChild(ro); }
+            if (lab) lab.remove();
+          }
+          pg.appendChild(row);
+        }
+      }
+    }
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'back'; back.innerHTML = '<i>↶</i>BACK';
+    back.addEventListener('click', () => scr.querySelector('.back-btn')?.click()); nav.appendChild(back);
+    const show = key => { nav.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === key)); Object.entries(pages).forEach(([k, p]) => p.classList.toggle('on', k === key)); };
+    nav.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
+    // anything left in the old card (notes) stays reachable but out of the way
+    scr.appendChild(wrap); card.classList.add('cw-set-legacy'); show('gameplay');
+  }
+  setTimeout(() => {
+    buildCwSettings();
+    const v = document.getElementById('gameVolumeSlider');
+    if (v) { const f = () => v.style.setProperty('--fill', v.value + '%'); v.addEventListener('input', f); f(); }
+  }, 0);
+
+  // v0.99 Battle Mode screen (target art IMG_0489): rows mirror and drive the same state as the classic setup panel
+  function renderCwBattleMode() {
+    const root = document.querySelector('#pvpScreen .cw-bm'); if (!root) return;
+    const mode = state.battle.mode || 'pvp-local', team = (state.battle.format || '1v1') !== '1v1';
+    const n1 = getBattleTeam('p1').length || 1, n2 = getBattleTeam('p2').length || 1;
+    const c1 = mode === 'cpu-cpu' || (mode === 'pvp-ai' && state.battle.cpuSide === 'p1') ? 'cpu' : 'player';
+    const c2 = mode === 'online' ? 'online' : mode === 'cpu-cpu' || (mode === 'pvp-ai' && state.battle.cpuSide !== 'p1') ? 'cpu' : 'player';
+    const on = { type: team ? 'team' : 'single', p1: String(n1), p2: String(n2), c1, c2, diff: state.cpuDifficulty || 'normal', rnd: state.battle.randomizeMatch ? 'on' : 'off' };
+    root.querySelectorAll('[data-bm][data-v]').forEach(b => b.classList.toggle('active', on[b.dataset.bm] === b.dataset.v));
+    root.querySelectorAll('[data-needs="team"]').forEach(r => r.classList.toggle('off', !team));
+    root.querySelectorAll('[data-needs="cpu"]').forEach(r => r.classList.toggle('off', c1 !== 'cpu' && c2 !== 'cpu'));
+    const fig = n => Array.from({ length: n }, () => '<i class="fig"></i>').join('');
+    document.getElementById('cwBmP1').innerHTML = fig(n1); document.getElementById('cwBmP2').innerHTML = fig(n2);
+    const combos = []; for (let a = 1; a <= 3; a++) for (let b = 1; b <= 3; b++) combos.push(`<span class="${a === n1 && b === n2 ? 'on' : ''}">${a}v${b}</span>`);
+    document.getElementById('cwBmCombos').innerHTML = combos.join('');
+  }
+  function cwBattleModeClick(b) {
+    const k = b.dataset.bm, v = b.dataset.v;
+    const n1 = getBattleTeam('p1').length || 1, n2 = getBattleTeam('p2').length || 1;
+    const sizes = (a, c) => { if (a === c) applyBattleFormat(a === 1 ? '1v1' : `${a}v${c}`, false); else { applyBattleFormat('custom', false); setTeamSize('p1', a, false); setTeamSize('p2', c, false); } };
+    if (k === 'type') { if (v === 'single') applyBattleFormat('1v1', false); else if ((state.battle.format || '1v1') === '1v1') applyBattleFormat('3v3', false); }
+    else if (k === 'p1' || k === 'p2') { if ((state.battle.format || '1v1') === '1v1') return; sizes(k === 'p1' ? +v : n1, k === 'p2' ? +v : n2); }
+    else if (k === 'c1' || k === 'c2') {
+      const other = document.querySelector('#pvpScreen .cw-bm [data-bm="' + (k === 'c1' ? 'c2' : 'c1') + '"].active');
+      const c1 = k === 'c1' ? v : (other ? other.dataset.v : 'player'), c2 = k === 'c2' ? v : (other ? other.dataset.v : 'cpu');
+      if (c2 === 'online') state.battle.mode = 'online';
+      else if (c1 === 'cpu' && c2 === 'cpu') state.battle.mode = 'cpu-cpu';
+      else if (c1 === 'player' && c2 === 'player') state.battle.mode = 'pvp-local';
+      else { state.battle.mode = 'pvp-ai'; state.battle.cpuSide = c1 === 'cpu' ? 'p1' : 'p2'; }
+    }
+    else if (k === 'diff') document.querySelector(`#cpuDifficultyButtons [data-difficulty="${v}"]`)?.click();
+    else if (k === 'rnd') state.battle.randomizeMatch = v === 'on';
+    else if (k === 'back') return void document.querySelector('#pvpScreen .back-btn')?.click();
+    else if (k === 'go') {
+      document.querySelector('#pvpScreen .mode-card [data-action="battle-open-select"]')?.click();
+      if (state.battle.randomizeMatch) setTimeout(() => document.getElementById('randomBoth')?.click(), 60);
+      return;
+    }
+    renderBattleModeSetup();
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('#pvpScreen .cw-bm [data-bm]'); if (b) cwBattleModeClick(b); });
 
   function setBattleSetupMode(mode) {
     state.battle.mode = mode;
@@ -2427,6 +2534,8 @@
           });
           el.appendChild(pick);
         }
+        // v0.99: colour palettes recolour the 2.5D art only; a fighter shown as its rigged 3D model has no picker yet
+        pick.style.display = window.CW3D.hasRig && window.CW3D.hasRig(isTrainingDummyId(id) ? trainingDummyVariantKey() : id) ? 'none' : '';
         const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
         pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
       }
@@ -2480,6 +2589,32 @@
       : 'Click this side to pick Player 1.';
     fillPreviewArt(art, lead);
     if (strip) strip.innerHTML = team.map((id, i) => renderCharacterMiniCard(id, i + 1, 'p1')).join('');
+    renderBattleInfoCard();
+  }
+
+  // v0.99 Character Select info card (target art IMG_0490): name, title, age, style, the five stats and bio of the fighter
+  // on the side being picked (or the card under the cursor). Only data from characters.json; nothing invented.
+  document.addEventListener('click', e => {
+    const h = e.target.closest('.cw-hints [data-hint]'); if (!h) return;
+    const scr = h.closest('.screen'); const q = sel => (scr && scr.querySelector(sel)) || document.querySelector(sel);
+    const act = h.dataset.hint;
+    if (act === 'confirm') q('#confirmBattleCharacters')?.click();
+    else if (act === 'back') q('#battleCharBackBtn')?.click();
+    else if (act === 'random') q(state.battle.activeSide === 'p2' ? '#randomP2' : '#randomP1')?.click();
+    else if (act === 'options') q('[data-action="options"]')?.click();
+  });
+  function renderBattleInfoCard(hoverId) {
+    const box = document.getElementById('battleInfoCard'); if (!box) return;
+    const side = state.battle.activeSide === 'p2' && state.battle.mode !== 'training' ? 'p2' : 'p1';
+    const id = hoverId || getBattleTeam(side)[0] || (side === 'p2' ? 'nico' : 'rai');
+    const c = characters[id]; if (!c) { box.innerHTML = ''; return; }
+    const labels = ['ATTACK', 'SPEED', 'DEFENSE', 'TECHNIQUE', 'POWER'], cls = ['atk', 'spd', 'def', 'tec', 'pow'];
+    const seg = v => { const n = Math.round((v || 0) / 10); return Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); };
+    box.dataset.side = side; box.style.setProperty('--c', c.color || '#d2202f');
+    box.innerHTML = `<h3><span class="glyph"></span>${c.name}</h3><div class="role">${c.role || ''}</div>
+      <dl>${c.age ? `<dt>AGE:</dt><dd>${c.age}</dd>` : ''}${c.style ? `<dt>STYLE:</dt><dd>${c.style}</dd>` : ''}${c.special ? `<dt>SPECIAL:</dt><dd>${c.special}</dd>` : ''}</dl>
+      ${Array.isArray(c.stats) ? `<div class="stats">${labels.map((l, i) => `<div class="st ${cls[i]}"><span>${l}</span><b>${seg(c.stats[i])}</b></div>`).join('')}</div>` : ''}
+      ${c.bio ? `<p>${c.bio}</p>` : ''}`;
   }
 
   function updateBattleSidePreview() {
@@ -2745,11 +2880,21 @@
       const badges = `${p1Slot >= 0 ? `<span class="slot-badge p1-badge">P1-${p1Slot + 1}</span>` : ''}${p2Slot >= 0 ? `<span class="slot-badge p2-badge">P2-${p2Slot + 1}</span>` : ''}${selected ? '<span class="p1 active-slot">ACTIVE</span>' : ''}`;
       card.innerHTML = `<span class="portrait-slot" data-overlay-role="portrait" data-asset-key="${id}_portrait"></span><strong>${c.name}${locked ? '<br>LOCKED' : ''}</strong>${badges}`;
       card.addEventListener('click', () => setBattleCharacter(id));
+      // v0.99: hovering a card previews that fighter on the side being picked (loads only that model, on demand)
+      card.addEventListener('mouseenter', () => {
+        const art = document.getElementById(state.battle.activeSide === 'p2' && state.battle.mode !== 'training' ? 'battleSidePreviewArt' : 'battleP1PreviewArt');
+        if (art && !isLockedCharacter(id)) { fillPreviewArt(art, id); renderBattleInfoCard(id); }
+      });
+      card.addEventListener('mouseleave', () => { updateBattlePrimaryPreview(); updateBattleSidePreview(); });
       grid.appendChild(card);
     });
 
     updateBattlePrimaryPreview();
     updateBattleSidePreview();
+    const sub = document.getElementById('battleFormatSub');
+    if (sub) { const n1 = getBattleTeam('p1').length || 1, n2 = state.battle.mode === 'training' ? 1 : (getBattleTeam('p2').length || 1);
+      sub.textContent = state.battle.mode === 'training' ? 'TRAINING' : `${n1}V${n2} ${n1 === 1 && n2 === 1 ? 'SINGLE' : 'TEAM'} BATTLE`; }
+    renderBattleInfoCard();
   }
 
   function renderStageSelect(spinning=false) {
@@ -3518,7 +3663,7 @@
   const handicapSelect = document.getElementById('handicapSelect');
   if (handicapSelect) handicapSelect.addEventListener('change', e => { state.handicap = e.target.value; });
   document.querySelectorAll('#storyDifficultyButtons button').forEach(btn => btn.addEventListener('click', () => { state.storyDifficulty = btn.dataset.difficulty; refreshDifficultyUI(); }));
-  document.querySelectorAll('#cpuDifficultyButtons button').forEach(btn => btn.addEventListener('click', () => { state.cpuDifficulty = btn.dataset.difficulty; refreshDifficultyUI(); }));
+  document.querySelectorAll('#cpuDifficultyButtons button').forEach(btn => btn.addEventListener('click', () => { state.cpuDifficulty = btn.dataset.difficulty; refreshDifficultyUI(); renderCwBattleMode(); }));
 
   window.addEventListener('keydown', e => {
     unlockAudioForCurrentScreen();

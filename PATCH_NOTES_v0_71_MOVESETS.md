@@ -1,3 +1,37 @@
+# Calamity War v0.99 — Menus and fight screen matched to the target art
+
+Date: 2026-12-09
+
+- **Character Select (IMG_0490):**
+  - Gold "CHARACTER SELECT" title with a format subtitle (1V1 SINGLE BATTLE / 3V2 TEAM BATTLE).
+  - Red P1 and blue P2 sides with big P1/P2 tags, a gold-framed 7-column roster grid, READY-style select buttons and a
+    controller-hint bar (Confirm, Back, Random, Options).
+  - Info card for the fighter being picked or hovered: name, title, age, style, special, five segmented stat bars and
+    bio, all from characters.json.
+  - Fighters stand neutral (rest pose, breathing, blades hanging at the side), not in a fight stance.
+  - Both previews share one scale framed to the taller fighter, so a pair stays proportional and a lone pick fills its
+    panel.
+  - Hovering a card previews that fighter, loading only that model.
+  - The colour picker is hidden for rigged models, since palettes only recolour the 2.5D art for now.
+- **Battle Mode (IMG_0489):** Battle Type, P1/P2 Team Size, VS silhouettes with the 1v1-3v3 matchup grid, P1/P2
+  Control (Player / CPU / Online), CPU Difficulty (only when a CPU plays), Randomize Match, Back and Continue. It drives
+  the same setup state as before.
+- **Settings (IMG_0491):** Gameplay, Audio, Video and Accessibility tabs, with arrow toggles, styled dropdowns and a
+  purple volume slider. The existing controls are moved into the tabs, so saved settings and listeners are unchanged.
+  - No Controls tab yet: there's no button remapping behind it.
+  - Only one volume: the game has a single volume.
+- **Fight screen (IMG_0488):**
+  - Closer, lower camera: the fighters fill about three quarters of the frame, with feet low and heads clear of the HUD.
+  - Ornate gold timer, red PLAYER 1 / blue PLAYER 2 labels with Cinzel names, and a big red combo counter with italic
+    HITS and damage.
+  - "FIRST STRIKE!" on the first clean hit of each round.
+  - Settings and pause buttons in the top-right corner.
+- **Not copied from the mockups (canon):**
+  - The fighter labelled "Rai" has Nico's blue dreads.
+  - Rai's mock bio ("Son of Malachai and Nyla") isn't canon.
+  - "Goro Voss" and a playable Dante Aries.
+  - The rank/XP badge (no system behind it).
+
 # Calamity War v0.98 — Real models from the first frame, in-engine heights, Diastre fixed
 
 Date: 2026-12-09

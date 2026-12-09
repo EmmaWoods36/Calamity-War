@@ -119,6 +119,13 @@ class HUD {
     this.stageName = el('div', 'cw3d-stagename', this.root, cfg.stageName || (cfg.stage?.id || '').replace(/([A-Z])/g, ' $1'));
     this.logo = el('div', 'cw3d-logo', this.root);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
+    // v0.99 (target art IMG_0488): FIRST STRIKE! call-out and the settings / pause buttons in the top-right corner
+    this.firstEl = el('div', 'cw3d-first', this.root);
+    this.corner = el('div', 'cw3d-corner', this.root);
+    const gear = el('button', 'gear', this.corner, '⚙'), pz = el('button', 'pz', this.corner, 'Ⅱ');
+    gear.type = pz.type = 'button'; gear.title = 'Pause / settings'; pz.title = 'Pause';
+    gear.addEventListener('click', e => { e.stopPropagation(); togglePause(true); });
+    pz.addEventListener('click', e => { e.stopPropagation(); togglePause(); });
     this.moveNames = [el('div', 'cw3d-movename s0', this.root), el('div', 'cw3d-movename s1', this.root)]; this.moveT = [0, 0];
     this.cutinEl = el('div', 'cw3d-cutin', this.root); this.cutinArt = el('div', 'art', this.cutinEl); this.cutinText = el('div', 'txt', this.cutinEl);
     this.bannerEl = el('div', 'cw3d-banner', this.root);
@@ -222,6 +229,10 @@ class HUD {
     this.timer.textContent = !Number.isFinite(t) ? '∞' : Math.max(0, Math.ceil(t / FPS));
     this.timer.classList.toggle('urgent', Number.isFinite(t) && t < FPS * 10);
     if (this.annT > 0 && --this.annT === 0) this.announce.classList.remove('on');
+  }
+  firstStrike(s) {
+    const e = this.firstEl; e.textContent = 'FIRST STRIKE!'; e.className = 'cw3d-first s' + s; void e.offsetWidth; e.classList.add('on');
+    clearTimeout(this.firstT); this.firstT = setTimeout(() => e.classList.remove('on'), 1700);
   }
   moveName(s, text, color, level) {
     const m = this.moveNames[s]; m.textContent = text; m.style.setProperty('--aura', color || '#fff');
@@ -608,6 +619,7 @@ function handleEvents(evs) {
         const dir = new THREE.Vector3(e.dx, .15, e.dz).normalize();
         const cine = ctx.camShot && ctx.camShot.type === 'cine' || (sim.f(e.a).state === 'rushing');
         if (e.armor) { fx.hit(pos, dir, e.color, 1, true, false); audio.play('block', .8, .7); break; }
+        if (!e.blocked && !ctx.firstStrike && sim.phase === 'fight') { ctx.firstStrike = true; hud.firstStrike(e.a); }
         // v0.92: blade vs fist, guard vs clean vs heavy all look different; blood backs up a solid hit instead of carrying it
         const heavyHit = !e.blocked && (e.heavyHit || (e.pow || 1) >= 1.4 || e.counter);
         fx.impact(pos, dir, e.color, { power: (e.pow || 1) * (cine ? .5 : 1), blocked: e.blocked, blade: e.blade, heavy: heavyHit && !cine,
@@ -748,7 +760,7 @@ function handleEvents(evs) {
         break;
       }
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
-      case 'round': ctx.breaksThisRound = 0; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
+      case 'round': ctx.breaksThisRound = 0; ctx.firstStrike = false; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
         ctx.camShot = { type: 'intro', t: 0, dur: e.n === 1 && cfg.quickIntro ? 1.75 : 2.8 }; break;
       case 'victory': ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8); break;
       case 'matchEnd':
@@ -1259,13 +1271,15 @@ function updateCamera(dt) {
   ctx.zoomK = (ctx.zoomK || 0) + (want - (ctx.zoomK || 0)) * Math.min(1, dt * (want > (ctx.zoomK || 0) ? 7 : 2.2));
   ctx.punch = Math.max(0, (ctx.punch || 0) - dt * 2.5);
   const zoom = 1 - .2 * ctx.zoomK - .1 * ctx.punch;
-  // v0.87: fighters fill most of the frame height, like the target art (reference: ~65% of the screen)
-  const dist = Math.max(2.8, Math.min(12, (sep * .66 + .55 + Hm * 1.45 + maxY * .6) * zoom));
+  // v0.99: closer and lower, like the target art (IMG_0488): the fighters fill about three quarters of the frame height
+  // between the HUD bars, camera a little below chest height looking slightly up; feet always in frame. Distance still
+  // grows with separation so both fighters (and their weapon tips) stay in shot.
+  const dist = Math.max(2.5, Math.min(12, (sep * .6 + .3 + Hm * 1.12 + maxY * .6) * zoom));
   // lean the frame toward whoever is doing the special
   const lean = ctx.zoomK * .3 * (act[0] >= act[1] ? -1 : 1);
   mid.x += ax * lean * .5; mid.z += az * lean * .5;
-  const target = _b.set(mid.x + px * dist, .5 + Hm * .4 + sep * .04 + maxY * .45 - ctx.zoomK * .12, mid.z + pz * dist);
-  const look = _c.set(mid.x, Hm * .52 + maxY * .55, mid.z);
+  const target = _b.set(mid.x + px * dist, .42 + Hm * .3 + sep * .03 + maxY * .45 - ctx.zoomK * .1, mid.z + pz * dist);
+  const look = _c.set(mid.x, Hm * .58 + maxY * .55, mid.z);   // feet sit low in the frame, heads clear of the HUD
   let k = .08;
   const shot = ctx.camShot;
   if (shot) {
@@ -1454,6 +1468,10 @@ function pvLoop(now) {
   if (running) return; // the fight owns the GPU
   if (now - (pv.last || 0) < 30) return; pv.last = now;
   pv.t += .033;
+  // v0.99: every preview on screen shares one scale, framed to the tallest fighter shown (both picks stay proportional,
+  // and a lone pick fills its panel)
+  const shown = pv.list.filter(e => e.canvas.offsetParent);
+  const frameH = Math.max(1.45, ...shown.map(e => (lookFor(e.id).h || 170) / 100));
   for (const e of pv.list) {
     if (!e.canvas.offsetParent) continue;
     const m = pvModel(e.id, e.palette); const L = lookFor(e.id); const rig = m.userData.rig;
@@ -1484,22 +1502,34 @@ function pvLoop(now) {
     } else if (!spriteReadyFlag) waitMsg = 'LOADING';
     if (waitMsg) { pvPortrait(e, waitMsg); continue; }
     e.angle += .012;
-    m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.6 : .6));
+    m.rotation.y = Math.sin(e.angle) * e.sway + (e.yaw !== undefined ? e.yaw : (e.mirror ? -.45 : .45));
     pv.ring.visible = e.ring;
-    const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
-    const p = lerpPose(base, base, 0, ctx_pose);
-    p.chest[0] += Math.sin(pv.t * 3) * .04; p.hy += Math.sin(pv.t * 3) * .01;
-    applyPose(rig, p, .25, L.h / 178);
-    if (m.userData.glbBase) { m.updateMatrixWorld(true); updateGLB(m); }
+    if (m.userData.glbBase && e.pose === 'stance') {
+      // v0.99 character select: rigged fighters stand neutral (their rest pose, arms down), breathing, not in a fight stance
+      if (!rig.neutral) { rig.neutral = new Map(); m.traverse(o => { if (o.isObject3D && o !== m) rig.neutral.set(o, { q: o.quaternion.clone(), p: o.position.clone() }); }); }
+      for (const [o, r] of rig.neutral) { o.quaternion.copy(r.q); o.position.copy(r.p); }
+      for (const w of rig.weapons || []) w.rotateX(Math.PI / 2);   // blades hang point-down at the side, not straight out
+      const br = Math.sin(pv.t * 2.2);
+      if (rig.chest) rig.chest.rotation.x += br * .012;
+      if (rig.head) rig.head.rotation.x -= br * .008;
+      m.updateMatrixWorld(true); updateGLB(m);
+    } else {
+      const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
+      const p = lerpPose(base, base, 0, ctx_pose);
+      p.chest[0] += Math.sin(pv.t * 3) * .04; p.hy += Math.sin(pv.t * 3) * .01;
+      applyPose(rig, p, .25, L.h / 178);
+      if (m.userData.glbBase) { m.updateMatrixWorld(true); updateGLB(m); }
+    }
     setExpression(m, 'confident', (pv.t + e.angle) % 3.4 < .1);
     for (const h of rig.hairStrands) h.pivot.rotation.x = h.rx + Math.sin(pv.t * 2 + h.len * 9) * .05;
     for (const c of rig.cloth) c.pivot.rotation.x = .06 + Math.sin(pv.t * 2 + c.base) * .04;
     pv.rim.color.set(L.aura); pv.ring.material.color.set(L.aura);
-    // frame the tallest fighters the same way so heights read relative to each other
-    const H = 2.15;
-    pv.camera.position.set(0, H * .55, 4.3); pv.camera.lookAt(0, H * .5, 0);
+    // framed to the tallest fighter shown (+ room for hair), so heights read relative to each other at the largest size
     const w = e.canvas.width = e.canvas.clientWidth || 300, h = e.canvas.height = e.canvas.clientHeight || 400;
     pv.camera.aspect = w / h; pv.camera.updateProjectionMatrix(); pv.renderer.setSize(w, h, false);
+    const span = frameH * 1.16 + .06, half = span / 2, tanV = Math.tan(THREE.MathUtils.degToRad(pv.camera.fov / 2));
+    const dist = Math.max(half / tanV, (frameH * .32) / (tanV * pv.camera.aspect));   // the wider of height or shoulders
+    pv.camera.position.set(0, half - .04, dist); pv.camera.lookAt(0, half - .04, 0);
     pv.renderer.render(pv.scene, pv.camera);
     e.ctx.clearRect(0, 0, w, h); e.ctx.drawImage(pv.renderer.domElement, 0, 0, w, h);
   }
@@ -1582,5 +1612,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.0' };
 window.dispatchEvent(new Event('cw3d-ready'));
