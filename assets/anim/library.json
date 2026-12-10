@@ -1166,6 +1166,12 @@
    "clip": "mixamo.com",
    "hold": 2.2,
    "note": "lying still (last frame of Getting Smashed)"
+  },
+  "nico_esquiva_low": {
+   "src": "mx_nico_esquiva_3",
+   "clip": "mixamo.com",
+   "hold": 0.93,
+   "note": "lowest point of Esquiva 3: a real low evade, unlike the upright ginga"
   }
  },
  "sets": {
@@ -1307,7 +1313,15 @@
    "intro": "taunt"
   },
   "roger": {
-   "intro": "boxing"
+   "intro": "boxing",
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
   },
   "mammon": {
    "victory": "sitting_laughing"
@@ -1319,11 +1333,12 @@
    "walk_back": "nico_ginga_backward",
    "sidestep": "nico_ginga_sideways_1",
    "roll_side": "nico_au",
-   "crouch_guard": "nico_esquiva_3",
+   "crouch_guard": "nico_esquiva_low",
    "intro": "nico_ginga_variation_1",
    "victory": "nico_capoeira",
    "move:capoeira": "nico_meia_lua_de_compasso",
-   "move:roundhouse": "nico_chapa_2"
+   "move:roundhouse": "nico_chapa_2",
+   "crouch": "nico_esquiva_low"
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
@@ -1335,24 +1350,6 @@
    "move:oblivion": "wide_arm_spell_casting",
    "move:crystalBurst": "wide_arm_spell_casting"
   },
-  "striker": {
-   "idle": "bouncing_fight_idle",
-   "anim:jab": "punching_1",
-   "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
-   "anim:sweep": "leg_sweep_2",
-   "_note": "v1.11 force pass (Aaron: punches need more force): Mixamo strikes on the shared normals, timed to each move's frame data"
-  },
-  "brute": {
-   "idle": "bouncing_fight_idle",
-   "anim:jab": "punching_1",
-   "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
-   "anim:sweep": "leg_sweep_2",
-   "_note": "v1.11 force pass (Aaron: punches need more force): Mixamo strikes on the shared normals, timed to each move's frame data"
-  },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
    "run": "adv_running",
@@ -1363,6 +1360,56 @@
    "hit": null,
    "getup": null,
    "victory": null
+  },
+  "rai": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+  },
+  "akira": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+  },
+  "daisuke": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+  },
+  "michelle": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+  },
+  "diastre": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "dash": "adv_running",
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
   }
  },
  "_rules": {

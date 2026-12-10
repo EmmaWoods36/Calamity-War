@@ -40,7 +40,7 @@
   "enabled": true,
   "glb": "akira/akira.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4"
  },
  "daisuke": {
   "enabled": true,
@@ -258,10 +258,10 @@
   "note": "not installed: Tripo auto-rig misplaced both hand joints (right hand at the knee); needs a re-rig"
  },
  "training_dummy_kekkushin": {
-  "enabled": false,
+  "enabled": true,
   "glb": "training_dummy_kekkushin/training_dummy_kekkushin.glb",
   "yaw": 0,
-  "source": "awaiting the creator-approved Kekkushin model (Amber / Aaron)",
+  "source": "tripo (Amber, 2026-12-10). Weights left as rigged: the arm cleanup pass glued its forearm blades to the chest",
   "note": "replaces the shadow dummy; until the GLB is delivered the procedural stand-in body is used (matte black, electric-blue eyes, golden-orange mouth); black steam from head, hands, elbows and feet is added at runtime"
  }
 }
