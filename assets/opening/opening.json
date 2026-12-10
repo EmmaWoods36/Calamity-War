@@ -3,7 +3,7 @@
  "video": "opening.mp4",
  "poster": "poster.jpg",
  "title": "Legacy Demands War",
- "subtitle": "Opening \u00b7 1st draft",
+ "subtitle": "Opening \u00b7 V5 review cut",
  "acts": [
   {
    "t": 0,
@@ -11,19 +11,24 @@
    "thumb": "act1.jpg"
   },
   {
-   "t": 30.042,
+   "t": 29.75,
    "name": "Badge Trials",
    "thumb": "act2.jpg"
   },
   {
-   "t": 60.084,
+   "t": 48.0,
    "name": "Coming Calamity",
    "thumb": "act3.jpg"
   },
   {
-   "t": 90.126,
-   "name": "Grand Finale",
+   "t": 64.833,
+   "name": "First Clashes",
    "thumb": "act4.jpg"
+  },
+  {
+   "t": 92.583,
+   "name": "Grand Finale",
+   "thumb": "act5.jpg"
   }
  ],
  "clips": [
@@ -36,5 +41,10 @@
    "duration": "0:08",
    "note": "Creator-approved reveal (Cinematics Batch 01). Opening V2 insert; V1 stays as is."
   }
- ]
+ ],
+ "version": {
+  "cut": "V5 review",
+  "duration": 111.587,
+  "notes": "Adds revised Rai vs Dammo and Semuda vs Shanti (provisional, need Aaron review). Temporary generated soundtrack, not Aaron-approved. Title plate is a placeholder until approved artwork."
+ }
 }
