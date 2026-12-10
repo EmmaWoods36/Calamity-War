@@ -833,6 +833,11 @@
     tnControls: 'WASD mover · Shift correr · J golpear cuando llega la pelota (A / D apunta) · K globo · saque: J lanzar, J otra vez arriba', tnServe: 'SACA {name}', tnFault: 'FALTA', tnDouble: 'DOBLE FALTA', tnOut: 'FUERA', tnNet: 'RED', tnAce: '¡ACE!', tnWinner: '¡GANADOR!', tnPoint: 'PUNTO PARA {name}', tnPerfect: 'PERFECTO', tnWhiff: 'FALLADO', tnWins: '¡{name} SUPERA LA PRUEBA!', tnMatchPoint: 'PUNTO DE PARTIDO' });
   Object.assign(LOCALIZATION.japanese, { tnTitle: 'バッジ試験・テニス', tnSub: '{a} 対 {b}', tnProto: '仮ルール：7点先取のタイブレーク、2点差（ストーリールールは確認中）', tnRules: 'バッジ試験の試合。仮ルール：7点先取のタイブレーク、2点差。対角のサービスボックスへサーブ。フォールト2回で失点。2バウンド前に相手コートへ返すこと。',
     tnControls: 'WASD 移動・Shift ダッシュ・J ボールが来たらスイング（A / D で狙う）・K ロブ・サーブ：J でトス、頂点でもう一度 J', tnServe: '{name}のサーブ', tnFault: 'フォールト', tnDouble: 'ダブルフォールト', tnOut: 'アウト', tnNet: 'ネット', tnAce: 'エース！', tnWinner: 'ウィナー！', tnPoint: '{name}のポイント', tnPerfect: 'パーフェクト', tnWhiff: '空振り', tnWins: '{name} 試験突破', tnMatchPoint: 'マッチポイント' });
+  Object.assign(LOCALIZATION.english, { boardTitle: 'SCOREBOARD', boardEnterName: 'Enter your name', boardSave: 'Save', boardSkip: 'Skip', boardClose: 'Close', boardRank: '#', boardName: 'Name', boardScore: 'Score', boardDetail: 'Match', boardEmpty: 'No scores yet. Be the first.', board_basketball: 'Basketball', board_tennis: 'Tennis · Badge Trials', board_tournament: 'Tournament', scoreboards: 'Scoreboards', howToPlay: 'How to Play', htpRules: 'Rules', htpKeyboard: 'Keyboard', htpPad: 'Controller', htpTouch: 'Touch', tourStages: '{n} stages', bbHtpPad: 'Left stick move · {rb} drive · {a} hold and release to shoot (defense: contest) · {x} crossover (defense: steal) · {m} pause', bbHtpTouch: 'Stick to move · ACTION = shoot / contest · SKILL = crossover / steal · SPRINT to drive · II to pause', tnHtpPad: 'Left stick move · {rb} sprint · {a} swing (stick aims) · {x} lob · serve: {a} toss, {a} again at the top · {m} pause', tnHtpTouch: 'Stick to move and aim · ACTION = swing / serve · SKILL = lob · SPRINT · II to pause' });
+  Object.assign(LOCALIZATION.spanish, { boardTitle: 'MARCADOR', boardEnterName: 'Escribe tu nombre', boardSave: 'Guardar', boardSkip: 'Omitir', boardClose: 'Cerrar', boardRank: '#', boardName: 'Nombre', boardScore: 'Puntos', boardDetail: 'Partido', boardEmpty: 'Aún no hay puntuaciones. Sé el primero.', board_basketball: 'Baloncesto', board_tennis: 'Tenis · Pruebas de Insignia', board_tournament: 'Torneo', scoreboards: 'Marcadores', howToPlay: 'Cómo jugar', htpRules: 'Reglas', htpKeyboard: 'Teclado', htpPad: 'Mando', htpTouch: 'Táctil', tourStages: '{n} etapas', bbHtpPad: 'Stick izquierdo mover · {rb} penetrar · {a} mantén y suelta para tirar (defensa: tapar) · {x} cruce (defensa: robar) · {m} pausa', bbHtpTouch: 'Stick para mover · ACTION = tirar / tapar · SKILL = cruce / robo · SPRINT para penetrar · II pausa', tnHtpPad: 'Stick izquierdo mover · {rb} correr · {a} golpear (el stick apunta) · {x} globo · saque: {a} lanzar, {a} otra vez arriba · {m} pausa', tnHtpTouch: 'Stick para mover y apuntar · ACTION = golpear / sacar · SKILL = globo · SPRINT · II pausa' });
+  Object.assign(LOCALIZATION.japanese, { boardTitle: 'スコアボード', boardEnterName: '名前を入力', boardSave: '保存', boardSkip: 'スキップ', boardClose: '閉じる', boardRank: '順位', boardName: '名前', boardScore: 'スコア', boardDetail: '試合', boardEmpty: 'まだ記録がありません。', board_basketball: 'バスケットボール', board_tennis: 'テニス・バッジ試験', board_tournament: 'トーナメント', scoreboards: 'スコアボード', howToPlay: '遊び方', htpRules: 'ルール', htpKeyboard: 'キーボード', htpPad: 'コントローラー', htpTouch: 'タッチ', tourStages: '{n}ステージ', bbHtpPad: '左スティック 移動・{rb} ドライブ・{a} 長押しして離すとシュート（守備: チェック）・{x} クロスオーバー（守備: スティール）・{m} ポーズ', bbHtpTouch: 'スティックで移動・ACTION シュート／チェック・SKILL クロスオーバー／スティール・SPRINT ドライブ・II ポーズ', tnHtpPad: '左スティック 移動・{rb} ダッシュ・{a} スイング（スティックで狙う）・{x} ロブ・サーブ：{a} でトス、頂点で {a}・{m} ポーズ', tnHtpTouch: 'スティックで移動と狙い・ACTION スイング／サーブ・SKILL ロブ・SPRINT・II ポーズ' });
+  if (window.CWBoards) window.CWBoards.setTranslator(k => t(k));
+  function padGlyphs() { const g = window.CWGlyph || (k => k.toUpperCase()); return { a: g('a'), b: g('b'), x: g('x'), y: g('y'), rb: g('rb'), m: g('m') }; }
   function tf(key, vars) { return t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
 
   function currentLanguage() {
@@ -961,6 +966,7 @@
 
     setText('#calamitySportsScreen .kicker', t('miniGames'));
     setText('#calamitySportsScreen h1', t('calamitySports'));
+    setText('#calamitySportsScreen .sports-scoreboards', t('scoreboards'));
     setText('#calamitySportsScreen .sports-wrap > p', t('sportsCopy'));
     const sportsCards = document.querySelectorAll('#calamitySportsScreen .sports-card');
     if (sportsCards[0]) { sportsCards[0].querySelector('strong').textContent = t('basketball'); sportsCards[0].querySelector('em').textContent = t('basketballCopy'); }
@@ -1564,7 +1570,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.09';
+  const CW_BUILD = 'v1.10';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1877,6 +1883,8 @@
       if (!silent) done();
     }
     function onKey(ev) {
+      // typing a name on the scoreboard (it can open over a cutscene, e.g. a tournament clear) must not drive the scene
+      if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return;
       const k = ev.key;
       if (k === 'Enter' || k === ' ' || k === 'ArrowRight' || k === 'z' || k === 'Z' || k === 'j' || k === 'J') { ev.preventDefault(); ev.stopImmediatePropagation(); next(); }
       else if (k === 'Escape' || k === 'Backspace') { ev.preventDefault(); ev.stopImmediatePropagation(); close(false); }
@@ -3671,12 +3679,15 @@
     const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
       .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });
     o.title = t('bbTitle'); o.paused = t('paused').toUpperCase(); o.exit = t('bbExit'); o.restart = t('bbRestart'); o.firstTo = t('bbFirstTo');
+    Object.assign(o, { howToPlay: t('howToPlay'), htpRules: t('htpRules'), htpKeyboard: t('htpKeyboard'), htpPad: t('htpPad'), htpTouch: t('htpTouch'), padControls: tf('bbHtpPad', padGlyphs()), touchControls: t('bbHtpTouch'), back: '← ' + t('resume') });
     return o;
   }
   function tennisStrings() {
     const o = {}; const map = { title: 'tnTitle', sub: 'tnSub', proto: 'tnProto', controls: 'tnControls', serve: 'tnServe', fault: 'tnFault', double: 'tnDouble', out: 'tnOut', net: 'tnNet', ace: 'tnAce', winner: 'tnWinner', point: 'tnPoint',
       early: 'bbEarly', late: 'bbLate', good: 'bbGood', perfect: 'tnPerfect', whiff: 'tnWhiff', wins: 'tnWins', score: 'bbScore', rematch: 'rematch', exit: 'bbExit', resume: 'resume', restart: 'bbRestart', loading: 'bbLoading', you: 'bbYou', cpu: 'bbCpu', matchPoint: 'tnMatchPoint' };
-    for (const k in map) o[k] = t(map[k]); o.paused = t('paused').toUpperCase(); return o;
+    for (const k in map) o[k] = t(map[k]); o.paused = t('paused').toUpperCase(); o.rules = t('tnRules');
+    Object.assign(o, { howToPlay: t('howToPlay'), htpRules: t('htpRules'), htpKeyboard: t('htpKeyboard'), htpPad: t('htpPad'), htpTouch: t('htpTouch'), padControls: tf('tnHtpPad', padGlyphs()), touchControls: t('tnHtpTouch'), back: '← ' + t('resume') });
+    return o;
   }
   // v1.09: the same screen hosts each sport; the sport decides the module, the defaults and the copy
   const SPORTS = {
@@ -3698,7 +3709,8 @@
       state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
       import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return;
-        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); } });
+        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
+          onResult: r => window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }) });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
     };
@@ -3730,6 +3742,7 @@
       if (action === 'calamity-sports') showCalamitySports();
       if (action === 'sports-basketball') openBasketball();
       if (action === 'sports-tennis') openBasketball('tennis');
+      if (action === 'scoreboards') window.CWBoards && window.CWBoards.show('basketball');
       if (action === 'pvp-player') beginBattleSetup('pvp-local');
       if (action === 'pvp-ai') beginBattleSetup('pvp-ai');
       if (action === 'pvp-cpu-cpu') beginBattleSetup('cpu-cpu');
@@ -3872,6 +3885,7 @@
   document.querySelectorAll('#cpuDifficultyButtons button').forEach(btn => btn.addEventListener('click', () => { state.cpuDifficulty = btn.dataset.difficulty; refreshDifficultyUI(); renderCwBattleMode(); }));
 
   window.addEventListener('keydown', e => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     unlockAudioForCurrentScreen();
     const key = e.key.toLowerCase();
     state.keys.add(key);
@@ -4848,11 +4862,11 @@
         setTimeout(() => {
           if (!state.tournament) return showScreen('main');
           state.tournament.index += 1;
-          if (state.tournament.index >= 13) { flashSmall('TOURNAMENT CLEARED — 13 stages conquered.'); showScreen('main'); }
+          if (state.tournament.index >= 13) { flashSmall('TOURNAMENT CLEARED — 13 stages conquered.'); showScreen('main'); window.CWBoards && window.CWBoards.record('tournament', { score: 13, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n: 13 })}` }); }
           else startTournamentFight();
         }, 1600);
       } else {
-        setTimeout(() => showBattleMatchPopup('YOU LOSE'), 900);
+        setTimeout(() => { showBattleMatchPopup('YOU LOSE'); const n = (state.tournament && state.tournament.index) || 0; if (window.CWBoards && n > 0) window.CWBoards.record('tournament', { score: n, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n })}` }); }, 900);
       }
       return;
     }
@@ -5076,6 +5090,7 @@
   window.addEventListener('keyup', () => { if (state.resultsNeedRelease && state.keys.size === 0) state.resultsNeedRelease = false; });
   window.addEventListener('keydown', e => {
     const ov = document.getElementById('matchOverOverlay'); if (!ov || ov.classList.contains('hidden')) return;
+    if (window.CWBoards && window.CWBoards.open()) return;
     const k = e.key.toLowerCase();
     if (ov.classList.contains('settings-open')) { if (k === 'escape') { e.preventDefault(); e.stopImmediatePropagation(); closeResultsSettings(); } return; }
     const bs = resultsButtons(), cur = Math.max(0, bs.findIndex(b => b.classList.contains('selected')));

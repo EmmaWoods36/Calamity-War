@@ -77,3 +77,111 @@ export function makeRenderer(root) {
   root.innerHTML = ''; root.appendChild(r.domElement); return r;
 }
 export const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+
+// ---------------------------------------------------------------------------------------------------------------- v1.10
+// Living venues (Amber: "realistic movement and reaction ... like breaking a light or window if you hit too hard and it
+// stays broken"). A small world-physics layer every sport can use:
+//   env.glass(mesh)  - cracks on a hard hit, shatters on the next one (shards fall and stay on the floor)
+//   env.light(mesh)  - a light fixture: pops, sparks, goes dark and stays dark
+//   env.prop(mesh)   - loose furniture (chairs, coolers, ball racks): knocked by a fast ball or a body, tumbles, stays put
+//   env.hitBall(pos, vel, r) -> true if the ball struck something (and bounced); env.push(pos, radius, vel) for bodies
+//   env.update(dt)   - shards, tumbling props
+// Everything broken stays broken for the rest of the match (until env.reset()).
+export function makeEnv(scene) {
+  const items = [], shards = [], box = new THREE.Box3(), v = new THREE.Vector3(), G2 = 9.8;
+  const shardM = new THREE.MeshStandardMaterial({ color: '#d8ecff', transparent: true, opacity: .75, roughness: .05, metalness: .1, side: THREE.DoubleSide });
+  const shardG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(.07, .02, 0), new THREE.Vector3(.02, .09, 0)]); shardG.computeVertexNormals();
+  function crackTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.4;
+    const cx = 128 + (Math.random() - .5) * 60, cy = 128 + (Math.random() - .5) * 60;
+    for (let i = 0; i < 14; i++) { let x = cx, y = cy, a = Math.random() * Math.PI * 2; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { a += (Math.random() - .5) * .7; x += Math.cos(a) * 22; y += Math.sin(a) * 22; g.lineTo(x, y); } g.stroke(); }
+    for (let r = 18; r < 90; r += 24) { g.beginPath(); for (let k = 0; k <= 20; k++) { const a = k / 20 * Math.PI * 2, rr = r * (.8 + Math.random() * .4); g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.stroke(); }
+    const t = new THREE.CanvasTexture(c); return t;
+  }
+  function burst(at, n, color, speed = 3) {
+    for (let i = 0; i < n; i++) {
+      const m = new THREE.Mesh(shardG, color ? new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide }) : shardM);
+      m.position.copy(at); m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); scene.add(m);
+      shards.push({ m, v: new THREE.Vector3((Math.random() - .5) * speed, Math.random() * speed * .6, (Math.random() - .5) * speed), w: new THREE.Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9), rest: false });
+    }
+    if (shards.length > 400) shards.splice(0, shards.length - 400).forEach(s => scene.remove(s.m));
+  }
+  function add(mesh, kind, o = {}) { const it = { mesh, kind, hp: o.hp ?? 2, min: o.min ?? 8, state: 'ok', v: new THREE.Vector3(), w: new THREE.Vector3(), onBreak: o.onBreak, mass: o.mass ?? 1, h0: null }; items.push(it); return it; }
+  function damage(it, speed, at, dir) {
+    if (it.kind === 'prop') {
+      // knocked: velocity from the hit, spin, and it tumbles until it settles where it lands
+      it.v.addScaledVector(dir, Math.min(6, speed * .45 / it.mass)); it.v.y += Math.min(2.5, speed * .12 / it.mass); it.w.set((Math.random() - .5) * 8, (Math.random() - .5) * 4, (Math.random() - .5) * 8); it.state = 'moving'; return;
+    }
+    if (speed < it.min || it.state === 'broken') return;
+    it.hp -= speed >= it.min * 1.6 ? 2 : 1;
+    if (it.kind === 'glass') {
+      if (it.hp > 0 && it.state === 'ok') { it.state = 'cracked'; const ct = crackTex(); const ov = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, side: THREE.DoubleSide })); it.mesh.updateMatrixWorld(); box.setFromObject(it.mesh); box.getSize(v); ov.scale.set(Math.max(v.x, v.z, .4), Math.max(v.y, .4), 1); ov.position.copy(at); ov.quaternion.copy(it.mesh.getWorldQuaternion(new THREE.Quaternion())); ov.translateZ(.02); scene.add(ov); it.crack = ov; }
+      else if (it.hp <= 0) { it.state = 'broken'; it.mesh.visible = false; if (it.crack) it.crack.visible = false; burst(at, 36); }
+    } else if (it.kind === 'light') {
+      if (it.hp <= 0) { it.state = 'broken'; if (it.mesh.material) { it.mesh.material = it.mesh.material.clone(); it.mesh.material.color && it.mesh.material.color.set('#2a2a2e'); } if (it.lamp) it.lamp.intensity = 0; burst(at, 18, '#f4f0e0', 2.4); burst(at, 8, '#ffcf6a', 4); }
+    }
+    it.onBreak && it.state === 'broken' && it.onBreak(it);
+    if (api.onBreak && (it.state === 'broken' || it.state === 'cracked')) api.onBreak(it, at);
+  }
+  function hitBall(p, vel, r) {
+    const speed = vel.length(); let hit = false;
+    for (const it of items) {
+      if (it.state === 'broken' && it.kind !== 'prop') continue;
+      it.mesh.updateMatrixWorld(); box.setFromObject(it.mesh).expandByScalar(r);
+      if (!box.containsPoint(p)) continue;
+      // bounce off the face we came through (largest penetration axis), then damage / knock
+      const c = box.getCenter(v), sz = box.getSize(new THREE.Vector3()), d = p.clone().sub(c);
+      const ax = ['x', 'y', 'z'].reduce((best, a) => (Math.abs(d[a]) / sz[a] > Math.abs(d[best]) / sz[best] ? a : best), 'x');
+      if (it.kind === 'prop') { damage(it, speed, p, vel.clone().normalize()); vel.multiplyScalar(.55); hit = true; continue; }
+      if (Math.sign(vel[ax]) !== Math.sign(d[ax])) vel[ax] *= -.45;
+      p[ax] = c[ax] + Math.sign(d[ax]) * (sz[ax] / 2 + .001);
+      damage(it, speed, p.clone(), vel.clone().normalize()); hit = true;
+    }
+    return hit;
+  }
+  function push(p, radius, vel) {
+    for (const it of items) { if (it.kind !== 'prop') continue; it.mesh.updateMatrixWorld(); box.setFromObject(it.mesh).expandByScalar(radius); if (box.containsPoint(v.set(p.x, Math.min(p.y + .5, box.max.y - .01), p.z)) && vel.length() > 1.2) damage(it, vel.length() * 1.4, p, vel.clone().setY(0).normalize()); }
+  }
+  function update(dt) {
+    for (const s of shards) { if (s.rest) continue; s.v.y -= G2 * dt; s.m.position.addScaledVector(s.v, dt); s.m.rotation.x += s.w.x * dt; s.m.rotation.y += s.w.y * dt; if (s.m.position.y < .01) { s.m.position.y = .005; s.m.rotation.set(-Math.PI / 2, 0, Math.random() * 6); s.rest = true; } }
+    for (const it of items) {
+      if (it.kind !== 'prop' || it.state !== 'moving') continue;
+      const m = it.mesh; if (it.h0 == null) { box.setFromObject(m); it.h0 = m.position.y - box.min.y; }
+      it.v.y -= G2 * dt; m.position.addScaledVector(it.v, dt); m.rotation.x += it.w.x * dt; m.rotation.z += it.w.z * dt; m.rotation.y += it.w.y * dt;
+      const floorY = it.h0 * .55;
+      if (m.position.y < floorY) { m.position.y = floorY; it.v.y *= -.25; it.v.x *= .6; it.v.z *= .6; it.w.multiplyScalar(.6); if (it.v.length() < .3 && it.w.length() < .6) { it.state = 'down'; it.v.set(0, 0, 0); } }
+    }
+  }
+  const api = { glass: (m, o) => add(m, 'glass', o), light: (m, o) => add(m, 'light', o), prop: (m, o) => add(m, 'prop', o), hitBall, push, update, burst, items, onBreak: null };
+  return api;
+}
+
+// "Whoops!" reaction (Amber: a giant !! by the player and a shocked whoopsie face). The fighters' 3D models have no face
+// rig, so the shock is told the anime way: a big !! over the head, manga shock lines, a sweat drop, and the body does it -
+// hands fly to the head, shoulders up, a little lean back. Timed on the sport's sim clock (t), so it lasts 1.6 s at any fps.
+const WHOOPS_LEN = 1.6;
+export function whoops(a, root, t) {
+  a.whoopsAt = t;
+  if (!a.whoopsEl) {
+    const e = el('div', 'cw-whoops', root); el('b', '', e, '!!'); el('i', 'lines', e); el('i', 'drop', e); a.whoopsEl = e;
+  }
+  const e = a.whoopsEl; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+}
+function whoopsK(a, t) {
+  if (a.whoopsAt == null) return 0; const u = t - a.whoopsAt;
+  if (u < 0 || u > WHOOPS_LEN) { a.whoopsAt = null; if (a.whoopsEl) a.whoopsEl.classList.remove('on'); return 0; }
+  return Math.min(1, u / .12) * Math.min(1, (WHOOPS_LEN - u) / .35);
+}
+export function whoopsPose(a, p, t) {
+  const k = whoopsK(a, t); if (!k) return p;
+  const mix = (j, v) => { p[j] = p[j].map((x, i) => x + (v[i] - x) * k); };
+  mix('uaL', [-2.2, 0, .05]); mix('faL', [-2.25, 0, 0]); mix('uaR', [-2.2, 0, -.05]); mix('faR', [-2.25, 0, 0]);   // hands to the head
+  mix('spine', [-.18, 0, 0]); mix('head', [-.2, 0, 0]); p.hy += .04 * k;
+  return p;
+}
+const _wv = new THREE.Vector3();
+export function placeWhoops(a, camera, root) {
+  if (!a.whoopsEl || a.whoopsAt == null) return;
+  const v = _wv.set(a.p.x, (a.y || 0) + a.H * 1.02, a.p.z).project(camera);
+  a.whoopsEl.style.left = ((v.x * .5 + .5) * root.clientWidth) + 'px'; a.whoopsEl.style.top = ((-v.y * .5 + .5) * root.clientHeight) + 'px';
+}

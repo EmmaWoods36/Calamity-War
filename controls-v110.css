@@ -1,0 +1,46 @@
+/* v1.10 phones (touch controls) and scoreboards */
+.cw-touch { position: fixed; inset: 0; z-index: 60; pointer-events: none; user-select: none; -webkit-user-select: none; touch-action: none; }
+.cw-touch .cw-stick { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 70%); border: 2px solid rgba(242, 212, 138, .45); pointer-events: auto; touch-action: none; }
+.cw-touch .cw-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(242, 212, 138, .55); box-shadow: 0 0 14px rgba(242, 212, 138, .4); }
+.cw-touch .cw-btns { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 58px); gap: 8px; pointer-events: auto; direction: rtl; }
+.cw-touch.sport .cw-btns { grid-template-columns: repeat(2, 72px); }
+.cw-touch .cw-tbtn { direction: ltr; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: rgba(10, 8, 14, .55); color: #fff; padding: 0; touch-action: none;
+  display: grid; place-content: center; line-height: 1; }
+.cw-touch.sport .cw-tbtn { width: 72px; height: 72px; }
+.cw-touch .cw-tbtn b { font: 800 18px system-ui, sans-serif; } .cw-touch .cw-tbtn small { font: 700 8px system-ui, sans-serif; letter-spacing: .08em; opacity: .75; margin-top: 2px; }
+.cw-touch .cw-tbtn.on { background: rgba(200, 40, 40, .75); border-color: #ffb0a0; }
+.cw-touch .cw-tbtn.k-j { border-color: #ff6a5a; } .cw-touch .cw-tbtn.k-k { border-color: #5a9aff; } .cw-touch .cw-tbtn.k-space { border-color: #f2d48a; }
+.cw-touch .cw-tpause { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 40px; height: 40px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .4); background: rgba(10, 8, 14, .6); color: #fff; font-weight: 900; pointer-events: auto; }
+@media (orientation: portrait) { .cw-touch .cw-btns { grid-template-columns: repeat(3, 54px); } .cw-touch .cw-tbtn { width: 54px; height: 54px; } }
+
+.cw-board-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(0, 0, 0, .62); }
+.cw-board-overlay.hidden { display: none; }
+.cw-board-panel { width: min(560px, 92vw); max-height: 88vh; overflow: auto; padding: 1.1rem 1.3rem; text-align: center; color: #f2ebe0;
+  background: linear-gradient(145deg, rgba(7, 7, 10, .96), rgba(35, 7, 12, .92)); border: 1px solid rgba(218, 184, 104, .6); font-family: system-ui, "Noto Sans JP", sans-serif; }
+.cw-board-panel .kicker { letter-spacing: .3em; font-size: .7rem; color: #f2d48a; }
+.cw-board-panel h2 { margin: .2rem 0 .6rem; font: 800 1.7rem/1.15 Cinzel, Georgia, "Noto Serif JP", serif; letter-spacing: .06em; }
+.cw-board-sub { margin: 0 0 .6rem; color: #d8cfc2; }
+.cw-board-form { display: flex; gap: .5rem; justify-content: center; }
+.cw-board-form input { width: 12em; min-height: 44px; padding: 0 .6rem; font: 800 1.2rem system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; background: #0c0a10; color: #fff; border: 1px solid #f2d48a; }
+.cw-board-btn { min-height: 44px; padding: 0 1.1rem; border: 1px solid rgba(218, 184, 104, .6); background: rgba(132, 7, 14, .92); color: #fff; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.cw-board-btn.ghost { margin-top: .6rem; background: transparent; }
+.cw-board-table { width: 100%; border-collapse: collapse; margin: .4rem 0 .8rem; font-variant-numeric: tabular-nums; }
+.cw-board-table th { font-size: .66rem; letter-spacing: .16em; color: #f2d48a; text-align: left; padding: .3rem .4rem; border-bottom: 1px solid rgba(242, 212, 138, .35); }
+.cw-board-table td { padding: .32rem .4rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.cw-board-table td.nm { font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cw-board-table td.dt { font-size: .78rem; color: #cfc6b8; }
+.cw-board-table tr.me td { background: rgba(242, 212, 138, .14); color: #fff; }
+.cw-board-table td.empty { text-align: center; color: #a99f92; padding: 1rem; }
+
+/* How to Play (sports pause menu) */
+.cwb-howto { text-align: left; max-height: 70vh; overflow: auto; }
+.cwb-howto h3 { margin: .7rem 0 .3rem; font-size: .8rem; letter-spacing: .18em; color: #f2d48a; text-transform: uppercase; }
+.cwb-howto p, .cwb-howto li { margin: .2rem 0; line-height: 1.45; color: #e8e0d4; text-transform: none; }
+.cwb-howto ul { padding-left: 1.1rem; margin: .2rem 0; }
+.cwb-howto kbd { display: inline-block; min-width: 1.6em; padding: 0 .35em; border: 1px solid rgba(255, 255, 255, .4); border-radius: 3px; font: 700 .8em system-ui; text-align: center; }
+.cw-board-tabs { display: flex; gap: .3rem; justify-content: center; flex-wrap: wrap; margin-bottom: .4rem; }
+.cw-board-tabs button { padding: .3rem .6rem; border: 1px solid rgba(218, 184, 104, .4); background: transparent; color: #e8dcc6; font-size: .72rem; letter-spacing: .08em; }
+.cw-board-tabs button.on { background: rgba(132, 7, 14, .85); color: #fff; }
+.sports-scoreboards { display: block; margin: 1rem auto 0; min-height: 44px; padding: 0 1.4rem; border: 1px solid rgba(218, 184, 104, .6); background: rgba(0, 0, 0, .55); color: #f2d48a; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+body.cw-touch-on .cwb-help, body.cw-touch-on .cw3d-help { display: none !important; }

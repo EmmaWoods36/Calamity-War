@@ -149,6 +149,7 @@
       setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); wrap.remove(); window.CWOpeningPending = false; document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery } })); }, 700);
     };
     const key = ev => {
+      if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return;   // the scoreboard name box keeps its keys
       if (gallery) {
         if (ev.key === 'Escape') end(); else if (ev.key === ' ' || ev.key === 'Spacebar' || ev.key === 'Enter') toggle();
         else if (ev.key === 'ArrowRight') seekAct(1); else if (ev.key === 'ArrowLeft') seekAct(-1); else return;
@@ -173,7 +174,7 @@
     document.body.appendChild(w);
     const v = w.querySelector('video');
     const end = () => { document.removeEventListener('keydown', key, true); v.pause(); w.remove(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
-    const key = ev => { if (['Escape', 'Enter', ' ', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); end(); } };
+    const key = ev => { if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return; if (['Escape', 'Enter', ' ', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); end(); } };
     document.addEventListener('keydown', key, true);
     w.querySelector('.x').addEventListener('click', end); v.addEventListener('ended', end); v.addEventListener('click', end);
     document.dispatchEvent(new CustomEvent('cwOpeningStart', { detail: { gallery: true } }));

@@ -60,7 +60,7 @@ const KEYMAPS = [
   { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
 ];
 const keys = new Set();
-function onKeyDown(e) { const k = e.key.toLowerCase(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
+function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
 function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
 function readKeys(map) {
   const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k)) ? 1 : 0; return r;

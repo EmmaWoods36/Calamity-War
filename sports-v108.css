@@ -56,3 +56,16 @@
 .cwb-results h1 { margin: .2rem 0; font: 800 clamp(1.8rem, 4.4vw, 3.4rem)/1.1 Cinzel, Georgia, serif; letter-spacing: .08em; }
 .cwb-results .kicker { letter-spacing: .3em; font-size: .7rem; color: #f2d48a; }
 @media (max-width: 720px) { .cwb-team { min-width: 0; padding: .35rem .5rem; } .cwb-team .nm { max-width: 6rem; font-size: .6rem; } .cwb-help { font-size: .56rem; } .cwb-results .acts { grid-template-columns: 1fr; } }
+
+/* v1.10 "Whoops!" - a giant !! with manga shock lines and a sweat drop over whoever broke something */
+.cw-whoops { position: absolute; transform: translate(-50%, -100%) scale(.2); opacity: 0; pointer-events: none; z-index: 7; width: 120px; height: 110px; }
+.cw-whoops.on { animation: cwWhoops .35s ease-out forwards; }
+.cw-whoops b { position: absolute; left: 50%; top: 0; transform: translateX(-50%) rotate(-8deg); font: 900 64px/1 'Arial Black', system-ui, sans-serif; color: #ffe24a;
+  -webkit-text-stroke: 4px #111; text-shadow: 4px 4px 0 #ff3a2a; letter-spacing: -.06em; }
+.cw-whoops .lines { position: absolute; inset: -10px; background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .95) 0 3deg, transparent 3deg 22deg);
+  -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, #000 52%, transparent 54%); mask: radial-gradient(circle, transparent 34%, #000 36%, #000 52%, transparent 54%); animation: cwSpin .5s linear infinite; }
+.cw-whoops .drop { position: absolute; right: 6px; top: 52px; width: 16px; height: 22px; background: #8fd0ff; border: 2px solid #113; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; transform: rotate(20deg); }
+@keyframes cwWhoops { 0% { opacity: 0; transform: translate(-50%, -100%) scale(.2); } 40% { opacity: 1; transform: translate(-50%, -100%) scale(1.25); } 70% { transform: translate(-50%, -100%) scale(.95); } 100% { opacity: 1; transform: translate(-50%, -100%) scale(1); } }
+/* the pop lasts .35 s and then holds; the sim clock removes .on after 1.6 s, so slow devices don't cut it short */
+@keyframes cwSpin { to { transform: rotate(22deg); } }
+@media (prefers-reduced-motion: reduce) { .cw-whoops.on { animation-duration: .01s; } .cw-whoops .lines { animation: none; } }

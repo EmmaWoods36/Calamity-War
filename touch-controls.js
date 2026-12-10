@@ -1,0 +1,74 @@
+// v1.10 phones and controllers.
+// 1) Touch controls: on a touch screen, fights and sports get an on-screen stick and buttons. They press the same keys the
+//    keyboard does (synthetic key events on window), so every mode works without its own touch code.
+// 2) Controller glyphs: when a PlayStation pad (DualSense / DualShock) is connected, button prompts show ✕ ○ □ △ / R1 /
+//    OPTIONS instead of A B X Y / RB / Start. window.CWPadKind() -> 'ps' | 'xbox' | null.
+(function () {
+  'use strict';
+  // ---------------------------------------------------------------- controller kind + glyphs
+  function padKind() {
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    if (!pads.length) return null;
+    return /054c|dualsense|dualshock|wireless controller|playstation/i.test(pads[0].id) ? 'ps' : 'xbox';
+  }
+  window.CWPadKind = padKind;
+  const PS = { a: '✕', b: '○', x: '□', y: '△', rb: 'R1', m: 'OPTIONS' }, XB = { a: 'A', b: 'B', x: 'X', y: 'Y', rb: 'RB', m: '☰' };
+  window.CWGlyph = k => (padKind() === 'ps' ? PS : XB)[k] || k;
+  function applyGlyphs() {
+    const G = padKind() === 'ps' ? PS : XB;
+    document.body.classList.toggle('cw-pad-ps', padKind() === 'ps');
+    document.querySelectorAll('i.pad, kbd.pad').forEach(e => { const k = ['a', 'b', 'x', 'y', 'm'].find(c => e.classList.contains(c)); if (k) e.textContent = G[k]; });
+  }
+  addEventListener('gamepadconnected', applyGlyphs); addEventListener('gamepaddisconnected', applyGlyphs);
+  document.addEventListener('cwPadChange', applyGlyphs);
+  setInterval(applyGlyphs, 3000);
+
+  // ---------------------------------------------------------------- touch controls
+  const coarse = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const LAYOUTS = {
+    fight: [['J', 'j', 'PUNCH'], ['K', 'k', 'KICK'], ['L', 'l', 'KANI'], ['U', 'u', 'THROW'], ['G', ' ', 'GUARD'], ['O', 'o', 'CHARGE'], ['I', 'i', 'ULT'], ['E', 'e', 'TAG']],
+    sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT']]
+  };
+  let root = null, mode = null, held = new Set();
+  const key = (type, k) => { const ev = new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }); window.dispatchEvent(ev); };
+  const down = k => { if (held.has(k)) return; held.add(k); key('keydown', k); };
+  const up = k => { if (!held.has(k)) return; held.delete(k); key('keyup', k); };
+  function releaseAll() { [...held].forEach(up); }
+  function build(kind) {
+    if (root) root.remove(); mode = kind;
+    root = document.createElement('div'); root.className = 'cw-touch ' + kind; root.setAttribute('aria-hidden', 'true');
+    // stick: drives WASD with an 8-way dead-zoned direction
+    const stick = document.createElement('div'); stick.className = 'cw-stick'; const nub = document.createElement('i'); stick.appendChild(nub); root.appendChild(stick);
+    let sid = null, cx = 0, cy = 0;
+    const setDir = (dx, dy) => {
+      const m = Math.hypot(dx, dy), r = 46, k = m > r ? r / m : 1; nub.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+      const dead = 14, want = new Set();
+      if (m > dead) { const a = Math.atan2(dy, dx); if (Math.cos(a) > .38) want.add('d'); if (Math.cos(a) < -.38) want.add('a'); if (Math.sin(a) > .38) want.add('s'); if (Math.sin(a) < -.38) want.add('w'); }
+      ['w', 'a', 's', 'd'].forEach(k => want.has(k) ? down(k) : up(k));
+    };
+    stick.addEventListener('pointerdown', e => { sid = e.pointerId; try { stick.setPointerCapture(sid); } catch (err) {} const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; setDir(e.clientX - cx, e.clientY - cy); e.preventDefault(); });
+    stick.addEventListener('pointermove', e => { if (e.pointerId === sid) setDir(e.clientX - cx, e.clientY - cy); });
+    const endStick = e => { if (e.pointerId !== sid) return; sid = null; setDir(0, 0); };
+    stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
+    const pad = document.createElement('div'); pad.className = 'cw-btns'; root.appendChild(pad);
+    LAYOUTS[kind].forEach(([label, k, name]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cw-tbtn k-' + (k === ' ' ? 'space' : k.toLowerCase()); b.innerHTML = `<b>${label}</b><small>${name}</small>`;
+      const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} b.classList.add('on'); down(k); };
+      const off = e => { b.classList.remove('on'); up(k); };
+      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+      pad.appendChild(b);
+    });
+    const pause = document.createElement('button'); pause.type = 'button'; pause.className = 'cw-tpause'; pause.textContent = 'II'; pause.setAttribute('aria-label', 'Pause');
+    pause.addEventListener('click', () => { key('keydown', 'Escape'); key('keyup', 'Escape'); }); root.appendChild(pause);
+    document.body.appendChild(root);
+  }
+  function tick() {
+    const active = document.querySelector('.screen.active'), id = active && active.id;
+    const sportLive = id === 'basketballScreen' && document.querySelector('#basketballSetup.hidden') && !document.querySelector('.cwb-results:not(.hidden), .cwb-pause:not(.hidden)');
+    const fightLive = id === 'fightScreen' && window.CW3D && window.CW3D.running && !document.querySelector('#matchOverOverlay:not(.hidden)');
+    const want = !coarse() ? null : fightLive ? 'fight' : sportLive ? 'sport' : null;
+    if (want !== mode) { releaseAll(); if (root) { root.remove(); root = null; } mode = null; if (want) build(want); document.body.classList.toggle('cw-touch-on', !!want); }
+  }
+  setInterval(tick, 400);
+  window.CWTouch = { force: k => { build(k); }, mode: () => mode };
+})();
