@@ -151,6 +151,39 @@ export const KU = {
   uActors: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
   uCamA: { value: new THREE.Vector3(0, 2, 9) }, uCamB: { value: new THREE.Vector3(0, 1, 0) }, uCut: { value: 2.4 }
 };
+// v1.03 ring ground painting for forest stages, cached per stage (rematches and later rounds reuse it)
+const SPLATS = new Map();
+function ringSplat(id, laneD, N, rng) {
+  if (SPLATS.has(id)) return SPLATS.get(id);
+  const S = 512, half = ARENA_R + 3.5, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  const img = g.createImageData(S, S), d = img.data;
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const x = (i / S * 2 - 1) * half, z = (j / S * 2 - 1) * half, r = Math.hypot(x, z), L = laneD(x, z), n = N.fbm(x * .7, z * .7, 2), n2 = N.fbm(x * 2.3 + 9, z * 2.3, 2);
+    const fade = Math.min(1, Math.max(0, (half - .4 - r) / 2.4));
+    const soilK = Math.min(1, Math.max(0, (-L + .15 + n * .35) / .7));          // 1 = bare compacted soil
+    // soil: warm brown, darker in ruts; moss: dark green-olive, patchy
+    const sr = 74 + n2 * 22, sg = 58 + n2 * 16, sb = 40 + n2 * 10;
+    const mr = 38 + n * 14, mg = 52 + n * 18, mb = 26 + n * 8;
+    const k = soilK, o = (i + j * S) * 4;
+    d[o] = sr * k + mr * (1 - k); d[o + 1] = sg * k + mg * (1 - k); d[o + 2] = sb * k + mb * (1 - k);
+    d[o + 3] = 255 * fade * (k * .78 + (1 - k) * Math.min(.62, Math.max(0, .35 + n * .5)));
+  }
+  g.putImageData(img, 0, 0);
+  const px = v => (v / half * .5 + .5) * S;
+  // ruts and scuffs along the lane, leaf litter heavier at the margins, small twigs
+  g.lineCap = 'round';
+  for (let i = 0; i < 70; i++) { const x = (rng() * 2 - 1) * half * .8, z = (rng() * 2 - 1) * 2.2; if (laneD(x, z) > -.3) continue;
+    g.strokeStyle = `rgba(30,20,12,${.12 + rng() * .14})`; g.lineWidth = 1 + rng() * 2.5; g.beginPath(); g.moveTo(px(x), px(z)); g.lineTo(px(x + (rng() - .5) * 2.2), px(z + (rng() - .5) * .5)); g.stroke(); }
+  const leafCols = ['#6a3e18', '#8a5420', '#5a4a1c', '#7a3a14', '#9a6a28'];
+  for (let i = 0; i < 1600; i++) { const x = (rng() * 2 - 1) * half, z = (rng() * 2 - 1) * half, L = laneD(x, z); if (L < -.8 && rng() < .75) continue; if (Math.hypot(x, z) > half - 1.2) continue;
+    const s = 1.4 + rng() * 2.6; g.save(); g.translate(px(x), px(z)); g.rotate(rng() * 6.28); g.globalAlpha = .55 + rng() * .4;
+    g.fillStyle = leafCols[Math.floor(rng() * leafCols.length)]; g.beginPath(); g.ellipse(0, 0, s, s * .45, 0, 0, 6.28); g.fill(); g.restore(); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 60; i++) { const x = (rng() * 2 - 1) * half * .9, z = (rng() * 2 - 1) * half * .9; if (laneD(x, z) < 0) continue;
+    g.strokeStyle = `rgba(${50 + rng() * 30},${34 + rng() * 20},20,.75)`; g.lineWidth = .8 + rng() * 1.2; g.beginPath(); g.moveTo(px(x), px(z)); g.lineTo(px(x + (rng() - .5) * .8), px(z + (rng() - .5) * .8)); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  SPLATS.set(id, t); return t;
+}
 function kitMaterial(params, o = {}) {
   const m = new THREE.MeshStandardMaterial(params);
   const amp = o.amp || 0, push = o.push || 0, hScale = o.hScale || 1;
@@ -393,8 +426,47 @@ export function buildKit(state, env) {
     const inside = p.r < ARENA_R + .5, s = inside ? .22 + rng() * .18 : .45 + rng() * .55;
     gl.push({ x: p.x, y: height(p.x, p.z) - .02, z: p.z, ry: rng() * 6.28, sx: s * (1 + rng() * .5), sy: s, sz: s * (1 + rng() * .5), color: new THREE.Color().setScalar(.7 + rng() * .45) });
   }
-  // a few clumps scattered right through the ring edges (short, so they never hide feet)
-  for (const p of scatter(Math.round(260 * K), 3, ARENA_R - 1, (x, z) => okSpot(x, z, 3, 1.6))) gl.push({ x: p.x, y: -.01, z: p.z, ry: rng() * 6.28, s: .14 + rng() * .1, color: new THREE.Color().setScalar(.6 + rng() * .3) });
+  // v1.03 the fighting ground (forest): a naturally worn lane across the ring where the fighters stand, soil and leaf
+  // litter in it, grass thick on both sides and spilling over its ragged edges, roots and stones along the margins.
+  // laneD < 0 inside the lane. The same function drives the ground painting (ringSplat), the grass and the dressing.
+  if (!ridge) {
+    const laneC = x => .9 * Math.sin(x * .21 + 1.3) + .45 * Math.sin(x * .53 + .4);
+    const laneHW = x => 1.55 + .55 * N.fbm(x * .13, 3.7, 2);   // narrow enough that grass fills most of the view
+    const laneD = (x, z) => Math.abs(z - laneC(x)) - laneHW(x) + N.fbm(x * .9, z * .9, 2) * .45;
+    kit.laneD = laneD;
+    for (const p of scatter(Math.round(2600 * K), 0, ARENA_R + .8, () => true)) {
+      const d = laneD(p.x, p.z), clump = N.fbm(p.x * .55, p.z * .55, 2);
+      let keep, sc;
+      if (d < -.35) { keep = rng() < .05 + Math.max(0, clump) * .08; sc = .08 + rng() * .07; }                   // trampled lane: a stray tuft
+      else if (d < 1.1) { keep = rng() < .45 + (d + .35) * .35 + clump * .3; sc = .16 + (d + .35) * .09 + rng() * .1; }  // ragged edge, spilling in
+      else { keep = clump > -.28 && rng() < .9; sc = .3 + rng() * .2 + Math.max(0, clump) * .25; }               // thick beside the lane
+      if (!keep) continue;
+      gl.push({ x: p.x, y: -.01, z: p.z, ry: rng() * 6.28, sx: sc * (1 + rng() * .5), sy: sc, sz: sc * (1 + rng() * .5), color: new THREE.Color().setScalar(.55 + rng() * .45) });
+    }
+    // exposed roots arcing out of the soil at the lane margins, with grass bunched around them
+    const rootList = [];
+    for (let i = 0; i < Math.round(10 * Math.max(.5, K)); i++) {
+      const a = rng() * 6.28, r = 3 + rng() * (ARENA_R - 2.5), x0 = Math.cos(a) * r, z0 = Math.sin(a) * r;
+      if (laneD(x0, z0) < .2) continue;
+      const dir = rng() * 6.28, len = 1.4 + rng() * 2.2, pts = [];
+      for (let k = 0; k <= 4; k++) { const t = k / 4, w = Math.sin(t * Math.PI); pts.push(new THREE.Vector3(x0 + Math.cos(dir) * len * t + Math.sin(t * 5 + i) * .15, -.05 + w * (.07 + rng() * .05), z0 + Math.sin(dir) * len * t)); }
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .045 + rng() * .04, 6, false);
+      const m = new THREE.Mesh(g, barkMat); m.receiveShadow = true; m.castShadow = QUALITY === 'high'; group.add(m); kit.meshes.push(m); rootList.push(m);
+      for (let k = 0; k < 10; k++) { const p = pts[1 + Math.floor(rng() * 3)]; gl.push({ x: p.x + (rng() - .5) * .5, y: -.01, z: p.z + (rng() - .5) * .5, ry: rng() * 6.28, s: .22 + rng() * .2, color: new THREE.Color().setScalar(.6 + rng() * .35) }); }
+    }
+    // stones half-sunk along the edges of the lane (low enough never to read as a step)
+    const stones = [];
+    for (let i = 0; i < Math.round(46 * K + 8); i++) { const a = rng() * 6.28, r = 1.5 + Math.sqrt(rng()) * (ARENA_R - 1), x = Math.cos(a) * r, z = Math.sin(a) * r, d = laneD(x, z);
+      if (d < -.6 || d > 1.8) continue; const s2 = .05 + rng() * .09; stones.push({ x, y: -s2 * .45, z, ry: rng() * 6.28, rx: rng() * .4, sx: s2 * (1.2 + rng()), sy: s2 * .55, sz: s2 * (1 + rng() * .6) }); }
+    if (stones.length) kit.stones = instanced(rockGeos[3], rockMat, stones, false);
+    // the ground painting for the ring: soil in the lane, moss either side, a ragged boundary, fading into the forest floor
+    const splat = ringSplat(state.id, laneD, N, rng);
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(2 * (ARENA_R + 3.5), 2 * (ARENA_R + 3.5)), new THREE.MeshStandardMaterial({ map: splat, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
+    sm.rotation.x = -Math.PI / 2; sm.position.y = .006; sm.receiveShadow = true; sm.renderOrder = 1; group.add(sm); kit.meshes.push(sm); kit.splat = sm;
+  } else {
+    // a few clumps scattered right through the ring edges (short, so they never hide feet)
+    for (const p of scatter(Math.round(260 * K), 3, ARENA_R - 1, (x, z) => okSpot(x, z, 3, 1.6))) gl.push({ x: p.x, y: -.01, z: p.z, ry: rng() * 6.28, s: .14 + rng() * .1, color: new THREE.Color().setScalar(.6 + rng() * .3) });
+  }
   kit.grass = instanced(grassGeo, grassMat, gl);
   if (!ridge) {
     const fernTex = texFrom(fernCanvas(), true); fernTex.wrapS = fernTex.wrapT = THREE.ClampToEdgeWrapping;

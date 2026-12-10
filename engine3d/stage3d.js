@@ -19,16 +19,16 @@ export const ARENA_R = 9;
 const BIOMES = {
   forest:        { floor: [.3, .80, .7, .95], kind: 'earth', detail: 'forestFloor', kit: true, props: 'forest', light: 'forestMoon', foot: 'leaves' },
   moonlitRuins:  { floor: [.3, .80, .7, .95], kind: 'earth', props: 'forestRuins', light: 'moon', foot: 'leaves' },
-  stoneRuins:    { floor: [.3, .70, .7, .80], kind: 'stone', props: 'monoliths', light: 'moonTeal', foot: 'dust' },
+  stoneRuins:    { floor: [.3, .70, .7, .80], kind: 'stone', detail: 'ruinSlabs', wear: 'ruin', props: 'monoliths', light: 'moonTeal', foot: 'dust' },
   southernRidge: { floor: [.25, .83, .75, .97], kind: 'earth', detail: 'dirt', kit: true, props: 'ridge', light: 'ridgeMoon', foot: 'dust' },
   redForest:     { floor: [.3, .74, .7, .86], kind: 'earth', props: 'redForest', light: 'blood', foot: 'ash' },
-  stoneCorridor: { floor: [.3, .76, .7, .88], kind: 'wet', props: 'corridor', light: 'blueTorch', foot: 'splash' },
+  stoneCorridor: { floor: [.3, .76, .7, .88], kind: 'wet', detail: 'ashlar', wear: 'hall', props: 'corridor', light: 'blueTorch', foot: 'splash' },
   terraPlaza:    { floor: [.3, .80, .7, .93], kind: 'tile', props: 'plaza', light: 'day', foot: 'dust' },
   academy:       { floor: [.3, .70, .7, .82], kind: 'tile', props: 'academy', light: 'day', foot: 'dust' },
   airship:       { floor: null, kind: 'deck', props: 'airship', light: 'sunset', foot: 'dust', edge: 'deck' },
   darkEsplanade: { floor: [.35, .68, .65, .78], kind: 'void', props: 'esplanade', light: 'void', foot: 'voidSparks', edge: 'void' },
-  courtyard:     { floor: [.25, .83, .75, .97], kind: 'wet', props: 'courtyard', light: 'torch', foot: 'splash' },
-  hall:          { floor: [.3, .74, .7, .90], kind: 'wet', props: 'hall', light: 'purpleTorch', foot: 'splash' },
+  courtyard:     { floor: [.25, .83, .75, .97], kind: 'wet', detail: 'ashlar', wear: 'yard', props: 'courtyard', light: 'torch', foot: 'splash' },
+  hall:          { floor: [.3, .74, .7, .90], kind: 'wet', detail: 'ashlar', wear: 'hall', props: 'hall', light: 'purpleTorch', foot: 'splash' },
   experimentLab: { floor: [.3, .74, .7, .86], kind: 'metal', props: 'lab', light: 'lab', foot: 'sparks' },
   ruinedLab:     { floor: [.3, .80, .7, .93], kind: 'stone', props: 'ruinedLab', light: 'lab', foot: 'dust' },
   village:       { floor: [.3, .78, .7, .92], kind: 'earth', props: 'village', light: 'dusk', foot: 'dust' },
@@ -117,6 +117,44 @@ function forestFloorDetail(c, seed = 3) {
     g.strokeStyle = 'rgba(20,12,4,.5)'; g.lineWidth = .7; g.beginPath(); g.moveTo(-s, 0); g.lineTo(s, 0); g.stroke(); g.restore(); }
   g.lineCap = 'round';
   for (let i = 0; i < 40; i++) { let x = rnd() * S, y = rnd() * S, a = rnd() * 6.28; g.strokeStyle = `rgba(${40 + rnd() * 30},${28 + rnd() * 20},${16},.9)`; g.lineWidth = 1 + rnd() * 2.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4 + rnd() * 5; k++) { a += (rnd() - .5) * .7; x += Math.cos(a) * 12; y += Math.sin(a) * 12; g.lineTo(x, y); } g.stroke(); }
+  return c;
+}
+// v1.03 indoor / built floors: dressed stone slabs in running bond over the painting's floor colour. Each slab has its
+// own tone, chamfered lit edge, dark grout, chips and hairline cracks; 'moss' (ruins) puts moss in the joints and lifts
+// or drops some slabs. Seamless: rows and joints wrap at the tile edge.
+function ashlarDetail(c, seed = 5, moss = false) {
+  const g = c.getContext('2d'), S = c.width; let r = seed * 7919 + 13; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const rows = 4, rh = S / rows;
+  g.lineCap = 'round';
+  for (let j = 0; j < rows; j++) {
+    const cols = rnd() < .5 ? 3 : 2, off = (j % 2) * (S / cols / 2) + rnd() * 12, w = S / cols;
+    for (let i = -1; i < cols; i++) for (const wrap of [0, S]) {
+      const x = off + i * w - wrap, y = j * rh; if (x > S || x + w < 0) continue;
+      const t = (rnd() - .5) * .5, lift = moss && rnd() < .12 ? (rnd() < .5 ? -.12 : .1) : 0;
+      g.fillStyle = t + lift > 0 ? `rgba(255,248,235,${(t + lift) * .55})` : `rgba(0,0,0,${-(t + lift) * .9})`; g.fillRect(x + 2, y + 2, w - 4, rh - 4);
+      // worn centre (lighter) and grimy rim per slab
+      const gr = g.createRadialGradient(x + w / 2, y + rh / 2, 2, x + w / 2, y + rh / 2, Math.max(w, rh) * .6); gr.addColorStop(0, 'rgba(255,250,240,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = gr; g.fillRect(x + 2, y + 2, w - 4, rh - 4);
+      // chamfer: lit top/left edge, shadowed bottom/right, then the grout joint
+      g.fillStyle = 'rgba(255,240,220,.3)'; g.fillRect(x + 3, y + 3, w - 6, 3); g.fillRect(x + 3, y + 3, 3, rh - 6);
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x + 3, y + rh - 6, w - 6, 3); g.fillRect(x + w - 6, y + 3, 3, rh - 6);
+      g.strokeStyle = moss ? 'rgba(30,40,20,.95)' : 'rgba(4,3,3,.95)'; g.lineWidth = moss ? 4.5 + rnd() * 2 : 4; g.strokeRect(x + 1, y + 1, w - 2, rh - 2);
+      if (moss && rnd() < .5) { g.fillStyle = `rgba(52,70,30,${.25 + rnd() * .3})`; for (let k = 0; k < 14; k++) { g.beginPath(); g.arc(x + (rnd() < .5 ? rnd() * 10 : w - rnd() * 10), y + rnd() * rh, 1 + rnd() * 3, 0, 6.28); g.fill(); } }
+      for (let k = 0; k < 3; k++) if (rnd() < .5) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(x + (rnd() < .5 ? 3 : w - 3), y + (rnd() < .5 ? 3 : rh - 3), 2 + rnd() * 4, 0, 6.28); g.fill(); }   // chipped corners
+      if (rnd() < .35) { let cx = x + rnd() * w, cy = y + rnd() * rh; g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = .8; g.beginPath(); g.moveTo(cx, cy); for (let k = 0; k < 5; k++) { cx += (rnd() - .5) * 26; cy += (rnd() - .5) * 18; g.lineTo(cx, cy); } g.stroke(); }
+    }
+  }
+  return c;
+}
+// v1.03 wear at arena scale (one painting over the ring): polished where fighters move, grime gathering toward the walls and
+// the column bases, scuff arcs; ruins get moss creeping in from the edges
+function wearOverlay(kind, seed = 9) {
+  const S = 512, c = canvas(S), g = c.getContext('2d'); let r = seed * 48271 + 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const h = S / 2, gr = g.createRadialGradient(h, h, S * .05, h, h, h);
+  gr.addColorStop(0, 'rgba(255,245,230,.07)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(.78, 'rgba(10,8,6,.28)'); gr.addColorStop(1, 'rgba(6,5,4,.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.lineCap = 'round';
+  for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, rr = rnd() * S * .32, x = h + Math.cos(a) * rr, y = h + Math.sin(a) * rr; g.strokeStyle = `rgba(255,240,220,${.03 + rnd() * .05})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); g.arc(x, y, 8 + rnd() * 30, rnd() * 6.28, rnd() * 6.28); g.stroke(); }
+  if (kind === 'ruin' || kind === 'yard') for (let i = 0; i < 160; i++) { const a = rnd() * 6.28, rr = S * (.36 + rnd() * .14), x = h + Math.cos(a) * rr, y = h + Math.sin(a) * rr; g.fillStyle = kind === 'ruin' ? `rgba(46,64,26,${.15 + rnd() * .25})` : `rgba(20,24,16,${.1 + rnd() * .15})`; g.beginPath(); g.arc(x, y, 3 + rnd() * 12, 0, 6.28); g.fill(); }
   return c;
 }
 // Flagstone path texture (alpha edges), like the stone path climbing to the gate on the stage card
@@ -505,8 +543,10 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     // floor: the painting's own ground (deck stages get planks in the deck's wood colour)
     let fc;
     if (biome.kind === 'deck') { const g = canvas(4); g.getContext('2d').drawImage(tex0.image, tex0.image.width * .3, tex0.image.height * .7, tex0.image.width * .4, tex0.image.height * .1, 0, 0, 4, 4); const p = g.getContext('2d').getImageData(1, 1, 1, 1).data; fc = plankCanvas(`rgb(${p[0]},${p[1]},${p[2]})`); }
-    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); if (biome.detail === 'forestFloor') forestFloorDetail(fc, hash(stageId || 'x') % 9999 + 3); }
-    const rep = biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;
+    else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); if (biome.detail === 'ashlar') ashlarDetail(fc, hash(stageId || 'x') % 9999 + 1, false); if (biome.detail === 'ruinSlabs') ashlarDetail(fc, hash(stageId || 'x') % 9999 + 1, true); if (biome.detail === 'forestFloor') forestFloorDetail(fc, hash(stageId || 'x') % 9999 + 3); }
+    const rep = biome.detail === 'ashlar' || biome.detail === 'ruinSlabs' ? 9 : biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;   // slabs about 1 m
+    if (biome.wear) { const wm = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + 7, 48), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wearOverlay(biome.wear, hash(stageId || 'x') % 999 + 1)), transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
+      wm.material.map.colorSpace = THREE.SRGBColorSpace; wm.rotation.x = -Math.PI / 2; wm.position.y = .005; wm.receiveShadow = true; wm.renderOrder = 1; group.add(wm); }
     floorMat.map = tex(fc, rep, rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
     // tint the props from the painting
     const groundCol = col.ground.clone().lerp(col.mid, .25).multiplyScalar(.55);

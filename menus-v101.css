@@ -120,3 +120,11 @@ html body #battleCharacterScreen #battleRosterGrid .roster-card .lock-badge {
   background: rgba(8, 6, 10, .85); border: 1px solid #b48a46; box-shadow: 0 1px 4px rgba(0, 0, 0, .8);
 }
 html body #battleCharacterScreen #battleRosterGrid .roster-card .lock-badge svg { width: 60%; height: 60%; fill: #e9c98a; }
+
+/* ---------------------------------------------------------------- v1.03 VS countdown: readable, calmer ----------------
+   Smaller numerals with a soft glow (no hard bloom), and the lightning steps back while 3 · 2 · 1 runs. */
+html body .vs4-count { width: 20cqw !important; gap: 1.2cqw !important; }
+html body .vs4-count span img { height: 4.2cqw !important; }
+html body .vs4-count span.on { transform: scale(1.08) !important; filter: drop-shadow(0 0 .5cqw rgba(255, 190, 90, .75)) brightness(1.15) !important; }
+html body .vs4-count span.done { opacity: .14 !important; }
+html body .vs4.go .vs2-bolts { opacity: .35 !important; transition: opacity .4s .9s; }

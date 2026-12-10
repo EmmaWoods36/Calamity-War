@@ -183,7 +183,7 @@ function aim(b, child, d) {
 // v0.95 fighter look for rigged models: the painted 2.5D art had its own rim light and fill; real 3D materials under a
 // moonlit stage go nearly black. This adds the same treatment: a soft fill from the model's own colours (so dark
 // outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
-export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .9 }, fillK: { value: .22 } };
+export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 } };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
 const _rimU = { value: FIGHTER_LOOK.rim };
 function fighterMaterial(src) {
   const m = src.clone();
@@ -196,7 +196,7 @@ function fighterMaterial(src) {
         .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   totalEmissiveRadiance *= cwFillK;
-  { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 3.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
+  { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 4.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
     };
     m.customProgramCacheKey = () => 'cwFighter';
     m.needsUpdate = true;

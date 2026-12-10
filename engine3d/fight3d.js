@@ -26,7 +26,7 @@ import { Sim, FPS, blankInput } from './sim.js';
 import { Brain } from './ai.js';
 
 const STEP = 1 / FPS;
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1v = new THREE.Vector3(), _d = new THREE.Vector3();
 
 // ---------------------------------------------------------------------------
 // Input
@@ -77,7 +77,7 @@ function toRelative(raw, f, o, camera) {
 // ---------------------------------------------------------------------------
 // Audio
 // ---------------------------------------------------------------------------
-const SFX_FILES = { light: 'hit_light', heavy: 'hit_heavy', block: 'guard_block', jump: 'jump', land: 'land', ko: 'ko_impact', charge: 'special_charge', release: 'special_release', round: 'round_start', fight: 'fight_start', victory: 'victory_stinger', whoosh: 'stage_select_whoosh' };
+const SFX_FILES = { breakWood: 'break_wood', breakLeaves: 'break_leaves', breakStone: 'break_stone', light: 'hit_light', heavy: 'hit_heavy', block: 'guard_block', jump: 'jump', land: 'land', ko: 'ko_impact', charge: 'special_charge', release: 'special_release', round: 'round_start', fight: 'fight_start', victory: 'victory_stinger', whoosh: 'stage_select_whoosh' };
 class Audio {
   constructor(base) { this.base = base; this.cache = {}; this.vol = .8; this.mute = false; this.last = {}; }
   play(name, vol = 1, rate = 1) {
@@ -359,6 +359,7 @@ function start(cfg) {
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
   destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
+  destruction.onSound = (k, v, r) => { if (ctx) ctx.audio.play(k, v, r); };
   ctx = {
     destruction, renderer,
     cfg, root, scene, camera, stage, detail, fx, sim, hud, audio, models, brains,
@@ -473,7 +474,7 @@ function updateStageBreak(dt) {
     c.breakSwapped = true;
     const info = stageInfo(c.cfg, c.breakTo);
     c.detail && c.detail.dispose(); c.stage.dispose && c.stage.dispose();
-    if (c.destruction) { c.destruction.dispose(); c.destruction = new Destruction(c.scene, c.fx, c.cfg.quality || 'high'); c.destruction.onLand = k => { c.camShake = Math.max(c.camShake, k); }; }
+    if (c.destruction) { c.destruction.dispose(); c.destruction = new Destruction(c.scene, c.fx, c.cfg.quality || 'high'); c.destruction.onLand = k => { c.camShake = Math.max(c.camShake, k); }; c.destruction.onSound = (k, v, r) => c.audio && c.audio.play(k, v, r); }
     c.stage = buildStage(c.scene, info.url, st => stageEnv(c.scene, st), c.breakTo);
     c.stageId = c.breakTo;
     c.detail = buildDetail(c.scene, c.stage, { off: c.cfg.stageDetail === false }); c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
@@ -498,7 +499,7 @@ function stop() {
   if (!ctx) return;
   cancelAnimationFrame(ctx.raf);
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
-  window.removeEventListener('keydown', onCtrlKey); window.removeEventListener('resize', onResize);
+  window.removeEventListener('keydown', onCtrlKey); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
   ctx.hud.destroy();
   ctx.scene.traverse(o => { if (o.geometry && !o.geometry.parameters) o.geometry.dispose(); });
   if (ctx.net && ctx.net.onStop) ctx.net.onStop();
@@ -548,7 +549,9 @@ function togglePause(force) {
 function loop(now) {
   if (!running || !ctx) return;
   ctx.raf = requestAnimationFrame(loop);
-  let dt = Math.min(.1, (now - ctx.last) / 1000); ctx.last = now;
+  // v1.03: the sim keeps real time down to ~4 fps (catch-up of up to 15 steps), so a slow frame never slows the game,
+  // the clock or the intro; the optional 30 FPS preset skips renders, never sim steps
+  let dt = Math.min(.25, Math.max(0, (now - ctx.last) / 1000)); ctx.last = now;
   adaptQuality(dt);
   const { sim } = ctx;
   if (!ctx.paused && !(ctx.breakT > .25)) {   // the sim holds still while a stage break cuts to the next area
@@ -557,21 +560,39 @@ function loop(now) {
     } else {
       ctx.acc += dt;
       let n = 0;
-      while (ctx.acc >= STEP && n < 5) {
+      while (ctx.acc >= STEP && n < 15) {
         ctx.acc -= STEP; n++;
         const inputs = [0, 1].map(s => gatherInput(s));
         sim.step(inputs);
         if (ctx.net && ctx.net.role === 'host') hostBroadcast();
         handleEvents(sim.events.splice(0));
       }
-      if (n >= 5) ctx.acc = 0;
+      if (n >= 15) ctx.acc = 0;
     }
   }
   if (ctx.frozenRender) return; // debugStep owns rendering while a capture script drives the fight
-  ctx.time += dt;
-  render(dt);
+  ctx.rdt = (ctx.rdt || 0) + dt;
+  if (ctx.cfg.fpsCap && ctx.rdt < 1 / ctx.cfg.fpsCap - .004) return;   // performance preset: render at 30, simulate at 60
+  const rdt = ctx.rdt; ctx.rdt = 0;
+  ctx.time += rdt;
+  const t0 = performance.now();
+  render(rdt);
+  perfMeter(rdt, performance.now() - t0);
 }
 
+// v1.03 performance readout (F3, or ?perf=1): real FPS, frame-time 95th percentile, the CPU cost of a frame, draw calls,
+// triangles and the active preset, so pacing can be checked on a normal desktop in Chrome during tags and big effects
+function perfMeter(dt, cpuMs) {
+  const P = ctx.pm || (ctx.pm = { frames: [], cpu: [], t: 0, on: /[?&]perf=1/.test(location.search) });
+  if (!ctx.pmKey) { ctx.pmKey = e => { if (e.key === 'F3') { P.on = !P.on; e.preventDefault(); if (!P.on && P.el) P.el.style.display = 'none'; } }; addEventListener('keydown', ctx.pmKey); }
+  P.frames.push(dt * 1000); P.cpu.push(cpuMs); if (P.frames.length > 240) { P.frames.shift(); P.cpu.shift(); }
+  P.t += dt; if (!P.on || P.t < .5) return; P.t = 0;
+  if (!P.el) { P.el = document.createElement('div'); P.el.style.cssText = 'position:fixed;left:8px;top:120px;z-index:99;font:12px/1.35 monospace;color:#d8ffd8;background:rgba(0,0,0,.72);padding:6px 8px;border-radius:4px;pointer-events:none;white-space:pre'; ctx.root.appendChild(P.el); }
+  const fr = [...P.frames].sort((a, b) => a - b), avg = fr.reduce((a, b) => a + b, 0) / fr.length, p95 = fr[Math.floor(fr.length * .95)] || 0;
+  const cpu = P.cpu.reduce((a, b) => a + b, 0) / P.cpu.length, info = renderer.info.render;
+  P.el.style.display = 'block';
+  P.el.textContent = `${(1000 / avg).toFixed(0)} fps   p95 ${p95.toFixed(1)} ms\ncpu/frame ${cpu.toFixed(1)} ms   cap ${ctx.cfg.fpsCap || 'off'}\ndraws ${info.calls}   tris ${(info.triangles / 1000).toFixed(0)}k\npixel ratio ${renderer.getPixelRatio().toFixed(2)}   bloom ${bloom.enabled ? 'on' : 'off'}`;
+}
 function gatherInput(s) {
   const { sim, cfg, brains, camera } = ctx;
   const f = sim.f(s), o = sim.f(1 - s);
@@ -618,6 +639,11 @@ function handleEvents(evs) {
   const { fx, hud, audio, sim, cfg } = ctx;
   for (const e of evs) {
     if (ctx.net && ctx.net.role === 'host') ctx.net.pendingEvents.push(e);
+    // v1.03: landings, dashes and rolls flatten the grass around the fighter for a moment
+    if (e.t === 'land' || e.t === 'roll' || e.t === 'dash' || e.t === 'backdash' || e.t === 'jump') {
+      let sd = e.s; if (sd === undefined && e.x !== undefined) { const f0 = sim.f(0), f1 = sim.f(1); sd = Math.hypot(f0.x - e.x, f0.z - e.z) <= Math.hypot(f1.x - e.x, f1.z - e.z) ? 0 : 1; }
+      if (sd !== undefined) { ctx.grassKick = ctx.grassKick || [0, 0]; ctx.grassKick[sd] = Math.max(ctx.grassKick[sd], e.t === 'land' ? 1.6 : 1.1); }
+    }
     switch (e.t) {
       case 'hit': {
         const pos = new THREE.Vector3(e.x, e.y, e.z);
@@ -788,7 +814,7 @@ function handleEvents(evs) {
       }
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
       case 'round': ctx.breaksThisRound = 0; ctx.firstStrike = false; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
-        ctx.camShot = { type: 'intro', t: 0, dur: e.n === 1 && cfg.quickIntro ? 1.75 : 2.8 }; break;
+        ctx.camShot = { type: 'intro', t: 0, dur: 99 }; break;   // v1.03: driven by the sim's intro clock (updateCamera), ends on the FIGHT! frame
       case 'victory': ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8); break;
       case 'matchEnd':
         if (!ctx.ended) { ctx.ended = true; const cb = cfg.onResult; const w = e.winner; setTimeout(() => { cb && cb(w); }, 900); }
@@ -1210,6 +1236,20 @@ function kekkushinSteam(m, f, dt) {
     }
   }
 }
+// v1.03 contact shadow: a soft dark pool right under the feet grounds every fighter on every floor (the shadow map alone
+// leaves them floating at fight-camera distance); it shrinks and fades as the fighter leaves the ground
+let _contactTex = null;
+function contactShadow(m, f) {
+  let c = m.userData.contact;
+  if (!c) {
+    if (!_contactTex) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.45, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); _contactTex = new THREE.CanvasTexture(cv); }
+    c = m.userData.contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: _contactTex, transparent: true, depthWrite: false, opacity: .7, polygonOffset: true, polygonOffsetFactor: -4 }));
+    c.rotation.x = -Math.PI / 2; c.renderOrder = 2; ctx.scene.add(c);
+  }
+  const air = Math.min(1, Math.max(0, f.y) / 2.2), w = (.55 + f.H * .26) * (1 - air * .45);
+  c.visible = m.visible && f.state !== 'out'; c.position.set(f.x, .014, f.z); c.scale.set(w * 1.15, w, 1); c.rotation.z = -f.yaw; c.material.opacity = .62 * (1 - air * .8);
+}
 function updateModels(dt) {
   const { sim, models, fx, time } = ctx;
   for (let s = 0; s < 2; s++) {
@@ -1264,6 +1304,7 @@ function updateModels(dt) {
       if (f.state === 'roll' && f.prof && f.prof.rollKind === 'shadow' && f.t >= 2 && f.t <= 13) m.visible = (ctx.frame || 0) % 5 < 2;
       if (f.gliding && m.visible && Math.random() < .5) { const rig = m.userData.rig; rig.handL.getWorldPosition(_b); fx.add.spawn(_b, _c.set(-f.vx * .3, .2, -f.vz * .3), new THREE.Color(f.aura), .07, .35); rig.handR.getWorldPosition(_b); fx.add.spawn(_b, _c.set(-f.vx * .3, .2, -f.vz * .3), new THREE.Color(f.aura), .07, .35); }
       if (m.visible && glbId(f) === 'training_dummy_kekkushin') kekkushinSteam(m, f, dt);
+      contactShadow(m, f);
       const rig = m.userData.rig;
       applyPose(rig, p, Math.min(1, alpha * dt * 60), f.H / 1.78);
       // hit flinch shake
@@ -1360,7 +1401,15 @@ function updateCamera(dt) {
   // v0.99: closer and lower, like the target art (IMG_0488): the fighters fill about three quarters of the frame height
   // between the HUD bars, camera a little below chest height looking slightly up; feet always in frame. Distance still
   // grows with separation so both fighters (and their weapon tips) stay in shot.
-  const dist = Math.max(2.5, Math.min(12, (sep * .6 + .3 + Hm * 1.12 + maxY * .6) * zoom));
+  let dist = Math.max(2.5, Math.min(12, (sep * .6 + .3 + Hm * 1.12 + maxY * .6) * zoom));
+  // v1.03 fit: never lose a fighter. The distance must hold both bodies (plus reach: weapons, a club, a kick) inside the
+  // frame's safe area horizontally and the tallest fighter's head-to-feet vertically, whatever the aspect ratio.
+  {
+    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+    const reach = .9 + Hm * .15, needW = (sep / 2 + reach) / (Math.tan(hf) * .86);
+    const needH = (Hm + maxY + .5) / (2 * Math.tan(vf) * .78);
+    dist = Math.max(dist, Math.min(24, Math.max(needW, needH) * (ctx.zoomK > .5 ? .92 : 1)));
+  }
   // lean the frame toward whoever is doing the special
   const lean = ctx.zoomK * .3 * (act[0] >= act[1] ? -1 : 1);
   mid.x += ax * lean * .5; mid.z += az * lean * .5;
@@ -1373,10 +1422,26 @@ function updateCamera(dt) {
     const u = shot.t / shot.dur;
     if (u >= 1) ctx.camShot = null;
     else if (shot.type === 'intro') {
-      const ang = (1 - u) * 1.15;   // starts off to the side (was 1.9: behind a fighter, so a giant's back filled the screen)
-      const r = 5.2 + u * (dist - 5.2);
-      const cx = Math.cos(ang) * px - Math.sin(ang) * pz, cz = Math.sin(ang) * px + Math.cos(ang) * pz;
-      target.set(mid.x + cx * r, .9 + u * .7, mid.z + cz * r); look.set(mid.x, 1.1, mid.z); k = .25;
+      // v1.03 intentional shots, timed by the sim's intro frames (not wall time, so a slow frame never leaves the camera
+      // panning after FIGHT!): P1 lead hero shot, cut to P2 lead, cut wide and settle into fight framing in 0.8 s
+      if (sim.phase !== 'intro') ctx.camShot = null;
+      else {
+        const L = sim.introLen || 105, T = sim.phaseT, settle = 48, heroes = sim.round === 1 && L > 60;
+        const h1 = Math.round((L - settle) * .5), seg = !heroes || T >= L - settle ? 2 : T < h1 ? 0 : 1;
+        if (seg !== shot.seg) { shot.seg = seg; shot.cut = true; }
+        if (seg < 2) {
+          const f = sim.f(seg), seg0 = seg === 0 ? 0 : h1, uu = (T - seg0) / Math.max(1, (seg === 0 ? h1 : L - settle - h1));
+          const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), sideK = seg === 0 ? 1 : -1;   // 3/4 front, from the camera's side
+          const dd = (2.2 + f.H * .55) * (1 - uu * .08), sdx = (px * .7 + fx * .7), sdz = (pz * .7 + fz * .7);
+          target.set(f.x + sdx * dd, f.y + f.H * .42, f.z + sdz * dd); look.set(f.x, f.y + f.H * .62, f.z); k = 1;
+        } else {
+          const u2 = Math.min(1, (T - (heroes ? L - settle : 0)) / (heroes ? settle : L)), e = 1 - (1 - u2) ** 3;
+          const from = _d.set(mid.x + px * dist * 1.35, 2.2 + Hm * .4, mid.z + pz * dist * 1.35);
+          if (shot.cut) { ctx.camPos.copy(from); ctx.camLook.copy(look); }
+          target.lerpVectors(from, target, e); k = 1;
+        }
+        if (shot.cut) { ctx.camPos.copy(target); ctx.camLook.copy(look); shot.cut = false; }
+      }
     } else if (shot.type === 'super' || shot.type === 'victory') {
       const f = sim.f(shot.side);
       const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
@@ -1406,6 +1471,13 @@ function updateCamera(dt) {
       target.set(f.x + Math.cos(ang) * 3.6, 1.0 + u * 1.2, f.z + Math.sin(ang) * 3.6); look.set(f.x, Math.max(.4, f.y + .5), f.z); k = .12;
     }
   }
+  // catch up hard when a fighter is about to leave the shot (knockback, launches, dashes), ease otherwise
+  if (!shot) {
+    camera.position.copy(ctx.camPos); camera.lookAt(ctx.camLook); camera.updateMatrixWorld();
+    let out = 0;
+    for (const f of [a, b]) for (const hy of [.05, f.H * .95]) { _q1v.set(f.x, f.y + hy, f.z).project(camera); out = Math.max(out, Math.abs(_q1v.x) - .82, _q1v.y - .72, -.92 - _q1v.y, _q1v.z > 1 ? 1 : 0); }
+    if (out > 0) k = Math.min(.45, .12 + out * 1.6);
+  }
   ctx.camPos.lerp(target, Math.min(1, k * dt * 60));
   ctx.camLook.lerp(look, Math.min(1, k * 1.4 * dt * 60));
   camera.position.copy(ctx.camPos);
@@ -1423,13 +1495,14 @@ function render(dt) {
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
   if (ctx.breakT > 0) updateStageBreak(dt);
+  if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
   updateModels(dt);
   updateGhosts(dt);
   updateCamera(dt);
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
   fx.update(dt * slow, camera);
   if (stage.colors) fx.ambient(_a.set(ctx.camLook.x, 0, ctx.camLook.z), stage);
-  if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') acts.push({ x: f.x, z: f.z, r: .9 + f.H * .25, k: 1 }); } stage.kit.setView(camera.position, ctx.camLook, acts); }
+  if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') { const gk = (ctx.grassKick && ctx.grassKick[sd === ctx.sim.sides[0] ? 0 : 1]) || 0; acts.push({ x: f.x, z: f.z, r: (.9 + f.H * .25) * (1 + gk * .6), k: 1 + gk }); } } stage.kit.setView(camera.position, ctx.camLook, acts); }
   if (stage.update) stage.update(dt, performance.now() / 1000);
   if (ctx.detail) { if (!ctx.detail.cam) ctx.detail.attachCamera(ctx.camera); ctx.detail.update(dt, performance.now() / 1000); }
   if (ctx.destruction) {
@@ -1742,5 +1815,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.02' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.03' };
 window.dispatchEvent(new Event('cw3d-ready'));

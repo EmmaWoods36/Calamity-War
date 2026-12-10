@@ -3592,6 +3592,9 @@
   try { const v = localStorage.getItem('cw.models3d'); if (v !== null) state.settings.models3d = v === '1'; } catch (err) {}
   const graphicsQuality = document.getElementById('graphicsQuality');
   try { const v = localStorage.getItem('cw.quality'); if (v) state.settings.quality = v; } catch (err) {}
+  // v1.03 frame-rate preset: 30 FPS renders every other frame; the game itself (moves, clock, intros) always runs at 60
+  try { const v = localStorage.getItem('cw.fps'); if (v) state.settings.fpsCap = Number(v); } catch (err) {}
+  { const fr = document.getElementById('frameRate'); if (fr) { fr.value = String(state.settings.fpsCap === 30 ? 30 : 60); fr.addEventListener('change', e => { state.settings.fpsCap = Number(e.target.value); try { localStorage.setItem('cw.fps', e.target.value); } catch (err) {} }); } }
   if (graphicsQuality) { graphicsQuality.value = state.settings.quality || 'high'; graphicsQuality.addEventListener('change', e => { state.settings.quality = e.target.value; try { localStorage.setItem('cw.quality', e.target.value); } catch (err) {} }); }
   const physicsLevel = document.getElementById('physicsLevel');
   try { const v = localStorage.getItem('cw.physics'); if (v !== null) state.settings.physics = +v; } catch (err) {}
@@ -4618,7 +4621,7 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'high',
+      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'high',
       helpText: help, quickIntro: !o.isTraining,   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

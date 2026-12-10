@@ -119,8 +119,17 @@ export class Destruction {
       if (p.dmg >= p.hp) this.breakProp(p, new THREE.Vector3(p.pos.x, 0, p.pos.z).normalize()); else this.chipProp(p);
     }
   }
-  chipProp(p) { if (p.kind === 'glb') return p.set.chip(p); this.fx && this.fx.dust(p.pos.clone().setY(.2), .8); for (let i = 0; i < 6; i++) this.chunk(p.pos.clone().setY(.6 + Math.random()), new THREE.Vector3((Math.random() - .5) * 4, 3 + Math.random() * 2, (Math.random() - .5) * 4), .05 + Math.random() * .06, this.rubbleGeo, this.rubbleMat); }
+  // v1.03 material sound for a prop: wood cracks (trees also shed leaves), stone crumbles; volume by impact
+  propSound(p, vol) {
+    if (!this.onSound) return;
+    const m = p.kind === 'glb' ? (p.def && p.def.material) || 'stone' : /tree|log|stump|crate|barrel|fence/.test(p.kind) ? 'wood' : 'stone';
+    const leafy = p.kind === 'tree' || (p.kind === 'glb' && p.propKind === 'tree');
+    if (m === 'wood') this.onSound('breakWood', vol, .9 + Math.random() * .2); else this.onSound('breakStone', vol, m === 'metal' || m === 'glass' ? 1.5 : m === 'ice' ? 1.3 : .9 + Math.random() * .15);
+    if (leafy) this.onSound('breakLeaves', vol * .8, .95 + Math.random() * .15);
+  }
+  chipProp(p) { this.propSound(p, .35); if (p.kind === 'glb') return p.set.chip(p); this.fx && this.fx.dust(p.pos.clone().setY(.2), .8); for (let i = 0; i < 6; i++) this.chunk(p.pos.clone().setY(.6 + Math.random()), new THREE.Vector3((Math.random() - .5) * 4, 3 + Math.random() * 2, (Math.random() - .5) * 4), .05 + Math.random() * .06, this.rubbleGeo, this.rubbleMat); }
   breakProp(p, dir) {
+    this.propSound(p, .85);
     if (p.kind === 'glb') return p.set.break(p, dir);
     p.broken = true; const kit = this.kit;
     if (p.kind === 'tree' && kit) {

@@ -174,7 +174,9 @@ export class Sim {
     if (this.phase === 'intro') {
       // the VS screen already counted 3-2-1, so round 1 goes straight from the cut to ROUND 1 -> FIGHT! (input and
       // the round timer start on that same FIGHT! frame); later rounds keep the full intro
-      const introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 105 : 170;
+      // v1.03: round 1 after the VS screen 105 frames (hero shots, then under a second into fight framing); later rounds
+      // and rematch rounds are a quick stinger (90); a fight not started from the VS screen keeps the longer intro
+      const introLen = this.introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 105 : this.round > 1 ? 90 : 170;
       if (this.phaseT === introLen - 70 && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
       if (this.phaseT >= introLen) { this.phase = 'fight'; this.phaseT = 0; a.state = b.state = 'stand'; if (this.training) this.trainingRefill(); this.emit({ t: 'announce', text: 'FIGHT!', sfx: 'fight', big: true }); }
       a.yaw = Math.atan2(b.x - a.x, b.z - a.z); b.yaw = Math.atan2(a.x - b.x, a.z - b.z);

@@ -16,7 +16,7 @@ if (q.get('prep') === '1') { const t = performance.now(); await window.CW3D.prep
 window.CW3D.start({
   root: document.getElementById('root'), base: '../', teams: [t1, t2], ai, aiLevel: q.get('lvl') || 'normal',
   stage: { id: q.get('sid') || null, url: '../assets/' + (q.get('stage') || 'bg_forest.jpg') }, roundSeconds: +(q.get('time') || 99), bestOf3: true,
-  training: q.get('training') === '1', trainingBehavior: q.get('dummy') || 'idle', dummyType: q.get('dummyType') || 'shadow', blood: q.get('blood') !== '0',
+  fpsCap: Number(q.get('fps')) || 0, training: q.get('training') === '1', trainingBehavior: q.get('dummy') || 'idle', dummyType: q.get('dummyType') || 'shadow', blood: q.get('blood') !== '0',
   helpText: 'A/D W S · J light · K heavy · L KANI · Q/E team · U throw · I ultimate · O charge · Z/X sidestep · Esc pause',
   stats: id => ({}), onResult: w => { window.result = w; }, onExit: () => {}
 });
