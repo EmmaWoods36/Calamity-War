@@ -270,6 +270,198 @@
   "mx_nico_troca_1": {
    "file": "clips/mixamo/nico/troca_1.fbx",
    "only": "nico"
+  },
+  "mx_center_block_1": {
+   "file": "clips/mixamo/Center_Block_1.fbx"
+  },
+  "mx_taunt_1": {
+   "file": "clips/mixamo/Taunt_1.fbx"
+  },
+  "mx_taunt_2": {
+   "file": "clips/mixamo/Taunt_2.fbx"
+  },
+  "mx_reaction_1": {
+   "file": "clips/mixamo/Reaction_1.fbx"
+  },
+  "mx_reaction_2": {
+   "file": "clips/mixamo/Reaction_2.fbx"
+  },
+  "mx_crouch_to_stand_1": {
+   "file": "clips/mixamo/Crouch_To_Stand_1.fbx"
+  },
+  "mx_hip_hop_dancing_3": {
+   "file": "clips/mixamo/Hip_Hop_Dancing_3.fbx"
+  },
+  "mx_silly_dancing_1": {
+   "file": "clips/mixamo/Silly_Dancing_1.fbx"
+  },
+  "mx_joyful_jump_1": {
+   "file": "clips/mixamo/Joyful_Jump_1.fbx"
+  },
+  "mx_female_standing_pose_1": {
+   "file": "clips/mixamo/Female_Standing_Pose_1.fbx"
+  },
+  "mx_receive_uppercut_to_the_face": {
+   "file": "clips/mixamo/Receive_Uppercut_To_The_Face.fbx"
+  },
+  "mx_punching": {
+   "file": "clips/mixamo/Punching.fbx"
+  },
+  "mx_body_block_1": {
+   "file": "clips/mixamo/Body_Block_1.fbx"
+  },
+  "mx_kicking": {
+   "file": "clips/mixamo/Kicking.fbx"
+  },
+  "mx_block": {
+   "file": "clips/mixamo/Block.fbx"
+  },
+  "mx_elbow_punch": {
+   "file": "clips/mixamo/Elbow_Punch.fbx"
+  },
+  "mx_taking_punch": {
+   "file": "clips/mixamo/Taking_Punch.fbx"
+  },
+  "mx_stable_sword_inward_slash": {
+   "file": "clips/mixamo/Stable_Sword_Inward_Slash.fbx"
+  },
+  "mx_hook_punch": {
+   "file": "clips/mixamo/Hook_Punch.fbx"
+  },
+  "mx_bouncing_fight_idle": {
+   "file": "clips/mixamo/Bouncing_Fight_Idle.fbx"
+  },
+  "mx_fist_fight_b": {
+   "file": "clips/mixamo/Fist_Fight_B.fbx"
+  },
+  "mx_fist_fight_b_1": {
+   "file": "clips/mixamo/Fist_Fight_B_1.fbx"
+  },
+  "mx_brutal_assassination": {
+   "file": "clips/mixamo/Brutal_Assassination.fbx"
+  },
+  "mx_side_kick": {
+   "file": "clips/mixamo/Side_Kick.fbx"
+  },
+  "mx_flying_bicycle_kick": {
+   "file": "clips/mixamo/Flying_Bicycle_Kick.fbx"
+  },
+  "mx_leg_sweep_2": {
+   "file": "clips/mixamo/Leg_Sweep_2.fbx"
+  },
+  "mx_dodging_1": {
+   "file": "clips/mixamo/Dodging_1.fbx"
+  },
+  "mx_getting_smashed": {
+   "file": "clips/mixamo/Getting_Smashed.fbx"
+  },
+  "mx_heavy_weapon_swing": {
+   "file": "clips/mixamo/Heavy_Weapon_Swing.fbx"
+  },
+  "mx_idle_1": {
+   "file": "clips/mixamo/Idle_1.fbx"
+  },
+  "mx_punching_1": {
+   "file": "clips/mixamo/Punching_1.fbx"
+  },
+  "mx_back_flip_to_uppercut": {
+   "file": "clips/mixamo/Back_Flip_To_Uppercut.fbx"
+  },
+  "mx_surprise_uppercut": {
+   "file": "clips/mixamo/Surprise_Uppercut.fbx"
+  },
+  "mx_punch_to_elbow_combo": {
+   "file": "clips/mixamo/Punch_To_Elbow_Combo.fbx"
+  },
+  "mx_shoulder_throw_aggressor": {
+   "file": "clips/mixamo/Shoulder_Throw_Aggressor.fbx"
+  },
+  "mx_warrior_idle": {
+   "file": "clips/mixamo/Warrior_Idle.fbx"
+  },
+  "mx_casting_spell": {
+   "file": "clips/mixamo/Casting_Spell.fbx",
+   "only": [
+    "semuda"
+   ]
+  },
+  "mx_wide_arm_spell_casting": {
+   "file": "clips/mixamo/Wide_Arm_Spell_Casting.fbx",
+   "only": [
+    "semuda"
+   ]
+  },
+  "mx_magic_spell_casting": {
+   "file": "clips/mixamo/Magic_Spell_Casting.fbx",
+   "only": [
+    "semuda"
+   ]
+  },
+  "mx_adv_cover_to_stand": {
+   "file": "clips/mixamo/adventure/cover_to_stand.fbx"
+  },
+  "mx_adv_cover_to_stand_2": {
+   "file": "clips/mixamo/adventure/cover_to_stand_2.fbx"
+  },
+  "mx_adv_crouched_sneaking_left": {
+   "file": "clips/mixamo/adventure/crouched_sneaking_left.fbx"
+  },
+  "mx_adv_crouched_sneaking_right": {
+   "file": "clips/mixamo/adventure/crouched_sneaking_right.fbx"
+  },
+  "mx_adv_falling_idle": {
+   "file": "clips/mixamo/adventure/falling_idle.fbx"
+  },
+  "mx_adv_falling_to_roll": {
+   "file": "clips/mixamo/adventure/falling_to_roll.fbx"
+  },
+  "mx_adv_hard_landing": {
+   "file": "clips/mixamo/adventure/hard_landing.fbx"
+  },
+  "mx_adv_idle": {
+   "file": "clips/mixamo/adventure/idle.fbx"
+  },
+  "mx_adv_idle_2": {
+   "file": "clips/mixamo/adventure/idle_2.fbx"
+  },
+  "mx_adv_idle_3": {
+   "file": "clips/mixamo/adventure/idle_3.fbx"
+  },
+  "mx_adv_idle_4": {
+   "file": "clips/mixamo/adventure/idle_4.fbx"
+  },
+  "mx_adv_idle_5": {
+   "file": "clips/mixamo/adventure/idle_5.fbx"
+  },
+  "mx_adv_jumping_up": {
+   "file": "clips/mixamo/adventure/jumping_up.fbx"
+  },
+  "mx_adv_left_cover_sneak": {
+   "file": "clips/mixamo/adventure/left_cover_sneak.fbx"
+  },
+  "mx_adv_left_turn": {
+   "file": "clips/mixamo/adventure/left_turn.fbx"
+  },
+  "mx_adv_right_cover_sneak": {
+   "file": "clips/mixamo/adventure/right_cover_sneak.fbx"
+  },
+  "mx_adv_right_turn": {
+   "file": "clips/mixamo/adventure/right_turn.fbx"
+  },
+  "mx_adv_run_to_stop": {
+   "file": "clips/mixamo/adventure/run_to_stop.fbx"
+  },
+  "mx_adv_running": {
+   "file": "clips/mixamo/adventure/running.fbx"
+  },
+  "mx_adv_stand_to_cover": {
+   "file": "clips/mixamo/adventure/stand_to_cover.fbx"
+  },
+  "mx_adv_stand_to_cover_2": {
+   "file": "clips/mixamo/adventure/stand_to_cover_2.fbx"
+  },
+  "mx_adv_walking": {
+   "file": "clips/mixamo/adventure/walking.fbx"
   }
  },
  "clips": {
@@ -650,15 +842,347 @@
   "nico_troca_1": {
    "src": "mx_nico_troca_1",
    "clip": "mixamo.com"
+  },
+  "center_block_1": {
+   "src": "mx_center_block_1",
+   "clip": "mixamo.com"
+  },
+  "taunt_1": {
+   "src": "mx_taunt_1",
+   "clip": "mixamo.com"
+  },
+  "taunt_2": {
+   "src": "mx_taunt_2",
+   "clip": "mixamo.com"
+  },
+  "reaction_1": {
+   "src": "mx_reaction_1",
+   "clip": "mixamo.com"
+  },
+  "reaction_2": {
+   "src": "mx_reaction_2",
+   "clip": "mixamo.com"
+  },
+  "crouch_to_stand_1": {
+   "src": "mx_crouch_to_stand_1",
+   "clip": "mixamo.com"
+  },
+  "hip_hop_dancing_3": {
+   "src": "mx_hip_hop_dancing_3",
+   "clip": "mixamo.com"
+  },
+  "silly_dancing_1": {
+   "src": "mx_silly_dancing_1",
+   "clip": "mixamo.com"
+  },
+  "joyful_jump_1": {
+   "src": "mx_joyful_jump_1",
+   "clip": "mixamo.com"
+  },
+  "female_standing_pose_1": {
+   "src": "mx_female_standing_pose_1",
+   "clip": "mixamo.com"
+  },
+  "receive_uppercut_to_the_face": {
+   "src": "mx_receive_uppercut_to_the_face",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.0
+   ],
+   "fit": "hitstun",
+   "note": "head snaps back: high hits"
+  },
+  "punching": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.72
+   },
+   "note": "left straight, peaks at .57 s"
+  },
+  "body_block_1": {
+   "src": "mx_body_block_1",
+   "clip": "mixamo.com"
+  },
+  "kicking": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.4
+   },
+   "note": "left roundhouse, foot peaks at 1.23 s"
+  },
+  "block": {
+   "src": "mx_block",
+   "clip": "mixamo.com"
+  },
+  "elbow_punch": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com"
+  },
+  "taking_punch": {
+   "src": "mx_taking_punch",
+   "clip": "mixamo.com",
+   "range": [
+    0.25,
+    1.15
+   ],
+   "fit": "hitstun",
+   "note": "body shot fold: mid hits"
+  },
+  "stable_sword_inward_slash": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com"
+  },
+  "hook_punch": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "note": "right hook, peaks at 1.0 s"
+  },
+  "bouncing_fight_idle": {
+   "src": "mx_bouncing_fight_idle",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "bouncing boxer stance"
+  },
+  "fist_fight_b": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com"
+  },
+  "fist_fight_b_1": {
+   "src": "mx_fist_fight_b_1",
+   "clip": "mixamo.com"
+  },
+  "brutal_assassination": {
+   "src": "mx_brutal_assassination",
+   "clip": "mixamo.com"
+  },
+  "side_kick": {
+   "src": "mx_side_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.86
+   },
+   "note": "right side kick, foot peaks at .7 s"
+  },
+  "flying_bicycle_kick": {
+   "src": "mx_flying_bicycle_kick",
+   "clip": "mixamo.com"
+  },
+  "leg_sweep_2": {
+   "src": "mx_leg_sweep_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.05
+   },
+   "note": "right-leg sweep"
+  },
+  "dodging_1": {
+   "src": "mx_dodging_1",
+   "clip": "mixamo.com"
+  },
+  "getting_smashed": {
+   "src": "mx_getting_smashed",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    2.27
+   ],
+   "note": "KO: knocked off the feet, lands on the back, stays down"
+  },
+  "heavy_weapon_swing": {
+   "src": "mx_heavy_weapon_swing",
+   "clip": "mixamo.com"
+  },
+  "idle_1": {
+   "src": "mx_idle_1",
+   "clip": "mixamo.com"
+  },
+  "punching_1": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "note": "left jab, lead hand peaks at .57 s"
+  },
+  "back_flip_to_uppercut": {
+   "src": "mx_back_flip_to_uppercut",
+   "clip": "mixamo.com"
+  },
+  "surprise_uppercut": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com"
+  },
+  "punch_to_elbow_combo": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com"
+  },
+  "shoulder_throw_aggressor": {
+   "src": "mx_shoulder_throw_aggressor",
+   "clip": "mixamo.com",
+   "range": [
+    3.2,
+    5.3
+   ],
+   "fit": 34,
+   "note": "load onto the back, over the shoulder, slam: fitted to the 36-frame standard throw"
+  },
+  "warrior_idle": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com"
+  },
+  "casting_spell": {
+   "src": "mx_casting_spell",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 5.63
+   },
+   "note": "Semuda only: long channel"
+  },
+  "wide_arm_spell_casting": {
+   "src": "mx_wide_arm_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.83,
+    "recover": 1.6
+   },
+   "note": "Semuda only: arms flung wide"
+  },
+  "magic_spell_casting": {
+   "src": "mx_magic_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.17,
+    "recover": 2.45
+   },
+   "note": "Semuda only: gather and thrust"
+  },
+  "adv_cover_to_stand": {
+   "src": "mx_adv_cover_to_stand",
+   "clip": "mixamo.com"
+  },
+  "adv_cover_to_stand_2": {
+   "src": "mx_adv_cover_to_stand_2",
+   "clip": "mixamo.com"
+  },
+  "adv_crouched_sneaking_left": {
+   "src": "mx_adv_crouched_sneaking_left",
+   "clip": "mixamo.com"
+  },
+  "adv_crouched_sneaking_right": {
+   "src": "mx_adv_crouched_sneaking_right",
+   "clip": "mixamo.com"
+  },
+  "adv_falling_idle": {
+   "src": "mx_adv_falling_idle",
+   "clip": "mixamo.com"
+  },
+  "adv_falling_to_roll": {
+   "src": "mx_adv_falling_to_roll",
+   "clip": "mixamo.com"
+  },
+  "adv_hard_landing": {
+   "src": "mx_adv_hard_landing",
+   "clip": "mixamo.com"
+  },
+  "adv_idle": {
+   "src": "mx_adv_idle",
+   "clip": "mixamo.com"
+  },
+  "adv_idle_2": {
+   "src": "mx_adv_idle_2",
+   "clip": "mixamo.com"
+  },
+  "adv_idle_3": {
+   "src": "mx_adv_idle_3",
+   "clip": "mixamo.com"
+  },
+  "adv_idle_4": {
+   "src": "mx_adv_idle_4",
+   "clip": "mixamo.com"
+  },
+  "adv_idle_5": {
+   "src": "mx_adv_idle_5",
+   "clip": "mixamo.com"
+  },
+  "adv_jumping_up": {
+   "src": "mx_adv_jumping_up",
+   "clip": "mixamo.com"
+  },
+  "adv_left_cover_sneak": {
+   "src": "mx_adv_left_cover_sneak",
+   "clip": "mixamo.com"
+  },
+  "adv_left_turn": {
+   "src": "mx_adv_left_turn",
+   "clip": "mixamo.com"
+  },
+  "adv_right_cover_sneak": {
+   "src": "mx_adv_right_cover_sneak",
+   "clip": "mixamo.com"
+  },
+  "adv_right_turn": {
+   "src": "mx_adv_right_turn",
+   "clip": "mixamo.com"
+  },
+  "adv_run_to_stop": {
+   "src": "mx_adv_run_to_stop",
+   "clip": "mixamo.com"
+  },
+  "adv_running": {
+   "src": "mx_adv_running",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "Action Adventure Pack run cycle, 4.75 m/s at 1x"
+  },
+  "adv_stand_to_cover": {
+   "src": "mx_adv_stand_to_cover",
+   "clip": "mixamo.com"
+  },
+  "adv_stand_to_cover_2": {
+   "src": "mx_adv_stand_to_cover_2",
+   "clip": "mixamo.com"
+  },
+  "adv_walking": {
+   "src": "mx_adv_walking",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "Action Adventure Pack walk cycle, 1.8 m/s at 1x"
+  },
+  "getting_smashed_down": {
+   "src": "mx_getting_smashed",
+   "clip": "mixamo.com",
+   "hold": 2.2,
+   "note": "lying still (last frame of Getting Smashed)"
   }
  },
  "sets": {
   "default": {
    "guard": "body_block",
    "crouch_guard": "center_block",
-   "hit": "reaction",
+   "hit": [
+    "reaction",
+    "reaction_1"
+   ],
    "getup": "zombie_stand_up",
-   "victory": "joyful_jump"
+   "victory": "joyful_jump",
+   "hit_high": "receive_uppercut_to_the_face",
+   "hit_mid": "taking_punch",
+   "ko": "getting_smashed",
+   "down": "getting_smashed_down",
+   "throw": "shoulder_throw_aggressor"
   },
   "sports_celebrate": {
    "walkout": [
@@ -678,7 +1202,10 @@
     "capoeira",
     "rumba_dancing",
     "salsa_dancing",
-    "excited"
+    "excited",
+    "hip_hop_dancing_3",
+    "silly_dancing_1",
+    "joyful_jump_1"
    ],
    "lose": "defeated",
    "taunt": "taunt",
@@ -701,36 +1228,70 @@
     "hip_hop_dancing_1",
     "hip_hop_dancing_2",
     "hip_hop_dancing_4",
-    "hip_hop_dancing_5"
+    "hip_hop_dancing_5",
+    "hip_hop_dancing_3"
    ]
   },
   "blade": {
    "guard": null,
    "crouch_guard": null,
-   "_note": "weapon styles keep their hand-keyed weapon guards"
+   "_note": "weapon styles keep their hand-keyed weapon guards",
+   "idle": null,
+   "anim:jab": null,
+   "anim:cross": null,
+   "anim:hook": null,
+   "anim:roundhouse": null,
+   "anim:sweep": null
   },
   "iaido": {
    "guard": null,
    "crouch_guard": null,
-   "_note": "weapon styles keep their hand-keyed weapon guards"
+   "_note": "weapon styles keep their hand-keyed weapon guards",
+   "idle": null,
+   "anim:jab": null,
+   "anim:cross": null,
+   "anim:hook": null,
+   "anim:roundhouse": null,
+   "anim:sweep": null
   },
   "dual_blade": {
    "guard": null,
    "crouch_guard": null,
-   "_note": "weapon styles keep their hand-keyed weapon guards"
+   "_note": "weapon styles keep their hand-keyed weapon guards",
+   "idle": null,
+   "anim:jab": null,
+   "anim:cross": null,
+   "anim:hook": null,
+   "anim:roundhouse": null,
+   "anim:sweep": null
   },
   "staff": {
    "guard": null,
    "crouch_guard": null,
-   "_note": "weapon styles keep their hand-keyed weapon guards"
+   "_note": "weapon styles keep their hand-keyed weapon guards",
+   "idle": null,
+   "anim:jab": null,
+   "anim:cross": null,
+   "anim:hook": null,
+   "anim:roundhouse": null,
+   "anim:sweep": null
   },
   "saber": {
    "guard": null,
    "crouch_guard": null,
-   "_note": "weapon styles keep their hand-keyed weapon guards"
+   "_note": "weapon styles keep their hand-keyed weapon guards",
+   "idle": null,
+   "anim:jab": null,
+   "anim:cross": null,
+   "anim:hook": null,
+   "anim:roundhouse": null,
+   "anim:sweep": null
   },
   "brawler": {
-   "intro": "taunt"
+   "intro": [
+    "taunt",
+    "taunt_1"
+   ]
   },
   "kickboxer": {
    "intro": "taunt"
@@ -765,13 +1326,81 @@
    "move:roundhouse": "nico_chapa_2"
   },
   "semuda": {
-   "_note": "spell-casting clips go here when delivered"
+   "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
+   "move:glassGaze": "magic_spell_casting",
+   "move:shadowGrasp": "magic_spell_casting",
+   "move:labNightmare": "casting_spell",
+   "move:blackDust": "casting_spell",
+   "move:charmNebula": "wide_arm_spell_casting",
+   "move:oblivion": "wide_arm_spell_casting",
+   "move:crystalBurst": "wide_arm_spell_casting"
+  },
+  "striker": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "_note": "v1.11 force pass (Aaron: punches need more force): Mixamo strikes on the shared normals, timed to each move's frame data"
+  },
+  "brute": {
+   "idle": "bouncing_fight_idle",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "punching",
+   "anim:roundhouse": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "_note": "v1.11 force pass (Aaron: punches need more force): Mixamo strikes on the shared normals, timed to each move's frame data"
+  },
+  "sports_move": {
+   "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
+   "run": "adv_running",
+   "walk": "adv_walking",
+   "idle": null,
+   "guard": null,
+   "crouch_guard": null,
+   "hit": null,
+   "getup": null,
+   "victory": null
   }
  },
  "_rules": {
-  "magic": "Any magic / spell-casting clip belongs to Semuda only (Amber, 2026-12-10). None delivered yet.",
+  "magic": "Any magic / spell-casting clip belongs to Semuda only (Amber, 2026-12-10). Delivered v1.11: Casting Spell, Wide Arm Spell Casting, Magic Spell Casting.",
   "hiphop": "Hip-hop dances are Calamity Sports victory celebrations, not fighting-game victories (Amber, 2026-12-10).",
   "capoeira_pack": "The Capoeira Pack clips (nico_*) are Nico's only.",
   "adult_only": "Suggestive dances only for confirmed adults (sets.sports_celebrate.adultOnly)."
+ },
+ "_unassigned": {
+  "_note": "In the library, not wired to anything yet - each needs a home Aaron agrees with.",
+  "paired": [
+   "brutal_assassination (attacker half only - needs the victim clip to look real)",
+   "fist_fight_b (choreographed exchange, moves 1.1 m)"
+  ],
+  "weapons": [
+   "stable_sword_inward_slash",
+   "heavy_weapon_swing"
+  ],
+  "flashy": [
+   "flying_bicycle_kick",
+   "back_flip_to_uppercut",
+   "surprise_uppercut",
+   "punch_to_elbow_combo",
+   "elbow_punch"
+  ],
+  "other": [
+   "block",
+   "body_block_1",
+   "center_block_1",
+   "dodging_1",
+   "idle_1",
+   "warrior_idle",
+   "crouch_to_stand_1",
+   "female_standing_pose_1",
+   "taunt_2 (same motion as taunt_1)",
+   "reaction_2 (same motion as reaction_1)",
+   "fist_fight_b_1 (same as fist_fight_b)"
+  ],
+  "adventure_pack": "adv_* - idles, turns, run to stop, jump/fall/land, falling to roll, cover and sneaking; run + walk are used by Sports"
  }
 }

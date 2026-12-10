@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
+import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 
 export { THREE, POSES, applyPose, lerpPose, meshIndexReady, updateGLB, lookFor };
 
@@ -17,6 +18,7 @@ export function makeAthlete(scene, id, side) {
 export function loadAthlete(a) {
   const e = glbEntry(a.id);
   if (!e) { a.ready = true; a.noRig = true; a.model.visible = true; return Promise.resolve(); }
+  warmLocomotion();
   return loadGLB(a.id, e, 10).then(g => { attachGLB(a.model, g, e, a.H); hideWeapons(a); a.ready = true; a.model.visible = true; })
     .catch(err => { console.error('[sports] rig failed', a.id, err); a.ready = true; a.noRig = true; a.model.visible = true; });
 }
@@ -26,10 +28,27 @@ export function hideWeapons(a) {
 }
 export function boneOf(a, key) { const G = a.model.userData.glb; return (G && G.B && G.B[key]) || a.model.userData.rig.all[key]; }
 export function handWorld(a, side = 'R', out = new THREE.Vector3()) { return boneOf(a, 'hand' + side).getWorldPosition(out); }
-export function poseAthlete(a, pose, alpha = .35) {
+export function poseAthlete(a, pose, alpha = .35, free = false) {
   applyPose(a.model.userData.rig, pose, alpha, a.H / 1.78);
   a.model.position.set(a.p.x, a.y, a.p.z); a.model.rotation.y = a.yaw;
-  a.model.updateMatrixWorld(true); if (a.model.userData.glb) updateGLB(a.model);
+  a.model.updateMatrixWorld(true); locomote(a, free);
+}
+// v1.11 real run/walk cycles (Action Adventure Pack) for athletes moving freely: no ball in hand, not shooting or swinging,
+// on the ground and heading where they face. The clip plays at the athlete's actual speed so feet plant; anything else
+// (dribbling, shooting, shuffling on defence, swings, whoops) stays on the procedural sport poses, with a crossfade between.
+// Clip reference speeds come from the pack's own root travel: running 4.75 m/s, walking 1.8 m/s.
+let warm = null;
+export function warmLocomotion() {   // load the run/walk takes with the rigs, so the first sprint already has them
+  return warm || (warm = loadLibrary().then(() => Promise.all(['adv_running', 'adv_walking'].map(k => LIB.man.clips[k] && loadSource(LIB.man.clips[k].src)))));
+}
+export function locomote(a, free) {
+  if (!a.model.userData.glb) return;
+  const spd = Math.hypot(a.v.x, a.v.z), fwd = spd > .01 ? (a.v.x * Math.sin(a.yaw) + a.v.z * Math.cos(a.yaw)) / spd : 0;
+  const go = free && a.y === 0 && spd > 1.1 && fwd > .7 && a.whoopsAt == null;
+  if (!go && !a.anim) { updateGLB(a.model); return; }
+  const anim = a.anim || (a.anim = new AnimGraph(a.model, 'sports_move', {}));
+  const st = !go ? 'sport_pose' : spd > 3 ? 'run' : 'walk', rate = st === 'run' ? Math.min(1.45, Math.max(.7, spd / 4.75)) : Math.min(1.6, Math.max(.6, spd / 1.8));
+  anim.update({ state: 'stand' }, 1 / 60, null, { state: st, rate, procedural: !go, curl: 'relaxed' });
 }
 
 // a racket that follows the right hand bone every frame (not parented to the skinned bone, so the GLB's scale can't skew it)

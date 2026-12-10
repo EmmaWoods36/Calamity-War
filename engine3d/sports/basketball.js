@@ -18,7 +18,7 @@ import * as THREE from 'three';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
-import { makeEnv, whoops, whoopsPose, placeWhoops } from './common.js';
+import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
 const COURT = { halfW: 7.5, depth: 14, rimY: 3.05, rimZ: 1.575, rimR: .225, boardZ: 1.2, boardHalfW: .9, boardY0: 2.9, boardY1: 3.95, arcR: 6.0, laneHalfW: 2.45, ftZ: 5.8 };
@@ -637,7 +637,8 @@ function animate(pl) {
   whoopsPose(pl, p, ctx.t);
   const rig = pl.model.userData.rig; applyPose(rig, p, .35, pl.H / 1.78);
   pl.model.position.set(pl.p.x, pl.y, pl.p.z); pl.model.rotation.y = pl.yaw;
-  pl.model.updateMatrixWorld(true); if (pl.model.userData.glb) updateGLB(pl.model);
+  pl.model.updateMatrixWorld(true);
+  locomote(pl, !hasBall && !pl.shot && pl.state !== 'contest' && !(pl.reachT > 0) && !(ctx.phase === 'dead'));
   pl.ring.position.set(pl.p.x, .012, pl.p.z); pl.ring.visible = hasBall; pl.ring.material.opacity = .55 + .3 * Math.sin(ctx.t * 6);
 }
 

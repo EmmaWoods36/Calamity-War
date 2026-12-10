@@ -416,7 +416,7 @@ function loop(now) {
 }
 function draw(dt) {
   const c = ctx, bl = c.ball;
-  c.pl.forEach(a => { poseAthlete(a, poseFor(a), .4); followHand(a, a.racket); });
+  c.pl.forEach(a => { poseAthlete(a, poseFor(a), .4, !a.swing || a.swing.t > .7); followHand(a, a.racket); });
   bl.mesh.position.copy(bl.p); bl.shadow.position.set(bl.p.x, .008, bl.p.z); const sc = Math.max(.5, 1.4 - bl.p.y * .2); bl.shadow.scale.set(sc, sc, sc);
   bl.markT = Math.max(0, bl.markT - dt * 1.2); bl.marker.material.opacity = bl.markT * .9; bl.marker.scale.setScalar(1 + (1 - bl.markT) * 1.5);
   const pos = bl.trail.geometry.attributes.position; for (let i = 0; i < 10; i++) { const h = bl.hist[Math.min(i, bl.hist.length - 1)] || bl.p; pos.setXYZ(i, h.x, h.y, h.z); } pos.needsUpdate = true;

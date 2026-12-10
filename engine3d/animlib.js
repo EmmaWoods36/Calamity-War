@@ -248,20 +248,22 @@ export function loadSource(srcId) {
     .catch(err => { console.error('[CW3D anim] source failed', srcId, url, err); return null; });
   LIB.loading.set(srcId, p); return p;
 }
+// the named take, or the only take in the file (Mixamo exports are all 'mixamo.com', other packs are not)
+function clipOf(rec, C) { return rec.clips.get(C.clip) || (rec.clips.size === 1 ? rec.clips.values().next().value : null); }
 // frames (60 fps) for moves whose library clip is marked "timing": "clip": startup = contact key, active = contact..recover
 export function clipTimings(id, arch, style) {
   if (!LIB.ready) return null;
   const set = setFor(id, arch, style), out = {};
   for (const [k, cid] of Object.entries(set)) {
     if (!k.startsWith('move:')) continue; const C = LIB.man.clips[cid]; if (!C || C.timing !== 'clip' || !C.keys) continue;
-    const rec = LIB.src.get(C.src), clip = rec && rec.clips.get(C.clip); if (!clip) continue;
+    const rec = LIB.src.get(C.src), clip = rec && clipOf(rec, C); if (!clip) continue;
     const c = C.keys.contact, r = C.keys.recover ?? c + .08, d = clip.duration;
     out[k.slice(5)] = [Math.round(c * 60), Math.max(1, Math.round((r - c) * 60)), Math.max(2, Math.round((d - r) * 60))];
   }
   return Object.keys(out).length ? out : null;
 }
 export function preloadFor(id, arch, style) {
-  return loadLibrary().then(() => { const set = setFor(id, arch, style); const srcs = new Set(Object.values(set).map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
+  return loadLibrary().then(() => { const set = setFor(id, arch, style); const srcs = new Set(Object.values(set).flat().map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
 }
 
 // a private copy of a source skeleton for one fighter (clips are sampled on it, then read as a DirPose)
@@ -313,17 +315,22 @@ export class AnimGraph {
   constructor(model, id, look = {}) {
     this.model = model; this.id = id; this.arch = look.arch || ''; this.style = look.style2 || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
+    this.nth = {}; this.lastState = ''; this.rate = 1;
     this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
     loadLibrary().then(() => { this.set = setFor(id, this.arch, this.style); });
   }
   clipFor(state, f) {
     if (!this.set) return null;
     const mv = state === 'attack' ? f.move : null;
-    const id = (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
+    // styled grabs (knee, coil, slams, air) keep their own hand-keyed motion; the library throw is the standard one
+    if (state === 'throw' && f.grab && f.grab.style) return null;
+    let id = (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
       (state === 'attack' ? this.set[attackClass(f)] : this.set[BROADER[state]]);
+    // v1.11: a list means variety - each new entry into the state takes the next clip (hit 1 looks different from hit 2)
+    if (Array.isArray(id)) id = id[(this.nth[state] || 0) % id.length];
     const C = id && LIB.man.clips[id]; if (!C) return null;
     const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); return null; }
-    const clip = rec.clips.get(C.clip); if (!clip) return null;
+    const clip = clipOf(rec, C); if (!clip) return null;
     let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
     return { C, clip, sr };
   }
@@ -342,7 +349,7 @@ export class AnimGraph {
     if (C.hold !== undefined) return Math.min(d, C.hold);
     if (C.fit === 'hitstun') { const u = (f.t || 0) / Math.max(1, (f.t || 0) + (f.hitstun || 0)); return r0 + Math.min(1, u) * (r1 - r0); }
     if (typeof C.fit === 'number') return r0 + Math.min(1, (f.t || 0) / C.fit) * (r1 - r0);
-    this.clock += dt * (C.speed || 1);
+    this.clock += dt * (C.speed || 1) * this.rate;
     return C.loop ? r0 + this.clock % (r1 - r0) : Math.min(r0 + this.clock, r1);
   }
   curlFor(state, f) {
@@ -355,6 +362,8 @@ export class AnimGraph {
   // per render frame, after the procedural rig has been posed for this frame
   update(f, dt, followWeapons, opts = {}) {
     const state = opts.state || animState(f);
+    if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
+    this.rate = opts.rate || 1;   // sports: locomotion clips play at the athlete's real ground speed
     const c = opts.procedural ? null : this.clipFor(state, f);
     const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
