@@ -1,0 +1,37 @@
+{
+  "_source": "Aaron's entry / victory taglines, sent by Amber 2026-12-10. Subtitles only until voice actors are cast. 'dir' is Aaron's delivery note for the voice actor and is not shown on screen.",
+  "_flags": {
+    "diastre.entry": "Incomplete in Aaron's list ('make things interesting before you're ...'). Not shown until Aaron finishes the line.",
+    "mammon.entry": "Aaron wrote 'Shine (Japanese)'. Shown as the Japanese word with its meaning; confirm the wording with Aaron."
+  },
+  "lines": {
+    "rai":        { "entry": "Ready to catch these hands?", "victory": "BTA gang" },
+    "nico":       { "entry": "Watch me clutch this", "victory": "Aura" },
+    "adrian":     { "entry": "Let's hurry this up", "victory": "Aight time to roll up" },
+    "malachai":   { "entry": "Man do I feel bad for you", "victory": "Try an easier opponent next time…like a bug…or a stick" },
+    "raijin":     { "entry": "This new generation is soft", "victory": "Is that the best you can do?" },
+    "shanti":     { "entry": "This'll be easy", "victory": "Baddie baddie shot o'clock" },
+    "tenganisha": { "entry": "Your fate is sealed", "victory": "Who's laughing now" },
+    "roger":      { "entry": "Square up", "victory": "Learn how to box" },
+    "semuda":     { "entry": "Wanna play with me?", "victory": "Too bad" },
+    "dammo":      { "entry": "I think I'll add you to my experiments", "victory": "We'll use your corpse as a vessel" },
+    "diego":      { "entry": "Bring it", "entryDir": "with attitude", "victory": "How should I finish you off?" },
+    "mani":       { "entry": "Have you said your prayers to your god?", "victory": "Hmph" },
+    "akila":      { "entry": "[giggles] I'll win", "victory": "[yawns] Time for manga and a snack" },
+    "rikku":      { "entry": "Now that you've seen me I can't let you live", "victory": "I'm just a girl" },
+    "michelle":   { "entry": "No one will keep me from being with my boo", "victory": "Nico were you watching?!" },
+    "miwa":       { "entry": "I'm just a girl", "victory": "Clock it" },
+    "nikki":      { "entry": "Go down easy for me…Kay?", "victory": "I really appreciate it" },
+    "awar_aries": { "entry": "Get down or lay down!!", "victory": "Say something now!!", "victoryDir": "taunting" },
+    "pierre":     { "entry": "Lord Awar's will is absolute", "victory": "I must return to my master's side" },
+    "goro":       { "entry": "I'll mollywop you", "victory": "Rest in hell" },
+    "mammon":     { "entry": "死ね (Shine) — \"Die\"", "victory": "[laughs]" },
+    "baburu":     { "entry": "I've got things to do, apologize and I might let you go", "victory": "I told you to apologize…idiot" },
+    "rose":       { "entry": "I don't like violence, let's just pretend ok?", "victory": "Sorry about that" },
+    "shinichi":   { "entry": "I'll end this in an instant", "victory": "With this power I'll take over my clan" },
+    "daisuke":    { "entry": "Uuulllltimate poweeerrrr", "victory": "I did it" },
+    "yuta":       { "entry": "Mess around and find out", "victory": "I told ya!!!" },
+    "akira":      { "entry": "Let's get this over with", "entryDir": "unamused / bored", "victory": "As expected" },
+    "diastre":    { "entry": null, "entryDraft": "make things interesting before you're", "victory": "[maniacal laugh]" }
+  }
+}

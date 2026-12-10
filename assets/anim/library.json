@@ -1,5 +1,761 @@
 {
-  "sources": {},
-  "clips": {},
-  "sets": { "default": {} }
+ "_readme": "Clip library. Sets resolve fighter id -> movement style -> arch -> default. Clip options: hold (s), range [a,b] (s), fit ('hitstun' or frames), loop, keys {contact, recover} for attacks, root:'keep'. A null in a set keeps the hand-keyed animation. 'sports_*' sets are registered for Calamity Sports and are not used by the fighting game. 'only' on a source = clips that belong to one character.",
+ "sources": {
+  "mx_body_block": {
+   "file": "clips/mixamo/Body_Block.fbx"
+  },
+  "mx_boxing": {
+   "file": "clips/mixamo/Boxing.fbx"
+  },
+  "mx_capoeira": {
+   "file": "clips/mixamo/Capoeira.fbx"
+  },
+  "mx_catwalk_walk_turn_180_tight": {
+   "file": "clips/mixamo/Catwalk_Walk_Turn_180_Tight.fbx"
+  },
+  "mx_center_block": {
+   "file": "clips/mixamo/Center_Block.fbx"
+  },
+  "mx_crouch_to_stand": {
+   "file": "clips/mixamo/Crouch_To_Stand.fbx"
+  },
+  "mx_dancing": {
+   "file": "clips/mixamo/Dancing.fbx"
+  },
+  "mx_dancing_twerk": {
+   "file": "clips/mixamo/Dancing_Twerk.fbx"
+  },
+  "mx_defeated": {
+   "file": "clips/mixamo/Defeated.fbx"
+  },
+  "mx_dodging": {
+   "file": "clips/mixamo/Dodging.fbx"
+  },
+  "mx_excited": {
+   "file": "clips/mixamo/Excited.fbx"
+  },
+  "mx_female_standing_pose": {
+   "file": "clips/mixamo/Female_Standing_Pose.fbx"
+  },
+  "mx_flying_knee_punch_combo": {
+   "file": "clips/mixamo/Flying_Knee_Punch_Combo.fbx"
+  },
+  "mx_headbutt": {
+   "file": "clips/mixamo/Headbutt.fbx"
+  },
+  "mx_hip_hop_dancing": {
+   "file": "clips/mixamo/Hip_Hop_Dancing.fbx"
+  },
+  "mx_hip_hop_dancing_1": {
+   "file": "clips/mixamo/Hip_Hop_Dancing_1.fbx"
+  },
+  "mx_hip_hop_dancing_2": {
+   "file": "clips/mixamo/Hip_Hop_Dancing_2.fbx"
+  },
+  "mx_hip_hop_dancing_4": {
+   "file": "clips/mixamo/Hip_Hop_Dancing_4.fbx"
+  },
+  "mx_hip_hop_dancing_5": {
+   "file": "clips/mixamo/Hip_Hop_Dancing_5.fbx"
+  },
+  "mx_hurricane_kick": {
+   "file": "clips/mixamo/Hurricane_Kick.fbx"
+  },
+  "mx_idle": {
+   "file": "clips/mixamo/Idle.fbx"
+  },
+  "mx_illegal_elbow_punch": {
+   "file": "clips/mixamo/Illegal_Elbow_Punch.fbx"
+  },
+  "mx_joyful_jump": {
+   "file": "clips/mixamo/Joyful_Jump.fbx"
+  },
+  "mx_jumping_down": {
+   "file": "clips/mixamo/Jumping_Down.fbx"
+  },
+  "mx_mutant_punch": {
+   "file": "clips/mixamo/Mutant_Punch.fbx"
+  },
+  "mx_punching_bag": {
+   "file": "clips/mixamo/Punching_Bag.fbx"
+  },
+  "mx_reaction": {
+   "file": "clips/mixamo/Reaction.fbx"
+  },
+  "mx_rumba_dancing": {
+   "file": "clips/mixamo/Rumba_Dancing.fbx"
+  },
+  "mx_salsa_dancing": {
+   "file": "clips/mixamo/Salsa_Dancing.fbx"
+  },
+  "mx_silly_dancing": {
+   "file": "clips/mixamo/Silly_Dancing.fbx"
+  },
+  "mx_sitting_laughing": {
+   "file": "clips/mixamo/Sitting_Laughing.fbx"
+  },
+  "mx_situp_to_idle": {
+   "file": "clips/mixamo/Situp_To_Idle.fbx"
+  },
+  "mx_snatch": {
+   "file": "clips/mixamo/Snatch.fbx"
+  },
+  "mx_standing_up": {
+   "file": "clips/mixamo/Standing_Up.fbx"
+  },
+  "mx_start_walking": {
+   "file": "clips/mixamo/Start_Walking.fbx"
+  },
+  "mx_strut_walking": {
+   "file": "clips/mixamo/Strut_Walking.fbx"
+  },
+  "mx_taunt": {
+   "file": "clips/mixamo/Taunt.fbx"
+  },
+  "mx_zombie_stand_up": {
+   "file": "clips/mixamo/Zombie_Stand_Up.fbx"
+  },
+  "mx_nico_armada": {
+   "file": "clips/mixamo/nico/armada.fbx",
+   "only": "nico"
+  },
+  "mx_nico_armada_to_esquiva": {
+   "file": "clips/mixamo/nico/armada_to_esquiva.fbx",
+   "only": "nico"
+  },
+  "mx_nico_au": {
+   "file": "clips/mixamo/nico/au.fbx",
+   "only": "nico"
+  },
+  "mx_nico_au_to_role": {
+   "file": "clips/mixamo/nico/au_to_role.fbx",
+   "only": "nico"
+  },
+  "mx_nico_bencao": {
+   "file": "clips/mixamo/nico/bencao.fbx",
+   "only": "nico"
+  },
+  "mx_nico_capoeira": {
+   "file": "clips/mixamo/nico/capoeira.fbx",
+   "only": "nico"
+  },
+  "mx_nico_capoeira_2": {
+   "file": "clips/mixamo/nico/capoeira_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_capoeira_3": {
+   "file": "clips/mixamo/nico/capoeira_3.fbx",
+   "only": "nico"
+  },
+  "mx_nico_chapa_2": {
+   "file": "clips/mixamo/nico/chapa_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_chapa_giratoria": {
+   "file": "clips/mixamo/nico/chapa_giratoria.fbx",
+   "only": "nico"
+  },
+  "mx_nico_chapa_giratoria_2": {
+   "file": "clips/mixamo/nico/chapa_giratoria_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_chapaeu_de_couro": {
+   "file": "clips/mixamo/nico/chapaeu_de_couro.fbx",
+   "only": "nico"
+  },
+  "mx_nico_esquiva_1": {
+   "file": "clips/mixamo/nico/esquiva_1.fbx",
+   "only": "nico"
+  },
+  "mx_nico_esquiva_2": {
+   "file": "clips/mixamo/nico/esquiva_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_esquiva_3": {
+   "file": "clips/mixamo/nico/esquiva_3.fbx",
+   "only": "nico"
+  },
+  "mx_nico_esquiva_4": {
+   "file": "clips/mixamo/nico/esquiva_4.fbx",
+   "only": "nico"
+  },
+  "mx_nico_esquiva_5": {
+   "file": "clips/mixamo/nico/esquiva_5.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_backward": {
+   "file": "clips/mixamo/nico/ginga_backward.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_forward": {
+   "file": "clips/mixamo/nico/ginga_forward.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_sideways_1": {
+   "file": "clips/mixamo/nico/ginga_sideways_1.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_sideways_2": {
+   "file": "clips/mixamo/nico/ginga_sideways_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_sideways_to_au": {
+   "file": "clips/mixamo/nico/ginga_sideways_to_au.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_variation_1": {
+   "file": "clips/mixamo/nico/ginga_variation_1.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_variation_2": {
+   "file": "clips/mixamo/nico/ginga_variation_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_ginga_variation_3": {
+   "file": "clips/mixamo/nico/ginga_variation_3.fbx",
+   "only": "nico"
+  },
+  "mx_nico_macaco_side": {
+   "file": "clips/mixamo/nico/macaco_side.fbx",
+   "only": "nico"
+  },
+  "mx_nico_martelo_2": {
+   "file": "clips/mixamo/nico/martelo_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_martelo_3": {
+   "file": "clips/mixamo/nico/martelo_3.fbx",
+   "only": "nico"
+  },
+  "mx_nico_martelo_do_chau": {
+   "file": "clips/mixamo/nico/martelo_do_chau.fbx",
+   "only": "nico"
+  },
+  "mx_nico_martelo_do_chau_sem_mao": {
+   "file": "clips/mixamo/nico/martelo_do_chau_sem_mao.fbx",
+   "only": "nico"
+  },
+  "mx_nico_meia_lua_de_compasso": {
+   "file": "clips/mixamo/nico/meia_lua_de_compasso.fbx",
+   "only": "nico"
+  },
+  "mx_nico_meia_lua_de_compasso_back": {
+   "file": "clips/mixamo/nico/meia_lua_de_compasso_back.fbx",
+   "only": "nico"
+  },
+  "mx_nico_meia_lua_de_frente": {
+   "file": "clips/mixamo/nico/meia_lua_de_frente.fbx",
+   "only": "nico"
+  },
+  "mx_nico_pontera": {
+   "file": "clips/mixamo/nico/pontera.fbx",
+   "only": "nico"
+  },
+  "mx_nico_queshada_1": {
+   "file": "clips/mixamo/nico/queshada_1.fbx",
+   "only": "nico"
+  },
+  "mx_nico_queshada_2": {
+   "file": "clips/mixamo/nico/queshada_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_rasteira_1": {
+   "file": "clips/mixamo/nico/rasteira_1.fbx",
+   "only": "nico"
+  },
+  "mx_nico_rasteira_2": {
+   "file": "clips/mixamo/nico/rasteira_2.fbx",
+   "only": "nico"
+  },
+  "mx_nico_troca_1": {
+   "file": "clips/mixamo/nico/troca_1.fbx",
+   "only": "nico"
+  }
+ },
+ "clips": {
+  "body_block": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "hold": 1.2,
+   "note": "standing guard: hands at head height"
+  },
+  "boxing": {
+   "src": "mx_boxing",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "Roger intro"
+  },
+  "capoeira": {
+   "src": "mx_capoeira",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "catwalk_walk_turn_180_tight": {
+   "src": "mx_catwalk_walk_turn_180_tight",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "center_block": {
+   "src": "mx_center_block",
+   "clip": "mixamo.com",
+   "hold": 0.44,
+   "note": "crouching guard"
+  },
+  "crouch_to_stand": {
+   "src": "mx_crouch_to_stand",
+   "clip": "mixamo.com"
+  },
+  "dancing": {
+   "src": "mx_dancing",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "dancing_twerk": {
+   "src": "mx_dancing_twerk",
+   "clip": "mixamo.com",
+   "loop": true,
+   "adultOnly": true,
+   "note": "Calamity Sports only; confirmed adults only (see sets.sports_celebrate.adultOnly)"
+  },
+  "defeated": {
+   "src": "mx_defeated",
+   "clip": "mixamo.com"
+  },
+  "dodging": {
+   "src": "mx_dodging",
+   "clip": "mixamo.com"
+  },
+  "excited": {
+   "src": "mx_excited",
+   "clip": "mixamo.com",
+   "note": "spare victory"
+  },
+  "female_standing_pose": {
+   "src": "mx_female_standing_pose",
+   "clip": "mixamo.com"
+  },
+  "flying_knee_punch_combo": {
+   "src": "mx_flying_knee_punch_combo",
+   "clip": "mixamo.com"
+  },
+  "headbutt": {
+   "src": "mx_headbutt",
+   "clip": "mixamo.com"
+  },
+  "hip_hop_dancing": {
+   "src": "mx_hip_hop_dancing",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "hip_hop_dancing_1": {
+   "src": "mx_hip_hop_dancing_1",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "hip_hop_dancing_2": {
+   "src": "mx_hip_hop_dancing_2",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "hip_hop_dancing_4": {
+   "src": "mx_hip_hop_dancing_4",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "hip_hop_dancing_5": {
+   "src": "mx_hip_hop_dancing_5",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "hurricane_kick": {
+   "src": "mx_hurricane_kick",
+   "clip": "mixamo.com"
+  },
+  "idle": {
+   "src": "mx_idle",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "illegal_elbow_punch": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com"
+  },
+  "joyful_jump": {
+   "src": "mx_joyful_jump",
+   "clip": "mixamo.com",
+   "note": "default victory"
+  },
+  "jumping_down": {
+   "src": "mx_jumping_down",
+   "clip": "mixamo.com",
+   "note": "spare: stage-break landing (Shun brief)"
+  },
+  "mutant_punch": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.32,
+    "recover": 0.45
+   },
+   "note": "heavy-style power punch"
+  },
+  "punching_bag": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com"
+  },
+  "reaction": {
+   "src": "mx_reaction",
+   "clip": "mixamo.com",
+   "range": [
+    0.15,
+    1.15
+   ],
+   "fit": "hitstun",
+   "note": "generic hit reaction, spread over each hit's stun"
+  },
+  "rumba_dancing": {
+   "src": "mx_rumba_dancing",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "salsa_dancing": {
+   "src": "mx_salsa_dancing",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "silly_dancing": {
+   "src": "mx_silly_dancing",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "sitting_laughing": {
+   "src": "mx_sitting_laughing",
+   "clip": "mixamo.com",
+   "note": "Mammon victory ([laughs])"
+  },
+  "situp_to_idle": {
+   "src": "mx_situp_to_idle",
+   "clip": "mixamo.com"
+  },
+  "snatch": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com"
+  },
+  "standing_up": {
+   "src": "mx_standing_up",
+   "clip": "mixamo.com"
+  },
+  "start_walking": {
+   "src": "mx_start_walking",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "strut_walking": {
+   "src": "mx_strut_walking",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "taunt": {
+   "src": "mx_taunt",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    2.6
+   ],
+   "note": "intro taunt (unarmed styles)"
+  },
+  "zombie_stand_up": {
+   "src": "mx_zombie_stand_up",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    2.6
+   ],
+   "fit": 20,
+   "note": "getup, squeezed into the sim's 20-frame getup"
+  },
+  "nico_armada": {
+   "src": "mx_nico_armada",
+   "clip": "mixamo.com"
+  },
+  "nico_armada_to_esquiva": {
+   "src": "mx_nico_armada_to_esquiva",
+   "clip": "mixamo.com"
+  },
+  "nico_au": {
+   "src": "mx_nico_au",
+   "clip": "mixamo.com",
+   "note": "cartwheel: side roll"
+  },
+  "nico_au_to_role": {
+   "src": "mx_nico_au_to_role",
+   "clip": "mixamo.com"
+  },
+  "nico_bencao": {
+   "src": "mx_nico_bencao",
+   "clip": "mixamo.com"
+  },
+  "nico_capoeira": {
+   "src": "mx_nico_capoeira",
+   "clip": "mixamo.com"
+  },
+  "nico_capoeira_2": {
+   "src": "mx_nico_capoeira_2",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_capoeira_3": {
+   "src": "mx_nico_capoeira_3",
+   "clip": "mixamo.com"
+  },
+  "nico_chapa_2": {
+   "src": "mx_nico_chapa_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "note": "roundhouse normal (right foot)"
+  },
+  "nico_chapa_giratoria": {
+   "src": "mx_nico_chapa_giratoria",
+   "clip": "mixamo.com"
+  },
+  "nico_chapa_giratoria_2": {
+   "src": "mx_nico_chapa_giratoria_2",
+   "clip": "mixamo.com"
+  },
+  "nico_chapaeu_de_couro": {
+   "src": "mx_nico_chapaeu_de_couro",
+   "clip": "mixamo.com"
+  },
+  "nico_esquiva_1": {
+   "src": "mx_nico_esquiva_1",
+   "clip": "mixamo.com"
+  },
+  "nico_esquiva_2": {
+   "src": "mx_nico_esquiva_2",
+   "clip": "mixamo.com"
+  },
+  "nico_esquiva_3": {
+   "src": "mx_nico_esquiva_3",
+   "clip": "mixamo.com",
+   "hold": 0.9,
+   "note": "low dodge: crouch guard"
+  },
+  "nico_esquiva_4": {
+   "src": "mx_nico_esquiva_4",
+   "clip": "mixamo.com"
+  },
+  "nico_esquiva_5": {
+   "src": "mx_nico_esquiva_5",
+   "clip": "mixamo.com"
+  },
+  "nico_ginga_backward": {
+   "src": "mx_nico_ginga_backward",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_forward": {
+   "src": "mx_nico_ginga_forward",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_sideways_1": {
+   "src": "mx_nico_ginga_sideways_1",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_sideways_2": {
+   "src": "mx_nico_ginga_sideways_2",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_sideways_to_au": {
+   "src": "mx_nico_ginga_sideways_to_au",
+   "clip": "mixamo.com"
+  },
+  "nico_ginga_variation_1": {
+   "src": "mx_nico_ginga_variation_1",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_variation_2": {
+   "src": "mx_nico_ginga_variation_2",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_ginga_variation_3": {
+   "src": "mx_nico_ginga_variation_3",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "nico_macaco_side": {
+   "src": "mx_nico_macaco_side",
+   "clip": "mixamo.com"
+  },
+  "nico_martelo_2": {
+   "src": "mx_nico_martelo_2",
+   "clip": "mixamo.com"
+  },
+  "nico_martelo_3": {
+   "src": "mx_nico_martelo_3",
+   "clip": "mixamo.com"
+  },
+  "nico_martelo_do_chau": {
+   "src": "mx_nico_martelo_do_chau",
+   "clip": "mixamo.com"
+  },
+  "nico_martelo_do_chau_sem_mao": {
+   "src": "mx_nico_martelo_do_chau_sem_mao",
+   "clip": "mixamo.com"
+  },
+  "nico_meia_lua_de_compasso": {
+   "src": "mx_nico_meia_lua_de_compasso",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "note": "Capoeira Kick special (right heel)"
+  },
+  "nico_meia_lua_de_compasso_back": {
+   "src": "mx_nico_meia_lua_de_compasso_back",
+   "clip": "mixamo.com"
+  },
+  "nico_meia_lua_de_frente": {
+   "src": "mx_nico_meia_lua_de_frente",
+   "clip": "mixamo.com"
+  },
+  "nico_pontera": {
+   "src": "mx_nico_pontera",
+   "clip": "mixamo.com"
+  },
+  "nico_queshada_1": {
+   "src": "mx_nico_queshada_1",
+   "clip": "mixamo.com"
+  },
+  "nico_queshada_2": {
+   "src": "mx_nico_queshada_2",
+   "clip": "mixamo.com"
+  },
+  "nico_rasteira_1": {
+   "src": "mx_nico_rasteira_1",
+   "clip": "mixamo.com"
+  },
+  "nico_rasteira_2": {
+   "src": "mx_nico_rasteira_2",
+   "clip": "mixamo.com"
+  },
+  "nico_troca_1": {
+   "src": "mx_nico_troca_1",
+   "clip": "mixamo.com"
+  }
+ },
+ "sets": {
+  "default": {
+   "guard": "body_block",
+   "crouch_guard": "center_block",
+   "hit": "reaction",
+   "getup": "zombie_stand_up",
+   "victory": "joyful_jump"
+  },
+  "sports_celebrate": {
+   "walkout": [
+    "strut_walking",
+    "start_walking",
+    "catwalk_walk_turn_180_tight"
+   ],
+   "pose": "female_standing_pose",
+   "celebrate": [
+    "silly_dancing",
+    "hip_hop_dancing",
+    "hip_hop_dancing_1",
+    "hip_hop_dancing_2",
+    "hip_hop_dancing_4",
+    "hip_hop_dancing_5",
+    "dancing",
+    "capoeira",
+    "rumba_dancing",
+    "salsa_dancing",
+    "excited"
+   ],
+   "lose": "defeated",
+   "taunt": "taunt",
+   "adultOnly": {
+    "clips": [
+     "dancing_twerk"
+    ],
+    "ids": [
+     "semuda",
+     "miwa",
+     "rose",
+     "baburu",
+     "mahje",
+     "esther"
+    ],
+    "rule": "Never for anyone under 18 or with an unconfirmed age. Ids are the confirmed adults; add only with Aaron's confirmation."
+   }
+  },
+  "blade": {
+   "guard": null,
+   "crouch_guard": null,
+   "_note": "weapon styles keep their hand-keyed weapon guards"
+  },
+  "iaido": {
+   "guard": null,
+   "crouch_guard": null,
+   "_note": "weapon styles keep their hand-keyed weapon guards"
+  },
+  "dual_blade": {
+   "guard": null,
+   "crouch_guard": null,
+   "_note": "weapon styles keep their hand-keyed weapon guards"
+  },
+  "staff": {
+   "guard": null,
+   "crouch_guard": null,
+   "_note": "weapon styles keep their hand-keyed weapon guards"
+  },
+  "saber": {
+   "guard": null,
+   "crouch_guard": null,
+   "_note": "weapon styles keep their hand-keyed weapon guards"
+  },
+  "brawler": {
+   "intro": "taunt"
+  },
+  "kickboxer": {
+   "intro": "taunt"
+  },
+  "agile": {
+   "intro": "taunt"
+  },
+  "heavy": {
+   "intro": "taunt",
+   "anim:power": "mutant_punch"
+  },
+  "mercenary": {
+   "intro": "taunt"
+  },
+  "roger": {
+   "intro": "boxing"
+  },
+  "mammon": {
+   "victory": "sitting_laughing"
+  },
+  "nico": {
+   "inherit": "dual_blade",
+   "idle": "nico_ginga_variation_3",
+   "walk_forward": "nico_ginga_forward",
+   "walk_back": "nico_ginga_backward",
+   "sidestep": "nico_ginga_sideways_1",
+   "roll_side": "nico_au",
+   "crouch_guard": "nico_esquiva_3",
+   "intro": "nico_ginga_variation_1",
+   "victory": "nico_capoeira",
+   "move:capoeira": "nico_meia_lua_de_compasso",
+   "move:roundhouse": "nico_chapa_2"
+  }
+ }
 }

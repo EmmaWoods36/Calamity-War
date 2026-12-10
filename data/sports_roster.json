@@ -1,0 +1,8 @@
+{
+  "_note": "Calamity Sports roster rules. Sports is still a placeholder hub (Basketball / Tennis doors); the full Sports write-up is coming from Amber, Aaron and Shun. This file records decisions so far.",
+  "includeFightingRoster": true,
+  "extraPlayable": {
+    "esther": { "reason": "Aaron, 2026-12-10: \"make her playable then\" (Sports only). Still cutscene-only in the fighting game.", "fighting": false }
+  },
+  "animations": "assets/anim/library.json -> sets.sports_celebrate (walkouts, celebrations, lose, taunt). Adult-only clips are limited to the ids listed there."
+}

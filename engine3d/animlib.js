@@ -336,8 +336,14 @@ export class AnimGraph {
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
       return mf < s ? (mf / Math.max(1, s)) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.min(1, (mf - s - a) / Math.max(1, r)) * (d - tr);
     }
-    this.clock += dt * (c.C.speed || 1);
-    return c.C.loop ? this.clock % d : Math.min(this.clock, d);
+    // v1.06 clip options: "hold": seconds (a held pose, e.g. guard), "range": [a, b] (play only that slice),
+    // "fit": "hitstun" (spread the slice over this hit's actual stun) or a frame count (spread it over that many frames)
+    const C = c.C, r0 = C.range ? C.range[0] : 0, r1 = C.range ? Math.min(d, C.range[1]) : d;
+    if (C.hold !== undefined) return Math.min(d, C.hold);
+    if (C.fit === 'hitstun') { const u = (f.t || 0) / Math.max(1, (f.t || 0) + (f.hitstun || 0)); return r0 + Math.min(1, u) * (r1 - r0); }
+    if (typeof C.fit === 'number') return r0 + Math.min(1, (f.t || 0) / C.fit) * (r1 - r0);
+    this.clock += dt * (C.speed || 1);
+    return C.loop ? r0 + this.clock % (r1 - r0) : Math.min(r0 + this.clock, r1);
   }
   curlFor(state, f) {
     if (this.armed) return 'grip';

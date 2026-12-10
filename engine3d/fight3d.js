@@ -11,6 +11,10 @@ import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attac
 import { AnimGraph, preloadFor, clipTimings } from './animlib.js';
 import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
+// v1.06: Aaron's entry / victory taglines, shown as subtitles until voice actors are cast (data/taglines.json)
+let TAGLINES = null;
+const taglinesReady = fetch(new URL('../data/taglines.json', import.meta.url).href).then(r => r.ok ? r.json() : null).then(j => { TAGLINES = j && j.lines || {}; }).catch(() => { TAGLINES = {}; });
+function tagline(id, kind) { const L = TAGLINES && (TAGLINES[id] || TAGLINES[String(id).replace(/_.*$/, '')]); return L && L[kind] || ''; }
 import { Destruction } from './destruction.js';
 import { hasLook } from './characters3d.js';
 import { setKitQuality } from './stagekit.js';
@@ -38,7 +42,7 @@ const KEYMAPS = [
   { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
 ];
 const keys = new Set();
-function onKeyDown(e) { const k = e.key.toLowerCase(); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
+function onKeyDown(e) { const k = e.key.toLowerCase(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
 function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
 function readKeys(map) {
   const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k)) ? 1 : 0; return r;
@@ -134,6 +138,7 @@ class HUD {
     this.cutinEl = el('div', 'cw3d-cutin', this.root); this.cutinArt = el('div', 'art', this.cutinEl); this.cutinText = el('div', 'txt', this.cutinEl);
     this.bannerEl = el('div', 'cw3d-banner', this.root);
     this.announce = el('div', 'cw3d-announce', this.root);
+    this.sub = el('div', 'cw3d-subtitle', this.root); this.sub.setAttribute('aria-live', 'polite');
     this.flash = el('div', 'cw3d-flash', this.root);
     this.vignette = el('div', 'cw3d-vignette', this.root);
     this.speed = el('div', 'cw3d-speedlines', this.root);
@@ -257,6 +262,12 @@ class HUD {
   banner(title, sub, color) {
     const b = this.bannerEl; b.classList.remove('on'); void b.offsetWidth; b.style.setProperty('--aura', color || '#fff');
     b.innerHTML = `<small>${sub || ''}</small><b>${title}</b>`; b.classList.add('on'); clearTimeout(this.bannerT); this.bannerT = setTimeout(() => b.classList.remove('on'), 2200);
+  }
+  // v1.06 lower-third subtitle: speaker name in their colour, then the line
+  subtitle(name, text, color, secs = 2.5) {
+    const b = this.sub; clearTimeout(this.subT); if (!text) { b.classList.remove('on'); return; }
+    b.innerHTML = ''; const n = el('b', '', b, name); n.style.color = color || '#fff'; el('span', '', b, text);
+    b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); this.subT = setTimeout(() => b.classList.remove('on'), secs * 1000);
   }
   say(text, big = false, frames = 70) {
     this.announce.textContent = text; this.announce.classList.remove('on'); void this.announce.offsetWidth;
@@ -591,6 +602,8 @@ function loop(now) {
       while (ctx.acc >= STEP && n < 15) {
         ctx.acc -= STEP; n++;
         const inputs = [0, 1].map(s => gatherInput(s));
+        // v1.06: a pad (or key) attack press during the round-1 hero shots skips to the settle shot (offline only)
+        if (sim.phase === 'intro' && !ctx.net) { const pr = [0, 1].some(s => !ctx.brains[s] && (inputs[s].light || inputs[s].heavy)); if (pr && !ctx.skipHeld && sim.skipIntro()) ctx.hud.subtitle('', ''); ctx.skipHeld = pr; }
         sim.step(inputs);
         if (ctx.net && ctx.net.role === 'host') hostBroadcast();
         handleEvents(sim.events.splice(0));
@@ -848,7 +861,8 @@ function handleEvents(evs) {
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
       case 'round': ctx.breaksThisRound = 0; ctx.firstStrike = false; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
         ctx.camShot = { type: 'intro', t: 0, dur: 99 }; break;   // v1.03: driven by the sim's intro clock (updateCamera), ends on the FIGHT! frame
-      case 'victory': ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8); break;
+      case 'victory': { ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8);
+        const w = sim.f(e.s), line = tagline(w.id, 'victory'); if (line) { setTimeout(() => ctx && ctx.hud.subtitle(w.name, line, w.aura || w.color, 3.2), 450); } break; }
       case 'matchEnd':
         if (!ctx.ended) { ctx.ended = true; const cb = cfg.onResult; const w = e.winner; setTimeout(() => { cb && cb(w); }, 900); }
         break;
@@ -1469,11 +1483,15 @@ function updateCamera(dt) {
     else if (shot.type === 'intro') {
       // v1.03 intentional shots, timed by the sim's intro frames (not wall time, so a slow frame never leaves the camera
       // panning after FIGHT!): P1 lead hero shot, cut to P2 lead, cut wide and settle into fight framing in 0.8 s
-      if (sim.phase !== 'intro') ctx.camShot = null;
+      if (sim.phase !== 'intro') { ctx.camShot = null; ctx.hud.subtitle('', ''); }
       else {
         const L = sim.introLen || 105, T = sim.phaseT, settle = 48, heroes = sim.round === 1 && L > 60;
         const h1 = Math.round((L - settle) * .5), seg = !heroes || T >= L - settle ? 2 : T < h1 ? 0 : 1;
-        if (seg !== shot.seg) { shot.seg = seg; shot.cut = true; }
+        if (seg !== shot.seg) {
+          shot.seg = seg; shot.cut = true;
+          if (seg < 2 && heroes) { const f = sim.f(seg); ctx.hud.subtitle(f.name, tagline(f.id, 'entry'), f.aura || f.color, 8); }   // cleared on the next cut
+          else ctx.hud.subtitle('', '');
+        }
         if (seg < 2) {
           const f = sim.f(seg), seg0 = seg === 0 ? 0 : h1, uu = (T - seg0) / Math.max(1, (seg === 0 ? h1 : L - settle - h1));
           const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), sideK = seg === 0 ? 1 : -1;   // 3/4 front, from the camera's side
@@ -1860,5 +1878,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.05' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.06' };
 window.dispatchEvent(new Event('cw3d-ready'));

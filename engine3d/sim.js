@@ -177,8 +177,10 @@ export class Sim {
       // the round timer start on that same FIGHT! frame); later rounds keep the full intro
       // v1.03: round 1 after the VS screen 105 frames (hero shots, then under a second into fight framing); later rounds
       // and rematch rounds are a quick stinger (90); a fight not started from the VS screen keeps the longer intro
-      const introLen = this.introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 105 : this.round > 1 ? 90 : 170;
-      if (this.phaseT === introLen - 70 && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
+      // v1.06: round 1 is 225 frames (3.75 s) so each lead's hero shot holds long enough to read their entry line;
+      // any attack button skips straight to the settle shot (skipIntro), so it never feels slower than before
+      const introLen = this.introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 225 : this.round > 1 ? 90 : 170;
+      if (this.phaseT === introLen - (introLen === 225 ? 46 : 70) && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
       if (this.phaseT >= introLen) { this.phase = 'fight'; this.phaseT = 0; a.state = b.state = 'stand'; if (this.training) this.trainingRefill(); this.emit({ t: 'announce', text: 'FIGHT!', sfx: 'fight', big: true }); }
       a.yaw = Math.atan2(b.x - a.x, b.z - a.z); b.yaw = Math.atan2(a.x - b.x, a.z - b.z);
       return;
@@ -358,6 +360,8 @@ export class Sim {
   }
 
   // ================================================================ input helpers
+  // v1.06: offline intro skip (round 1 hero shots only): jump to the wide settle shot before FIGHT!
+  skipIntro() { if (this.phase === 'intro' && this.round === 1 && this.introLen > 200 && this.phaseT < this.introLen - 48) { this.phaseT = this.introLen - 48; return true; } return false; }
   dirCode(inp) { const v = inp.up ? 1 : inp.down ? -1 : 0, h = inp.fwd ? 1 : inp.back ? -1 : 0; return 5 + h + v * 3; }
   recordDir(f, inp) {
     const d = this.dirCode(inp);
