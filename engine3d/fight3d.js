@@ -1860,5 +1860,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.04' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.05' };
 window.dispatchEvent(new Event('cw3d-ready'));

@@ -335,18 +335,24 @@
       "id": "goro",
       "name": "Goro Voss",
       "role": "roster",
-      "height_imperial": "5'7\"",
-      "height_inches": 67,
-      "height_cm": 170.18,
-      "height_m": 1.7018,
-      "height_status": "recovered_june_chart",
+      "height_imperial": "7'6\"",
+      "height_inches": 90,
+      "height_cm": 228.6,
+      "height_m": 2.286,
+      "height_status": "aaron_confirmed_giant_value_provisional",
       "age_recovered_chart": 14,
       "age_prototype": 14,
-      "notes": "",
-      "canonical_height_inches": 67,
-      "canonical_height_m": 1.7018,
+      "notes": "2026-12-10: Aaron (by phone, via Amber) confirmed this fighter is huge (Broly / Kingdom Hearts Large Body reference); exact value pending Aaron, this is a provisional giant height.",
+      "canonical_height_inches": 90,
+      "canonical_height_m": 2.286,
       "estimated_height_inches": null,
-      "estimated_height_m": null
+      "estimated_height_m": null,
+      "height_history": [
+        {
+          "value": "5'7\"",
+          "source": "recovered_june_chart"
+        }
+      ]
     },
     {
       "id": "mammon",
@@ -369,35 +375,47 @@
       "id": "dante_aries",
       "name": "Dante Aries",
       "role": "roster",
-      "height_imperial": "7'2\"",
-      "height_inches": 86,
-      "height_cm": 218.44,
-      "height_m": 2.1844,
-      "height_status": "recovered_june_chart",
+      "height_imperial": "8'4\"",
+      "height_inches": 100,
+      "height_cm": 254.0,
+      "height_m": 2.54,
+      "height_status": "aaron_confirmed_giant_value_provisional",
       "age_recovered_chart": 42,
       "age_prototype": 42,
-      "notes": "",
-      "canonical_height_inches": 86,
-      "canonical_height_m": 2.1844,
+      "notes": "2026-12-10: Aaron (by phone, via Amber) confirmed this fighter is huge (Broly / Kingdom Hearts Large Body reference); exact value pending Aaron, this is a provisional giant height.",
+      "canonical_height_inches": 100,
+      "canonical_height_m": 2.54,
       "estimated_height_inches": null,
-      "estimated_height_m": null
+      "estimated_height_m": null,
+      "height_history": [
+        {
+          "value": "7'2\"",
+          "source": "recovered_june_chart"
+        }
+      ]
     },
     {
       "id": "diastre",
       "name": "Diastre",
       "role": "roster",
-      "height_imperial": "6'2\"",
-      "height_inches": 74,
-      "height_cm": 187.96,
-      "height_m": 1.8796,
-      "height_status": "recovered_june_chart",
+      "height_imperial": "7'10\"",
+      "height_inches": 94,
+      "height_cm": 238.76,
+      "height_m": 2.3876,
+      "height_status": "aaron_confirmed_giant_value_provisional",
       "age_recovered_chart": null,
       "age_prototype": null,
-      "notes": "Age unknown; height recovered.",
-      "canonical_height_inches": 74,
-      "canonical_height_m": 1.8796,
+      "notes": "Age unknown; height recovered. 2026-12-10: Aaron (by phone, via Amber) confirmed this fighter is huge (Broly / Kingdom Hearts Large Body reference); exact value pending Aaron, this is a provisional giant height.",
+      "canonical_height_inches": 94,
+      "canonical_height_m": 2.3876,
       "estimated_height_inches": null,
-      "estimated_height_m": null
+      "estimated_height_m": null,
+      "height_history": [
+        {
+          "value": "6'2\"",
+          "source": "recovered_june_chart"
+        }
+      ]
     },
     {
       "id": "nox_aries",

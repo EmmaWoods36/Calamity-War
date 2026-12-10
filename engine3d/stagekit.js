@@ -437,7 +437,7 @@ export function buildKit(state, env) {
     for (const p of scatter(Math.round(2600 * K), 0, ARENA_R + .8, () => true)) {
       const d = laneD(p.x, p.z), clump = N.fbm(p.x * .55, p.z * .55, 2);
       let keep, sc;
-      if (d < -.35) { keep = rng() < .05 + Math.max(0, clump) * .08; sc = .08 + rng() * .07; }                   // trampled lane: a stray tuft
+      if (d < -.35) { keep = rng() < .13 + Math.max(0, clump) * .12; sc = .07 + rng() * .07; }                   // trampled lane: a stray tuft
       else if (d < 1.1) { keep = rng() < .45 + (d + .35) * .35 + clump * .3; sc = .16 + (d + .35) * .09 + rng() * .1; }  // ragged edge, spilling in
       else { keep = clump > -.28 && rng() < .9; sc = .3 + rng() * .2 + Math.max(0, clump) * .25; }               // thick beside the lane
       if (!keep) continue;
@@ -489,6 +489,37 @@ export function buildKit(state, env) {
     const stumpGeo = new THREE.CylinderGeometry(.42, .55, 1, 10, 2); stumpGeo.translate(0, .5, 0);
     const stumps = scatter(Math.round(10 * K + 3), ARENA_R + 1.5, 20, (x, z) => okSpot(x, z, ARENA_R + 1.2, 3)).map(p => ({ x: p.x, y: height(p.x, p.z) - .05, z: p.z, ry: rng() * 6.28, sx: .8 + rng() * .6, sy: .4 + rng() * 1, sz: .8 + rng() * .6 }));
     kit.stumps = instanced(stumpGeo, barkMat, stumps, QUALITY !== 'low');
+    // v1.05 small ground detail the fight camera actually sees: 3D fallen leaves (curled, autumn and olive tones, densest at
+    // the lane margins, a scatter in the lane), twigs, and pale mushroom clusters at roots, logs and stumps
+    const laneD = kit.laneD || (() => 2);
+    const leafShape = new THREE.Shape(); leafShape.moveTo(0, -.5); leafShape.quadraticCurveTo(.42, -.1, 0, .5); leafShape.quadraticCurveTo(-.42, -.1, 0, -.5);
+    const leafGeo = new THREE.ShapeGeometry(leafShape, 3); { const P = leafGeo.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, P.getX(i) * P.getX(i) * .55 + Math.abs(P.getY(i)) * .08); leafGeo.computeVertexNormals(); }
+    leafGeo.rotateX(-Math.PI / 2);
+    const leafMat = new THREE.MeshStandardMaterial({ roughness: .88, side: THREE.DoubleSide });
+    const leafTones = ['#6e3f17', '#8a5521', '#5d4b1d', '#7a3816', '#9a6c2a', '#4f4a22', '#3e3a1a'].map(c => new THREE.Color(c));
+    const leaves = [];
+    for (const p of scatter(Math.round(3600 * K + 400), 0, ARENA_R + 6, () => true)) {
+      const d = laneD(p.x, p.z), keep = d < -.5 ? .62 : d < 1.4 ? .95 : .6; if (rng() > keep) continue;
+      const sc = .085 + rng() * .085; leaves.push({ x: p.x, y: height(p.x, p.z) + .006 + rng() * .01, z: p.z, ry: rng() * 6.28, rx: (rng() - .5) * .35, rz: (rng() - .5) * .35, sx: sc, sy: sc, sz: sc * (1.3 + rng() * .5), color: leafTones[Math.floor(rng() * leafTones.length)].clone().multiplyScalar(.75 + rng() * .45) });
+    }
+    kit.leaves3d = instanced(leafGeo, leafMat, leaves, false);
+    // fine gravel worked into the trampled lane
+    const grit = []; for (const p of scatter(Math.round(700 * K + 100), 0, ARENA_R + 1, () => true)) { if (laneD(p.x, p.z) > .4 || rng() < .25) continue; const g2 = .012 + rng() * .022; grit.push({ x: p.x, y: height(p.x, p.z) - g2 * .3, z: p.z, ry: rng() * 6.28, rx: rng(), sx: g2 * (1 + rng()), sy: g2 * .6, sz: g2 }); }
+    kit.gravel = instanced(rockGeos[3], rockMat, grit, false);
+    const twigGeo = new THREE.CylinderGeometry(.5, .7, 1, 4, 1); twigGeo.rotateZ(Math.PI / 2);
+    const twigs = [];
+    for (const p of scatter(Math.round(260 * K + 40), 0, ARENA_R + 5, () => true)) { const d = laneD(p.x, p.z); if (d < -.7 && rng() < .7) continue;
+      const L = .18 + rng() * .5, r = .008 + rng() * .01; twigs.push({ x: p.x, y: height(p.x, p.z) + r, z: p.z, ry: rng() * 6.28, rz: (rng() - .5) * .1, sx: L, sy: r * 2, sz: r * 2 }); }
+    kit.twigs = instanced(twigGeo, barkMat, twigs, false);
+    const capGeo = new THREE.SphereGeometry(1, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), stemGeo = new THREE.CylinderGeometry(.32, .4, 1, 6, 1); stemGeo.translate(0, .5, 0);
+    const capMat = new THREE.MeshStandardMaterial({ color: '#d8c8b0', roughness: .7, emissive: '#1a1410' }), stemMat = new THREE.MeshStandardMaterial({ color: '#e6dccb', roughness: .85 });
+    const caps = [], stems = [], spots = [...stumps.map(t => ({ x: t.x, z: t.z, r: .7 })), ...logs.map(t => ({ x: t.x, z: t.z, r: 1.2 }))];
+    for (let i = 0; i < Math.round(26 * K + 8) && spots.length; i++) {
+      const sp = spots[Math.floor(rng() * spots.length)], n = 2 + Math.floor(rng() * 4), a0 = rng() * 6.28;
+      for (let k = 0; k < n; k++) { const a = a0 + (rng() - .5) * 1.4, rr = sp.r + rng() * .35, x = sp.x + Math.cos(a) * rr, z = sp.z + Math.sin(a) * rr, h = .04 + rng() * .07, w = .025 + rng() * .035, y = height(x, z);
+        stems.push({ x, y: y - .005, z, ry: 0, rz: (rng() - .5) * .25, sx: w * .5, sy: h, sz: w * .5 }); caps.push({ x, y: y + h - .004, z, ry: rng() * 6.28, rz: (rng() - .5) * .3, sx: w, sy: w * (.5 + rng() * .35), sz: w, color: new THREE.Color().setScalar(.7 + rng() * .35) }); }
+    }
+    if (caps.length) { kit.mushStems = instanced(stemGeo, stemMat, stems, false); kit.mushCaps = instanced(capGeo, capMat, caps, false); }
   }
 
   // ---- per frame: wind, fighters parting the grass, camera-line dissolve
