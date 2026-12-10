@@ -338,7 +338,9 @@ function start(cfg) {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => stageEnv(scene, st), cfg.stage?.id);
+  // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
+  const ready0 = { v: false };
+  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id);
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false });
@@ -410,6 +412,10 @@ function start(cfg) {
   window.addEventListener('keydown', onCtrlKey);
   window.addEventListener('resize', onResize); onResize();
   running = true;
+  // v1.04 arena gate: a dark cover (and a held sim) until the stage reports ready; no bare floor on a cold start
+  ctx.stageReady = ready0.v; ctx.holdSim = !ready0.v; ctx.holdSince = performance.now();
+  if (!ready0.v) { const cv = document.createElement('div'); cv.className = 'cw3d-arenacover'; cv.innerHTML = '<span>Preparing the arena…</span>'; root.appendChild(cv); }
+  prewarmLinked(cfg.stage?.id);
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
 }
@@ -467,6 +473,22 @@ function tryStageBreak(kind, e) {
   fade.className = 'cw3d-breakfade ' + (kind === 'below' ? 'down' : 'side'); void fade.offsetWidth; fade.classList.add('go');
   return true;
 }
+// v1.04 arena gating: while the stage is loading the fight does not run (sim held, cover up); a stuck load gives up after
+// 8 s and shows the arena anyway rather than hanging (logged), so a fight can never wait forever
+function arenaReady() {
+  const c = ctx; if (!c) return; c.stageReady = true; c.holdSim = false;
+  const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
+  const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
+}
+function checkArenaHold() {
+  const c = ctx; if (!c || !c.holdSim) return;
+  if (performance.now() - (c.holdSince || 0) > 8000) { console.warn('[CW3D] arena still loading after 8 s - revealing anyway'); arenaReady(); }
+}
+// warm the browser cache with the paintings of the areas a stage break can lead to, so the hold is usually invisible
+function prewarmLinked(here) {
+  const L = STAGE_LINKS[here]; if (!L || !ctx) return;
+  for (const to of Object.values(L)) { try { const u = stageInfo(ctx.cfg, to).url; if (u) { const im = new Image(); im.decoding = 'async'; im.src = u; } } catch (e) {} }
+}
 function updateStageBreak(dt) {
   const c = ctx; if (!c || !(c.breakT > 0)) return;
   c.breakT -= dt;
@@ -475,8 +497,13 @@ function updateStageBreak(dt) {
     const info = stageInfo(c.cfg, c.breakTo);
     c.detail && c.detail.dispose(); c.stage.dispose && c.stage.dispose();
     if (c.destruction) { c.destruction.dispose(); c.destruction = new Destruction(c.scene, c.fx, c.cfg.quality || 'high'); c.destruction.onLand = k => { c.camShake = Math.max(c.camShake, k); }; c.destruction.onSound = (k, v, r) => c.audio && c.audio.play(k, v, r); }
-    c.stage = buildStage(c.scene, info.url, st => stageEnv(c.scene, st), c.breakTo);
+    // v1.04: hold the cover (and the fight) until the destination is built, then reveal it; stage name updates with it
+    c.stageReady = false; c.holdSim = true; c.holdSince = performance.now();
+    const fade = c.root.querySelector('.cw3d-breakfade'); if (fade) fade.classList.add('hold');
+    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo);
     c.stageId = c.breakTo;
+    if (c.hud.stageName) c.hud.stageName.textContent = info.name;
+    prewarmLinked(c.breakTo);
     c.detail = buildDetail(c.scene, c.stage, { off: c.cfg.stageDetail === false }); c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
     c.sprites.flat().forEach(sp => sp && sp.base.copy(c.stage.spriteTint || new THREE.Color('#fff')));
     c.fx.clearAll && c.fx.clearAll();
@@ -560,6 +587,7 @@ function loop(now) {
     } else {
       ctx.acc += dt;
       let n = 0;
+      checkArenaHold(); if (ctx.holdSim) ctx.acc = 0;
       while (ctx.acc >= STEP && n < 15) {
         ctx.acc -= STEP; n++;
         const inputs = [0, 1].map(s => gatherInput(s));
@@ -802,9 +830,14 @@ function handleEvents(evs) {
         const p = new THREE.Vector3(e.x, 0, e.z);
         fx.ring(_a.set(e.x, .05, e.z), e.color, 3, .45, new THREE.Vector3(0, 1, 0)); fx.light(_a.set(e.x, 2, e.z), e.color, 60, .5);
         if (!e.entrance) hud.say('TAG!', false, 35);
+        if (!e.entrance && e.fromIdx !== undefined) {   // v1.04: the outgoing fighter jumps away from the opponent
+          const dx = e.x - (e.ox ?? 0), dz = e.z - (e.oz ?? 0), d = Math.hypot(dx, dz) || 1;
+          (ctx.tagExit = ctx.tagExit || []).push({ s: e.s, i: e.fromIdx, t: 0, x: e.x, z: e.z, dx: dx / d, dz: dz / d, yaw: Math.atan2(-dx, -dz) });
+        }
         audio.play('whoosh', .8, .8);
         break;
       }
+      case 'tagDenied': hud.say(e.why, false, 40); audio.play('block', .3, .7); break;
       case 'ko': {
         audio.play('ko', 1); ctx.camShake = .2; hud.doFlash('#fff', .7);
         if (e.final && ctx.destruction && (e.y || 0) < 1) ctx.destruction.crater(e.x, e.z, 1.3);
@@ -1256,6 +1289,18 @@ function updateModels(dt) {
     const sd = sim.sides[s];
     sd.team.forEach((f, i) => {
       const m = models[s][i];
+      // v1.04 tag-out: the outgoing fighter jumps away (up and back, away from the opponent) and leaves the shot; render
+      // only - in the sim it is already off the field, so it can't be hit or block anything
+      const ex = ctx.tagExit && ctx.tagExit.find(e => e.s === s && e.i === i);
+      if (ex && i !== sd.active) {
+        ex.t += dt; const u = Math.min(1, ex.t / .5);
+        if (u >= 1) { ctx.tagExit.splice(ctx.tagExit.indexOf(ex), 1); m.visible = false; fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0); return; }
+        m.visible = true; m.position.set(ex.x + ex.dx * 4 * u, 4.2 * u * (1.25 - u) * 1.6 + u * u * 3, ex.z + ex.dz * 4 * u); m.rotation.y = ex.yaw;
+        const rig = m.userData.rig; if (rig) applyPose(rig, u < .25 ? POSES.crouch : POSES.tuck, .35, f.H / 1.78);
+        if (m.userData.glb) { m.updateMatrixWorld(true); updateGLB(m, {}); }
+        contactShadow(m, { x: m.position.x, z: m.position.z, y: m.position.y, H: f.H, yaw: ex.yaw, state: 'air' });
+        return;
+      }
       const visible = i === sd.active && f.state !== 'out';
       m.visible = visible;
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
@@ -1815,5 +1860,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.03' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.04' };
 window.dispatchEvent(new Event('cw3d-ready'));

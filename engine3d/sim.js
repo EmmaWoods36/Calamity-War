@@ -71,6 +71,7 @@ const PROJ = {
 };
 
 const HURT = new Set(['hit', 'launched', 'down', 'thrown', 'block']);
+const TAG_CD = 150;   // frames between tags for a side (2.5 s)
 const BLANK = () => ({ fwd: 0, back: 0, up: 0, down: 0, side: 0, light: 0, heavy: 0, special: 0, throw: 0, ult: 0, charge: 0, guard: 0, tag: 0 });
 export const blankInput = BLANK;
 const DEBUFF_KEYS = ['fear', 'gaze', 'corruption', 'pressure', 'slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify'];
@@ -212,6 +213,7 @@ export class Sim {
     for (let s = 0; s < 2; s++) {
       if (only !== undefined && s !== only) continue;
       const f = this.f(s), inp = inputs[s] || BLANK();
+      if (inp.tag && !f.prev.tag) f.tagDir = inp.tag;
       for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up']) if (inp[k] && !f.prev[k]) { f.buf[k] = 10; if (k === 'special' || k === 'ult' || k === 'light' || k === 'heavy') f.bufDir = this.dirSnapshot(f, inp); }
       this.recordDir(f, inp);
       f.prev = Object.assign({}, inp);
@@ -420,6 +422,7 @@ export class Sim {
   updateFighter(f, o, inp) {
     f.frame++; f.t++;
     const pressed = {};
+    if (inp.tag && !f.prev.tag) { f.tagDir = inp.tag; if (this.sides[f.side].team.length > 1 && f.state !== 'stand' && f.state !== 'idle') { const why = f.state === 'hit' || f.state === 'launched' || f.state === 'thrown' || f.state === 'down' ? 'CAN\'T TAG WHILE HIT' : f.state === 'block' ? 'CAN\'T TAG WHILE BLOCKING' : null; if (why) this.emit({ t: 'tagDenied', s: f.side, why }); } }
     for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up']) { pressed[k] = inp[k] && !f.prev[k]; if (pressed[k]) { f.buf[k] = 10; if (k !== 'up' && k !== 'tag') f.bufDir = this.dirSnapshot(f, inp); } }
     this.recordDir(f, inp);
     if (inp.fwd && !f.prev.fwd) { if (f.frame - f.fwdTap < 13) f.buf.dash = 6; f.fwdTap = f.frame; }
@@ -568,7 +571,15 @@ export class Sim {
     if (f.guarding && !f.wasGuarding) f.guardStart = f.frame;
     f.wasGuarding = f.guarding;
     f.neutralT++;
-    if (pressed.tag && f.tagCD === 0) { const next = this.nextTeammate(f.side, inp.tag < 0 ? -1 : 1); if (next >= 0) return this.tagSwap(f.side, next); }
+    // tags: a press buffered during hit-pause still counts; a refused tag says why instead of looking like it worked
+    if (pressed.tag || f.buf.tag > 0) {
+      const dir = inp.tag < 0 || f.tagDir < 0 ? -1 : 1, next = this.nextTeammate(f.side, dir); f.buf.tag = 0;
+      if (this.sides[f.side].team.length > 1) {
+        if (next < 0) this.emit({ t: 'tagDenied', s: f.side, why: 'NO TEAMMATE LEFT' });
+        else if (f.tagCD > 0) this.emit({ t: 'tagDenied', s: f.side, why: `TAG READY IN ${(f.tagCD / 60).toFixed(1)}s` });
+        else return this.tagSwap(f.side, next);
+      }
+    }
     if (pressed.up && f.chaseWin > 0 && (f.ki >= 10 || f.kit?.passive?.freeChase) && o.state === 'launched') return this.chase(f, o);
     // v1.02 universal movement (engine3d/movement.js)
     if (inp.guard) {
@@ -1373,8 +1384,13 @@ export class Sim {
     const x = cur.x, z = cur.z, hp = nf.hp;
     cur.state = 'out'; sd.active = next;
     const ki = cur.ki;
-    const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.ki = Math.max(nf.ki, ki * .5);   // tag-ins enter facing the opponent nf.y = 4; nf.vy = -6; nf.state = 'air'; nf.inv = 30; nf.tagCD = 180;
-    this.emit({ t: 'tag', s, from: cur.id, to: nf.id, x, z, color: nf.aura });
+    const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.ki = Math.max(nf.ki, ki * .5);   // tag-ins enter facing the opponent
+    // v1.04 tag fix: the incoming fighter inherits this frame's input history (a still-held tag key must not read as a fresh
+    // press next frame - that re-tagged every frame and cycled the team back), and the whole side gets the tag cooldown.
+    // The tag-in drops from a short jump and lands; it can be hit as soon as it lands (no lingering invulnerability).
+    nf.prev = Object.assign({}, cur.prev); nf.buf = {}; nf.tagCD = TAG_CD; cur.tagCD = TAG_CD;
+    nf.y = 2.6; nf.vy = -3.5; nf.vx = nf.vz = 0; nf.state = 'air'; nf.jumpKind = 'tagin'; nf.inv = 14;
+    this.emit({ t: 'tag', s, from: cur.id, to: nf.id, fromIdx: sd.team.indexOf(cur), x, z, color: nf.aura, ox: o.x, oz: o.z });
   }
   onKO(f, s) {
     f.dead = true; f.state = f.airborne ? 'launched' : 'ko';
