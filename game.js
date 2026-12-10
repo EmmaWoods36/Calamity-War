@@ -730,7 +730,7 @@
       storyMode: 'Story Mode', worldMap: 'World Map', worldMapKicker: 'Story Route', worldMapCopy: 'Choose a region to preview Calamity War locations. This is the story world hub placeholder and will later connect to missions, routes, and unlocked areas.', worldMapReadout: 'Select a region. The chosen region will be remembered as the current stage preview.', loadGame: 'Load Game', tournament: 'Tournament', battleMode: 'Battle Mode', trainingMode: 'Training Mode', calamitySports: 'Calamity Sports', gallery: 'Gallery', settings: 'Settings',
       characters: 'Characters', stages: 'Stages', cutScenes: 'Cut Scenes', extras: 'Extras', back: 'Back', mainMenu: 'Main Menu', battleSetup: 'Battle Setup', battleStage: 'Battle Stage', continue: 'Continue', random: 'Random', randomStage: 'Random Stage',
       pressEnter: 'Press ENTER / Tap a menu option', pressStart: 'Press Start', updatedBattleFlow: 'Updated Battle Flow', battleFlowCopy: 'Main Menu → Battle Mode Setup → Character Select → Battle Stage → Ready Screen → Countdown → Fight.',
-      miniGames: 'Mini Games', sportsCopy: 'Character-based sports side modes. Basketball is playable now; Tennis is coming.', basketball: 'Basketball', tennis: 'Tennis', basketballCopy: 'Playable preview: half court, you vs CPU, first to 7.', tennisCopy: 'Coming soon: character tennis rallies with specials and power shots.', sportsChoose: 'Select a mini game. These are placeholder doors for now.',
+      miniGames: 'Mini Games', sportsCopy: 'Character-based sports side modes. Basketball and the Badge Trials tennis match are playable previews.', basketball: 'Basketball', tennis: 'Tennis', basketballCopy: 'Playable preview: half court, you vs CPU, first to 7.', tennisCopy: 'Playable prototype: the Badge Trials match, Akila vs Goro.', sportsChoose: 'Pick a sport. Basketball and the Badge Trials tennis match are playable previews.',
       saveCopy: 'Five save slots for Story Mode progress. Save from a story scene, then load from here later.', characterRoster: 'Character Roster', rosterSub: 'Reference screen for the available fighters.',
       battleSetupTitle: 'Battle Setup', battleSetupCopy: 'Choose who is fighting, whether it is a single or team battle, and how many fighters each side brings before going to Character Select.', opponent: 'Opponent', playerVsPlayer: 'Player vs Player', playerVsCpu: 'Player vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'Battle Format', cpuDifficulty: 'CPU Difficulty',
       p1Fighters: 'Player 1 Fighters', p2Fighters: 'Player 2 Fighters', cpuControl: 'CPU Control', cpuP1: 'CPU controls Player 1', cpuP2: 'CPU controls Player 2', continueCharacterSelect: 'Continue to Character Select', pickPlayer1: 'Pick Player 1', chooseFighters: 'Choose Fighters', randomP1: 'Random P1', randomP2: 'Random P2', randomBoth: 'Random Match Up', dummyLocked: 'Dummy Locked', randomTrainingTeam: 'Random Training Team', continueBattleStage: 'Continue to Battle Stage',
@@ -750,7 +750,7 @@
       storyMode: 'Modo Historia', worldMap: 'Mapa Mundial', worldMapKicker: 'Ruta de Historia', worldMapCopy: 'Elige una región para previsualizar ubicaciones de Calamity War. Este es el centro provisional del mundo y luego conectará misiones, rutas y zonas desbloqueadas.', worldMapReadout: 'Elige una región. La región elegida se recordará como la vista previa del escenario actual.', loadGame: 'Cargar Partida', tournament: 'Torneo', battleMode: 'Modo Batalla', trainingMode: 'Entrenamiento', calamitySports: 'Deportes Calamity', gallery: 'Galería', settings: 'Ajustes',
       characters: 'Personajes', stages: 'Escenarios', cutScenes: 'Cinemáticas', extras: 'Extras', back: 'Atrás', mainMenu: 'Menú Principal', battleSetup: 'Configuración de Batalla', battleStage: 'Escenario de Batalla', continue: 'Continuar', random: 'Aleatorio', randomStage: 'Escenario Aleatorio',
       pressEnter: 'Presiona ENTER / Toca una opción', pressStart: 'Presiona Start', updatedBattleFlow: 'Flujo de Batalla Actualizado', battleFlowCopy: 'Menú Principal → Configuración → Selección de Personaje → Escenario → Pantalla Ready → Cuenta Regresiva → Pelea.',
-      miniGames: 'Minijuegos', sportsCopy: 'Modos deportivos con los personajes. El Baloncesto ya se puede jugar; el Tenis llegará pronto.', basketball: 'Baloncesto', tennis: 'Tenis', basketballCopy: 'Versión jugable: media cancha, tú contra la CPU, gana el primero a 7.', tennisCopy: 'Próximamente: rallies de tenis con especiales y golpes poderosos.', sportsChoose: 'Elige un minijuego. Por ahora son puertas provisionales.',
+      miniGames: 'Minijuegos', sportsCopy: 'Modos deportivos con los personajes. El baloncesto y el tenis de las Pruebas de Insignia ya se pueden jugar.', basketball: 'Baloncesto', tennis: 'Tenis', basketballCopy: 'Versión jugable: media cancha, tú contra la CPU, gana el primero a 7.', tennisCopy: 'Prototipo jugable: el partido de las Pruebas de Insignia, Akila contra Goro.', sportsChoose: 'Elige un deporte. El baloncesto y el tenis de las Pruebas de Insignia son versiones jugables.',
       saveCopy: 'Cinco espacios de guardado para el progreso del Modo Historia. Guarda desde una escena y carga desde aquí después.', characterRoster: 'Lista de Personajes', rosterSub: 'Pantalla de referencia para los luchadores disponibles.',
       battleSetupTitle: 'Configuración de Batalla', battleSetupCopy: 'Elige quién pelea, si será combate individual o por equipos, y cuántos luchadores trae cada lado antes de seleccionar personajes.', opponent: 'Oponente', playerVsPlayer: 'Jugador vs Jugador', playerVsCpu: 'Jugador vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'Formato de Batalla', cpuDifficulty: 'Dificultad CPU',
       p1Fighters: 'Luchadores Jugador 1', p2Fighters: 'Luchadores Jugador 2 / CPU', cpuControl: 'Control de CPU', cpuP1: 'CPU controla Jugador 1', cpuP2: 'CPU controla Jugador 2', continueCharacterSelect: 'Continuar a Selección de Personaje', pickPlayer1: 'Elige Jugador 1', chooseFighters: 'Elige Luchadores', randomP1: 'Aleatorio J1', randomP2: 'Aleatorio J2', randomBoth: 'Encuentro Aleatorio', dummyLocked: 'Dummy bloqueado', randomTrainingTeam: 'Equipo de entrenamiento aleatorio', continueBattleStage: 'Continuar a Escenario',
@@ -770,7 +770,7 @@
       storyMode: 'ストーリーモード', worldMap: 'ワールドマップ', worldMapKicker: 'ストーリールート', worldMapCopy: 'カラミティ・ウォーの地域をプレビューできます。このワールドハブは、後でミッション、ルート、解放エリアにつながります。', worldMapReadout: '地域を選択してください。選択した地域は現在のステージプレビューとして記憶されます。', loadGame: 'ロードゲーム', tournament: 'トーナメント', battleMode: 'バトルモード', trainingMode: 'トレーニングモード', calamitySports: 'カラミティスポーツ', gallery: 'ギャラリー', settings: '設定',
       characters: 'キャラクター', stages: 'ステージ', cutScenes: 'カットシーン', extras: 'エクストラ', back: '戻る', mainMenu: 'メインメニュー', battleSetup: 'バトル設定', battleStage: 'バトルステージ', continue: '続ける', random: 'ランダム', randomStage: 'ランダムステージ',
       pressEnter: 'ENTER / メニューをタップ', pressStart: 'スタートを押す', updatedBattleFlow: '更新済みバトルフロー', battleFlowCopy: 'メインメニュー → バトル設定 → キャラクター選択 → ステージ選択 → READY画面 → カウントダウン → ファイト。',
-      miniGames: 'ミニゲーム', sportsCopy: 'キャラクターで遊ぶスポーツモード。バスケットボールはプレイ可能、テニスは近日追加。', basketball: 'バスケットボール', tennis: 'テニス', basketballCopy: 'プレイ可能プレビュー：ハーフコート、CPUと対戦、7点先取。', tennisCopy: '近日追加：必殺技とパワーショットつきテニス。', sportsChoose: 'ミニゲームを選んでください。今は仮の入口です。',
+      miniGames: 'ミニゲーム', sportsCopy: 'キャラクターで遊ぶスポーツモード。バスケットボールとバッジ試験のテニスがプレイ可能。', basketball: 'バスケットボール', tennis: 'テニス', basketballCopy: 'プレイ可能プレビュー：ハーフコート、CPUと対戦、7点先取。', tennisCopy: 'プレイ可能プロトタイプ：バッジ試験、AKILA 対 GORO。', sportsChoose: 'スポーツを選んでください。バスケットボールとバッジ試験のテニスがプレイ可能です。',
       saveCopy: 'ストーリーモード進行用の5つのセーブスロット。シーンから保存し、ここからロードできます。', characterRoster: 'キャラクター一覧', rosterSub: '使用可能ファイターの参照画面。',
       battleSetupTitle: 'バトル設定', battleSetupCopy: '誰が戦うか、個人戦かチーム戦か、各サイドの人数を選んでからキャラクター選択へ進みます。', opponent: '相手', playerVsPlayer: 'プレイヤー vs プレイヤー', playerVsCpu: 'プレイヤー vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'バトル形式', cpuDifficulty: 'CPU難易度',
       p1Fighters: 'プレイヤー1人数', p2Fighters: 'プレイヤー2人数', cpuControl: 'CPU操作', cpuP1: 'CPUがプレイヤー1を操作', cpuP2: 'CPUがプレイヤー2を操作', continueCharacterSelect: 'キャラクター選択へ', pickPlayer1: 'プレイヤー1を選択', chooseFighters: 'ファイター選択', randomP1: 'P1ランダム', randomP2: 'P2ランダム', randomBoth: 'ランダム対戦', dummyLocked: 'ダミー固定', randomTrainingTeam: 'トレーニングチームランダム', continueBattleStage: 'ステージ選択へ',
@@ -827,6 +827,12 @@
     bbControls: 'WASD 移動・Shift ドライブ・J 長押ししてメーターの頂点で離すとシュート（守備時: チェック）・K クロスオーバー（守備時: スティール）・Esc ポーズ', bbCheck: 'チェックボール', bbMake: 'ナイスシュート！', bbMakeTwo: 'ロングシュート！', bbMiss: 'ミス', bbSteal: 'スティール！', bbBlock: 'ブロック！', bbOut: 'アウトオブバウンズ', bbTakeBack: 'アークの外へ',
     bbPerfect: 'パーフェクト', bbGood: 'グッド', bbEarly: '早い', bbLate: '遅い', bbContested: 'チェックされた', bbOpen: 'フリー', bbRebound: 'リバウンド', bbYouBall: 'あなたのボール', bbCpuBall: 'CPUのボール', bbWins: '{name}の勝利', bbScore: '{a} – {b}',
     bbExit: 'スポーツメニュー', bbRestart: 'リスタート', bbLoading: '{name} 読み込み中', bbCleared: 'OK', bbYou: 'あなた', bbCpu: 'CPU', bbPlay: 'プレイ' });
+  Object.assign(LOCALIZATION.english, { tnTitle: 'BADGE TRIALS · TENNIS', tnSub: '{a} vs {b}', tnProto: 'Prototype rules: tiebreak to 7, win by 2 (story rules still to be confirmed)', tnRules: 'The Badge Trials match. Prototype rules: a tiebreak to 7, win by 2. Serve into the diagonal box; two faults lose the point. The ball must land in before it bounces twice.',
+    tnControls: 'WASD move · Shift sprint · J swing as the ball reaches you (A / D aims) · K lob · serve: J to toss, J again at the top', tnServe: '{name} TO SERVE', tnFault: 'FAULT', tnDouble: 'DOUBLE FAULT', tnOut: 'OUT', tnNet: 'NET', tnAce: 'ACE!', tnWinner: 'WINNER!', tnPoint: 'POINT {name}', tnPerfect: 'PERFECT', tnWhiff: 'MISSED', tnWins: '{name} WINS THE TRIAL', tnMatchPoint: 'MATCH POINT' });
+  Object.assign(LOCALIZATION.spanish, { tnTitle: 'PRUEBAS DE INSIGNIA · TENIS', tnSub: '{a} contra {b}', tnProto: 'Reglas provisionales: desempate a 7, diferencia de 2 (falta confirmar las reglas de la historia)', tnRules: 'El partido de las Pruebas de Insignia. Reglas provisionales: desempate a 7, diferencia de 2. Saca al cuadro en diagonal; dos faltas pierden el punto. La pelota debe entrar antes de botar dos veces.',
+    tnControls: 'WASD mover · Shift correr · J golpear cuando llega la pelota (A / D apunta) · K globo · saque: J lanzar, J otra vez arriba', tnServe: 'SACA {name}', tnFault: 'FALTA', tnDouble: 'DOBLE FALTA', tnOut: 'FUERA', tnNet: 'RED', tnAce: '¡ACE!', tnWinner: '¡GANADOR!', tnPoint: 'PUNTO PARA {name}', tnPerfect: 'PERFECTO', tnWhiff: 'FALLADO', tnWins: '¡{name} SUPERA LA PRUEBA!', tnMatchPoint: 'PUNTO DE PARTIDO' });
+  Object.assign(LOCALIZATION.japanese, { tnTitle: 'バッジ試験・テニス', tnSub: '{a} 対 {b}', tnProto: '仮ルール：7点先取のタイブレーク、2点差（ストーリールールは確認中）', tnRules: 'バッジ試験の試合。仮ルール：7点先取のタイブレーク、2点差。対角のサービスボックスへサーブ。フォールト2回で失点。2バウンド前に相手コートへ返すこと。',
+    tnControls: 'WASD 移動・Shift ダッシュ・J ボールが来たらスイング（A / D で狙う）・K ロブ・サーブ：J でトス、頂点でもう一度 J', tnServe: '{name}のサーブ', tnFault: 'フォールト', tnDouble: 'ダブルフォールト', tnOut: 'アウト', tnNet: 'ネット', tnAce: 'エース！', tnWinner: 'ウィナー！', tnPoint: '{name}のポイント', tnPerfect: 'パーフェクト', tnWhiff: '空振り', tnWins: '{name} 試験突破', tnMatchPoint: 'マッチポイント' });
   function tf(key, vars) { return t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
 
   function currentLanguage() {
@@ -1558,7 +1564,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.08';
+  const CW_BUILD = 'v1.09';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3654,7 +3660,7 @@
 
   function showCalamitySports() {
     const msg = document.getElementById('sportsPlaceholderMessage');
-    if (msg) msg.textContent = 'Select Basketball or Tennis. These mini games are placeholder doors for now.';
+    if (msg) msg.textContent = t('sportsChoose');
     showScreen('calamitySports');
   }
 
@@ -3667,20 +3673,32 @@
     o.title = t('bbTitle'); o.paused = t('paused').toUpperCase(); o.exit = t('bbExit'); o.restart = t('bbRestart'); o.firstTo = t('bbFirstTo');
     return o;
   }
-  function openBasketball() {
+  function tennisStrings() {
+    const o = {}; const map = { title: 'tnTitle', sub: 'tnSub', proto: 'tnProto', controls: 'tnControls', serve: 'tnServe', fault: 'tnFault', double: 'tnDouble', out: 'tnOut', net: 'tnNet', ace: 'tnAce', winner: 'tnWinner', point: 'tnPoint',
+      early: 'bbEarly', late: 'bbLate', good: 'bbGood', perfect: 'tnPerfect', whiff: 'tnWhiff', wins: 'tnWins', score: 'bbScore', rematch: 'rematch', exit: 'bbExit', resume: 'resume', restart: 'bbRestart', loading: 'bbLoading', you: 'bbYou', cpu: 'bbCpu', matchPoint: 'tnMatchPoint' };
+    for (const k in map) o[k] = t(map[k]); o.paused = t('paused').toUpperCase(); return o;
+  }
+  // v1.09: the same screen hosts each sport; the sport decides the module, the defaults and the copy
+  const SPORTS = {
+    basketball: { mod: './engine3d/sports/basketball.js', p1: 'rai', p2: 'goro', title: () => t('basketball'), rules: () => t('bbRules'), controls: () => t('bbControls'), strings: () => basketballStrings() },
+    tennis: { mod: './engine3d/sports/tennis.js', p1: 'akila', p2: 'goro', title: () => t('tnTitle'), rules: () => t('tnRules'), controls: () => t('tnControls'), strings: () => tennisStrings() }
+  };
+  function openBasketball(kind = 'basketball') {
+    const SP = SPORTS[kind];
     showScreen('basketball');
     const setup = document.getElementById('basketballSetup'), root = document.getElementById('basketballRoot');
     setup.classList.remove('hidden'); root.innerHTML = '';
     const opts = ids => ids.filter(id => characters[id]).map(id => `<option value="${id}">${characters[id].name}</option>`).join('');
     const p1 = document.getElementById('bbP1'), p2 = document.getElementById('bbP2');
     p1.innerHTML = opts(SPORTS_RIGGED); p2.innerHTML = opts(SPORTS_RIGGED);
-    p1.value = state.bbPicks?.[0] || 'rai'; p2.value = state.bbPicks?.[1] || 'goro';
-    document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? t('basketball') : k === 'rules' ? t('bbRules') : k === 'controls' ? t('bbControls') : k === 'play' ? t('bbPlay') : e.textContent; });
+    const picks = (state.sportPicks || (state.sportPicks = {}))[kind] || [SP.p1, SP.p2];
+    p1.value = picks[0]; p2.value = picks[1];
+    document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? SP.title() : k === 'rules' ? SP.rules() : k === 'controls' ? SP.controls() : k === 'play' ? t('bbPlay') : e.textContent; });
     document.getElementById('bbStart').onclick = () => {
-      state.bbPicks = [p1.value, p2.value]; setup.classList.add('hidden');
-      import('./engine3d/sports/basketball.js').then(m => {
+      state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
+      import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return;
-        m.start(root, { p1: p1.value, p2: p2.value, strings: basketballStrings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); } });
+        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); } });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
     };
@@ -3711,7 +3729,7 @@
       if (action === 'tournament') beginTournamentCharacterSelect();
       if (action === 'calamity-sports') showCalamitySports();
       if (action === 'sports-basketball') openBasketball();
-      if (action === 'sports-tennis') showSportsPlaceholder('tennis');
+      if (action === 'sports-tennis') openBasketball('tennis');
       if (action === 'pvp-player') beginBattleSetup('pvp-local');
       if (action === 'pvp-ai') beginBattleSetup('pvp-ai');
       if (action === 'pvp-cpu-cpu') beginBattleSetup('cpu-cpu');

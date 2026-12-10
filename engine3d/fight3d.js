@@ -723,7 +723,12 @@ function handleEvents(evs) {
         if (heavyHit && !cine) { hud.speed.classList.add('on'); clearTimeout(ctx.speedT); ctx.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 170); if (!(e.pow >= 1.7 || e.counter)) hud.doFlash('#ffffff', .1); }
         if (e.blocked) audio.play('block', .9, (e.blade ? 1.3 : .95) + Math.random() * .1);   // blade blocks ring higher (steel), fist blocks thud
         else audio.play(e.pow > 1.15 ? 'heavy' : 'light', .9, .9 + Math.random() * .2);
-        ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .07) * (e.pow || 1));
+        ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .08) * (e.pow || 1));
+        // v1.09 force (Aaron: "the punches need to have more force"): the struck body is knocked back along the blow and
+        // snaps its head and chest away, the striker's weight carries through; the camera nudges along the blow too
+        (ctx.knock || (ctx.knock = []))[e.d] = { t: 0, pow: (e.pow || 1) * (e.blocked ? .35 : 1), dx: e.dx || 0, dz: e.dz || 0 };
+        (ctx.drive || (ctx.drive = []))[e.a] = { t: 0, pow: (e.pow || 1) * (e.blocked ? .5 : 1) };
+        if (!e.blocked) ctx.camNudge = { t: 0, x: (e.dx || 0) * .12 * (e.pow || 1), z: (e.dz || 0) * .12 * (e.pow || 1) };
         if (!e.blocked && (e.pow || 1) >= 1.4) ctx.punch = Math.min(1, (ctx.punch || 0) + .6 * (e.pow || 1) - .5);
         if (!e.blocked && (e.pow >= 1.7 || e.counter)) { hud.doFlash(e.counter ? '#fff' : e.color, .22); }
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
@@ -1018,6 +1023,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
   return o;
 }
 const _rimO = { pos: null, color: null, k: .85 };
+function kfs0(f) { const m = f.moves && f.moves[f.move]; return m ? (f.fs || [m.s, m.a, m.r]) : null; }
 const _petrTint = new THREE.Color('#9fb4c0'), _formTint = new THREE.Color(), _formCol = new THREE.Color(), _white = new THREE.Color('#fff');
 
 function poseFor(f, out, time) {
@@ -1072,7 +1078,12 @@ function poseFor(f, out, time) {
     case 'charge': p = lerpPose(POSES.charge, POSES.charge, 0, out); p.chest[0] += Math.sin(time * 30) * .02; alpha = .2; break;
     case 'hit': p = f.hitHeight === 'high' ? POSES.hurtHigh : POSES.hurtMid; alpha = .55; break;
     case 'block': p = f.crouch ? POSES.crouchGuard : POSES.guard; alpha = .5; break;
-    case 'launched': case 'thrown': p = POSES.airHurt; alpha = .35; rootRx = f.state === 'thrown' ? -Math.min(3.0, (f.t || 0) * .14) : Math.max(-1.45, -(f.t || 0) * .06); break;
+    case 'launched': case 'thrown':
+      p = f.state === 'thrown' && f.throwK === 0 ? POSES.hurtMid : POSES.airHurt; alpha = f.state === 'thrown' ? .5 : .35;
+      // v1.09: the thrown body's flip follows its path over the shoulder (synced to the sim), landing flat on its back
+      rootRx = f.state === 'thrown' ? (f.throwK != null ? -Math.PI * .95 * f.throwK : -Math.min(3.0, (f.t || 0) * .14)) : Math.max(-1.45, -(f.t || 0) * .06);
+      if (f.state === 'thrown' && f.throwK != null) pivot = true;
+      break;
     case 'down': case 'ko': p = POSES.lie; alpha = .25; break;
     case 'getup': p = POSES.getup; alpha = .3; break;
     case 'throwing': p = sampleAnim('throwSlam', Math.min(1, (f.throwT || 0) / 36), out); alpha = .45; break;
@@ -1360,6 +1371,18 @@ function updateModels(dt) {
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
+      // v1.09 weight: knock-back on the struck body and follow-through on the striker (render only, the sim is untouched)
+      let knockTilt = 0;
+      if (f === sim.f(s)) {
+        const kn = ctx.knock && ctx.knock[s];
+        if (kn && kn.t < .6) { kn.t += dt; const e1 = Math.exp(-kn.t * 9) * (1 - Math.exp(-kn.t * 60)), d = .13 * kn.pow * f.H * e1; m.position.x += kn.dx * d; m.position.z += kn.dz * d; knockTilt = -.32 * kn.pow * e1; }
+        const dr = ctx.drive && ctx.drive[s];
+        if (dr && dr.t < .4 && f.state === 'attack') { dr.t += dt; const e2 = Math.exp(-dr.t * 7), d = .06 * dr.pow * f.H * e2; m.position.x += Math.sin(f.yaw) * d; m.position.z += Math.cos(f.yaw) * d; }
+        // anticipation and carry-through on every strike: sit back on the wind-up, drive the hips through on the hit
+        if (f.state === 'attack' && kfs0(f)) { const [S0, A0, R0] = kfs0(f), t0 = f.mf, pw = (f.moves[f.move] && f.moves[f.move].pow) || 1;
+          const w = t0 < S0 ? -.035 * (t0 / Math.max(1, S0)) : t0 <= S0 + A0 ? .07 : .07 * (1 - Math.min(1, (t0 - S0 - A0) / Math.max(1, R0)));
+          m.position.x += Math.sin(f.yaw) * w * pw * f.H; m.position.z += Math.cos(f.yaw) * w * pw * f.H; }
+      }
       // shortest-path yaw smoothing
       let dy = f.yaw - m.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
       m.rotation.y += dy * (f.state === 'attack' ? .6 : .35);
@@ -1370,7 +1393,9 @@ function updateModels(dt) {
       syncForm(m, f);
       moveFX(f, m, kmv, kfs, s, i);
       setExpression(m, exprFor(f, kmv, kfs), blinkNow(m, f, dt));
-      const { p, alpha, rootRx, rootRz, pivot } = poseFor(f, ctx.poseTmp, time);
+      let { p, alpha, rootRx, rootRz, pivot } = poseFor(f, ctx.poseTmp, time);
+      if (knockTilt && !pivot) rootRx += knockTilt;                                     // head and chest snap away from the blow
+      if (f.state === 'hit' && (f.t || 0) < 3) alpha = 1;                                // the hurt pose lands on the frame of contact
       if (m.rotation.order !== 'YXZ') m.rotation.order = 'YXZ';   // pitch/roll about the fighter's own axes, after its facing
       if (pivot && !f.gliding) { m.rotation.x = rootRx; m.rotation.z = rootRz; }
       else {
@@ -1415,8 +1440,10 @@ function updateModels(dt) {
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
         if (mv.blade && rig.weapons.length) { const w = rig.drawnBlade || rig.weapons[0]; w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); trailOn = true; }
-        else if (mv.limb === 'ftR') { rig.shR.getWorldPosition(_a); rig.ftR.getWorldPosition(_b); trailOn = true; }
-        else if (mv.limb && rig[mv.limb] && (mv.pow || 1) >= 1) { rig[mv.limb === 'handL' ? 'faL' : 'faR'].getWorldPosition(_a); rig[mv.limb].getWorldPosition(_b); trailOn = true; }
+        // v1.09: limb trails follow the model's own bones when it has a 3D rig (the procedural rig's shin isn't where a
+        // GLB leg is, which drew Semuda's kick trail as a slab floating off her leg), and only the lower shin to the foot
+        else if (mv.limb === 'ftR' || mv.limb === 'ftL') { const B = m.userData.glb && m.userData.glb.B, k = mv.limb.slice(2); const sh = (B && B['sh' + k]) || rig['sh' + k], ft = (B && B['ft' + k]) || rig['ft' + k]; sh.getWorldPosition(_a); ft.getWorldPosition(_b); _a.lerp(_b, .45); trailOn = true; }
+        else if (mv.limb && rig[mv.limb] && (mv.pow || 1) >= 1) { const B = m.userData.glb && m.userData.glb.B, fa = mv.limb === 'handL' ? 'faL' : 'faR'; ((B && B[fa]) || rig[fa]).getWorldPosition(_a); ((B && B[mv.limb]) || rig[mv.limb]).getWorldPosition(_b); _a.lerp(_b, .5); trailOn = true; }
       }
       if (spr && spr.ready) {
         if (!m.userData.rigHidden || (ctx.frame || 0) % 30 === 0) { hideRig(m); m.userData.rigHidden = true; } // forms add parts later
@@ -1568,6 +1595,7 @@ function updateCamera(dt) {
   camera.position.copy(ctx.camPos);
   if (ctx.camShake > 0) {
     camera.position.x += (Math.random() - .5) * ctx.camShake * 2; camera.position.y += (Math.random() - .5) * ctx.camShake * 2;
+    if (ctx.camNudge && ctx.camNudge.t < .5) { const n = ctx.camNudge; n.t += dt; const k = Math.exp(-n.t * 10) * (1 - Math.exp(-n.t * 80)); camera.position.x += n.x * k; camera.position.z += n.z * k; }
     ctx.camShake = Math.max(0, ctx.camShake - dt * .6);
   }
   camera.lookAt(ctx.camLook);

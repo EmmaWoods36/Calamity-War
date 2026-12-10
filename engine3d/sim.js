@@ -1299,8 +1299,20 @@ export class Sim {
     const air = gr.style === 'air';
     const k = Math.max(0, Math.min(1, (f.throwT - 8) / 16));
     const front = f.radius + o.radius + .15, back = -(f.radius + o.radius + .6);
-    const d = (gr.style === 'knee' || gr.style === 'coil' || gr.style === 'slams') ? front : front + (back - front) * k;
+    let d = (gr.style === 'knee' || gr.style === 'coil' || gr.style === 'slams') ? front : front + (back - front) * k;
     o.x = f.x + fx * d; o.z = f.z + fz * d; o.y = air ? Math.sin(k * Math.PI) * 3.2 : gr.style === 'knee' ? 0 : Math.sin(k * Math.PI) * (f.H * .9);
+    o.throwK = null;
+    if (!air && !gr.style) {
+      // v1.09 standard throw as a real over-the-shoulder throw (Aaron: "the grappling was very AI"): clinch and pull the
+      // body in tight (frames 0-7), load (the victim comes off the floor slowly), then over the top and a fast drop onto
+      // the back behind the thrower (gravity, not a float). throwK drives the victim's flip in the renderer.
+      const T = f.throwT, clinch = Math.min(1, T / 7), u = Math.max(0, Math.min(1, (T - 7) / 17));
+      const sh = u < .55 ? (1 - (1 - u / .55) ** 2) * .5 : .5 + ((u - .55) / .45) ** 2 * .5;   // ease out up, ease in down
+      const close = front - .22 * clinch;
+      d = T < 7 ? close : close + (back - close) * (sh < .5 ? sh * .7 : .35 + (sh - .5) * 1.3);
+      o.x = f.x + fx * d; o.z = f.z + fz * d; o.y = T < 7 ? .04 * clinch : Math.sin(sh * Math.PI) * (f.H * .98) * (1 - Math.max(0, sh - .5) * .25);
+      o.throwK = T < 7 ? 0 : sh;
+    }
     if (air) f.y = Math.max(0, o.y - .3);
     o.yaw = f.yaw + Math.PI;
     if (gr.style === 'slams' && (f.throwT === 12 || f.throwT === 18)) { this.emit({ t: 'land', x: o.x, z: o.z, heavy: true }); this.hitstop = 4; }

@@ -358,7 +358,7 @@ export class FX {
       const pos = new Float32Array(N * 2 * 3); const alpha = new Float32Array(N * 2);
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('alpha', new THREE.BufferAttribute(alpha, 1));
       const idx = []; for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } geo.setIndex(idx);
-      const mat = new THREE.ShaderMaterial({ uniforms: { color: { value: new THREE.Color(color) } }, vertexShader: `attribute float alpha; varying float vA; void main(){ vA=alpha; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}`, fragmentShader: `uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color*2.5, vA); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
+      const mat = new THREE.ShaderMaterial({ uniforms: { color: { value: new THREE.Color(color) } }, vertexShader: `attribute float alpha; varying float vA; void main(){ vA=alpha; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0);}`, fragmentShader: `uniform vec3 color; varying float vA; void main(){ gl_FragColor = vec4(color*1.7, vA); }`, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
       const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; this.scene.add(mesh);
       t = { mesh, hist: [], N }; this.trails.set(key, t);
     }
@@ -370,7 +370,8 @@ export class FX {
       const h = t.hist[Math.min(i, t.hist.length - 1)];
       if (!h) { al[i * 2] = al[i * 2 + 1] = 0; continue; }
       pos.set([h[0].x, h[0].y, h[0].z], i * 6); pos.set([h[1].x, h[1].y, h[1].z], i * 6 + 3);
-      const a = i < t.hist.length ? (1 - i / t.N) * .85 : 0; al[i * 2] = a * .15; al[i * 2 + 1] = a;
+      // v1.09: a thinner, quicker-fading smear (strongest at the striking end) instead of a solid slab
+      const u = i / t.N, a = i < t.hist.length ? (1 - u) * (1 - u) * .5 : 0; al[i * 2] = 0; al[i * 2 + 1] = a;
     }
     t.mesh.geometry.attributes.position.needsUpdate = true; t.mesh.geometry.attributes.alpha.needsUpdate = true;
     t.mesh.visible = t.hist.length > 1;
