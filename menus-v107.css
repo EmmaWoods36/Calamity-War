@@ -1,0 +1,95 @@
+/* v1.07 Character Select + Results (Amber / Shun brief, 2026-12-10)
+   - the big side displays are the live 3D lead; a small state tag says CHOOSING / PREVIEW / PREVIEWING SLOT n / LOCKED IN
+   - slots 2-3 sit under the lead as small cards once locked; open slots are empty frames
+   - each side has its own roster cursor (red P1, blue P2), distinct from a locked pick
+   - Results: winner, round score, Rematch / Character Select / Settings / Main Menu in a 2x2 grid */
+
+#battleCharacterScreen .battle-side-panel { position: relative; }
+#battleCharacterScreen .pv-state {
+  position: absolute; left: 50%; top: 15.5vh; transform: translateX(-50%); z-index: 4; pointer-events: none;
+  padding: 4px 14px 5px; border-radius: 2px; white-space: nowrap; max-width: 92%; overflow: hidden; text-overflow: ellipsis;
+  font: 700 11px/1.2 system-ui, "Noto Sans JP", sans-serif; letter-spacing: .14em; color: #e9e1d2;
+  background: rgba(8, 7, 12, .62); border: 1px solid rgba(255, 255, 255, .14);
+}
+#battleCharacterScreen .pv-state[hidden] { display: none; }
+#battleCharacterScreen .pv-state.p1 { border-color: rgba(255, 70, 60, .45); }
+#battleCharacterScreen .pv-state.p2 { border-color: rgba(70, 130, 255, .45); }
+#battleCharacterScreen .pv-state.previewing { color: #f2d48a; border-style: dashed; }
+#battleCharacterScreen .pv-state.locked { color: #fff; background: linear-gradient(90deg, rgba(120, 12, 18, .82), rgba(40, 6, 10, .82)); }
+#battleCharacterScreen .pv-state.p2.locked { background: linear-gradient(90deg, rgba(14, 40, 120, .82), rgba(6, 12, 40, .82)); }
+html[lang="ja"] #battleCharacterScreen .pv-state { letter-spacing: .04em; }
+
+/* roster cursors: an outline that follows hover / arrow keys; locked picks keep their solid badge */
+#battleRosterGrid .roster-card.cursor-p1 { outline: 2px dashed rgba(255, 74, 60, .95); outline-offset: -3px; }
+#battleRosterGrid .roster-card.cursor-p2 { outline: 2px dashed rgba(80, 140, 255, .95); outline-offset: -3px; }
+#battleRosterGrid .roster-card.cursor-p1.cursor-p2 { outline-color: #f2d48a; }
+#battleRosterGrid .slot-badge.tentative { opacity: .7; background: transparent !important; border: 1px dashed currentColor; }
+
+/* bench: slots 2-3 only (1v1 has none), a row of small frames between the lead's feet and the Select button;
+   in team formats the lead's stage shrinks a little to make room, so the cards never sit on the model */
+#battleCharacterScreen .battle-side-panel .overlay-team-strip, #battleP1PreviewTeam, #battleSidePreviewTeam {
+  display: flex !important; gap: 6px; justify-content: center; position: absolute; left: 2.6vw; right: 2.6vw; bottom: 15vh; height: 8.2vh; margin: 0; z-index: 3; }
+#battleCharacterScreen[data-template="team"] .battle-side-panel .big-avatar { bottom: 24vh; }
+#battleCharacterScreen .team-mini-card { height: 100%; min-height: 0 !important; padding: .3rem .4rem; }
+#battleP1PreviewTeam:empty, #battleSidePreviewTeam:empty { display: none !important; }
+#battleCharacterScreen .team-mini-card { min-width: 0; flex: 0 1 46%; }
+#battleCharacterScreen .team-mini-card.open { opacity: .62; border-style: dashed; grid-template-columns: 28px 1fr; }
+#battleCharacterScreen .team-mini-card.open.picking { opacity: 1; border-color: #f2d48a; box-shadow: 0 0 14px rgba(242, 212, 138, .25); }
+#battleCharacterScreen .team-mini-card strong, #battleCharacterScreen .team-mini-card em { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#battleCharacterScreen .side-slot-pick.open strong { opacity: .6; font-style: italic; }
+
+/* Results */
+.match-over-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+.match-over-actions button { white-space: normal; line-height: 1.15; padding: .35rem .5rem; }
+.match-over-actions button:focus-visible { outline: 2px solid #f2d48a; outline-offset: 2px; }
+.match-over-panel h1 { overflow-wrap: break-word; }
+.match-over-panel h1.long { font-size: clamp(1.7rem, 3.6vw, 3.1rem); }
+html[lang="ja"] .match-over-panel h1 { word-break: keep-all; line-break: strict; }
+html[lang="ja"] .match-over-panel, html[lang="ja"] .match-over-actions button { letter-spacing: .02em; }
+.match-over-overlay.settings-open .match-over-actions { display: none; }
+.results-settings { display: grid; gap: .6rem; margin-top: .2rem; text-transform: none; text-align: left; }
+.results-settings.hidden { display: none; }
+.results-settings h3 { margin: 0 0 .2rem; text-align: center; letter-spacing: .12em; text-transform: uppercase; }
+.results-settings label { display: grid; grid-template-columns: minmax(8em, 1fr) 2fr auto; align-items: center; gap: .6rem; color: #e9e1d2; }
+.results-settings select, .results-settings input { min-height: 34px; }
+.results-settings button { min-height: 44px; border: 1px solid rgba(218, 184, 104, .6); background: rgba(132, 7, 14, .9); color: #fff; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 720px) { .match-over-actions { grid-template-columns: 1fr !important; } .results-settings label { grid-template-columns: 1fr; } }
+
+/* engine subtitles: English original marked when the UI is in another language */
+.cw3d-subtitle i.fb { font-style: normal; font-size: .62em; font-weight: 800; letter-spacing: .1em; margin-right: .6em; padding: 1px 5px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 2px; opacity: .75; vertical-align: .15em; }
+
+/* build label (main menu + settings) so testers can report exactly what they ran */
+.cw-build { position: fixed; right: 10px; bottom: 6px; z-index: 5; font: 600 10px/1 system-ui, sans-serif; letter-spacing: .12em; color: rgba(255, 255, 255, .38); pointer-events: none; }
+body:not(.cw-show-build) .cw-build { display: none; }
+
+/* the painted-gold title follows the language (it was a fixed English string in a ::before) */
+html body #battleCharacterScreen .battle-roster-panel h1#battleRosterTitle::before { content: attr(data-label) !important; }
+html[lang="ja"] body #battleCharacterScreen .battle-roster-panel h1#battleRosterTitle::before { font-family: "Noto Serif JP", "Hiragino Mincho ProN", Cinzel, serif; letter-spacing: .06em; }
+
+/* Portrait phones: the desktop layout (two tall side columns around the roster) can't fit, so stack it: the two leads
+   side by side on top, the roster under them, the action bar at the bottom. The info card is hidden here (it covered
+   the roster and blocked taps); the fighter's name stays on the slot button. */
+@media (max-aspect-ratio: 4/5) {
+  html body #battleCharacterScreen .battle-roster-panel h1#battleRosterTitle::before { font-size: 5.2vw !important; white-space: normal; text-align: center; }
+  html body #battleCharacterScreen .battle-side-panel { top: 7vh !important; bottom: auto !important; height: 38vh !important; width: 50vw !important; overflow: visible !important; }
+  html body #battleCharacterScreen .battle-side-panel .big-avatar { top: 5vh !important; bottom: 6.5vh !important; min-height: 0 !important; }
+  html body #battleCharacterScreen[data-template="team"] .battle-side-panel .big-avatar { bottom: 11.5vh !important; }
+  html body #battleCharacterScreen .battle-side-panel .overlay-team-strip, html body #battleP1PreviewTeam, html body #battleSidePreviewTeam { bottom: 5.4vh !important; height: 5.6vh !important; left: 2vw !important; right: 2vw !important; }
+  html body #battleCharacterScreen .side-slot-controls { bottom: 0 !important; left: 2vw !important; right: 2vw !important; }
+  html body #battleCharacterScreen .side-slot-controls .side-slot-list { display: none !important; }
+  html body #battleCharacterScreen .side-select-main { font-size: 3vw !important; padding: .5vh 1vw !important; min-height: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body #battleCharacterScreen .pv-state { top: 4.6vh; font-size: 2.6vw; padding: 2px 8px; letter-spacing: .04em; max-width: 96%; }
+  html body #battleCharacterScreen .cw-ptag { top: 0 !important; } .cw-ptag b { font-size: 3.6vh !important; } .cw-ptag span { display: none !important; }
+  html body #battleCharacterScreen .battle-roster-panel { inset: 46vh 2vw 7vh 2vw !important; }
+  html body #battleCharacterScreen .battle-roster-panel h1#battleRosterTitle { position: fixed !important; top: .9vh !important; left: 25vw !important; right: 17vw !important; margin: 0 !important; }
+  html body #battleCharacterScreen .battle-roster-panel .cw-sel-sub { position: fixed !important; top: 4.4vh !important; left: 0; right: 0; text-align: center; font-size: 2.4vw !important; }
+  html body #battleCharacterScreen #battleRosterGrid { grid-template-columns: repeat(6, 1fr) !important; grid-auto-rows: 19vw !important; overflow-y: auto !important; max-height: 34vh !important; }
+  html body #battleCharacterScreen .battle-action-bar { padding: .6vh 0 1vh !important; }
+  .cw-infocard { display: none !important; }
+  html body .cw-hints { bottom: .6vh !important; padding: .5vh 2vw !important; gap: 3vw !important; flex-wrap: nowrap; max-width: 96vw; }
+  html body .cw-hints button { font-size: 2.6vw !important; writing-mode: horizontal-tb !important; white-space: nowrap; }
+  html body #battleCharacterScreen .back-btn, html body #battleCharacterScreen .settings-shortcut { font-size: 2.6vw !important; padding: .3vh 1.6vw !important; top: .5vh !important; }
+  html body #battleCharacterScreen .team-mini-card { grid-template-columns: 16px 1fr !important; padding: .1rem .25rem !important; }
+  html body #battleCharacterScreen .team-mini-card .portrait-slot { display: none !important; }
+  html body #battleCharacterScreen .team-mini-card strong { font-size: 2.4vw !important; } html body #battleCharacterScreen .team-mini-card em { display: none !important; }
+}

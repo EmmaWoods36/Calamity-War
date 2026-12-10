@@ -399,3 +399,12 @@
 .cw3d-subtitle.on { opacity: 1; transform: translate(-50%, 0); }
 .cw3d-subtitle b { font-weight: 800; letter-spacing: .08em; margin-right: .6em; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) { .cw3d-subtitle { transition: none; transform: translate(-50%, 0); } }
+
+/* v1.07 HUD regressions (Shun's runs): (1) names clipped at the top: the 1.05 line box cut accents and tall caps
+   (team names and Japanese / Spanish text especially), so give the line room and keep the ellipsis; (2) slanted digits:
+   every number inside a skewed bar gets the exact opposite skew, on both sides (P2's Kani digits were skewed twice) */
+.cw3d-name { line-height: 1.3 !important; padding-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cw3d-side.s1 .cw3d-ki .num { transform: skewX(-14deg); right: auto; left: 4px; }
+.cw3d-hpwrap .cw3d-hp .num { transform: skewX(18deg); }
+.cw3d-side.s1 .cw3d-hpwrap .cw3d-hp .num { transform: skewX(-18deg); }
+.cw3d-mate .n, .cw3d-mate em { transform: none; }

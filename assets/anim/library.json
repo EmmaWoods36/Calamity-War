@@ -695,7 +695,14 @@
      "esther"
     ],
     "rule": "Never for anyone under 18 or with an unconfirmed age. Ids are the confirmed adults; add only with Aaron's confirmation."
-   }
+   },
+   "victory": [
+    "hip_hop_dancing",
+    "hip_hop_dancing_1",
+    "hip_hop_dancing_2",
+    "hip_hop_dancing_4",
+    "hip_hop_dancing_5"
+   ]
   },
   "blade": {
    "guard": null,
@@ -756,6 +763,15 @@
    "victory": "nico_capoeira",
    "move:capoeira": "nico_meia_lua_de_compasso",
    "move:roundhouse": "nico_chapa_2"
+  },
+  "semuda": {
+   "_note": "spell-casting clips go here when delivered"
   }
+ },
+ "_rules": {
+  "magic": "Any magic / spell-casting clip belongs to Semuda only (Amber, 2026-12-10). None delivered yet.",
+  "hiphop": "Hip-hop dances are Calamity Sports victory celebrations, not fighting-game victories (Amber, 2026-12-10).",
+  "capoeira_pack": "The Capoeira Pack clips (nico_*) are Nico's only.",
+  "adult_only": "Suggestive dances only for confirmed adults (sets.sports_celebrate.adultOnly)."
  }
 }

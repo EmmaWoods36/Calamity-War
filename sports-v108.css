@@ -1,0 +1,58 @@
+/* v1.08 Calamity Basketball: court HUD and setup panel */
+.basketball-screen { background: #0b0a12; }
+.basketball-screen .cwb-stage { position: absolute; inset: 0; overflow: hidden; }
+.basketball-screen .cwb-stage canvas { display: block; }
+.cwb-setup { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; gap: .8rem; text-align: center; padding: 1.2rem;
+  background: radial-gradient(circle at 50% 40%, rgba(120, 18, 26, .35), rgba(8, 8, 14, .95) 65%); color: #f2ebe0; }
+.cwb-setup.hidden { display: none; }
+.cwb-setup h1 { margin: 0; font: 700 clamp(2rem, 5vw, 3.6rem)/1.1 Cinzel, Georgia, serif; letter-spacing: .06em; }
+.cwb-setup p { max-width: 46rem; margin: 0 auto; line-height: 1.45; color: #d8cfc2; }
+.cwb-picks { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.cwb-picks label { display: grid; gap: .3rem; font-weight: 800; letter-spacing: .1em; }
+.cwb-picks select { min-width: 12rem; min-height: 40px; font-size: 1rem; }
+.cwb-setup-acts { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+.cwb-setup-acts button { min-height: 46px; padding: 0 1.4rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+
+.cwb-hud { position: absolute; inset: 0; pointer-events: none; z-index: 5; font-family: system-ui, "Noto Sans JP", sans-serif; color: #fff; }
+.cwb-board { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; gap: 0; background: rgba(8, 8, 14, .82);
+  border: 1px solid rgba(242, 212, 138, .45); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+.cwb-team { display: flex; align-items: center; gap: .7rem; padding: .45rem .9rem; min-width: 11rem; position: relative; }
+.cwb-team.s0 { border-left: 5px solid #ff4a3a; } .cwb-team.s1 { border-right: 5px solid #4a8cff; flex-direction: row-reverse; }
+.cwb-team .nm { font-size: .78rem; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 11rem; }
+.cwb-team .sc { font: 800 2rem/1 Cinzel, Georgia, serif; min-width: 1.6ch; text-align: center; }
+.cwb-team .poss { position: absolute; top: -9px; left: 50%; width: 12px; height: 12px; border-radius: 50%; background: #d4621c; box-shadow: 0 0 10px #ff8a3a; transform: translateX(-50%) scale(0); transition: transform .15s; }
+.cwb-team .poss.on { transform: translateX(-50%) scale(1); }
+.cwb-mid { display: grid; place-items: center; padding: 0 .8rem; font-size: .66rem; letter-spacing: .16em; color: #f2d48a; border-left: 1px solid rgba(255, 255, 255, .1); border-right: 1px solid rgba(255, 255, 255, .1); }
+.cwb-banner { position: absolute; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(.9); text-align: center; opacity: 0; transition: opacity .2s, transform .2s; }
+.cwb-banner.on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cwb-banner b { display: block; font: 800 clamp(1.6rem, 4vw, 3rem)/1.1 Cinzel, Georgia, serif; letter-spacing: .1em; text-shadow: 0 3px 0 #000, 0 0 20px rgba(255, 60, 40, .5); }
+.cwb-banner small { display: block; margin-top: .3rem; font-weight: 800; letter-spacing: .2em; color: #f2d48a; }
+.cwb-toast { position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 680px); padding: .4rem .9rem; font-size: .82rem; text-align: center; background: rgba(8, 8, 14, .78); border: 1px solid rgba(242, 212, 138, .4); font-weight: 700; letter-spacing: .04em; opacity: 0; transition: opacity .2s; }
+.cwb-toast.on { opacity: 1; }
+.cwb-flash { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); font: 900 clamp(1.4rem, 3.4vw, 2.6rem)/1 Cinzel, Georgia, serif; letter-spacing: .1em; opacity: 0; text-shadow: 0 3px 0 #000; white-space: nowrap; }
+.cwb-flash.on { opacity: 1; animation: cwbPop .9s ease-out; }
+.cwb-flash.s0 { color: #ff8a7a; } .cwb-flash.s1 { color: #8ab4ff; } .cwb-flash.s-1 { color: #ddd; }
+@keyframes cwbPop { 0% { transform: translateX(-50%) scale(1.4); } 25% { transform: translateX(-50%) scale(1); } }
+.cwb-meter { position: absolute; width: 12px; height: 74px; background: rgba(8, 8, 14, .85); border: 1px solid rgba(255, 255, 255, .6); opacity: 0; }
+.cwb-meter.on { opacity: 1; }
+.cwb-meter i { position: absolute; left: 0; right: 0; bottom: 0; }
+.cwb-meter .fill { background: linear-gradient(0deg, #ffb13a, #fff3b0); }
+.cwb-meter .win { background: rgba(70, 230, 120, .45); border-top: 1px solid #5aff8a; border-bottom: 1px solid #5aff8a; }
+.cwb-meter.green .fill { background: linear-gradient(0deg, #2fd16a, #b8ffcf); box-shadow: 0 0 10px #4aff8a; }
+.cwb-release { position: absolute; transform: translateX(-50%); text-align: center; opacity: 0; white-space: nowrap; }
+.cwb-release.on { opacity: 1; }
+.cwb-release b { display: block; font-weight: 900; letter-spacing: .12em; text-shadow: 0 2px 0 #000; }
+.cwb-release b.perfect { color: #5aff8a; } .cwb-release b.good { color: #c8ff9a; } .cwb-release b.early, .cwb-release b.late { color: #ffb13a; }
+.cwb-release small { display: block; font-size: .7rem; letter-spacing: .14em; color: #f2d48a; }
+.cwb-help { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 94vw; font-size: .7rem; letter-spacing: .06em; color: rgba(255, 255, 255, .7); text-align: center; text-shadow: 0 1px 0 #000; }
+.cwb-tag { position: absolute; transform: translate(-50%, -100%); padding: 2px 6px; font-size: .62rem; letter-spacing: .1em; background: rgba(8, 8, 14, .8); border: 1px solid #f2d48a; color: #f2d48a; opacity: 0; }
+.cwb-tag.on { opacity: 1; }
+.cwb-pause, .cwb-results { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .55); pointer-events: auto; }
+.cwb-pause.hidden, .cwb-results.hidden { display: none; }
+.cwb-pause .panel, .cwb-results .panel { min-width: min(520px, 90vw); padding: 1.2rem 1.4rem; text-align: center; background: linear-gradient(145deg, rgba(7, 7, 10, .95), rgba(35, 7, 12, .9)); border: 1px solid rgba(218, 184, 104, .6); }
+.cwb-pause button, .cwb-results button { display: block; width: 100%; min-height: 46px; margin-top: .55rem; border: 1px solid rgba(218, 184, 104, .5); background: rgba(0, 0, 0, .7); color: #fff; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.cwb-results .acts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.cwb-pause button:focus, .cwb-results button:focus, .cwb-results button.sel { border-color: #ff482a; background: rgba(132, 7, 14, .95); outline: none; }
+.cwb-results h1 { margin: .2rem 0; font: 800 clamp(1.8rem, 4.4vw, 3.4rem)/1.1 Cinzel, Georgia, serif; letter-spacing: .08em; }
+.cwb-results .kicker { letter-spacing: .3em; font-size: .7rem; color: #f2d48a; }
+@media (max-width: 720px) { .cwb-team { min-width: 0; padding: .35rem .5rem; } .cwb-team .nm { max-width: 6rem; font-size: .6rem; } .cwb-help { font-size: .56rem; } .cwb-results .acts { grid-template-columns: 1fr; } }

@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="menus-v073.css" />
   <link rel="stylesheet" href="menus-v099.css" />
   <link rel="stylesheet" href="menus-v101.css" />
+  <link rel="stylesheet" href="menus-v107.css" />
+  <link rel="stylesheet" href="sports-v108.css" />
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,6 +78,20 @@
     </div>
 
 
+    <div id="basketballScreen" class="screen basketball-screen">
+      <div id="basketballRoot" class="cwb-stage"></div>
+      <div id="basketballSetup" class="cwb-setup">
+        <div class="kicker" data-bb="kicker">CALAMITY SPORTS</div>
+        <h1 data-bb="title">Basketball</h1>
+        <p data-bb="rules"></p>
+        <div class="cwb-picks">
+          <label><span data-bb="p1">Player 1</span><select id="bbP1"></select></label>
+          <label><span data-bb="p2">CPU</span><select id="bbP2"></select></label>
+        </div>
+        <p class="small" data-bb="controls"></p>
+        <div class="cwb-setup-acts"><button id="bbStart" type="button" class="primary-wide" data-bb="play">Play</button><button id="bbBack" type="button" data-bb="back">← Calamity Sports</button></div>
+      </div>
+    </div>
     <div id="calamitySportsScreen" class="screen sports-screen">
       <div class="bg bg-main"></div>
       <div class="shade stronger"></div>
@@ -89,7 +105,7 @@
           <button class="sports-card" data-action="sports-basketball" type="button">
             <span class="sports-icon">🏀</span>
             <strong>Basketball</strong>
-            <em>Coming soon: pick Calamity War characters and play quick court battles.</em>
+            <em>Playable preview: half court, you vs CPU, first to 7.</em>
           </button>
           <button class="sports-card" data-action="sports-tennis" type="button">
             <span class="sports-icon">🎾</span>

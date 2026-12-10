@@ -14,6 +14,24 @@ import { preloadStageProps } from './props3d.js';
 // v1.06: Aaron's entry / victory taglines, shown as subtitles until voice actors are cast (data/taglines.json)
 let TAGLINES = null;
 const taglinesReady = fetch(new URL('../data/taglines.json', import.meta.url).href).then(r => r.ok ? r.json() : null).then(j => { TAGLINES = j && j.lines || {}; }).catch(() => { TAGLINES = {}; });
+// v1.07 localisation: game.js hands the engine its translated strings (CW3D.setStrings); announcements are translated
+// at the one place they reach the screen. Character and move names stay as approved (they are names, not UI words).
+let STR = {};
+function setStrings(o) { STR = o || {}; }
+const fill = (k, v) => String(STR[k] || '').replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
+function tr(text) {
+  if (!STR.lang || STR.lang === 'en' || typeof text !== 'string') return text;
+  const map = { 'FIGHT!': 'fight', 'K.O.': 'ko', 'TIME!': 'time', 'FINAL ROUND': 'finalRound', 'STAGE BREAK!': 'stageBreak', 'FLOOR BREAK!': 'floorBreak',
+    'COUNTER!': 'counter', 'WALL SPLAT!': 'wallSplat', 'FIRST STRIKE!': 'firstStrike', 'NO TEAMMATE LEFT': 'noTeammate', "CAN'T TAG WHILE HIT": 'cantTagHit', "CAN'T TAG WHILE BLOCKING": 'cantTagBlock', 'DOUBLE K.O.': 'doubleKo', 'DRAW': 'draw' };
+  if (map[text] && STR[map[text]]) return STR[map[text]];
+  let m;
+  if ((m = /^ROUND (\d+)$/.exec(text)) && STR.roundN) return fill('roundN', { n: m[1] });
+  if ((m = /^(.+) WINS THE ROUND$/.exec(text)) && STR.winsRound) return fill('winsRound', { name: m[1] });
+  if ((m = /^(.+) WINS$/.exec(text)) && STR.wins) return fill('wins', { name: m[1] });
+  if ((m = /^(.+) ENTERS!$/.exec(text)) && STR.enters) return fill('enters', { name: m[1] });
+  if ((m = /^TAG READY IN ([\d.]+)s$/.exec(text)) && STR.tagReady) return fill('tagReady', { s: m[1] });
+  return text;
+}
 function tagline(id, kind) { const L = TAGLINES && (TAGLINES[id] || TAGLINES[String(id).replace(/_.*$/, '')]); return L && L[kind] || ''; }
 import { Destruction } from './destruction.js';
 import { hasLook } from './characters3d.js';
@@ -240,7 +258,7 @@ class HUD {
     if (this.annT > 0 && --this.annT === 0) this.announce.classList.remove('on');
   }
   firstStrike(s) {
-    const e = this.firstEl; e.textContent = 'FIRST STRIKE!'; e.className = 'cw3d-first s' + s; void e.offsetWidth; e.classList.add('on');
+    const e = this.firstEl; e.textContent = tr('FIRST STRIKE!'); e.className = 'cw3d-first s' + s; void e.offsetWidth; e.classList.add('on');
     clearTimeout(this.firstT); this.firstT = setTimeout(() => e.classList.remove('on'), 1700);
   }
   moveName(s, text, color, level) {
@@ -266,10 +284,13 @@ class HUD {
   // v1.06 lower-third subtitle: speaker name in their colour, then the line
   subtitle(name, text, color, secs = 2.5) {
     const b = this.sub; clearTimeout(this.subT); if (!text) { b.classList.remove('on'); return; }
-    b.innerHTML = ''; const n = el('b', '', b, name); n.style.color = color || '#fff'; el('span', '', b, text);
+    b.innerHTML = ''; const n = el('b', '', b, name); n.style.color = color || '#fff';
+    if (STR.lang && STR.lang !== 'en') { const fb = el('i', 'fb', b, STR.taglineFallback || 'EN'); fb.title = 'English original (not yet translated)'; fb.lang = 'en'; }
+    const sp = el('span', '', b, text); sp.lang = 'en';
     b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); this.subT = setTimeout(() => b.classList.remove('on'), secs * 1000);
   }
   say(text, big = false, frames = 70) {
+    text = tr(text);
     this.announce.textContent = text; this.announce.classList.remove('on'); void this.announce.offsetWidth;
     this.announce.classList.toggle('big', big); this.announce.classList.add('on'); this.annT = frames;
   }
@@ -335,6 +356,7 @@ function ensureRenderer(root) {
 }
 
 function start(cfg) {
+  if (cfg.strings) setStrings(cfg.strings);
   stop();
   const root = cfg.root;
   root.classList.add('cw3d-root');
@@ -1687,9 +1709,9 @@ function preview(canvas, id, opts = {}) {
   pvInit();
   let e = pv.list.find(x => x.canvas === canvas);
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
-  if (e.id !== id) e.drawn = null;   // a new fighter never inherits the previous one's last frame
+  if (e.id !== id) { e.drawn = null; e.loadingName = opts.name || id; }   // the last frame stays only as a dimmed, labelled placeholder
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
-  e.glbId = opts.glbId || id; e.portrait = opts.portrait || null;
+  e.glbId = opts.glbId || id; e.portrait = null;   // v1.07: no card art behind or in place of the model
   // facing inward (P1 looks right, P2 looks left) with only a small sway, so the pose reads; fixed yaw on request
   e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false; e.side = opts.side || null;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
@@ -1773,6 +1795,10 @@ function pvLoop(now) {
     pv.camera.position.set(0, half - .04, dist); pv.camera.lookAt(0, half - .04, 0);
     pv.renderer.render(pv.scene, pv.camera);
     e.ctx.clearRect(0, 0, w, h); e.ctx.drawImage(pv.renderer.domElement, 0, 0, w, h);
+    if (!m.userData.glbBase && !m.visible) pvFallbackTag(e, w, h);   // flat sprite art standing in for a missing rig
+    if (!e.snap) e.snap = document.createElement('canvas');
+    if (pv.t - (e.snapT || 0) > .3) { e.snapT = pv.t; e.snap.width = w; e.snap.height = h; e.snap.getContext('2d').drawImage(e.canvas, 0, 0); }
+    e.loadingName = null;
   }
 }
 const ctx_pose = lerpPose(POSES.stance, POSES.stance, 0);
@@ -1803,17 +1829,30 @@ function readyIdle(id, t, L) {
 }
 // portrait stand-in for a preview whose model is still on its way (the card art, with a small status badge)
 const pvImgs = new Map();
+// v1.07 loading treatment (Character Select brief): no framed card stands in for the model. While the next fighter
+// loads, the panel keeps the previous model's last frame, dimmed, under a quiet "LOADING <NAME>" line, so one fighter's
+// name is never paired with another's model as if it were ready. With nothing drawn yet, just the floor glow and label.
 function pvPortrait(e, msg) {
   const w = e.canvas.width = e.canvas.clientWidth || 300, h = e.canvas.height = e.canvas.clientHeight || 400, c = e.ctx;
   c.clearRect(0, 0, w, h);
-  if (e.portrait) {
-    let im = pvImgs.get(e.portrait); if (!im) { im = new Image(); im.src = e.portrait; pvImgs.set(e.portrait, im); }
-    if (im.complete && im.naturalWidth) { const k = Math.min(w / im.naturalWidth, h / im.naturalHeight) * .92, iw = im.naturalWidth * k, ih = im.naturalHeight * k; c.globalAlpha = .9; c.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); c.globalAlpha = 1; }
-  }
-  const t = performance.now() / 400, bw = Math.min(w * .8, 170), bx = (w - bw) / 2, by = h - 34;
-  c.fillStyle = 'rgba(8,8,14,.78)'; c.fillRect(bx, by, bw, 22);
-  c.fillStyle = msg.startsWith('MODEL FAILED') ? '#ff6a6a' : '#f2d48a'; c.font = '600 11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText(msg + (msg.startsWith('MODEL') ? '' : '.'.repeat(1 + (Math.floor(t) % 3))), w / 2, by + 11);
+  if (e.snap && e.snap.width) { c.globalAlpha = .28; c.filter = 'grayscale(.7) blur(1px)'; c.drawImage(e.snap, 0, 0, w, h); c.filter = 'none'; c.globalAlpha = 1; }
+  else { const g = c.createRadialGradient(w / 2, h * .9, 4, w / 2, h * .9, w * .45); g.addColorStop(0, e.side === 'p2' ? 'rgba(60,110,255,.22)' : e.side === 'p1' ? 'rgba(255,60,50,.22)' : 'rgba(255,255,255,.12)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+  const failed = msg === 'MODEL FAILED TO LOAD', name = String(e.loadingName || e.id || '').replace(/_/g, ' ').toUpperCase();
+  const label = failed ? (STR.failed || msg) : STR.loading ? fill('loading', { name }) : `LOADING ${name}`;
+  const t = performance.now() / 400, by = h - 40;
+  c.font = '600 12px system-ui, "Noto Sans JP", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const bw = Math.min(w * .9, c.measureText(label).width + 40), bx = (w - bw) / 2;
+  c.fillStyle = 'rgba(8,8,14,.72)'; c.fillRect(bx, by, bw, 24);
+  c.fillStyle = failed ? '#ff6a6a' : '#f2d48a'; c.globalAlpha = failed ? 1 : .65 + .35 * Math.sin(t * 2);
+  c.fillText(label, w / 2, by + 12); c.globalAlpha = 1;
+}
+// a clearly labelled 2D fallback for a fighter with no 3D rig yet (e.g. Dante): drawn over the sprite every frame
+function pvFallbackTag(e, w, h) {
+  const c = e.ctx, label = STR.noRig || '2D ART · NO 3D MODEL YET';
+  c.font = '600 11px system-ui, "Noto Sans JP", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const bw = Math.min(w * .92, c.measureText(label).width + 28), bx = (w - bw) / 2, by = 10;
+  c.fillStyle = 'rgba(8,8,14,.75)'; c.fillRect(bx, by, bw, 22); c.strokeStyle = 'rgba(242,212,138,.6)'; c.strokeRect(bx + .5, by + .5, bw - 1, 21);
+  c.fillStyle = '#f2d48a'; c.fillText(label, w / 2, by + 11);
 }
 
 // ---------------------------------------------------------------------------
@@ -1878,5 +1917,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, version: '1.06' };
+window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

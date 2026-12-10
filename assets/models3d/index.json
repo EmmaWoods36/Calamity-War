@@ -58,7 +58,7 @@
   "enabled": true,
   "glb": "semuda/semuda.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); locs rebound to head/spine by tools/mesh3d/rebind_hair.py (hue 320-10, 2026-12-10)"
  },
  "semuda_ponytail": {
   "enabled": false,

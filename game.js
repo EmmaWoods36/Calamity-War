@@ -6,6 +6,7 @@
     select: document.getElementById('characterScreen'),
     loadGame: document.getElementById('loadGameScreen'),
     calamitySports: document.getElementById('calamitySportsScreen'),
+    basketball: document.getElementById('basketballScreen'),
     worldMap: document.getElementById('worldMapScreen'),
     battleCharacters: document.getElementById('battleCharacterScreen'),
     stageSelect: document.getElementById('stageSelectScreen'),
@@ -729,7 +730,7 @@
       storyMode: 'Story Mode', worldMap: 'World Map', worldMapKicker: 'Story Route', worldMapCopy: 'Choose a region to preview Calamity War locations. This is the story world hub placeholder and will later connect to missions, routes, and unlocked areas.', worldMapReadout: 'Select a region. The chosen region will be remembered as the current stage preview.', loadGame: 'Load Game', tournament: 'Tournament', battleMode: 'Battle Mode', trainingMode: 'Training Mode', calamitySports: 'Calamity Sports', gallery: 'Gallery', settings: 'Settings',
       characters: 'Characters', stages: 'Stages', cutScenes: 'Cut Scenes', extras: 'Extras', back: 'Back', mainMenu: 'Main Menu', battleSetup: 'Battle Setup', battleStage: 'Battle Stage', continue: 'Continue', random: 'Random', randomStage: 'Random Stage',
       pressEnter: 'Press ENTER / Tap a menu option', pressStart: 'Press Start', updatedBattleFlow: 'Updated Battle Flow', battleFlowCopy: 'Main Menu → Battle Mode Setup → Character Select → Battle Stage → Ready Screen → Countdown → Fight.',
-      miniGames: 'Mini Games', sportsCopy: 'Placeholder hub for character-based sports mini games. Basketball and Tennis are first; more can be added later as the project grows.', basketball: 'Basketball', tennis: 'Tennis', basketballCopy: 'Coming soon: pick Calamity War characters and play quick court battles.', tennisCopy: 'Coming soon: character tennis rallies with specials and power shots.', sportsChoose: 'Select a mini game. These are placeholder doors for now.',
+      miniGames: 'Mini Games', sportsCopy: 'Character-based sports side modes. Basketball is playable now; Tennis is coming.', basketball: 'Basketball', tennis: 'Tennis', basketballCopy: 'Playable preview: half court, you vs CPU, first to 7.', tennisCopy: 'Coming soon: character tennis rallies with specials and power shots.', sportsChoose: 'Select a mini game. These are placeholder doors for now.',
       saveCopy: 'Five save slots for Story Mode progress. Save from a story scene, then load from here later.', characterRoster: 'Character Roster', rosterSub: 'Reference screen for the available fighters.',
       battleSetupTitle: 'Battle Setup', battleSetupCopy: 'Choose who is fighting, whether it is a single or team battle, and how many fighters each side brings before going to Character Select.', opponent: 'Opponent', playerVsPlayer: 'Player vs Player', playerVsCpu: 'Player vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'Battle Format', cpuDifficulty: 'CPU Difficulty',
       p1Fighters: 'Player 1 Fighters', p2Fighters: 'Player 2 Fighters', cpuControl: 'CPU Control', cpuP1: 'CPU controls Player 1', cpuP2: 'CPU controls Player 2', continueCharacterSelect: 'Continue to Character Select', pickPlayer1: 'Pick Player 1', chooseFighters: 'Choose Fighters', randomP1: 'Random P1', randomP2: 'Random P2', randomBoth: 'Random Match Up', dummyLocked: 'Dummy Locked', randomTrainingTeam: 'Random Training Team', continueBattleStage: 'Continue to Battle Stage',
@@ -749,7 +750,7 @@
       storyMode: 'Modo Historia', worldMap: 'Mapa Mundial', worldMapKicker: 'Ruta de Historia', worldMapCopy: 'Elige una región para previsualizar ubicaciones de Calamity War. Este es el centro provisional del mundo y luego conectará misiones, rutas y zonas desbloqueadas.', worldMapReadout: 'Elige una región. La región elegida se recordará como la vista previa del escenario actual.', loadGame: 'Cargar Partida', tournament: 'Torneo', battleMode: 'Modo Batalla', trainingMode: 'Entrenamiento', calamitySports: 'Deportes Calamity', gallery: 'Galería', settings: 'Ajustes',
       characters: 'Personajes', stages: 'Escenarios', cutScenes: 'Cinemáticas', extras: 'Extras', back: 'Atrás', mainMenu: 'Menú Principal', battleSetup: 'Configuración de Batalla', battleStage: 'Escenario de Batalla', continue: 'Continuar', random: 'Aleatorio', randomStage: 'Escenario Aleatorio',
       pressEnter: 'Presiona ENTER / Toca una opción', pressStart: 'Presiona Start', updatedBattleFlow: 'Flujo de Batalla Actualizado', battleFlowCopy: 'Menú Principal → Configuración → Selección de Personaje → Escenario → Pantalla Ready → Cuenta Regresiva → Pelea.',
-      miniGames: 'Minijuegos', sportsCopy: 'Centro provisional para minijuegos con personajes. Baloncesto y Tenis son los primeros; se pueden agregar más después.', basketball: 'Baloncesto', tennis: 'Tenis', basketballCopy: 'Próximamente: elige personajes de Calamity War y juega batallas rápidas en cancha.', tennisCopy: 'Próximamente: rallies de tenis con especiales y golpes poderosos.', sportsChoose: 'Elige un minijuego. Por ahora son puertas provisionales.',
+      miniGames: 'Minijuegos', sportsCopy: 'Modos deportivos con los personajes. El Baloncesto ya se puede jugar; el Tenis llegará pronto.', basketball: 'Baloncesto', tennis: 'Tenis', basketballCopy: 'Versión jugable: media cancha, tú contra la CPU, gana el primero a 7.', tennisCopy: 'Próximamente: rallies de tenis con especiales y golpes poderosos.', sportsChoose: 'Elige un minijuego. Por ahora son puertas provisionales.',
       saveCopy: 'Cinco espacios de guardado para el progreso del Modo Historia. Guarda desde una escena y carga desde aquí después.', characterRoster: 'Lista de Personajes', rosterSub: 'Pantalla de referencia para los luchadores disponibles.',
       battleSetupTitle: 'Configuración de Batalla', battleSetupCopy: 'Elige quién pelea, si será combate individual o por equipos, y cuántos luchadores trae cada lado antes de seleccionar personajes.', opponent: 'Oponente', playerVsPlayer: 'Jugador vs Jugador', playerVsCpu: 'Jugador vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'Formato de Batalla', cpuDifficulty: 'Dificultad CPU',
       p1Fighters: 'Luchadores Jugador 1', p2Fighters: 'Luchadores Jugador 2 / CPU', cpuControl: 'Control de CPU', cpuP1: 'CPU controla Jugador 1', cpuP2: 'CPU controla Jugador 2', continueCharacterSelect: 'Continuar a Selección de Personaje', pickPlayer1: 'Elige Jugador 1', chooseFighters: 'Elige Luchadores', randomP1: 'Aleatorio J1', randomP2: 'Aleatorio J2', randomBoth: 'Encuentro Aleatorio', dummyLocked: 'Dummy bloqueado', randomTrainingTeam: 'Equipo de entrenamiento aleatorio', continueBattleStage: 'Continuar a Escenario',
@@ -769,7 +770,7 @@
       storyMode: 'ストーリーモード', worldMap: 'ワールドマップ', worldMapKicker: 'ストーリールート', worldMapCopy: 'カラミティ・ウォーの地域をプレビューできます。このワールドハブは、後でミッション、ルート、解放エリアにつながります。', worldMapReadout: '地域を選択してください。選択した地域は現在のステージプレビューとして記憶されます。', loadGame: 'ロードゲーム', tournament: 'トーナメント', battleMode: 'バトルモード', trainingMode: 'トレーニングモード', calamitySports: 'カラミティスポーツ', gallery: 'ギャラリー', settings: '設定',
       characters: 'キャラクター', stages: 'ステージ', cutScenes: 'カットシーン', extras: 'エクストラ', back: '戻る', mainMenu: 'メインメニュー', battleSetup: 'バトル設定', battleStage: 'バトルステージ', continue: '続ける', random: 'ランダム', randomStage: 'ランダムステージ',
       pressEnter: 'ENTER / メニューをタップ', pressStart: 'スタートを押す', updatedBattleFlow: '更新済みバトルフロー', battleFlowCopy: 'メインメニュー → バトル設定 → キャラクター選択 → ステージ選択 → READY画面 → カウントダウン → ファイト。',
-      miniGames: 'ミニゲーム', sportsCopy: 'キャラクターを使ったミニゲーム用の仮ハブ。まずはバスケットボールとテニス。後で追加できます。', basketball: 'バスケットボール', tennis: 'テニス', basketballCopy: '近日追加：キャラクターを選んでクイックなコートバトル。', tennisCopy: '近日追加：必殺技とパワーショットつきテニス。', sportsChoose: 'ミニゲームを選んでください。今は仮の入口です。',
+      miniGames: 'ミニゲーム', sportsCopy: 'キャラクターで遊ぶスポーツモード。バスケットボールはプレイ可能、テニスは近日追加。', basketball: 'バスケットボール', tennis: 'テニス', basketballCopy: 'プレイ可能プレビュー：ハーフコート、CPUと対戦、7点先取。', tennisCopy: '近日追加：必殺技とパワーショットつきテニス。', sportsChoose: 'ミニゲームを選んでください。今は仮の入口です。',
       saveCopy: 'ストーリーモード進行用の5つのセーブスロット。シーンから保存し、ここからロードできます。', characterRoster: 'キャラクター一覧', rosterSub: '使用可能ファイターの参照画面。',
       battleSetupTitle: 'バトル設定', battleSetupCopy: '誰が戦うか、個人戦かチーム戦か、各サイドの人数を選んでからキャラクター選択へ進みます。', opponent: '相手', playerVsPlayer: 'プレイヤー vs プレイヤー', playerVsCpu: 'プレイヤー vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'バトル形式', cpuDifficulty: 'CPU難易度',
       p1Fighters: 'プレイヤー1人数', p2Fighters: 'プレイヤー2人数', cpuControl: 'CPU操作', cpuP1: 'CPUがプレイヤー1を操作', cpuP2: 'CPUがプレイヤー2を操作', continueCharacterSelect: 'キャラクター選択へ', pickPlayer1: 'プレイヤー1を選択', chooseFighters: 'ファイター選択', randomP1: 'P1ランダム', randomP2: 'P2ランダム', randomBoth: 'ランダム対戦', dummyLocked: 'ダミー固定', randomTrainingTeam: 'トレーニングチームランダム', continueBattleStage: 'ステージ選択へ',
@@ -788,6 +789,45 @@
   };
 
   const LANG_TAGS = { english: 'en', spanish: 'es', japanese: 'ja' };
+  try { const L = localStorage.getItem('cw.lang'); if (L) state.settings.language = L; } catch (e) {}
+  // v1.07 Character Select / Results strings
+  Object.assign(LOCALIZATION.english, { slotOpen: 'OPEN', slotPicking: 'PICKING', slotN: 'Slot {n}', pvLocked: 'LOCKED IN', pvChoosing: 'CHOOSING', pvNotLocked: 'NOT LOCKED IN', pvPreview: 'PREVIEW', pvPreviewSlot: 'PREVIEWING SLOT {n}',
+    lockFirst: 'Lock in every slot first: {side} slot {n}', fighterUnavailable: 'No longer available, replaced: {names}', nameWins: '{name} WINS', teamWins: '{side} TEAM WINS', roundsScore: 'Rounds {a}–{b}',
+    settings: 'Settings', volumeLabel: 'Volume', frameRateLabel: 'Frame rate', backToResults: 'Back to Results', pvLoading: 'LOADING {name}', pvNoRig: '2D ART · NO 3D MODEL YET', pvFailed: 'MODEL FAILED TO LOAD', taglineFallback: 'EN' });
+  Object.assign(LOCALIZATION.spanish, { slotOpen: 'LIBRE', slotPicking: 'ELIGIENDO', slotN: 'Puesto {n}', pvLocked: 'CONFIRMADO', pvChoosing: 'ELIGIENDO', pvNotLocked: 'SIN CONFIRMAR', pvPreview: 'VISTA PREVIA', pvPreviewSlot: 'VISTA PREVIA · PUESTO {n}',
+    lockFirst: 'Confirma todos los puestos primero: {side} puesto {n}', fighterUnavailable: 'Ya no disponible, reemplazado: {names}', nameWins: '¡GANA {name}!', teamWins: '¡GANA EL EQUIPO DE {side}!', roundsScore: 'Rondas {a}–{b}',
+    settings: 'Ajustes', volumeLabel: 'Volumen', frameRateLabel: 'Fotogramas', backToResults: 'Volver a Resultados', pvLoading: 'CARGANDO {name}', pvNoRig: 'ARTE 2D · SIN MODELO 3D AÚN', pvFailed: 'NO SE PUDO CARGAR EL MODELO', taglineFallback: 'EN' });
+  Object.assign(LOCALIZATION.japanese, { slotOpen: '空き', slotPicking: '選択中', slotN: 'スロット{n}', pvLocked: '決定', pvChoosing: '選択中', pvNotLocked: '未決定', pvPreview: 'プレビュー', pvPreviewSlot: 'スロット{n}をプレビュー中',
+    lockFirst: '先に全スロットを決定してください：{side} スロット{n}', fighterUnavailable: '使用できないため変更しました：{names}', nameWins: '{name}の勝利', teamWins: '{side}チームの勝利', roundsScore: 'ラウンド {a}–{b}',
+    settings: '設定', volumeLabel: '音量', frameRateLabel: 'フレームレート', backToResults: 'リザルトに戻る', pvLoading: '{name} 読み込み中', pvNoRig: '2Dアート・3Dモデル準備中', pvFailed: 'モデルを読み込めません', taglineFallback: 'EN' });
+  Object.assign(LOCALIZATION.english, { selectSide: 'SELECT {side}', singleBattle: 'SINGLE BATTLE', teamBattle: 'TEAM BATTLE', battleSetupBack: 'Battle Setup', infoAge: 'AGE', infoStyle: 'STYLE', infoSpecial: 'SPECIAL', statAttack: 'ATTACK', statSpeed: 'SPEED', statDefense: 'DEFENSE', statTechnique: 'TECHNIQUE', statPower: 'POWER', hintConfirm: 'CONFIRM', hintBack: 'BACK', hintRandom: 'RANDOM', hintOptions: 'OPTIONS' });
+  Object.assign(LOCALIZATION.spanish, { selectSide: 'ELEGIR {side}', singleBattle: 'COMBATE INDIVIDUAL', teamBattle: 'COMBATE POR EQUIPOS', battleSetupBack: 'Preparar Batalla', infoAge: 'EDAD', infoStyle: 'ESTILO', infoSpecial: 'ESPECIAL', statAttack: 'ATAQUE', statSpeed: 'VELOCIDAD', statDefense: 'DEFENSA', statTechnique: 'TÉCNICA', statPower: 'PODER', hintConfirm: 'CONFIRMAR', hintBack: 'ATRÁS', hintRandom: 'ALEATORIO', hintOptions: 'OPCIONES' });
+  Object.assign(LOCALIZATION.japanese, { selectSide: '{side}を選択', singleBattle: 'シングルバトル', teamBattle: 'チームバトル', battleSetupBack: 'バトル設定', infoAge: '年齢', infoStyle: 'スタイル', infoSpecial: '必殺技', statAttack: '攻撃', statSpeed: 'スピード', statDefense: '防御', statTechnique: 'テクニック', statPower: 'パワー', hintConfirm: '決定', hintBack: '戻る', hintRandom: 'ランダム', hintOptions: 'オプション' });
+  Object.assign(LOCALIZATION.english, { finalRound: 'FINAL ROUND', roundN: 'ROUND {n}', winsRound: '{name} WINS THE ROUND', enters: '{name} ENTERS!', stageBreak: 'STAGE BREAK!', floorBreak: 'FLOOR BREAK!', counter: 'COUNTER!', wallSplat: 'WALL SPLAT!', firstStrike: 'FIRST STRIKE!', noTeammate: 'NO TEAMMATE LEFT', cantTagHit: "CAN'T TAG WHILE HIT", cantTagBlock: "CAN'T TAG WHILE BLOCKING", doubleKo: 'DOUBLE K.O.', tagReady: 'TAG READY IN {s}s' });
+  Object.assign(LOCALIZATION.spanish, { finalRound: 'RONDA FINAL', roundN: 'RONDA {n}', winsRound: '{name} GANA LA RONDA', enters: '¡ENTRA {name}!', stageBreak: '¡ESCENARIO ROTO!', floorBreak: '¡SUELO ROTO!', counter: '¡CONTRAATAQUE!', wallSplat: '¡CONTRA EL MURO!', firstStrike: '¡PRIMER GOLPE!', noTeammate: 'NO QUEDAN COMPAÑEROS', cantTagHit: 'NO PUEDES CAMBIAR MIENTRAS RECIBES GOLPES', cantTagBlock: 'NO PUEDES CAMBIAR MIENTRAS BLOQUEAS', doubleKo: 'DOBLE K.O.', tagReady: 'CAMBIO LISTO EN {s} s' });
+  Object.assign(LOCALIZATION.japanese, { finalRound: 'ファイナルラウンド', roundN: 'ラウンド{n}', winsRound: '{name} ラウンド勝利', enters: '{name} 参戦！', stageBreak: 'ステージブレイク！', floorBreak: 'フロアブレイク！', counter: 'カウンター！', wallSplat: 'ウォールスプラット！', firstStrike: 'ファーストストライク！', noTeammate: '交代できる仲間がいません', cantTagHit: '被弾中は交代できません', cantTagBlock: 'ガード中は交代できません', doubleKo: 'ダブルK.O.', tagReady: 'あと{s}秒で交代可能' });
+  // the engine's announcer / HUD / preview strings in the current language (CW3D.setStrings)
+  function engineStrings() {
+    const L = currentLanguage(), out = { lang: LANG_TAGS[L] || 'en' };
+    ['fight', 'ko', 'time', 'draw', 'finalRound', 'roundN', 'winsRound', 'enters', 'stageBreak', 'floorBreak', 'counter', 'wallSplat', 'firstStrike', 'noTeammate', 'cantTagHit', 'cantTagBlock', 'doubleKo', 'tagReady', 'taglineFallback'].forEach(k => { out[k] = t(k); });
+    out.wins = t('nameWins'); out.loading = t('pvLoading'); out.noRig = t('pvNoRig'); out.failed = t('pvFailed');
+    out.fight = String(out.fight).toUpperCase(); out.time = String(out.time).toUpperCase(); out.draw = String(out.draw).toUpperCase();
+    return out;
+  }
+  (function pushEngineStrings(n) { if (window.CW3D && window.CW3D.setStrings) window.CW3D.setStrings(engineStrings()); else if (n < 80) setTimeout(() => pushEngineStrings(n + 1), 250); })(0);
+  Object.assign(LOCALIZATION.english, { bbTitle: 'CALAMITY BASKETBALL', bbFirstTo: 'FIRST TO {n}', bbRules: 'Half court, first to 7. Inside the arc 1 · outside 2. After a basket the other player checks it at the top. After a steal or defensive rebound, take it back past the arc. Out of bounds: other player\'s ball.',
+    bbControls: 'WASD move · Shift drive · J hold, release at the top of the meter to shoot (on defense: contest) · K crossover (on defense: steal) · Esc pause', bbCheck: 'CHECK BALL', bbMake: 'BUCKET!', bbMakeTwo: 'FROM DEEP!', bbMiss: 'MISS', bbSteal: 'STEAL!', bbBlock: 'BLOCKED!', bbOut: 'OUT OF BOUNDS', bbTakeBack: 'TAKE IT BACK',
+    bbPerfect: 'PERFECT RELEASE', bbGood: 'GOOD RELEASE', bbEarly: 'EARLY', bbLate: 'LATE', bbContested: 'CONTESTED', bbOpen: 'OPEN', bbRebound: 'REBOUND', bbYouBall: 'YOUR BALL', bbCpuBall: "CPU'S BALL", bbWins: '{name} WINS', bbScore: '{a} – {b}',
+    bbExit: 'Sports Menu', bbRestart: 'Restart', bbLoading: 'LOADING {name}', bbCleared: 'CLEARED', bbYou: 'YOU', bbCpu: 'CPU', bbPlay: 'Play' });
+  Object.assign(LOCALIZATION.spanish, { bbTitle: 'BALONCESTO CALAMITY', bbFirstTo: 'GANA EL PRIMERO A {n}', bbRules: 'Media cancha, gana el primero a 7. Dentro del arco 1 · fuera 2. Tras una canasta, el otro jugador saca desde arriba. Tras un robo o rebote defensivo, saca el balón más allá del arco. Fuera de banda: balón para el otro jugador.',
+    bbControls: 'WASD mover · Shift penetrar · J mantén y suelta en lo alto del medidor para tirar (en defensa: tapar) · K cruce (en defensa: robar) · Esc pausa', bbCheck: 'SAQUE', bbMake: '¡CANASTA!', bbMakeTwo: '¡DE LEJOS!', bbMiss: 'FALLO', bbSteal: '¡ROBO!', bbBlock: '¡TAPÓN!', bbOut: 'FUERA', bbTakeBack: 'SÁCALA DEL ARCO',
+    bbPerfect: 'LANZAMIENTO PERFECTO', bbGood: 'BUEN LANZAMIENTO', bbEarly: 'PRONTO', bbLate: 'TARDE', bbContested: 'DEFENDIDO', bbOpen: 'SOLO', bbRebound: 'REBOTE', bbYouBall: 'TU BALÓN', bbCpuBall: 'BALÓN DE LA CPU', bbWins: '¡GANA {name}!', bbScore: '{a} – {b}',
+    bbExit: 'Menú de Deportes', bbRestart: 'Reiniciar', bbLoading: 'CARGANDO {name}', bbCleared: 'LISTO', bbYou: 'TÚ', bbCpu: 'CPU', bbPlay: 'Jugar' });
+  Object.assign(LOCALIZATION.japanese, { bbTitle: 'カラミティ・バスケットボール', bbFirstTo: '{n}点先取', bbRules: 'ハーフコート、7点先取。アーク内1点・アーク外2点。得点後は相手がトップからチェック。スティールやディフェンスリバウンド後はアークの外まで戻すこと。アウトオブバウンズは相手ボール。',
+    bbControls: 'WASD 移動・Shift ドライブ・J 長押ししてメーターの頂点で離すとシュート（守備時: チェック）・K クロスオーバー（守備時: スティール）・Esc ポーズ', bbCheck: 'チェックボール', bbMake: 'ナイスシュート！', bbMakeTwo: 'ロングシュート！', bbMiss: 'ミス', bbSteal: 'スティール！', bbBlock: 'ブロック！', bbOut: 'アウトオブバウンズ', bbTakeBack: 'アークの外へ',
+    bbPerfect: 'パーフェクト', bbGood: 'グッド', bbEarly: '早い', bbLate: '遅い', bbContested: 'チェックされた', bbOpen: 'フリー', bbRebound: 'リバウンド', bbYouBall: 'あなたのボール', bbCpuBall: 'CPUのボール', bbWins: '{name}の勝利', bbScore: '{a} – {b}',
+    bbExit: 'スポーツメニュー', bbRestart: 'リスタート', bbLoading: '{name} 読み込み中', bbCleared: 'OK', bbYou: 'あなた', bbCpu: 'CPU', bbPlay: 'プレイ' });
+  function tf(key, vars) { return t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
 
   function currentLanguage() {
     return LOCALIZATION[state.settings.language] ? state.settings.language : 'english';
@@ -868,7 +908,11 @@
 
   function setLanguage(language) {
     state.settings.language = LOCALIZATION[language] ? language : 'english';
+    try { localStorage.setItem('cw.lang', state.settings.language); } catch (e) {}   // v1.07: the language persists
     applyLanguage();
+    if (state.screen === 'battleCharacters') renderBattleCharacters();               // new select labels follow it
+    if (window.CW3D && window.CW3D.setStrings) window.CW3D.setStrings(engineStrings());
+    syncLanguageSelects();
     const note = document.getElementById('languagePlaceholderNote');
     if (note) note.textContent = t('languageNote');
   }
@@ -1017,8 +1061,9 @@
     setText('#gameOverScreen p', t('gameOverHelp'));
 
     setText('#matchOverOverlay .kicker', t('matchOver'));
-    setText('#matchOverSubtitle', t('chooseNext'));
+    setText('#matchOverSubtitle', state.results ? resultsSubtitle() : t('chooseNext')); if (state.results) setText('#matchOverTitle', resultsTitle());
     setText('#matchRematch', t('rematch'));
+    document.querySelectorAll('.cw-hints [data-hint]').forEach(b => { const key = { confirm: 'hintConfirm', back: 'hintBack', random: 'hintRandom', options: 'hintOptions' }[b.dataset.hint]; if (!key) return; const tn = [...b.childNodes].reverse().find(n => n.nodeType === 3); if (tn) tn.textContent = t(key); });
     setText('#matchContinueStory', t('continueStory') || 'Continue Story');
     setText('#matchCharacterSelect', t('characterSelect'));
     setText('#matchMainMenu', t('mainMenu'));
@@ -1512,7 +1557,13 @@
     });
   }
 
+  // v1.07: visible build label on the main menu and settings (testers report it with their results)
+  const CW_BUILD = 'v1.08';
+  window.CW_BUILD = CW_BUILD;
+  { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
+    document.body.classList.toggle('cw-show-build', name === 'main' || name === 'options');
+    if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
     clearReadyCountdown();
     if (name !== 'fight') hideMatchOverPopup();
     Object.values(screens).forEach(s => s.classList.remove('active'));
@@ -2391,7 +2442,7 @@
     const randomBothBtn = document.getElementById('randomBoth');
     if (randomBothBtn) randomBothBtn.style.display = '';
     const backBtn = document.getElementById('battleCharBackBtn');
-    if (backBtn) backBtn.textContent = '← Battle Setup';
+    if (backBtn) backBtn.textContent = '← ' + t('battleSetupBack');
 
     if (!state.battle.format) state.battle.format = state.battle.type === 'single' ? '1v1' : '2v2';
     applyBattleFormat(state.battle.format, false);
@@ -2404,7 +2455,11 @@
     const p1Team = clampTeam(getBattleTeam('p1'), 'rai').slice(0, p1Size);
     const p1Defaults = defaultTeam('p1', p1Size);
     while (p1Team.length < p1Size) p1Team.push(p1Defaults[p1Team.length] || randomCharacter());
-    if (state.selected && characters[state.selected] && !isLockedCharacter(state.selected)) p1Team[0] = state.selected;
+    // v1.07: a fresh Battle Mode setup always starts on Rai (P1) and Nico (P2), unlocked; it never inherits the last
+    // match's picks (Character Select from Results does that instead, see returnToBattleCharacterSelect)
+    resetBattleLocks(); state.battle.retainedBench = false;
+    if (needsLocks()) { p1Team[0] = 'rai'; for (let i = 1; i < p1Team.length; i++) if (p1Team[i] === 'rai') p1Team[i] = p1Defaults[i] && p1Defaults[i] !== 'rai' ? p1Defaults[i] : randomCharacter('rai'); }
+    else if (state.selected && characters[state.selected] && !isLockedCharacter(state.selected)) p1Team[0] = state.selected;
     setBattleTeam('p1', p1Team);
 
     if (mode === 'training') {
@@ -2413,6 +2468,7 @@
       const p2Team = clampTeam(getBattleTeam('p2'), 'nico').slice(0, p2Size);
       const p2Defaults = defaultTeam('p2', p2Size);
       while (p2Team.length < p2Size) p2Team.push(p2Defaults[p2Team.length] || randomCharacter(p1Team[0]));
+      if (needsLocks()) { p2Team[0] = 'nico'; for (let i = 1; i < p2Team.length; i++) if (p2Team[i] === 'nico') p2Team[i] = p2Defaults[i] || randomCharacter('nico'); }
       setBattleTeam('p2', p2Team);
     }
 
@@ -2428,6 +2484,27 @@
     renderBattleCharacters();
   }
 
+  // v1.07 Character Select: in Battle Mode every slot starts open (the starting fighters are only hovered). Clicking a
+  // card, or Enter on the cursor, locks the slot being picked and moves on to the next open slot; Continue needs every
+  // slot on both sides locked. Story, Tournament and Training keep their one-click flow. Each side keeps its own cursor.
+  const LOCK_MODES = new Set(['pvp-local', 'pvp-ai', 'cpu-cpu']);
+  function needsLocks() { return LOCK_MODES.has(state.battle.mode); }
+  function battleLocks() { return state.battle.locked || (state.battle.locked = { p1: [], p2: [] }); }
+  function isSlotLocked(side, i) { return !needsLocks() || !!battleLocks()[side][i]; }
+  function resetBattleLocks() { state.battle.locked = { p1: [], p2: [] }; state.battle.hover = { p1: null, p2: null }; }
+  function openBattleSlots() {
+    if (!needsLocks()) return [];
+    const out = []; ['p1', 'p2'].forEach(side => getBattleTeam(side).forEach((_, i) => { if (!battleLocks()[side][i]) out.push([side, i]); }));
+    return out;
+  }
+  function lockBattleSlot(side, i) { if (needsLocks()) battleLocks()[side][i] = true; }
+  function lockWholeSide(side) { getBattleTeam(side).forEach((_, i) => lockBattleSlot(side, i)); }
+  function advanceToOpenSlot() {
+    const open = openBattleSlots(); if (!open.length) return false;
+    const mine = open.find(([s]) => s === state.battle.activeSide) || open[0];
+    state.battle.activeSide = mine[0]; state.battle.activeSlot = mine[1]; return true;
+  }
+
   function setBattleCharacter(id) {
     id = canonId(id);
     if (isLockedCharacter(id)) return;
@@ -2438,6 +2515,11 @@
     team[slot] = id;
     setBattleTeam(side, team);
     if (side === 'p1') state.selected = id;
+    if (needsLocks()) {
+      lockBattleSlot(side, slot); if (state.battle.hover) state.battle.hover[side] = null;
+      playSfx('menuConfirm', .5);
+      advanceToOpenSlot();
+    }
     renderBattleCharacters();
   }
 
@@ -2451,6 +2533,7 @@
     team[Math.max(0, Math.min(team.length - 1, slot))] = pick;
     setBattleTeam(side, team);
     if (side === 'p1') state.selected = pick;
+    lockBattleSlot(side, Math.max(0, Math.min(team.length - 1, slot)));
     renderBattleCharacters();
   }
 
@@ -2460,6 +2543,7 @@
     const picks = randomTeam(size);
     setBattleTeam(side, picks);
     if (side === 'p1') state.selected = picks[0];
+    lockWholeSide(side);
     renderBattleCharacters();
   }
 
@@ -2493,9 +2577,52 @@
     const slotButtons = team.map((id, i) => {
       const c = characters[id] || characters.rai;
       const active = state.battle.activeSide === side && state.battle.activeSlot === i;
-      return `<button type="button" class="side-slot-pick ${active ? 'active' : ''}" data-team-slot="${side}" data-slot="${i}"><span>${sideName} ${i + 1}</span><strong>${c.name}</strong></button>`;
+      const locked = isSlotLocked(side, i);
+      const label = locked ? c.name : i === 0 || state.battle.retainedBench ? `${c.name}?` : t('slotOpen');
+      return `<button type="button" class="side-slot-pick ${active ? 'active' : ''} ${locked ? 'locked-in' : 'open'}" data-team-slot="${side}" data-slot="${i}"><span>${sideName} ${i + 1}</span><strong>${label}</strong></button>`;
     }).join('');
-    return `<button type="button" class="side-select-main ${state.battle.activeSide === side ? 'active' : ''}" data-side-focus="${side}">Select ${sideName}</button><div class="side-slot-list">${slotButtons}</div>`;
+    return `<button type="button" class="side-select-main ${state.battle.activeSide === side ? 'active' : ''}" data-side-focus="${side}">${tf('selectSide', { side: sideName })}</button><div class="side-slot-list">${slotButtons}</div>`;
+  }
+
+  // v1.07: the big 3D model is the lead (slot 1); slots 2 and 3 sit under it as small cards once they're locked. 1v1 has
+  // no bench. An open slot is an empty frame, never a card that looks like a confirmed teammate.
+  function renderBenchStrip(side) {
+    const team = side === 'p2' && state.battle.mode === 'training' ? [] : getBattleTeam(side);
+    return team.slice(1).map((id, k) => {
+      const i = k + 1, picking = state.battle.activeSide === side && state.battle.activeSlot === i;
+      if (isSlotLocked(side, i)) return renderCharacterMiniCard(id, i + 1, side);
+      // back from Results the last match's bench returns as editable suggestions (dimmed, with a ?), never locked
+      const kept = state.battle.retainedBench && characters[id] ? `${characters[id].name}?` : null;
+      return `<div class="team-mini-card open ${side} ${picking ? 'picking' : ''}"><span class="slot-number">${i + 1}</span><strong>${kept || (picking ? t('slotPicking') : t('slotOpen'))}</strong><em>${tf('slotN', { n: i + 1 })}</em></div>`;
+    }).join('');
+  }
+  function previewStateText(side) {
+    if (!needsLocks() && !state.battle.hover?.[side]) return '';
+    const team = getBattleTeam(side), active = state.battle.activeSide === side, slot = active ? (state.battle.activeSlot || 0) : 0;
+    const hov = state.battle.hover?.[side];
+    if (hov && (hov !== team[slot] || !isSlotLocked(side, slot))) return slot > 0 ? 'previewSlot:' + (slot + 1) : (isSlotLocked(side, 0) ? 'preview' : 'choosing');
+    if (!needsLocks()) return '';
+    if (isSlotLocked(side, 0)) return 'locked';
+    return active ? 'choosing' : 'notLocked';
+  }
+  function setPreviewState(art, side) {
+    if (!art) return; const panel = art.closest('.battle-preview, [id$=Preview]') || art.parentElement;
+    let tag = panel.querySelector(':scope > .pv-state'); if (!tag) { tag = document.createElement('div'); tag.className = 'pv-state'; panel.appendChild(tag); }
+    const code = previewStateText(side), [k, n] = code.split(':');
+    const txt = !code ? '' : k === 'previewSlot' ? tf('pvPreviewSlot', { n }) : t({ preview: 'pvPreview', choosing: 'pvChoosing', locked: 'pvLocked', notLocked: 'pvNotLocked' }[k]);
+    tag.textContent = txt; tag.hidden = !txt;
+    tag.className = 'pv-state ' + side + (k === 'locked' ? ' locked' : k.startsWith('preview') ? ' previewing' : '');
+  }
+  // the side's cursor: hover / focus / arrow keys move it; it previews without changing the roster
+  function setBattleHover(side, id) {
+    if (!state.battle.hover) state.battle.hover = { p1: null, p2: null };
+    if (side === 'p2' && state.battle.mode === 'training') return;
+    state.battle.hover[side] = id;
+    const art = document.getElementById(side === 'p2' ? 'battleSidePreviewArt' : 'battleP1PreviewArt');
+    const team = getBattleTeam(side), slot = state.battle.activeSide === side ? (state.battle.activeSlot || 0) : 0;
+    fillPreviewArt(art, id || team[0]); setPreviewState(art, side);
+    renderBattleInfoCard(id || undefined);
+    document.querySelectorAll('#battleRosterGrid .roster-card').forEach(c => c.classList.toggle('cursor-' + side, !!id && c.dataset.characterId === id));
   }
 
   function renderCharacterMiniCard(id, slotLabel, side='p1') {
@@ -2525,7 +2652,7 @@
       // Costume color picker (battle setup previews only): ◀ ▶ cycles the fighter's color slot for that side
       const side = el.id === 'battleP1PreviewArt' ? 'p1' : el.id === 'battleSidePreviewArt' ? 'p2' : null;
       const pal = side ? costumePalette(side, id) : 0;
-      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal, side,
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal, side, name: isTrainingDummyId(id) ? trainingDummyDisplayName() : c3.name,
         glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: isTrainingDummyId(id) ? null : selectCardSrc(id) });
       if (side && !isTrainingDummyId(id) && window.CW3D.palettes) {
         let pick = el.querySelector('.cw3d-colorpick');
@@ -2593,8 +2720,8 @@
     if (copy) copy.textContent = state.battle.activeSide === 'p1'
       ? `Selecting slot ${(state.battle.activeSlot || 0) + 1}.`
       : 'Click this side to pick Player 1.';
-    fillPreviewArt(art, lead);
-    if (strip) strip.innerHTML = team.map((id, i) => renderCharacterMiniCard(id, i + 1, 'p1')).join('');
+    fillPreviewArt(art, state.battle.hover?.p1 || lead); setPreviewState(art, 'p1');
+    if (strip) strip.innerHTML = renderBenchStrip('p1');
     renderBattleInfoCard();
   }
 
@@ -2614,11 +2741,11 @@
     const side = state.battle.activeSide === 'p2' && state.battle.mode !== 'training' ? 'p2' : 'p1';
     const id = hoverId || getBattleTeam(side)[0] || (side === 'p2' ? 'nico' : 'rai');
     const c = characters[id]; if (!c) { box.innerHTML = ''; return; }
-    const labels = ['ATTACK', 'SPEED', 'DEFENSE', 'TECHNIQUE', 'POWER'], cls = ['atk', 'spd', 'def', 'tec', 'pow'];
+    const labels = ['statAttack', 'statSpeed', 'statDefense', 'statTechnique', 'statPower'].map(k => t(k)), cls = ['atk', 'spd', 'def', 'tec', 'pow'];
     const seg = v => { const n = Math.round((v || 0) / 10); return Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join(''); };
     box.dataset.side = side; box.style.setProperty('--c', c.color || '#d2202f');
     box.innerHTML = `<h3><span class="glyph"></span>${c.name}</h3><div class="role">${c.role || ''}</div>
-      <dl>${c.age ? `<dt>AGE:</dt><dd>${c.age}</dd>` : ''}${c.style ? `<dt>STYLE:</dt><dd>${c.style}</dd>` : ''}${c.special ? `<dt>SPECIAL:</dt><dd>${c.special}</dd>` : ''}</dl>
+      <dl>${c.age ? `<dt>${t('infoAge')}:</dt><dd>${c.age}</dd>` : ''}${c.style ? `<dt>${t('infoStyle')}:</dt><dd>${c.style}</dd>` : ''}${c.special ? `<dt>${t('infoSpecial')}:</dt><dd>${c.special}</dd>` : ''}</dl>
       ${Array.isArray(c.stats) ? `<div class="stats">${labels.map((l, i) => `<div class="st ${cls[i]}"><span>${l}</span><b>${seg(c.stats[i])}</b></div>`).join('')}</div>` : ''}
       ${c.bio ? `<p>${c.bio}</p>` : ''}`;
   }
@@ -2641,8 +2768,8 @@
     title.textContent = training
       ? trainingDummyDisplayName()
       : (state.battle.activeSide === 'p2' ? `PICK ${t('player2').toUpperCase()} • ${c.name}` : `${t('player2').toUpperCase()} • ${c.name}`);
-    fillPreviewArt(art, lead);
-    strip.innerHTML = team.map((id, i) => renderCharacterMiniCard(id, i + 1, 'p2')).join('');
+    fillPreviewArt(art, (!training && state.battle.hover?.p2) || lead); if (!training) setPreviewState(art, 'p2');
+    strip.innerHTML = training ? '' : renderBenchStrip('p2');
   }
 
 
@@ -2675,7 +2802,8 @@
       p1Team: getBattleTeam('p1').slice(),
       p2Team: getBattleTeam('p2').slice(),
       activeSide: state.battle.activeSide,
-      activeSlot: state.battle.activeSlot
+      activeSlot: state.battle.activeSlot,
+      locked: JSON.parse(JSON.stringify(battleLocks()))
     };
   }
 
@@ -2685,6 +2813,7 @@
     state.battle.p2Team = snapshot.p2Team.slice();
     state.battle.activeSide = snapshot.activeSide;
     state.battle.activeSlot = snapshot.activeSlot;
+    if (snapshot.locked) state.battle.locked = snapshot.locked;
   }
 
   function characterRandomPreviewAction(kind) {
@@ -2853,13 +2982,15 @@
     const activeId = activeBattleId();
     const activeLabel = state.battle.activeSide === 'p1' ? battleSideSlotLabel('p1') : battleSideSlotLabel('p2');
     const activeTarget = document.getElementById('battleActiveTarget');
-    document.getElementById('battleRosterTitle').textContent = 'CHARACTER SELECT';
+    { const rt = document.getElementById('battleRosterTitle'); rt.textContent = state.battle.mode === 'tournament' ? rt.textContent : t('characterSelect').toUpperCase(); rt.dataset.label = rt.textContent; }
     if (activeTarget) activeTarget.textContent = training
       ? `Selecting training fighter ${(state.battle.activeSlot || 0) + 1}`
       : `${activeLabel} • Slot ${(state.battle.activeSlot || 0) + 1}`;
 
     const grid = document.getElementById('battleRosterGrid');
     grid.innerHTML = '';
+    // leaving the grid with the mouse drops the mouse preview and the lead comes back (keyboard cursors stay)
+    if (!grid.dataset.hoverWired) { grid.dataset.hoverWired = '1'; grid.addEventListener('mouseleave', () => { if (state.battle.keyCursor) return; const s = state.battle.activeSide; if (state.battle.hover && state.battle.hover[s]) setBattleHover(s, null); }); grid.addEventListener('mousemove', () => { state.battle.keyCursor = false; }); }
     grid.appendChild(makeRandomCard(state.battle.type === 'single' ? 'RANDOM' : 'RANDOM SLOT', () => randomizeBattleCharacter(state.battle.activeSide)));
     roster.forEach((id, rosterIndex) => {
       const c = characters[id];
@@ -2883,10 +3014,14 @@
       card.dataset.characterId = id;
       card.dataset.rosterIndex = String(rosterIndex + 1);
       card.dataset.assetKey = `${id}_portrait`;
-      const badges = `${p1Slot >= 0 ? `<span class="slot-badge p1-badge" aria-hidden="true">P1${p1Team.length > 1 ? '-' + (p1Slot + 1) : ''}</span>` : ''}${p2Slot >= 0 ? `<span class="slot-badge p2-badge" aria-hidden="true">P2${p2Team.length > 1 ? '-' + (p2Slot + 1) : ''}</span>` : ''}${selected ? '<span class="p1 active-slot" aria-hidden="true">ACTIVE</span>' : ''}`;
+      const p1Lock = p1Slot >= 0 && isSlotLocked('p1', p1Slot), p2Lock = p2Slot >= 0 && isSlotLocked('p2', p2Slot);
+      const showP1 = p1Slot === 0 || p1Lock, showP2 = p2Slot === 0 || p2Lock;   // open bench defaults don't get a badge
+      const badges = `${p1Slot >= 0 && showP1 ? `<span class="slot-badge p1-badge ${p1Lock ? '' : 'tentative'}" aria-hidden="true">P1${p1Team.length > 1 ? '-' + (p1Slot + 1) : ''}</span>` : ''}${p2Slot >= 0 && showP2 ? `<span class="slot-badge p2-badge ${p2Lock ? '' : 'tentative'}" aria-hidden="true">P2${p2Team.length > 1 ? '-' + (p2Slot + 1) : ''}</span>` : ''}${selected && isSlotLocked(state.battle.activeSide, state.battle.activeSlot || 0) ? '<span class="p1 active-slot" aria-hidden="true">ACTIVE</span>' : ''}`;
+      if (state.battle.hover?.p1 === id) card.classList.add('cursor-p1');
+      if (state.battle.hover?.p2 === id) card.classList.add('cursor-p2');
       // v1.01: the card art carries the fighter's name; the full name (and state) stays in the accessible label
       card.type = 'button';
-      card.setAttribute('aria-label', [c.name, locked ? 'locked' : '', p1Slot >= 0 ? `Player 1 pick ${p1Slot + 1}` : '', p2Slot >= 0 ? `Player 2 pick ${p2Slot + 1}` : ''].filter(Boolean).join(', '));
+      card.setAttribute('aria-label', [c.name, locked ? 'locked' : '', p1Lock ? `Player 1 pick ${p1Slot + 1}` : p1Slot === 0 ? 'Player 1 cursor' : '', p2Lock ? `Player 2 pick ${p2Slot + 1}` : p2Slot === 0 ? 'Player 2 cursor' : ''].filter(Boolean).join(', '));
       if (locked) card.setAttribute('aria-disabled', 'true');
       if (CARD_NEEDS_NAMEPLATE.has(id)) card.classList.add('needs-plate');
       const lockSvg = locked ? '<span class="lock-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3h1.5A1.5 1.5 0 0 1 20 11.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20.5v-9A1.5 1.5 0 0 1 5.5 10H7zm2.5 0h5V7a2.5 2.5 0 0 0-5 0v3z"/></svg></span>' : '';
@@ -2894,12 +3029,11 @@
       // art that fails to load falls back to the gold nameplate, so a fighter is never a blank card
       { const probe = new Image(); probe.onerror = () => card.classList.add('needs-plate'); probe.src = selectCardSrc(id); }
       card.addEventListener('click', () => setBattleCharacter(id));
-      // v0.99: hovering a card previews that fighter on the side being picked (loads only that model, on demand)
-      card.addEventListener('mouseenter', () => {
-        const art = document.getElementById(state.battle.activeSide === 'p2' && state.battle.mode !== 'training' ? 'battleSidePreviewArt' : 'battleP1PreviewArt');
-        if (art && !isLockedCharacter(id)) { fillPreviewArt(art, id); renderBattleInfoCard(id); }
-      });
-      card.addEventListener('mouseleave', () => { updateBattlePrimaryPreview(); updateBattleSidePreview(); });
+      // v1.07: hover or keyboard focus previews that fighter on the side being picked (that side only; the other side's
+      // cursor and model stay put). It never changes a pick; click / Enter does.
+      const hoverIn = () => { if (!isLockedCharacter(id)) setBattleHover(state.battle.activeSide, id); };
+      card.addEventListener('mouseenter', hoverIn);
+      card.addEventListener('focus', hoverIn);
       grid.appendChild(card);
     });
 
@@ -2907,7 +3041,7 @@
     updateBattleSidePreview();
     const sub = document.getElementById('battleFormatSub');
     if (sub) { const n1 = getBattleTeam('p1').length || 1, n2 = state.battle.mode === 'training' ? 1 : (getBattleTeam('p2').length || 1);
-      sub.textContent = state.battle.mode === 'training' ? 'TRAINING' : `${n1}V${n2} ${n1 === 1 && n2 === 1 ? 'SINGLE' : 'TEAM'} BATTLE`; }
+      sub.textContent = state.battle.mode === 'training' ? t('trainingMode').toUpperCase() : `${n1}V${n2} ${t(n1 === 1 && n2 === 1 ? 'singleBattle' : 'teamBattle')}`; }
     renderBattleInfoCard();
   }
 
@@ -3174,6 +3308,13 @@
   }
 
   function showBattleStageSelect() {
+    if (state.screen === 'battleCharacters' && needsLocks() && openBattleSlots().length) {
+      // v1.07: Continue with open slots jumps the cursor to the first one instead of starting with unconfirmed fighters
+      advanceToOpenSlot(); renderBattleCharacters();
+      const note = document.getElementById('battleRandomNote');
+      if (note) note.textContent = tf('lockFirst', { side: state.battle.activeSide === 'p2' ? 'P2' : 'P1', n: (state.battle.activeSlot || 0) + 1 });
+      playSfx('menuCursor', .3); return;
+    }
     if (state.battle.mode === 'tournament') {
       state.selected = getBattleTeam('p1')[0] || state.selected || 'rai';
       startTournamentMode();
@@ -3517,6 +3658,36 @@
     showScreen('calamitySports');
   }
 
+  // v1.08 Calamity Basketball: Sports -> Basketball -> pick two rigged fighters -> half-court match -> results -> rematch
+  // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
+  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther'];
+  function basketballStrings() {
+    const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
+      .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });
+    o.title = t('bbTitle'); o.paused = t('paused').toUpperCase(); o.exit = t('bbExit'); o.restart = t('bbRestart'); o.firstTo = t('bbFirstTo');
+    return o;
+  }
+  function openBasketball() {
+    showScreen('basketball');
+    const setup = document.getElementById('basketballSetup'), root = document.getElementById('basketballRoot');
+    setup.classList.remove('hidden'); root.innerHTML = '';
+    const opts = ids => ids.filter(id => characters[id]).map(id => `<option value="${id}">${characters[id].name}</option>`).join('');
+    const p1 = document.getElementById('bbP1'), p2 = document.getElementById('bbP2');
+    p1.innerHTML = opts(SPORTS_RIGGED); p2.innerHTML = opts(SPORTS_RIGGED);
+    p1.value = state.bbPicks?.[0] || 'rai'; p2.value = state.bbPicks?.[1] || 'goro';
+    document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? t('basketball') : k === 'rules' ? t('bbRules') : k === 'controls' ? t('bbControls') : k === 'play' ? t('bbPlay') : e.textContent; });
+    document.getElementById('bbStart').onclick = () => {
+      state.bbPicks = [p1.value, p2.value]; setup.classList.add('hidden');
+      import('./engine3d/sports/basketball.js').then(m => {
+        if (state.screen !== 'basketball') return;
+        m.start(root, { p1: p1.value, p2: p2.value, strings: basketballStrings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); } });
+        state.basketball = m;
+      }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
+    };
+    document.getElementById('bbBack').onclick = () => showCalamitySports();
+    document.getElementById('bbStart').focus();
+  }
+
   function showSportsPlaceholder(kind) {
     const msg = document.getElementById('sportsPlaceholderMessage');
     if (!msg) return;
@@ -3539,7 +3710,7 @@
       if (action === 'pvp') { refreshDifficultyUI(); renderBattleModeSetup(); showScreen('pvp'); }
       if (action === 'tournament') beginTournamentCharacterSelect();
       if (action === 'calamity-sports') showCalamitySports();
-      if (action === 'sports-basketball') showSportsPlaceholder('basketball');
+      if (action === 'sports-basketball') openBasketball();
       if (action === 'sports-tennis') showSportsPlaceholder('tennis');
       if (action === 'pvp-player') beginBattleSetup('pvp-local');
       if (action === 'pvp-ai') beginBattleSetup('pvp-ai');
@@ -3695,7 +3866,6 @@
     if (key === 'arrowright' && state.screen === 'stageSelect') rotateStage(1);
     if (key === 'enter' && state.screen === 'stageSelect') startConfiguredBattle();
     if (key === 'enter' && state.screen === 'ready') startActualConfiguredBattle();
-    if (key === 'enter' && state.screen === 'battleCharacters') showBattleStageSelect();
     if ((key === 'arrowdown' || key === 's') && state.screen === 'main') selectMainMenuIndex((state.menuIndex || 0) + 1);
     if ((key === 'arrowup' || key === 'w') && state.screen === 'main') selectMainMenuIndex((state.menuIndex || 0) - 1);
     if (key === 'enter' && state.screen === 'main') activateMainMenuSelection();
@@ -3703,7 +3873,7 @@
     if (state.screen === 'gameOver' && (key === 'arrowup' || key === 'w')) gameOverSelect(gameOverIndex() - 1);
     if (key === 'enter' && state.screen === 'gameOver') { const b = gameOverButtons()[gameOverIndex()]; if (b) b.click(); else retryStoryBattle(); }
     if ((key === ' ' || key === 'enter') && state.screen === 'story') continueStory();
-    if (key === 'escape' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) showScreen('main');
+    if (key === 'escape' && state.screen !== 'basketball' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) showScreen('main');
     // ===== Character Select keyboard navigation (v0.55) =====
     if (state.screen === 'select' && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown' || key === 'a' || key === 'd' || key === 'w' || key === 's' || key === 'enter')) {
       e.preventDefault();
@@ -3727,26 +3897,38 @@
     }
     // ===== Battle Character Select keyboard navigation (v0.55) =====
     if (state.screen === 'battleCharacters' && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown' || key === 'enter' || key === 'tab')) {
+      if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       e.preventDefault();
-      if (key === 'enter') { showBattleStageSelect(); return; }
+      const side = state.battle.activeSide;
+      const grid = document.getElementById('battleRosterGrid');
+      const cards = grid ? Array.from(grid.querySelectorAll('.roster-card')) : [];
+      const cur = state.battle.hover?.[side] || activeBattleId();
+      if (key === 'enter') {
+        // v1.07: Enter locks the fighter under this side's cursor; once every slot is locked it continues
+        if (e.repeat) return;
+        const slot = state.battle.activeSlot || 0;
+        if (needsLocks() && !isSlotLocked(side, slot)) { setBattleCharacter(cur); return; }
+        if (state.battle.hover?.[side] && state.battle.hover[side] !== getBattleTeam(side)[slot]) { setBattleCharacter(state.battle.hover[side]); return; }
+        showBattleStageSelect(); return;
+      }
       if (key === 'tab') {
-        const newSide = state.battle.activeSide === 'p1' ? 'p2' : 'p1';
-        if (state.battle.mode !== 'training') setBattleSide(newSide, state.battle.activeSlot || 0);
+        const newSide = side === 'p1' ? 'p2' : 'p1';
+        if (state.battle.mode !== 'training') setBattleSide(newSide, 0);
         return;
       }
-      const grid = document.getElementById('battleRosterGrid');
-      if (!grid) return;
-      const cards = Array.from(grid.querySelectorAll('.card'));
-      const currentIndex = cards.findIndex(c => c.classList.contains('selected'));
-      const gridCols = Math.max(1, Math.floor(grid.offsetWidth / 130));
-      let newIndex = currentIndex < 0 ? 0 : currentIndex;
+      if (!cards.length) return;
+      // columns from the real layout: cards sharing the first card's row
+      const top0 = cards[0].offsetTop, gridCols = Math.max(1, cards.filter(c => c.offsetTop === top0).length);
+      const currentIndex = Math.max(0, cards.findIndex(c => c.dataset.characterId === cur));
+      let newIndex = currentIndex;
       if (key === 'arrowright') newIndex = (currentIndex + 1) % cards.length;
       if (key === 'arrowleft') newIndex = (currentIndex - 1 + cards.length) % cards.length;
       if (key === 'arrowdown') newIndex = Math.min(cards.length - 1, currentIndex + gridCols);
       if (key === 'arrowup') newIndex = Math.max(0, currentIndex - gridCols);
-      if (newIndex !== currentIndex && cards[newIndex]) {
+      if (cards[newIndex]) {
+        state.battle.keyCursor = true;
         const charId = cards[newIndex].dataset.characterId;
-        if (charId) setBattleCharacter(charId);
+        if (charId && !isLockedCharacter(charId)) { setBattleHover(side, charId); playSfx('menuCursor', .12); }
         cards[newIndex].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
     }
@@ -4603,6 +4785,7 @@
         : 'A/D move · W jump (again in air: glide) · S duck · Space guard · J punch · K kick · L KANI · U throw · I ultimate · O charge (+J shot, +K blast) · Z/X sidestep · Guard+dir roll · Guard+W teleport · Guard+K deflect · Q/E team · Esc pause';
     state.fight = null;
     state.fight3d = { mode: o.fightMode };
+    if (!o.isStory && !o.isTournament) state.lastMatchTeams = { p1: o.p1Ids.slice(), p2: o.p2Ids.slice() };
     showScreen('fight');
     window.CW3D.start({
       root, base: './',
@@ -4622,7 +4805,7 @@
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
       fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'high',
-      helpText: help, quickIntro: !o.isTraining,   // every non-training fight arrives from the VS 3-2-1
+      helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),
       onExit: () => showScreen('main')
@@ -4655,8 +4838,12 @@
       }
       return;
     }
-    const label = winner === 0 ? 'PLAYER 1 WINS' : 'PLAYER 2 WINS';
-    setTimeout(() => showBattleMatchPopup(label), 600);
+    const label = winner === 0 ? 'PLAYER 1 WINS' : winner === 1 ? 'PLAYER 2 WINS' : 'DRAW';
+    const ids = winner === 0 ? o.p1Ids : o.p2Ids, team = o.p1Ids.length > 1 || o.p2Ids.length > 1;
+    const sim = window.CW3D && window.CW3D.ctx && window.CW3D.ctx.sim;
+    const rounds = sim && sim.sides ? [sim.sides[0].wins, sim.sides[1].wins] : null;
+    const info = winner === 0 || winner === 1 ? { winner, team, name: (characters[ids[0]] || {}).name || '', rounds } : null;
+    setTimeout(() => showBattleMatchPopup(label, info), 600);
   }
 
   function startFight(item, mode='story') {
@@ -4784,13 +4971,18 @@
     if (overlay) overlay.classList.add('hidden');
   }
 
-  function showBattleMatchPopup(winnerText) {
+  function showBattleMatchPopup(winnerText, info) {
     const overlay = document.getElementById('matchOverOverlay');
     const title = document.getElementById('matchOverTitle');
     const subtitle = document.getElementById('matchOverSubtitle');
     if (!overlay) return;
-    if (title) title.textContent = winnerText || 'MATCH OVER';
-    if (subtitle) subtitle.textContent = winnerText === 'DRAW' ? t('drawNext') : t('chooseNext');
+    state.results = { text: winnerText, info: info || null };
+    if (title) { title.textContent = resultsTitle(); title.classList.toggle('long', [...title.textContent].length > (currentLanguage() === 'japanese' ? 7 : 14)); }
+    if (subtitle) subtitle.textContent = resultsSubtitle();
+    ensureResultsExtras();
+    document.getElementById('matchResultsSettings')?.classList.add('hidden');
+    // a confirm / attack button still held from the fight can't fire Rematch: input opens once every key is up (or 0.6 s)
+    state.resultsArmedAt = performance.now() + 600; state.resultsNeedRelease = state.keys.size > 0;
     // Show Continue Story button only in story mode
     const continueBtn = document.getElementById('matchContinueStory');
     const charSelectBtn = document.getElementById('matchCharacterSelect');
@@ -4808,10 +5000,79 @@
     }
     applyLanguage();
     overlay.classList.remove('hidden');
+    resultsButtons().find(b => b.classList.contains('selected'))?.focus({ preventScroll: true });
   }
+  // v1.07 Results: winner by name (1v1) or team, rounds, and a Settings panel that returns here
+  function resultsTitle() {
+    const r = state.results || {}; const i = r.info;
+    if (r.text === 'DRAW') return t('draw').toUpperCase();
+    if (!i) return r.text || t('matchOver');
+    if (i.loss) return t('youLose');
+    return i.team ? tf('teamWins', { side: i.winner === 0 ? t('player1').toUpperCase() : t('player2').toUpperCase() }) : tf('nameWins', { name: i.name });
+  }
+  function resultsSubtitle() {
+    const r = state.results || {}, i = r.info;
+    const score = i && i.rounds ? tf('roundsScore', { a: i.rounds[0], b: i.rounds[1] }) + ' · ' : '';
+    return score + (r.text === 'DRAW' ? t('drawNext') : t('chooseNext'));
+  }
+  const resultsButtons = () => ['matchRematch', 'matchContinueStory', 'matchCharacterSelect', 'matchSettingsBtn', 'matchMainMenu'].map(id => document.getElementById(id)).filter(b => b && b.style.display !== 'none');
+  function resultsSelect(k) {
+    const bs = resultsButtons(); if (!bs.length) return; k = (k + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle('selected', j === k)); bs[k].focus({ preventScroll: true }); playSfx('menuCursor', .2);
+  }
+  function ensureResultsExtras() {
+    const actions = document.querySelector('#matchOverOverlay .match-over-actions'); if (!actions || document.getElementById('matchSettingsBtn')) return;
+    const btn = document.createElement('button'); btn.id = 'matchSettingsBtn'; btn.type = 'button'; btn.textContent = t('settings');
+    actions.insertBefore(btn, document.getElementById('matchMainMenu'));
+    btn.addEventListener('click', openResultsSettings);
+    const panel = document.createElement('div'); panel.id = 'matchResultsSettings'; panel.className = 'results-settings hidden';
+    document.querySelector('#matchOverOverlay .match-over-panel').appendChild(panel);
+    resultsButtons().forEach((b, j) => b.addEventListener('mouseenter', () => resultsSelect(j)));
+  }
+  function openResultsSettings() {
+    const panel = document.getElementById('matchResultsSettings'); if (!panel) return;
+    const vol = Math.round((state.settings.volume ?? .7) * 100);
+    panel.innerHTML = `<h3>${t('settings')}</h3>
+      <label>${t('language')} <select id="resultsLanguage" class="language-select-control">${languageOptionsHtml()}</select></label>
+      <label>${t('volumeLabel')} <input id="resultsVolume" type="range" min="0" max="100" value="${vol}"><output>${vol}%</output></label>
+      <label>${t('frameRateLabel')} <select id="resultsFps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+      <button type="button" id="resultsSettingsBack">${t('backToResults')}</button>`;
+    panel.querySelector('#resultsFps').value = String(state.settings.fpsCap === 30 ? 30 : 60);
+    panel.querySelector('#resultsLanguage').addEventListener('change', e => { setLanguage(e.target.value); refreshResultsText(); });
+    panel.querySelector('#resultsVolume').addEventListener('input', e => { state.settings.volume = Number(e.target.value) / 100; e.target.nextElementSibling.textContent = e.target.value + '%'; refreshAudioVolumes(); const g = document.getElementById('gameVolumeSlider'); if (g) g.value = e.target.value; const gr = document.getElementById('gameVolumeReadout'); if (gr) gr.textContent = e.target.value + '%'; });
+    panel.querySelector('#resultsFps').addEventListener('change', e => { state.settings.fpsCap = Number(e.target.value); try { localStorage.setItem('cw.fps', e.target.value); } catch (err) {} const fr = document.getElementById('frameRate'); if (fr) fr.value = e.target.value; });
+    panel.querySelector('#resultsSettingsBack').addEventListener('click', closeResultsSettings);
+    panel.classList.remove('hidden'); document.getElementById('matchOverOverlay').classList.add('settings-open');
+    panel.querySelector('select, input, button').focus({ preventScroll: true });
+  }
+  function closeResultsSettings() {
+    document.getElementById('matchResultsSettings')?.classList.add('hidden'); document.getElementById('matchOverOverlay')?.classList.remove('settings-open');
+    resultsSelect(Math.max(0, resultsButtons().findIndex(b => b.id === 'matchSettingsBtn')));
+  }
+  function refreshResultsText() {
+    const ov = document.getElementById('matchOverOverlay'); if (!ov || ov.classList.contains('hidden')) return;
+    applyLanguage(); setText('#matchOverTitle', resultsTitle()); { const h = document.getElementById('matchOverTitle'); h.classList.toggle('long', [...h.textContent].length > (currentLanguage() === 'japanese' ? 7 : 14)); } setText('#matchOverSubtitle', resultsSubtitle());
+    const sb = document.getElementById('matchSettingsBtn'); if (sb) sb.textContent = t('settings');
+    if (!document.getElementById('matchResultsSettings')?.classList.contains('hidden')) openResultsSettings();
+  }
+  window.addEventListener('keyup', () => { if (state.resultsNeedRelease && state.keys.size === 0) state.resultsNeedRelease = false; });
+  window.addEventListener('keydown', e => {
+    const ov = document.getElementById('matchOverOverlay'); if (!ov || ov.classList.contains('hidden')) return;
+    const k = e.key.toLowerCase();
+    if (ov.classList.contains('settings-open')) { if (k === 'escape') { e.preventDefault(); e.stopImmediatePropagation(); closeResultsSettings(); } return; }
+    const bs = resultsButtons(), cur = Math.max(0, bs.findIndex(b => b.classList.contains('selected')));
+    if (['arrowdown', 'arrowright', 's', 'd'].includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); resultsSelect(cur + 1); }
+    else if (['arrowup', 'arrowleft', 'w', 'a'].includes(k)) { e.preventDefault(); e.stopImmediatePropagation(); resultsSelect(cur - 1); }
+    else if (k === 'enter' || k === ' ' || k === 'j') {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (e.repeat || performance.now() < state.resultsArmedAt || state.resultsNeedRelease) return;   // no instant rematch from a held button
+      bs[cur]?.click();
+    } else if (k === 'r') { e.preventDefault(); e.stopImmediatePropagation(); }   // the old in-fight R shortcut no longer bypasses Results
+  }, true);
 
   function rematchCurrentBattle() {
     hideMatchOverPopup();
+    // v1.07: identical setup (same resolved fighters, slots, sides, colours, original stage even if it broke), fresh state
     if (state.lastFightItem) startFight(state.lastFightItem, state.lastFightMode);
   }
 
@@ -4825,15 +5086,25 @@
       beginTournamentCharacterSelect();
     } else {
       if (state.lastFightMode && state.lastFightMode !== 'story') state.battle.mode = state.lastFightMode;
-      state.battle.activeSide = 'p1';
+      // v1.07: same format, both sides editable, cursors on the match's original leads (slot 1, not whoever was tagged
+      // in at the end or who won); the bench comes back as editable choices, nothing locked
+      const orig = state.lastMatchTeams;
+      if (orig) { setBattleTeam('p1', orig.p1.slice()); if (state.battle.mode !== 'training') setBattleTeam('p2', orig.p2.slice()); }
+      resetBattleLocks(); state.battle.retainedBench = true;
+      const swapped = [];
+      ['p1', 'p2'].forEach(side => { const team = getBattleTeam(side).slice(); team.forEach((id, i) => { if (isLockedCharacter(id) || !characters[id]) { team[i] = i === 0 ? (side === 'p1' ? 'rai' : 'nico') : randomCharacter(team[0]); swapped.push(characters[id]?.name || id); } }); setBattleTeam(side, team); });
+      state.battle.activeSide = state.battle.mode === 'cpu-cpu' ? 'p2' : 'p1';
       state.battle.activeSlot = 0;
       renderBattleCharacters();
       showScreen('battleCharacters');
+      if (swapped.length) { const note = document.getElementById('battleRandomNote'); if (note) note.textContent = tf('fighterUnavailable', { names: swapped.join(', ') }); }
     }
   }
 
   function returnToMainMenuFromMatch() {
     hideMatchOverPopup();
+    if (window.CW3D && window.CW3D.running) window.CW3D.stop();
+    state.lastMatchTeams = null;   // a fresh setup from the main menu starts on Rai / Nico again
     showScreen('main');
   }
 
