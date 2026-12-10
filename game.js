@@ -3691,7 +3691,8 @@
   }
   // v1.09: the same screen hosts each sport; the sport decides the module, the defaults and the copy
   const SPORTS = {
-    basketball: { mod: './engine3d/sports/basketball.js', p1: 'rai', p2: 'goro', title: () => t('basketball'), rules: () => t('bbRules'), controls: () => t('bbControls'), strings: () => basketballStrings() },
+    basketball: { mod: './engine3d/sports/basketball.js', p1: 'rai', p2: 'akira',   // Ch. 44: Red (Rai) vs Blue (Akira)
+      title: () => t('basketball'), rules: () => t('bbRules'), controls: () => t('bbControls'), strings: () => basketballStrings() },
     tennis: { mod: './engine3d/sports/tennis.js', p1: 'akila', p2: 'goro', title: () => t('tnTitle'), rules: () => t('tnRules'), controls: () => t('tnControls'), strings: () => tennisStrings() }
   };
   function openBasketball(kind = 'basketball') {

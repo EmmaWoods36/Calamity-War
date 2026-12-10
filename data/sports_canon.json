@@ -1,0 +1,34 @@
+{
+  "_source": "Aaron, Chapter 44: The Next Phase (Badge Trials Phase 2: Athletic Trials, Super Sports Arena). Aaron's art overrides AI concepts. Aaron: ignore Goro's listed 5'7\".",
+  "_open_questions": [
+    "Basketball: the rules say 5-on-5, first to 21, but only two players per team are named. Who are the other three on each side?",
+    "Soccer Blue: the assignment board says Bluo / Mani / Miwa, but the Blue Team page shows Nico / Miwa / Rikku. Which is right?",
+    "Rikku is listed for both Kickball and Blue soccer.",
+    "Tennis is 1v1 only in canon. Is 2v2 OK as an exhibition mode outside the story?"
+  ],
+  "phase": "Judged on teamwork: pass if the team works together and completes the challenge, fail if not.",
+  "basketball": {
+    "rules": "5-on-5, first to 21",
+    "red": [{ "id": "rai", "number": 7 }, { "id": "diastre", "number": 99 }],
+    "blue": [{ "id": "akira", "number": 11 }, { "id": "awar_aries", "number": 9 }],
+    "jerseys": "Tank tops: RED TEAM red/black, BLUE TEAM royal blue with grey trim; name and number on the back"
+  },
+  "soccer": {
+    "rules": "3v3, first to 5 goals or highest score after 30 minutes",
+    "red": [{ "id": "diego", "number": 9 }, { "id": "michelle", "number": 7 }, { "id": "nikki", "number": 11 }],
+    "blue": [{ "id": "nico", "number": 10 }, { "id": "miwa", "number": 7 }, { "id": "rikku", "number": 11 }],
+    "jerseys": "Kokkai Gijido kits. Red: red/black marbled shirt. Blue: black with blue stripes, black shorts"
+  },
+  "tennis": {
+    "rules": "Individual match, no partners; win or be eliminated",
+    "blue": [{ "id": "akila" }], "red": [{ "id": "goro" }]
+  },
+  "kickball": { "all": ["rikku", "shinichi", "yuta", "daisuke", "pierre", "rose"] },
+  "profiles": {
+    "akila": { "age": 12, "height": "4'9\"", "style": "Martial Tennis", "element": "Wind", "affiliation": "Hathor Islands", "title": "The Rising Baton" },
+    "goro": { "age": 14, "style": "Brute Force Tennis", "element": "Earth", "affiliation": "Aries Empire", "title": "The Iron Fortress" },
+    "akira": { "age": 16, "height": "5'11\"", "position": "Guard", "style": "Calamity Kickboxing", "title": "The White Storm" },
+    "awar_aries": { "age": 12, "height": "5'10\"", "position": "Guard", "kingdom": "Aries", "title": "The Rejected Prodigy" },
+    "nico": { "age": 12, "role": "Midfielder" }, "miwa": { "age": 21, "role": "Defender" }, "rikku": { "age": 18, "role": "Forward" }
+  }
+}
