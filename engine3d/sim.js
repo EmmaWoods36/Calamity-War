@@ -623,7 +623,8 @@ export class Sim {
     if (inp.up && !f.crouch) { f.state = 'jumpsquat'; f.t = 0; f.jumpBack = !!inp.back; f.jumpFwd = !!inp.fwd; return; }
     let walk = 0;
     if (!f.crouch && !inp.guard) { if (inp.fwd) walk = 1; else if (inp.back) walk = -.8; }
-    if (walk) { const sp = 2.4 * f.spd * M.spd * walk; f.vx = ux * sp; f.vz = uz * sp; f.walkPhase += .2 * f.spd * Math.sign(walk); }
+    // v1.16 a form can stalk (Dark Impulse walks slower; only the walk)
+    if (walk) { const sp = 2.4 * f.spd * M.spd * walk * (f.transformT && f.tf?.walkMul || 1); f.vx = ux * sp; f.vz = uz * sp; f.walkPhase += .2 * f.spd * Math.sign(walk); }
     else { f.vx *= .6; f.vz *= .6; }
     f.walk = walk;
     this.physics(f, false, 0);
@@ -1040,6 +1041,9 @@ export class Sim {
     if (eff === 'spike' && !o.airborne) eff = 'launchSmall';
     if (o.kit?.passive?.ironhide && !(o.db.suppress > 0)) { if (eff === 'blow' && (m.pow || 1) < 1.8) eff = 'stagger'; if (eff === 'launchSmall') eff = 'stagger'; }
     o.guarding = false; o.charging = false;
+    // v1.16 (Shun's UAT: facing after side switches): a fighter struck from behind turns to the hit, so the reaction
+    // plays toward the attacker instead of a forward flinch with the back to him; the model turns over a few frames
+    if (!o.airborne) { const wy = Math.atan2(f.x - o.x, f.z - o.z); let d = wy - o.yaw; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) > 1.75) o.yaw = wy; }
     const setVel = (h, v) => { o.vx = dirX * h; o.vz = dirZ * h; o.vy = v; };
     switch (eff) {
       case 'none': case 'stagger':
@@ -1287,7 +1291,9 @@ export class Sim {
   // ================================================================ throws & command grabs
   beginThrow(f, o, m) {
     // a character's universal throw can have its own style (Rai: MMA double-leg takedown, Amber 2026-12-11)
-    const gr = (m && m.grab) || { dmg: 120, breakable: true, style: f.kit?.throwStyle };
+    // v1.16 a form may throw its own way (Rai's Overflow forms: an upright paired throw instead of the MMA shoot)
+    const tstyle = f.transformT && f.tf && 'throwStyle' in f.tf ? f.tf.throwStyle : f.kit?.throwStyle;
+    const gr = (m && m.grab) || { dmg: 120, breakable: true, style: tstyle };
     o.thrownStyle = gr.style || null;
     f.state = 'throwing'; f.throwT = 0; f.t = 0; o.state = 'thrown'; o.t = 0; o.breakWin = gr.breakable ? 12 : 0; o.vx = o.vy = o.vz = 0;
     f.grab = gr; f.grabLabel = m?.label || 'Throw';

@@ -263,7 +263,13 @@ export function clipTimings(id, arch, style) {
   return Object.keys(out).length ? out : null;
 }
 export function preloadFor(id, arch, style) {
-  return loadLibrary().then(() => { const set = setFor(id, arch, style); const srcs = new Set(Object.values(set).flat().map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource)); });
+  return loadLibrary().then(() => {
+    // v1.16 a fighter's form sets (rai_transformed, rai_overflow1, rai_darkImpulse...) load with the rig, so the first
+    // transformation already has its stance instead of a beat of the procedural pose
+    const S = LIB.man.sets || {}, forms = Object.keys(S).filter(k => k.startsWith(id + '_')).map(k => S[k]);
+    const vals = [setFor(id, arch, style), ...forms].flatMap(o => Object.values(o)).flat().filter(c => typeof c === 'string');
+    const srcs = new Set(vals.map(c => LIB.man.clips[c]?.src).filter(Boolean)); return Promise.all([...srcs].map(loadSource));
+  });
 }
 
 // a private copy of a source skeleton for one fighter (clips are sampled on it, then read as a DirPose)
@@ -323,6 +329,15 @@ export class AnimGraph {
       const S = LIB.man.sets || {}; this.tfSet = { ...this.base, ...(S.transformed || {}), ...(S[id + '_transformed'] || {}) };
     });
   }
+  // v1.16 staged forms fight differently (Shun's UAT: Rai's base, Overflow Level 1 and Dark Impulse must read as three
+  // fighters, not one boxer with an aura): '<id>_<form id>' (e.g. rai_overflow1, rai_darkImpulse) sits on top of the
+  // transformed set for that form only
+  formSet(form) {
+    if (!form) return this.tfSet;
+    const c = this.formSets || (this.formSets = {});
+    if (!c[form]) { const S = LIB.man.sets || {}; c[form] = S[this.id + '_' + form] ? { ...this.tfSet, ...S[this.id + '_' + form] } : this.tfSet; }
+    return c[form];
+  }
   clipFor(state, f) {
     if (!this.set) return null;
     const mv = state === 'attack' ? f.move : null;
@@ -349,7 +364,9 @@ export class AnimGraph {
       const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
       const [s, a, r] = fs, mf = f.mf || 0, k = c.C.keys || {};
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
-      return mf < s ? (mf / Math.max(1, s)) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.min(1, (mf - s - a) / Math.max(1, r)) * (d - tr);
+      // _recoverHold > 1: the follow-through is held and then settles late (a deliberate recovery); same frame data
+      const ru = Math.min(1, (mf - s - a) / Math.max(1, r)), hold = this.set._recoverHold || 1;
+      return mf < s ? (mf / Math.max(1, s)) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (d - tr);
     }
     // v1.06 clip options: "hold": seconds (a held pose, e.g. guard), "range": [a, b] (play only that slice),
     // "fit": "hitstun" (spread the slice over this hit's actual stun) or a frame count (spread it over that many frames)
@@ -369,11 +386,19 @@ export class AnimGraph {
   }
   // per render frame, after the procedural rig has been posed for this frame
   update(f, dt, followWeapons, opts = {}) {
-    if (this.base) this.set = f.transformT ? this.tfSet : this.base;
+    if (this.base) this.set = f.transformT ? this.formSet(f.tf?.form) : this.base;
     const state = opts.state || animState(f);
     if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
     this.rate = opts.rate || 1;   // sports: locomotion clips play at the athlete's real ground speed
+    if (this.set && this.set._rate && this.set._rate[state]) this.rate *= this.set._rate[state];   // a form's own tempo
     const c = opts.procedural ? null : this.clipFor(state, f);
+    // v1.16 no foot skate: a walk clip that knows its own ground speed ("mps", m/s at 1x for a 1.78 m body) plays at the
+    // fighter's real speed, scaled by height (a longer stride covers more ground per step)
+    if (c && c.C.mps && /^(walk_forward|walk_back|sidestep)$/.test(state)) {
+      const v = Math.hypot(f.vx || 0, f.vz || 0), want = v / (c.C.mps * (f.H || 1.78) / 1.78);
+      this.walkRate = (this.walkRate || want) + (want - (this.walkRate || want)) * .25;
+      this.rate *= Math.min(1.9, Math.max(.45, this.walkRate)) / (c.C.speed || 1);
+    }
     const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
       if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = FADE[state] ?? .12; }
@@ -389,10 +414,46 @@ export class AnimGraph {
     else P = poseFromRig(this.model, this.rigPose);
     const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
     if (this.fade < 1 && this.from) { this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
+    // the form's body layer eases in and out so a stance change never snaps
+    const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
+    this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);
+    if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
     copyPose(P, this.cur);
     applyDirPose(this.model, P, followWeapons);
     return !!c;
   }
+}
+// ---------------------------------------------------------------------------------------------------------------------
+// v1.16 form body layer. A set's "_form" reshapes whatever clip is playing, so a form has its own silhouette, weight and
+// breathing on top of its clips (character frame: +Y up, facing +Z, the fighter's left is +X). Fields (all optional):
+//   upright  0..1  straighten spine/chest/neck toward vertical       chest   lean the chest back (chest out)
+//   stare    tip the head forward-down onto the opponent             armsOut / armsDown   upper arms away from the body / lower
+//   fore     forearms forward (fists loaded in front)                stance  knees out (wider base)
+//   crouch   lower the hips (fraction of hip height)                 breath  [amplitude, rate]   tremor  amplitude
+// Full weight while standing, walking, guarding; light during attacks (the strike keeps its shape); off when hit/down.
+function formWeight(state, f) {
+  if (/^(idle|select_idle|walk_forward|walk_back|sidestep|guard|crouch_guard|crouch|dash|backdash|charge|land|victory|intro)$/.test(state)) return 1;
+  if (state === 'throw' || state === 'thrown') return 0;   // paired throws keep their exact hand contact
+  if (state === 'attack') { const m = f.moves?.[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]); const mf = f.mf || 0; return mf < fs[0] ? .45 : mf < fs[0] + fs[1] ? .15 : .45 + .55 * Math.min(1, (mf - fs[0] - fs[1]) / Math.max(1, fs[2])); }
+  return 0;
+}
+const _fu = new THREE.Vector3();
+function formLayer(P, F, w, t) {
+  const D = P.dirs, br = F.breath ? Math.sin(t * (F.breath[1] || 2)) * F.breath[0] : 0, tr = F.tremor ? (Math.sin(t * 47) * .6 + Math.sin(t * 61 + 1) * .4) * F.tremor : 0;
+  const up = (k, u, back = 0) => { if (!D[k]) return; _fu.set(0, 1, -back); _fu.normalize(); D[k].lerp(_fu, u * w).normalize(); };
+  if (F.upright) { up('spine', F.upright, 0); up('chest', F.upright, (F.chest || 0) + br); up('neck', F.upright * .8, 0); }
+  else if (F.chest || br) { if (D.chest) { D.chest.z -= ((F.chest || 0) + br) * w; D.chest.normalize(); } }
+  if (F.stare && D.neck) { D.neck.z += F.stare * w; D.neck.normalize(); }
+  if (tr) { for (const k of ['spine', 'neck']) if (D[k]) { D[k].x += tr * w; D[k].normalize(); } }
+  const arm = (ua, fa, sx) => {
+    if (D[ua]) { D[ua].x += sx * (F.armsOut || 0) * w; D[ua].y -= (F.armsDown || 0) * w; D[ua].normalize(); }
+    if (D[fa] && F.fore) { D[fa].z += F.fore * w; D[fa].normalize(); }
+  };
+  arm('uaL', 'faL', 1); arm('uaR', 'faR', -1);
+  if (F.stance) { if (D.thL) { D.thL.x += F.stance * w; D.thL.normalize(); } if (D.thR) { D.thR.x -= F.stance * w; D.thR.normalize(); } }
+  if (F.crouch) P.hipsOff.y -= F.crouch * w;
+  if (br) P.hipsOff.y += br * .15 * w;
+  return P;
 }
 function attackClass(f) {
   const m = f.moves?.[f.move]; if (!m) return 'attack_light';

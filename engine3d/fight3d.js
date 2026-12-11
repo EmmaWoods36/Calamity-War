@@ -49,6 +49,7 @@ import { Brain } from './ai.js';
 
 const STEP = 1 / FPS;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1v = new THREE.Vector3(), _d = new THREE.Vector3();
+const _e = new THREE.Vector3();   // v1.16 intro head lookup
 
 // ---------------------------------------------------------------------------
 // Input
@@ -717,7 +718,8 @@ function handleEvents(evs) {
         if (!e.blocked && !ctx.firstStrike && sim.phase === 'fight') { ctx.firstStrike = true; hud.firstStrike(e.a); }
         // v0.92: blade vs fist, guard vs clean vs heavy all look different; blood backs up a solid hit instead of carrying it
         const heavyHit = !e.blocked && (e.heavyHit || (e.pow || 1) >= 1.4 || e.counter);
-        fx.impact(pos, dir, e.color, { power: (e.pow || 1) * (cine ? .5 : 1), blocked: e.blocked, blade: e.blade, heavy: heavyHit && !cine,
+        // v1.16 throws land with dust and a crater; their flash no longer whites out the screen
+        fx.impact(pos, dir, e.color, { power: (e.pow || 1) * (cine ? .5 : 1) * (e.move === 'throw' ? .6 : 1), blocked: e.blocked, blade: e.blade, heavy: heavyHit && !cine,
           blood: e.blood !== false && !e.blocked && (e.blade ? (e.pow || 1) >= .9 : (e.pow || 1) >= 1.25 || e.counter) });
         if (heavyHit && ctx.destruction) { const df = sim.f(e.d); if (df.y < .4) { if (e.eff === 'slam' || e.eff === 'spike') ctx.destruction.crater(df.x, df.z, 1); else if ((e.pow || 1) >= 1.5) ctx.destruction.crack(df.x, df.z, .6); } }
         if (heavyHit && !cine) { hud.speed.classList.add('on'); clearTimeout(ctx.speedT); ctx.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 170); if (!(e.pow >= 1.7 || e.counter)) hud.doFlash('#ffffff', .1); }
@@ -786,7 +788,8 @@ function handleEvents(evs) {
       }
       case 'transform': { // release: white-out, shockwave, debris, title card
         const f = sim.f(e.s), col = (f.tf?.visual?.aura) || f.aura; const p = _a.set(f.x, f.y + f.H * .5, f.z);
-        hud.doFlash('#ffffff', .55); fx.explosion(p, col, 1.2); fx.pulse(p, col, 4.5, .7);
+        // v1.16 (Shun): a short tinted flash instead of a white-out, so the change itself is visible
+        hud.doFlash(col, .2); fx.explosion(p, col, .6); fx.pulse(p, col, 3.2, .5);
         fx.crack(_a.set(f.x, 0, f.z), col, 4.5, 1.2); fx.dust(_a.set(f.x, 0, f.z), 1.1);
         for (let i = 0; i < 24; i++) { const a = Math.random() * 6.28, sp = 4 + Math.random() * 8; fx.norm.spawn(_a.set(f.x, .3, f.z), new THREE.Vector3(Math.cos(a) * sp, 3 + Math.random() * 7, Math.sin(a) * sp), new THREE.Color('#2a2420'), .08 + Math.random() * .1, 1.2, 14, .3, 0); }
         for (let i = 0; i < 6; i++) fx.bolt(_b.set(f.x, f.y + f.H * .6, f.z), _c.set(f.x + (Math.random() - .5) * 6, Math.random() * 4, f.z + (Math.random() - .5) * 6), e.overflow === 'artificial' ? '#ff2030' : col, .25, .6);
@@ -1472,7 +1475,7 @@ function updateModels(dt) {
       let ap = f.charging || f.state === 'charge' ? 1 : (f.state === 'attack' && f.move === 'ultimate') ? .9 : f.god ? .3 : 0;
       const form = rig.form;
       if (form) {
-        ap = Math.max(ap, .55);
+        ap = Math.max(ap, .14);   // v1.16 a faint aura, not a shell around the body: the vapor and the body carry the form
         // Overflow vapor: thin dark wisps rising off the body, tinted by the aura (not solid smoke balls)
         if (form.vapor && Math.random() < .5) { const a = Math.random() * 6.28, r = .15 + Math.random() * .2; fx.add.spawn(_c.set(f.x + Math.cos(a) * r, f.y + f.H * (.2 + Math.random() * .7), f.z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * .2, .8 + Math.random() * 1.2, Math.sin(a) * .2), new THREE.Color(form.aura || f.aura).multiplyScalar(.55), .05 + Math.random() * .06, .5 + Math.random() * .4, -.5, .8); }
         if (form.field && Math.random() < .5) fx.embers(_c.set(f.x, 0, f.z), 1.6, form.field, 2, 1.5);
@@ -1561,8 +1564,13 @@ function updateCamera(dt) {
         if (seg < 2) {
           const f = sim.f(seg), seg0 = seg === 0 ? 0 : h1, uu = (T - seg0) / Math.max(1, (seg === 0 ? h1 : L - settle - h1));
           const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), sideK = seg === 0 ? 1 : -1;   // 3/4 front, from the camera's side
-          const dd = (2.2 + f.H * .55) * (1 - uu * .08), sdx = (px * .7 + fx * .7), sdz = (pz * .7 + fz * .7);
-          target.set(f.x + sdx * dd, f.y + f.H * .42, f.z + sdz * dd); look.set(f.x, f.y + f.H * .62, f.z); k = 1;
+          // v1.16 (Shun: Goro's club covered his face, his head under the HUD): tall fighters get a farther, higher
+          // shot aimed at the head, so every hero shot shows the face below the top bar
+          // the real head height of the model (a big rig like Goro's stands taller than its sim height)
+          const hm = ctx.models[seg] && ctx.models[seg][sim.sides[seg].active], hb = hm && hm.userData.glb && hm.userData.glb.B.head;
+          const hy = hb ? hb.getWorldPosition(_e).y - f.y : f.H * .9, Hh = Math.max(f.H, hy / .9);
+          const dd = (2.2 + Hh * .62) * (1 - uu * .08), sdx = (px * .7 + fx * .7), sdz = (pz * .7 + fz * .7);
+          target.set(f.x + sdx * dd, f.y + Hh * .5, f.z + sdz * dd); look.set(f.x, f.y + Math.max(f.H * .62, hy - Hh * .2), f.z); k = 1;
         } else {
           const u2 = Math.min(1, (T - (heroes ? L - settle : 0)) / (heroes ? settle : L)), e = 1 - (1 - u2) ** 3;
           const from = _d.set(mid.x + px * dist * 1.35, 2.2 + Hm * .4, mid.z + pz * dist * 1.35);

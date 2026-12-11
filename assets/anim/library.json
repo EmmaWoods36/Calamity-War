@@ -1030,12 +1030,16 @@
   "nico_ginga_backward": {
    "src": "mx_nico_ginga_backward",
    "clip": "mixamo.com",
-   "loop": true
+   "loop": true,
+   "mps": 1.4,
+   "note": "ginga travelling back: 1.4 m/s at 1x"
   },
   "nico_ginga_forward": {
    "src": "mx_nico_ginga_forward",
    "clip": "mixamo.com",
-   "loop": true
+   "loop": true,
+   "mps": 1.45,
+   "note": "ginga travelling forward: 1.45 m/s of forward travel at 1x (side sway not counted)"
   },
   "nico_ginga_sideways_1": {
    "src": "mx_nico_ginga_sideways_1",
@@ -1475,7 +1479,8 @@
    "src": "mx_adv_walking",
    "clip": "mixamo.com",
    "loop": true,
-   "note": "Action Adventure Pack walk cycle, 1.8 m/s at 1x"
+   "note": "Action Adventure Pack walk cycle, 1.8 m/s at 1x",
+   "mps": 1.76
   },
   "getting_smashed_down": {
    "src": "mx_getting_smashed",
@@ -1563,7 +1568,8 @@
    "clip": "mixamo.com",
    "loop": true,
    "speed": 2.45,
-   "note": "boxer step back; .78 m/s at 1x, sped to the 1.9 m/s back-walk"
+   "note": "boxer step back; played at the fighter's real back-walk speed (mps)",
+   "mps": 0.88
   },
   "big_hit_to_head": {
    "src": "mx_big_hit_to_head",
@@ -1601,7 +1607,8 @@
    "clip": "mixamo.com",
    "loop": true,
    "speed": 2.3,
-   "note": "boxer step-in; 1.03 m/s at 1x, sped to the 2.4 m/s fight walk"
+   "note": "boxer step-in; ground speed measured from its own root travel (mps), played at the fighter's real walk speed",
+   "mps": 1.17
   },
   "hit_to_body": {
    "src": "mx_hit_to_body",
@@ -2275,7 +2282,7 @@
    ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "Rai fights MMA (Amber, 2026-12-11): MMA stance, boxing hands, MMA kicks, double-leg takedown. Hand-to-hand clips only - his katana stays on his back.",
+   "_note": "Rai fights MMA (Amber, 2026-12-11): MMA stance, boxing hands, MMA kicks, double-leg takedown. Hand-to-hand clips only - his katana stays on his back. v1.16 base form: compact and grounded (slightly lower hips, wider knees, quick light breathing).",
    "select_idle": "offensive_idle",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
@@ -2283,7 +2290,15 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "throw_takedown": "double_leg_takedown_attacker"
+   "throw_takedown": "double_leg_takedown_attacker",
+   "_form": {
+    "crouch": 0.05,
+    "stance": 0.05,
+    "breath": [
+     0.012,
+     3.2
+    ]
+   }
   },
   "akira": {
    "idle": [
@@ -2426,7 +2441,9 @@
    "stumble": "jogging_stumble"
   },
   "goro": {
-   "move:bearHug": "grab_and_slam"
+   "move:bearHug": "grab_and_slam",
+   "intro": "warrior_idle",
+   "_note": "v1.16 (Shun): intro stance with the club lowered at his side so the hero shot shows his face"
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed.",
@@ -2444,8 +2461,7 @@
    "anim:frontkick": "drop_kick",
    "anim:roundhouse": "mma_kick",
    "anim:hook": "hook",
-   "_note": "hand-to-hand transformation: heavier, explosive takes",
-   "throw_takedown": "grab_and_slam"
+   "_note": "hand-to-hand transformation: heavier, explosive takes. v1.16: the throw stays the paired double-leg takedown (inherited from rai) - the slam and the shoulder throw lost hand contact in testing"
   },
   "diastre_transformed": {
    "anim:cross": "mutant_punch",
@@ -2464,6 +2480,54 @@
    "anim:roundhouse": "mma_kick",
    "anim:hook": "hook",
    "_note": "hand-to-hand transformation: heavier, explosive takes"
+  },
+  "rai_overflow1": {
+   "_note": "Overflow Level 1 (Shun's UAT, v1.16): upright and braced - tall warrior stance, chest out, arms held wide and loaded, heavy breathing with a held tremor; advances with a heavy walk. Strikes come from rai_transformed.",
+   "idle": "warrior_idle",
+   "select_idle": "warrior_idle",
+   "walk_forward": "adv_walking",
+   "walk_back": "step_backward",
+   "_form": {
+    "upright": 0.55,
+    "chest": 0.16,
+    "armsOut": 0.42,
+    "armsDown": 0.02,
+    "fore": 0.35,
+    "stance": 0.2,
+    "crouch": 0.03,
+    "breath": [
+     0.05,
+     2.0
+    ],
+    "tremor": 0.012
+   },
+   "_rate": {
+    "idle": 0.85
+   }
+  },
+  "rai_darkImpulse": {
+   "_note": "Overflow Level 2 / Dark Impulse (Shun's UAT, v1.16): even more deliberate - fully upright, calm, head tipped onto the opponent, arms low and loose, slow deep breathing, a stalking walk, and strikes whose follow-through is held before settling.",
+   "idle": "offensive_idle",
+   "select_idle": "offensive_idle",
+   "walk_forward": "adv_walking",
+   "walk_back": "step_backward",
+   "_form": {
+    "upright": 0.8,
+    "chest": 0.04,
+    "stare": 0.2,
+    "armsOut": 0.14,
+    "armsDown": 0.14,
+    "fore": 0.08,
+    "stance": 0.1,
+    "breath": [
+     0.035,
+     1.1
+    ]
+   },
+   "_rate": {
+    "idle": 0.6
+   },
+   "_recoverHold": 2.2
   }
  },
  "_rules": {
@@ -2510,5 +2574,6 @@
    "duplicates in the soccer folder: goalkeeper_catch_1, goalkeeper_body_block_1, goalkeeper_placing_ball_1, jog_forward_diagonal_1 (alt takes)"
   ],
   "adventure_pack": "adv_* - idles, turns, run to stop, jump/fall/land, falling to roll, cover and sneaking; run + walk are used by Sports"
- }
+ },
+ "_mps_note": "v1.16 \"mps\": a walk clip's forward ground speed at 1x for a 1.78 m body (its own root travel / hip height). Walk clips with mps play at the fighter's real speed, so feet don't skate."
 }
