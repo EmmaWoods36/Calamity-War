@@ -2505,6 +2505,10 @@
   function needsLocks() { return LOCK_MODES.has(state.battle.mode); }
   function battleLocks() { return state.battle.locked || (state.battle.locked = { p1: [], p2: [] }); }
   function isSlotLocked(side, i) { return !needsLocks() || !!battleLocks()[side][i]; }
+  // v1.16 (Shun: in 3v3 the last bench pick replaced the lead in the showcase): once a side's every slot is locked the
+  // cursor stops previewing - the showcase and bio go back to slot 1, the bench shows as framed cards
+  function sideLocked(side) { const tm = getBattleTeam(side); return needsLocks() && tm.length > 0 && tm.every((_, i) => !!battleLocks()[side][i]); }
+  function sideHover(side) { return sideLocked(side) ? null : (state.battle.hover?.[side] || null); }
   function resetBattleLocks() { state.battle.locked = { p1: [], p2: [] }; state.battle.hover = { p1: null, p2: null }; }
   function openBattleSlots() {
     if (!needsLocks()) return [];
@@ -2613,7 +2617,7 @@
   function previewStateText(side) {
     if (!needsLocks() && !state.battle.hover?.[side]) return '';
     const team = getBattleTeam(side), active = state.battle.activeSide === side, slot = active ? (state.battle.activeSlot || 0) : 0;
-    const hov = state.battle.hover?.[side];
+    const hov = sideHover(side);
     if (hov && (hov !== team[slot] || !isSlotLocked(side, slot))) return slot > 0 ? 'previewSlot:' + (slot + 1) : (isSlotLocked(side, 0) ? 'preview' : 'choosing');
     if (!needsLocks()) return '';
     if (isSlotLocked(side, 0)) return 'locked';
@@ -2634,8 +2638,9 @@
     state.battle.hover[side] = id;
     const art = document.getElementById(side === 'p2' ? 'battleSidePreviewArt' : 'battleP1PreviewArt');
     const team = getBattleTeam(side), slot = state.battle.activeSide === side ? (state.battle.activeSlot || 0) : 0;
-    fillPreviewArt(art, id || team[0]); setPreviewState(art, side);
-    renderBattleInfoCard(id || undefined);
+    const shown = sideLocked(side) ? null : id;
+    fillPreviewArt(art, shown || team[0]); setPreviewState(art, side);
+    renderBattleInfoCard(shown || undefined);
     document.querySelectorAll('#battleRosterGrid .roster-card').forEach(c => c.classList.toggle('cursor-' + side, !!id && c.dataset.characterId === id));
   }
 
@@ -2734,7 +2739,7 @@
     if (copy) copy.textContent = state.battle.activeSide === 'p1'
       ? `Selecting slot ${(state.battle.activeSlot || 0) + 1}.`
       : 'Click this side to pick Player 1.';
-    fillPreviewArt(art, state.battle.hover?.p1 || lead); setPreviewState(art, 'p1');
+    fillPreviewArt(art, sideHover('p1') || lead); setPreviewState(art, 'p1');
     if (strip) strip.innerHTML = renderBenchStrip('p1');
     renderBattleInfoCard();
   }
@@ -2782,7 +2787,7 @@
     title.textContent = training
       ? trainingDummyDisplayName()
       : (state.battle.activeSide === 'p2' ? `PICK ${t('player2').toUpperCase()} • ${c.name}` : `${t('player2').toUpperCase()} • ${c.name}`);
-    fillPreviewArt(art, (!training && state.battle.hover?.p2) || lead); if (!training) setPreviewState(art, 'p2');
+    fillPreviewArt(art, (!training && sideHover('p2')) || lead); if (!training) setPreviewState(art, 'p2');
     strip.innerHTML = training ? '' : renderBenchStrip('p2');
   }
 

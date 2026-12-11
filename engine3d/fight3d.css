@@ -408,3 +408,22 @@
 .cw3d-hpwrap .cw3d-hp .num { transform: skewX(18deg); }
 .cw3d-side.s1 .cw3d-hpwrap .cw3d-hp .num { transform: skewX(-18deg); }
 .cw3d-mate .n, .cw3d-mate em { transform: none; }
+
+/* ===== v1.16 Shun's UAT ===================================================================================== */
+/* Kani level digit: upright. The bar it hangs off is skewed; the digit undoes the skew. */
+.cw3d-ki .num .d{display:block;font-style:normal;line-height:inherit}
+.cw3d-bottom .cw3d-bot.s0 .cw3d-ki .num .d{transform:skewX(14deg)}
+.cw3d-bottom .cw3d-bot.s1 .cw3d-ki .num .d{transform:skewX(14deg)}
+/* safe margin: names, diamonds and the corner buttons never clip on a phone (notches included) */
+.cw3d-top{padding-top:max(12px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:calc(78px + env(safe-area-inset-right))}
+.cw3d-top .cw3d-side{min-width:0}
+.cw3d-corner{top:max(16px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+.cw3d-bottom{padding-bottom:env(safe-area-inset-bottom)}
+@media (max-width:960px),(max-height:480px){
+  .cw3d-top{padding-right:calc(58px + env(safe-area-inset-right))}
+  .cw3d-corner{top:max(10px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));gap:6px}
+  .cw3d-corner button{width:38px;height:38px}
+  .cw3d-top .cw3d-portrait{width:88px;height:88px;margin-top:4px}
+  .cw3d-name{font-size:22px}
+  .cw3d-top .cw3d-timer{width:80px;min-width:80px;height:80px}
+}

@@ -133,7 +133,7 @@ class HUD {
       const xform = el('div', 'cw3d-xform', botBox);   // v0.92: transformation ready prompt (input + form name)
       const kiRow = el('div', 'cw3d-kirow', botBox); el('span', 'cw3d-kilabel', kiRow, 'KANI');
       const ki = el('div', 'cw3d-ki', kiRow); const kiFill = el('i', 'fill', ki);
-      const kiNum = el('b', 'num', ki);
+      const kiNum = el('b', 'num', ki); kiNum.digit = el('span', 'd', kiNum);   // v1.16 the digit sits upright inside the diamond
       const gRow = el('div', 'cw3d-grow', col); const gLabel = el('span', 'cw3d-glabel', gRow);
       const gBar = el('div', 'cw3d-gauge', gRow); const gFill = el('i', 'fill', gBar); const gText = el('b', 'num', gBar);
       const chips = el('div', 'cw3d-chips', col);
@@ -204,7 +204,7 @@ class HUD {
       const segs = Math.floor(f.maxKi / 25);
       if (h.kiSegs !== segs) { h.kiSegs = segs; h.ki.querySelectorAll('s').forEach(x => x.remove()); for (let i = 1; i < segs; i++) el('s', '', h.ki).style.left = (i / segs * 100) + '%'; h.ki.style.width = (72 * f.maxKi / 100) + '%'; }
       h.kiFill.style.width = (f.ki / f.maxKi * 100) + '%'; h.kiFill.classList.toggle('full', f.ki >= 100);
-      h.kiNum.textContent = Math.floor(f.ki / 25);
+      h.kiNum.digit.textContent = Math.floor(f.ki / 25);
       // transformation: tell a human player when it's available and how to do it (it used to be hidden behind down + ultimate)
       { const nx = f.tfNext, tn = f.kit?.supers?.transform, tm = tn && f.moves[tn];   // nx: next stage (Rai has two)
         const human = !(this.cfg.ai && this.cfg.ai[s]);
