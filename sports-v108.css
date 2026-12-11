@@ -69,3 +69,14 @@
 /* the pop lasts .35 s and then holds; the sim clock removes .on after 1.6 s, so slow devices don't cut it short */
 @keyframes cwSpin { to { transform: rotate(22deg); } }
 @media (prefers-reduced-motion: reduce) { .cw-whoops.on { animation-duration: .01s; } .cw-whoops .lines { animation: none; } }
+
+/* ===== v1.16 Soccer ======================================================================================== */
+.cws-tags { position: absolute; inset: 0; pointer-events: none; }
+.cws-tag { position: absolute; transform: translate(-50%, -100%); font: 800 12px/1 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 1px 2px #000; opacity: .85; }
+.cws-tag b { display: block; min-width: 20px; padding: 2px 5px; border-radius: 3px; text-align: center; }
+.cws-tag.t0 b { background: rgba(170, 26, 20, .85); } .cws-tag.t1 b { background: rgba(26, 60, 170, .85); }
+.cws-tag.me { opacity: 1; } .cws-tag.me b { outline: 2px solid #ffd56a; box-shadow: 0 0 10px #ffd56a; }
+.cws-tag.me::after { content: '▼'; display: block; text-align: center; color: #ffd56a; font-size: 10px; margin-top: 1px; }
+.cws-power { position: absolute; left: 50%; bottom: 92px; width: 220px; height: 10px; transform: translateX(-50%); border: 1px solid #c9a24a; background: rgba(0, 0, 0, .6); opacity: 0; transition: opacity .12s; }
+.cws-power.on { opacity: 1; }
+.cws-power i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd56a, #ff6a2a); }

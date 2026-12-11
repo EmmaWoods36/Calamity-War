@@ -1642,7 +1642,12 @@
   },
   "sp_goalkeeper_diving_save": {
    "src": "mx_sp_goalkeeper_diving_save",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "range": [
+    0.85,
+    3.23
+   ],
+   "note": "dive starts mid-takeoff (contact ~0.45 s in) so a save lands on time"
   },
   "sp_goalkeeper_drop_kick": {
    "src": "mx_sp_goalkeeper_drop_kick",
@@ -1696,7 +1701,7 @@
    "src": "mx_sp_strike_foward_jog",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.57
+    "contact": 0.37
    },
    "note": "shot on the run, right foot at .57 s"
   },
@@ -1919,7 +1924,10 @@
   },
   "sp_soccer_pass": {
    "src": "mx_sp_soccer_pass",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.4
+   }
   },
   "sp_soccer_tackle_1": {
    "src": "mx_sp_soccer_tackle_1",
@@ -2397,7 +2405,7 @@
    "victory": "victory"
   },
   "sports_soccer": {
-   "_note": "Calamity Sports soccer (prototype not built yet)",
+   "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
    "run": "adv_running",
    "walk": "adv_walking",
    "dribble": "sp_dribble",

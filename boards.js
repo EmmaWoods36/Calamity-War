@@ -7,7 +7,7 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
   const save = b => { try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} };
   let T = k => k;   // translator, set by game.js
-  const MODES = { basketball: 'Basketball', tennis: 'Tennis', tournament: 'Tournament' };
+  const MODES = { basketball: 'Basketball', tennis: 'Tennis', soccer: 'Soccer', tournament: 'Tournament' };   // v1.16 soccer
   // ranking: higher score first, then the bigger margin, then earlier
   const sorter = (a, b) => (b.score - a.score) || ((b.margin || 0) - (a.margin || 0)) || (a.at - b.at);
   function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }

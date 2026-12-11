@@ -12,7 +12,7 @@
     return /054c|dualsense|dualshock|wireless controller|playstation/i.test(pads[0].id) ? 'ps' : 'xbox';
   }
   window.CWPadKind = padKind;
-  const PS = { a: '✕', b: '○', x: '□', y: '△', rb: 'R1', m: 'OPTIONS' }, XB = { a: 'A', b: 'B', x: 'X', y: 'Y', rb: 'RB', m: '☰' };
+  const PS = { a: '✕', b: '○', x: '□', y: '△', rb: 'R1', lb: 'L1', m: 'OPTIONS' }, XB = { a: 'A', b: 'B', x: 'X', y: 'Y', rb: 'RB', lb: 'LB', m: '☰' };
   window.CWGlyph = k => (padKind() === 'ps' ? PS : XB)[k] || k;
   function applyGlyphs() {
     const G = padKind() === 'ps' ? PS : XB;
@@ -27,7 +27,7 @@
   const coarse = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const LAYOUTS = {
     fight: [['J', 'j', 'PUNCH'], ['K', 'k', 'KICK'], ['L', 'l', 'KANI'], ['U', 'u', 'THROW'], ['G', ' ', 'GUARD'], ['O', 'o', 'CHARGE'], ['I', 'i', 'ULT'], ['E', 'e', 'TAG']],
-    sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT']]
+    sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT'], ['Q', 'q', 'SWITCH']]   // v1.16 SWITCH: soccer's change-player (unused elsewhere)
   };
   let root = null, mode = null, held = new Set();
   const key = (type, k) => { const ev = new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }); window.dispatchEvent(ev); };
