@@ -1333,7 +1333,12 @@
   },
   "surprise_uppercut": {
    "src": "mx_surprise_uppercut",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "note": "rising uppercut, right hand peaks high at 1.13 s"
   },
   "punch_to_elbow_combo": {
    "src": "mx_punch_to_elbow_combo",
@@ -1836,7 +1841,16 @@
   },
   "drop_kick": {
    "src": "mx_drop_kick",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.75
+   ],
+   "keys": {
+    "contact": 1.4,
+    "recover": 1.6
+   },
+   "note": "leaping two-foot drop kick, contact 1.4 s"
   },
   "grab_and_slam": {
    "src": "mx_grab_and_slam",
@@ -2415,21 +2429,41 @@
    "move:bearHug": "grab_and_slam"
   },
   "transformed": {
-   "_note": "Every transformation moves like a monster (Aaron via Amber, 2026-12-11). Base clips step aside for the feral procedural stance; heavy blows use Mutant Punch. Waiting on Mixamo Mutant idle / walk / run / roar to replace the procedural stance.",
+   "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed.",
    "idle": null,
    "select_idle": null,
    "walk_forward": null,
    "walk_back": null,
-   "dash": null,
-   "backdash": null,
-   "sidestep": null,
    "guard": null,
-   "crouch_guard": null,
+   "crouch_guard": null
+  },
+  "rai_transformed": {
    "anim:cross": "mutant_punch",
-   "anim:hook": "mutant_punch",
    "anim:power": "mutant_punch",
-   "getup": "zombie_stand_up",
-   "victory": null
+   "anim:uppercut": "surprise_uppercut",
+   "anim:frontkick": "drop_kick",
+   "anim:roundhouse": "mma_kick",
+   "anim:hook": "hook",
+   "_note": "hand-to-hand transformation: heavier, explosive takes",
+   "throw_takedown": "grab_and_slam"
+  },
+  "diastre_transformed": {
+   "anim:cross": "mutant_punch",
+   "anim:power": "illegal_headbutt",
+   "anim:uppercut": "surprise_uppercut",
+   "anim:frontkick": "drop_kick",
+   "anim:roundhouse": "mma_kick",
+   "anim:hook": "hook",
+   "_note": "hand-to-hand transformation: heavier, explosive takes"
+  },
+  "roger_transformed": {
+   "anim:cross": "mutant_punch",
+   "anim:power": "illegal_headbutt",
+   "anim:uppercut": "surprise_uppercut",
+   "anim:frontkick": "drop_kick",
+   "anim:roundhouse": "mma_kick",
+   "anim:hook": "hook",
+   "_note": "hand-to-hand transformation: heavier, explosive takes"
   }
  },
  "_rules": {

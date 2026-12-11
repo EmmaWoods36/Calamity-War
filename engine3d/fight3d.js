@@ -1302,18 +1302,20 @@ function statusFX(f, m) {
 // ---------------------------------------------------------------------------------------------------------------------
 const KEKKUSHIN_EMITTERS = [['head', 9, .17, [0, .08, 0]], ['handL', 7, .12], ['handR', 7, .12], ['faL', 5, .1], ['faR', 5, .1], ['ftL', 5, .12], ['ftR', 5, .12]];
 const _steamCol = new THREE.Color('#060608'), _steamCol2 = new THREE.Color('#202028');   // black steam with a smoky edge so it reads on dark stages
-// Transformed forms (Dark Impulse, Overflow, every transformation - Aaron: "monster-like movement/behavior"): the same
-// pose, pushed feral - hunched spine, head low and thrust forward, shoulders up, arms hanging wide with clawed forearms,
-// knees deep, and a heavy breathing heave. Layered on whatever the fighter is doing, so attacks keep their timing.
+// Transformed forms (Overflow, Dark Impulse, Liberation, Chimera... every transformation). Amber, correcting the first
+// pass: not a zombie and not a hunch - "beast mode, god mode", Ogre-from-Tekken intensity: they stand TALL and fight like
+// they are no longer human. So the pose is pushed bigger, not lower: chest up and out, chin up at the opponent, a slight
+// predatory lean from the hips, arms held wide and loaded, a wide braced stance, heavy breathing, and a constant
+// barely-held tremor of power. Layered on whatever the fighter is doing, so attacks keep their timing.
 const _mp = {};
-function monsterPose(p, t) {
+function beastPose(p, t) {
   for (const k in p) _mp[k] = Array.isArray(p[k]) ? p[k].slice() : p[k];
   const add = (k, i, v) => { if (_mp[k]) _mp[k][i] += v; };
-  const br = Math.sin(t * 2.6) * .5 + .5;                       // breathing heave
-  add('spine', 0, .32 + br * .06); add('chest', 0, .12 + br * .05); add('neck', 0, -.12); add('head', 0, -.28 - br * .04);
-  add('uaL', 2, .32); add('uaR', 2, -.32); add('faL', 0, -.35); add('faR', 0, -.35);
-  add('thL', 0, -.28); add('thR', 0, -.28); add('shL', 0, .42); add('shR', 0, .42);
-  if (typeof _mp.hy === 'number') _mp.hy -= .07 + br * .01;
+  const br = Math.sin(t * 2.2) * .5 + .5, tr = Math.sin(t * 47) * .012 + Math.sin(t * 61 + 1) * .008;   // breath, tremor
+  add('spine', 0, .1 + tr); add('chest', 0, -.08 - br * .05); add('head', 0, -.12 + tr);
+  add('uaL', 2, .38); add('uaR', 2, -.38); add('faL', 0, -.22); add('faR', 0, -.22);
+  add('thL', 2, .12); add('thR', 2, -.12); add('thL', 0, -.14); add('thR', 0, -.14); add('shL', 0, .22); add('shR', 0, .22);
+  if (typeof _mp.hy === 'number') _mp.hy -= .04;
   return _mp;
 }
 function kekkushinSteam(m, f, dt) {
@@ -1426,7 +1428,7 @@ function updateModels(dt) {
       if (m.visible && glbId(f) === 'training_dummy_kekkushin') kekkushinSteam(m, f, dt);
       contactShadow(m, f);
       const rig = m.userData.rig;
-      if (f.transformT && !pivot) p = monsterPose(p, time + f.side * 1.7);   // Aaron: every transformation moves like a monster
+      if (f.transformT && !pivot) p = beastPose(p, time + f.side * 1.7);   // every transformation fights like it is no longer human
       applyPose(rig, p, Math.min(1, alpha * dt * 60), f.H / 1.78);
       // hit flinch shake
       if (f.flash > 0) { rig.hips.position.x += (Math.random() - .5) * .04; }
