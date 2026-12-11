@@ -1570,7 +1570,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.12';
+  const CW_BUILD = 'v1.13';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {

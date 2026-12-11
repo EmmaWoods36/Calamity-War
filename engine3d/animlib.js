@@ -315,7 +315,7 @@ export class AnimGraph {
   constructor(model, id, look = {}) {
     this.model = model; this.id = id; this.arch = look.arch || ''; this.style = look.style2 || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
-    this.nth = {}; this.lastState = ''; this.rate = 1;
+    this.nth = {}; this.lastState = ''; this.rate = 1; this.seed = Math.floor(Math.random() * 97);   // cosmetic only: which take of a list plays first
     this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
     loadLibrary().then(() => { this.set = setFor(id, this.arch, this.style); });
   }
@@ -323,11 +323,13 @@ export class AnimGraph {
     if (!this.set) return null;
     const mv = state === 'attack' ? f.move : null;
     // styled grabs (knee, coil, slams, air) keep their own hand-keyed motion; the library throw is the standard one
-    if (state === 'throw' && f.grab && f.grab.style) return null;
+    if (state === 'throw' && f.grab && f.grab.style && !(mv && this.set['move:' + mv])) return null;
+    // the thrown fighter takes the library clip only for the standard throw (sim sets throwK for it); styled grabs stay hand-keyed
+    if (state === 'thrown' && f.throwK == null) return null;
     let id = (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
       (state === 'attack' ? this.set[attackClass(f)] : this.set[BROADER[state]]);
     // v1.11: a list means variety - each new entry into the state takes the next clip (hit 1 looks different from hit 2)
-    if (Array.isArray(id)) id = id[(this.nth[state] || 0) % id.length];
+    if (Array.isArray(id)) id = id[((this.nth[state] || 0) + this.seed) % id.length];
     const C = id && LIB.man.clips[id]; if (!C) return null;
     const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); return null; }
     const clip = clipOf(rec, C); if (!clip) return null;

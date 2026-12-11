@@ -43,6 +43,9 @@ export function warmLocomotion() {   // load the run/walk takes with the rigs, s
 }
 export function locomote(a, free) {
   if (!a.model.userData.glb) return;
+  // v1.12 the winner dances (the take loads on demand - ~0.5 s of procedural pose first on a cold cache)
+  // when the match is decided (hip-hop / b-boy takes - Calamity Sports victories only)
+  if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, 1 / 60, null, { state: 'victory', curl: 'relaxed' }); return; }
   const spd = Math.hypot(a.v.x, a.v.z), fwd = spd > .01 ? (a.v.x * Math.sin(a.yaw) + a.v.z * Math.cos(a.yaw)) / spd : 0;
   const go = free && a.y === 0 && spd > 1.1 && fwd > .7 && a.whoopsAt == null;
   if (!go && !a.anim) { updateGLB(a.model); return; }

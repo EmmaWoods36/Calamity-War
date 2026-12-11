@@ -462,6 +462,285 @@
   },
   "mx_adv_walking": {
    "file": "clips/mixamo/adventure/walking.fbx"
+  },
+  "mx_medium_hit_to_head": {
+   "file": "clips/mixamo/Medium_Hit_To_Head.fbx"
+  },
+  "mx_head_hit": {
+   "file": "clips/mixamo/Head_Hit.fbx"
+  },
+  "mx_receiving_an_uppercut": {
+   "file": "clips/mixamo/Receiving_An_Uppercut.fbx"
+  },
+  "mx_big_side_hit": {
+   "file": "clips/mixamo/Big_Side_Hit.fbx"
+  },
+  "mx_hook": {
+   "file": "clips/mixamo/Hook.fbx"
+  },
+  "mx_mma_kick": {
+   "file": "clips/mixamo/Mma_Kick.fbx"
+  },
+  "mx_offensive_idle": {
+   "file": "clips/mixamo/Offensive_Idle.fbx"
+  },
+  "mx_short_left_side_step": {
+   "file": "clips/mixamo/Short_Left_Side_Step.fbx"
+  },
+  "mx_step_backward": {
+   "file": "clips/mixamo/Step_Backward.fbx"
+  },
+  "mx_big_hit_to_head": {
+   "file": "clips/mixamo/Big_Hit_To_Head.fbx"
+  },
+  "mx_mma_kick_1": {
+   "file": "clips/mixamo/Mma_Kick_1.fbx"
+  },
+  "mx_idle_2": {
+   "file": "clips/mixamo/Idle_2.fbx"
+  },
+  "mx_right_block": {
+   "file": "clips/mixamo/Right_Block.fbx"
+  },
+  "mx_medium_step_forward": {
+   "file": "clips/mixamo/Medium_Step_Forward.fbx"
+  },
+  "mx_hit_to_body": {
+   "file": "clips/mixamo/Hit_To_Body.fbx"
+  },
+  "mx_double_leg_takedown_attacker": {
+   "file": "clips/mixamo/Double_Leg_Takedown_Attacker.fbx"
+  },
+  "mx_sp_dribble": {
+   "file": "clips/mixamo/soccer/Dribble.fbx"
+  },
+  "mx_sp_goalkeeper_catch": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Catch.fbx"
+  },
+  "mx_sp_goalkeeper_diving_save": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Diving_Save.fbx"
+  },
+  "mx_sp_goalkeeper_drop_kick": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Drop_Kick.fbx"
+  },
+  "mx_sp_goalkeeper_placing_ball": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Placing_Ball.fbx"
+  },
+  "mx_sp_goalkeeper_scoop": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Scoop.fbx"
+  },
+  "mx_sp_goalkeeper_sidestep": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Sidestep.fbx"
+  },
+  "mx_sp_header_soccerball": {
+   "file": "clips/mixamo/soccer/Header_Soccerball.fbx"
+  },
+  "mx_sp_jog_backward_diagonal": {
+   "file": "clips/mixamo/soccer/Jog_Backward_Diagonal.fbx"
+  },
+  "mx_sp_jog_forward_diagonal": {
+   "file": "clips/mixamo/soccer/Jog_Forward_Diagonal.fbx"
+  },
+  "mx_sp_quarterback_pass": {
+   "file": "clips/mixamo/soccer/Quarterback_Pass.fbx"
+  },
+  "mx_sp_receive": {
+   "file": "clips/mixamo/soccer/Receive.fbx"
+  },
+  "mx_sp_receiver_catch": {
+   "file": "clips/mixamo/soccer/Receiver_Catch.fbx"
+  },
+  "mx_sp_soccer_header": {
+   "file": "clips/mixamo/soccer/Soccer_Header.fbx"
+  },
+  "mx_sp_soccer_spin": {
+   "file": "clips/mixamo/soccer/Soccer_Spin.fbx"
+  },
+  "mx_sp_strike_foward_jog": {
+   "file": "clips/mixamo/soccer/Strike_Foward_Jog.fbx"
+  },
+  "mx_light_hit_to_head": {
+   "file": "clips/mixamo/Light_Hit_To_Head.fbx"
+  },
+  "mx_head_hit_1": {
+   "file": "clips/mixamo/Head_Hit_1.fbx"
+  },
+  "mx_head_hit_2": {
+   "file": "clips/mixamo/Head_Hit_2.fbx"
+  },
+  "mx_center_block_2": {
+   "file": "clips/mixamo/Center_Block_2.fbx"
+  },
+  "mx_standing_up_1": {
+   "file": "clips/mixamo/Standing_Up_1.fbx"
+  },
+  "mx_sp_chip": {
+   "file": "clips/mixamo/soccer/Chip.fbx"
+  },
+  "mx_sp_defender": {
+   "file": "clips/mixamo/soccer/Defender.fbx"
+  },
+  "mx_sp_goalkeeper_body_block": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Body_Block.fbx"
+  },
+  "mx_sp_goalkeeper_body_block_1": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Body_Block_1.fbx"
+  },
+  "mx_sp_goalkeeper_catch_1": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Catch_1.fbx"
+  },
+  "mx_sp_goalkeeper_directing": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Directing.fbx"
+  },
+  "mx_sp_goalkeeper_idle_1": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Idle_1.fbx"
+  },
+  "mx_sp_goalkeeper_pass": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Pass.fbx"
+  },
+  "mx_sp_goalkeeper_placing_ball_1": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Placing_Ball_1.fbx"
+  },
+  "mx_sp_jog_forward_diagonal_1": {
+   "file": "clips/mixamo/soccer/Jog_Forward_Diagonal_1.fbx"
+  },
+  "mx_sp_kick_soccerball": {
+   "file": "clips/mixamo/soccer/Kick_Soccerball.fbx"
+  },
+  "mx_sp_kick_soccerball_1": {
+   "file": "clips/mixamo/soccer/Kick_Soccerball_1.fbx"
+  },
+  "mx_sp_receive_soccerball": {
+   "file": "clips/mixamo/soccer/Receive_Soccerball.fbx"
+  },
+  "mx_sp_scissor_kick": {
+   "file": "clips/mixamo/soccer/Scissor_Kick.fbx"
+  },
+  "mx_sp_soccer_tackle": {
+   "file": "clips/mixamo/soccer/Soccer_Tackle.fbx"
+  },
+  "mx_sp_stall_soccerball_1": {
+   "file": "clips/mixamo/soccer/Stall_Soccerball_1.fbx"
+  },
+  "mx_illegal_headbutt": {
+   "file": "clips/mixamo/Illegal_Headbutt.fbx"
+  },
+  "mx_victory": {
+   "file": "clips/mixamo/Victory.fbx"
+  },
+  "mx_double_leg_takedown_victim": {
+   "file": "clips/mixamo/Double_Leg_Takedown_Victim.fbx"
+  },
+  "mx_jogging_stumble": {
+   "file": "clips/mixamo/Jogging_Stumble.fbx"
+  },
+  "mx_getting_thrown": {
+   "file": "clips/mixamo/Getting_Thrown.fbx"
+  },
+  "mx_flying_knee_punch_combo_1": {
+   "file": "clips/mixamo/Flying_Knee_Punch_Combo_1.fbx"
+  },
+  "mx_drop_kick": {
+   "file": "clips/mixamo/Drop_Kick.fbx"
+  },
+  "mx_grab_and_slam": {
+   "file": "clips/mixamo/Grab_And_Slam.fbx"
+  },
+  "mx_sp_dribble_1": {
+   "file": "clips/mixamo/soccer/Dribble_1.fbx"
+  },
+  "mx_sp_goalie_throw": {
+   "file": "clips/mixamo/soccer/Goalie_Throw.fbx"
+  },
+  "mx_sp_goalkeeper_body_block_2": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Body_Block_2.fbx"
+  },
+  "mx_sp_goalkeeper_body_block_3": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Body_Block_3.fbx"
+  },
+  "mx_sp_goalkeeper_miss": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Miss.fbx"
+  },
+  "mx_sp_goalkeeper_sidestep_1": {
+   "file": "clips/mixamo/soccer/Goalkeeper_Sidestep_1.fbx"
+  },
+  "mx_sp_header_soccerball_1": {
+   "file": "clips/mixamo/soccer/Header_Soccerball_1.fbx"
+  },
+  "mx_sp_jog_backward_diagonal_1": {
+   "file": "clips/mixamo/soccer/Jog_Backward_Diagonal_1.fbx"
+  },
+  "mx_sp_jog_strafe_left": {
+   "file": "clips/mixamo/soccer/Jog_Strafe_Left.fbx"
+  },
+  "mx_sp_kick_up_soccerball": {
+   "file": "clips/mixamo/soccer/Kick_Up_Soccerball.fbx"
+  },
+  "mx_sp_kneeing_soccerball": {
+   "file": "clips/mixamo/soccer/Kneeing_Soccerball.fbx"
+  },
+  "mx_sp_kneeing_soccerball_1": {
+   "file": "clips/mixamo/soccer/Kneeing_Soccerball_1.fbx"
+  },
+  "mx_sp_soccer_pass": {
+   "file": "clips/mixamo/soccer/Soccer_Pass.fbx"
+  },
+  "mx_sp_soccer_tackle_1": {
+   "file": "clips/mixamo/soccer/Soccer_Tackle_1.fbx"
+  },
+  "mx_sp_soccer_tackle_2": {
+   "file": "clips/mixamo/soccer/Soccer_Tackle_2.fbx"
+  },
+  "mx_dance_bboy_hip_hop_move": {
+   "file": "clips/mixamo/dance/Bboy_Hip_Hop_Move.fbx"
+  },
+  "mx_dance_bboy_uprock_start": {
+   "file": "clips/mixamo/dance/Bboy_Uprock_Start.fbx"
+  },
+  "mx_dance_breakdance_1990": {
+   "file": "clips/mixamo/dance/Breakdance_1990.fbx"
+  },
+  "mx_dance_breakdance_ending_1": {
+   "file": "clips/mixamo/dance/Breakdance_Ending_1.fbx"
+  },
+  "mx_dance_breakdance_freeze_var_2": {
+   "file": "clips/mixamo/dance/Breakdance_Freeze_Var_2.fbx"
+  },
+  "mx_dance_breakdance_freeze_var_3": {
+   "file": "clips/mixamo/dance/Breakdance_Freeze_Var_3.fbx"
+  },
+  "mx_dance_breakdance_uprock_var_1": {
+   "file": "clips/mixamo/dance/Breakdance_Uprock_Var_1.fbx"
+  },
+  "mx_dance_breakdance_uprock_var_2": {
+   "file": "clips/mixamo/dance/Breakdance_Uprock_Var_2.fbx"
+  },
+  "mx_dance_brooklyn_uprock": {
+   "file": "clips/mixamo/dance/Brooklyn_Uprock.fbx"
+  },
+  "mx_dance_flair": {
+   "file": "clips/mixamo/dance/Flair.fbx"
+  },
+  "mx_dance_hip_hop_dancing_6": {
+   "file": "clips/mixamo/dance/Hip_Hop_Dancing_6.fbx"
+  },
+  "mx_dance_house_dancing": {
+   "file": "clips/mixamo/dance/House_Dancing.fbx"
+  },
+  "mx_dance_northern_soul_spin": {
+   "file": "clips/mixamo/dance/Northern_Soul_Spin.fbx"
+  },
+  "mx_dance_shuffling": {
+   "file": "clips/mixamo/dance/Shuffling.fbx"
+  },
+  "mx_dance_silly_dancing_2": {
+   "file": "clips/mixamo/dance/Silly_Dancing_2.fbx"
+  },
+  "mx_dance_swing_dancing": {
+   "file": "clips/mixamo/dance/Swing_Dancing.fbx"
+  },
+  "mx_dance_thriller_part_3": {
+   "file": "clips/mixamo/dance/Thriller_Part_3.fbx"
   }
  },
  "clips": {
@@ -668,7 +947,12 @@
   },
   "nico_armada": {
    "src": "mx_nico_armada",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "note": "armada spinning kick (left heel)"
   },
   "nico_armada_to_esquiva": {
    "src": "mx_nico_armada_to_esquiva",
@@ -788,11 +1072,21 @@
   },
   "nico_martelo_2": {
    "src": "mx_nico_martelo_2",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.62
+   },
+   "note": "martelo roundhouse (left)"
   },
   "nico_martelo_3": {
    "src": "mx_nico_martelo_3",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.9,
+    "recover": 1.05
+   },
+   "note": "martelo hammer kick (left)"
   },
   "nico_martelo_do_chau": {
    "src": "mx_nico_martelo_do_chau",
@@ -821,7 +1115,12 @@
   },
   "nico_pontera": {
    "src": "mx_nico_pontera",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.75
+   },
+   "note": "ponteira front push kick (right)"
   },
   "nico_queshada_1": {
    "src": "mx_nico_queshada_1",
@@ -829,11 +1128,21 @@
   },
   "nico_queshada_2": {
    "src": "mx_nico_queshada_2",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.63,
+    "recover": 1.78
+   },
+   "note": "queshada outside crescent (left)"
   },
   "nico_rasteira_1": {
    "src": "mx_nico_rasteira_1",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.82
+   },
+   "note": "rasteira sweep (left foot)"
   },
   "nico_rasteira_2": {
    "src": "mx_nico_rasteira_2",
@@ -1172,6 +1481,503 @@
    "clip": "mixamo.com",
    "hold": 0.93,
    "note": "lowest point of Esquiva 3: a real low evade, unlike the upright ginga"
+  },
+  "medium_hit_to_head": {
+   "src": "mx_medium_hit_to_head",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    0.8
+   ],
+   "fit": "hitstun",
+   "note": "head jolts back"
+  },
+  "head_hit": {
+   "src": "mx_head_hit",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    0.7
+   ],
+   "fit": "hitstun",
+   "note": "quick head snap"
+  },
+  "receiving_an_uppercut": {
+   "src": "mx_receiving_an_uppercut",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.2
+   ],
+   "fit": "hitstun",
+   "note": "staggered back by an uppercut (not wired: the sim has no separate stagger state)"
+  },
+  "big_side_hit": {
+   "src": "mx_big_side_hit",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.0
+   ],
+   "fit": "hitstun",
+   "note": "folds sideways"
+  },
+  "hook": {
+   "src": "mx_hook",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.15
+   },
+   "note": "left hook, lead hand peaks at 1.0 s"
+  },
+  "mma_kick": {
+   "src": "mx_mma_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.85
+   },
+   "note": "right high roundhouse, foot peaks at .67 s"
+  },
+  "offensive_idle": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "relaxed ready stance - character select"
+  },
+  "short_left_side_step": {
+   "src": "mx_short_left_side_step",
+   "clip": "mixamo.com",
+   "note": "boxer side step"
+  },
+  "step_backward": {
+   "src": "mx_step_backward",
+   "clip": "mixamo.com",
+   "loop": true,
+   "speed": 2.45,
+   "note": "boxer step back; .78 m/s at 1x, sped to the 1.9 m/s back-walk"
+  },
+  "big_hit_to_head": {
+   "src": "mx_big_hit_to_head",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.2
+   ],
+   "fit": "hitstun",
+   "note": "heavy head hit, big recoil"
+  },
+  "mma_kick_1": {
+   "src": "mx_mma_kick_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.9,
+    "recover": 1.08
+   },
+   "note": "right roundhouse with a step, peaks at .9 s"
+  },
+  "idle_2": {
+   "src": "mx_idle_2",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "boxer idle"
+  },
+  "right_block": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "hold": 0.33,
+   "note": "high block, right arm up"
+  },
+  "medium_step_forward": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "loop": true,
+   "speed": 2.3,
+   "note": "boxer step-in; 1.03 m/s at 1x, sped to the 2.4 m/s fight walk"
+  },
+  "hit_to_body": {
+   "src": "mx_hit_to_body",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    0.9
+   ],
+   "fit": "hitstun",
+   "note": "body shot"
+  },
+  "double_leg_takedown_attacker": {
+   "src": "mx_double_leg_takedown_attacker",
+   "clip": "mixamo.com"
+  },
+  "sp_dribble": {
+   "src": "mx_sp_dribble",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "soccer dribble, 2.8 m/s at 1x"
+  },
+  "sp_goalkeeper_catch": {
+   "src": "mx_sp_goalkeeper_catch",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_diving_save": {
+   "src": "mx_sp_goalkeeper_diving_save",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_drop_kick": {
+   "src": "mx_sp_goalkeeper_drop_kick",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_placing_ball": {
+   "src": "mx_sp_goalkeeper_placing_ball",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_scoop": {
+   "src": "mx_sp_goalkeeper_scoop",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_sidestep": {
+   "src": "mx_sp_goalkeeper_sidestep",
+   "clip": "mixamo.com"
+  },
+  "sp_header_soccerball": {
+   "src": "mx_sp_header_soccerball",
+   "clip": "mixamo.com"
+  },
+  "sp_jog_backward_diagonal": {
+   "src": "mx_sp_jog_backward_diagonal",
+   "clip": "mixamo.com"
+  },
+  "sp_jog_forward_diagonal": {
+   "src": "mx_sp_jog_forward_diagonal",
+   "clip": "mixamo.com"
+  },
+  "sp_quarterback_pass": {
+   "src": "mx_sp_quarterback_pass",
+   "clip": "mixamo.com"
+  },
+  "sp_receive": {
+   "src": "mx_sp_receive",
+   "clip": "mixamo.com"
+  },
+  "sp_receiver_catch": {
+   "src": "mx_sp_receiver_catch",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_header": {
+   "src": "mx_sp_soccer_header",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_spin": {
+   "src": "mx_sp_soccer_spin",
+   "clip": "mixamo.com"
+  },
+  "sp_strike_foward_jog": {
+   "src": "mx_sp_strike_foward_jog",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57
+   },
+   "note": "shot on the run, right foot at .57 s"
+  },
+  "light_hit_to_head": {
+   "src": "mx_light_hit_to_head",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    0.6
+   ],
+   "fit": "hitstun",
+   "note": "light jab to the face"
+  },
+  "head_hit_1": {
+   "src": "mx_head_hit_1",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    0.9
+   ],
+   "fit": "hitstun"
+  },
+  "head_hit_2": {
+   "src": "mx_head_hit_2",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    1.0
+   ],
+   "fit": "hitstun"
+  },
+  "center_block_2": {
+   "src": "mx_center_block_2",
+   "clip": "mixamo.com",
+   "hold": 1.17,
+   "note": "high boxer guard, both gloves up"
+  },
+  "standing_up_1": {
+   "src": "mx_standing_up_1",
+   "clip": "mixamo.com",
+   "note": "up off the floor in 1.67 s"
+  },
+  "sp_chip": {
+   "src": "mx_sp_chip",
+   "clip": "mixamo.com"
+  },
+  "sp_defender": {
+   "src": "mx_sp_defender",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_body_block": {
+   "src": "mx_sp_goalkeeper_body_block",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_body_block_1": {
+   "src": "mx_sp_goalkeeper_body_block_1",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_catch_1": {
+   "src": "mx_sp_goalkeeper_catch_1",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_directing": {
+   "src": "mx_sp_goalkeeper_directing",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_idle_1": {
+   "src": "mx_sp_goalkeeper_idle_1",
+   "clip": "mixamo.com",
+   "loop": true
+  },
+  "sp_goalkeeper_pass": {
+   "src": "mx_sp_goalkeeper_pass",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_placing_ball_1": {
+   "src": "mx_sp_goalkeeper_placing_ball_1",
+   "clip": "mixamo.com"
+  },
+  "sp_jog_forward_diagonal_1": {
+   "src": "mx_sp_jog_forward_diagonal_1",
+   "clip": "mixamo.com"
+  },
+  "sp_kick_soccerball": {
+   "src": "mx_sp_kick_soccerball",
+   "clip": "mixamo.com"
+  },
+  "sp_kick_soccerball_1": {
+   "src": "mx_sp_kick_soccerball_1",
+   "clip": "mixamo.com"
+  },
+  "sp_receive_soccerball": {
+   "src": "mx_sp_receive_soccerball",
+   "clip": "mixamo.com"
+  },
+  "sp_scissor_kick": {
+   "src": "mx_sp_scissor_kick",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_tackle": {
+   "src": "mx_sp_soccer_tackle",
+   "clip": "mixamo.com"
+  },
+  "sp_stall_soccerball_1": {
+   "src": "mx_sp_stall_soccerball_1",
+   "clip": "mixamo.com"
+  },
+  "illegal_headbutt": {
+   "src": "mx_illegal_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.93,
+    "recover": 1.2
+   },
+   "note": "headbutt, head forward at .93 s"
+  },
+  "victory": {
+   "src": "mx_victory",
+   "clip": "mixamo.com",
+   "note": "fist-pump victory"
+  },
+  "double_leg_takedown_victim": {
+   "src": "mx_double_leg_takedown_victim",
+   "clip": "mixamo.com"
+  },
+  "jogging_stumble": {
+   "src": "mx_jogging_stumble",
+   "clip": "mixamo.com"
+  },
+  "getting_thrown": {
+   "src": "mx_getting_thrown",
+   "clip": "mixamo.com",
+   "range": [
+    1.0,
+    2.7
+   ],
+   "fit": 34,
+   "note": "victim half: lifted, flipped over, lands on the back - fitted to the standard throw"
+  },
+  "flying_knee_punch_combo_1": {
+   "src": "mx_flying_knee_punch_combo_1",
+   "clip": "mixamo.com"
+  },
+  "drop_kick": {
+   "src": "mx_drop_kick",
+   "clip": "mixamo.com"
+  },
+  "grab_and_slam": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "range": [
+    1.8,
+    3.9
+   ],
+   "fit": 36,
+   "note": "lift and slam: Goro Bear Hug, Mammon Chimera Crush"
+  },
+  "sp_dribble_1": {
+   "src": "mx_sp_dribble_1",
+   "clip": "mixamo.com"
+  },
+  "sp_goalie_throw": {
+   "src": "mx_sp_goalie_throw",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_body_block_2": {
+   "src": "mx_sp_goalkeeper_body_block_2",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_body_block_3": {
+   "src": "mx_sp_goalkeeper_body_block_3",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_miss": {
+   "src": "mx_sp_goalkeeper_miss",
+   "clip": "mixamo.com"
+  },
+  "sp_goalkeeper_sidestep_1": {
+   "src": "mx_sp_goalkeeper_sidestep_1",
+   "clip": "mixamo.com"
+  },
+  "sp_header_soccerball_1": {
+   "src": "mx_sp_header_soccerball_1",
+   "clip": "mixamo.com"
+  },
+  "sp_jog_backward_diagonal_1": {
+   "src": "mx_sp_jog_backward_diagonal_1",
+   "clip": "mixamo.com"
+  },
+  "sp_jog_strafe_left": {
+   "src": "mx_sp_jog_strafe_left",
+   "clip": "mixamo.com"
+  },
+  "sp_kick_up_soccerball": {
+   "src": "mx_sp_kick_up_soccerball",
+   "clip": "mixamo.com"
+  },
+  "sp_kneeing_soccerball": {
+   "src": "mx_sp_kneeing_soccerball",
+   "clip": "mixamo.com"
+  },
+  "sp_kneeing_soccerball_1": {
+   "src": "mx_sp_kneeing_soccerball_1",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_pass": {
+   "src": "mx_sp_soccer_pass",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_tackle_1": {
+   "src": "mx_sp_soccer_tackle_1",
+   "clip": "mixamo.com"
+  },
+  "sp_soccer_tackle_2": {
+   "src": "mx_sp_soccer_tackle_2",
+   "clip": "mixamo.com"
+  },
+  "dance_bboy_hip_hop_move": {
+   "src": "mx_dance_bboy_hip_hop_move",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_bboy_uprock_start": {
+   "src": "mx_dance_bboy_uprock_start",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_1990": {
+   "src": "mx_dance_breakdance_1990",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_ending_1": {
+   "src": "mx_dance_breakdance_ending_1",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_freeze_var_2": {
+   "src": "mx_dance_breakdance_freeze_var_2",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_freeze_var_3": {
+   "src": "mx_dance_breakdance_freeze_var_3",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_uprock_var_1": {
+   "src": "mx_dance_breakdance_uprock_var_1",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_breakdance_uprock_var_2": {
+   "src": "mx_dance_breakdance_uprock_var_2",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_brooklyn_uprock": {
+   "src": "mx_dance_brooklyn_uprock",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_flair": {
+   "src": "mx_dance_flair",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_hip_hop_dancing_6": {
+   "src": "mx_dance_hip_hop_dancing_6",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_house_dancing": {
+   "src": "mx_dance_house_dancing",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_northern_soul_spin": {
+   "src": "mx_dance_northern_soul_spin",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_shuffling": {
+   "src": "mx_dance_shuffling",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_silly_dancing_2": {
+   "src": "mx_dance_silly_dancing_2",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_swing_dancing": {
+   "src": "mx_dance_swing_dancing",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
+  },
+  "dance_thriller_part_3": {
+   "src": "mx_dance_thriller_part_3",
+   "clip": "mixamo.com",
+   "note": "Calamity Sports celebration only"
   }
  },
  "sets": {
@@ -1180,15 +1986,31 @@
    "crouch_guard": "center_block",
    "hit": [
     "reaction",
-    "reaction_1"
+    "reaction_1",
+    "big_side_hit"
    ],
-   "getup": "zombie_stand_up",
+   "getup": [
+    "zombie_stand_up",
+    "standing_up_1"
+   ],
    "victory": "joyful_jump",
-   "hit_high": "receive_uppercut_to_the_face",
-   "hit_mid": "taking_punch",
+   "hit_high": [
+    "light_hit_to_head",
+    "receive_uppercut_to_the_face",
+    "medium_hit_to_head",
+    "head_hit_1",
+    "big_hit_to_head",
+    "head_hit",
+    "head_hit_2"
+   ],
+   "hit_mid": [
+    "taking_punch",
+    "hit_to_body"
+   ],
    "ko": "getting_smashed",
    "down": "getting_smashed_down",
-   "throw": "shoulder_throw_aggressor"
+   "throw": "shoulder_throw_aggressor",
+   "thrown": "getting_thrown"
   },
   "sports_celebrate": {
    "walkout": [
@@ -1211,7 +2033,13 @@
     "excited",
     "hip_hop_dancing_3",
     "silly_dancing_1",
-    "joyful_jump_1"
+    "joyful_jump_1",
+    "dance_house_dancing",
+    "dance_northern_soul_spin",
+    "dance_shuffling",
+    "dance_silly_dancing_2",
+    "dance_swing_dancing",
+    "dance_thriller_part_3"
    ],
    "lose": "defeated",
    "taunt": "taunt",
@@ -1235,7 +2063,18 @@
     "hip_hop_dancing_2",
     "hip_hop_dancing_4",
     "hip_hop_dancing_5",
-    "hip_hop_dancing_3"
+    "hip_hop_dancing_3",
+    "dance_bboy_hip_hop_move",
+    "dance_bboy_uprock_start",
+    "dance_breakdance_1990",
+    "dance_breakdance_ending_1",
+    "dance_breakdance_freeze_var_2",
+    "dance_breakdance_freeze_var_3",
+    "dance_breakdance_uprock_var_1",
+    "dance_breakdance_uprock_var_2",
+    "dance_brooklyn_uprock",
+    "dance_flair",
+    "dance_hip_hop_dancing_6"
    ]
   },
   "blade": {
@@ -1314,31 +2153,66 @@
   },
   "roger": {
    "intro": "boxing",
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2",
+   "victory": "victory"
   },
   "mammon": {
-   "victory": "sitting_laughing"
+   "victory": "sitting_laughing",
+   "move:chimeraCrush": "grab_and_slam"
   },
   "nico": {
    "inherit": "dual_blade",
-   "idle": "nico_ginga_variation_3",
+   "idle": [
+    "nico_ginga_variation_3",
+    "nico_ginga_variation_2"
+   ],
    "walk_forward": "nico_ginga_forward",
    "walk_back": "nico_ginga_backward",
-   "sidestep": "nico_ginga_sideways_1",
+   "sidestep": [
+    "nico_ginga_sideways_1",
+    "nico_ginga_sideways_2"
+   ],
    "roll_side": "nico_au",
    "crouch_guard": "nico_esquiva_low",
    "intro": "nico_ginga_variation_1",
-   "victory": "nico_capoeira",
-   "move:capoeira": "nico_meia_lua_de_compasso",
-   "move:roundhouse": "nico_chapa_2",
-   "crouch": "nico_esquiva_low"
+   "victory": [
+    "nico_capoeira",
+    "nico_capoeira_2",
+    "nico_capoeira_3"
+   ],
+   "move:capoeira": [
+    "nico_meia_lua_de_compasso",
+    "nico_armada",
+    "nico_queshada_2",
+    "nico_martelo_3"
+   ],
+   "move:roundhouse": [
+    "nico_chapa_2",
+    "nico_martelo_2"
+   ],
+   "crouch": "nico_esquiva_low",
+   "anim:sweep": "nico_rasteira_1",
+   "anim:frontkick": "nico_pontera"
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
@@ -1362,59 +2236,175 @@
    "victory": null
   },
   "rai": {
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2"
   },
   "akira": {
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2",
+   "victory": "victory"
   },
   "daisuke": {
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2",
+   "victory": "victory"
   },
   "michelle": {
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2",
+   "victory": "victory"
   },
   "diastre": {
-   "idle": "bouncing_fight_idle",
+   "idle": [
+    "bouncing_fight_idle",
+    "idle_2"
+   ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
-   "anim:hook": "punching",
-   "anim:roundhouse": "side_kick",
+   "anim:hook": "hook",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion."
+   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "select_idle": "offensive_idle",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "anim:frontkick": "side_kick",
+   "guard": "center_block_2",
+   "victory": "victory"
+  },
+  "sports_soccer": {
+   "_note": "Calamity Sports soccer (prototype not built yet)",
+   "run": "adv_running",
+   "walk": "adv_walking",
+   "dribble": "sp_dribble",
+   "shoot": "sp_strike_foward_jog",
+   "skill": "sp_soccer_spin",
+   "trap": "sp_receive",
+   "header": "sp_header_soccerball",
+   "header_jump": "sp_soccer_header",
+   "jog_diag_fwd": "sp_jog_forward_diagonal",
+   "jog_diag_back": "sp_jog_backward_diagonal",
+   "gk_catch": "sp_goalkeeper_catch",
+   "gk_dive": "sp_goalkeeper_diving_save",
+   "gk_scoop": "sp_goalkeeper_scoop",
+   "gk_sidestep": "sp_goalkeeper_sidestep",
+   "gk_drop_kick": "sp_goalkeeper_drop_kick",
+   "gk_place": "sp_goalkeeper_placing_ball",
+   "idle": null,
+   "guard": null,
+   "crouch_guard": null,
+   "hit": null,
+   "getup": null,
+   "victory": null,
+   "kick": "sp_kick_soccerball_1",
+   "kick_left": "sp_kick_soccerball",
+   "chip": "sp_chip",
+   "tackle": "sp_soccer_tackle",
+   "receive_ball": "sp_receive_soccerball",
+   "stall": "sp_stall_soccerball_1",
+   "defend": "sp_defender",
+   "gk_idle": "sp_goalkeeper_idle_1",
+   "gk_pass": "sp_goalkeeper_pass",
+   "gk_block": "sp_goalkeeper_body_block",
+   "gk_directing": "sp_goalkeeper_directing",
+   "scissor_kick": "sp_scissor_kick",
+   "pass": "sp_soccer_pass",
+   "juggle_up": "sp_kick_up_soccerball",
+   "knee": "sp_kneeing_soccerball",
+   "strafe": "sp_jog_strafe_left",
+   "gk_throw": "sp_goalie_throw",
+   "gk_miss": "sp_goalkeeper_miss",
+   "stumble": "jogging_stumble"
+  },
+  "goro": {
+   "move:bearHug": "grab_and_slam"
   }
  },
  "_rules": {
   "magic": "Any magic / spell-casting clip belongs to Semuda only (Amber, 2026-12-10). Delivered v1.11: Casting Spell, Wide Arm Spell Casting, Magic Spell Casting.",
-  "hiphop": "Hip-hop dances are Calamity Sports victory celebrations, not fighting-game victories (Amber, 2026-12-10).",
+  "hiphop": "Hip-hop dances are Calamity Sports victory celebrations, not fighting-game victories (Amber, 2026-12-10). v1.12: breakdance / b-boy / uprock clips added to Sports victories; house, shuffle, swing, northern soul, silly dancing and the Thriller-style clip to Sports celebrations. None are used in fights.",
   "capoeira_pack": "The Capoeira Pack clips (nico_*) are Nico's only.",
   "adult_only": "Suggestive dances only for confirmed adults (sets.sports_celebrate.adultOnly)."
  },
@@ -1422,7 +2412,8 @@
   "_note": "In the library, not wired to anything yet - each needs a home Aaron agrees with.",
   "paired": [
    "brutal_assassination (attacker half only - needs the victim clip to look real)",
-   "fist_fight_b (choreographed exchange, moves 1.1 m)"
+   "fist_fight_b (choreographed exchange, moves 1.1 m)",
+   "double_leg_takedown_attacker + _victim (complete pair now - nobody in the canon kits has a takedown yet)"
   ],
   "weapons": [
    "stable_sword_inward_slash",
@@ -1433,7 +2424,10 @@
    "back_flip_to_uppercut",
    "surprise_uppercut",
    "punch_to_elbow_combo",
-   "elbow_punch"
+   "elbow_punch",
+   "drop_kick",
+   "illegal_headbutt",
+   "flying_knee_punch_combo_1"
   ],
   "other": [
    "block",
@@ -1446,7 +2440,10 @@
    "female_standing_pose_1",
    "taunt_2 (same motion as taunt_1)",
    "reaction_2 (same motion as reaction_1)",
-   "fist_fight_b_1 (same as fist_fight_b)"
+   "fist_fight_b_1 (same as fist_fight_b)",
+   "right_block",
+   "sp_quarterback_pass / sp_receiver_catch (American football - no sport for them yet)",
+   "duplicates in the soccer folder: goalkeeper_catch_1, goalkeeper_body_block_1, goalkeeper_placing_ball_1, jog_forward_diagonal_1 (alt takes)"
   ],
   "adventure_pack": "adv_* - idles, turns, run to stop, jump/fall/land, falling to roll, cover and sneaking; run + walk are used by Sports"
  }

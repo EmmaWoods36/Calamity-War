@@ -19,6 +19,7 @@ import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
+import { makeBallMesh } from './balls.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
 const COURT = { halfW: 7.5, depth: 14, rimY: 3.05, rimZ: 1.575, rimR: .225, boardZ: 1.2, boardHalfW: .9, boardY0: 2.9, boardY1: 3.95, arcR: 6.0, laneHalfW: 2.45, ftZ: 5.8 };
@@ -211,8 +212,7 @@ function buildArena(scene) {
   for (let k = 0; k < 8; k++) { const ch = new THREE.Mesh(new THREE.BoxGeometry(.45, .9, .45), chairM); ch.position.set(-9.2, .45, 4 + k * .7); ch.castShadow = true; scene.add(ch); env.prop(ch, { mass: .6 }); }
   const table = new THREE.Mesh(new THREE.BoxGeometry(.8, .8, 3.2), new THREE.MeshStandardMaterial({ color: '#202228', roughness: .6 })); table.position.set(-9.4, .4, 11.5); scene.add(table);
   const tstripe = new THREE.Mesh(new THREE.BoxGeometry(.82, .1, 3.22), goldM); tstripe.position.set(-9.4, .6, 11.5); scene.add(tstripe);
-  const ballM = new THREE.MeshStandardMaterial({ color: '#d4621c', roughness: .6 });
-  for (let k = 0; k < 6; k++) { const bb = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), ballM); bb.position.set(-9.1 + (k % 3) * .26, .9 + Math.floor(k / 3) * .26, 1.3); scene.add(bb); env.prop(bb, { mass: .25 }); }
+  for (let k = 0; k < 6; k++) { const bb = makeBallMesh('basketball', .12, 16); bb.position.set(-9.1 + (k % 3) * .26, .9 + Math.floor(k / 3) * .26, 1.3); scene.add(bb); env.prop(bb, { mass: .25 }); }
   // the scorer's monitors are glass too
   for (let k = 0; k < 3; k++) { const mon = new THREE.Mesh(new THREE.BoxGeometry(.05, .32, .5), new THREE.MeshStandardMaterial({ color: '#3a6ad0', emissive: '#1a3a90', emissiveIntensity: .8 })); mon.position.set(-9.3, .98, 10.6 + k * .9); scene.add(mon); env.glass(mon, { min: 5, hp: 1 }); }
   // ceiling: dark trusses, rows of panel lights, a centre-hung scoreboard
@@ -274,13 +274,8 @@ function drawScoreboard() {
   sb.tex.needsUpdate = true;
 }
 function makeBall(scene) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
-  g.fillStyle = '#d4621c'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#2a1206'; g.lineWidth = 5;
-  g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.moveTo(64, 0); g.lineTo(64, 128); g.moveTo(192, 0); g.lineTo(192, 128); g.stroke();
-  g.beginPath(); g.ellipse(128, 64, 40, 64, 0, 0, Math.PI * 2); g.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 24, 16), new THREE.MeshStandardMaterial({ map: t, roughness: .6 }));
-  m.castShadow = true; scene.add(m);
+  const m = makeBallMesh('basketball', BALL_R);
+  scene.add(m);
   // possession ring stays under the handler, the shadow disc under the ball keeps its height readable
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(BALL_R * 1.1, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .35, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = .006; scene.add(shadow);
@@ -318,6 +313,7 @@ function handWorld(pl, side = 'R', out = new THREE.Vector3()) {
 
 // ------------------------------------------------------------------ game flow
 function newGame() {
+  ctx.players.forEach(p => { p.celebrating = false; });
   ctx.score = [0, 0]; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(ctx.score, ctx.players);
   ctx.hud.banner(fmt('title'), 1.6, fmt('firstTo', { n: WIN }));
   setTimeout(() => ctx && ctx.hud.toast(fmt('rules'), 3.5), 900);
@@ -343,7 +339,7 @@ function scored(side, pts) {
   ctx.score[side] += pts;
   ctx.hud.flash(pts === 2 ? fmt('makeTwo') : fmt('make'), side, pts);
   ctx.hud.setScore(ctx.score, ctx.players);
-  if (ctx.score[side] >= WIN) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = side; return; }
+  if (ctx.score[side] >= WIN) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = side; ctx.players.forEach((p, i) => { p.celebrating = i === side; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0; ctx.nextCheck = 1 - side;
 }
 

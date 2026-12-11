@@ -8,6 +8,7 @@
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
 import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el } from './common.js';
+import { makeBallMesh } from './balls.js';
 
 const C = { halfW: 4.115, dblW: 5.485, base: 11.885, svc: 6.4, netY: .914, netPostY: 1.07 };
 const RULES = { firstTo: 7, winBy: 2, faultsPerPoint: 2 };      // prototype: a tiebreak to 7 (confirm with Amber / Aaron)
@@ -167,8 +168,8 @@ function buildCourt(scene) {
     const bp = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 4.8, 6), chairM); bp.position.set(x + (k > 1 ? 0 : -.55), 2.4, z + (k > 1 ? -.55 : 0)); scene.add(bp); });
 }
 function makeBall(scene) {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(DRAW_R, 16, 12), new THREE.MeshStandardMaterial({ color: '#d8f03a', emissive: '#4a5a00', roughness: .7 }));
-  m.castShadow = true; scene.add(m);
+  // drawn a little larger than a real ball so it reads at TV distance; the felt keeps a faint glow so it never gets lost
+  const m = makeBallMesh('tennis', DRAW_R, 24); m.material = m.material.clone(); m.material.emissive = new THREE.Color('#3a4600'); scene.add(m);
   const sh = new THREE.Mesh(new THREE.CircleGeometry(DRAW_R * 1.2, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .4, depthWrite: false })); sh.rotation.x = -Math.PI / 2; scene.add(sh);
   // bounce marker: a ring that flashes where the ball lands (the readable bounce the brief asks for)
   const mk = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); mk.rotation.x = -Math.PI / 2; mk.position.y = .01; scene.add(mk);
@@ -178,7 +179,7 @@ function makeBall(scene) {
 }
 
 // ------------------------------------------------------------------ match flow
-function newMatch() { ctx.score = [0, 0]; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
+function newMatch() { ctx.pl.forEach(p => { p.celebrating = false; }); ctx.score = [0, 0]; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
 function server() { return ((ctx.n + 1) >> 1) % 2; }          // tiebreak rotation: A serves 1, then B 2, A 2...
 function setupPoint() {
   const sv = server(), deuce = ctx.n % 2 === 0, [a, b] = ctx.pl;
@@ -197,7 +198,7 @@ function pointTo(side, why) {
   ctx.score[side]++; ctx.faults = 0; ctx.n++;
   ctx.hud.flash(why ? `${fmt(why)}  ·  ${fmt('point', { name: ctx.pl[side].name })}` : fmt('point', { name: ctx.pl[side].name }), side); ctx.hud.setScore();
   const [x, y] = ctx.score;
-  if (Math.max(x, y) >= RULES.firstTo && Math.abs(x - y) >= RULES.winBy) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; return; }
+  if (Math.max(x, y) >= RULES.firstTo && Math.abs(x - y) >= RULES.winBy) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; ctx.pl.forEach((p, i) => { p.celebrating = i === ctx.winner; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0;
 }
 function fault(kind) {
