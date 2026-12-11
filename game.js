@@ -3530,19 +3530,25 @@
     const show = (html, cls) => { if (box) { box.className = 'vs4-load' + (cls ? ' ' + cls : ''); box.innerHTML = html; } };
     let settled = false, n = 0, total = 0;
     const slow = setTimeout(() => { if (!settled && live()) show(`<b>LOADING FIGHTERS</b><i>${n} / ${total}</i>`, 'on'); }, 250);
+    // v1.16 (Shun: a six-fighter cold load stopped at 8 / 11 when the renderer crashed): a load that makes no progress for
+    // 40 s, or loses the graphics context, fails into the same Retry / Back panel instead of waiting forever
+    let stall = 0; const fail = err => { if (settled) return; settled = true; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return; onFail(err); };
+    const arm = () => { clearTimeout(stall); stall = setTimeout(() => fail(Object.assign(new Error(`Loading stopped at ${n} / ${total}. Retry keeps what already loaded.`), { failures: [] })), 40000); };
+    const lost = () => fail(Object.assign(new Error('The graphics renderer was reset while loading. Retry reloads it.'), { failures: [] }));
+    addEventListener('webglcontextlost', lost, true); arm();
     window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType(), stageId: state.battle.stage }, (d, t) => {
-      n = d; total = t; const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
+      n = d; total = t; arm(); const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
     }).then(() => {
-      settled = true; clearTimeout(slow); if (!live()) return;
+      if (settled) return; settled = true; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return;
       show('', ''); startReadyCountdown();
-    }).catch(err => {
-      settled = true; clearTimeout(slow); if (!live()) return;
+    }).catch(fail);
+    function onFail(err) {
       const fails = err.failures || [];
       const who = fails.map(f => (characters[f.id] ? characters[f.id].name : f.id) + (f.variant !== 'base' ? ` (${f.variant})` : '')).join(', ') || 'FIGHTERS';
       show(`<b>COULDN'T LOAD ${who}</b><small>${(fails[0] && fails[0].reason) || err.message}</small><div><button type="button" data-a="retry">Retry</button><button type="button" data-a="back">Back</button></div>`, 'on fail');
       box.querySelector('[data-a="retry"]').onclick = () => prepareThenCount(p1, p2, back);
       box.querySelector('[data-a="back"]').onclick = () => { state.prepToken++; state.storyVersus = null; back(); };
-    });
+    }
   }
 
   function startConfiguredBattle() {

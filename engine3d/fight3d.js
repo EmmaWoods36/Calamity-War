@@ -876,6 +876,9 @@ function handleEvents(evs) {
         if (!e.entrance && e.fromIdx !== undefined) {   // v1.04: the outgoing fighter jumps away from the opponent
           const dx = e.x - (e.ox ?? 0), dz = e.z - (e.oz ?? 0), d = Math.hypot(dx, dz) || 1;
           (ctx.tagExit = ctx.tagExit || []).push({ s: e.s, i: e.fromIdx, t: 0, x: e.x, z: e.z, dx: dx / d, dz: dz / d, yaw: Math.atan2(-dx, -dz) });
+          // v1.16 (Shun: make the tag two readable actions): the partner comes in a beat later from behind the line,
+          // leaping forward onto the spot the outgoing fighter left (render only; the sim's drop-in is unchanged)
+          (ctx.tagEnter = ctx.tagEnter || []).push({ s: e.s, i: sim.sides[e.s].active, t: 0, dx: dx / d, dz: dz / d });
         }
         audio.play('whoosh', .8, .8);
         break;
@@ -1390,6 +1393,13 @@ function updateModels(dt) {
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
+      const en = ctx.tagEnter && ctx.tagEnter.find(q => q.s === s && q.i === i);
+      if (en) {
+        en.t += dt; const u = Math.min(1, Math.max(0, (en.t - .14) / .34));
+        if (en.t < .14) m.visible = false;                                     // beat 1: the outgoing fighter leaves
+        else { const back = 2.4 * (1 - u) * (1 - u); m.position.x += en.dx * back; m.position.z += en.dz * back; m.position.y += Math.sin(u * Math.PI) * .9 * (1 - u * .5); }
+        if (u >= 1) ctx.tagEnter.splice(ctx.tagEnter.indexOf(en), 1);
+      }
       // v1.09 weight: knock-back on the struck body and follow-through on the striker (render only, the sim is untouched)
       let knockTilt = 0;
       if (f === sim.f(s)) {

@@ -302,6 +302,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   // ---- boundary marker: faint, in the stage's colour (the walls / rails / edges carry the real edge treatment)
   const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(L.rimA), transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const ring = new THREE.Mesh(new THREE.RingGeometry(ARENA_R - .05, ARENA_R + .05, 128), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; group.add(ring);
+  ring.visible = false;   // v1.16 (Shun): no visible combat perimeter; collision, camera and stage breaks are unchanged (sim-side)
   state.ring = ringMat;
   if (biome.edge !== 'deck' && biome.edge !== 'void') {
     const fc = canvas(256), fg = fc.getContext('2d'); const gr = fg.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); fg.fillStyle = gr; fg.fillRect(0, 0, 256, 256);
