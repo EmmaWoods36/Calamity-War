@@ -1081,7 +1081,7 @@ function poseFor(f, out, time) {
     case 'launched': case 'thrown':
       p = f.state === 'thrown' && f.throwK === 0 ? POSES.hurtMid : POSES.airHurt; alpha = f.state === 'thrown' ? .5 : .35;
       // v1.09: the thrown body's flip follows its path over the shoulder (synced to the sim), landing flat on its back
-      rootRx = f.state === 'thrown' ? (f.throwK != null ? -Math.PI * .95 * f.throwK : -Math.min(3.0, (f.t || 0) * .14)) : Math.max(-1.45, -(f.t || 0) * .06);
+      rootRx = f.state === 'thrown' ? (f.takedownK != null ? 0 : f.throwK != null ? -Math.PI * .95 * f.throwK : -Math.min(3.0, (f.t || 0) * .14)) : Math.max(-1.45, -(f.t || 0) * .06);   // takedown: the victim clip does the fall
       if (f.state === 'thrown' && f.throwK != null) pivot = true;
       break;
     case 'down': case 'ko': p = POSES.lie; alpha = .25; break;
@@ -1302,6 +1302,20 @@ function statusFX(f, m) {
 // ---------------------------------------------------------------------------------------------------------------------
 const KEKKUSHIN_EMITTERS = [['head', 9, .17, [0, .08, 0]], ['handL', 7, .12], ['handR', 7, .12], ['faL', 5, .1], ['faR', 5, .1], ['ftL', 5, .12], ['ftR', 5, .12]];
 const _steamCol = new THREE.Color('#060608'), _steamCol2 = new THREE.Color('#202028');   // black steam with a smoky edge so it reads on dark stages
+// Transformed forms (Dark Impulse, Overflow, every transformation - Aaron: "monster-like movement/behavior"): the same
+// pose, pushed feral - hunched spine, head low and thrust forward, shoulders up, arms hanging wide with clawed forearms,
+// knees deep, and a heavy breathing heave. Layered on whatever the fighter is doing, so attacks keep their timing.
+const _mp = {};
+function monsterPose(p, t) {
+  for (const k in p) _mp[k] = Array.isArray(p[k]) ? p[k].slice() : p[k];
+  const add = (k, i, v) => { if (_mp[k]) _mp[k][i] += v; };
+  const br = Math.sin(t * 2.6) * .5 + .5;                       // breathing heave
+  add('spine', 0, .32 + br * .06); add('chest', 0, .12 + br * .05); add('neck', 0, -.12); add('head', 0, -.28 - br * .04);
+  add('uaL', 2, .32); add('uaR', 2, -.32); add('faL', 0, -.35); add('faR', 0, -.35);
+  add('thL', 0, -.28); add('thR', 0, -.28); add('shL', 0, .42); add('shR', 0, .42);
+  if (typeof _mp.hy === 'number') _mp.hy -= .07 + br * .01;
+  return _mp;
+}
 function kekkushinSteam(m, f, dt) {
   const rig = m.userData.rig, fx = ctx.fx; if (!rig || !fx) return;
   const st = m.userData.steam || (m.userData.steam = {}), q = (ctx.cfg.quality || 'high') === 'low' ? .5 : 1;
@@ -1412,6 +1426,7 @@ function updateModels(dt) {
       if (m.visible && glbId(f) === 'training_dummy_kekkushin') kekkushinSteam(m, f, dt);
       contactShadow(m, f);
       const rig = m.userData.rig;
+      if (f.transformT && !pivot) p = monsterPose(p, time + f.side * 1.7);   // Aaron: every transformation moves like a monster
       applyPose(rig, p, Math.min(1, alpha * dt * 60), f.H / 1.78);
       // hit flinch shake
       if (f.flash > 0) { rig.hips.position.x += (Math.random() - .5) * .04; }

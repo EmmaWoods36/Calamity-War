@@ -12,11 +12,13 @@
 import * as THREE from 'three';
 
 // --- age gate ------------------------------------------------------------------------------------
-// Canon ages from the character height chart (recovered June chart / prototype).
-export const CONFIRMED_ADULT_WOMEN = { miwa: 21, rose: 21, baburu: 21, mahje: 18, esther: 54 };
+// Confirmed by Amber 2026-12-11: "Semuda, Baburu, Esther are all adult women"; Mahje is canonically 32. Everyone else waits for Aaron.
+// (Ages where a chart gives one; Semuda is confirmed adult without a stated number.)
+export const CONFIRMED_ADULT_WOMEN = { semuda: 'adult', baburu: 21, esther: 54, mahje: 32 };   // Mahje: canonically 32 (Amber)
 // Unknown or pending creator verification: locked until confirmed.
 export const AGE_PENDING = {
-  semuda: 'age not established',
+  miwa: 'Ch. 44 profile says 21 - Amber is confirming with Aaron',
+  rose: 'height chart says 21 - Amber is confirming with Aaron',
   rikku: 'June chart says 18, prototype says 12 - pending creator verification',
   nikki: 'age unknown',
   michelle: 'prototype age 12, unverified'
@@ -25,7 +27,8 @@ export const AGE_PENDING = {
 export const MINORS = ['rai', 'nico', 'shanti', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'awar_aries', 'awar', 'pierre', 'goro', 'machai'];
 export function chestPhysicsAllowed(id) {
   if (!id || MINORS.includes(id) || Object.prototype.hasOwnProperty.call(AGE_PENDING, id)) return false;
-  return Object.prototype.hasOwnProperty.call(CONFIRMED_ADULT_WOMEN, id) && CONFIRMED_ADULT_WOMEN[id] >= 18;
+  const a = CONFIRMED_ADULT_WOMEN[id];
+  return Object.prototype.hasOwnProperty.call(CONFIRMED_ADULT_WOMEN, id) && (a === 'adult' || a >= 18);
 }
 
 // --- config -----------------------------------------------------------------------------------------

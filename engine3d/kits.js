@@ -50,6 +50,7 @@ export const KITS = {
   rai: {
     kekku: ['mimicry', 'darkImpulse', 'darkFang', 'overflow2'],
     style: 'Balanced Rushdown', identity: 'Learns your techniques',
+    throwStyle: 'takedown',   // fights MMA (Amber, 2026-12-11): his throw is a double-leg takedown
     specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry' },
     supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
     gauge: { kind: 'mimic', label: 'MIMICRY' },

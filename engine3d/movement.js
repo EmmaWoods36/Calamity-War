@@ -44,6 +44,7 @@ export const STYLES = {
   agile:      { dash: 1.1,  roll: 1.1,  glide: 1.05, side: 1.15, walk: 1.05, rollKind: 'flip',   glidePose: 'arms_back', teleportFx: 'shadow',    walkStyle: 'bounce' },
   heavy:      { dash: .88,  roll: .8,   glide: .8,   side: .9,   walk: .92,  rollKind: 'slide',  glidePose: 'arms_out',  teleportFx: 'flash',     walkStyle: 'heavy' },
   mystic:     { dash: 1.0,  roll: .95,  glide: 1.2,  side: 1.0,  walk: .95,  rollKind: 'shadow', glidePose: 'arms_out',  teleportFx: 'lightning', walkStyle: 'glide' },
+  mma:        { dash: 1.08, roll: 1.0,  glide: 1.0,  side: 1.1,  walk: 1.05, rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'lightning', walkStyle: 'bounce' },
   dummy:      { dash: 1.0,  roll: 1.0,  glide: 1.0,  side: 1.0,  walk: 1.0,  rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'flash',     walkStyle: 'bounce' }
 };
 // fallback by the engine archetype
@@ -53,6 +54,7 @@ export const CHAR_STYLE = {
   shinichi: 'iaido',          // iaido swordsman: precision, restraint, single fast strikes
   yuta: 'dual_blade',         // dual short swords: speed, pressure, unpredictable angles
   nico: 'dual_blade',         // dual blades
+  rai: 'mma',                 // MMA (Amber, 2026-12-11): strikes, kicks, double-leg takedown
   akira: 'kickboxer',         // Calamity Kickboxing, orthodox stance
   akila: 'staff',             // bo staff, wind, acrobatics
   rose: 'saber',              // Imperial saber, cape

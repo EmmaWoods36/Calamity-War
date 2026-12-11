@@ -1314,7 +1314,9 @@
   },
   "idle_1": {
    "src": "mx_idle_1",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "low MMA stance, lead hand out"
   },
   "punching_1": {
    "src": "mx_punching_1",
@@ -1608,7 +1610,13 @@
   },
   "double_leg_takedown_attacker": {
    "src": "mx_double_leg_takedown_attacker",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "range": [
+    0.2,
+    2.6
+   ],
+   "fit": 36,
+   "note": "MMA double-leg: shoot, drive, finish on top - Rai's throw"
   },
   "sp_dribble": {
    "src": "mx_sp_dribble",
@@ -1800,7 +1808,13 @@
   },
   "double_leg_takedown_victim": {
    "src": "mx_double_leg_takedown_victim",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "range": [
+    0.55,
+    1.8
+   ],
+   "fit": 24,
+   "note": "taken down onto the back"
   },
   "jogging_stumble": {
    "src": "mx_jogging_stumble",
@@ -2010,7 +2024,8 @@
    "ko": "getting_smashed",
    "down": "getting_smashed_down",
    "throw": "shoulder_throw_aggressor",
-   "thrown": "getting_thrown"
+   "thrown": "getting_thrown",
+   "thrown_takedown": "double_leg_takedown_victim"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2049,13 +2064,10 @@
     ],
     "ids": [
      "semuda",
-     "miwa",
-     "rose",
      "baburu",
-     "mahje",
      "esther"
     ],
-    "rule": "Never for anyone under 18 or with an unconfirmed age. Ids are the confirmed adults; add only with Aaron's confirmation."
+    "rule": "Never for anyone under 18 or with an unconfirmed age. Confirmed by Amber 2026-12-11: Semuda, Baburu, Esther. Miwa, Rose, Mahje pending Aaron."
    },
    "victory": [
     "hip_hop_dancing",
@@ -2237,8 +2249,8 @@
   },
   "rai": {
    "idle": [
-    "bouncing_fight_idle",
-    "idle_2"
+    "idle_1",
+    "bouncing_fight_idle"
    ],
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
@@ -2249,14 +2261,15 @@
    ],
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
-   "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
+   "_note": "Rai fights MMA (Amber, 2026-12-11): MMA stance, boxing hands, MMA kicks, double-leg takedown. Hand-to-hand clips only - his katana stays on his back.",
    "select_idle": "offensive_idle",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
-   "guard": "center_block_2"
+   "guard": "center_block_2",
+   "throw_takedown": "double_leg_takedown_attacker"
   },
   "akira": {
    "idle": [
@@ -2400,6 +2413,23 @@
   },
   "goro": {
    "move:bearHug": "grab_and_slam"
+  },
+  "transformed": {
+   "_note": "Every transformation moves like a monster (Aaron via Amber, 2026-12-11). Base clips step aside for the feral procedural stance; heavy blows use Mutant Punch. Waiting on Mixamo Mutant idle / walk / run / roar to replace the procedural stance.",
+   "idle": null,
+   "select_idle": null,
+   "walk_forward": null,
+   "walk_back": null,
+   "dash": null,
+   "backdash": null,
+   "sidestep": null,
+   "guard": null,
+   "crouch_guard": null,
+   "anim:cross": "mutant_punch",
+   "anim:hook": "mutant_punch",
+   "anim:power": "mutant_punch",
+   "getup": "zombie_stand_up",
+   "victory": null
   }
  },
  "_rules": {

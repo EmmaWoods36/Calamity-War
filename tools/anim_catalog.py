@@ -45,7 +45,7 @@ HOLD = {
     'receiving_an_uppercut': 'Big stagger - for an eff:"stagger" state if the sim gets one.',
     'jogging_stumble': 'Sports trip / "whoops" stumble.',
     'grab_and_slam': '(used by Goro / Mammon slams)',
-    'dancing_twerk': 'Adult-only rule: Sports celebrations for Semuda, Miwa, Rose, Baburu, Mahje, Esther only - needs a per-character celebration hook first.',
+    'dancing_twerk': 'Adult-only rule: Sports celebrations for confirmed adults only (Semuda, Baburu, Esther so far) - needs a per-character celebration hook first.',
     'sp_quarterback_pass': 'American football - no sport for it yet.', 'sp_receiver_catch': 'American football - no sport for it yet.',
     'punching_bag': 'Training mode flavour (hitting the bag between drills).', 'snatch': 'Weightlifting - Goro / Roger intro or a Sports flex.',
     'hurricane_kick': 'Spinning kick that ends mid-air - needs trimming before a kit can use it.',

@@ -317,16 +317,22 @@ export class AnimGraph {
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
     this.nth = {}; this.lastState = ''; this.rate = 1; this.seed = Math.floor(Math.random() * 97);   // cosmetic only: which take of a list plays first
     this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
-    loadLibrary().then(() => { this.set = setFor(id, this.arch, this.style); });
+    loadLibrary().then(() => {
+      this.base = this.set = setFor(id, this.arch, this.style);
+      // transformed forms move like monsters (Aaron): the 'transformed' set (and an optional '<id>_transformed') sits on top
+      const S = LIB.man.sets || {}; this.tfSet = { ...this.base, ...(S.transformed || {}), ...(S[id + '_transformed'] || {}) };
+    });
   }
   clipFor(state, f) {
     if (!this.set) return null;
     const mv = state === 'attack' ? f.move : null;
     // styled grabs (knee, coil, slams, air) keep their own hand-keyed motion; the library throw is the standard one
-    if (state === 'throw' && f.grab && f.grab.style && !(mv && this.set['move:' + mv])) return null;
-    // the thrown fighter takes the library clip only for the standard throw (sim sets throwK for it); styled grabs stay hand-keyed
-    if (state === 'thrown' && f.throwK == null) return null;
-    let id = (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
+    // styled throws: a set may give the style its own clip (throw_takedown / thrown_takedown); otherwise hand-keyed
+    const gst = state === 'throw' ? f.grab && f.grab.style : state === 'thrown' ? f.thrownStyle : null, styled = gst && this.set[state + '_' + gst];
+    if (state === 'throw' && gst && !styled && !(mv && this.set['move:' + mv])) return null;
+    // the thrown fighter takes the library clip only for the standard throw (sim sets throwK for it) or a styled one with a clip
+    if (state === 'thrown' && !styled && f.throwK == null) return null;
+    let id = styled || (mv && (this.set['move:' + mv] || this.set['anim:' + (f.moves?.[mv]?.anim || '')])) || this.set[state] ||
       (state === 'attack' ? this.set[attackClass(f)] : this.set[BROADER[state]]);
     // v1.11: a list means variety - each new entry into the state takes the next clip (hit 1 looks different from hit 2)
     if (Array.isArray(id)) id = id[((this.nth[state] || 0) + this.seed) % id.length];
@@ -363,6 +369,7 @@ export class AnimGraph {
   }
   // per render frame, after the procedural rig has been posed for this frame
   update(f, dt, followWeapons, opts = {}) {
+    if (this.base) this.set = f.transformT ? this.tfSet : this.base;
     const state = opts.state || animState(f);
     if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
     this.rate = opts.rate || 1;   // sports: locomotion clips play at the athlete's real ground speed

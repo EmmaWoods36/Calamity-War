@@ -1286,7 +1286,9 @@ export class Sim {
 
   // ================================================================ throws & command grabs
   beginThrow(f, o, m) {
-    const gr = (m && m.grab) || { dmg: 120, breakable: true };
+    // a character's universal throw can have its own style (Rai: MMA double-leg takedown, Amber 2026-12-11)
+    const gr = (m && m.grab) || { dmg: 120, breakable: true, style: f.kit?.throwStyle };
+    o.thrownStyle = gr.style || null;
     f.state = 'throwing'; f.throwT = 0; f.t = 0; o.state = 'thrown'; o.t = 0; o.breakWin = gr.breakable ? 12 : 0; o.vx = o.vy = o.vz = 0;
     f.grab = gr; f.grabLabel = m?.label || 'Throw';
     this.emit({ t: 'grab', a: f.side, label: m?.label, command: !gr.breakable });
@@ -1299,9 +1301,17 @@ export class Sim {
     const air = gr.style === 'air';
     const k = Math.max(0, Math.min(1, (f.throwT - 8) / 16));
     const front = f.radius + o.radius + .15, back = -(f.radius + o.radius + .6);
-    let d = (gr.style === 'knee' || gr.style === 'coil' || gr.style === 'slams') ? front : front + (back - front) * k;
+    let d = (gr.style === 'knee' || gr.style === 'coil' || gr.style === 'slams') ? front : gr.style === 'takedown' ? front : front + (back - front) * k;
     o.x = f.x + fx * d; o.z = f.z + fz * d; o.y = air ? Math.sin(k * Math.PI) * 3.2 : gr.style === 'knee' ? 0 : Math.sin(k * Math.PI) * (f.H * .9);
-    o.throwK = null;
+    o.throwK = null; o.takedownK = null;
+    if (gr.style === 'takedown') {
+      // MMA double-leg: level change and shoot (0-6), drive through the hips (6-18) - both travel forward - and finish
+      // on top as the opponent's back hits the mat (24). The victim stays on the floor; the clips carry the bodies.
+      const T = f.throwT, drive = Math.max(0, Math.min(1, (T - 5) / 14));
+      if (T > 5 && T <= 19) { f.x += fx * .03; f.z += fz * .03; }
+      d = front - .1 + drive * .45; o.x = f.x + fx * d; o.z = f.z + fz * d; o.y = 0;
+      o.takedownK = Math.min(1, T / 24);
+    }
     if (!air && !gr.style) {
       // v1.09 standard throw as a real over-the-shoulder throw (Aaron: "the grappling was very AI"): clinch and pull the
       // body in tight (frames 0-7), load (the victim comes off the floor slowly), then over the top and a fast drop onto
