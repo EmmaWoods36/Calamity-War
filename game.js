@@ -2968,7 +2968,7 @@
     document.getElementById('battleRandomNote').textContent = '';
     document.getElementById('battleP1Name').textContent = teamNames(p1Team);
     document.getElementById('battleP2Label').textContent = training ? 'OPPONENT' : 'PLAYER 2 TEAM';
-    document.getElementById('battleP2Name').textContent = training ? 'TRAINING DUMMY' : teamNames(p2Team);
+    document.getElementById('battleP2Name').textContent = training ? trainingDummyDisplayName() : teamNames(p2Team);
     document.getElementById('randomP1').textContent = t('randomP1');
     document.getElementById('randomP2').textContent = training ? t('dummyLocked') : t('randomP2');
     document.getElementById('randomP2').disabled = training;
@@ -3374,10 +3374,10 @@
     const stageSrc = assets[state.battle.stage] || '';
     const U = './assets/ui/vs/';
     const SHADOW = { ambusher: 'ambusher', guard: 'guard', vasta: 'pending' }; // generic soldiers: shadow figures; named characters without art yet: neutral 'pending' bust
-    const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; if (SHADOW[k]) return `./assets/cutouts/${SHADOW[k]}.svg`; return isTrainingDummyId(id) ? selectCardSrc('random') : `./assets/cutouts/${k}.webp`; };
-    const nm = id => (characters[id] || {}).name || (isTrainingDummyId(id) ? 'TRAINING DUMMY' : id);
+    const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; if (SHADOW[k]) return `./assets/cutouts/${SHADOW[k]}.svg`; return isTrainingDummyId(id) ? `./assets/cutouts/${trainingDummyVariantKey()}.webp` : `./assets/cutouts/${k}.webp`; };   // v1.16 the chosen dummy, not the RANDOM card
+    const nm = id => isTrainingDummyId(id) ? trainingDummyDisplayName() : ((characters[id] || {}).name || id);
     // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
-    const faceIn = id => { const fy = window.CWFaceY ? window.CWFaceY(SELECT_CARD_OVERRIDES[id] || id) : .45; return Math.max(.2, Math.min(.8, (fy - .035) / .765)); };
+    const faceIn = id => { const fy = window.CWFaceY ? window.CWFaceY(isTrainingDummyId(id) ? trainingDummyVariantKey() : (SELECT_CARD_OVERRIDES[id] || id)) : .45; return Math.max(.2, Math.min(.8, (fy - .035) / .765)); };
     const ASPECT = 1.29; // cut-out height / width
     const fig = (id, cls, cx, w, faceY) => { // cx, w in % of frame width; faceY in % of frame height
       const top = faceY * 56.25 / 100 - faceIn(id) * w * ASPECT; // in cqw (frame height = 56.25cqw)
@@ -4809,7 +4809,8 @@
       };
     });
     const names = {}, specialNames = {};
-    [...o.p1Ids, ...o.p2Ids].forEach(id => { const c = characters[id]; if (c) { names[id] = c.name; specialNames[id] = c.special; } });
+    // v1.16 the training dummy fights under its chosen name (KEKKUSHIN / TRAINING DUMMY NINJA / STATIONARY DUMMY)
+    [...o.p1Ids, ...o.p2Ids].forEach(id => { const c = characters[id]; if (c) { names[id] = isTrainingDummyId(id) ? trainingDummyDisplayName() : c.name; specialNames[id] = c.special; } });
     const p2Human = o.isPvPLocal || (o.isPvPAI && o.pvpCpuSide === 'p1');
     const help = o.isTraining
       ? `TRAINING · Dummy: ${trainingDummyBehaviorLabel()} · R reset · Esc pause / move list`
@@ -4827,7 +4828,7 @@
       ai, aiLevel,
       training: o.isTraining, dummyType: trainingDummyType(), trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
-      portraitFor: id => { const k = SELECT_CARD_OVERRIDES[id] || id; const fy = window.CWFaceY ? window.CWFaceY(k) : .45;   // HUD busts
+      portraitFor: id => { const k = isTrainingDummyId(id) ? trainingDummyVariantKey() : (SELECT_CARD_OVERRIDES[id] || id); const fy = window.CWFaceY ? window.CWFaceY(k) : .45;   // HUD busts (v1.16: the chosen dummy's own bust)
         return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
@@ -4835,7 +4836,7 @@
       bestOf3: !o.isStory,
       stats: id => characters[id] || {},
       mods, names, specialNames,
-      labels: ['PLAYER 1', o.isTraining ? 'TRAINING DUMMY' : 'PLAYER 2'],   // Player 2 stays "Player 2" even when the CPU controls it
+      labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
       fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'high',
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
