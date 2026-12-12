@@ -11,7 +11,7 @@
 //   - dances that are suggestive play only for confirmed adult women (sports_celebrate.adultOnly in the library)
 //   - the capoeira pack is Nico's only; magic / spell clips are Semuda's and are not dances anyway
 import * as THREE from 'three';
-import { pixelRatioFor, applyShadows } from '../perf.js';
+import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { meshIndexReady } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
@@ -55,7 +55,7 @@ export function start(root, opts = {}) {
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.innerHTML = ''; root.classList.add('cwd-root');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
-  renderer.setPixelRatio(pixelRatioFor()); applyShadows(renderer, null);
+  renderer.setPixelRatio(pixelRatioFor(sportsTier())); applyShadows(renderer, null, sportsTier());
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   root.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#07060a');

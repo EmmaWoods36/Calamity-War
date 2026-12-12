@@ -1,4 +1,4 @@
-// Performance tiers (v1.27.10, Aaron: "the game lags on my computer").
+// Performance tiers (v1.27.10/11, Aaron: "the game lags on my computer").
 // One tier for the whole game, remembered on this device (localStorage cw.perfTier), so a slow machine starts the next
 // fight, sports match or dance already light instead of stuttering for the first seconds again.
 //   0 ultra   pixel ratio up to 1.75, soft shadows 2048, bloom
@@ -10,36 +10,44 @@
 // real frame times and steps the tier down (never up mid-match, so it can't oscillate). Settings > Graphics can reset it.
 import * as THREE from 'three';
 
+// v1.27.11 Aaron: "the quality can be lower for sports, but battles I need that GOOD" - two tiers:
+//   fight   starts at high whatever the GPU, and the governor never goes below medium (shadows and bloom always on)
+//   sports  starts at medium or lower (pixel ratio 1, hard shadows) and may go all the way down
+// (the Dance Studio uses the sports tier)
 const KEY = 'cw.perfTier';
 export const TIERS = ['ultra', 'high', 'medium', 'low', 'potato'];
-let tier = null, gpu = '';
+const RANGE = { fight: [0, 2], sports: [2, 4] };
+const tiers = {}; let gpu = '', sniffed = null;
 
 function sniffGPU() {
+  if (sniffed) return sniffed;
   try {
-    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); if (!gl) return { name: 'none', start: 4 };
+    const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'); if (!gl) return (sniffed = { name: 'none', start: 4 });
     const ext = gl.getExtension('WEBGL_debug_renderer_info'), name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
     const cores = navigator.hardwareConcurrency || 4, mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
     let start = 1;
     if (/SwiftShader|llvmpipe|Software|Basic Render/i.test(name)) start = 4;
     else if (/Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|Apple GPU/i.test(name) || mobile) start = 2;
     if (cores <= 4 && start < 3) start++;
-    return { name, start };
-  } catch (e) { return { name: '?', start: 2 }; }
+    return (sniffed = { name, start });
+  } catch (e) { return (sniffed = { name: '?', start: 2 }); }
 }
-export function perfTier() {
-  if (tier != null) return tier;
-  let saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+const clampTo = (mode, t) => { const [lo, hi] = RANGE[mode] || RANGE.fight; return Math.max(lo, Math.min(hi, t)); };
+export function perfTier(mode = 'fight') {
+  if (tiers[mode] != null) return tiers[mode];
+  let saved = null; try { saved = localStorage.getItem(KEY + '.' + mode); } catch (e) {}
   const g = sniffGPU(); gpu = g.name;
-  tier = saved != null && saved !== '' && !isNaN(+saved) ? Math.max(0, Math.min(4, +saved)) : g.start;
-  return tier;
+  const start = mode === 'fight' ? Math.min(g.start, 1) : g.start;
+  return (tiers[mode] = clampTo(mode, saved != null && saved !== '' && !isNaN(+saved) ? +saved : start));
 }
-export function setPerfTier(t, save = true) { tier = Math.max(0, Math.min(4, t | 0)); if (save) try { localStorage.setItem(KEY, String(tier)); } catch (e) {} return tier; }
-export function resetPerfTier() { try { localStorage.removeItem(KEY); } catch (e) {} tier = null; return perfTier(); }
-export function gpuName() { perfTier(); return gpu; }
+export function setPerfTier(t, save = true, mode = 'fight') { tiers[mode] = clampTo(mode, t | 0); if (save) try { localStorage.setItem(KEY + '.' + mode, String(tiers[mode])); } catch (e) {} return tiers[mode]; }
+export function resetPerfTier() { try { Object.keys(RANGE).forEach(m => localStorage.removeItem(KEY + '.' + m)); localStorage.removeItem(KEY); } catch (e) {} Object.keys(tiers).forEach(k => delete tiers[k]); return perfTier(); }
+export function gpuName() { sniffGPU(); return sniffed.name; }
 export function pixelRatioFor(t = perfTier()) { return Math.min(window.devicePixelRatio || 1, [1.75, 1.25, 1, .85, .7][t]); }
 export function shadowsFor(t = perfTier()) { return { on: t < 4, soft: t < 2, size: [2048, 2048, 1024, 512, 512][t] }; }
 export const bloomFor = (t = perfTier()) => t < 3;
 export const kitQualityFor = (t = perfTier()) => t >= 4 ? 'low' : t >= 3 ? 'medium' : 'high';
+export const sportsTier = () => perfTier('sports');
 
 // apply the tier's shadow settings to a renderer and every shadow-casting light in a scene
 export function applyShadows(renderer, scene, t = perfTier()) {
@@ -50,7 +58,7 @@ export function applyShadows(renderer, scene, t = perfTier()) {
 }
 // governor: call tick(dt) every rendered frame; onChange(newTier) applies it. Waits out the first 3 s (loading hitches).
 export function makeGovernor(onChange, o = {}) {
-  let t = 0, n = 0, warm = o.warm ?? 3, slow = 0;
+  let t = 0, n = 0, warm = o.warm ?? 3, slow = 0; const mode = o.mode || 'fight';
   const target = o.target || 50;
   return function tick(dt) {
     if (warm > 0) { warm -= dt; return; }
@@ -58,6 +66,6 @@ export function makeGovernor(onChange, o = {}) {
     const fps = n / t; t = 0; n = 0;
     if (fps < target) slow++; else slow = 0;
     // two slow windows in a row (4 s) before stepping down: a single explosion of effects isn't a slow computer
-    if (slow >= 2 && perfTier() < 4) { slow = 0; const nt = setPerfTier(perfTier() + (fps < target * .6 ? 2 : 1)); onChange(nt, fps); }
+    if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; const nt = setPerfTier(perfTier(mode) + (fps < target * .6 ? 2 : 1), true, mode); onChange(nt, fps); }
   };
 }

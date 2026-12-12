@@ -15,7 +15,7 @@
 // Fighters reuse their approved rigs (same GLB, same height); sport movement is its own procedural set here, not the
 // fighting locomotion. Weapons are hidden on court.
 import * as THREE from 'three';
-import { pixelRatioFor, applyShadows } from '../perf.js';
+import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
@@ -50,7 +50,7 @@ export function start(root, opts = {}) {
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(pixelRatioFor()); applyShadows(renderer, null);   // v1.27.10 performance tier
+  renderer.setPixelRatio(pixelRatioFor(sportsTier())); applyShadows(renderer, null, sportsTier());   // v1.27.10 performance tier
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   root.innerHTML = ''; root.classList.add('cwb-root'); root.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#0b0a12'); scene.fog = new THREE.Fog('#0b0a12', 22, 40);
