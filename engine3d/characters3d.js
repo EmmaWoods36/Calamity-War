@@ -71,6 +71,8 @@ LOOKS.training_dummy_shadow = LOOKS.dummy;
 // delivered; its own GLB then replaces it (assets/models3d/index.json "training_dummy_kekkushin").
 LOOKS.training_dummy_kekkushin = Object.assign({}, LOOKS.dummy, { skin: '#0a0a0c', top: { color: '#0a0a0c', type: 'bare' }, pants: { color: '#09090b', baggy: .9 },
   boots: '#070709', aura: '#2ad4ff', eyeGlow: '#2ad4ff', mouthGlow: '#ffa21a', matte: true });
+// v1.27 playable Kekkushin (team battles; may fill several slots): the Kekkushin dummy's body, but it fights for real.
+LOOKS.kekkushin = Object.assign({}, LOOKS.training_dummy_kekkushin, { arch: 'brute', element: 'shadow' });
 export function hasLook(id) { return !!LOOKS[id]; }
 
 export function lookFor(id) { return LOOKS[id] || LOOKS.ambusher; }

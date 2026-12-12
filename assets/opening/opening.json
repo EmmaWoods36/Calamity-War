@@ -3,7 +3,7 @@
  "video": "opening.mp4",
  "poster": "poster.jpg",
  "title": "Legacy Demands War",
- "subtitle": "Opening \u00b7 V5 review cut",
+ "subtitle": "Opening \u00b7 Aaron\u2019s edit",
  "acts": [
   {
    "t": 0,
@@ -11,23 +11,23 @@
    "thumb": "act1.jpg"
   },
   {
-   "t": 29.75,
-   "name": "Badge Trials",
+   "t": 12.167,
+   "name": "Rai",
    "thumb": "act2.jpg"
   },
   {
-   "t": 48.0,
-   "name": "Coming Calamity",
+   "t": 15.917,
+   "name": "Rai vs Nico",
    "thumb": "act3.jpg"
   },
   {
-   "t": 64.833,
+   "t": 20.292,
    "name": "First Clashes",
    "thumb": "act4.jpg"
   },
   {
-   "t": 92.583,
-   "name": "Grand Finale",
+   "t": 30.333,
+   "name": "Rai vs Dammo",
    "thumb": "act5.jpg"
   }
  ],

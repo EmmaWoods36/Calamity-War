@@ -527,7 +527,7 @@
   // The game still has procedural fallbacks, but these are the actual file-based SFX/music hooks.
   const audioSources = {
     music: {
-      title: './assets/audio/music/title_theme_loop_placeholder.wav',
+      title: './assets/dance/songs/way_up.m4a',   // v1.27: Aaron's song "Way Up" (one file shared with the Dance Studio)
       battle: './assets/audio/music/battle_theme_loop_placeholder.wav',
       stageSelect: './assets/audio/music/stage_select_loop_placeholder.wav',
       training: './assets/audio/music/training_loop_placeholder.wav'
@@ -607,7 +607,8 @@
     if (currentMusicKey === key) return;
 
     // Try procedural music engine first
-    if (useProceduralMusic && window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(key)) {
+    const realSong = key === 'title';   // v1.27: Aaron's own song plays as the file, never the synth stand-in
+    if (!realSong && useProceduralMusic && window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(key)) {
       stopMusic();
       window.CalamityMusicEngine.setVolume(audioVolume(0.5));
       window.CalamityMusicEngine.setMuted(false);
@@ -625,7 +626,7 @@
     try {
       const a = new Audio(src);
       a.loop = true;
-      a.volume = audioVolume(key === 'battle' ? 0.42 : 0.34);
+      a.volume = audioVolume(key === 'battle' ? 0.42 : key === 'title' ? 0.5 : 0.34);
       a.preload = 'auto';
       currentMusic = a;
       currentMusicKey = key;
@@ -1273,6 +1274,10 @@
   characters.tenganisha = characters.tenganisha || { name: 'TENGANISHA', role: 'Fortress Handler', age: '??', style: 'Detachment / Body Split', color: '#111111', bio: 'A fortress elite linked to the captives, able to attack from bizarre angles through detachment.', stats: [76, 66, 70, 88, 92], hp: 128, speed: 3.75, power: 1.15, special: 'Detachment' };
   characters.handler = characters.tenganisha;
   characters.semuda = characters.semuda || { name: 'SEMUDA', role: 'Calamity Witch', age: '??', style: 'Pink Flame / Command', color: '#e92aa4', bio: 'A stylish, dangerous fighter who turns charm and pressure into battlefield control.', stats: [86, 80, 72, 92, 88], hp: 118, speed: 4.1, power: 1.16, special: 'Velvet Calamity' };
+  // v1.27 (Aaron): the Kekkushin can be picked as its own teammate in group battles and is the ONLY fighter that may fill
+  // more than one slot on a team ("in reality they surround their prey"). Same black body as the Kekkushin training dummy.
+  characters.kekkushin = characters.kekkushin || { name: 'KEKKUSHIN', role: 'Shadow Swarm', age: 'N/A', style: 'Swarm / Shadow', color: '#2ad4ff', bio: 'Shadow creatures that hunt in packs and surround their prey. The only fighter that can fill more than one slot on the same team.', stats: [70, 74, 70, 40, 60], hp: 90, speed: 4.2, power: 0.92, special: 'Surround' };
+  const MULTI_PICK = new Set(['kekkushin']);   // fighters allowed in more than one slot of the same team
   characters.danpen_shikake = characters.danpen_shikake || { name: 'DANPEN SHIKAKE', role: 'Shadowbound Duo', age: '???', style: 'Trap / Mechanism', color: '#4a2577', bio: 'Locked. One half of the shadowbound Danpen pair.', stats: [95, 85, 80, 98, 98], hp: 150, speed: 4.2, power: 1.3, special: 'Trap Mechanism' };
   characters.danpen_tokei = characters.danpen_tokei || { name: 'DANPEN TOKEI', role: 'Shadowbound Duo', age: '???', style: 'Clock / Time Snare', color: '#5b2a94', bio: 'Locked. One half of the shadowbound Danpen pair. Danpen Toukei is treated as an old typo and is intentionally omitted.', stats: [94, 84, 80, 99, 98], hp: 150, speed: 4.2, power: 1.3, special: 'Clock Snare' };
   characters.danpen = characters.danpen_shikake;
@@ -1291,7 +1296,7 @@
     'goro', 'mammon', 'dante_aries', 'diastre',
     // Aries variants / final row
     'nox_aries', 'seccla_aries', 'roger', 'dammo', 'tenganisha', 'baburu',
-    'machai', 'mahje', 'raijin', 'semuda',   // Esther: story/cutscene character only (Aaron), not on the roster
+    'machai', 'mahje', 'raijin', 'semuda', 'kekkushin',   // Esther: story/cutscene character only (Aaron), not on the roster
     // locked future duo
     'danpen_shikake', 'danpen_tokei'
   ];
@@ -1302,7 +1307,7 @@
     hathor: ['miwa', 'michelle', 'nikki'],
     rebellion: ['awar_aries', 'rose', 'pierre'],
     aries: ['goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'baburu'],
-    special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'semuda', 'danpen_shikake', 'danpen_tokei']
+    special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'semuda', 'kekkushin', 'danpen_shikake', 'danpen_tokei']
   };
 
 
@@ -1380,7 +1385,7 @@
 
 
   function clampTeam(team, fallback='rai') {
-    const cleaned = (Array.isArray(team) ? team : [fallback]).map(canonId).filter(id => characters[id] && !isLockedCharacter(id));
+    const cleaned = (Array.isArray(team) ? team : [fallback]).map(canonId).filter((id, i, all) => characters[id] && !isLockedCharacter(id) && (MULTI_PICK.has(id) || all.indexOf(id) === i));
     if (!cleaned.length) cleaned.push(fallback);
     return cleaned.slice(0, 3);
   }
@@ -1606,7 +1611,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.26';
+  const CW_BUILD = 'v1.27';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2567,6 +2572,8 @@
     if (side === 'p2' && state.battle.mode === 'training') return;
     const team = getBattleTeam(side).slice();
     const slot = Math.max(0, Math.min(team.length - 1, state.battle.activeSlot || 0));
+    // v1.27: one copy per team, except the Kekkushin (Aaron)
+    if (!MULTI_PICK.has(id) && team.some((t, i) => i !== slot && t === id)) { playSfx('menuError', .5); return; }
     team[slot] = id;
     setBattleTeam(side, team);
     if (side === 'p1') state.selected = id;

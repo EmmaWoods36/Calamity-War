@@ -1750,7 +1750,7 @@ function updateModels(dt) {
 
 function updateCamera(dt) {
   const { sim, camera } = ctx;
-  if (ctx.camOverride) { camera.position.copy(ctx.camOverride.pos); camera.lookAt(ctx.camOverride.look); return; } // test captures only
+  if (ctx.camOverride) { const o = ctx.camOverride; camera.position.set(o.pos.x, o.pos.y, o.pos.z); camera.lookAt(o.look.x, o.look.y, o.look.z); return; } // test captures only
   const a = sim.f(0), b = sim.f(1);
   const mid = _a.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
   const ax = b.x - a.x, az = b.z - a.z, sep = Math.hypot(ax, az) || .001;

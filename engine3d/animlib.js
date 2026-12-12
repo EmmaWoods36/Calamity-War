@@ -428,8 +428,24 @@ export class AnimGraph {
     }
     copyPose(P, this.cur);
     applyDirPose(this.model, P, followWeapons);
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) levelHeadWorld(this.model);
     return !!c;
   }
+}
+// v1.26 (Amber: "just keep his head straight"): after the pose is on the bones, take out any sideways tilt of the head in
+// world space - whatever caused it (the take, the spine lean, a form layer). Nods and turns stay; hit reactions are skipped.
+const _lh = { up: new THREE.Vector3(), rt: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3(), q: new THREE.Quaternion(), pq: new THREE.Quaternion(), hq: new THREE.Quaternion() };
+function levelHeadWorld(model) {
+  const B = model.userData.glb && model.userData.glb.B, head = B && B.head; if (!head) return;
+  const top = model.userData.headTopBone !== undefined ? model.userData.headTopBone : (model.userData.headTopBone = head.children.find(o => o.isBone && /headtop/i.test(o.name)) || null); if (!top) return;
+  head.updateMatrixWorld(true); head.getWorldPosition(_lh.a); top.getWorldPosition(_lh.b);
+  const up = _lh.up.subVectors(_lh.b, _lh.a); if (up.lengthSq() < 1e-10) return; up.normalize();
+  _lh.rt.setFromMatrixColumn(model.matrixWorld, 0).setY(0); if (_lh.rt.lengthSq() < 1e-8) return; _lh.rt.normalize();
+  const side = up.dot(_lh.rt); if (Math.abs(side) < .01) return;
+  const want = _lh.b.copy(up).addScaledVector(_lh.rt, -side).normalize();
+  _lh.q.setFromUnitVectors(up, want);
+  head.getWorldQuaternion(_lh.hq); head.parent.getWorldQuaternion(_lh.pq);
+  head.quaternion.copy(_lh.pq.invert().multiply(_lh.q.multiply(_lh.hq))); head.updateMatrixWorld(true);
 }
 // ---------------------------------------------------------------------------------------------------------------------
 // v1.16 form body layer. A set's "_form" reshapes whatever clip is playing, so a form has its own silhouette, weight and

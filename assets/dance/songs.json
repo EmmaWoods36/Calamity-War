@@ -1,4 +1,10 @@
 {
   "_readme": "Calamity Dance Studio song list. Aaron: put the audio files in assets/dance/songs/ and add one entry per song: { \"title\": \"Song name\", \"artist\": \"Who\", \"file\": \"songs/my-song.mp3\" }. Until then players can pick 'No music' or play their own file.",
-  "songs": []
+  "songs": [
+    {
+      "title": "Way Up",
+      "artist": "Aaron Jackson",
+      "file": "songs/way_up.m4a"
+    }
+  ]
 }

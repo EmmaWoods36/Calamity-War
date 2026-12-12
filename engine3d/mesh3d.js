@@ -158,7 +158,7 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
 // already downloaded and parsed? (sync)
 export function glbNow(id, e = glbEntry(id)) { return e ? ready.get('glb:' + id + ':' + e.glb) || null : null; }
 // which index entry a fighter id uses (the training dummy follows the Dummy setting)
-export function glbIdFor(id, dummyType) { return id === 'dummy' ? 'training_dummy_' + (dummyType === 'shadow' || !dummyType ? 'kekkushin' : dummyType) : id; }
+export function glbIdFor(id, dummyType) { if (id === 'kekkushin') return 'training_dummy_kekkushin'; return id === 'dummy' ? 'training_dummy_' + (dummyType === 'shadow' || !dummyType ? 'kekkushin' : dummyType) : id; }
 
 // which imported bone plays which part of our rig (names from Mixamo, Tripo, Meshy, Rodin, Blender/Rigify, VRM…)
 const SIDE = { L: /(^|[^a-z])(left|l)([^a-z]|$)|left|_l$|\.l$|^l_/i, R: /(^|[^a-z])(right|r)([^a-z]|$)|right|_r$|\.r$|^r_/i };
