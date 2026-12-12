@@ -29,6 +29,6 @@
     "goro": { "age": 14, "style": "Brute Force Tennis", "element": "Earth", "affiliation": "Aries Empire", "title": "The Iron Fortress" },
     "akira": { "age": 16, "height": "5'11\"", "position": "Guard", "style": "Calamity Kickboxing", "title": "The White Storm" },
     "awar_aries": { "age": 12, "height": "5'10\"", "position": "Guard", "kingdom": "Aries", "title": "The Rejected Prodigy" },
-    "nico": { "age": 12, "role": "Midfielder" }, "miwa": { "age": 21, "role": "Defender" }, "rikku": { "age": 18, "role": "Forward" }
+    "nico": { "age": 12, "role": "Midfielder" }, "miwa": { "age": 11, "role": "Defender" }, "rikku": { "age": 18, "role": "Forward" }
   }
 }

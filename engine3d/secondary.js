@@ -17,7 +17,7 @@ import * as THREE from 'three';
 export const CONFIRMED_ADULT_WOMEN = { semuda: 'adult', baburu: 21, esther: 54, mahje: 32 };   // Mahje: canonically 32 (Amber)
 // Unknown or pending creator verification: locked until confirmed.
 export const AGE_PENDING = {
-  miwa: 'Ch. 44 profile says 21 - Amber is confirming with Aaron',
+  miwa: 'Amber 2026-12-11: Miwa is 11 - a minor',
   rose: 'height chart says 21 - Amber is confirming with Aaron',
   rikku: 'June chart says 18, prototype says 12 - pending creator verification',
   nikki: 'age unknown',

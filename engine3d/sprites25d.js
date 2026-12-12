@@ -34,7 +34,10 @@ function tex(key, pose) {
   return t;
 }
 
-export function spriteKey(id) { const k = ALIAS[id] || id; return manifest && manifest[k] ? k : null; }
+// v1.19 (Shun's identity audit): a sprite set that depicts somebody else is never used - Miwa's published 2D fighter set
+// is Rose (green curls, gold armour). Miwa shows her placeholder 3D figure, labelled pending, until her approved art/model.
+export const WRONG_ART = { miwa: 'published fighter sprites depict Rose' };
+export function spriteKey(id) { const k = ALIAS[id] || id; if (WRONG_ART[k]) return null; return manifest && manifest[k] ? k : null; }
 export function hasSprites(id) { return !!spriteKey(id); }
 export function preload(id, withMasks) { const k = spriteKey(id); if (!k) return; const P = manifest[k].poses; const fl = manifest[k].flipFiles ? ['', '.f'] : ['']; Object.keys(P).forEach(p => { if (!P[p].src) fl.forEach(x => { tex(k, p + x); if (withMasks) tex(k, p + x + '.m'); }); }); }
 

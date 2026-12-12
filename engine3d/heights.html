@@ -30,13 +30,16 @@ for (const [i, id] of ids.entries()) {
   m.position.x = (i - (ids.length - 1) / 2) * gap; m.rotation.y = 0;
   attachGLB(m, g, e, L.h / 100);              // the same call and height the fight uses
   m.updateMatrixWorld(true); updateGLB(m); m.updateMatrixWorld(true);
-  const G = m.userData.glb; let top = -1e9, bot = 1e9, hb = null;
+  const G = m.userData.glb; let top = -1e9, bot = 1e9, hb = null, ht = null, nk = null;
   G.g.traverse(o => {
     if (o.isBone && !hb && /^head$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) hb = o;
+    if (o.isBone && !ht && /^headtop_end$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) ht = o;
+    if (o.isBone && !nk && /^neck$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) nk = o;
     if (o.isSkinnedMesh) { const n = o.geometry.attributes.position.count; for (let k = 0; k < n; k += 2) { o.getVertexPosition(k, v); o.localToWorld(v); top = Math.max(top, v.y); bot = Math.min(bot, v.y); } }
   });
   const hp = new THREE.Vector3(); if (hb) hb.getWorldPosition(hp);
-  res.push({ id, name: id, h: L.h, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x });
+  const tp = new THREE.Vector3(), np = new THREE.Vector3(); if (ht) ht.getWorldPosition(tp); if (nk) nk.getWorldPosition(np);
+  res.push({ id, name: id, h: L.h, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x, headTop: ht ? tp.y - bot : null, neck: nk ? np.y - bot : null });
 }
 const half = (ids.length * gap) / 2 + .2, top = 2.3, bottom = -+(q.get('foot') || .25);
 const cam = new THREE.OrthographicCamera(-half, half, top, bottom, .1, 50);
