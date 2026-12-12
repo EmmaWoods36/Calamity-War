@@ -1,10 +1,45 @@
 {
-  "_readme": "Calamity Dance Studio song list. Aaron: put the audio files in assets/dance/songs/ and add one entry per song: { \"title\": \"Song name\", \"artist\": \"Who\", \"file\": \"songs/my-song.mp3\" }. Until then players can pick 'No music' or play their own file.",
+  "_readme": "Calamity Dance Studio songs - Aaron's own music only (no AI music). Put the file in assets/dance/songs/ and add { \"title\", \"artist\", \"file\" }; optional \"bpm\" / \"offset\" pin the beat grid if the Rhythm Game's ear gets a song wrong. 'where do we go' is the main-menu song and lives in assets/audio/music/.",
   "songs": [
     {
       "title": "Way Up",
-      "artist": "Aaron Jackson",
+      "artist": "Aaron Mack",
       "file": "songs/way_up.m4a"
+    },
+    {
+      "title": "TTU",
+      "artist": "Aaron Mack",
+      "file": "songs/ttu.m4a"
+    },
+    {
+      "title": "Mmm Freestyle",
+      "artist": "Aaron Mack",
+      "file": "songs/mmm_freestyle.m4a"
+    },
+    {
+      "title": "Lit (Clean Version)",
+      "artist": "Aaron Mack",
+      "file": "songs/lit_clean.m4a"
+    },
+    {
+      "title": "Bad Baby",
+      "artist": "Aaron Mack",
+      "file": "songs/bad_baby.m4a"
+    },
+    {
+      "title": "Is You Cool",
+      "artist": "Aaron Mack",
+      "file": "songs/is_you_cool.m4a"
+    },
+    {
+      "title": "Low Key Sh*t",
+      "artist": "Aaron Mack",
+      "file": "songs/low_key.m4a"
+    },
+    {
+      "title": "I Hate When You Leave (Rough)",
+      "artist": "Aaron Mack",
+      "file": "songs/i_hate_when_you_leave.m4a"
     }
   ]
 }
