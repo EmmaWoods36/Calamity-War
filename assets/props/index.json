@@ -1,4 +1,164 @@
 {
-  "props": {},
-  "stages": {}
+ "_readme": "Breakable stage props. Damage states: intact -> damaged -> broken (an authored 'broken' model swaps in under the debris). Amber's Tripo generations (2026-12-12), decimated to ~30k triangles + 1024 WebP textures with gltf-transform (originals ~154 MB each).",
+ "props": {
+  "stone_arch_a": {
+   "glb": "assets/props/stone_arch_a.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 4.2,
+   "hp": 3,
+   "break": "crumble",
+   "pieces": 14
+  },
+  "stone_arch_b": {
+   "glb": "assets/props/stone_arch_b.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 4.0,
+   "hp": 3,
+   "break": "crumble",
+   "pieces": 14
+  },
+  "stone_arch_weathered": {
+   "glb": "assets/props/stone_arch_weathered.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 3.9,
+   "hp": 2,
+   "break": "crumble",
+   "pieces": 12
+  },
+  "stone_lantern": {
+   "glb": "assets/props/stone_lantern.glb",
+   "kind": "lantern",
+   "material": "stone",
+   "height": 1.7,
+   "hp": 1,
+   "break": "topple",
+   "pieces": 8
+  }
+ },
+ "stages": {
+  "dojo": [
+   {
+    "prop": "stone_arch_a",
+    "x": -6.5,
+    "z": -12.5,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "stone_arch_weathered",
+    "x": 7,
+    "z": -13,
+    "ry": -0.15,
+    "s": 1.05
+   },
+   {
+    "prop": "stone_arch_b",
+    "x": -13,
+    "z": -4,
+    "ry": 1.4,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -10.6,
+    "z": -9.4,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 10.6,
+    "z": -9.4,
+    "ry": -0.4,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -12,
+    "z": 5,
+    "ry": 0.9,
+    "s": 0.95
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 12,
+    "z": 5,
+    "ry": -0.8,
+    "s": 0.95
+   }
+  ],
+  "village": [
+   {
+    "prop": "stone_lantern",
+    "x": -10.4,
+    "z": -9.6,
+    "ry": 0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 10.4,
+    "z": -9.6,
+    "ry": -0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -3.5,
+    "z": -13.4,
+    "ry": 0,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 3.5,
+    "z": -13.4,
+    "ry": 0,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_arch_b",
+    "x": 0,
+    "z": -16,
+    "ry": 0,
+    "s": 1.25
+   }
+  ],
+  "hall": [
+   {
+    "prop": "stone_arch_a",
+    "x": -8,
+    "z": -13,
+    "ry": 0.1,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_arch_a",
+    "x": 8,
+    "z": -13,
+    "ry": -0.1,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -11,
+    "z": -7,
+    "ry": 0.5,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 11,
+    "z": -7,
+    "ry": -0.5,
+    "s": 1
+   }
+  ]
+ }
 }
