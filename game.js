@@ -8,6 +8,7 @@
     calamitySports: document.getElementById('calamitySportsScreen'),
     basketball: document.getElementById('basketballScreen'),
     dance: document.getElementById('danceScreen'),
+    extras: document.getElementById('extrasScreen'),
     worldMap: document.getElementById('worldMapScreen'),
     battleCharacters: document.getElementById('battleCharacterScreen'),
     stageSelect: document.getElementById('stageSelectScreen'),
@@ -650,7 +651,7 @@
     }
     if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'stageSelect';
     // All menu screens get the title/adventure theme
-    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission' || name === 'story') return 'title';
+    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission' || name === 'story') return 'title';
     return null;
   }
 
@@ -837,13 +838,13 @@
     tnControls: 'WASD 移動・Shift ダッシュ・J ボールが来たらスイング（A / D で狙う）・K ロブ・サーブ：J でトス、頂点でもう一度 J', tnServe: '{name}のサーブ', tnFault: 'フォールト', tnDouble: 'ダブルフォールト', tnOut: 'アウト', tnNet: 'ネット', tnAce: 'エース！', tnWinner: 'ウィナー！', tnPoint: '{name}のポイント', tnPerfect: 'パーフェクト', tnWhiff: '空振り', tnWins: '{name} 試験突破', tnMatchPoint: 'マッチポイント' });
   // v1.16 Calamity Soccer (prototype) - Badge Trials 3v3, Chapter 44
   // v1.19 Calamity Dance Studio
-  Object.assign(LOCALIZATION.english, { danceStudio: 'Calamity Dance Studio', dzFreestyle: 'Freestyle', dzFreestyleCopy: 'Pick a dancer, a battle stage and a song, then mix any of the dance moves live. Your camera, your speed.',
+  Object.assign(LOCALIZATION.english, { extras: 'Extras & Credits', crCore: 'Core Team', crAnim: 'Animation & Motion Capture', crTools: 'Production Tools & Assistance', crSoftware: 'Software & Fonts', danceStudio: 'Calamity Dance Studio', dzFreestyle: 'Freestyle', dzFreestyleCopy: 'Pick a dancer, a battle stage and a song, then mix any of the dance moves live. Your camera, your speed.',
     dzRhythm: 'Rhythm Game', dzRhythmCopy: 'Coming soon: waiting on Aaron\'s design and songs.', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
     dzNoMusic: 'No music', dzSongsSoon: 'Aaron\'s song list will appear here. Until then: no music, or play a song file from your device.', dzBackHub: '← Dance Studio', dzBackMain: '← Main Menu', dzMiniGames: 'MINI GAMES' });
-  Object.assign(LOCALIZATION.spanish, { danceStudio: 'Estudio de Baile Calamity', dzFreestyle: 'Estilo libre', dzFreestyleCopy: 'Elige bailarín, escenario de batalla y canción, y mezcla los pasos en vivo. Tu cámara, tu velocidad.',
+  Object.assign(LOCALIZATION.spanish, { extras: 'Extras y créditos', crCore: 'Equipo principal', crAnim: 'Animación y captura de movimiento', crTools: 'Herramientas y asistencia de producción', crSoftware: 'Software y tipografías', danceStudio: 'Estudio de Baile Calamity', dzFreestyle: 'Estilo libre', dzFreestyleCopy: 'Elige bailarín, escenario de batalla y canción, y mezcla los pasos en vivo. Tu cámara, tu velocidad.',
     dzRhythm: 'Juego de ritmo', dzRhythmCopy: 'Próximamente: a la espera del diseño y las canciones de Aaron.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
     dzNoMusic: 'Sin música', dzSongsSoon: 'Aquí aparecerá la lista de canciones de Aaron. Mientras tanto: sin música o una canción de tu dispositivo.', dzBackHub: '← Estudio de Baile', dzBackMain: '← Menú principal', dzMiniGames: 'MINIJUEGOS' });
-  Object.assign(LOCALIZATION.japanese, { danceStudio: 'カラミティ・ダンススタジオ', dzFreestyle: 'フリースタイル', dzFreestyleCopy: 'ダンサー、バトルステージ、曲を選んで、ダンスをライブでミックス。カメラも速さも自由。',
+  Object.assign(LOCALIZATION.japanese, { extras: 'おまけ・クレジット', crCore: 'コアチーム', crAnim: 'アニメーション・モーションキャプチャー', crTools: '制作ツール・協力', crSoftware: 'ソフトウェア・フォント', danceStudio: 'カラミティ・ダンススタジオ', dzFreestyle: 'フリースタイル', dzFreestyleCopy: 'ダンサー、バトルステージ、曲を選んで、ダンスをライブでミックス。カメラも速さも自由。',
     dzRhythm: 'リズムゲーム', dzRhythmCopy: '準備中：Aaronのデザインと曲を待っています。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
     dzNoMusic: '音楽なし', dzSongsSoon: 'ここにAaronの曲リストが入ります。それまでは音楽なし、または端末の曲ファイルを使えます。', dzBackHub: '← ダンススタジオ', dzBackMain: '← メインメニュー', dzMiniGames: 'ミニゲーム' });
   // v1.17 crowd on/off (sports setup): presentation only
@@ -968,7 +969,7 @@
     document.documentElement.lang = LANG_TAGS[lang] || 'en';
 
     const actionLabels = {
-      story: t('storyMode'), 'world-map': t('worldMap'), 'load-game': t('loadGame'), tournament: t('tournament'), pvp: t('battleMode'), training: t('trainingMode'), 'calamity-sports': t('calamitySports'), 'dance-studio': t('danceStudio'), gallery: t('gallery'), options: t('settings'),
+      story: t('storyMode'), 'world-map': t('worldMap'), 'load-game': t('loadGame'), tournament: t('tournament'), pvp: t('battleMode'), training: t('trainingMode'), 'calamity-sports': t('calamitySports'), 'dance-studio': t('danceStudio'), gallery: t('gallery'), extras: t('extras'), options: t('settings'),
       'gallery-characters': t('characters'), 'gallery-stages': t('stages'), 'gallery-cutscenes': t('cutScenes'), 'gallery-extras': t('extras')
     };
     decorateMainMenuButtons();
@@ -1057,6 +1058,7 @@
     const galleryKeys = [['characters','galleryCharactersCopy'],['stages','galleryStagesCopy'],['cutScenes','galleryCutscenesCopy'],['extras','galleryExtrasCopy']];
     galleryCards.forEach((card, i) => { const keys = galleryKeys[i]; if (!keys) return; card.querySelector('strong').textContent = t(keys[0]); card.querySelector('span').textContent = t(keys[1]); });
     setText('#stageGalleryScreen h1', t('stageGallery'));
+    document.querySelectorAll('#extrasScreen [data-i18n]').forEach(e => { e.textContent = t(e.dataset.i18n); });   // v1.23 Extras & Credits headings
     setText('#stageGalleryScreen > p', t('stageGalleryCopy'));
 
     setText('#optionsScreen h1', t('settingsTitle'));
@@ -1604,7 +1606,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.23';
+  const CW_BUILD = 'v1.24';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3895,6 +3897,7 @@
       if (action === 'battle-open-select') beginBattleSetup(state.battle.mode);
       if (action === 'select') { renderRoster(); updateSelectedPanel(state.selected); showScreen('select'); }
       if (action === 'gallery') showGalleryHub();
+      if (action === 'extras') showScreen('extras');
       if (action === 'gallery-characters') { renderRoster(); updateSelectedPanel(state.selected); showScreen('select'); }
       if (action === 'gallery-stages') { renderGallery(); showScreen('stageGallery'); }
       if (action === 'gallery-cutscenes') { if (window.CWCutscenes) window.CWCutscenes.show(document.getElementById('galleryScreen')); else showGalleryPlaceholder('cutscenes'); }

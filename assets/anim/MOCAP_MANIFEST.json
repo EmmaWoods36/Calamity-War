@@ -277,6 +277,132 @@
    "assigned_action": "low fast dribble (library, not wired yet)",
    "characters": "every rigged athlete in Calamity Sports basketball",
    "status": "converted, in the library, not used yet"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/16_Layup.fbx",
+   "segment_s": [
+    3.6,
+    6.2
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_layup.glb",
+   "library_clip": "ar_layup",
+   "assigned_action": "layup (kids / short players near the rim)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/18_Mid_Range_Jump_Shot.fbx",
+   "segment_s": [
+    5.0,
+    7.3
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_jumpshot.glb",
+   "library_clip": "ar_jumpshot",
+   "assigned_action": "jump shot inside the arc",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/22_Three_Point_Shot.fbx",
+   "segment_s": [
+    3.8,
+    6.3
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_three.glb",
+   "library_clip": "ar_three",
+   "assigned_action": "three-pointer (shot from outside the arc)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/19_Slam_Dunk_01.fbx",
+   "segment_s": [
+    1.4,
+    3.6
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_dunk1.glb",
+   "library_clip": "ar_dunk1",
+   "assigned_action": "slam dunk (players 1.70 m+ near the rim)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/20_Slam_Dunk_02.fbx",
+   "segment_s": [
+    0.9,
+    3.0
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_dunk2.glb",
+   "library_clip": "ar_dunk2",
+   "assigned_action": "slam dunk variant",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/14_Shot_Block_01.fbx",
+   "segment_s": [
+    1.4,
+    3.2
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_block1.glb",
+   "library_clip": "ar_block1",
+   "assigned_action": "shot block (defensive contest, J on D)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/15_Shot_Block_02.fbx",
+   "segment_s": [
+    0.6,
+    2.3
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_block2.glb",
+   "library_clip": "ar_block2",
+   "assigned_action": "shot block variant",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/12_Defensive_Stance.fbx",
+   "segment_s": [
+    4.0,
+    8.0
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_def_stance.glb",
+   "library_clip": "ar_def_stance",
+   "assigned_action": "on-ball defensive stance (defender set, not moving)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
+  },
+  {
+   "source": "Anderson Rohr Free Mocap Pack 09: Basketball (Rokoko_Default skeleton)",
+   "original_file": "mocap/Rokoko_Default/01_Stationary_Dribble.fbx",
+   "segment_s": [
+    4.1,
+    5.86
+   ],
+   "license": "free for personal + commercial incl. games; attribution not required; no redistribution of the pack itself",
+   "converted_file": "assets/anim/clips/basketball_mocap/ar_dribble_stand.glb",
+   "library_clip": "ar_dribble_stand",
+   "assigned_action": "stationary dribble (scrubbed by the ball bounce)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.24)"
   }
  ],
  "pending": [
@@ -284,13 +410,13 @@
    "source": "Anderson Rohr Basketball Mocap Pack 09",
    "url": "https://andersonrohr.gumroad.com/l/mocap_pack9",
    "license": "free for personal + commercial (incl. games), attribution not required; no redistribution of the pack itself",
-   "status": "needs Amber: Gumroad checkout ($0) - upload the zip (Rokoko Default skeleton)"
+   "status": "DONE (v1.24) - Amber downloaded it; 9 clips wired (see integrated)"
   },
   {
    "source": "Anderson Rohr Crowd Reactions Pack 04",
    "url": "https://andersonrohr.gumroad.com/l/mocap_pack4",
    "license": "same as Pack 09",
-   "status": "needs Amber: Gumroad checkout ($0)"
+   "status": "received from Amber - crowd integration in progress"
   },
   {
    "source": "CMU Graphics Lab Motion Capture Database, subject 6 (basketball)",
@@ -308,7 +434,7 @@
    "source": "Rokoko 12 free sports animations",
    "url": "https://www.rokoko.com/resources/rokoko-mocap-12-free-sports-animations",
    "license": "page: any project incl. commercial; no attribution stated",
-   "status": "needs Amber: sign-up form"
+   "status": "received from Amber (Sports.zip, Mixamo skeleton: tennis, soccer passing / penalty kick, baseball, football, golf) - not wired yet"
   },
   {
    "source": "Cosindra MotionSmith sports-fitness",

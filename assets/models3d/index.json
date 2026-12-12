@@ -49,10 +49,12 @@
   "glb": "akila/akila.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.62,
+  "headScale": 0.58,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "akila/akila_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "girth": 0.9,
+  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s"
  },
  "akira": {
   "enabled": true,
@@ -117,10 +119,12 @@
   "glb": "mani/mani.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.7,
+  "headScale": 0.64,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "mani/mani_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "girth": 0.9,
+  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s"
  },
  "machai": {
   "enabled": true,

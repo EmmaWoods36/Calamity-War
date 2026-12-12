@@ -58,6 +58,10 @@ function faceTex(i) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 const NFACES = 10;
+let _crowdMocap = null;
+function loadCrowdMocap() {   // one shared fetch for every venue
+  return _crowdMocap || (_crowdMocap = fetch(new URL('../../assets/sports/crowd_mocap.json', import.meta.url)).then(r => r.ok ? r.json() : null).catch(() => null));
+}
 export function makeCrowd(scene, seats, opts = {}) {
   const on = opts.on !== false, lite = opts.quality === 'low', n = on ? (lite ? Math.ceil(seats.length / 2) : seats.length) : 0;
   const group = new THREE.Group(); group.name = 'crowd'; scene.add(group);
@@ -102,7 +106,7 @@ export function makeCrowd(scene, seats, opts = {}) {
   const putSeg = (k, j, from, to, thick = 1) => { d.subVectors(to, from); const L = d.length(); if (L < 1e-4) { mtx.compose(from, Q.identity(), S0); M[k].setMatrixAt(j, mtx); return; } Q.setFromUnitVectors(Y, d.multiplyScalar(1 / L)); mtx.compose(from, Q, sc.set(thick, L, thick)); M[k].setMatrixAt(j, mtx); };
   const putAt = (k, j, p, yaw = 0, pitch = 0, s = 1) => { E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); mtx.compose(p, Q, sc.set(s, s, s)); if (k) M[k].setMatrixAt(j, mtx); };
   const hip = new THREE.Vector3(), neck = new THREE.Vector3(), headP = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3(), hd = new THREE.Vector3(), kn = new THREE.Vector3(), an = new THREE.Vector3(), hp = new THREE.Vector3();
-  function update(dt) {
+  function updateProc(dt) {
     t += dt;
     fans.forEach((f, i) => {
       if (f.delay > 0) f.delay -= dt; else if (f.want) { f.kindNow = f.kind; f.hold = f.want; f.want = 0; }
@@ -148,6 +152,57 @@ export function makeCrowd(scene, seats, opts = {}) {
     FM.forEach(fm => fm.instanceMatrix.needsUpdate = true);
   }
   // a reaction ripples out from where it happened (nearest fans first)
+  // v1.24 mocap audience (Anderson Rohr Crowd Reactions + CMU): each fan plays a seated idle take with its own phase and
+  // speed; a reaction (cheer / gasp / ooh / miss / laugh) swaps in a standing take for a few seconds, crossfading in and
+  // back out. The body parts are placed from the take's joint positions, so arms, hands, legs and heads really move.
+  const MC = { data: null }, J = {};
+  loadCrowdMocap().then(d => { if (!d) return; MC.data = d; d.joints.forEach((n, i) => J[n] = i);
+    const idle = ['sit_text', 'sit_phone', 'sit_clap', 'sit_text', 'sit_phone'];
+    fans.forEach((f, i) => { f.mc = { clip: idle[(i * 7 + (i >> 1)) % idle.length], t: Math.random() * 5, rate: .8 + ((i * 13) % 7) / 20, from: null, w: 1, react: null, cur: new Float32Array(d.joints.length * 3) }; f.mc.idle = f.mc.clip; }); });
+  const POOL = { cheer: ['fist_cheer', 'clap_up', 'point_cheer', 'hands_sway', 'clap_twice', 'stand_clap'], gasp: ['shock_up', 'shock_up', 'laugh', 'shock_up', 'laugh'],
+    ooh: ['scratch', 'upset', 'shock_up', 'sit_clap'], miss: ['upset', 'sad', 'scratch', 'shrug'], laugh: ['laugh', 'laugh', 'point_cheer'], idle: null };
+  function samplePose(clip, t, out) {
+    const fr = MC.data.clips[clip].frames, x = t * MC.data.fps, n = fr.length, k = Math.floor(x), u = x - k, a = fr[((k % n) + n) % n], b = fr[(((k + 1) % n) + n) % n];
+    for (let i = 0; i < a.length; i++) out[i] = a[i] + (b[i] - a[i]) * u; return out;
+  }
+  const tmpA = new Float32Array(64), tmpB = new Float32Array(64), jp = [], wp = () => new THREE.Vector3();
+  for (let i = 0; i < 19; i++) jp.push(wp());
+  const HY = new THREE.Quaternion(), dirL = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  function updateMocap(dt) {
+    t += dt;
+    fans.forEach((f, i) => {
+      const m = f.mc; if (!m) return;
+      if (f.delay > 0) f.delay -= dt; else if (f.want) { const pool = POOL[f.kind] || POOL.cheer; m.from = m.cur.slice(); m.w = 0; m.clip = pool[(i * 5 + Math.floor(t * 3)) % pool.length]; m.t = Math.random() * .4; m.react = f.want + 1.2; f.want = 0; }
+      if (m.react != null) { m.react -= dt; if (m.react <= 0) { m.react = null; m.from = m.cur.slice(); m.w = 0; m.clip = m.idle; m.t = Math.random() * 4; } }
+      m.t += dt * (m.react != null ? 1 : m.rate);
+      const P = samplePose(m.clip, m.t, tmpA), seated = MC.data.clips[m.clip].seated;
+      if (m.from && m.w < 1) { m.w = Math.min(1, m.w + dt / .35); const e = m.w * m.w * (3 - 2 * m.w); for (let k = 0; k < P.length; k++) P[k] = m.from[k] + (P[k] - m.from[k]) * e; }
+      m.cur.set(P.subarray(0, m.cur.length));
+      // fan-local: hips over the seat (standing takes step a little forward of it), feet on the step below the seat
+      const hh = .9, floorY = -.4 / f.size, fwd = seated ? 0 : .28;
+      for (let k = 0; k < 19; k++) W(f, P[k * 3] * hh, floorY + P[k * 3 + 1] * hh, P[k * 3 + 2] * hh + fwd, jp[k]);
+      const g = n => jp[J[n]];
+      putAt('pelvis', i, g('Hips'), f.yaw); putSeg('torso', i, g('Hips'), g('Neck')); putSeg('neck', i, g('Neck'), g('Head'));
+      // head: centred between the head joint and its top, tilted along the take, turned with the fan
+      dirL.set(P[J.HeadTop_End * 3] - P[J.Head * 3], P[J.HeadTop_End * 3 + 1] - P[J.Head * 3 + 1], P[J.HeadTop_End * 3 + 2] - P[J.Head * 3 + 2]).normalize();
+      HY.setFromAxisAngle(up, f.yaw); const HQ = new THREE.Quaternion().setFromUnitVectors(up, dirL).premultiply(HY);
+      headP.copy(g('Head')).lerp(g('HeadTop_End'), .42);
+      mtx.compose(headP, HQ, sc.set(1, 1, 1)); M.head.setMatrixAt(i, mtx);
+      const off = (x, y, z) => a.set(x, y, z).applyQuaternion(HQ).add(headP);
+      if (f.style === 'afro') { mtx.compose(off(0, .06, -.05), HQ, sc.set(1, 1, 1)); M.afro.setMatrixAt(i, mtx); putAt('hair', i, headP, 0, 0, 0); }
+      else { E.setFromQuaternion(HQ, 'YXZ'); putAt('hair', i, off(0, .022, -.016), E.y, E.x - .32, f.style === 'bald' ? 0 : 1); putAt('afro', i, headP, 0, 0, 0); }
+      E.setFromQuaternion(HQ, 'YXZ'); putAt('long', i, headP, E.y, E.x, f.style === 'long' ? 1 : 0); putAt('pony', i, headP, E.y, E.x, f.style === 'pony' ? 1 : 0);
+      for (const sd of [-1, 1]) putAt('ear', i * 2 + (sd > 0 ? 1 : 0), off(sd * .115, -.008, -.008), E.y, E.x);
+      mtx.compose(headP, HQ, sc.set(1, 1, 1)); FM[f.face].setMatrixAt(f.fi, mtx);
+      for (const [sd, j] of [['Left', 0], ['Right', 1]]) { const jj = i * 2 + j;
+        putSeg('ua', jj, g(sd + 'Arm'), g(sd + 'ForeArm')); putSeg('fa', jj, g(sd + 'ForeArm'), g(sd + 'Hand')); putAt('hand', jj, g(sd + 'Hand'), f.yaw);
+        putSeg('th', jj, g(sd + 'UpLeg'), g(sd + 'Leg')); putSeg('sh', jj, g(sd + 'Leg'), g(sd + 'Foot'));
+        const ft = g(sd + 'Foot'), toe = g(sd + 'ToeBase'); putAt('shoe', jj, hp.set(ft.x, Math.max(ft.y - .03, toe.y - .03), ft.z), Math.atan2(toe.x - ft.x, toe.z - ft.z)); }
+    });
+    for (const k in M) M[k].instanceMatrix.needsUpdate = true;
+    FM.forEach(fm => fm.instanceMatrix.needsUpdate = true);
+  }
+  function update(dt) { if (MC.data) updateMocap(dt); else updateProc(dt); }
   function react(kind, at, len = kind === 'cheer' ? 1.8 : 1.4) {
     fans.forEach(f => { const dd = at ? Math.hypot(f.x - at.x, f.z - at.z) : Math.random() * 8; f.kind = kind; f.want = len * (.8 + Math.random() * .4); f.delay = dd * .025 + Math.random() * .12; });
   }

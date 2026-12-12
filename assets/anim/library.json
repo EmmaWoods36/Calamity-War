@@ -817,6 +817,42 @@
   "cmu_dribble_low": {
    "file": "clips/basketball_mocap/bb_dribble_low.glb",
    "from": "CMU Graphics Lab Motion Capture Database 06_13 (B. Hahne BVH release), 10.42-11.59s"
+  },
+  "ar_layup": {
+   "file": "clips/basketball_mocap/ar_layup.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/16_Layup.fbx 3.6-6.2s"
+  },
+  "ar_jumpshot": {
+   "file": "clips/basketball_mocap/ar_jumpshot.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/18_Mid_Range_Jump_Shot.fbx 5.0-7.3s"
+  },
+  "ar_three": {
+   "file": "clips/basketball_mocap/ar_three.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/22_Three_Point_Shot.fbx 3.8-6.3s"
+  },
+  "ar_dunk1": {
+   "file": "clips/basketball_mocap/ar_dunk1.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/19_Slam_Dunk_01.fbx 1.4-3.6s"
+  },
+  "ar_dunk2": {
+   "file": "clips/basketball_mocap/ar_dunk2.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/20_Slam_Dunk_02.fbx 0.9-3.0s"
+  },
+  "ar_block1": {
+   "file": "clips/basketball_mocap/ar_block1.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/14_Shot_Block_01.fbx 1.4-3.2s"
+  },
+  "ar_block2": {
+   "file": "clips/basketball_mocap/ar_block2.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/15_Shot_Block_02.fbx 0.6-2.3s"
+  },
+  "ar_def_stance": {
+   "file": "clips/basketball_mocap/ar_def_stance.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/12_Defensive_Stance.fbx 4.0-8.0s"
+  },
+  "ar_dribble_stand": {
+   "file": "clips/basketball_mocap/ar_dribble_stand.glb",
+   "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/01_Stationary_Dribble.fbx 4.1-5.86s"
   }
  },
  "clips": {
@@ -2255,6 +2291,79 @@
    "clip": "bb_dribble_low",
    "len": 1.17,
    "note": "mocap dribble / move; scrubbed by the game"
+  },
+  "ar_layup": {
+   "src": "ar_layup",
+   "clip": "ar_layup",
+   "len": 2.6,
+   "keys": {
+    "contact": 1.6
+   },
+   "rootY": "none"
+  },
+  "ar_jumpshot": {
+   "src": "ar_jumpshot",
+   "clip": "ar_jumpshot",
+   "len": 2.3,
+   "keys": {
+    "contact": 1.4
+   },
+   "rootY": "none"
+  },
+  "ar_three": {
+   "src": "ar_three",
+   "clip": "ar_three",
+   "len": 2.5,
+   "keys": {
+    "contact": 1.4
+   },
+   "rootY": "none"
+  },
+  "ar_dunk1": {
+   "src": "ar_dunk1",
+   "clip": "ar_dunk1",
+   "len": 2.2,
+   "keys": {
+    "contact": 1.2
+   },
+   "rootY": "none"
+  },
+  "ar_dunk2": {
+   "src": "ar_dunk2",
+   "clip": "ar_dunk2",
+   "len": 2.1,
+   "keys": {
+    "contact": 1.1
+   },
+   "rootY": "none"
+  },
+  "ar_block1": {
+   "src": "ar_block1",
+   "clip": "ar_block1",
+   "len": 1.8,
+   "keys": {
+    "contact": 0.9
+   },
+   "rootY": "none"
+  },
+  "ar_block2": {
+   "src": "ar_block2",
+   "clip": "ar_block2",
+   "len": 1.7,
+   "keys": {
+    "contact": 0.8
+   },
+   "rootY": "none"
+  },
+  "ar_def_stance": {
+   "src": "ar_def_stance",
+   "clip": "ar_def_stance",
+   "len": 4.0
+  },
+  "ar_dribble_stand": {
+   "src": "ar_dribble_stand",
+   "clip": "ar_dribble_stand",
+   "len": 1.76
   }
  },
  "sets": {
@@ -2852,17 +2961,34 @@
    "walk": "adv_walking"
   },
   "sports_basketball": {
-   "_note": "v1.21 Calamity Sports basketball: CMU mocap (subjects 6 and 124). Shots are scrubbed so keys.contact lands on the release; dribble is scrubbed by the ball bounce.",
+   "_note": "v1.23 Calamity Sports basketball: Anderson Rohr Pack 09 + CMU mocap. Shots scrubbed so keys.contact lands on the release; dribbles scrubbed by the ball bounce; block scrubbed by the contest jump.",
    "jumpshot": [
+    "ar_jumpshot",
     "bb_jumpshot",
     "bb_dribble_shot"
    ],
    "setshot": "bb_setshot",
    "freethrow": "bb_freethrow",
-   "layup": "bb_layup",
+   "layup": [
+    "ar_layup",
+    "bb_layup"
+   ],
    "dribble": "bb_dribble_walk",
    "dribble_low": "bb_dribble_low",
-   "crossover": "bb_crossover"
+   "crossover": "bb_crossover",
+   "three": [
+    "ar_three"
+   ],
+   "dunk": [
+    "ar_dunk1",
+    "ar_dunk2"
+   ],
+   "block": [
+    "ar_block1",
+    "ar_block2"
+   ],
+   "defend": "ar_def_stance",
+   "dribble_stand": "ar_dribble_stand"
   }
  },
  "_rules": {

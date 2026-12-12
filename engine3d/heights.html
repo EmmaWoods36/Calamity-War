@@ -32,6 +32,7 @@ for (const [i, id] of ids.entries()) {
   const Lh = HH[id] || L.h;
   attachGLB(m, g, e, Lh / 100);              // the same call the fight uses (with the listed height, or a proposed one)
   m.updateMatrixWorld(true); updateGLB(m); m.updateMatrixWorld(true);
+  { const rg = m.userData.rig; if (rg && rg.grip && rg.grip.drawn) (rg.weapons || []).forEach(w => { w.visible = false; }); }   // retractable blades are in at rest (Nico)
   const G = m.userData.glb; let top = -1e9, bot = 1e9, hb = null, ht = null, nk = null;
   G.g.traverse(o => {
     if (o.isBone && !hb && /^head$/i.test(o.name.replace(/^mixamorig[:_]?/i, ''))) hb = o;

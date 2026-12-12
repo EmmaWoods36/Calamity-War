@@ -249,6 +249,9 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
     const hs = entry.headScale ?? (L.age && L.age < 14 ? .8 : L.age && L.age < 18 ? .9 : 1);
     if (hs !== 1) { if (!headB.userData.s0) headB.userData.s0 = headB.scale.clone(); headB.scale.copy(headB.userData.s0).multiplyScalar(hs); g.updateMatrixWorld(true); }
   }
+  // v1.24 (Amber): builds that read too bulky next to the rest of the roster get a per-model "girth" (width and depth only)
+  // until the model is fixed at the source; keep it close to 1 - it narrows limbs a little when they swing sideways
+  if (entry.girth && entry.girth !== 1 && !entry.static) { g.scale.x *= entry.girth; g.scale.z *= entry.girth; g.updateMatrixWorld(true); }
   const box2 = new THREE.Box3().setFromObject(g); g.position.y -= box2.min.y; g.position.x -= (box2.min.x + box2.max.x) / 2; g.position.z -= (box2.min.z + box2.max.z) / 2;
   holder.add(g); model.add(holder);
   holder.updateMatrixWorld(true);

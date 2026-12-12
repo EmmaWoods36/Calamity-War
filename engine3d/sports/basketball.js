@@ -547,7 +547,7 @@ function beginShot(pl, opp) {
   pl.state = layup ? 'layup' : 'shoot';
 }
 function release(pl, opp, m, tooHard = false) {
-  const s = pl.shot; pl.shot = null; pl.follow = { t0: ctx.t, state: s.layup ? 'layup' : 'jumpshot' }; if (pl.side === 0) ctx.hud.meter(-1);
+  const s = pl.shot; pl.shot = null; pl.follow = { t0: ctx.t, state: s.anim || (s.layup ? 'layup' : 'jumpshot') }; if (pl.side === 0) ctx.hud.meter(-1);
   const b = ctx.ball; handWorld(pl, 'R', b.p); b.p.y = Math.max(b.p.y, pl.y + pl.H * (s.layup ? 1.05 : 1.12));
   const center = (s.win[0] + s.win[1]) / 2, half = (s.win[1] - s.win[0]) / 2, e = THREE.MathUtils.clamp((m - center) / (half * 2.2), -1.6, 1.6);
   // contest: how close the defender is, whether they're between shooter and hoop, and whether the hand is up
@@ -683,7 +683,8 @@ function clipInfo(pl, state) { const g = pl.bg, id = g && g.set && g.set[state],
 function bballClip(pl, hasBall, spd) {
   const s = pl.shot;
   if (s) {   // gather -> rise -> release: the clip's release frame lands where the meter's sweet spot is
-    const st = s.layup ? 'layup' : 'jumpshot', C = clipInfo(pl, st), c = C && C.keys ? C.keys.contact : 1.2;
+    if (!s.anim) s.anim = s.layup ? (pl.H >= 1.7 || pl.transformT ? 'dunk' : 'layup') : s.two ? 'three' : 'jumpshot';   // grown-ups throw it down
+    const st = s.anim, C = clipInfo(pl, st), c = C && C.keys ? C.keys.contact : 1.2;
     const sweet = (s.win[0] + s.win[1]) / 2 * s.fill;
     return { state: st, time: c * Math.min(1.04, s.t / sweet) };
   }
@@ -692,9 +693,18 @@ function bballClip(pl, hasBall, spd) {
     if (dt < .7) return { state: pl.follow.state, time: c + dt };
     pl.follow = null;
   }
-  if (hasBall && spd > .6 && (pl.dribHand || 'R') === 'R' && pl.y === 0) {   // two bounces per take; the ball rides the real hand
-    const C = clipInfo(pl, 'dribble'), len = (C && C.len) || 1.74;
-    return { state: 'dribble', time: (((pl.dribT || 0) % 2) / 2) * len, curl: 'open' };
+  if (hasBall && (pl.dribHand || 'R') === 'R' && pl.y === 0) {   // two bounces per take; the ball rides the real hand
+    const st = spd > .6 ? 'dribble' : 'dribble_stand', C = clipInfo(pl, st), len = (C && C.len) || 1.74;
+    return { state: st, time: (((pl.dribT || 0) % 2) / 2) * len, curl: 'open' };
+  }
+  if (pl.state === 'contest') {   // shot block: the clip's hand-highest frame on the top of the contest jump
+    const C = clipInfo(pl, 'block'), c = C && C.keys ? C.keys.contact : .9, up = pl.jumpV * .95 / 9.8;
+    return { state: 'block', time: Math.max(0, c - up + (pl.contestT || 0)), curl: 'open' };
+  }
+  const b = ctx.ball;
+  if (!hasBall && b.state === 'held' && spd < .8 && pl.y === 0 && !(pl.reachT > 0)) {   // on the ball: real defensive stance
+    const C = clipInfo(pl, 'defend'), len = (C && C.len) || 4;
+    return { state: 'defend', time: (ctx.t + pl.side * 1.3) % len, curl: 'open' };
   }
   return null;
 }

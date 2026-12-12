@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calamity War — v1.23</title>
+  <title>Calamity War — v1.24</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="menus-v107.css" />
   <link rel="stylesheet" href="sports-v108.css" />
   <link rel="stylesheet" href="dance-v119.css" />
+  <link rel="stylesheet" href="credits-v123.css" />
   <link rel="stylesheet" href="controls-v110.css" />
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,6 +42,7 @@
         <button data-action="calamity-sports"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Sports</span></button>
         <button data-action="dance-studio"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Dance Studio</span></button>
         <button data-action="gallery"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Gallery</span></button>
+        <button data-action="extras"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Extras &amp; Credits</span></button>
         <button data-action="options"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Settings</span></button>
       </nav>
       <aside class="lore-box">
@@ -82,6 +84,41 @@
 
 
     <!-- v1.19 Calamity Dance Studio: hub (Freestyle / Rhythm Game) -> setup (dancer, stage, song) -> studio -->
+    <div id="extrasScreen" class="screen extras-screen">
+      <div class="extras-wrap">
+        <h1 data-i18n="extras">Extras &amp; Credits</h1>
+        <div class="extras-tabs">
+          <button data-action="gallery">Character Gallery</button>
+          <button data-action="gallery-stages">Stage Gallery</button>
+        </div>
+        <div class="credits" id="creditsBody" tabindex="0" aria-label="Credits">
+          <section><h2 data-i18n="crCore">Core Team</h2>
+            <div class="role"><b>Original Manga, Story &amp; Characters</b><span>Aaron Jackson</span></div>
+            <div class="role"><b>Game Development · Creative Direction · Production · Playtesting</b><span>Emma Woods</span></div>
+          </section>
+          <section><h2 data-i18n="crAnim">Animation &amp; Motion Capture</h2>
+            <div class="role"><b>Adobe Mixamo</b><span>Animation library</span></div>
+            <div class="role"><b>Anderson Rohr</b><span>Free Mocap Pack 09: Basketball · Free Mocap Pack 04: Crowd Reactions</span></div>
+            <div class="role"><b>Carnegie Mellon University Graphics Lab Motion Capture Database</b><span>Basketball - subjects 6 and 124</span></div>
+            <p>The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. (BVH conversion by Bruce Hahne.)</p>
+            <div class="role"><b>Tennis-MoCap</b><span>Tennis strokes</span></div>
+            <p>J.D. Pulgarin-Giraldo, A.M. Alvarez-Meza, L.G. Melo-Betancourt, S. Ramos-Bermudez, G. Castellanos-Dominguez - <a href="https://github.com/jdpulgarin/Tennis-MoCap" target="_blank" rel="noopener">github.com/jdpulgarin/Tennis-MoCap</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Adapted (single strokes cut, retargeted, converted); the adapted clips are shared under the same license.</p>
+          </section>
+          <section><h2 data-i18n="crTools">Production Tools &amp; Assistance</h2>
+            <div class="role"><b>ChatGPT (OpenAI)</b><span>Art and production assistance</span></div>
+            <div class="role"><b>Shun (Dot)</b><span>Gameplay QA and production support</span></div>
+            <div class="role"><b>Claude (Anthropic)</b><span>Engineering and integration assistance</span></div>
+            <div class="role"><b>Tripo AI</b><span>3D character models</span></div>
+          </section>
+          <section><h2 data-i18n="crSoftware">Software &amp; Fonts</h2>
+            <p>three.js - MIT License, © three.js authors. PeerJS - MIT License.</p>
+            <p>Cinzel (Natanael Gama) and Knewave (Tyler Finck) - SIL Open Font License 1.1.</p>
+          </section>
+          <section><small>Every third-party source, license and where it is used: THIRD_PARTY_NOTICES.md</small></section>
+        </div>
+        <button class="back-btn extras-back" data-action="back">← Main Menu</button>
+      </div>
+    </div>
     <div id="danceScreen" class="screen dance-screen">
       <div id="danceRoot" class="cwd-stage"></div>
       <div id="danceHub" class="cwd-panel">

@@ -1,0 +1,17 @@
+/* v1.23 Extras & Credits */
+.extras-screen { overflow-y: auto; }
+.extras-wrap { max-width: 880px; margin: 0 auto; padding: 78px 22px 60px; color: #efe6d6; }
+.extras-wrap h1 { font-family: Cinzel, serif; font-weight: 900; letter-spacing: .08em; text-align: center; margin: 4px 0 6px; font-size: clamp(26px, 5vw, 44px); color: #e7c46a; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
+.extras-tabs { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0 22px; }
+.extras-tabs button { font-family: Cinzel, serif; font-weight: 700; letter-spacing: .06em; padding: 10px 18px; border-radius: 10px; border: 1px solid rgba(231,196,106,.55); background: rgba(16,14,24,.82); color: #f2e7cf; cursor: pointer; }
+.extras-tabs button:hover, .extras-tabs button:focus-visible { background: rgba(231,196,106,.2); outline: none; }
+.credits { background: rgba(10,9,16,.78); border: 1px solid rgba(231,196,106,.3); border-radius: 14px; padding: 20px 24px; line-height: 1.55; }
+.credits section { margin: 0 0 20px; }
+.credits h2 { font-family: Cinzel, serif; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #e7c46a; margin: 0 0 8px; border-bottom: 1px solid rgba(231,196,106,.25); padding-bottom: 4px; }
+.credits .role { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin: 4px 0; }
+.credits .role b { font-weight: 700; color: #fff; }
+.credits .role span { opacity: .82; }
+.credits p { margin: 4px 0 8px; font-size: 14px; opacity: .9; }
+.credits a { color: #9cc8ff; }
+.credits small { display: block; opacity: .65; font-size: 12px; }
+.extras-back { }

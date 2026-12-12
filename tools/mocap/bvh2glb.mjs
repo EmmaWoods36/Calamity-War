@@ -172,8 +172,28 @@ function track(file, step = .1) {
   for (let t = 0; t <= res.clip.duration; t += step) { S.at(t); rows.push([+t.toFixed(2), +hips.getWorldPosition(v).y.toFixed(1), +L.getWorldPosition(v).y.toFixed(1), +R.getWorldPosition(v).y.toFixed(1), +fL.getWorldPosition(v).y.toFixed(1)]); }
   return { duration: +res.clip.duration.toFixed(2), cols: 't hips handL handR footL', rows };
 }
+// crowd poses: joint positions (not rotations) per frame, normalised to the standing hip height, facing +Z, hips at
+// x/z 0 on the first frame - the audience builds its low-poly bodies straight from these points (engine3d/sports/crowd.js)
+const CROWD_J = ['Hips', 'Spine2', 'Neck', 'Head', 'HeadTop_End', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'];
+function joints(file, mapName, t0 = 1, t1 = 0, fps = 15) {
+  const res = rename(load(file), mapName), dur = res.clip.duration; if (!t1 || t1 > dur - .05) t1 = Math.min(dur - .05, t0 + 6);
+  const S = worldSampler(res), J = n => res.skeleton.bones.find(b => b.name === n), js = CROWD_J.map(J);
+  // rest standing hip height (bind pose, before any frame is sampled): from the hips down to the lower ankle
+  const hipsB = res.skeleton.bones[0]; res.skeleton.bones[0].parent.updateMatrixWorld(true);
+  const restH = hipsB.getWorldPosition(new THREE.Vector3()).y - Math.min(J('LeftFoot').getWorldPosition(new THREE.Vector3()).y, J('RightFoot').getWorldPosition(new THREE.Vector3()).y);
+  // facing: the average way the hips face over the take -> +Z
+  const f0 = new THREE.Vector3(); for (const sd of ['Left', 'Right']) { const t = J(sd + 'ToeBase'); if (t) f0.add(t.position.clone().setY(0)); } if (f0.lengthSq() < 1e-8) f0.set(0, 0, 1); f0.normalize();
+  const acc = new THREE.Vector3(), q = new THREE.Quaternion(); for (let k = 0; k <= 8; k++) { S.at(t0 + (t1 - t0) * k / 8); hipsB.getWorldQuaternion(q); acc.add(f0.clone().applyQuaternion(q).setY(0)); }
+  const yaw = -Math.atan2(acc.x, acc.z), rq = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+  const n = Math.max(2, Math.round((t1 - t0) * fps)), frames = [], v = new THREE.Vector3(); let o = null, floor = 1e9;
+  for (let k = 0; k < n; k++) { S.at(t0 + k / fps); const row = js.map(b => b ? b.getWorldPosition(new THREE.Vector3()).applyQuaternion(rq) : null);
+    if (!o) o = row[0].clone(); for (const p of row) if (p) floor = Math.min(floor, p.y); frames.push(row); }
+  const out = frames.map(row => row.map(p => p ? [+((p.x - o.x) / restH).toFixed(3), +((p.y - floor) / restH).toFixed(3), +((p.z - o.z) / restH).toFixed(3)] : null));
+  return { joints: CROWD_J, fps, len: +(n / fps).toFixed(2), frames: out };
+}
 const [cmd, ...a] = process.argv.slice(2);
-if (cmd === 'track') console.log(JSON.stringify(track(a[0], +(a[1] || .1))));
+if (cmd === 'joints') { fs.writeFileSync(a[1], JSON.stringify(joints(a[0], a[2] || 'rokoko', +(a[3] || 1), +(a[4] || 0)))); console.log('ok', a[1]); }
+else if (cmd === 'track') console.log(JSON.stringify(track(a[0], +(a[1] || .1))));
 else if (cmd === 'peaks') console.log(JSON.stringify(peaks(a[0])));
 else if (cmd === 'cut') console.log(JSON.stringify(await cut(a[0], a[1], a[2], +a[3], +a[4], +(a[5] || 30), a[6] || 'arena', a[7] == null ? null : a[7] === 'hips' ? 'hips' : +a[7], a[8] || 'RightHand')));
 else console.log('usage: peaks <in.bvh> | cut <in.bvh> <out.glb> <name> <t0> <t1> [fps] [map]');
