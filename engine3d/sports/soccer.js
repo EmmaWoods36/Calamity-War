@@ -15,7 +15,8 @@
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
 import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB } from './common.js';
 import { AnimGraph, preloadFor } from '../animlib.js';
-import { makeVenueAudio } from './crowd.js';
+import { makeVenueAudio, makeCrowd } from './crowd.js';
+import { textTex, pennant, bottle, towel, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeBallMesh, BALL_RADIUS } from './balls.js';
 
 const F = { L: 18, W: 11, goalW: 2.5, goalH: 2.1, board: .9, box: 4.2 };       // half-length, half-width, half goal width
@@ -82,7 +83,8 @@ export function start(root, opts = {}) {
   };
   ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
-  // v1.17 crowd on/off (setup): the room's sound only; this venue has no stands to seat a crowd in yet
+  // v1.20 crowd on/off (setup): fans fill the main stand (off: empty seats, quiet room)
+  ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
@@ -154,7 +156,45 @@ function buildPitch(scene) {
   const tierM = new THREE.MeshStandardMaterial({ color: '#3a3646', roughness: .9 }), seatM = [new THREE.MeshStandardMaterial({ color: '#8a1e1e' }), new THREE.MeshStandardMaterial({ color: '#1e3a8a' })];
   for (let k = 0; k < 6; k++) { const t = new THREE.Mesh(new THREE.BoxGeometry(2 * F.L + 6, .6, 1.2), tierM); t.position.set(0, .3 + k * .6, -F.W - 2.4 - k * 1.2); scene.add(t);
     [-1, 1].forEach((s, i) => { const se = new THREE.Mesh(new THREE.BoxGeometry(F.L, .3, .5), seatM[i]); se.position.set(s * F.L / 2, .75 + k * .6, -F.W - 2.2 - k * 1.2); scene.add(se); }); }
+  dressPitch(scene, boardM);
   return {};
+}
+// v1.20 detail pass: LED ad boards with the event name on the far boards, a cantilever roof over the stand, a big
+// scoreboard on top of it, dugouts with benches, bottles and towels, waving corner flags, pennants, a stand-end tunnel
+function dressPitch(scene, boardM) {
+  const u = scene.userData, gold = '#c9a24a';
+  const ads = [textTex('CALAMITY SPORTS', { w: 1024, h: 128, bg: '#0a0c16', fg: gold, size: .7 }), textTex('BADGE TRIALS', { w: 1024, h: 128, bg: '#16060a', fg: '#ff6a5a', size: .7 }), textTex('SUPER SPORTS ARENA', { w: 1024, h: 128, bg: '#060c1a', fg: '#7ab0ff', size: .65 })];
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6, F.board * .8), new THREE.MeshStandardMaterial({ map: ads[k % 3], emissive: '#ffffff', emissiveMap: ads[k % 3], emissiveIntensity: .55, roughness: .5 }));
+    m.position.set(-F.L + 3 + k * 6, F.board / 2, -F.W - .005); scene.add(m); }
+  // roof: dark canopy on steel columns, a gold fascia, and the scoreboard on the fascia
+  const steel = new THREE.MeshStandardMaterial({ color: '#2a2834', metalness: .6, roughness: .45 });
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(2 * F.L + 8, .3, 9), new THREE.MeshStandardMaterial({ color: '#1a1822', roughness: .7 })); roof.position.set(0, 7.6, -F.W - 6.3); roof.rotation.x = -.1; scene.add(roof);
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(2 * F.L + 8, .5, .12), new THREE.MeshStandardMaterial({ color: gold, metalness: .6, roughness: .35 })); fascia.position.set(0, 7.25, -F.W - 1.9); scene.add(fascia);
+  for (let x = -F.L - 2; x <= F.L + 2; x += 9.5) { const c = new THREE.Mesh(new THREE.BoxGeometry(.3, 7.6, .3), steel); c.position.set(x, 3.8, -F.W - 9.6); scene.add(c); }
+  u.board = bigBoard(scene, new THREE.Vector3(0, 9.2, -F.W - 4), 0, 6.5, 2.4, false); u.boardKey = '';
+  // dugouts in front of the stand, either side of halfway
+  [-1, 1].forEach((sd, i) => { const x = sd * 7; const shell = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.5, .1), new THREE.MeshStandardMaterial({ color: '#7fa6d8', transparent: true, opacity: .35, roughness: .1 })); shell.position.set(x, 1.05, -F.W - 1.85); scene.add(shell);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(4.3, .08, 1), steel); top.position.set(x, 1.8, -F.W - 1.4); scene.add(top);
+    bench(scene, new THREE.Vector3(x, 0, -F.W - 1.6), 0, 3.6, i ? '#1e3a8a' : '#8a1e1e');
+    towel(scene, new THREE.Vector3(x - 1, .52, -F.W - 1.55), 0); bottle(scene, new THREE.Vector3(x + 1.2, 0, -F.W - .7), i ? '#3a8ae0' : '#e05a3a'); bottle(scene, new THREE.Vector3(x + 1.32, 0, -F.W - .72), '#f2f2ee'); });
+  // corner flags (they wave) and halfway pennants on the fascia
+  u.flags = [[-F.L, -F.W], [F.L, -F.W], [-F.L, F.W], [F.L, F.W]].map(([x, z], k) => flag(scene, new THREE.Vector3(x + (x < 0 ? .25 : -.25), 0, z + (z < 0 ? .25 : -.25)), k % 2 ? '#2a58c8' : '#c8302c', 1.5, .45, .32));
+  [-12, 12].forEach(x => pennant(scene, ['CALAMITY', 'SPORTS'], new THREE.Vector3(x, 5.8, -F.W - 1.95), 0, '#1a2340', gold));
+  const tunnel = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.4, .2), new THREE.MeshStandardMaterial({ color: '#06060a' })); tunnel.position.set(0, 1.2, -F.W - 2.25); scene.add(tunnel);
+  exitSign(scene, new THREE.Vector3(0, 2.7, -F.W - 2.1), 0);
+}
+// the stand: 6 tiers behind the far touchline, seats face the pitch (+z); gaps so it reads as a crowd
+function standSeats() {
+  const seats = []; let n = 0;
+  for (let k = 0; k < 6; k++) for (let x = -F.L + .4; x <= F.L - .4; x += .62) { n++; if ((n * 37 + k * 11) % 9 < 2 || (k < 2 && Math.abs(x) < 1.6) || (k === 0 && Math.abs(Math.abs(x) - 7) < 2.3)) continue;
+    seats.push({ x: x + ((n * 13) % 5 - 2) * .04, y: .9 + k * .6, z: -F.W - 2.2 - k * 1.2 - .02, yaw: 0 }); }
+  return seats;
+}
+function venueTick(dt) {
+  const c = ctx, u = c.scene.userData; c.vt = (c.vt || 0) + dt;
+  if (c.crowd) c.crowd.update(dt);
+  if (u.flags) u.flags.forEach(f => f.update(c.vt));
+  if (u.board) { const key = c.score.join('-'); if (key !== u.boardKey) { u.boardKey = key; drawBoard(u.board, 'CALAMITY SPORTS · FOOTBALL', fmt('red'), fmt('blue'), c.score[0], c.score[1], `FIRST TO ${RULES.goals}`); } }
 }
 function buildGoal(scene, s) {
   const postM = new THREE.MeshStandardMaterial({ color: '#f4f4f0', roughness: .4 }), x = s * F.L, d = 1.2;
@@ -194,6 +234,7 @@ function kickoff(team) {
 function goal(team) {
   if (ctx.phase !== 'live') return;
   ctx.score[team]++; const by = ctx.ball.lastKick;
+  if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
   if (ctx.audio) ctx.audio.cheer(1);   // v1.17 crowd on: the goal roar (crowd off: the room stays quiet)
   ctx.hud.setScore(); ctx.hud.flash(`${fmt('goal')}  ·  ${by && by.team === team ? fmt('scorer', { name: by.name }) : fmt(team ? 'blue' : 'red')}`, team);
   ctx.phase = 'goal'; ctx.phaseT = 0; ctx.goalBy = team;
@@ -489,6 +530,7 @@ function draw(dt) {
   const port = c.camera.aspect < 1, lead = THREE.MathUtils.clamp(bl.p.x + bl.v.x * .25, -F.L + 8, F.L - 8);
   c.camX += (lead - c.camX) * Math.min(1, dt * 2.4);
   c.camera.position.set(c.camX, port ? 21 : 12, port ? 26 : 18.5); c.camera.lookAt(c.camX, 0, bl.p.z * .3 + (port ? 0 : 1.2));
+  venueTick(dt);
   c.hud.update(dt); c.renderer.render(c.scene, c.camera);
   c.hud.tags(c.pl.map(a => { const v = _w.set(a.p.x, a.H + .45, a.p.z).project(c.camera); return { x: (v.x * .5 + .5) * c.root.clientWidth, y: (-v.y * .5 + .5) * c.root.clientHeight, me: a === c.user, team: a.team, num: a.num, name: a.name }; }));
 }

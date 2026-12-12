@@ -1,0 +1,9 @@
+{
+  "_readme": "v1.20 transformation sequences, cut from Amber and Aaron's pages (pages/<form>.webp). One entry per transformation id (kits.js). panels: how many pN.webp; dark: black steam builds up through the sequence; title: the reveal line. Order and wording are the page's own (the text is in the panel art).",
+  "overflow1":      { "who": "rai",      "panels": 6,  "dark": true,  "title": "OVERFLOW LEVEL 1" },
+  "darkImpulse":    { "who": "rai",      "panels": 10, "dark": true,  "title": "OVERFLOW LEVEL 2: DARK IMPULSE" },
+  "darkEsplanade":  { "who": "diego",    "panels": 8,  "dark": true,  "title": "OVERFLOW LEVEL 2: DARK ESPLANADE" },
+  "liberation":     { "who": "diastre",  "panels": 7,  "dark": true,  "title": "LIBERATION: VALORE LEVEL 3" },
+  "pitchBlack":     { "who": "malachai", "panels": 9,  "dark": true,  "title": "OVERFLOW LEVEL 3: PITCH BLACK" },
+  "elementalBlack": { "who": "adrian",   "panels": 9,  "dark": true,  "title": "ELEMENTAL BLACK" }
+}

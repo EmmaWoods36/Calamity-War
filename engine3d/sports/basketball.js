@@ -21,6 +21,7 @@ import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
+import { blockTex, textTex, pennant, bottle, towel, wallClock, exitSign, door, bench, sign } from './venue.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
 const COURT = { halfW: 7.5, depth: 14, rimY: 3.05, rimZ: 1.575, rimR: .225, boardZ: 1.2, boardHalfW: .9, boardY0: 2.9, boardY1: 3.95, arcR: 6.0, laneHalfW: 2.45, ftZ: 5.8 };
@@ -209,7 +210,8 @@ function buildArena(scene) {
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: '#0c0c10', roughness: .4 }));
   outer.rotation.x = -Math.PI / 2; outer.position.set(0, -.01, 8); outer.receiveShadow = true; scene.add(outer);
   // walls: grey panels, navy band with gold trim, navy wall pads behind the baseline
-  const wallM = new THREE.MeshStandardMaterial({ color: WALL, roughness: .85 }), navyM = new THREE.MeshStandardMaterial({ color: NAVY, roughness: .7 }), goldM = new THREE.MeshStandardMaterial({ color: GOLD, metalness: .5, roughness: .4, emissive: '#3a2a08' });
+  const wallTex = blockTex(WALL); wallTex.repeat.set(10, 3);   // v1.20 painted block walls instead of flat grey
+  const wallM = new THREE.MeshStandardMaterial({ color: '#ffffff', map: wallTex, roughness: .85 }), navyM = new THREE.MeshStandardMaterial({ color: NAVY, roughness: .7 }), goldM = new THREE.MeshStandardMaterial({ color: GOLD, metalness: .5, roughness: .4, emissive: '#3a2a08' });
   const wall = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallM); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
     const band = new THREE.Mesh(new THREE.PlaneGeometry(w, .9), navyM); band.position.set(x, 3.6, z); band.rotation.y = ry; band.translateZ(.01); scene.add(band);
     [3.1, 4.1].forEach(yy => { const tr = new THREE.Mesh(new THREE.PlaneGeometry(w, .08), goldM); tr.position.set(x, yy, z); tr.rotation.y = ry; tr.translateZ(.02); scene.add(tr); }); };
@@ -273,6 +275,33 @@ function buildArena(scene) {
   const bracket = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, COURT.rimZ - COURT.boardZ), rim.material); bracket.position.set(0, COURT.rimY, (COURT.rimZ - COURT.rimR + COURT.boardZ) / 2); scene.add(bracket);
   const net = ropeNet(); net.position.set(0, COURT.rimY, COURT.rimZ); scene.add(net);
   scene.userData.net = net;
+  dressGym(scene, goldM);
+}
+// v1.20 detail pass: championship pennants high on the back wall, the event name painted on the wall band, a wall clock,
+// exit signs and double doors, a shot-clock-style unit over the backboard, team benches with towels and water bottles,
+// a water cooler, a mop bucket in the corner, wall-mounted fire extinguisher boxes, cables under the scorer's table
+function dressGym(scene, goldM) {
+  const navy = NAVY, red = '#8a1e1e';
+  [['CALAMITY', 'CHAMPIONS'], ['BADGE', 'TRIALS'], ['SUPER', 'SPORTS'], ['CALAMITY', 'CUP'], ['HALL OF', 'FAME']].forEach((t, k) => pennant(scene, t, new THREE.Vector3(-9 + k * 4.5, 9.4, -3.15), 0, k % 2 ? red : navy, GOLD));
+  sign(scene, 'CALAMITY SPORTS', new THREE.Vector3(12.97, 3.6, 8), -Math.PI / 2, 9, .8, { bg: navy, fg: GOLD, size: .7 });
+  sign(scene, 'HOME OF THE BADGE TRIALS', new THREE.Vector3(-12.97, 3.6, 8), Math.PI / 2, 9, .8, { bg: navy, fg: GOLD, size: .62 });
+  wallClock(scene, new THREE.Vector3(-6.5, 5.2, -3.17), 0);
+  door(scene, new THREE.Vector3(-11.2, 0, -3.15), 0); exitSign(scene, new THREE.Vector3(-11.2, 2.75, -3.14), 0);
+  door(scene, new THREE.Vector3(11.2, 0, -3.15), 0); exitSign(scene, new THREE.Vector3(11.2, 2.75, -3.14), 0);
+  // shot clock on top of the backboard
+  const sc = new THREE.Mesh(new THREE.BoxGeometry(.9, .32, .14), new THREE.MeshStandardMaterial({ color: '#111216', roughness: .5 })); sc.position.set(0, COURT.boardY1 + .24, COURT.boardZ - .05); scene.add(sc);
+  const scFace = new THREE.Mesh(new THREE.PlaneGeometry(.8, .24), new THREE.MeshBasicMaterial({ map: textTex('24', { w: 256, h: 80, bg: '#05060a', fg: '#ff3a2a', size: .9 }), toneMapped: false })); scFace.position.set(0, COURT.boardY1 + .24, COURT.boardZ + .025); scene.add(scFace);
+  // team benches at the far baseline corners (in front of the wall pads), towels, bottles, a cooler
+  [[-6.6, red], [6.6, navy]].forEach(([x, col]) => { bench(scene, new THREE.Vector3(x, 0, -2.4), 0, 3, col);
+    towel(scene, new THREE.Vector3(x - .8, .52, -2.4), 0); towel(scene, new THREE.Vector3(x + .5, .52, -2.4), 0, '#e8e2d6');
+    for (let k = 0; k < 3; k++) bottle(scene, new THREE.Vector3(x - 1.1 + k * .9, 0, -1.95), k % 2 ? '#f2f2ee' : col === red ? '#e05a3a' : '#3a8ae0'); });
+  const cooler = new THREE.Group(); const cb = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .5, 14), new THREE.MeshStandardMaterial({ color: '#e8742a', roughness: .5 })); cb.position.y = .55;
+  const cl = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .08, 14), new THREE.MeshStandardMaterial({ color: '#f2f2ee' })); cl.position.y = .84; const st = new THREE.Mesh(new THREE.BoxGeometry(.5, .3, .5), new THREE.MeshStandardMaterial({ color: '#2a2c32' })); st.position.y = .15;
+  cooler.add(cb, cl, st); cooler.position.set(-4.6, 0, -2.5); scene.add(cooler);
+  // mop bucket and extinguisher boxes
+  const mb = new THREE.Mesh(new THREE.CylinderGeometry(.22, .18, .35, 12), new THREE.MeshStandardMaterial({ color: '#e8c02a', roughness: .5 })); mb.position.set(-12.4, .18, -2.6); scene.add(mb);
+  const mop = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1.4, 5), new THREE.MeshStandardMaterial({ color: '#8a6a4a' })); mop.position.set(-12.35, .8, -2.55); mop.rotation.z = .15; scene.add(mop);
+  [[-12.95, 1.4, 2], [12.95, 1.4, 14]].forEach(([x, y, z]) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .7, .4), new THREE.MeshStandardMaterial({ color: '#c8201a', roughness: .4 })); b.position.set(x, y, z); scene.add(b); });
 }
 // v1.17 spectators sit on the seat rows of both stands (gaps left, so it reads as a real crowd, not a wall)
 function bleacherSeats() {

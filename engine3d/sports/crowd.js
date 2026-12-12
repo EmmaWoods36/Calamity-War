@@ -7,54 +7,94 @@
 //                                     there are no recorded crowd assets in the project yet (listed as needing assets).
 import * as THREE from 'three';
 
-const SHIRTS = ['#c8302c', '#d8443a', '#2a58c8', '#3a6ad8', '#e8e2d6', '#2a2c34', '#5a5e68', '#c8a040', '#7a2a8a', '#2a7a5a'];
-const SKIN = ['#3b2416', '#5a3620', '#7a4a2a', '#9a6a44', '#c89068', '#e0b090'];
 
+// v1.20 (Amber: the audience looked like "Wii NPCs and Sorry pieces"): seated humanoid spectators - pelvis, tapered
+// torso, neck, head with a hair style, upper/lower arms, hands, thighs, shins and shoes, each an instanced part, posed per
+// fan (resting forearms on the knees, half-standing to cheer with both arms up, hands to the head for a gasp, leaning in
+// for an "ooh"). Clothes, skin and hair vary fan to fan; ~270 fans stay cheap (one draw call per part).
+const SHIRTS = ['#c8302c', '#d8443a', '#2a58c8', '#3a6ad8', '#e8e2d6', '#2a2c34', '#5a5e68', '#c8a040', '#7a2a8a', '#2a7a5a', '#f0f0ea', '#1a1a20', '#8a3a2a', '#3a8aa0'];
+const PANTS = ['#1e2230', '#2a2a30', '#3a4a6a', '#4a3a2a', '#1a1a1a', '#5a5a62', '#2a3a5a'];
+const SKIN = ['#3b2416', '#4a2c1a', '#5a3620', '#7a4a2a', '#9a6a44', '#b07a50', '#c89068', '#e0b090'];
+const HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#3a2416', '#5a3a1a', '#8a5a2a', '#c8a060', '#5a1a1a', '#1a1a2a'];
+const SHOES = ['#f0f0ea', '#1a1a1a', '#2a2a30', '#c8c8c0', '#3a2a1a'];
 export function makeCrowd(scene, seats, opts = {}) {
-  const on = opts.on !== false, n = on ? seats.length : 0;
+  const on = opts.on !== false, lite = opts.quality === 'low', n = on ? (lite ? Math.ceil(seats.length / 2) : seats.length) : 0;
   const group = new THREE.Group(); group.name = 'crowd'; scene.add(group);
   if (!n) return { on: false, update() {}, react() {}, group };
-  const bodyG = new THREE.CapsuleGeometry(.17, .38, 3, 8), headG = new THREE.SphereGeometry(.105, 10, 8), armG = new THREE.CapsuleGeometry(.045, .34, 2, 6);
-  armG.translate(0, .19, 0);   // pivot at the shoulder
-  const bodyM = new THREE.MeshStandardMaterial({ roughness: .85 }), headM = new THREE.MeshStandardMaterial({ roughness: .7 }), armM = new THREE.MeshStandardMaterial({ roughness: .8 });
-  const bodies = new THREE.InstancedMesh(bodyG, bodyM, n), heads = new THREE.InstancedMesh(headG, headM, n), arms = new THREE.InstancedMesh(armG, armM, n * 2);
-  [bodies, heads, arms].forEach(m => { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; group.add(m); });
-  const c = new THREE.Color(), fans = seats.map((s, i) => {
-    const shirt = SHIRTS[(i * 7 + (i >> 2)) % SHIRTS.length], skin = SKIN[(i * 5 + 3) % SKIN.length];
-    bodies.setColorAt(i, c.set(shirt)); heads.setColorAt(i, c.set(skin)); arms.setColorAt(i * 2, c.set(shirt)); arms.setColorAt(i * 2 + 1, c.set(shirt));
-    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw || 0, ph: Math.random() * 6.28, rate: .6 + Math.random() * .8, lift: 0, arms: 0, lean: 0, want: 0, delay: 0, kind: '' };
+  const fansSeats = lite ? seats.filter((_, i) => i % 2 === 0) : seats;
+  // unit parts: segments are built along +Y from the origin (scaled to length), so a part is placed by its start point and direction
+  const seg = (r, sides = 7) => { const g = new THREE.CylinderGeometry(r * .9, r, 1, sides, 1); g.translate(0, .5, 0); return g; };
+  const torsoG = new THREE.CylinderGeometry(.15, .12, 1, 8, 1); torsoG.translate(0, .5, 0); torsoG.scale(1, 1, .62);
+  const pelvisG = new THREE.BoxGeometry(.3, .16, .2), headG = new THREE.SphereGeometry(.105, 12, 10); headG.scale(1, 1.12, 1.05);
+  const hairCapG = new THREE.SphereGeometry(.112, 12, 8, 0, Math.PI * 2, 0, Math.PI * .58); hairCapG.scale(1, 1.08, 1.08);
+  const afroG = new THREE.SphereGeometry(.145, 12, 10), handG = new THREE.SphereGeometry(.038, 8, 6), shoeG = new THREE.BoxGeometry(.1, .07, .22); shoeG.translate(0, .035, .04);
+  const mat = r => new THREE.MeshStandardMaterial({ roughness: r });
+  const P = {   // part meshes
+    pelvis: [pelvisG, 1, .85], torso: [torsoG, 1, .85], neck: [seg(.045), 1, .7], head: [headG, 1, .6], hair: [hairCapG, 1, .8], afro: [afroG, 1, .9],
+    ua: [seg(.052), 2, .85], fa: [seg(.044), 2, .8], hand: [handG, 2, .7], th: [seg(.075), 2, .85], sh: [seg(.058), 2, .85], shoe: [shoeG, 2, .7]
+  };
+  const M = {}; for (const k in P) { const [g, per, r] = P[k]; const m = new THREE.InstancedMesh(g, mat(r), n * per); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; group.add(m); M[k] = m; }
+  const c = new THREE.Color(), pick = (a, i, k) => a[(i * k + (i >> 3)) % a.length];
+  const fans = fansSeats.map((s, i) => {
+    const shirt = pick(SHIRTS, i, 7), pants = pick(PANTS, i, 5), skin = pick(SKIN, i, 3), hair = pick(HAIR, i, 11), shoes = pick(SHOES, i, 13);
+    const style = (i * 17 + 3) % 10 < 2 ? 'afro' : (i * 13) % 10 < 1 ? 'bald' : 'cap', longSleeve = (i * 7) % 10 < 4, size = .92 + ((i * 29) % 17) / 100;
+    const set = (k, j, col) => M[k].setColorAt(j, c.set(col));
+    set('pelvis', i, pants); set('torso', i, shirt); set('neck', i, skin); set('head', i, skin); set('hair', i, hair); set('afro', i, hair);
+    for (const sd of [0, 1]) { set('ua', i * 2 + sd, shirt); set('fa', i * 2 + sd, longSleeve ? shirt : skin); set('hand', i * 2 + sd, skin); set('th', i * 2 + sd, pants); set('sh', i * 2 + sd, pants); set('shoe', i * 2 + sd, shoes); }
+    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw || 0, ph: Math.random() * 6.28, rate: .6 + Math.random() * .8, size, style, lift: 0, arms: 0, lean: 0, want: 0, delay: 0, kind: '', kindNow: '', hold: 0 };
   });
-  [bodies, heads, arms].forEach(m => m.instanceColor && (m.instanceColor.needsUpdate = true));
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(0, 0, 0);
+  for (const k in M) if (M[k].instanceColor) M[k].instanceColor.needsUpdate = true;
+  const mtx = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(), sc = new THREE.Vector3();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), E = new THREE.Euler();
   let t = 0;
+  // world point from fan-local (x right, y up, z forward toward the court)
+  const W = (f, lx, ly, lz, out) => { const s = Math.sin(f.yaw), co = Math.cos(f.yaw); return out.set(f.x + (co * lx + s * lz) * f.size, f.y + ly * f.size, f.z + (-s * lx + co * lz) * f.size); };
+  const putSeg = (k, j, from, to, thick = 1) => { d.subVectors(to, from); const L = d.length(); if (L < 1e-4) { mtx.compose(from, Q.identity(), S0); M[k].setMatrixAt(j, mtx); return; } Q.setFromUnitVectors(Y, d.multiplyScalar(1 / L)); mtx.compose(from, Q, sc.set(thick, L, thick)); M[k].setMatrixAt(j, mtx); };
+  const putAt = (k, j, p, yaw = 0, pitch = 0, s = 1) => { E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); mtx.compose(p, Q, sc.set(s, s, s)); M[k].setMatrixAt(j, mtx); };
+  const hip = new THREE.Vector3(), neck = new THREE.Vector3(), headP = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3(), hd = new THREE.Vector3(), kn = new THREE.Vector3(), an = new THREE.Vector3(), hp = new THREE.Vector3();
   function update(dt) {
     t += dt;
     fans.forEach((f, i) => {
       if (f.delay > 0) f.delay -= dt; else if (f.want) { f.kindNow = f.kind; f.hold = f.want; f.want = 0; }
-      if (f.hold > 0) f.hold -= dt;
-      const up = f.hold > 0 ? (f.kindNow === 'cheer' ? 1 : f.kindNow === 'gasp' ? .55 : .3) : 0;
-      f.lift += (up - f.lift) * Math.min(1, dt * (up > f.lift ? 9 : 3));
-      const armT = f.hold > 0 ? (f.kindNow === 'cheer' ? 1 : f.kindNow === 'gasp' ? .75 : .2) : 0;
-      f.arms += (armT - f.arms) * Math.min(1, dt * 8);
-      const leanT = f.hold > 0 && f.kindNow === 'gasp' ? -.22 : 0; f.lean += (leanT - f.lean) * Math.min(1, dt * 7);
-      const bob = Math.sin(t * f.rate * 2 + f.ph) * .012 + (f.kindNow === 'cheer' && f.hold > 0 ? Math.abs(Math.sin(t * 9 + f.ph)) * .09 : 0);
-      const by = f.y + .36 + f.lift * .32 + bob;
-      E.set(f.lean, f.yaw, 0); Q.setFromEuler(E);
-      M.compose(P.set(f.x, by, f.z), Q, S1); bodies.setMatrixAt(i, M);
-      M.compose(P.set(f.x - Math.sin(f.yaw) * f.lean * .3, by + .42, f.z - Math.cos(f.yaw) * f.lean * .3), Q, S1); heads.setMatrixAt(i, M);
-      // arms: hidden at rest (folded into the body), raised for a cheer, hands to the head for a gasp
-      for (const sd of [-1, 1]) {
-        const k = f.arms; if (k < .03) { M.compose(P.set(f.x, by, f.z), Q, S0); arms.setMatrixAt(i * 2 + (sd > 0), M); continue; }
-        const ox = Math.cos(f.yaw) * .2 * sd, oz = -Math.sin(f.yaw) * .2 * sd;
-        E.set(0, f.yaw, sd * (Math.PI - (f.kindNow === 'gasp' ? 1.0 : .35 + Math.sin(t * 8 + f.ph) * .15)) * k, 'YXZ'); Q.setFromEuler(E);
-        M.compose(P.set(f.x + ox, by + .2, f.z + oz), Q, S1); arms.setMatrixAt(i * 2 + (sd > 0), M);
-      }
+      if (f.hold > 0) f.hold -= dt; const act = f.hold > 0 ? f.kindNow : '';
+      const goLift = act === 'cheer' ? 1 : act === 'gasp' ? .25 : 0, goArms = act === 'cheer' ? 1 : act === 'gasp' ? 1 : act === 'ooh' ? .35 : 0, goLean = act === 'ooh' ? .25 : act === 'gasp' ? -.15 : 0;
+      f.lift += (goLift - f.lift) * Math.min(1, dt * (goLift > f.lift ? 7 : 3)); f.arms += (goArms - f.arms) * Math.min(1, dt * 8); f.lean += (goLean - f.lean) * Math.min(1, dt * 6);
+      const bob = Math.sin(t * f.rate * 2 + f.ph) * .008 + (act === 'cheer' ? Math.abs(Math.sin(t * 8 + f.ph)) * .05 : 0);
+      // legs: seated (thighs forward, shins down) blending to standing (legs straight under the hips) as they rise
+      const L = f.lift, hy = .2 + L * .5 + bob;
+      W(f, 0, hy, -.02 + L * .1, hip);
+      for (const sd of [-1, 1]) { const j = i * 2 + (sd > 0 ? 1 : 0);
+        W(f, sd * .1, hy, -.02 + L * .1, hp); W(f, sd * .11, .22 + L * .25, .38 - L * .2, kn); W(f, sd * .12, -.36 + L * .05, .42 - L * .22, an);
+        putSeg('th', j, hp, kn); putSeg('sh', j, kn, an); putAt('shoe', j, an, f.yaw); }
+      putAt('pelvis', i, hip, f.yaw);
+      // torso leans (ooh forward, gasp back), shoulders, neck, head
+      const lean = f.lean + Math.sin(t * .7 + f.ph) * .02, tl = .5;
+      W(f, 0, hy + tl * Math.cos(lean), -.02 + L * .1 + tl * Math.sin(lean), neck);
+      putSeg('torso', i, hip, neck);
+      W(f, 0, hy + (tl + .07) * Math.cos(lean), -.02 + L * .1 + (tl + .07) * Math.sin(lean), headP); putSeg('neck', i, neck, headP, 1);
+      W(f, 0, hy + (tl + .17) * Math.cos(lean), -.02 + L * .1 + (tl + .17) * Math.sin(lean) + .01, headP);
+      putAt('head', i, headP, f.yaw + Math.sin(t * .4 + f.ph) * .25, -lean * .5);
+      if (f.style === 'afro') { putAt('afro', i, hp.copy(headP).add(a.set(0, .045 * f.size, -.015 * f.size)), f.yaw); putAt('hair', i, headP, 0, 0, 0); }
+      else if (f.style === 'bald') { putAt('hair', i, headP, 0, 0, 0); putAt('afro', i, headP, 0, 0, 0); }
+      else { putAt('hair', i, hp.copy(headP).add(a.set(0, .012 * f.size, -.008 * f.size)), f.yaw, -.15); putAt('afro', i, headP, 0, 0, 0); }
+      // arms: rest (forearms on the knees) -> cheer (both up) / gasp (hands to the head) / ooh (half raised)
+      const A = f.arms, gasp = act === 'gasp' || (f.kindNow === 'gasp' && f.arms > .05);
+      for (const sd of [-1, 1]) { const j = i * 2 + (sd > 0 ? 1 : 0);
+        W(f, sd * .17, hy + (tl - .04) * Math.cos(lean), -.02 + L * .1 + (tl - .04) * Math.sin(lean), sh);
+        // rest pose
+        const rx = sd * .2, ry = hy + .18, rz = .14, hx = sd * .13, hyy = .26, hz = .36;
+        // raised pose
+        const wave = Math.sin(t * 7 + f.ph + sd) * .05;
+        const ux = gasp ? sd * .2 : sd * .24, uy = gasp ? hy + tl + .08 : hy + tl + .26, uz = gasp ? .02 : .02;
+        const vx = gasp ? sd * .09 : sd * (.27 + wave), vy = gasp ? hy + tl + .2 : hy + tl + .52, vz = gasp ? .05 : .04;
+        W(f, rx + (ux - rx) * A, ry + (uy - ry) * A, rz + (uz - rz) * A, el); W(f, hx + (vx - hx) * A, hyy + (vy - hyy) * A, hz + (vz - hz) * A, hd);
+        putSeg('ua', j, sh, el); putSeg('fa', j, el, hd); putAt('hand', j, hd, f.yaw); }
     });
-    bodies.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = arms.instanceMatrix.needsUpdate = true;
+    for (const k in M) M[k].instanceMatrix.needsUpdate = true;
   }
   // a reaction ripples out from where it happened (nearest fans first)
   function react(kind, at, len = kind === 'cheer' ? 1.8 : 1.4) {
-    fans.forEach(f => { const d = at ? Math.hypot(f.x - at.x, f.z - at.z) : Math.random() * 8; f.kind = kind; f.want = len * (.8 + Math.random() * .4); f.delay = d * .025 + Math.random() * .12; });
+    fans.forEach(f => { const dd = at ? Math.hypot(f.x - at.x, f.z - at.z) : Math.random() * 8; f.kind = kind; f.want = len * (.8 + Math.random() * .4); f.delay = dd * .025 + Math.random() * .12; });
   }
   update(0);
   return { on: true, update, react, group, count: n };

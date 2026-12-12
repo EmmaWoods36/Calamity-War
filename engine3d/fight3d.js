@@ -62,7 +62,7 @@ const KEYMAPS = [
   { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
 ];
 const keys = new Set();
-function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
+function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && ctx.tfScene && ['j', 'k', '1', '2', 'enter'].includes(k)) tfSceneSkip(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
 function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
 function readKeys(map) {
   const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k)) ? 1 : 0; return r;
@@ -378,6 +378,7 @@ function ensureRenderer(root) {
 function start(cfg) {
   if (cfg.strings) setStrings(cfg.strings);
   stop();
+  try { preloadTfScenes(cfg.teams || []); } catch (e) {}   // v1.20 transformation panels ready before they're needed
   const root = cfg.root;
   root.classList.add('cw3d-root');
   ensureRenderer(root);
@@ -678,7 +679,7 @@ function frameBody(dt) {
   const { sim } = ctx;
   // v1.17 stage break: slow motion while the camera widens on the impact (first ~0.5 s), held under the flash cut and while
   // the next arena builds, then the fight carries on mid-flight
-  const brk = ctx.breakT > 0 ? (ctx.breakT > 1.0 ? .3 : (!ctx.breakSwapped || !ctx.stageReady) ? 0 : 1) : 1;
+  const brk = ctx.tfScene ? 0 : ctx.breakT > 0 ? (ctx.breakT > 1.0 ? .3 : (!ctx.breakSwapped || !ctx.stageReady) ? 0 : 1) : 1;   // v1.20 a transformation sequence holds the fight too
   if (!ctx.paused && brk > 0) {
     if (ctx.net && ctx.net.role === 'guest') {
       guestStep();
@@ -844,6 +845,7 @@ function handleEvents(evs) {
       // ---- kit mechanics (v0.71)
       case 'transformStart': {
         const f = sim.f(e.s);
+        if (startTfScene(e)) break;   // v1.20 the manga sequence takes over (its own camera, hold and reveal)
         ctx.camShot = { type: 'transform', side: e.s, t: 0, dur: e.dur / FPS + .9, rel: e.dur / FPS };
         hud.cutin(f, e.label, e.color); hud.doFlash('#000', .45);
         audio.play('charge', 1, .55); setTimeout(() => ctx && ctx.audio.play('charge', .9, .7), 450);
@@ -1433,6 +1435,65 @@ function transformSteam(m, f, dt) {
       const tip = w.userData.tip || _d.set(0, -.6, 0), u = Math.random(); _b.set(tip.x * u, tip.y * u, tip.z * u); w.localToWorld(_b); steamPuff(_b, f, .08 * k, 1); }
   }
 }
+// ---------------------------------------------------------------------------
+// v1.20 TRANSFORMATION SEQUENCES (Amber: "the transformation sequences should take from this"): the page's own panels play
+// one after another as big cut-ins over a held fight, the camera works close on the fighter, the darkness builds on the
+// body, and the last panel lands on the real transformed model. The fight is held (nothing moves, nothing is decided)
+// and resumes exactly where it was; the transformation's own startup runs under the final panel (the opponent is frozen
+// by the super freeze for all of it anyway). First time a form appears in a match: the full page (~0.9 s a panel, any
+// attack key skips to the reveal); repeats: the reveal panel only. Never online (both sides must stay in lockstep).
+let TF_SCENES = null;
+fetch(new URL('../assets/transform_scenes/scenes.json', import.meta.url)).then(r => r.ok ? r.json() : null).then(j => { TF_SCENES = j || {}; }).catch(() => { TF_SCENES = {}; });
+const tfPanelUrl = (id, i) => new URL(`../assets/transform_scenes/${id}/p${i}.webp`, import.meta.url).href;
+function preloadTfScenes(teams) {
+  if (!TF_SCENES) return;
+  for (const id of teams.flat()) { const k = KITS[id]; if (!k) continue;
+    for (const st of (k.transformStages || (k.transform ? [k.transform] : []))) { const sc = TF_SCENES[st.id]; if (sc) for (let i = 1; i <= sc.panels; i++) { const im = new Image(); im.src = tfPanelUrl(st.id, i); } } }
+}
+function startTfScene(e) {
+  const c = ctx; if (!c || c.net || !TF_SCENES || !e.id || !TF_SCENES[e.id] || c.cfg.tfScenes === false) return false;
+  const sc = TF_SCENES[e.id], seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
+  const panels = full ? Array.from({ length: sc.panels }, (_, i) => i + 1) : [sc.panels];
+  let el = c.root.querySelector('.cw3d-tfscene');
+  if (!el) { el = document.createElement('div'); el.className = 'cw3d-tfscene'; el.innerHTML = '<div class="pn"><img alt=""></div><div class="skip">J / K · skip</div>'; c.root.appendChild(el); }
+  el.classList.add('on'); el.classList.toggle('short', !full);
+  c.tfScene = { s: e.s, id: e.id, sc, panels, i: -1, t: 0, per: .9, last: 1.7, released: false, color: e.color };
+  c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 };
+  c.hud.speed.classList.add('on'); c.vignette = 1; c.audio.play('charge', 1, .55);
+  return true;
+}
+function tfSceneSkip() { const q = ctx && ctx.tfScene; if (q && q.i < q.panels.length - 1) { q.t = q.per * (q.panels.length - 1); } }
+function updateTfScene(dt) {
+  const c = ctx, q = c.tfScene; if (!q) return;
+  q.t += dt;
+  const n = q.panels.length, endT = q.per * (n - 1) + q.last, i = Math.min(n - 1, Math.floor(q.t / q.per));
+  const el = c.root.querySelector('.cw3d-tfscene'), f = c.sim.f(q.s);
+  if (i !== q.i) {
+    q.i = i; const img = el.querySelector('img'); img.src = tfPanelUrl(q.id, q.panels[i]);
+    const pn = el.querySelector('.pn'); pn.className = 'pn ' + (i === n - 1 ? 'final' : i % 2 ? 'r' : 'l');
+    c.camShake = Math.max(c.camShake, i === n - 1 ? .3 : .06); c.audio.play(i === n - 1 ? 'release' : 'whoosh', i === n - 1 ? 1 : .5, i === n - 1 ? .5 : .7 + i * .05);
+    if (i === n - 1) {
+      // the reveal: run the held transformation startup through (opponent frozen by the super freeze throughout), so the
+      // final panel lands on the real transformed model
+      for (let k = 0; k < 140 && !(f.transformT && f.tf && f.tf.id === q.id); k++) { c.sim.step([blankInput(), blankInput()]); handleEvents(c.sim.events.splice(0)); }   // (Level 2 from inside Level 1 too)
+      c.hud.doFlash(q.color || f.aura, .25);
+    }
+  }
+  // panel motion on the game clock (not a CSS timer), so it holds together at any frame rate and in captures
+  { const pn = el.querySelector('.pn'), fin = q.i === n - 1, u = fin ? (q.t - q.per * (n - 1)) / q.last : (q.t - q.per * q.i) / q.per;
+    const op = fin ? Math.min(1, u / .1) * Math.min(1, (1 - u) / .25) : Math.min(1, u / .12) * Math.min(1, (1 - u) / .2);
+    pn.style.opacity = String(Math.max(0, op));
+    pn.style.transform = fin ? `translateX(-50%) scale(${(1.08 - Math.min(1, u / .1) * .08 + u * .02).toFixed(4)})` : `translateX(${((q.i % 2 ? 1 : -1) * 30 * (1 - Math.min(1, u / .15))).toFixed(1)}px) rotate(${q.i % 2 ? 1.5 : -1.5}deg) scale(${(1 + u * .04).toFixed(4)})`; }
+  // the darkness builds on the body panel by panel
+  const prog = Math.min(1, q.t / Math.max(.1, endT - q.last));
+  const m = c.models[q.s][c.sim.sides[q.s].active];
+  if (q.sc.dark && m && Math.random() < .35 + prog * .6) { const B = m.userData.glb && m.userData.glb.B, rig = m.userData.rig, j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], b = (B && B[j]) || (rig && rig[j]); if (b) { b.getWorldPosition(_b); steamPuff(_b, f, (.08 + prog * .1) * f.H / 1.78, 1); } }
+  if (q.t >= endT) {   // done: the fight carries on from the frame it stopped on
+    el.classList.remove('on'); c.tfScene = null; c.hud.speed.classList.remove('on');
+    c.camShot = { type: 'breakLand', t: 0, dur: .8 };
+  }
+}
+
 // v1.03 contact shadow: a soft dark pool right under the feet grounds every fighter on every floor (the shadow map alone
 // leaves them floating at fight-camera distance); it shrinks and fades as the fighter leaves the ground
 let _contactTex = null;
@@ -1724,6 +1785,14 @@ function updateCamera(dt) {
       const wd = Math.max(dist * 1.75, spread * 1.8 + 6);
       const wide = _d.set(lx + px * wd, (shot.kind === 'below' ? 5 : 3.2) + Hm * .3, lz + pz * wd);
       target.lerp(wide, e); look.lerp(_e.set(lx, shot.kind === 'below' ? .3 : 1.1, lz), e); k = .22;
+    } else if (shot.type === 'tfScene') {   // v1.20 close on the transforming fighter: face, then chest, then the full figure for the reveal
+      const q = ctx.tfScene, f = sim.f(shot.side); if (!q) { ctx.camShot = null; } else {
+        const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw), last = q.i >= q.panels.length - 1, beat = last ? 2 : q.i % 3;
+        const hm = ctx.models[shot.side][sim.sides[shot.side].active], hb = hm && hm.userData.glb && hm.userData.glb.B.head, hy = hb ? hb.getWorldPosition(_e).y : f.y + f.H * .9;
+        const d = beat === 0 ? .95 + f.H * .25 : beat === 1 ? 1.6 + f.H * .45 : 2.6 + f.H * .9, side = beat === 1 ? .45 : beat === 0 ? -.25 : .15, push = Math.min(1, ((q.t % q.per) / q.per)) * .12;
+        target.set(f.x + (fx2 * Math.cos(side) - fz2 * Math.sin(side)) * d * (1 - push), beat === 2 ? f.y + f.H * .55 : hy - (beat === 1 ? f.H * .12 : 0), f.z + (fx2 * Math.sin(side) + fz2 * Math.cos(side)) * d * (1 - push));
+        look.set(f.x, beat === 2 ? f.y + f.H * .55 : hy - (beat === 1 ? f.H * .15 : .02), f.z); k = .25; shot.t = 0; shot.dur = 99;
+      }
     } else if (shot.type === 'breakLand') {   // after the reveal: start wide and ease back into fight framing as the body lands
       k = .05 + u * .1;
     } else if (shot.type === 'cine') { // cinematic super: slow orbit around attacker and victim, low angle
@@ -1763,6 +1832,7 @@ function render(dt) {
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
   if (ctx.breakT > 0 || ctx.breakRevealT >= 0) updateStageBreak(dt);
+  if (ctx.tfScene) updateTfScene(dt);
   if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
   updateModels(dt);
   updateGhosts(dt);

@@ -448,3 +448,16 @@
 .cw3d-who select{margin-left:6px;background:#0b0908;color:#e8dcc8;border:1px solid rgba(201,162,74,.45);font:12px system-ui,sans-serif;padding:3px}
 /* v1.18 the pause panel (and its move list) sits above the HUD - the portrait diamonds and HP jewels used to show through it */
 .cw3d-pause{z-index:50}
+
+/* v1.20 transformation sequence: the page's panels as big cut-ins over the held fight */
+.cw3d-tfscene{position:absolute;inset:0;z-index:40;pointer-events:none;display:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%)}
+.cw3d-tfscene.on{display:block}
+.cw3d-tfscene .pn{position:absolute;top:12%;height:66%;max-width:58%;display:flex;align-items:center;opacity:0;filter:drop-shadow(0 0 18px rgba(0,0,0,.9))}
+.cw3d-tfscene .pn img{height:100%;max-width:100%;object-fit:contain;border:3px solid #f2ebe0;box-shadow:0 0 0 2px #000,0 10px 40px rgba(0,0,0,.8)}
+.cw3d-tfscene .pn.l{left:5%;transform:translateX(-30px) rotate(-1.5deg)}
+.cw3d-tfscene .pn.r{right:5%;transform:translateX(30px) rotate(1.5deg)}
+.cw3d-tfscene .pn.final{left:50%;top:8%;height:74%;max-width:88%;transform:translateX(-50%) scale(.92)}
+@keyframes cwTfIn{0%{opacity:0}12%{opacity:1}80%{opacity:1}100%{opacity:.0}}
+@keyframes cwTfFinal{0%{opacity:0;transform:translateX(-50%) scale(1.08)}10%{opacity:1;transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.02)}}
+.cw3d-tfscene .skip{position:absolute;right:16px;bottom:14px;font:700 12px system-ui;color:#e8dcc8;opacity:.75;text-shadow:0 1px 3px #000}
+.cw3d-tfscene.short .skip{display:none}

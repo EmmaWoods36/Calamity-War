@@ -8,7 +8,8 @@
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
 import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el } from './common.js';
-import { makeVenueAudio } from './crowd.js';
+import { makeVenueAudio, makeCrowd } from './crowd.js';
+import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeBallMesh } from './balls.js';
 
 const C = { halfW: 4.115, dblW: 5.485, base: 11.885, svc: 6.4, netY: .914, netPostY: 1.07 };
@@ -53,7 +54,8 @@ export function start(root, opts = {}) {
   };
   ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
-  // v1.17 crowd on/off (setup): the room's sound only; this venue has no stands to seat a crowd in yet
+  // v1.20 crowd on/off (setup): fans now sit in the covered stand (off: empty seats, quiet room)
+  ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
@@ -171,6 +173,47 @@ function buildCourt(scene) {
     g.strokeStyle = GOLD; g.lineWidth = 14; g.beginPath(); g.moveTo(0, 260); g.lineTo(128, 120); g.stroke(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   [[-5, -17.4], [5, -17.4], [9, -8], [9, 8]].forEach(([x, z], k) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.5), new THREE.MeshStandardMaterial({ map: ban, side: THREE.DoubleSide })); b.position.set(x, 3.2, z); if (k > 1) b.rotation.y = -Math.PI / 2; scene.add(b);
     const bp = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 4.8, 6), chairM); bp.position.set(x + (k > 1 ? 0 : -.55), 2.4, z + (k > 1 ? -.55 : 0)); scene.add(bp); });
+  dressCourt(scene);
+}
+// v1.20 court detail pass: seats for a crowd in the covered stand, ball kids' baskets, player chairs with towels and
+// bottles, line judges' chairs, a big scoreboard behind the far baseline, sponsor-free CALAMITY SPORTS / BADGE TRIALS
+// boards on the back fence, pennant flags on the roof edge, planters, a court-level wind screen
+function dressCourt(scene) {
+  const u = scene.userData, navy = '#1a2340', gold = '#c9a24a';
+  // wind screens: navy cloth on the back fences with the event name
+  const ws = textTex(['CALAMITY SPORTS  ·  BADGE TRIALS'], { w: 2048, h: 128, bg: navy, fg: gold, size: .62, stripe: '#2a3560' });
+  [-17.15, 17.15].forEach(z => { const m = new THREE.Mesh(new THREE.PlaneGeometry(16.2, 1.0), new THREE.MeshStandardMaterial({ map: ws, roughness: .9, side: THREE.DoubleSide })); m.position.set(0, .5, z * .998); scene.add(m); });
+  // big scoreboard high behind the far baseline
+  u.board = bigBoard(scene, new THREE.Vector3(0, 5.2, -19), 0, 7, 2.6); u.boardKey = '';
+  // player chairs at the net post with towels and bottles; a ball kid's basket at each end
+  [[-C.dblW - 1.4, 1.2], [-C.dblW - 1.4, -1.2]].forEach(([x, z], i) => { bench(scene, new THREE.Vector3(x - .2, 0, z), Math.PI / 2, .7, i ? '#8a1e1e' : '#1e3a8a');
+    towel(scene, new THREE.Vector3(x - .05, .52, z), Math.PI / 2); bottle(scene, new THREE.Vector3(x + .35, 0, z + .3), i ? '#e05a3a' : '#3a8ae0'); bottle(scene, new THREE.Vector3(x + .35, 0, z + .42), '#f2f2ee'); });
+  const basketM = new THREE.MeshStandardMaterial({ color: '#2a2c32', metalness: .6, roughness: .4, wireframe: true });
+  [[C.dblW + 1.6, -15.5], [-C.dblW - 1.6, 15.5], [C.dblW + 1.6, 15.5]].forEach(([x, z]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(.28, .24, .55, 10, 2, true), basketM); b.position.set(x, .45, z); scene.add(b);
+    const legM = new THREE.MeshStandardMaterial({ color: '#2a2c32' }); const l = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .3, 5), legM); l.position.set(x, .1, z); scene.add(l);
+    for (let k = 0; k < 7; k++) { const tb = new THREE.Mesh(new THREE.SphereGeometry(.034, 8, 6), new THREE.MeshStandardMaterial({ color: '#d8f04a', roughness: .9 })); tb.position.set(x + Math.cos(k * 2.4) * .14, .55 + (k % 3) * .05, z + Math.sin(k * 2.4) * .14); scene.add(tb); } });
+  // line judges: small navy chairs on the baselines and sidelines
+  const lj = new THREE.MeshStandardMaterial({ color: navy, roughness: .6 });
+  [[C.dblW + 1.2, -10], [C.dblW + 1.2, 10], [-4, -16.6], [4, 16.6]].forEach(([x, z]) => { const c = new THREE.Group(); const s1 = new THREE.Mesh(new THREE.BoxGeometry(.42, .06, .42), lj); s1.position.y = .45; const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .45, .05), lj); b.position.set(0, .68, -.2);
+    [-1, 1].forEach(a => [-1, 1].forEach(bz => { const l = new THREE.Mesh(new THREE.BoxGeometry(.03, .45, .03), new THREE.MeshStandardMaterial({ color: '#2a2c32' })); l.position.set(a * .18, .22, bz * .18); c.add(l); })); c.add(s1, b); c.position.set(x, 0, z); c.lookAt(0, 0, z * .3); scene.add(c); });
+  // planters along the stand front, pennants on the stand roof edge (waving), exit sign at the stand
+  [-12, -6, 0, 6].forEach(z => plant(scene, new THREE.Vector3(-9.3, 0, z + 1)));
+  u.flags = [-12, -7, -2, 3, 8].map((z, k) => flag(scene, new THREE.Vector3(-9.4, 7.0, z), k % 2 ? '#c8302c' : gold, 1.6, .6, .38));
+  exitSign(scene, new THREE.Vector3(-9.65, 2.8, 9.6), Math.PI / 2);
+  pennant(scene, ['BADGE', 'TRIALS'], new THREE.Vector3(-9.62, 5.2, -13), Math.PI / 2, navy, gold);
+}
+// the covered stand: 7 rows (x -10.2 .. -16.8), seats face the court (+x); gaps so it reads as a crowd, not a wall
+function standSeats() {
+  const seats = []; let n = 0;
+  for (let k = 0; k < 7; k++) for (let z = -12.3; z <= 8.3; z += .62) { n++; if ((n * 37 + k * 11) % 9 < 2) continue;
+    seats.push({ x: -10 - k * 1.1 - .06, y: .845 + k * .5, z: z + ((n * 13) % 5 - 2) * .04, yaw: Math.PI / 2 }); }
+  return seats;
+}
+function venueTick(dt) {
+  const c = ctx, u = c.scene.userData; c.vt = (c.vt || 0) + dt;
+  if (c.crowd) c.crowd.update(dt);
+  if (u.flags) u.flags.forEach(f => f.update(c.vt));
+  if (u.board) { const key = c.score.join('-') + c.pl.map(p => p.name).join(); if (key !== u.boardKey) { u.boardKey = key; drawBoard(u.board, 'CALAMITY SPORTS · TENNIS', c.pl[0].name, c.pl[1].name, c.score[0], c.score[1], `FIRST TO ${RULES.firstTo}`); } }
 }
 function makeBall(scene) {
   // drawn a little larger than a real ball so it reads at TV distance; the felt keeps a faint glow so it never gets lost
@@ -201,6 +244,7 @@ function isMatchPoint() { const [x, y] = ctx.score; return Math.max(x, y) >= RUL
 function pointTo(side, why) {
   if (ctx.phase === 'dead' || ctx.phase === 'over') return;
   ctx.score[side]++; ctx.faults = 0; ctx.n++;
+  if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
   if (ctx.audio) ctx.audio.cheer(.75);   // v1.17 crowd on: applause for the point (crowd off: the room stays quiet)
   ctx.hud.flash(why ? `${fmt(why)}  ·  ${fmt('point', { name: ctx.pl[side].name })}` : fmt('point', { name: ctx.pl[side].name }), side); ctx.hud.setScore();
   const [x, y] = ctx.score;
@@ -432,6 +476,7 @@ function draw(dt) {
   const wide = c.camera.aspect < 1 ? 1.35 : 1, cx = THREE.MathUtils.clamp(bl.p.x * .25, -1.5, 1.5);
   c.camX = (c.camX || 0) + (cx - (c.camX || 0)) * .05;
   c.camera.position.set(c.camX, 8.4 * wide, 22.8 * wide); c.camera.lookAt(c.camX * .5, .4, .9);
+  venueTick(dt);
   c.hud.update(dt); c.renderer.render(c.scene, c.camera);
   const me = c.pl[0], v = tA.set(me.p.x, me.H + .5, me.p.z).project(c.camera); c.hud.place((v.x * .5 + .5) * c.root.clientWidth, (-v.y * .5 + .5) * c.root.clientHeight);
 }
