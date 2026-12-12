@@ -43,10 +43,14 @@ let S = STR_EN;
 const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 
 let ctx = null;
-export function danceListFor(id) {
+// Twerk rules (Aaron 2026-12-12, inside Amber's canon rule): in a dance BATTLE only the confirmed adult women twerk; in
+// FREESTYLE any confirmed adult can. Never anyone under 18 or with an unconfirmed age.
+export function danceListFor(id, mode = 'freestyle') {
   const adult = (LIB.man.sets.sports_celebrate || {}).adultOnly || { clips: ['dancing_twerk'], ids: [] };
-  return DANCES.filter(([clip]) => LIB.man.clips[clip] && (!NICO_ONLY.test(clip) || id === 'nico') && (!adult.clips.includes(clip) || adult.ids.includes(id)));
+  const may = adult.ids.includes(id) || (mode !== 'battle' && (adult.menIds || []).includes(id));
+  return DANCES.filter(([clip]) => LIB.man.clips[clip] && (!NICO_ONLY.test(clip) || id === 'nico') && (!adult.clips.includes(clip) || may));
 }
+export { DANCES };
 export function start(root, opts = {}) {
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});
@@ -89,9 +93,9 @@ export function start(root, opts = {}) {
     ctx.list = danceListFor(dancer.id);
     ctx.anim = dancer.noRig ? null : new AnimGraph(dancer.model, 'dance_studio', {});
     // the dance set replaces the fighter set; AnimGraph fills its own set in a loadLibrary().then, so ours goes in after it
-    // (assigning it straight away was overwritten a microtask later: the dancer stood still)
+    // (assigning it straight away was overwritten a microtask later: the dancer stood still on the select pose)
     const own = { idle: 'idle', danceA: null, danceB: null };
-    if (ctx.anim) { const g = ctx.anim; g.base = g.set = own; loadLibrary().then(() => { if (ctx && ctx.anim === g) g.base = g.set = own; }); }
+    if (ctx.anim) { const g = ctx.anim; g.base = g.set = own; loadLibrary().then(() => { if (ctx && ctx.anim === g) { own.danceA = own.danceA || (g.base && g.base.danceA) || null; g.base = g.set = own; } }); }
     ctx.list.forEach(([clip]) => { const C = LIB.man.clips[clip]; if (C) loadSource(C.src); });   // warm every take for instant switching
     loadSource(LIB.man.clips.idle.src);
     fillDances(); ui.status.textContent = fmt('idle');

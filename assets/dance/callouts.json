@@ -1,0 +1,21 @@
+{
+  "_readme": "Rhythm Game call-outs - Aaron's list (2026-12-12). Text on screen only, never spoken. 'mature' lines are hidden when Clean call-outs is on (setup screen). Edit freely: 'when' says what triggers a line.",
+  "good": [
+    { "text": "I see you", "when": "combo 10" },
+    { "text": "Go crazy", "when": "combo 25" },
+    { "text": "Perfect", "when": "4 PERFECTs in a row" },
+    { "text": "Hit that sh**", "when": "combo 50", "mature": true },
+    { "text": "Period", "when": "full combo / combo 100" },
+    { "text": "Clutch", "when": "back on beat after the dancer stopped or got confused" }
+  ],
+  "bad": [
+    { "text": "What happened?", "when": "a few misses (?)" },
+    { "text": "Is you cool?", "when": "a few misses (?)" },
+    { "text": "Ayooo", "when": "a few misses (?)" },
+    { "text": "What are those?", "when": "a few misses (?)" },
+    { "text": "Nah, that ain't it", "when": "a bunch of misses (!)" },
+    { "text": "What the", "when": "a bunch of misses (!)" },
+    { "text": "What is you doing?", "when": "dancer stops and folds arms" },
+    { "text": "F*** is you doing?!", "when": "dancer stops and folds arms", "mature": true }
+  ]
+}

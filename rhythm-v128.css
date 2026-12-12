@@ -1,0 +1,37 @@
+/* v1.28 Dance Studio - Dance Battle (the arrow game) */
+.cwr-root { position: absolute; inset: 0; }
+.cwr-root > canvas { position: absolute; inset: 0; display: block; }
+.cwr-root canvas.cwr-hw { z-index: 2; touch-action: none; }
+.cwr-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; color: #f2ebe0; }
+.cwr-top { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); text-align: center; }
+.cwr-song { font: 700 14px Cinzel, Georgia, serif; letter-spacing: .08em; color: #ffe3b0; text-shadow: 0 2px 6px #000; }
+.cwr-status { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); font: 700 clamp(16px, 2.4vw, 24px) Cinzel, Georgia, serif; text-shadow: 0 2px 8px #000; text-align: center; }
+.cwr-prog { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.08); }
+.cwr-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff6ac8, #ffd56a); }
+.cwr-keys { position: absolute; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); font: 12px system-ui, sans-serif; opacity: .6; white-space: nowrap; }
+.cwr-bubble { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; opacity: 0; font: 900 54px/1 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 0 6px #000, 0 3px 0 #000; transition: opacity .15s; }
+.cwr-bubble.on { opacity: 1; animation: cwr-pop .35s ease-out; }
+.cwr-bubble.q { color: #ffe36a; } .cwr-bubble.bang { color: #ff5a5a; } .cwr-bubble.fold { color: #ddd; font-size: 40px; }
+@keyframes cwr-pop { 0% { transform-origin: 50% 100%; scale: .3; } 70% { scale: 1.2; } 100% { scale: 1; } }
+.cwr-call { position: absolute; top: 18%; z-index: 5; pointer-events: none; opacity: 0; font: 900 clamp(22px, 4vw, 46px) Cinzel, Georgia, serif; letter-spacing: .02em; text-shadow: 0 0 10px #000, 0 3px 0 #000; transition: opacity .2s, transform .2s; transform: scale(.8); white-space: nowrap; }
+.cwr-call0 { left: 50%; translate: -50% 0; } .cwr-root:has(.cwr-call1) .cwr-call0 { left: 30%; } .cwr-call1 { left: 70%; translate: -50% 0; }
+.cwr-call.on { opacity: 1; transform: scale(1) rotate(-3deg); }
+.cwr-call.good { color: #ffd56a; } .cwr-call.bad { color: #ff6a6a; }
+.cwr-menu { position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(5, 3, 8, .72); color: #f2ebe0; padding: 20px; }
+.cwr-menu h2 { font: 700 clamp(26px, 5vw, 48px) Cinzel, Georgia, serif; color: #ffe3b0; margin: 0 0 8px; text-align: center; }
+.cwr-menu button { min-width: 220px; padding: 12px 18px; border: 1px solid rgba(233, 201, 138, .5); background: rgba(10, 8, 12, .85); color: #f2ebe0; font: 700 16px Cinzel, Georgia, serif; cursor: pointer; }
+.cwr-menu button.primary, .cwr-menu button:focus-visible { border-color: #ff6ac8; background: linear-gradient(180deg, #5b0f2f, #2a0718); outline: none; }
+.cwr-res { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
+.cwr-card { min-width: 230px; padding: 14px 18px; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .85); font: 15px/1.6 system-ui, sans-serif; position: relative; }
+.cwr-card h3 { font: 700 15px Cinzel, Georgia, serif; color: #ffd56a; margin: 0 0 6px; padding-right: 54px; }
+.cwr-card .g { position: absolute; top: 8px; right: 12px; font: 900 40px Cinzel, Georgia, serif; color: #ff6ac8; }
+.cwr-card .cnt { font-size: 12px; opacity: .75; }
+/* setup additions */
+.cwd-players, .cwd-diffs { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; align-items: center; }
+.cwd-players button, .cwd-diffs button { padding: 8px 14px; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .7); color: #e8dcc6; font: 700 13px Cinzel, Georgia, serif; cursor: pointer; }
+.cwd-players button.on, .cwd-diffs button.on { background: linear-gradient(180deg, #5b0f2f, #2a0718); border-color: #ff6ac8; color: #fff; }
+.cwd-diffs span { font: 700 12px Cinzel, Georgia, serif; letter-spacing: .15em; color: #ff6ac8; min-width: 34px; }
+.cwd-card .slot { position: absolute; top: 6px; left: 6px; padding: 2px 7px; background: #ff6ac8; color: #1a0610; font: 800 12px system-ui, sans-serif; border-radius: 3px; }
+.cwd-card { position: relative; }
+.cwd-clean { display: flex; gap: 8px; align-items: center; font: 14px system-ui, sans-serif; margin: 10px 0; }
+.cwd-rhythm-only { display: none; } .dance-screen.rhythm .cwd-rhythm-only { display: flex; } .dance-screen.rhythm .cwd-own { display: none; }

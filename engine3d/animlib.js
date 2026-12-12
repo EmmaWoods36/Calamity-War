@@ -183,6 +183,21 @@ function curlFingers(T, s, kind) {
 }
 
 // drive the model's rigged body (model.userData.glb) from a DirPose
+const _fw = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: new THREE.Vector3(), r: new THREE.Vector3(), d: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), g: new THREE.Vector3(),
+  H: new THREE.Vector3(), K: new THREE.Vector3(), A: new THREE.Vector3(), u: new THREE.Vector3(), w: new THREE.Vector3(), ft: new THREE.Vector3() };
+// two-bone leg IK: thigh -> shin -> ankle onto T, the knee bending toward `fwd`; the foot keeps its world direction
+export function legIK(th, sh, ft, T, fwd) {
+  const { H, K, A, u, w } = _fw; th.getWorldPosition(H); sh.getWorldPosition(K); ft.getWorldPosition(A);
+  const toe = ft.children.find(o => o.isBone); const toeDir = toe ? toe.getWorldPosition(_fw.ft).sub(A).normalize().clone() : null;
+  const l1 = H.distanceTo(K), l2 = K.distanceTo(A); if (l1 < 1e-4 || l2 < 1e-4) return;
+  u.copy(T).sub(H); const dist = Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, u.length())); u.normalize();
+  w.copy(fwd).addScaledVector(u, -fwd.dot(u)); if (w.lengthSq() < 1e-6) w.set(0, 0, 1); w.normalize();
+  const cosA = Math.max(-1, Math.min(1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist))), sinA = Math.sqrt(1 - cosA * cosA);
+  const knee = K.copy(H).addScaledVector(u, l1 * cosA).addScaledVector(w, l1 * sinA);
+  aim(th, sh, A.copy(knee).sub(H)); sh.getWorldPosition(K);
+  aim(sh, ft, A.copy(H).addScaledVector(u, dist).sub(K));
+  if (toe && toeDir) aim(ft, toe, toeDir);
+}
 export function applyDirPose(model, P, followWeapons) {
   const G = model.userData.glb; if (!G) return;
   const T = prep(model), J = T.J;

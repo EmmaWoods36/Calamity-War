@@ -2474,7 +2474,12 @@
      "baburu",
      "esther"
     ],
-    "rule": "Never for anyone under 18 or with an unconfirmed age. Confirmed by Amber 2026-12-11: Semuda, Baburu, Esther. Miwa, Rose, Mahje pending Aaron."
+    "rule": "Never for anyone under 18 or with an unconfirmed age. Women confirmed: Semuda, Baburu, Esther (Amber 2026-12-11). Rikku REMOVED 2026-12-12: Aaron's encyclopedia lists her as 12, which conflicts with the older sheet (18), so she counts as unconfirmed. Aaron 2026-12-12: Dance battles (VS) - only the adult women twerk; Freestyle - adults of any gender (menIds: confirmed adult men). Miwa, Rose, Mahje and the estimated ages (Adrian, Malachai, Roger, Dammo, Goro, Nikki) pending confirmation.",
+    "menIds": [
+     "mammon",
+     "diastre",
+     "raijin"
+    ]
    },
    "victory": [
     "hip_hop_dancing",
