@@ -534,9 +534,9 @@
       story_ominous: './assets/audio/music/story_ominous_choir.m4a', story_cool: './assets/audio/music/story_cool_newer_groove.m4a',
       story_smooth: './assets/audio/music/story_smooth_ampm_salsa_rap.m4a', story_emotional: './assets/audio/music/story_emotional_get_well_soon.m4a',
       story_touching: './assets/audio/music/story_touching_the_spot.m4a',
-      // Aaron's fight music - one picked at random for every fight and every Calamity Sports match (Storm still to come)
+      // Aaron's fight music - one picked at random for every fight and every Calamity Sports match
       battle: ['./assets/audio/music/fight_whooohoowhooooh.m4a', './assets/audio/music/fight_hit.m4a', './assets/audio/music/fight_misunderstood.m4a',
-        './assets/audio/music/fight_hood_rat_bass.m4a', './assets/audio/music/fight_tell_kinn.m4a']
+        './assets/audio/music/fight_hood_rat_bass.m4a', './assets/audio/music/fight_tell_kinn.m4a', './assets/audio/music/fight_storm.m4a']
     },
     sfx: {
       menuCursor: './assets/audio/sfx/menu_cursor.wav',
