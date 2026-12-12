@@ -11,7 +11,8 @@
 //   - dances that are suggestive play only for confirmed adult women (sports_celebrate.adultOnly in the library)
 //   - the capoeira pack is Nico's only; magic / spell clips are Semuda's and are not dances anyway
 import * as THREE from 'three';
-import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
+import { pixelRatioFor, applyShadows, sportsTier, kitQualityFor } from '../perf.js';
+import { setKitQuality } from '../stagekit.js';
 import { meshIndexReady } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
@@ -56,11 +57,13 @@ export function start(root, opts = {}) {
   root.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#07060a');
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 260);
+  setKitQuality(kitQualityFor(sportsTier()));   // v1.27.12 (Aaron: Freestyle lagged) lighter grass / rocks on the dance stage; fights set their own
   const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true; }, opts.stage?.id || 'forest');
   // show lights: a warm key spot on the dancer and two coloured rims that can drift (Stage lights toggle)
   const spot = new THREE.SpotLight('#fff0dc', 30, 18, .5, .6, 1.4); spot.position.set(0, 7.5, 3.5); spot.target.position.set(0, 1, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
   scene.add(spot, spot.target);
   const rimA = new THREE.PointLight('#ff3aa5', 14, 9, 1.6), rimB = new THREE.PointLight('#3a8cff', 14, 9, 1.6); rimA.position.set(-2.4, 2.4, -1.6); rimB.position.set(2.4, 2.4, -1.6); scene.add(rimA, rimB);
+  applyShadows(renderer, scene, sportsTier());   // stage + spot shadow maps sized for the tier
   const dancer = makeAthlete(scene, opts.dancer || 'rai', 0);
   const ui = buildUI(root, opts);
   ctx = { root, renderer, scene, camera, stage, dancer, ui, opts, t: 0, last: performance.now(), raf: 0, stageReady: false, anim: null, list: [], cur: null, slot: 'danceA', el: 0, dur: 0,
