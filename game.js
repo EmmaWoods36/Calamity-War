@@ -527,10 +527,9 @@
   // The game still has procedural fallbacks, but these are the actual file-based SFX/music hooks.
   const audioSources = {
     music: {
-      title: './assets/audio/music/title_theme_loop_placeholder.wav',
-      battle: './assets/audio/music/battle_theme_loop_placeholder.wav',
-      stageSelect: './assets/audio/music/stage_select_loop_placeholder.wav',
-      training: './assets/audio/music/training_loop_placeholder.wav'
+      // v1.27.3 (Aaron): his own music only - every AI / synth placeholder is gone. Menus: "where do we go" (prod. by
+      // ampm). Fights, character / stage select, training and story are silent until his tracks arrive.
+      title: './assets/audio/music/main_menu_where_do_we_go.m4a'
     },
     sfx: {
       menuCursor: './assets/audio/sfx/menu_cursor.wav',
@@ -560,7 +559,7 @@
   let currentMusic = null;
   let currentMusicKey = null;
   let audioUnlocked = false;
-  let useProceduralMusic = true; // Use Web Audio synthesis when available
+  let useProceduralMusic = false; // v1.27.3: the synthesized placeholder themes are retired (Aaron: no AI / placeholder music)
 
   function audioVolume(multiplier = 1) {
     return Math.max(0, Math.min(1, (state.settings?.volume ?? 0.7) * multiplier));
@@ -651,13 +650,15 @@
     }
     if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'stageSelect';
     // All menu screens get the title/adventure theme
-    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission' || name === 'story') return 'title';
+    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission') return 'title';
+    if (name === 'story') return 'story';   // v1.27.3 Aaron has story-scene music coming: silent until it lands, not the menu song
     return null;
   }
 
   function updateMusicForScreen(name = state.screen) {
     const musicKey = musicForScreen(name);
     if (!musicKey) return;
+    if (!audioSources.music[musicKey]) { stopMusic(); return; }   // no track yet for this screen: silence, never a placeholder
     startMusic(musicKey);
   }
 
@@ -1610,7 +1611,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.2';
+  const CW_BUILD = 'v1.27.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -4992,7 +4993,7 @@
       onExit: () => showScreen('main')
     });
     const fightMusicKey = musicForScreen('fight');
-    startMusic(fightMusicKey);
+    if (audioSources.music[fightMusicKey]) startMusic(fightMusicKey); else stopMusic();
   }
 
   function handle3DResult(winner, o) {
@@ -5117,7 +5118,7 @@
     showScreen('fight');
     // Per-stage music: musicForScreen('fight') returns the stage ID for procedural music
     const fightMusicKey = musicForScreen('fight');
-    startMusic(fightMusicKey);
+    if (audioSources.music[fightMusicKey]) startMusic(fightMusicKey); else stopMusic();
     if (isTraining) flashMessage('TRAINING MODE\nInfinite health and meter.', 1300);
     updateRoundSplash();
     loop();
