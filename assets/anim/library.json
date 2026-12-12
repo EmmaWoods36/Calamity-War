@@ -741,6 +741,50 @@
   },
   "mx_dance_thriller_part_3": {
    "file": "clips/mixamo/dance/Thriller_Part_3.fbx"
+  },
+  "tm_serve_a": {
+   "file": "clips/tennis_mocap/tn_serve_a.glb",
+   "from": "Tennis-MoCap jgacosta_Servicio.bvh @11.04s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_smash_a": {
+   "file": "clips/tennis_mocap/tn_smash_a.glb",
+   "from": "Tennis-MoCap jgacosta_Remate.bvh @7.18s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_forehand_a": {
+   "file": "clips/tennis_mocap/tn_forehand_a.glb",
+   "from": "Tennis-MoCap jgacosta_Derecha.bvh @2.67s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_volley_fh_a": {
+   "file": "clips/tennis_mocap/tn_volley_fh_a.glb",
+   "from": "Tennis-MoCap jgacosta_VDerecha.bvh @2.73s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_backhand_a": {
+   "file": "clips/tennis_mocap/tn_backhand_a.glb",
+   "from": "Tennis-MoCap jgacosta_Reves.bvh @12.89s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_volley_bh_a": {
+   "file": "clips/tennis_mocap/tn_volley_bh_a.glb",
+   "from": "Tennis-MoCap jgacosta_VReves.bvh @2.18s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_serve_b": {
+   "file": "clips/tennis_mocap/tn_serve_b.glb",
+   "from": "Tennis-MoCap lvargas_Servicio_21seg.bvh @15.37s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_smash_b": {
+   "file": "clips/tennis_mocap/tn_smash_b.glb",
+   "from": "Tennis-MoCap lvargas_Remate.bvh @4.64s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_forehand_b": {
+   "file": "clips/tennis_mocap/tn_forehand_b.glb",
+   "from": "Tennis-MoCap lvargas_Derecha_7seg.bvh @3.00s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_volley_fh_b": {
+   "file": "clips/tennis_mocap/tn_volley_fh_b.glb",
+   "from": "Tennis-MoCap lvargas_VDerecha.bvh @10.53s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "tm_backhand_b": {
+   "file": "clips/tennis_mocap/tn_backhand_b.glb",
+   "from": "Tennis-MoCap lvargas_Reves.bvh @9.10s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
   }
  },
  "clips": {
@@ -2023,6 +2067,94 @@
    "src": "mx_dance_thriller_part_3",
    "clip": "mixamo.com",
    "note": "Calamity Sports celebration only"
+  },
+  "tn_serve_a": {
+   "src": "tm_serve_a",
+   "clip": "tn_serve_a",
+   "keys": {
+    "contact": 1.7
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_smash_a": {
+   "src": "tm_smash_a",
+   "clip": "tn_smash_a",
+   "keys": {
+    "contact": 1.2
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_forehand_a": {
+   "src": "tm_forehand_a",
+   "clip": "tn_forehand_a",
+   "keys": {
+    "contact": 0.85
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_volley_fh_a": {
+   "src": "tm_volley_fh_a",
+   "clip": "tn_volley_fh_a",
+   "keys": {
+    "contact": 0.6
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_backhand_a": {
+   "src": "tm_backhand_a",
+   "clip": "tn_backhand_a",
+   "keys": {
+    "contact": 0.85
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_volley_bh_a": {
+   "src": "tm_volley_bh_a",
+   "clip": "tn_volley_bh_a",
+   "keys": {
+    "contact": 0.6
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_serve_b": {
+   "src": "tm_serve_b",
+   "clip": "tn_serve_b",
+   "keys": {
+    "contact": 1.7
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_smash_b": {
+   "src": "tm_smash_b",
+   "clip": "tn_smash_b",
+   "keys": {
+    "contact": 1.2
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_forehand_b": {
+   "src": "tm_forehand_b",
+   "clip": "tn_forehand_b",
+   "keys": {
+    "contact": 0.85
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_volley_fh_b": {
+   "src": "tm_volley_fh_b",
+   "clip": "tn_volley_fh_b",
+   "keys": {
+    "contact": 0.6
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "tn_backhand_b": {
+   "src": "tm_backhand_b",
+   "clip": "tn_backhand_b",
+   "keys": {
+    "contact": 0.85
+   },
+   "note": "mocap tennis stroke; contact at keys.contact"
   }
  },
  "sets": {
@@ -2069,7 +2201,11 @@
    "anim:frontkick": "side_kick",
    "anim:sweep": "leg_sweep_2",
    "anim:power": "mutant_punch",
-   "anim:headbutt": "illegal_headbutt"
+   "anim:headbutt": "illegal_headbutt",
+   "tf_stir": "crouch_to_stand",
+   "tf_build": "taunt_1",
+   "tf_reveal": "victory",
+   "_tfNote": "v1.20b transformation beats (stir / build / reveal); first-pass picks, review with Amber/Aaron"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2586,6 +2722,34 @@
   "shanti": {
    "_note": "v1.18 Shanti (Control / Counter-Attacker): a high guard (idle_2) so she reads as the one waiting to counter; footwork and strikes from the mystic/default sets. No strut or catwalk walks (she is 15).",
    "idle": "idle_2"
+  },
+  "sports_tennis": {
+   "_note": "v1.21 Calamity Sports tennis: Tennis-MoCap strokes (two players a/b, picked in turn). Swing timing is driven by the game: the clip is scrubbed so keys.contact lands on the hit window.",
+   "serve": [
+    "tn_serve_a",
+    "tn_serve_b"
+   ],
+   "smash": [
+    "tn_smash_a",
+    "tn_smash_b"
+   ],
+   "forehand": [
+    "tn_forehand_a",
+    "tn_forehand_b"
+   ],
+   "backhand": [
+    "tn_backhand_a",
+    "tn_backhand_b"
+   ],
+   "volley_fh": [
+    "tn_volley_fh_a",
+    "tn_volley_fh_b"
+   ],
+   "volley_bh": [
+    "tn_volley_bh_a"
+   ],
+   "run": "adv_running",
+   "walk": "adv_walking"
   }
  },
  "_rules": {

@@ -17,6 +17,47 @@ const PANTS = ['#1e2230', '#2a2a30', '#3a4a6a', '#4a3a2a', '#1a1a1a', '#5a5a62',
 const SKIN = ['#3b2416', '#4a2c1a', '#5a3620', '#7a4a2a', '#9a6a44', '#b07a50', '#c89068', '#e0b090'];
 const HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#3a2416', '#5a3a1a', '#8a5a2a', '#c8a060', '#5a1a1a', '#1a1a2a'];
 const SHOES = ['#f0f0ea', '#1a1a1a', '#2a2a30', '#c8c8c0', '#3a2a1a'];
+// v1.20b (Amber: "the audience should have faces... same universe... 6-10 generic faces"): ten generic anime faces painted
+// once on canvases (features only, transparent, so they sit on every skin tone): big glossy eyes with lashes and a light
+// catch, simple brows, a nose tick, a mouth. Fans reuse them; no face belongs to a named character.
+const FACE_EYE = ['#3a2416', '#1a1410', '#5a3a1a', '#2a3a2a', '#3a2a4a', '#4a2a1a', '#1a1a2a', '#6a4a20', '#2a2016', '#3a3a44'];
+function faceTex(i) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round';
+  const ink = '#1a1012', iris = FACE_EYE[i % FACE_EYE.length], fem = [1, 6, 8].includes(i), ey = 126, ex = 44;
+  const eye = (side, kind) => { const x = 128 + side * ex;
+    if (kind === 'happy') { g.strokeStyle = ink; g.lineWidth = 7; g.beginPath(); g.arc(x, ey + 8, 15, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); return; }
+    const h = kind === 'narrow' ? 14 : kind === 'wide' ? 34 : 28, w = 25;
+    g.fillStyle = '#f6f2ec'; g.beginPath(); g.ellipse(x, ey, w, h, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = iris; g.beginPath(); g.ellipse(x + side * -2, ey + 2, w * .62, h * .82, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#0a0606'; g.beginPath(); g.ellipse(x + side * -2, ey + 3, w * .3, h * .42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x + side * -2 - 6, ey - h * .35, 4.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = ink; g.lineWidth = fem ? 8 : 6; g.beginPath(); g.ellipse(x, ey, w + 2, h + 1, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+    if (fem) { g.lineWidth = 4; g.beginPath(); g.moveTo(x + side * (w + 1), ey - h * .5); g.lineTo(x + side * (w + 9), ey - h * .8); g.stroke(); }
+    g.lineWidth = 2.5; g.beginPath(); g.ellipse(x, ey, w, h, 0, Math.PI * .2, Math.PI * .8); g.stroke(); };
+  const brow = (side, tilt, thick = 6, lift = 0) => { const x = 128 + side * ex; g.strokeStyle = ink; g.lineWidth = thick; g.beginPath(); g.moveTo(x - side * 18, ey - 38 - lift + tilt); g.lineTo(x + side * 18, ey - 42 - lift - tilt); g.stroke(); };
+  const nose = () => { g.strokeStyle = 'rgba(40,20,16,.55)'; g.lineWidth = 4; g.beginPath(); g.moveTo(130, 156); g.lineTo(124, 168); g.stroke(); };
+  const mouth = kind => { g.strokeStyle = ink; g.fillStyle = '#5a1a1e'; g.lineWidth = 5; g.beginPath();
+    if (kind === 'smile') { g.arc(128, 178, 18, Math.PI * .15, Math.PI * .85); g.stroke(); }
+    else if (kind === 'open') { g.ellipse(128, 192, 14, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    else if (kind === 'grin') { g.moveTo(106, 184); g.quadraticCurveTo(128, 206, 150, 184); g.closePath(); g.fillStyle = '#f6f2ec'; g.fill(); g.stroke(); }
+    else if (kind === 'smirk') { g.moveTo(112, 190); g.quadraticCurveTo(132, 192, 146, 182); g.stroke(); }
+    else { g.moveTo(114, 190); g.lineTo(142, 190); g.stroke(); } };
+  const F = [
+    () => { brow(-1, 0); brow(1, 0); eye(-1); eye(1); nose(); mouth('flat'); },                                   // calm
+    () => { brow(-1, -2, 4, 4); brow(1, -2, 4, 4); eye(-1, 'wide'); eye(1, 'wide'); nose(); mouth('smile'); },       // bright smile
+    () => { brow(-1, -4, 6, 8); brow(1, -4, 6, 8); eye(-1, 'wide'); eye(1, 'wide'); nose(); mouth('open'); },        // excited
+    () => { brow(-1, 3); brow(1, 3); eye(-1, 'narrow'); eye(1, 'narrow'); nose(); mouth('smirk'); },                 // cool
+    () => { brow(-1, 0); brow(1, 0); eye(-1); eye(1); g.strokeStyle = '#2a2a30'; g.lineWidth = 5; [-1, 1].forEach(sd => { g.beginPath(); g.arc(128 + sd * ex, ey, 30, 0, Math.PI * 2); g.stroke(); }); g.beginPath(); g.moveTo(112, ey - 4); g.lineTo(144, ey - 4); g.stroke(); nose(); mouth('smile'); },   // glasses
+    () => { brow(-1, 2, 11); brow(1, 2, 11); eye(-1, 'narrow'); eye(1, 'narrow'); nose(); g.fillStyle = '#2a1c16'; g.beginPath(); g.ellipse(128, 178, 30, 9, 0, 0, Math.PI * 2); g.fill(); mouth('flat'); },   // older, moustache
+    () => { brow(-1, -2, 4, 6); brow(1, -2, 4, 6); eye(-1, 'happy'); eye(1, 'happy'); nose(); mouth('open'); g.fillStyle = 'rgba(230,90,100,.35)'; [-1, 1].forEach(sd => { g.beginPath(); g.ellipse(128 + sd * 58, 160, 18, 9, 0, 0, Math.PI * 2); g.fill(); }); },   // cheering, blush
+    () => { brow(-1, 6, 7); brow(1, 6, 7); eye(-1); eye(1); nose(); mouth('grin'); },                                 // fired up
+    () => { brow(-1, -1, 4, 4); brow(1, -1, 4, 4); eye(-1, 'wide'); eye(1, 'wide'); nose(); mouth('smile'); g.fillStyle = 'rgba(120,60,30,.5)'; for (let k = 0; k < 10; k++) { const sd = k % 2 ? 1 : -1; g.beginPath(); g.arc(128 + sd * (40 + (k * 7) % 26), 150 + (k * 5) % 14, 2.6, 0, 7); g.fill(); } },   // freckles
+    () => { brow(-1, 1, 8); brow(1, 1, 8); eye(-1); eye(1); nose(); mouth('smirk'); g.fillStyle = 'rgba(30,20,16,.28)'; g.beginPath(); g.ellipse(128, 200, 52, 34, 0, 0, Math.PI); g.fill(); }   // stubble
+  ];
+  F[i % F.length]();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const NFACES = 10;
 export function makeCrowd(scene, seats, opts = {}) {
   const on = opts.on !== false, lite = opts.quality === 'low', n = on ? (lite ? Math.ceil(seats.length / 2) : seats.length) : 0;
   const group = new THREE.Group(); group.name = 'crowd'; scene.add(group);
@@ -25,32 +66,41 @@ export function makeCrowd(scene, seats, opts = {}) {
   // unit parts: segments are built along +Y from the origin (scaled to length), so a part is placed by its start point and direction
   const seg = (r, sides = 7) => { const g = new THREE.CylinderGeometry(r * .9, r, 1, sides, 1); g.translate(0, .5, 0); return g; };
   const torsoG = new THREE.CylinderGeometry(.15, .12, 1, 8, 1); torsoG.translate(0, .5, 0); torsoG.scale(1, 1, .62);
-  const pelvisG = new THREE.BoxGeometry(.3, .16, .2), headG = new THREE.SphereGeometry(.105, 12, 10); headG.scale(1, 1.12, 1.05);
-  const hairCapG = new THREE.SphereGeometry(.112, 12, 8, 0, Math.PI * 2, 0, Math.PI * .58); hairCapG.scale(1, 1.08, 1.08);
-  const afroG = new THREE.SphereGeometry(.145, 12, 10), handG = new THREE.SphereGeometry(.038, 8, 6), shoeG = new THREE.BoxGeometry(.1, .07, .22); shoeG.translate(0, .035, .04);
+  const pelvisG = new THREE.BoxGeometry(.3, .16, .2), headG = new THREE.SphereGeometry(.118, 14, 12); headG.scale(1, 1.12, 1.05);
+  const hairCapG = new THREE.SphereGeometry(.126, 14, 8, 0, Math.PI * 2, 0, Math.PI * .5); hairCapG.scale(1, 1.08, 1.08);
+  const longG = new THREE.BoxGeometry(.23, .28, .06); longG.translate(0, -.08, -.095);                       // long hair falling behind
+  const ponyG = new THREE.SphereGeometry(.05, 8, 6); ponyG.scale(1, 1.6, 1); ponyG.translate(0, -.03, -.155);   // ponytail
+  const earG = new THREE.SphereGeometry(.022, 6, 5); earG.scale(.6, 1, .8);
+  // a face plane bent around the front of the head (features only; the head's skin shows through)
+  const faceG = new THREE.PlaneGeometry(.2, .2, 10, 10); { const fp = faceG.attributes.position; for (let k = 0; k < fp.count; k++) { const x = fp.getX(k), y = fp.getY(k) / 1.12; fp.setZ(k, Math.sqrt(Math.max(0, .121 * .121 - x * x - y * y * .35)) * 1.05 + .004); } faceG.computeVertexNormals(); }
+  const afroG = new THREE.SphereGeometry(.16, 12, 10), handG = new THREE.SphereGeometry(.038, 8, 6), shoeG = new THREE.BoxGeometry(.1, .07, .22); shoeG.translate(0, .035, .04);
   const mat = r => new THREE.MeshStandardMaterial({ roughness: r });
   const P = {   // part meshes
     pelvis: [pelvisG, 1, .85], torso: [torsoG, 1, .85], neck: [seg(.045), 1, .7], head: [headG, 1, .6], hair: [hairCapG, 1, .8], afro: [afroG, 1, .9],
+    long: [longG, 1, .8], pony: [ponyG, 1, .8], ear: [earG, 2, .7],
     ua: [seg(.052), 2, .85], fa: [seg(.044), 2, .8], hand: [handG, 2, .7], th: [seg(.075), 2, .85], sh: [seg(.058), 2, .85], shoe: [shoeG, 2, .7]
   };
   const M = {}; for (const k in P) { const [g, per, r] = P[k]; const m = new THREE.InstancedMesh(g, mat(r), n * per); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; group.add(m); M[k] = m; }
   const c = new THREE.Color(), pick = (a, i, k) => a[(i * k + (i >> 3)) % a.length];
   const fans = fansSeats.map((s, i) => {
     const shirt = pick(SHIRTS, i, 7), pants = pick(PANTS, i, 5), skin = pick(SKIN, i, 3), hair = pick(HAIR, i, 11), shoes = pick(SHOES, i, 13);
-    const style = (i * 17 + 3) % 10 < 2 ? 'afro' : (i * 13) % 10 < 1 ? 'bald' : 'cap', longSleeve = (i * 7) % 10 < 4, size = .92 + ((i * 29) % 17) / 100;
+    const r10 = (i * 17 + 3) % 20, style = r10 < 3 ? 'afro' : r10 < 5 ? 'bald' : r10 < 9 ? 'long' : r10 < 12 ? 'pony' : 'cap', face = (i * 7 + (i >> 2)) % NFACES, longSleeve = (i * 7) % 10 < 4, size = .92 + ((i * 29) % 17) / 100;
     const set = (k, j, col) => M[k].setColorAt(j, c.set(col));
-    set('pelvis', i, pants); set('torso', i, shirt); set('neck', i, skin); set('head', i, skin); set('hair', i, hair); set('afro', i, hair);
+    set('pelvis', i, pants); set('torso', i, shirt); set('neck', i, skin); set('head', i, skin); set('hair', i, hair); set('afro', i, hair); set('long', i, hair); set('pony', i, hair); set('ear', i * 2, skin); set('ear', i * 2 + 1, skin);
     for (const sd of [0, 1]) { set('ua', i * 2 + sd, shirt); set('fa', i * 2 + sd, longSleeve ? shirt : skin); set('hand', i * 2 + sd, skin); set('th', i * 2 + sd, pants); set('sh', i * 2 + sd, pants); set('shoe', i * 2 + sd, shoes); }
-    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw || 0, ph: Math.random() * 6.28, rate: .6 + Math.random() * .8, size, style, lift: 0, arms: 0, lean: 0, want: 0, delay: 0, kind: '', kindNow: '', hold: 0 };
+    return { x: s.x, y: s.y, z: s.z, yaw: s.yaw || 0, ph: Math.random() * 6.28, rate: .6 + Math.random() * .8, size, style, face, fi: 0, lift: 0, arms: 0, lean: 0, want: 0, delay: 0, kind: '', kindNow: '', hold: 0 };
   });
   for (const k in M) if (M[k].instanceColor) M[k].instanceColor.needsUpdate = true;
+  const FM = []; for (let k = 0; k < NFACES; k++) { const who = fans.filter(f => f.face === k); who.forEach((f, j) => f.fi = j);
+    const fm = new THREE.InstancedMesh(faceG, new THREE.MeshLambertMaterial({ map: faceTex(k), transparent: true, alphaTest: .35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), Math.max(1, who.length));
+    fm.count = who.length; fm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); fm.frustumCulled = false; fm.renderOrder = 2; group.add(fm); FM.push(fm); }
   const mtx = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1), S0 = new THREE.Vector3(), sc = new THREE.Vector3();
   const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), E = new THREE.Euler();
   let t = 0;
   // world point from fan-local (x right, y up, z forward toward the court)
   const W = (f, lx, ly, lz, out) => { const s = Math.sin(f.yaw), co = Math.cos(f.yaw); return out.set(f.x + (co * lx + s * lz) * f.size, f.y + ly * f.size, f.z + (-s * lx + co * lz) * f.size); };
   const putSeg = (k, j, from, to, thick = 1) => { d.subVectors(to, from); const L = d.length(); if (L < 1e-4) { mtx.compose(from, Q.identity(), S0); M[k].setMatrixAt(j, mtx); return; } Q.setFromUnitVectors(Y, d.multiplyScalar(1 / L)); mtx.compose(from, Q, sc.set(thick, L, thick)); M[k].setMatrixAt(j, mtx); };
-  const putAt = (k, j, p, yaw = 0, pitch = 0, s = 1) => { E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); mtx.compose(p, Q, sc.set(s, s, s)); M[k].setMatrixAt(j, mtx); };
+  const putAt = (k, j, p, yaw = 0, pitch = 0, s = 1) => { E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); mtx.compose(p, Q, sc.set(s, s, s)); if (k) M[k].setMatrixAt(j, mtx); };
   const hip = new THREE.Vector3(), neck = new THREE.Vector3(), headP = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3(), hd = new THREE.Vector3(), kn = new THREE.Vector3(), an = new THREE.Vector3(), hp = new THREE.Vector3();
   function update(dt) {
     t += dt;
@@ -72,11 +122,15 @@ export function makeCrowd(scene, seats, opts = {}) {
       W(f, 0, hy + tl * Math.cos(lean), -.02 + L * .1 + tl * Math.sin(lean), neck);
       putSeg('torso', i, hip, neck);
       W(f, 0, hy + (tl + .07) * Math.cos(lean), -.02 + L * .1 + (tl + .07) * Math.sin(lean), headP); putSeg('neck', i, neck, headP, 1);
-      W(f, 0, hy + (tl + .17) * Math.cos(lean), -.02 + L * .1 + (tl + .17) * Math.sin(lean) + .01, headP);
-      putAt('head', i, headP, f.yaw + Math.sin(t * .4 + f.ph) * .25, -lean * .5);
-      if (f.style === 'afro') { putAt('afro', i, hp.copy(headP).add(a.set(0, .045 * f.size, -.015 * f.size)), f.yaw); putAt('hair', i, headP, 0, 0, 0); }
-      else if (f.style === 'bald') { putAt('hair', i, headP, 0, 0, 0); putAt('afro', i, headP, 0, 0, 0); }
-      else { putAt('hair', i, hp.copy(headP).add(a.set(0, .012 * f.size, -.008 * f.size)), f.yaw, -.15); putAt('afro', i, headP, 0, 0, 0); }
+      W(f, 0, hy + (tl + .19) * Math.cos(lean), -.02 + L * .1 + (tl + .19) * Math.sin(lean) + .01, headP);
+      const hyaw = f.yaw + Math.sin(t * .4 + f.ph) * .25 + (act === 'gasp' ? 0 : 0), hpit = -lean * .5 + (act === 'cheer' ? -.25 : 0);
+      putAt('head', i, headP, hyaw, hpit);
+      const HQ = Q.setFromEuler(E.set(hpit, hyaw, 0, 'YXZ')).clone(), off = (x, y, z) => a.set(x, y, z).applyQuaternion(HQ).add(headP);
+      if (f.style === 'afro') { putAt('afro', i, off(0, .06, -.05), hyaw, hpit); putAt('hair', i, headP, 0, 0, 0); }
+      else { putAt('hair', i, off(0, .022, -.016), hyaw, hpit - .32, f.style === 'bald' ? 0 : 1); putAt('afro', i, headP, 0, 0, 0); }
+      putAt('long', i, headP, hyaw, hpit, f.style === 'long' ? 1 : 0); putAt('pony', i, headP, hyaw, hpit, f.style === 'pony' ? 1 : 0);
+      for (const sd of [-1, 1]) putAt('ear', i * 2 + (sd > 0 ? 1 : 0), off(sd * .115, -.008, -.008), hyaw, hpit);
+      mtx.compose(headP, HQ, sc.set(1, 1, 1)); FM[f.face].setMatrixAt(f.fi, mtx);
       // arms: rest (forearms on the knees) -> cheer (both up) / gasp (hands to the head) / ooh (half raised)
       const A = f.arms, gasp = act === 'gasp' || (f.kindNow === 'gasp' && f.arms > .05);
       for (const sd of [-1, 1]) { const j = i * 2 + (sd > 0 ? 1 : 0);
@@ -91,6 +145,7 @@ export function makeCrowd(scene, seats, opts = {}) {
         putSeg('ua', j, sh, el); putSeg('fa', j, el, hd); putAt('hand', j, hd, f.yaw); }
     });
     for (const k in M) M[k].instanceMatrix.needsUpdate = true;
+    FM.forEach(fm => fm.instanceMatrix.needsUpdate = true);
   }
   // a reaction ripples out from where it happened (nearest fans first)
   function react(kind, at, len = kind === 'cheer' ? 1.8 : 1.4) {

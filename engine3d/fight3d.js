@@ -1196,8 +1196,9 @@ function moveFX(f, m, mv, fs, s, i) {
   if (transforming) {
     const u = Math.min(1, f.mf / fs[0]), chest = _l.set(f.x, f.y + f.H * .6, f.z);
     const rel = f.mf >= fs[0];
-    fx.pillar(key, _c.set(f.x, 0, f.z), art ? '#b0102a' : col, f.H * 2.4 + 2, .5 + f.H * .18, rel ? 1.15 : u < .35 ? u * 1.2 : .42 + u * .45);
-    if (!rel) {
+    const seq = ctx.tfScene && ctx.tfScene.s === f.side;   // v1.20b the animated sequence draws its own build-up
+    fx.pillar(key, _c.set(f.x, 0, f.z), art ? '#b0102a' : col, f.H * 2.4 + 2, .5 + f.H * .18, seq ? .12 : rel ? 1.15 : u < .35 ? u * 1.2 : .42 + u * .45);
+    if (!rel && !seq) {
       if (Math.random() < .6) fx.converge(chest, u > .7 && Math.random() < .25 ? '#ffffff' : col, 1 + Math.floor(u * 3), 2.4 - u, .4, .05 + u * .03);
       if (Math.random() < .25 + u * .5) fx.bolt(_b.set(f.x + (Math.random() - .5) * .5, f.y + Math.random() * f.H, f.z + (Math.random() - .5) * .5), _c.set(f.x + (Math.random() - .5) * 2.4, f.y + Math.random() * f.H * 1.3, f.z + (Math.random() - .5) * 2.4), art ? (Math.random() < .5 ? '#ff2030' : '#3a0010') : Math.random() < .3 ? '#ffffff' : col, .1, .35);
       if (f.mf % 16 === 1 && prevMf !== f.mf) fx.crack(_b.set(f.x, 0, f.z), col, 1.6 + u * 2.4, .7);
@@ -1445,51 +1446,74 @@ function transformSteam(m, f, dt) {
 let TF_SCENES = null;
 fetch(new URL('../assets/transform_scenes/scenes.json', import.meta.url)).then(r => r.ok ? r.json() : null).then(j => { TF_SCENES = j || {}; }).catch(() => { TF_SCENES = {}; });
 const tfPanelUrl = (id, i) => new URL(`../assets/transform_scenes/${id}/p${i}.webp`, import.meta.url).href;
-function preloadTfScenes(teams) {
+function preloadTfScenes(teams) { return;   // v1.20b panels are not shown in the fight (kept in assets/transform_scenes for reference)
+
   if (!TF_SCENES) return;
   for (const id of teams.flat()) { const k = KITS[id]; if (!k) continue;
     for (const st of (k.transformStages || (k.transform ? [k.transform] : []))) { const sc = TF_SCENES[st.id]; if (sc) for (let i = 1; i <= sc.panels; i++) { const im = new Image(); im.src = tfPanelUrl(st.id, i); } } }
 }
+// v1.20b animated transformation sequences (Amber: "just animate it" - no manga panels on screen). Aaron's pages set the
+// beats, played by the 3D fighter: STIR (head down, the eyes start to glow), BUILD (the form's aura pulls in around the
+// body, bolts crackle, the floor cracks, black steam rises off dark forms, the camera rumbles), BURST (the real
+// transformation fires and the model changes), REVEAL (the full figure from low, the new form's title). Colours come from
+// each form's own kit visual (eyes / aura / vapor); body motion from library clips under the tf_stir / tf_build /
+// tf_reveal keys (assets/anim/library.json). The whole sequence the first time a form appears in a match, a short build
+// and the burst on repeats. J / K / 1 / 2 / Enter skips to the burst. Online play keeps the plain transformation.
+const _tfC = new THREE.Color(), _tfV = new THREE.Vector3();
 function startTfScene(e) {
-  const c = ctx; if (!c || c.net || !TF_SCENES || !e.id || !TF_SCENES[e.id] || c.cfg.tfScenes === false) return false;
-  const sc = TF_SCENES[e.id], seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
-  const panels = full ? Array.from({ length: sc.panels }, (_, i) => i + 1) : [sc.panels];
-  let el = c.root.querySelector('.cw3d-tfscene');
-  if (!el) { el = document.createElement('div'); el.className = 'cw3d-tfscene'; el.innerHTML = '<div class="pn"><img alt=""></div><div class="skip">J / K · skip</div>'; c.root.appendChild(el); }
-  el.classList.add('on'); el.classList.toggle('short', !full);
-  c.tfScene = { s: e.s, id: e.id, sc, panels, i: -1, t: 0, per: .9, last: 1.7, released: false, color: e.color };
+  const c = ctx; if (!c || c.net || !e.id || c.cfg.tfAnim === false) return false;
+  const f = c.sim.f(e.s), st = f.tfNext || {}, vis = st.visual || {};
+  const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
+  const T = full ? { stir: 1.3, build: 1.7, reveal: 1.5 } : { stir: 0, build: .6, reveal: 1.1 };
+  c.tfScene = { s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
+    eyes: vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
   c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 };
-  c.hud.speed.classList.add('on'); c.vignette = 1; c.audio.play('charge', 1, .55);
+  c.vignette = 1; c.audio.play('charge', 1, .45); c.hud.speed.classList.add('on');
   return true;
 }
-function tfSceneSkip() { const q = ctx && ctx.tfScene; if (q && q.i < q.panels.length - 1) { q.t = q.per * (q.panels.length - 1); } }
+function tfSceneSkip() { const q = ctx && ctx.tfScene; if (q && q.t < q.burst) q.t = q.burst; }
+// two small glints where the eyes are (from the head bone, scaled by the body), brightening through the build
+function tfEyes(m, f, col, k) {
+  const c = ctx; let E = c.tfEyeFx;
+  if (!E) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
+    E = c.tfEyeFx = [0, 1].map(() => { const sp = new THREE.Sprite(mat.clone()); sp.renderOrder = 20; c.scene.add(sp); return sp; }); }
+  const B = m && m.userData.glb && m.userData.glb.B, hb = B && B.head; if (!hb || k <= 0) { E.forEach(sp => sp.visible = false); return; }
+  const sc = (f.H || 1.78) / 1.78, fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); hb.getWorldPosition(_tfV);
+  E.forEach((sp, i) => { const side = (i ? 1 : -1) * .032 * sc; sp.visible = true; sp.material.color.set(col); sp.material.opacity = Math.min(1, k) * (.8 + Math.random() * .2);
+    sp.position.set(_tfV.x + fx2 * .085 * sc + fz2 * side, _tfV.y + .07 * sc, _tfV.z + fz2 * .085 * sc - fx2 * side); sp.scale.setScalar((.028 + k * .022) * sc); });
+}
 function updateTfScene(dt) {
   const c = ctx, q = c.tfScene; if (!q) return;
   q.t += dt;
-  const n = q.panels.length, endT = q.per * (n - 1) + q.last, i = Math.min(n - 1, Math.floor(q.t / q.per));
-  const el = c.root.querySelector('.cw3d-tfscene'), f = c.sim.f(q.s);
-  if (i !== q.i) {
-    q.i = i; const img = el.querySelector('img'); img.src = tfPanelUrl(q.id, q.panels[i]);
-    const pn = el.querySelector('.pn'); pn.className = 'pn ' + (i === n - 1 ? 'final' : i % 2 ? 'r' : 'l');
-    c.camShake = Math.max(c.camShake, i === n - 1 ? .3 : .06); c.audio.play(i === n - 1 ? 'release' : 'whoosh', i === n - 1 ? 1 : .5, i === n - 1 ? .5 : .7 + i * .05);
-    if (i === n - 1) {
-      // the reveal: run the held transformation startup through (opponent frozen by the super freeze throughout), so the
-      // final panel lands on the real transformed model
-      for (let k = 0; k < 140 && !(f.transformT && f.tf && f.tf.id === q.id); k++) { c.sim.step([blankInput(), blankInput()]); handleEvents(c.sim.events.splice(0)); }   // (Level 2 from inside Level 1 too)
-      c.hud.doFlash(q.color || f.aura, .25);
+  const f = c.sim.f(q.s), m = c.models[q.s][c.sim.sides[q.s].active], fx = c.fx;
+  q.beat = q.t < q.T.stir ? 0 : q.t < q.burst ? 1 : 2; q.state = q.beat === 0 ? 'tf_stir' : q.beat === 1 ? 'tf_build' : 'tf_reveal';
+  if (q.eyes) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
+  if (q.beat === 0 && Math.random() < .3) { const a = Math.random() * 6.28; fx.add.spawn(_a.set(f.x + Math.cos(a) * .5, .05, f.z + Math.sin(a) * .5), _b.set(0, .6 + Math.random() * .6, 0), _tfC.set(q.aura), .06, .8, 0, .5); }
+  if (q.beat === 1 && !q.fired) {
+    const u = (q.t - q.T.stir) / Math.max(.1, q.T.build);
+    c.camShake = Math.max(c.camShake, .03 + u * .12); q.next -= dt;
+    if (q.next <= 0) { q.next = .05 - u * .025;
+      // the aura pulls in: motes start a body-length out and stream into the fighter, rising
+      for (let k = 0; k < 3 + u * 6; k++) { const a = Math.random() * 6.28, r = 1.2 + Math.random() * 1.1;
+        fx.add.spawn(_a.set(f.x + Math.cos(a) * r, .1 + Math.random() * f.H, f.z + Math.sin(a) * r), _b.set(-Math.cos(a) * r * 1.8, .6 + Math.random() * 1.6, -Math.sin(a) * r * 1.8), _tfC.set(q.aura), .07 + u * .08, .5, 0, .2); }
+      const B = m && m.userData.glb && m.userData.glb.B, rig = m && m.userData.rig;
+      if (Math.random() < .2 + u * .5) { const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], bb = (B && B[j]) || (rig && rig[j]);
+        if (bb) { bb.getWorldPosition(_b); fx.bolt(_b, _c.set(_b.x + (Math.random() - .5) * 1.6, Math.max(.05, _b.y + (Math.random() - .5) * 1.2), _b.z + (Math.random() - .5) * 1.6), q.aura, .12, .35); } }
+      if (Math.random() < .07 + u * .14) fx.crack(_a.set(f.x + (Math.random() - .5) * .8, 0, f.z + (Math.random() - .5) * .8), q.aura, .9 + u * 2.2, .8);
+      if (q.dark) for (let k = 0; k < 2; k++) { const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], bb = (B && B[j]) || (rig && rig[j]); if (bb) { bb.getWorldPosition(_b); steamPuff(_b, f, (.08 + u * .12) * f.H / 1.78, 1); } }
+      if (u > .4 && Math.random() < .3) fx.dust(_a.set(f.x, 0, f.z), .3 + u * .5);
     }
+    if (u > .5 && !q.roared) { q.roared = true; c.audio.play('charge', 1.1, .75); fx.pulse(_a.set(f.x, .05, f.z), q.aura, 1.6, .5); }
   }
-  // panel motion on the game clock (not a CSS timer), so it holds together at any frame rate and in captures
-  { const pn = el.querySelector('.pn'), fin = q.i === n - 1, u = fin ? (q.t - q.per * (n - 1)) / q.last : (q.t - q.per * q.i) / q.per;
-    const op = fin ? Math.min(1, u / .1) * Math.min(1, (1 - u) / .25) : Math.min(1, u / .12) * Math.min(1, (1 - u) / .2);
-    pn.style.opacity = String(Math.max(0, op));
-    pn.style.transform = fin ? `translateX(-50%) scale(${(1.08 - Math.min(1, u / .1) * .08 + u * .02).toFixed(4)})` : `translateX(${((q.i % 2 ? 1 : -1) * 30 * (1 - Math.min(1, u / .15))).toFixed(1)}px) rotate(${q.i % 2 ? 1.5 : -1.5}deg) scale(${(1 + u * .04).toFixed(4)})`; }
-  // the darkness builds on the body panel by panel
-  const prog = Math.min(1, q.t / Math.max(.1, endT - q.last));
-  const m = c.models[q.s][c.sim.sides[q.s].active];
-  if (q.sc.dark && m && Math.random() < .35 + prog * .6) { const B = m.userData.glb && m.userData.glb.B, rig = m.userData.rig, j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], b = (B && B[j]) || (rig && rig[j]); if (b) { b.getWorldPosition(_b); steamPuff(_b, f, (.08 + prog * .1) * f.H / 1.78, 1); } }
-  if (q.t >= endT) {   // done: the fight carries on from the frame it stopped on
-    el.classList.remove('on'); c.tfScene = null; c.hud.speed.classList.remove('on');
+  if (!q.fired && q.t >= q.burst) {   // BURST: run the held startup through (opponent frozen by the super freeze), so the model changes here
+    q.fired = true; q.t = Math.max(q.t, q.burst);
+    for (let k = 0; k < 140 && !(f.transformT && f.tf && f.tf.id === q.id); k++) { c.sim.step([blankInput(), blankInput()]); handleEvents(c.sim.events.splice(0)); }   // (Level 2 from inside Level 1 too)
+    c.hud.doFlash(q.aura, .3); c.camShake = .5; fx.pulse(_a.set(f.x, .05, f.z), q.aura, 4, .6); fx.ring(_a.set(f.x, f.H * .5, f.z), q.eyes, 2.6, .4);
+  }
+  if (q.t >= q.end) {   // done: the fight carries on from the frame it stopped on
+    c.tfScene = null; c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
     c.camShot = { type: 'breakLand', t: 0, dur: .8 };
   }
 }
@@ -1550,7 +1574,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B));
+        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state } : undefined);   // v1.20b the transformation plays its own clips
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);
@@ -1665,6 +1689,7 @@ function updateModels(dt) {
       const auraCol = (form && form.aura) || f.aura;
       if (f.ki >= 100 && ap === 0 && Math.random() < .25) fx.auraEmit(m.position, f.H, auraCol, .4);
       if (f.state === 'rushing' || (f.state === 'attack' && f.moves[f.move]?.cost)) ap = Math.max(ap, .4);
+      if (ctx.tfScene && ctx.tfScene.s === s) ap = 0;   // v1.20b the animated sequence draws its own aura (no shell, no white motes at close range)
       if (f.state === 'attack' && f.moves[f.move]?.buff === 'transform') ap = Math.min(ap, .28);   // v1.16 (Shun): the body changes inside a thin aura, not a solid shell
       fx.setAura(`${s}_${i}`, m.position, auraCol, f.H * (rig.formScale || 1), ap);
       if (ap > .2) fx.auraEmit(m.position, f.H * (rig.formScale || 1), auraCol, ap * (f.state === 'charge' ? 2.2 : 1));
@@ -1785,13 +1810,16 @@ function updateCamera(dt) {
       const wd = Math.max(dist * 1.75, spread * 1.8 + 6);
       const wide = _d.set(lx + px * wd, (shot.kind === 'below' ? 5 : 3.2) + Hm * .3, lz + pz * wd);
       target.lerp(wide, e); look.lerp(_e.set(lx, shot.kind === 'below' ? .3 : 1.1, lz), e); k = .22;
-    } else if (shot.type === 'tfScene') {   // v1.20 close on the transforming fighter: face, then chest, then the full figure for the reveal
+    } else if (shot.type === 'tfScene') {   // v1.20b face (stir), slow orbit at the chest (build), low full figure (reveal)
       const q = ctx.tfScene, f = sim.f(shot.side); if (!q) { ctx.camShot = null; } else {
-        const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw), last = q.i >= q.panels.length - 1, beat = last ? 2 : q.i % 3;
+        const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw), beat = q.beat;
+        const u = beat === 0 ? q.t / Math.max(.1, q.T.stir) : beat === 1 ? (q.t - q.T.stir) / Math.max(.1, q.T.build) : (q.t - q.burst) / Math.max(.1, q.T.reveal);
         const hm = ctx.models[shot.side][sim.sides[shot.side].active], hb = hm && hm.userData.glb && hm.userData.glb.B.head, hy = hb ? hb.getWorldPosition(_e).y : f.y + f.H * .9;
-        const d = beat === 0 ? .95 + f.H * .25 : beat === 1 ? 1.6 + f.H * .45 : 2.6 + f.H * .9, side = beat === 1 ? .45 : beat === 0 ? -.25 : .15, push = Math.min(1, ((q.t % q.per) / q.per)) * .12;
-        target.set(f.x + (fx2 * Math.cos(side) - fz2 * Math.sin(side)) * d * (1 - push), beat === 2 ? f.y + f.H * .55 : hy - (beat === 1 ? f.H * .12 : 0), f.z + (fx2 * Math.sin(side) + fz2 * Math.cos(side)) * d * (1 - push));
-        look.set(f.x, beat === 2 ? f.y + f.H * .55 : hy - (beat === 1 ? f.H * .15 : .02), f.z); k = .25; shot.t = 0; shot.dur = 99;
+        const d = beat === 0 ? (.95 + f.H * .25) * (1 - u * .12) : beat === 1 ? 1.7 + f.H * .45 - u * .3 : 1.7 + f.H * .75 + u * .4;
+        const side = (beat === 0 ? .45 : beat === 1 ? 1.35 - u * .55 : 1.15) * (f.side ? -1 : 1);   // off the line to the opponent, so they never block the shot
+        const cy = beat === 0 ? hy : beat === 1 ? hy - f.H * .15 : f.y + f.H * .32, ly = beat === 0 ? hy - .02 : beat === 1 ? hy - f.H * .2 : f.y + f.H * .6;
+        target.set(f.x + (fx2 * Math.cos(side) - fz2 * Math.sin(side)) * d, cy, f.z + (fx2 * Math.sin(side) + fz2 * Math.cos(side)) * d);
+        look.set(f.x, ly, f.z); k = beat === 2 && u < .1 ? .5 : .2; shot.t = 0; shot.dur = 99;
       }
     } else if (shot.type === 'breakLand') {   // after the reveal: start wide and ease back into fight framing as the body lands
       k = .05 + u * .1;

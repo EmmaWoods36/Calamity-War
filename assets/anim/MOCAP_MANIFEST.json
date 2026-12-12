@@ -1,0 +1,208 @@
+{
+ "_readme": "Every mocap clip added beyond the original Mixamo library: where it came from, its license, what it became and where the game uses it. Converter: tools/mocap/bvh2glb.mjs.",
+ "integrated": [
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_Servicio.bvh",
+   "segment_s": [
+    9.34,
+    11.84
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_serve_a.glb",
+   "library_clip": "tn_serve_a",
+   "assigned_action": "tennis serve (J toss, J hit)",
+   "set": "sports_tennis.serve",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_Remate.bvh",
+   "segment_s": [
+    5.98,
+    7.98
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_smash_a.glb",
+   "library_clip": "tn_smash_a",
+   "assigned_action": "overhead smash (high ball)",
+   "set": "sports_tennis.smash",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_Derecha.bvh",
+   "segment_s": [
+    1.82,
+    3.42
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_forehand_a.glb",
+   "library_clip": "tn_forehand_a",
+   "assigned_action": "forehand groundstroke",
+   "set": "sports_tennis.forehand",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_VDerecha.bvh",
+   "segment_s": [
+    2.13,
+    3.33
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_volley_fh_a.glb",
+   "library_clip": "tn_volley_fh_a",
+   "assigned_action": "forehand volley (near the net)",
+   "set": "sports_tennis.volley_fh",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_Reves.bvh",
+   "segment_s": [
+    12.04,
+    13.64
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_backhand_a.glb",
+   "library_clip": "tn_backhand_a",
+   "assigned_action": "backhand groundstroke",
+   "set": "sports_tennis.backhand",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/jgacosta_VReves.bvh",
+   "segment_s": [
+    1.58,
+    2.78
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_volley_bh_a.glb",
+   "library_clip": "tn_volley_bh_a",
+   "assigned_action": "backhand volley (near the net)",
+   "set": "sports_tennis.volley_bh",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/lvargas_Servicio_21seg.bvh",
+   "segment_s": [
+    13.67,
+    16.17
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_serve_b.glb",
+   "library_clip": "tn_serve_b",
+   "assigned_action": "tennis serve (J toss, J hit)",
+   "set": "sports_tennis.serve",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/lvargas_Remate.bvh",
+   "segment_s": [
+    3.44,
+    5.44
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_smash_b.glb",
+   "library_clip": "tn_smash_b",
+   "assigned_action": "overhead smash (high ball)",
+   "set": "sports_tennis.smash",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/lvargas_Derecha_7seg.bvh",
+   "segment_s": [
+    2.15,
+    3.75
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_forehand_b.glb",
+   "library_clip": "tn_forehand_b",
+   "assigned_action": "forehand groundstroke",
+   "set": "sports_tennis.forehand",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/lvargas_VDerecha.bvh",
+   "segment_s": [
+    9.93,
+    11.13
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_volley_fh_b.glb",
+   "library_clip": "tn_volley_fh_b",
+   "assigned_action": "forehand volley (near the net)",
+   "set": "sports_tennis.volley_fh",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "Tennis-MoCap (github.com/jdpulgarin/Tennis-MoCap)",
+   "original_file": "data/lvargas_Reves.bvh",
+   "segment_s": [
+    8.25,
+    9.85
+   ],
+   "license": "CC BY-SA 3.0 - commercial use OK; credit required; adapted clips stay CC BY-SA 3.0",
+   "converted_file": "assets/anim/clips/tennis_mocap/tn_backhand_b.glb",
+   "library_clip": "tn_backhand_b",
+   "assigned_action": "backhand groundstroke",
+   "set": "sports_tennis.backhand",
+   "characters": "every rigged athlete in Calamity Sports tennis",
+   "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  }
+ ],
+ "pending": [
+  {
+   "source": "Anderson Rohr Basketball Mocap Pack 09",
+   "url": "https://andersonrohr.gumroad.com/l/mocap_pack9",
+   "license": "free for personal + commercial (incl. games), attribution not required; no redistribution of the pack itself",
+   "status": "needs Amber: Gumroad checkout ($0) - upload the zip (Rokoko Default skeleton)"
+  },
+  {
+   "source": "Anderson Rohr Crowd Reactions Pack 04",
+   "url": "https://andersonrohr.gumroad.com/l/mocap_pack4",
+   "license": "same as Pack 09",
+   "status": "needs Amber: Gumroad checkout ($0)"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database, subject 6 (basketball)",
+   "url": "https://mocap.cs.cmu.edu/search.php?maincat=4&subcat=1",
+   "license": "free for any use incl. commercial; credit requested",
+   "status": "needs Amber: site did not respond to this session"
+  },
+  {
+   "source": "KinemIQ (ACCAD martial arts, 115 clips)",
+   "url": "https://kinemiq.app/studio/",
+   "license": "CC BY 3.0 (ACCAD / Ohio State) - credit required",
+   "status": "needs Amber: export from the Studio (free account after the first export), GLB in place"
+  },
+  {
+   "source": "Rokoko 12 free sports animations",
+   "url": "https://www.rokoko.com/resources/rokoko-mocap-12-free-sports-animations",
+   "license": "page: any project incl. commercial; no attribution stated",
+   "status": "needs Amber: sign-up form"
+  },
+  {
+   "source": "Cosindra MotionSmith sports-fitness",
+   "url": "https://cosindra.ai/motionsmith/free-animations/sports-fitness",
+   "license": "not stated on the page - check https://cosindra.ai/license before use",
+   "status": "on hold: license unclear, free account required"
+  }
+ ]
+}

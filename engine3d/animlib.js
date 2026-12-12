@@ -370,6 +370,7 @@ export class AnimGraph {
     }
     // v1.06 clip options: "hold": seconds (a held pose, e.g. guard), "range": [a, b] (play only that slice),
     // "fit": "hitstun" (spread the slice over this hit's actual stun) or a frame count (spread it over that many frames)
+    if (this.forceT != null) return Math.max(0, Math.min(d, this.forceT));   // v1.21 the caller scrubs the clip (tennis strokes)
     const C = c.C, r0 = C.range ? C.range[0] : 0, r1 = C.range ? Math.min(d, C.range[1]) : d;
     if (C.hold !== undefined) return Math.min(d, C.hold);
     if (C.fit === 'hitstun') { const u = (f.t || 0) / Math.max(1, (f.t || 0) + (f.hitstun || 0)); return r0 + Math.min(1, u) * (r1 - r0); }
@@ -389,7 +390,7 @@ export class AnimGraph {
     if (this.base) this.set = f.transformT ? this.formSet(f.tf?.form) : this.base;
     const state = opts.state || animState(f);
     if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
-    this.rate = opts.rate || 1;   // sports: locomotion clips play at the athlete's real ground speed
+    this.rate = opts.rate || 1; this.forceT = opts.time ?? null;   // sports: locomotion clips play at the athlete's real ground speed
     if (this.set && this.set._rate && this.set._rate[state]) this.rate *= this.set._rate[state];   // a form's own tempo
     const c = opts.procedural ? null : this.clipFor(state, f);
     // v1.16 no foot skate: a walk clip that knows its own ground speed ("mps", m/s at 1x for a 1.78 m body) plays at the

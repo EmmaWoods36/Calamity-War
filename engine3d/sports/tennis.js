@@ -11,6 +11,7 @@ import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseA
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeBallMesh } from './balls.js';
+import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 
 const C = { halfW: 4.115, dblW: 5.485, base: 11.885, svc: 6.4, netY: .914, netPostY: 1.07 };
 const RULES = { firstTo: 7, winBy: 2, faultsPerPoint: 2 };      // prototype: a tiebreak to 7 (confirm with Amber / Aaron)
@@ -61,7 +62,9 @@ export function start(root, opts = {}) {
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   resize();
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
-  meshIndexReady.then(() => Promise.all(pl.map(loadAthlete))).then(() => { if (ctx) newMatch(); });
+  // v1.21 mocap strokes (Tennis-MoCap): loaded with the rigs; an athlete without a rig keeps the procedural swing
+  meshIndexReady.then(() => Promise.all([...pl.map(loadAthlete), preloadFor('sports_tennis').catch(() => {})])).then(() => {
+    if (!ctx) return; pl.forEach(a => { a.tg = a.model.userData.glb && !a.noRig ? new AnimGraph(a.model, 'sports_tennis', {}) : null; }); newMatch(); });
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
 }
@@ -429,6 +432,39 @@ function cpuThink(c) {
 const READY = lerpPose(POSES.crouch, POSES.stance, .7);
 Object.assign(READY, { uaR: [-.7, 0, -.35], faR: [-1.3, 0, 0], uaL: [-.6, 0, .35], faL: [-1.4, 0, 0] });
 const work = lerpPose(POSES.stance, POSES.stance, 0);
+// v1.21 which mocap stroke an athlete is in, and where in the clip: the game owns the timing (the hit window is t .18-.62,
+// best at .4), so the clip is scrubbed to put its contact frame (keys.contact) on t = .4. Before a swing, a player
+// standing for an incoming ball holds the stroke's take-back (unit turn, racket back), so the swing starts from it.
+const STROKE = { forehand: [.32, .55], backhand: [.32, .55], volley_fh: [.22, .4], volley_bh: [.22, .4], smash: [.5, .6], serve: [0, .75] };
+function contactOf(a, state) { const g = a.tg, id = g && g.set && g.set[state], cid = Array.isArray(id) ? id[((g.nth[state] || 0) + g.seed) % id.length] : id, C = cid && LIB.man && LIB.man.clips[cid]; return C && C.keys ? C.keys.contact : .8; }
+function strokeKind(a, kind) {
+  const bl = ctx.ball;
+  if (kind === 'serve') return 'serve';
+  if (bl.p.y > a.H * 1.15 && bl.v.y < 4) return 'smash';
+  const net = Math.abs(a.p.z) < C.svc * .62;
+  return kind === 'fore' ? (net ? 'volley_fh' : 'forehand') : (net ? 'volley_bh' : 'backhand');
+}
+function strokeFor(a) {
+  if (!a.tg || a.celebrating) return null;
+  const s = a.swing, bl = ctx.ball;
+  if (s) {
+    if (!s.clip) s.clip = strokeKind(a, s.kind);
+    const c = contactOf(a, s.clip), [w1, w2] = STROKE[s.clip], t = Math.min(1, s.t);
+    let time;
+    if (s.clip === 'serve') time = t < .45 ? (t / .45) * (c - .06) : t < .5 ? c - .06 : c + (t - .5) / .5 * w2;
+    else time = t < .4 ? c - w1 * (1 - t / .4) : c + (t - .4) / .6 * w2;
+    return { state: s.clip, time };
+  }
+  // take-back: the ball is coming to this player, they're nearly set, and it's still a moment away
+  if (ctx.phase === 'live' && bl.state === 'flight' && bl.lastHit !== a.side && Math.hypot(a.v.x, a.v.z) < 1.4) {
+    const dz = Math.abs(bl.p.z - a.p.z), vz = Math.abs(bl.v.z) || 1, eta = dz / vz;
+    if (eta < .7 && Math.hypot(bl.p.x - a.p.x, dz) < 9) {
+      const kind = ((bl.p.x - a.p.x) * (a.side ? -1 : 1)) <= 0 ? 'fore' : 'back', st = strokeKind(a, kind);
+      if (st !== 'smash') return { state: st, time: contactOf(a, st) - STROKE[st][0] - .25 * (eta / .7) };
+    }
+  }
+  return null;
+}
 function poseFor(a) {
   const p = lerpPose(READY, READY, 0, work), s = a.swing, spd = Math.hypot(a.v.x, a.v.z);
   if (spd > .3 && (!s || s.t > .7)) {
@@ -467,7 +503,7 @@ function loop(now) {
 }
 function draw(dt) {
   const c = ctx, bl = c.ball;
-  c.pl.forEach(a => { poseAthlete(a, poseFor(a), .4, !a.swing || a.swing.t > .7); followHand(a, a.racket); });
+  c.pl.forEach(a => { const st = strokeFor(a); poseAthlete(a, poseFor(a), .4, !st && (!a.swing || a.swing.t > .7)); if (st) a.tg.update({ state: 'stand' }, dt, null, { state: st.state, time: st.time, curl: 'grip' }); followHand(a, a.racket); });
   bl.mesh.position.copy(bl.p); bl.shadow.position.set(bl.p.x, .008, bl.p.z); const sc = Math.max(.5, 1.4 - bl.p.y * .2); bl.shadow.scale.set(sc, sc, sc);
   bl.markT = Math.max(0, bl.markT - dt * 1.2); bl.marker.material.opacity = bl.markT * .9; bl.marker.scale.setScalar(1 + (1 - bl.markT) * 1.5);
   const pos = bl.trail.geometry.attributes.position; for (let i = 0; i < 10; i++) { const h = bl.hist[Math.min(i, bl.hist.length - 1)] || bl.p; pos.setXYZ(i, h.x, h.y, h.z); } pos.needsUpdate = true;
