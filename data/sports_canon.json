@@ -25,7 +25,7 @@
   },
   "kickball": { "all": ["rikku", "shinichi", "yuta", "daisuke", "pierre", "rose"] },
   "profiles": {
-    "akila": { "age": 12, "height": "4'9\"", "style": "Martial Tennis", "element": "Wind", "affiliation": "Hathor Islands", "title": "The Rising Baton" },
+    "akila": { "age": 11, "height": "4'9\"", "style": "Martial Tennis", "element": "Wind", "affiliation": "Hathor Islands", "title": "The Rising Baton" },
     "goro": { "age": 14, "style": "Brute Force Tennis", "element": "Earth", "affiliation": "Aries Empire", "title": "The Iron Fortress" },
     "akira": { "age": 16, "height": "5'11\"", "position": "Guard", "style": "Calamity Kickboxing", "title": "The White Storm" },
     "awar_aries": { "age": 12, "height": "5'10\"", "position": "Guard", "kingdom": "Aries", "title": "The Rejected Prodigy" },
