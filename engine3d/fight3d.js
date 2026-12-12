@@ -37,6 +37,7 @@ import { Destruction } from './destruction.js';
 import { hasLook } from './characters3d.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
+import { autoHair } from './hairchains.js';
 import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
@@ -172,7 +173,10 @@ class HUD {
     let P = this.cfg.portraitFor && this.cfg.portraitFor(id);
     if (!P) { const k = id === 'handler' ? 'tenganisha' : id, fy = window.CWFaceY ? window.CWFaceY(k) : .45; P = { src: `${this.cfg.base || './'}assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; }
     if (P && P.src) {
-      const img = new Image(); img.onerror = () => { if (h.lastId === id) { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); } }; img.src = P.src; h.pic.style.backgroundImage = `url('${P.src}')`; h.pic.style.backgroundPosition = `50% ${Math.round((P.face ?? .3) * 100)}%`; h.por.classList.add('cut'); }
+      // v1.17 standard diamond crop: the measured face centre of the cut-out sits in the middle of the diamond (box 100 px,
+      // art at 190% width), the same for every fighter; the old per-card estimate is only the fallback
+      const ck = (P.src.match(/cutouts\/([^./]+)\.webp/) || [])[1], cp = ck && window.CWCutFace && window.CWCutFace(ck) ? window.CWCutPos(ck, 100, 100, 1.9) : null;
+      const img = new Image(); img.onerror = () => { if (h.lastId === id) { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); } }; img.src = P.src; h.pic.style.backgroundImage = `url('${P.src}')`; h.pic.style.backgroundPosition = cp ? `${cp[0]}% ${cp[1]}%` : `50% ${Math.round((P.face ?? .3) * 100)}%`; h.por.classList.add('cut'); }
     else { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); }
   }
   update(sim) {
@@ -234,9 +238,14 @@ class HUD {
           h.team.innerHTML = '';
           h.teamEls = sd.team.map((m, i) => {
             const t = el('div', 'cw3d-mate', h.team);
-            const pic = el('div', 'pic', t); pic.style.backgroundImage = this.portrait(m.id);
-            el('b', 'n', t).textContent = String(i + 1); el('span', 'ko', t).textContent = 'KO';
-            const bar = el('div', 'hp', t); t._fill = el('i', '', bar); t._pct = el('em', '', t);
+            // v1.17 (Shun: bench portraits clear of heads): the bench uses the same cut-out and face centring as the diamond,
+            // and the slot number / HP % sit on their own strip under the picture instead of over the face
+            const pic = el('div', 'pic', t), bk = m.id === 'handler' ? 'tenganisha' : m.id, bp = window.CWCutFace && window.CWCutFace(bk) ? window.CWCutPos(bk, 54, 54, 1.7) : null;
+            if (bp) { pic.style.backgroundImage = `url('${this.cfg.base || './'}assets/cutouts/${bk}.webp')`; pic.style.backgroundSize = '170% auto'; pic.style.backgroundPosition = `${bp[0]}% ${bp[1]}%`; }
+            else pic.style.backgroundImage = this.portrait(m.id);
+            el('span', 'ko', t).textContent = 'KO';
+            const lbl = el('div', 'lbl', t); el('b', 'n', lbl).textContent = String(i + 1); t._pct = el('em', '', lbl);
+            const bar = el('div', 'hp', t); t._fill = el('i', '', bar);
             return t;
           });
           const human = s === 0 || !(ctx && ctx.brains && ctx.brains[1]);
@@ -418,6 +427,7 @@ function start(cfg) {
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
+    else autoHair(glbId(f), G, f.H);   // v1.17 hair that follows turns (Nico's locks, Semuda's hair) on rigs without hair bones
     m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
     physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
       console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
@@ -498,19 +508,31 @@ function tryStageBreak(kind, e) {
     fx.norm.spawn(at.clone().add(new THREE.Vector3((Math.random() - .5) * 1.2, Math.random() * 1.5, (Math.random() - .5) * 1.2)), v,
       fx.color(['#6a5a4a', '#8a7a6a', '#4a3a30', '#b0a090'][i % 4]), .12 + Math.random() * .22, 1.4 + Math.random(), 14, .2, 0);
   }
-  fx.explosion(at.clone(), '#ffe0b0', 1.6); fx.ring(at.clone(), '#ffffff', 5, .5, kind === 'below' ? new THREE.Vector3(0, 1, 0) : undefined);
+  // v1.17: the obstacle itself goes (trees / walls / pillars at the edge knocked down, the floor cracked open) so the wide
+  // shot has something to show; the flash orb is smaller so the flying body stays readable through it
+  if (c.destruction) { if (kind === 'side') c.destruction.knockInto(e.x, e.z, 2.6); c.destruction.crack(e.x * .97, e.z * .97, kind === 'below' ? 2.2 : 1.2); }
+  fx.explosion(at.clone(), '#ffe0b0', .85); fx.ring(at.clone(), '#ffffff', 5, .5, kind === 'below' ? new THREE.Vector3(0, 1, 0) : undefined);
   c.camShake = .35; audio.play('heavy', 1, 1); audio.play('land', 1, .6);
   hud.say(kind === 'below' ? 'FLOOR BREAK!' : 'STAGE BREAK!', true, 70);
   c.breakT = 1.5; c.breakTo = to; c.breakSwapped = false;
+  // v1.17 (Shun: keep the speed lines and the launch close-up, widen to see the obstacle break, carry the motion into the
+  // landing): for the first half-second the fight keeps running in slow motion while the camera pulls wide enough to see
+  // the wall / floor go, THEN the flash cut; after the reveal the flying body is still in the air and lands in the new area.
+  c.camShot = { type: 'break', t: 0, dur: .62, at: at.clone(), kind };
+  hud.speed.classList.add('on'); clearTimeout(c.speedT); c.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 520);
   let fade = c.root.querySelector('.cw3d-breakfade');
   if (!fade) { fade = document.createElement('div'); fade.className = 'cw3d-breakfade'; c.root.appendChild(fade); }
-  fade.className = 'cw3d-breakfade ' + (kind === 'below' ? 'down' : 'side'); void fade.offsetWidth; fade.classList.add('go');
+  // v1.17: the flash is driven from the game clock (updateStageBreak), not a CSS timer, so it lines up with the slow-motion
+  // widen and the swap on any frame rate
+  fade.className = 'cw3d-breakfade js ' + (kind === 'below' ? 'down' : 'side'); fade.style.opacity = '0'; c.breakRevealT = -1;
   return true;
 }
 // v1.04 arena gating: while the stage is loading the fight does not run (sim held, cover up); a stuck load gives up after
 // 8 s and shows the arena anyway rather than hanging (logged), so a fight can never wait forever
 function arenaReady() {
   const c = ctx; if (!c) return; c.stageReady = true; c.holdSim = false;
+  if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
+  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.hud.say(nm.toUpperCase(), false, 80); c.camShot = { type: 'breakLand', t: 0, dur: 1.2 }; }
   const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
@@ -524,8 +546,17 @@ function prewarmLinked(here) {
   for (const to of Object.values(L)) { try { const u = stageInfo(ctx.cfg, to).url; if (u) { const im = new Image(); im.decoding = 'async'; im.src = u; } } catch (e) {} }
 }
 function updateStageBreak(dt) {
-  const c = ctx; if (!c || !(c.breakT > 0)) return;
-  c.breakT -= dt;
+  const c = ctx; if (!c || !(c.breakT > 0 || c.breakRevealT >= 0)) return;
+  if (c.breakT > 0) c.breakT -= dt;
+  const fade = c.root.querySelector('.cw3d-breakfade.js');
+  if (fade) {   // 0-0.42 s clear (the widen), white by 0.55 s, held while the next arena builds, then 0.4 s reveal
+    const el = 1.5 - Math.max(0, c.breakT);
+    if (c.breakRevealT >= 0) { c.breakRevealT += dt; const o = Math.max(0, 1 - c.breakRevealT / .4); fade.style.opacity = String(o); if (o <= 0) { c.breakRevealT = -1; fade.className = 'cw3d-breakfade'; fade.style.opacity = ''; } }
+    else if (!c.stageReady && c.breakSwapped) fade.style.opacity = '1';
+    else fade.style.opacity = String(Math.min(1, Math.max(0, (el - .42) / .13)));
+    fade.style.backgroundPosition = fade.classList.contains('down') ? `0 ${Math.min(100, el / 1.45 * 100)}%` : `${Math.min(100, el / 1.45 * 100)}% 0`;
+  }
+  if (!(c.breakT > 0)) return;
   if (!c.breakSwapped && c.breakT < .95) {   // under the flash: swap the arena
     c.breakSwapped = true;
     const info = stageInfo(c.cfg, c.breakTo);
@@ -533,15 +564,15 @@ function updateStageBreak(dt) {
     if (c.destruction) { c.destruction.dispose(); c.destruction = new Destruction(c.scene, c.fx, c.cfg.quality || 'high'); c.destruction.onLand = k => { c.camShake = Math.max(c.camShake, k); }; c.destruction.onSound = (k, v, r) => c.audio && c.audio.play(k, v, r); }
     // v1.04: hold the cover (and the fight) until the destination is built, then reveal it; stage name updates with it
     c.stageReady = false; c.holdSim = true; c.holdSince = performance.now();
-    const fade = c.root.querySelector('.cw3d-breakfade'); if (fade) fade.classList.add('hold');
+    const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && !fade.classList.contains('js')) fade.classList.add('hold');   // (v1.17 js flash holds itself)
     c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo);
     c.stageId = c.breakTo;
-    if (c.hud.stageName) c.hud.stageName.textContent = info.name;
+    // v1.17 (Shun: update HUD and scenery together): the new name goes up on the frame the new arena is revealed
+    c.pendingStage = info.name;
     prewarmLinked(c.breakTo);
     c.detail = buildDetail(c.scene, c.stage, { off: c.cfg.stageDetail === false }); c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
     c.sprites.flat().forEach(sp => sp && sp.base.copy(c.stage.spriteTint || new THREE.Color('#fff')));
     c.fx.clearAll && c.fx.clearAll();
-    setTimeout(() => ctx === c && c.hud.say(info.name.toUpperCase(), false, 80), 350);
     console.info(`[CW3D] stage break -> ${c.breakTo}`);
   }
 }
@@ -613,13 +644,21 @@ function loop(now) {
   // v1.03: the sim keeps real time down to ~4 fps (catch-up of up to 15 steps), so a slow frame never slows the game,
   // the clock or the intro; the optional 30 FPS preset skips renders, never sim steps
   let dt = Math.min(.25, Math.max(0, (now - ctx.last) / 1000)); ctx.last = now;
+  if (ctx.manualLoop) return;   // debugFrame (capture scripts) owns the clock
+  frameBody(dt);
+}
+// one frame of the real loop (sim gating, stage-break slow motion / hold, render) - shared by loop() and debugFrame()
+function frameBody(dt) {
   adaptQuality(dt);
   const { sim } = ctx;
-  if (!ctx.paused && !(ctx.breakT > .25)) {   // the sim holds still while a stage break cuts to the next area
+  // v1.17 stage break: slow motion while the camera widens on the impact (first ~0.5 s), held under the flash cut and while
+  // the next arena builds, then the fight carries on mid-flight
+  const brk = ctx.breakT > 0 ? (ctx.breakT > 1.0 ? .3 : (!ctx.breakSwapped || !ctx.stageReady) ? 0 : 1) : 1;
+  if (!ctx.paused && brk > 0) {
     if (ctx.net && ctx.net.role === 'guest') {
       guestStep();
     } else {
-      ctx.acc += dt;
+      ctx.acc += dt * brk;
       let n = 0;
       checkArenaHold(); if (ctx.holdSim) ctx.acc = 0;
       while (ctx.acc >= STEP && n < 15) {
@@ -873,12 +912,18 @@ function handleEvents(evs) {
         const p = new THREE.Vector3(e.x, 0, e.z);
         fx.ring(_a.set(e.x, .05, e.z), e.color, 3, .45, new THREE.Vector3(0, 1, 0)); fx.light(_a.set(e.x, 2, e.z), e.color, 60, .5);
         if (!e.entrance) hud.say('TAG!', false, 35);
+        // v1.16 forced KO substitution: the defeated fighter stays down where he fell, then sinks out of the shot - he
+        // never springs up and jumps away like a manual tag-out
+        if (e.entrance && e.fromIdx !== undefined) (ctx.koBody = ctx.koBody || []).push({ s: e.s, i: e.fromIdx, t: 0 });
         if (!e.entrance && e.fromIdx !== undefined) {   // v1.04: the outgoing fighter jumps away from the opponent
           const dx = e.x - (e.ox ?? 0), dz = e.z - (e.oz ?? 0), d = Math.hypot(dx, dz) || 1;
-          (ctx.tagExit = ctx.tagExit || []).push({ s: e.s, i: e.fromIdx, t: 0, x: e.x, z: e.z, dx: dx / d, dz: dz / d, yaw: Math.atan2(-dx, -dz) });
+          // the two arcs are split: out to one back corner, in from the other, so both bodies read and never overlap
+          const rot = (a, sx, sz) => [sx * Math.cos(a) + sz * Math.sin(a), -sx * Math.sin(a) + sz * Math.cos(a)];
+          const [ox, oz] = rot(.6, dx / d, dz / d), [ix, iz] = rot(-.6, dx / d, dz / d);
+          (ctx.tagExit = ctx.tagExit || []).push({ s: e.s, i: e.fromIdx, t: 0, x: e.x, z: e.z, dx: ox, dz: oz, yaw: Math.atan2(-dx, -dz) });
           // v1.16 (Shun: make the tag two readable actions): the partner comes in a beat later from behind the line,
           // leaping forward onto the spot the outgoing fighter left (render only; the sim's drop-in is unchanged)
-          (ctx.tagEnter = ctx.tagEnter || []).push({ s: e.s, i: sim.sides[e.s].active, t: 0, dx: dx / d, dz: dz / d });
+          (ctx.tagEnter = ctx.tagEnter || []).push({ s: e.s, i: sim.sides[e.s].active, t: 0, dx: ix, dz: iz });
         }
         audio.play('whoosh', .8, .8);
         break;
@@ -1364,11 +1409,18 @@ function updateModels(dt) {
       if (ex && i !== sd.active) {
         ex.t += dt; const u = Math.min(1, ex.t / .5);
         if (u >= 1) { ctx.tagExit.splice(ctx.tagExit.indexOf(ex), 1); m.visible = false; fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0); return; }
-        m.visible = true; m.position.set(ex.x + ex.dx * 4 * u, 4.2 * u * (1.25 - u) * 1.6 + u * u * 3, ex.z + ex.dz * 4 * u); m.rotation.y = ex.yaw;
+        // v1.17 (Shun: jumps backward out of frame): a long back-flip leap that carries the body well past the frame edge
+        m.visible = true; m.position.set(ex.x + ex.dx * 11 * u * (2 - u) / 1, 3.2 * Math.sin(u * Math.PI) + u * u * 4, ex.z + ex.dz * 11 * u * (2 - u)); m.rotation.y = ex.yaw;
         const rig = m.userData.rig; if (rig) applyPose(rig, u < .25 ? POSES.crouch : POSES.tuck, .35, f.H / 1.78);
         if (m.userData.glb) { m.updateMatrixWorld(true); updateGLB(m, {}); }
         contactShadow(m, { x: m.position.x, z: m.position.z, y: m.position.y, H: f.H, yaw: ex.yaw, state: 'air' });
         return;
+      }
+      const kb = ctx.koBody && ctx.koBody.find(q => q.s === s && q.i === i);
+      if (kb && i !== sd.active) {
+        kb.t += dt; if (kb.t > 1.6) { ctx.koBody.splice(ctx.koBody.indexOf(kb), 1); m.visible = false; return; }
+        m.visible = true; if (kb.t > .9) m.position.y = -Math.min(1, (kb.t - .9) / .7) * .9;   // holds its last (KO) pose, then sinks
+        fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0); return;
       }
       const visible = i === sd.active && f.state !== 'out';
       m.visible = visible;
@@ -1395,9 +1447,15 @@ function updateModels(dt) {
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
       const en = ctx.tagEnter && ctx.tagEnter.find(q => q.s === s && q.i === i);
       if (en) {
-        en.t += dt; const u = Math.min(1, Math.max(0, (en.t - .14) / .34));
-        if (en.t < .14) m.visible = false;                                     // beat 1: the outgoing fighter leaves
-        else { const back = 2.4 * (1 - u) * (1 - u); m.position.x += en.dx * back; m.position.z += en.dz * back; m.position.y += Math.sin(u * Math.PI) * .9 * (1 - u * .5); }
+        // v1.17 (Shun: the incoming fighter jumps forward into frame and lands facing the opponent). The flight is timed off
+        // the sim's own drop (f.y from TAGIN_Y to 0), so the body lands on screen on the exact frame it lands in the sim: what
+        // you see is where it can be hit. Before v1.17 the drawn landing came ~13 frames after the real one.
+        en.t += dt; const u = f.y > 0 && f.state === 'air' ? Math.min(1, Math.max(0, 1 - f.y / (en.y0 || (en.y0 = Math.max(f.y, .01))))) : 1;
+        {
+          const back = 12 * (1 - u) * (1 - u); m.position.x += en.dx * back; m.position.z += en.dz * back; m.position.y += Math.sin(u * Math.PI) * 1.4;
+          if (u < .9 && Math.random() < .7) fx.add.spawn(_c.set(m.position.x, m.position.y + f.H * .55, m.position.z), _d.set(en.dx * 2, .2, en.dz * 2), new THREE.Color(f.aura), .1, .35);   // a light trail
+          if (u >= 1 && !en.landed) { en.landed = true; fx.dust(_c.set(f.x, 0, f.z), .8); }
+        }
         if (u >= 1) ctx.tagEnter.splice(ctx.tagEnter.indexOf(en), 1);
       }
       // v1.09 weight: knock-back on the struck body and follow-through on the striker (render only, the sim is untouched)
@@ -1466,6 +1524,8 @@ function updateModels(dt) {
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
       if (rig.drawnBlade) rig.drawnBlade.visible = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
+      // v1.17 option for hand-held blades (Nico, Amber's choice pending): unarmed stance, blades out only for the moves that use them
+      if (rig.grip && rig.grip.drawn && rig.weapons.length) { const on = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)); for (const w of rig.weapons) w.visible = on; }
       // trails
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
@@ -1607,6 +1667,14 @@ function updateCamera(dt) {
       target.set(f.x + cx * r, f.y + (rel ? f.H * .65 + ur * 1.1 : f.H * .35 + ub * .2), f.z + cz * r);
       look.set(f.x, f.y + f.H * (rel ? .6 : .58), f.z); k = rel ? .2 : shot.t < .3 ? .3 : .12;
       if (!rel) ctx.camShake = Math.max(ctx.camShake, .015 + ub * .03);
+    } else if (shot.type === 'break') {   // v1.17 widen: pull back and up until the impact point and both bodies are in shot
+      const e = 1 - (1 - Math.min(1, u * 1.6)) ** 3, at = shot.at;
+      const lx = (mid.x + at.x) / 2, lz = (mid.z + at.z) / 2, spread = Math.hypot(at.x - mid.x, at.z - mid.z);
+      const wd = Math.max(dist * 1.75, spread * 1.8 + 6);
+      const wide = _d.set(lx + px * wd, (shot.kind === 'below' ? 5 : 3.2) + Hm * .3, lz + pz * wd);
+      target.lerp(wide, e); look.lerp(_e.set(lx, shot.kind === 'below' ? .3 : 1.1, lz), e); k = .22;
+    } else if (shot.type === 'breakLand') {   // after the reveal: start wide and ease back into fight framing as the body lands
+      k = .05 + u * .1;
     } else if (shot.type === 'cine') { // cinematic super: slow orbit around attacker and victim, low angle
       const f = sim.f(shot.side), o = sim.f(1 - shot.side);
       const cx = (f.x + o.x) / 2, cz = (f.z + o.z) / 2, cy = Math.max(f.y, o.y);
@@ -1643,7 +1711,7 @@ function render(dt) {
   const { sim, fx, hud, camera, stage } = ctx;
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
-  if (ctx.breakT > 0) updateStageBreak(dt);
+  if (ctx.breakT > 0 || ctx.breakRevealT >= 0) updateStageBreak(dt);
   if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
   updateModels(dt);
   updateGhosts(dt);
@@ -1921,6 +1989,9 @@ function pvFallbackTag(e, w, h) {
 
 // ---------------------------------------------------------------------------
 // Test hook: advance the paused fight n frames with a scripted P1 input (used by tools/*.py capture scripts)
+// v1.17 test hook: advance the REAL loop by a fixed dt (unlike debugStep, this goes through the stage-break slow motion,
+// the hold under the flash cut and the arena gate exactly as play does)
+function debugFrame(n = 1, dt = 1 / 60) { if (!ctx) return; ctx.manualLoop = true; ctx.frozenRender = false; ctx.paused = false; for (let i = 0; i < n && ctx; i++) frameBody(dt); }
 function debugStep(n, p1 = {}, renderEach = true) {
   if (!ctx) return; ctx.paused = true; ctx.frozenRender = true;
   for (let k = 0; k < n; k++) {
@@ -1981,5 +2052,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
+window.CW3D = { debugFrame, palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

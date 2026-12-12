@@ -561,3 +561,6 @@
 .vs4-load div { display: flex; gap: 1cqw; margin-top: .4cqw; }
 .vs4-load button { font: 600 1.1cqw system-ui, sans-serif; padding: .45cqw 1.6cqw; background: #1c1a24; color: #f2d48a; border: 1px solid #f2d48a; cursor: pointer; }
 .vs4-load button:hover { background: #2c2836; }
+
+/* v1.17 the leads face each other: an outward-looking bust is mirrored (scale, so the slide-in translate is untouched) */
+.vs4-fig.lead.mirror { scale: -1 1; }

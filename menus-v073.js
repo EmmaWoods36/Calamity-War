@@ -91,6 +91,19 @@
   // v1.16 training dummies: busts framed from their approved models (tools/dummy_cutouts.py puts the face at 34%)
   FACE_Y.training_dummy_kekkushin = FACE_Y.training_dummy_ninja = FACE_Y.training_dummy_stationary = .34;
   window.CWFaceY = id => FACE_Y[id] ?? .46;
+  // v1.17 (Shun: standardize the diamond crops): measured face centre (nose level) in each cut-out (assets/cutouts, 720x928),
+  // as [x, y] fractions of the image. The HUD diamond and bench tiles centre this point, so every fighter sits the same way.
+  const CUT_FACE = { adrian: [.45, .55], akila: [.45, .56], akira: [.6, .46], awar: [.5, .63], awar_aries: [.5, .63], baburu: [.62, .5], daisuke: [.5, .67], dammo: [.47, .5],
+    danpen_shikake: [.6, .52], danpen_tokei: [.55, .53], dante: [.5, .52], dante_aries: [.5, .52], diastre: [.45, .55], diego: [.6, .55], esther: [.52, .45], goro: [.5, .34],
+    machai: [.5, .55], machi: [.5, .55], mahje: [.45, .55], malachai: [.55, .46], mammon: [.55, .5], mani: [.55, .64], michelle: [.45, .48], miwa: [.45, .53], nico: [.55, .66],
+    nikki: [.45, .52], nox_aries: [.5, .52], pierre: [.55, .52], rai: [.5, .51], raijin: [.45, .4], rikku: [.55, .48], roger: [.5, .5], rose: [.5, .5], seccla_aries: [.5, .47],
+    semuda: [.55, .41], shanti: [.5, .61], shinichi: [.45, .54], tenagnisha: [.5, .55], tenganisha: [.5, .55], yuta: [.5, .66],
+    training_dummy_kekkushin: [.5, .34], training_dummy_ninja: [.5, .34], training_dummy_stationary: [.5, .34] };
+  window.CWCutFace = id => CUT_FACE[id] || null;
+  // background-position [x%, y%] that centres the face of cut-out `id` in a box of boxW x boxH drawn at background-size zoom*100% auto
+  window.CWCutPos = (id, boxW, boxH, zoom) => { const f = CUT_FACE[id] || [.5, .5], iw = boxW * zoom, ih = iw * 928 / 720;
+    const px = iw > boxW ? (iw * f[0] - boxW / 2) / (iw - boxW) : .5, py = ih > boxH ? (ih * f[1] - boxH / 2) / (ih - boxH) : .5;
+    return [Math.round(Math.max(0, Math.min(1, px)) * 100), Math.round(Math.max(0, Math.min(1, py)) * 100)]; };
   // Background-position Y (%) that puts the face center in the middle of a box, for a card drawn at background-size: <zoom*100>% auto.
   window.CWFacePos = (id, boxW, boxH, zoom = 1) => {
     const Hi = boxW * zoom * 1.5, fy = window.CWFaceY(id);

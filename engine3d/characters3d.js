@@ -19,7 +19,7 @@ const SK = {
 // hair styles: short, headband, dreads, braids, braidbun, afro, spiky, long, curly, mohawk, sweep, bald, mane, hood, none
 export const LOOKS = {
   rai:       { sex:'m', h:155, age:12, est:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'back', color:'#c9d3e0'}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
-  nico:      { sex:'m', h:157, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true, soft:.45}, aura:'#1689ff', arch:'assassin', element:'blade' },
+  nico:      { sex:'m', h:157, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true, soft:.45, grip:{mode:'grip'}}, aura:'#1689ff', arch:'assassin', element:'blade' },
   shanti:    { sex:'f', h:165, age:15, est:true, build:'slim', skin:SK.deep, hair:{style:'braids', color:'#d4237f', len:1.1}, top:{color:'#141016', type:'bodysuit'}, pants:{color:'#141016', baggy:.85}, skirt:{color:'#cdb6e6', len:.95, open:true}, boots:'#121014', bootsHigh:true, earrings:'#e6b84a', aura:'#ff3aa5', arch:'mystic', element:'force' },
   adrian:    { sex:'m', h:183, age:21, est:true, build:'athletic', skin:SK.dark, hair:{style:'braidbun', color:'#5a2a9a'}, top:{color:'#18161c', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.9}, pants:{color:'#e9e7ee', baggy:1.2}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#cfd6e2'}, aura:'#7e43ff', arch:'blade', element:'shadow' },
   malachai:  { sex:'m', h:193, age:36, est:true, build:'athletic', skin:SK.deep, hair:{style:'dreads', color:'#121212', len:1.0}, beard:'#121212', shades:true, top:{color:'#141414', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:1.0}, pants:{color:'#e6e4ea', baggy:1.35}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#d8dde6'}, aura:'#e8c66a', arch:'blade', element:'light' },
@@ -673,4 +673,5 @@ function buildWeapon(rig, L, H, chest, hips, torsoL) {
     rig.drawnBlade = drawn; rig.weapons.push(drawn);
   }
   rig.weaponType = w.type;
+  if (w.grip) rig.grip = Object.assign({}, w.grip);   // v1.16 weapons that turn with the GLB hand (mesh3d.js followWeapons)
 }

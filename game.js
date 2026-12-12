@@ -834,6 +834,10 @@
   Object.assign(LOCALIZATION.japanese, { tnTitle: 'バッジ試験・テニス', tnSub: '{a} 対 {b}', tnProto: '仮ルール：7点先取のタイブレーク、2点差（ストーリールールは確認中）', tnRules: 'バッジ試験の試合。仮ルール：7点先取のタイブレーク、2点差。対角のサービスボックスへサーブ。フォールト2回で失点。2バウンド前に相手コートへ返すこと。',
     tnControls: 'WASD 移動・Shift ダッシュ・J ボールが来たらスイング（A / D で狙う）・K ロブ・サーブ：J でトス、頂点でもう一度 J', tnServe: '{name}のサーブ', tnFault: 'フォールト', tnDouble: 'ダブルフォールト', tnOut: 'アウト', tnNet: 'ネット', tnAce: 'エース！', tnWinner: 'ウィナー！', tnPoint: '{name}のポイント', tnPerfect: 'パーフェクト', tnWhiff: '空振り', tnWins: '{name} 試験突破', tnMatchPoint: 'マッチポイント' });
   // v1.16 Calamity Soccer (prototype) - Badge Trials 3v3, Chapter 44
+  // v1.17 crowd on/off (sports setup): presentation only
+  Object.assign(LOCALIZATION.english, { spCrowd: 'CROWD', bbTooHard: 'TOO HARD!', spCrowdOn: 'On', spCrowdOff: 'Off', spCrowdNoteOn: 'Spectators, cheers and a gasp when something breaks.', spCrowdNoteOff: 'A quiet gym: just the ball, the sneakers and the room.' });
+  Object.assign(LOCALIZATION.spanish, { spCrowd: 'PÚBLICO', bbTooHard: '¡DEMASIADO FUERTE!', spCrowdOn: 'Sí', spCrowdOff: 'No', spCrowdNoteOn: 'Espectadores, ovaciones y un grito ahogado cuando algo se rompe.', spCrowdNoteOff: 'Un gimnasio en silencio: solo el balón, las zapatillas y el eco.' });
+  Object.assign(LOCALIZATION.japanese, { spCrowd: '観客', bbTooHard: '強すぎ！', spCrowdOn: 'あり', spCrowdOff: 'なし', spCrowdNoteOn: '観客席、歓声、何かが壊れたときのどよめき。', spCrowdNoteOff: '静かな体育館：ボールとシューズの音、響く館内だけ。' });
   Object.assign(LOCALIZATION.english, { soccer: 'Soccer', soccerCopy: 'Playable prototype: Badge Trials 3v3, Red Team (you) vs Blue Team (CPU), first to 5.', scTitle: 'BADGE TRIALS · SOCCER', scSub: 'RED TEAM vs BLUE TEAM · 3v3',
     scProto: 'Prototype rules: 3v3, first to 5 goals or the higher score after 30 minutes (the clock runs 10x). Enclosed pitch: the ball stays in play.',
     scRules: 'The Badge Trials 3v3 (Chapter 44): first to 5 goals, or the higher score when 30 minutes are up (the clock runs 10x fast). Enclosed pitch: the ball stays in play off the boards. You control the Red player with the brighter ring; you switch to whoever gets the ball. Positions are prototype: the third player on each side minds the goal.',
@@ -1588,7 +1592,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.16';
+  const CW_BUILD = 'v1.17';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3402,8 +3406,15 @@
     // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
     const faceIn = id => { const fy = window.CWFaceY ? window.CWFaceY(isTrainingDummyId(id) ? trainingDummyVariantKey() : (SELECT_CARD_OVERRIDES[id] || id)) : .45; return Math.max(.2, Math.min(.8, (fy - .035) / .765)); };
     const ASPECT = 1.29; // cut-out height / width
-    const fig = (id, cls, cx, w, faceY) => { // cx, w in % of frame width; faceY in % of frame height
+    // v1.17 (Shun): the two leads face each other. Which way each approved bust looks (L/R = toward the viewer's left/right;
+    // unlisted busts are frontal). A bust that looks outward is mirrored only when its design survives a mirror; busts with
+    // a one-sided design detail keep the approved art and are listed as needing inward-facing art (VS_NEEDS_ART).
+    const VS_LOOKS = { akira: 'L', baburu: 'L', diego: 'L', machai: 'L', machi: 'L', nikki: 'L', nox_aries: 'L', mahje: 'R', dammo: 'R' };
+    const VS_NEEDS_ART = { akira: 'side-swept fringe over one eye', diego: 'one-sided undercut', nox_aries: 'fringe over one eye' };
+    const inward = (id, p1) => { const k = SELECT_CARD_OVERRIDES[id] || id, l = VS_LOOKS[k]; if (!l || VS_NEEDS_ART[k]) return ''; return (p1 ? l === 'L' : l === 'R') ? ' mirror' : ''; };
+    const fig = (id, cls, cx, w, faceY, p1) => { // cx, w in % of frame width; faceY in % of frame height
       const top = faceY * 56.25 / 100 - faceIn(id) * w * ASPECT; // in cqw (frame height = 56.25cqw)
+      if (cls === 'lead') cls += inward(id, p1);
       return `<img class="vs4-fig ${cls}" src="${cut(id)}" alt="" draggable="false" style="left:${(cx - w / 2).toFixed(2)}cqw;width:${w}cqw;top:${top.toFixed(2)}cqw" onerror="this.onerror=null;this.src='${selectCardSrc(isTrainingDummyId(id) ? 'random' : id)}'">`;
     };
     const solo = p1Team.length === 1 && p2Team.length === 1;
@@ -3417,7 +3428,7 @@
       const supCx = sups.length === 1 ? [p1 ? 16 : 84] : (p1 ? [11.5, 29.5] : [70.5, 88.5]);
       return `<div class="vs4-side ${s}">
         <div class="vs4-aura"></div>
-        ${fig(lead, 'lead', lcx, lw, solo ? 31 : 25)}
+        ${fig(lead, 'lead', lcx, lw, solo ? 31 : 25, p1)}
         <div class="vs4-name lead" style="left:${(lcx + (p1 ? -4 : 4)).toFixed(1)}%;top:${solo ? 62 : 45.5}%"><b style="font-size:${fit(nm(lead), solo ? 7 : 6, 8)}cqw">${nm(lead)}</b></div>
         ${sups.map((id, i) => fig(id, 'sup s' + (i + 1), supCx[i], 16, 77)).join('')}
         ${sups.map((id, i) => `<div class="vs4-name sup s${i + 1}" style="left:${supCx[i]}%;top:91%"><b style="font-size:${fit(nm(id), 3.1, 7)}cqw">${nm(id)}</b></div>`).join('')}
@@ -3706,7 +3717,7 @@
   // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
   const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther'];
   function basketballStrings() {
-    const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
+    const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbTooHard', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
       .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });
     o.title = t('bbTitle'); o.paused = t('paused').toUpperCase(); o.exit = t('bbExit'); o.restart = t('bbRestart'); o.firstTo = t('bbFirstTo');
     Object.assign(o, { howToPlay: t('howToPlay'), htpRules: t('htpRules'), htpKeyboard: t('htpKeyboard'), htpPad: t('htpPad'), htpTouch: t('htpTouch'), padControls: tf('bbHtpPad', padGlyphs()), touchControls: t('bbHtpTouch'), back: '← ' + t('resume') });
@@ -3752,12 +3763,18 @@
     p1.innerHTML = opts(SPORTS_RIGGED); p2.innerHTML = opts(SPORTS_RIGGED);
     const picks = (state.sportPicks || (state.sportPicks = {}))[kind] || [SP.p1, SP.p2];
     p1.value = picks[0]; p2.value = picks[1];
-    document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? SP.title() : k === 'rules' ? SP.rules() : k === 'controls' ? SP.controls() : k === 'play' ? t('bbPlay') : e.textContent; });
+    // v1.17 crowd on/off, remembered between visits
+    let crowdOn = true; try { crowdOn = localStorage.getItem('cw.sportsCrowd') !== 'off'; } catch (e) {}
+    const crowdBtns = [...document.querySelectorAll('#basketballSetup [data-crowd]')], crowdNote = document.querySelector('#basketballSetup [data-bb="crowdNote"]');
+    const setCrowd = on => { crowdOn = on; crowdBtns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.crowd === 'on') === on))); if (crowdNote) crowdNote.textContent = t(on ? 'spCrowdNoteOn' : 'spCrowdNoteOff'); try { localStorage.setItem('cw.sportsCrowd', on ? 'on' : 'off'); } catch (e) {} };
+    crowdBtns.forEach(b => { b.onclick = () => { playMenuTone('move'); setCrowd(b.dataset.crowd === 'on'); }; });
+    document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; if (k === 'crowd' || k === 'crowdOn' || k === 'crowdOff') { e.textContent = t(k === 'crowd' ? 'spCrowd' : k === 'crowdOn' ? 'spCrowdOn' : 'spCrowdOff'); return; } if (k === 'crowdNote') return; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? SP.title() : k === 'rules' ? SP.rules() : k === 'controls' ? SP.controls() : k === 'play' ? t('bbPlay') : e.textContent; });
+    setCrowd(crowdOn);
     document.getElementById('bbStart').onclick = () => {
       state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
       import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return;
-        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
+        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
           onResult: r => window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }) });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });

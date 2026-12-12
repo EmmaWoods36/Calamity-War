@@ -181,7 +181,8 @@
 .cw3d-breakfade.go { animation: cwBreak 1.45s ease forwards; }
 .cw3d-breakfade.side.go { background: linear-gradient(90deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 300% 100%; animation-name: cwBreak, cwBreakWipe; }
 .cw3d-breakfade.down.go { background: linear-gradient(180deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 100% 300%; animation-name: cwBreak, cwBreakDrop; }
-@keyframes cwBreak { 0% { opacity: 0; } 6% { opacity: .95; } 18% { opacity: .55; } 32% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
+/* v1.17: clear for the widen (0-0.45 s), white by the swap (0.55 s), out after */
+@keyframes cwBreak { 0% { opacity: 0; } 28% { opacity: 0; } 36% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes cwBreakWipe { 0% { background-position: 0 0; } 100% { background-position: 100% 0; } }
 @keyframes cwBreakDrop { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
 
@@ -427,3 +428,13 @@
   .cw3d-name{font-size:22px}
   .cw3d-top .cw3d-timer{width:80px;min-width:80px;height:80px}
 }
+
+/* v1.17 game-clock stage-break flash (opacity / wipe set per frame in updateStageBreak) */
+.cw3d-breakfade.js { animation: none !important; }
+.cw3d-breakfade.js.side { background: linear-gradient(90deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 300% 100%; }
+.cw3d-breakfade.js.down { background: linear-gradient(180deg, #fff 0%, #fff 40%, #1a1410 100%); background-size: 100% 300%; }
+
+/* v1.17 bench: number and HP % on a strip under the face, not over it */
+.cw3d-mate .lbl{display:flex;justify-content:space-between;align-items:center;height:11px;margin-top:-1px;padding:0 2px}
+.cw3d-mate .lbl .n,.cw3d-mate .lbl em{position:static;top:auto;left:auto;right:auto;font-size:10px;line-height:1}
+.cw3d-mate .pic{background-color:#0b0610}

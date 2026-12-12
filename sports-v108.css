@@ -42,7 +42,7 @@
 .cwb-release { position: absolute; transform: translateX(-50%); text-align: center; opacity: 0; white-space: nowrap; }
 .cwb-release.on { opacity: 1; }
 .cwb-release b { display: block; font-weight: 900; letter-spacing: .12em; text-shadow: 0 2px 0 #000; }
-.cwb-release b.perfect { color: #5aff8a; } .cwb-release b.good { color: #c8ff9a; } .cwb-release b.early, .cwb-release b.late { color: #ffb13a; }
+.cwb-release b.perfect { color: #5aff8a; } .cwb-release b.good { color: #c8ff9a; } .cwb-release b.early, .cwb-release b.late { color: #ffb13a; } .cwb-release b.tooHard { color: #ff4a3a; }
 .cwb-release small { display: block; font-size: .7rem; letter-spacing: .14em; color: #f2d48a; }
 .cwb-help { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: 94vw; font-size: .7rem; letter-spacing: .06em; color: rgba(255, 255, 255, .7); text-align: center; text-shadow: 0 1px 0 #000; }
 .cwb-tag { position: absolute; transform: translate(-50%, -100%); padding: 2px 6px; font-size: .62rem; letter-spacing: .1em; background: rgba(8, 8, 14, .8); border: 1px solid #f2d48a; color: #f2d48a; opacity: 0; }
@@ -80,3 +80,16 @@
 .cws-power { position: absolute; left: 50%; bottom: 92px; width: 220px; height: 10px; transform: translateX(-50%); border: 1px solid #c9a24a; background: rgba(0, 0, 0, .6); opacity: 0; transition: opacity .12s; }
 .cws-power.on { opacity: 1; }
 .cws-power i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffd56a, #ff6a2a); }
+
+/* v1.17 break inset: a framed second view of whatever the stray ball just broke (the main camera stays on play) */
+.cws-inset { position: absolute; pointer-events: none; z-index: 6; border: 3px solid #ffd24a; border-radius: 4px; box-shadow: 0 0 0 2px rgba(0, 0, 0, .7), 0 0 22px rgba(255, 210, 74, .45); opacity: 0; transform: scale(.85); }
+.cws-inset.on { animation: cwsInset 2.2s ease-out forwards; }
+.cws-inset b { position: absolute; left: -14px; top: -30px; font: 900 40px/1 'Arial Black', system-ui, sans-serif; color: #ffe24a; transform: rotate(-10deg);
+  -webkit-text-stroke: 2px #2a1400; text-shadow: 0 3px 0 #2a1400, 0 0 14px rgba(255, 160, 40, .8); }
+@keyframes cwsInset { 0% { opacity: 0; transform: scale(.85); } 8% { opacity: 1; transform: scale(1.04); } 14% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+/* crowd on/off on the sports setup screen */
+.cwb-setup .cwb-crowd { display: flex; gap: .5rem; align-items: center; justify-content: center; margin: .2rem 0 .6rem; }
+.cwb-setup .cwb-crowd > span { font: 700 .8rem Cinzel, Georgia, serif; letter-spacing: .12em; color: #e9c98a; }
+.cwb-setup .cwb-crowd button { min-width: 5.5rem; padding: .35rem .8rem; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .7); color: #e8dcc6; font: 700 .8rem system-ui, sans-serif; letter-spacing: .08em; cursor: pointer; }
+.cwb-setup .cwb-crowd button[aria-pressed="true"] { background: linear-gradient(180deg, #5b0f17, #2a070c); border-color: #d8283a; color: #fff; }
+.cwb-setup .cwb-crowd small { display: block; width: 100%; text-align: center; color: #b8ad9a; font-size: .72rem; }

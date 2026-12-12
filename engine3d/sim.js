@@ -426,8 +426,12 @@ export class Sim {
   updateFighter(f, o, inp) {
     f.frame++; f.t++;
     const pressed = {};
-    if (inp.tag && !f.prev.tag) { f.tagDir = inp.tag; if (this.sides[f.side].team.length > 1 && f.state !== 'stand' && f.state !== 'idle') { const why = f.state === 'hit' || f.state === 'launched' || f.state === 'thrown' || f.state === 'down' ? 'CAN\'T TAG WHILE HIT' : f.state === 'block' ? 'CAN\'T TAG WHILE BLOCKING' : null; if (why) this.emit({ t: 'tagDenied', s: f.side, why }); } }
-    for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up']) { pressed[k] = inp[k] && !f.prev[k]; if (pressed[k]) { f.buf[k] = 10; if (k !== 'up' && k !== 'tag') f.bufDir = this.dirSnapshot(f, inp); } }
+    // v1.17 (tag test): a tag refused while hit or blocking is refused for good - it used to stay in the 10-frame buffer and
+    // go through the moment block-stun ended, right after the screen had said CAN'T TAG. A press during cooldown in any
+    // other state (the drop-in itself, an attack) now says how long is left instead of doing nothing silently.
+    let tagRefused = false;
+    if (inp.tag && !f.prev.tag) { f.tagDir = inp.tag; if (this.sides[f.side].team.length > 1 && f.state !== 'stand' && f.state !== 'idle') { const why = f.state === 'hit' || f.state === 'launched' || f.state === 'thrown' || f.state === 'down' ? 'CAN\'T TAG WHILE HIT' : f.state === 'block' ? 'CAN\'T TAG WHILE BLOCKING' : f.tagCD > 0 && this.nextTeammate(f.side) >= 0 ? `TAG READY IN ${(f.tagCD / 60).toFixed(1)}s` : null; if (why) { this.emit({ t: 'tagDenied', s: f.side, why }); tagRefused = true; } } }
+    for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up']) { pressed[k] = inp[k] && !f.prev[k]; if (k === 'tag' && tagRefused) { pressed.tag = false; f.buf.tag = 0; continue; } if (pressed[k]) { f.buf[k] = 10; if (k !== 'up' && k !== 'tag') f.bufDir = this.dirSnapshot(f, inp); } }
     this.recordDir(f, inp);
     if (inp.fwd && !f.prev.fwd) { if (f.frame - f.fwdTap < 13) f.buf.dash = 6; f.fwdTap = f.frame; }
     if (inp.back && !f.prev.back) { if (f.frame - f.backTap < 13) f.buf.backdash = 6; f.backTap = f.frame; }
@@ -500,6 +504,10 @@ export class Sim {
         }
         return;
       }
+      // v1.17 (tag test): the tag-in drop is an entrance, not a jump - no air attack, Kani blast or glide out of it. The test
+      // showed the incoming fighter could swing on the first frames of the drop while still covered by the tag-in
+      // invulnerability (a free attack). A press late in the drop stays buffered and comes out on landing as normal.
+      if (f.jumpKind === 'tagin') { this.physics(f, false, 0, 1); if (f.y <= 0 && f.vy <= 0) { f.landLag = 4; f.jumpKind = ''; f.state = 'land'; f.t = 0; this.emit({ t: 'land', x: f.x, z: f.z }); } return; }
       if (use('light')) { f.gliding = false; return this.startMove(f, 'airL'); }
       if (use('heavy')) { f.gliding = false; return this.startMove(f, 'airH'); }
       if (use('special') && f.ki >= 25) { f.gliding = false; return this.startMove(f, 'blast'); }
@@ -1440,8 +1448,8 @@ export class Sim {
     if (this.phaseT >= 70) {
       const next = this.nextTeammate(s);
       const x = f.x, z = f.z; f.state = 'out';
-      sd.active = next; const nf = sd.team[next]; const hp = nf.hp; const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.y = 5; nf.vy = -8; nf.state = 'air'; nf.inv = 40;
-      this.emit({ t: 'tag', s, to: nf.id, x, z, color: nf.aura, entrance: true });
+      sd.active = next; const nf = sd.team[next]; const hp = nf.hp; const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.y = 5; nf.vy = -8; nf.state = 'air'; nf.jumpKind = 'tagin'; nf.inv = 40;   // v1.17: no attack out of the entrance drop either
+      this.emit({ t: 'tag', s, to: nf.id, x, z, color: nf.aura, entrance: true, fromIdx: sd.team.indexOf(f) });   // fromIdx: the KO'd body (render keeps it down)
       this.emit({ t: 'announce', text: `${nf.name} ENTERS!` });
       this.phase = 'fight'; this.phaseT = 0;
     }

@@ -15,6 +15,7 @@
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
 import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB } from './common.js';
 import { AnimGraph, preloadFor } from '../animlib.js';
+import { makeVenueAudio } from './crowd.js';
 import { makeBallMesh, BALL_RADIUS } from './balls.js';
 
 const F = { L: 18, W: 11, goalW: 2.5, goalH: 2.1, board: .9, box: 4.2 };       // half-length, half-width, half goal width
@@ -81,6 +82,9 @@ export function start(root, opts = {}) {
   };
   ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
+  // v1.17 crowd on/off (setup): the room's sound only; this venue has no stands to seat a crowd in yet
+  ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
+  const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   resize();
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
@@ -97,6 +101,7 @@ export function start(root, opts = {}) {
 export function stop() {
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
+  if (ctx.audio) ctx.audio.stop();
   ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
@@ -189,6 +194,7 @@ function kickoff(team) {
 function goal(team) {
   if (ctx.phase !== 'live') return;
   ctx.score[team]++; const by = ctx.ball.lastKick;
+  if (ctx.audio) ctx.audio.cheer(1);   // v1.17 crowd on: the goal roar (crowd off: the room stays quiet)
   ctx.hud.setScore(); ctx.hud.flash(`${fmt('goal')}  ·  ${by && by.team === team ? fmt('scorer', { name: by.name }) : fmt(team ? 'blue' : 'red')}`, team);
   ctx.phase = 'goal'; ctx.phaseT = 0; ctx.goalBy = team;
   if (ctx.score[team] >= RULES.goals) finish();

@@ -8,6 +8,7 @@
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
 import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el } from './common.js';
+import { makeVenueAudio } from './crowd.js';
 import { makeBallMesh } from './balls.js';
 
 const C = { halfW: 4.115, dblW: 5.485, base: 11.885, svc: 6.4, netY: .914, netPostY: 1.07 };
@@ -52,6 +53,9 @@ export function start(root, opts = {}) {
   };
   ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
+  // v1.17 crowd on/off (setup): the room's sound only; this venue has no stands to seat a crowd in yet
+  ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
+  const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   resize();
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
@@ -62,6 +66,7 @@ export function start(root, opts = {}) {
 export function stop() {
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
+  if (ctx.audio) ctx.audio.stop();
   ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
@@ -196,6 +201,7 @@ function isMatchPoint() { const [x, y] = ctx.score; return Math.max(x, y) >= RUL
 function pointTo(side, why) {
   if (ctx.phase === 'dead' || ctx.phase === 'over') return;
   ctx.score[side]++; ctx.faults = 0; ctx.n++;
+  if (ctx.audio) ctx.audio.cheer(.75);   // v1.17 crowd on: applause for the point (crowd off: the room stays quiet)
   ctx.hud.flash(why ? `${fmt(why)}  ·  ${fmt('point', { name: ctx.pl[side].name })}` : fmt('point', { name: ctx.pl[side].name }), side); ctx.hud.setScore();
   const [x, y] = ctx.score;
   if (Math.max(x, y) >= RULES.firstTo && Math.abs(x - y) >= RULES.winBy) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; ctx.pl.forEach((p, i) => { p.celebrating = i === ctx.winner; p.cele = null; }); return; }

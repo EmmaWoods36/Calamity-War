@@ -20,6 +20,7 @@ import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from 
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
 import { makeBallMesh } from './balls.js';
+import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
 const COURT = { halfW: 7.5, depth: 14, rimY: 3.05, rimZ: 1.575, rimR: .225, boardZ: 1.2, boardHalfW: .9, boardY0: 2.9, boardY1: 3.95, arcR: 6.0, laneHalfW: 2.45, ftZ: 5.8 };
@@ -28,7 +29,7 @@ const STR_EN = {
   title: 'CALAMITY BASKETBALL', firstTo: 'FIRST TO {n}', rules: 'Inside the arc 1 · outside 2 · after a steal or defensive rebound, take it back past the arc',
   controls: 'WASD move · Shift drive · J hold & release to shoot (contest on D) · K crossover (steal on D) · Esc pause',
   check: 'CHECK BALL', make: 'BUCKET!', makeTwo: 'FROM DEEP!', miss: 'MISS', steal: 'STEAL!', block: 'BLOCKED!', out: 'OUT OF BOUNDS', takeBack: 'TAKE IT BACK',
-  perfect: 'PERFECT RELEASE', good: 'GOOD RELEASE', early: 'EARLY', late: 'LATE', contested: 'CONTESTED', open: 'OPEN', rebound: 'REBOUND',
+  perfect: 'PERFECT RELEASE', good: 'GOOD RELEASE', early: 'EARLY', late: 'LATE', tooHard: 'TOO HARD!', contested: 'CONTESTED', open: 'OPEN', rebound: 'REBOUND',
   youBall: 'YOUR BALL', cpuBall: "CPU'S BALL", wins: '{name} WINS', score: '{a} – {b}', rematch: 'Rematch', exit: 'Sports Menu', paused: 'PAUSED', resume: 'Resume', restart: 'Restart',
   loading: 'LOADING {name}', howToPlay: 'How to Play', htpRules: 'Rules', htpKeyboard: 'Keyboard', htpPad: 'Controller', htpTouch: 'Touch', back: '← Back', cleared: 'CLEARED', you: 'YOU', cpu: 'CPU'
 };
@@ -64,6 +65,7 @@ export function start(root, opts = {}) {
       return;
     }
     if (e.repeat && k !== 'shift') return;
+    if (ctx.audio) ctx.audio.resume();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
     if (!ctx.keys.has(k)) ctx.pressed.add(k); ctx.keys.add(k);
@@ -76,7 +78,19 @@ export function start(root, opts = {}) {
   hud.banner(fmt('loading', { name: players.map(p => p.name).join(' · ') }), 0);
   meshIndexReady.then(() => Promise.all(players.map(loadRig))).then(() => { if (!ctx) return; newGame(); });
   // whoever last touched the ball owns whatever it breaks
-  scene.userData.env.onBreak = () => { const pl = ctx.players[ctx.lastTouch] || ctx.players[0]; whoops(pl, hud.root, ctx.t); };
+  // v1.17 (Shun): the stray ball -> break -> "!!" is told in three beats: the hit lands in a framed inset of the thing that
+  // broke (the main camera stays on play), the crowd gasps and turns, and the !! rises over whoever touched it last.
+  scene.userData.env.onBreak = (it, at) => {
+    const pl = ctx.players[ctx.lastTouch] || ctx.players[0]; hud.clearRelease(); whoops(pl, hud.root, ctx.t);
+    const p = at || it.mesh.getWorldPosition(new THREE.Vector3()), toCourt = new THREE.Vector3(-p.x * .6, 0, 7 - p.z).normalize();
+    ctx.inset.show(p, p.clone().addScaledVector(toCourt, 3.4).add(new THREE.Vector3(0, .9, 0)), ctx.t);
+    ctx.breaks = (ctx.breaks || 0) + 1; ctx.lastBreak = { kind: it.kind, state: it.state, t: ctx.t, by: ctx.lastTouch };
+    if (ctx.audio) { ctx.audio.crash(); ctx.audio.gasp(); } ctx.crowd.react('gasp', p);
+  };
+  // crowd ON / OFF (setup screen): presentation only - the same court, rules and CPU either way
+  ctx.crowd = makeCrowd(scene, bleacherSeats(), { on: opts.crowd !== false });
+  ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
+  ctx.inset = makeBreakInset(hud.root);
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
 }
@@ -85,6 +99,7 @@ export function stop() {
   if (!ctx) return;
   cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
+  if (ctx.audio) ctx.audio.stop();
   ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root');
   ctx = null;
 }
@@ -92,13 +107,14 @@ export function setStrings(o) { S = Object.assign({}, STR_EN, o || {}); if (ctx)
 export const debug = () => ctx;
 // capture hook (tools/qa): stop real-time stepping and advance exactly n sim frames, then draw one frame, so a recorded
 // clip plays at true game speed even on a slow machine. keys: the held keys for those frames.
-export function debugAdvance(n, keys = []) {
+export function debugAdvance(n, keys = [], draw = true) {   // draw=false: step only (fast search runs)
   if (!ctx) return null; ctx.manual = true;
   const held = new Set(keys.map(k => k.toLowerCase()));
   for (const k of held) if (!ctx.keys.has(k)) ctx.pressed.add(k);
   for (const k of ctx.keys) if (!held.has(k)) ctx.released.add(k);
   ctx.keys = held;
   for (let i = 0; i < n; i++) { if (ctx.phase !== 'loading' && ctx.phase !== 'pre') step(); ctx.pressed.clear(); ctx.released.clear(); }
+  if (!draw) return { phase: ctx.phase };
   ctx.players.forEach(animate);
   const b = ctx.ball; b.mesh.position.copy(b.p); b.shadow.position.set(b.p.x, .006, b.p.z);
   venueFx(n * DT); updateCamera(); drawScoreboard(); ctx.hud.update(n * DT); render();
@@ -206,7 +222,16 @@ function buildArena(scene) {
     const step = new THREE.Mesh(new THREE.BoxGeometry(1.1, .45, 26), stepM); step.position.set(10 + k * 1.1, .22 + k * .45, 9); scene.add(step);
     const seats = new THREE.Mesh(new THREE.BoxGeometry(.5, .35, 25), seatM); seats.position.set(9.85 + k * 1.1, .62 + k * .45, 9); scene.add(seats);
   }
+  // v1.17 a second, smaller stand on the camera side of the gym (left wall, under the windows), so a crowd is in shot
+  for (let k = 0; k < 3; k++) {
+    const step = new THREE.Mesh(new THREE.BoxGeometry(1.0, .45, 15.5), stepM); step.position.set(-10.35 - k, .22 + k * .45, 8.2); scene.add(step);
+    const seats = new THREE.Mesh(new THREE.BoxGeometry(.5, .35, 15), seatM); seats.position.set(-10.2 - k, .62 + k * .45, 8.2); scene.add(seats);
+  }
   const rail = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, 26), new THREE.MeshStandardMaterial({ color: '#9aa0a8', metalness: .7, roughness: .3 })); rail.position.set(9.2, 1.05, 9); scene.add(rail);
+  // v1.17 courtside LED boards along the front of the bleachers: glass screens that crack, then go out, and stay broken
+  const ledTex = bannerTex('CW');
+  for (let z = .4; z <= 17; z += 2.2) { const led = new THREE.Mesh(new THREE.BoxGeometry(.08, .55, 2.05), new THREE.MeshStandardMaterial({ color: '#10141c', emissive: z % 4.4 < 2.2 ? '#c8302c' : '#2a58c8', emissiveIntensity: .55, emissiveMap: ledTex, roughness: .3 }));
+    led.position.set(9.0, .42, z); scene.add(led); env.glass(led, { min: 5.5, hp: 2 }); }
   // sideline: navy folding chairs, scorer's table, a rack of balls
   const chairM = new THREE.MeshStandardMaterial({ color: '#2a4ab0', roughness: .5 });
   for (let k = 0; k < 8; k++) { const ch = new THREE.Mesh(new THREE.BoxGeometry(.45, .9, .45), chairM); ch.position.set(-9.2, .45, 4 + k * .7); ch.castShadow = true; scene.add(ch); env.prop(ch, { mass: .6 }); }
@@ -249,8 +274,16 @@ function buildArena(scene) {
   const net = ropeNet(); net.position.set(0, COURT.rimY, COURT.rimZ); scene.add(net);
   scene.userData.net = net;
 }
+// v1.17 spectators sit on the seat rows of both stands (gaps left, so it reads as a real crowd, not a wall)
+function bleacherSeats() {
+  const seats = []; let k2 = 0;
+  for (let k = 0; k < 7; k++) for (let z = -2.6; z <= 21.4; z += .62) { k2++; if ((k2 * 37 + k * 11) % 9 < 2) continue; seats.push({ x: 9.85 + k * 1.1 + (k2 % 3 - 1) * .05, y: .795 + k * .45, z: z + ((k2 * 13) % 5 - 2) * .04, yaw: -Math.PI / 2 }); }
+  for (let k = 0; k < 3; k++) for (let z = .8; z <= 15.6; z += .62) { k2++; if ((k2 * 29 + k * 7) % 9 < 2) continue; seats.push({ x: -10.2 - k + (k2 % 3 - 1) * .05, y: .795 + k * .45, z: z + ((k2 * 11) % 5 - 2) * .04, yaw: Math.PI / 2 }); }
+  return seats;
+}
 // net swish / sway, rim shiver, glass wobble; bodies pushing through the sideline furniture
 function venueFx(dt) {
+  if (ctx.crowd) ctx.crowd.update(dt);
   const u = ctx.scene.userData, net = u.net, n = ctx.netFx, r = ctx.rimFx, bd = ctx.boardFx;
   if (net) {
     if (n && n.t < 1.6) { n.t += dt; const e = Math.exp(-n.t * 4.5), w = Math.sin(n.t * 18);
@@ -338,6 +371,7 @@ function gainPossession(side, why) {
 function scored(side, pts) {
   ctx.score[side] += pts;
   ctx.hud.flash(pts === 2 ? fmt('makeTwo') : fmt('make'), side, pts);
+  if (ctx.audio) ctx.audio.cheer(pts === 2 ? 1 : .7); ctx.crowd && ctx.crowd.react('cheer', null);
   ctx.hud.setScore(ctx.score, ctx.players);
   if (ctx.score[side] >= WIN) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = side; ctx.players.forEach((p, i) => { p.celebrating = i === side; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0; ctx.nextCheck = 1 - side;
@@ -402,6 +436,7 @@ function movePlayer(pl, inp) {
   // acceleration toward the stick (plants feet on stops and cuts instead of sliding at full speed)
   const dv = tmp2.copy(tgt).sub(pl.v), max = pl.accel * DT * (pl.y > 0 ? .25 : 1);
   if (dv.length() > max) dv.setLength(max);
+  if (ctx.audio && pl.y === 0 && dv.length() > max * .95 && pl.v.length() > 3 && dv.dot(pl.v) < 0 && ctx.t - (pl.sqT || 0) > .45) { pl.sqT = ctx.t; ctx.audio.squeak(); }   // sneakers on a hard cut
   pl.v.add(dv); pl.p.addScaledVector(pl.v, DT);
   pl.p.x = THREE.MathUtils.clamp(pl.p.x, -COURT.halfW - 1, COURT.halfW + 1); pl.p.z = THREE.MathUtils.clamp(pl.p.z, -.6, COURT.depth + 1);
   // keep the two bodies apart (big bodies push more)
@@ -435,7 +470,10 @@ function actions(pl, inp, opp) {
       pl.shot.t += DT; const m = pl.shot.t / pl.shot.fill;
       if (pl.side === 0) ctx.hud.meter(m, pl.shot.win);
       if (pl.shot.t >= pl.shot.gather && !pl.shot.jumped) { pl.shot.jumped = true; pl.vy = pl.shot.layup ? pl.jumpV * 1.05 : pl.jumpV * .82; pl.y = .001; if (pl.shot.layup) pl.v.multiplyScalar(.6); }
-      if ((inp.shootUp && pl.shot.jumped) || m >= 1.12) release(pl, opp, Math.min(m, 1.12));
+      // v1.17 "hit it too hard" (Amber's venue brief): hold J right through the top of the meter and the ball is fired as a
+      // flat line drive at the glass instead of a soft long miss - hard enough to crack the backboard. Released anywhere on
+      // the meter, the shot is unchanged. (A bot playing only with keys broke nothing in 47,000 frames before this.)
+      if ((inp.shootUp && pl.shot.jumped) || m >= 1.12) release(pl, opp, Math.min(m, 1.12), m >= 1.12 && !inp.shootUp);
     }
     // crossover: a quick side burst with the ball switching hands (beats a reaching defender)
     if (inp.act && pl.crossT <= 0 && !pl.shot) { const s = Math.sign(pl.p.x - opp.p.x) || 1; pl.crossDir = new THREE.Vector3(-s, 0, 0); pl.crossT = .22; pl.dribHand = pl.dribHand === 'L' ? 'R' : 'L'; }
@@ -452,7 +490,8 @@ function actions(pl, inp, opp) {
       if (canTouch && !(b.flight && b.flight.shooter === pl.side && ctx.t - b.flight.t0 < .3)) { gainPossession(pl.side, pl.side === ctx.poss ? 'offrebound' : ctx.poked === pl.side ? 'steal' : 'rebound'); ctx.poked = -1; }
       // block: a contesting hand meets the ball early in its flight, before it starts down
       if (b.state === 'flight' && b.flight.shooter !== pl.side && pl.state === 'contest' && b.v.y > 0 && d < .45 && ctx.t - b.flight.t0 < .4) {
-        b.state = 'loose'; b.v.set((b.p.x - pl.p.x) * 3, 1.2, Math.abs(b.v.z) * .4 + 2.2); ctx.lastTouch = pl.side; ctx.hud.flash(fmt('block'), pl.side);
+        b.state = 'loose'; b.v.set((b.p.x - pl.p.x) * 3, 1.2, Math.abs(b.v.z) * .4 + 2.2); ctx.lastTouch = pl.side; ctx.hud.flash(fmt('block'), pl.side); ctx.blocks = (ctx.blocks || 0) + 1;
+        if (ctx.audio) ctx.audio.ooh(); ctx.crowd && ctx.crowd.react('ooh', null);
       }
     }
   }
@@ -477,7 +516,7 @@ function beginShot(pl, opp) {
   if (pl.side === 1) pl.shot.relAt = (pl.shot.win[0] + pl.shot.win[1]) / 2 + (Math.random() - .5) * .28;
   pl.state = layup ? 'layup' : 'shoot';
 }
-function release(pl, opp, m) {
+function release(pl, opp, m, tooHard = false) {
   const s = pl.shot; pl.shot = null; if (pl.side === 0) ctx.hud.meter(-1);
   const b = ctx.ball; handWorld(pl, 'R', b.p); b.p.y = Math.max(b.p.y, pl.y + pl.H * (s.layup ? 1.05 : 1.12));
   const center = (s.win[0] + s.win[1]) / 2, half = (s.win[1] - s.win[0]) / 2, e = THREE.MathUtils.clamp((m - center) / (half * 2.2), -1.6, 1.6);
@@ -495,8 +534,13 @@ function release(pl, opp, m) {
   const apex = Math.max(b.p.y, COURT.rimY) + (s.layup ? .45 : .75 + flat * .11) + contest * .25;
   const vy = Math.sqrt(2 * G * (apex - b.p.y)), tUp = vy / G, tDn = Math.sqrt(2 * (apex - aim.y) / G), T = tUp + tDn;
   b.v.set((aim.x - b.p.x) / T, vy, (aim.z - b.p.z) / T);
-  b.state = 'flight'; b.flight = { shooter: pl.side, t0: ctx.t, two: s.two, scored: false, missFlagged: false }; b.rimHits = 0; ctx.lastTouch = pl.side;
-  const fb = Math.abs(e) < .25 ? 'perfect' : Math.abs(e) < .55 ? 'good' : e < 0 ? 'early' : 'late';
+  if (tooHard) {   // a flat rocket at the middle of the glass (a little off-line, like a real bad heave)
+    const gx = HOOP.x + (Math.random() - .5) * COURT.boardHalfW, gy = COURT.boardY1 - .3 + (Math.random() - .5) * .15, gz = COURT.boardZ + .03;
+    const hx = gx - b.p.x, hz = gz - b.p.z, hd = Math.hypot(hx, hz) || 1, sp = THREE.MathUtils.clamp(11.5 / Math.max(.35, Math.abs(hz) / hd), 11.5, 17), Tt = hd / sp;
+    b.v.set(hx / Tt, (gy - b.p.y) / Tt + .5 * G * Tt, hz / Tt);
+  }
+  b.state = 'flight'; b.flight = { shooter: pl.side, t0: ctx.t, two: s.two, scored: false, missFlagged: false, tooHard }; b.rimHits = 0; ctx.lastTouch = pl.side;
+  const fb = tooHard ? 'tooHard' : Math.abs(e) < .25 ? 'perfect' : Math.abs(e) < .55 ? 'good' : e < 0 ? 'early' : 'late';
   ctx.hud.release(fmt(fb), fb, contest > .35 ? fmt('contested') : contest < .05 ? fmt('open') : '', pl.side);
   b.flight.quality = fb; b.flight.contest = +contest.toFixed(2);
   pl.state = 'idle';
@@ -516,6 +560,7 @@ function ballStep(b) {
     const u = ph < .5 ? ph / .5 : (1 - ph) / .5;                 // 0 at the hand, 1 at the floor
     const y = top - (top - ground) * (u * u * (3 - 2 * u));
     b.p.set(hand.x + h.v.x * .04, y, hand.z + h.v.z * .04); b.v.copy(h.v);
+    if (ctx.audio && h.dribPhase < .5 && ph >= .5) ctx.audio.bounce(.8);   // the dribble hits the floor
     h.dribPhase = ph; return;
   }
   // flight / loose: ballistic with rim, glass, floor and net
@@ -532,7 +577,7 @@ function ballStep(b) {
   }
   // glass
   if (b.p.z - BALL_R < COURT.boardZ + .02 && b.p.z > COURT.boardZ - .3 && Math.abs(b.p.x) < COURT.boardHalfW && b.p.y > COURT.boardY0 && b.p.y < COURT.boardY1 && b.v.z < 0) {
-    const hard = -b.v.z; b.p.z = COURT.boardZ + .02 + BALL_R; b.v.z *= -.62; b.v.x *= .9; b.v.y *= .92;
+    const hard = Math.max(-b.v.z, b.flight && b.flight.tooHard ? b.v.length() : 0); b.p.z = COURT.boardZ + .02 + BALL_R;   // v1.17: a too-hard rocket from the wing still hits the glass hard b.v.z *= -.62; b.v.x *= .9; b.v.y *= .92;
     ctx.boardFx = { t: 0, k: Math.min(1, hard / 9) };
     if (hard > 10 && !ctx.scene.userData.boardCracked) { ctx.scene.userData.boardCracked = true; const env = ctx.scene.userData.env; const it = env.glass(ctx.scene.userData.glass, { min: 0, hp: 99 }); it.state = 'ok'; env.hitBall(b.p.clone().setZ(COURT.boardZ), new THREE.Vector3(0, 0, -hard), 0); }
   }
@@ -546,7 +591,7 @@ function ballStep(b) {
   // the net slows a ball dropping through
   if (b.p.y < COURT.rimY && b.p.y > COURT.rimY - .42 && Math.hypot(b.p.x - HOOP.x, b.p.z - HOOP.z) < COURT.rimR) { b.v.x *= .9; b.v.z *= .9; }
   // floor
-  if (b.p.y < BALL_R) { b.p.y = BALL_R; if (b.v.y < 0) b.v.y *= -.72; b.v.x *= .9; b.v.z *= .9; if (b.state === 'flight') { b.state = 'loose'; if (b.flight && !b.flight.scored && !b.flight.missFlagged) { b.flight.missFlagged = true; ctx.hud.flash(fmt('miss'), -1); } } }
+  if (b.p.y < BALL_R) { b.p.y = BALL_R; if (b.v.y < -1.2 && ctx.audio) ctx.audio.bounce(-b.v.y / 6); if (b.v.y < 0) b.v.y *= -.72; b.v.x *= .9; b.v.z *= .9; if (b.state === 'flight') { b.state = 'loose'; if (b.flight && !b.flight.scored && !b.flight.missFlagged) { b.flight.missFlagged = true; ctx.hud.flash(fmt('miss'), -1); } } }
   // a shot that comes off the rim and starts down without going in is a live rebound
   if (b.state === 'flight' && b.v.y < 0 && b.p.y < COURT.rimY - .3 && !b.flight.scored) { b.state = 'loose'; if (!b.flight.missFlagged) { b.flight.missFlagged = true; ctx.hud.flash(fmt('miss'), -1); } }
   // out of bounds (loose ball): the side that didn't touch it last
@@ -663,6 +708,7 @@ function loop(now) {
 }
 function render() {
   const c = ctx; c.renderer.render(c.scene, c.camera);
+  if (c.inset) c.inset.render(c.renderer, c.scene, c.t);
   // meter follows the shooter on screen
   c.players.forEach(p => placeWhoops(p, c.camera, c.root));
   const me = c.players[0]; const v = tmp.set(me.p.x, me.y + me.H + .45, me.p.z).project(c.camera);
@@ -708,6 +754,7 @@ function makeHud(root) {
     meter(m, win) { if (m < 0) { meter.classList.remove('on'); return; } meter.classList.add('on'); mFill.style.height = Math.min(100, m * 100 / 1.12) + '%'; if (win) { mWin.style.bottom = (win[0] * 100 / 1.12) + '%'; mWin.style.height = ((win[1] - win[0]) * 100 / 1.12) + '%'; } meter.classList.toggle('green', win && m >= win[0] && m <= win[1]); },
     placeMeter(x, y) { meter.style.left = x + 34 + 'px'; meter.style.top = y - 40 + 'px'; rel.style.left = x + 'px'; rel.style.top = y - 70 + 'px'; },
     release(t, kind, extra, side) { rel.innerHTML = ''; el('b', kind, rel, t); if (extra) el('small', '', rel, extra); rel.className = 'cwb-release on s' + side; relT = 1.2; },
+    clearRelease() { relT = 0; rel.className = 'cwb-release'; },   // the !! of a break takes the space over the head
     tagAt(i, x, y, t) { tags[i].textContent = t; tags[i].style.left = x + 'px'; tags[i].style.top = y + 'px'; tags[i].classList.add('on'); },
     update(dt) {
       if ((bannerT -= dt) <= 0) banner.classList.remove('on'); if ((toastT -= dt) <= 0) toast.classList.remove('on');

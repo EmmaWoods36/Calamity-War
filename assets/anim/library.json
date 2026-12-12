@@ -803,7 +803,8 @@
   },
   "female_standing_pose": {
    "src": "mx_female_standing_pose",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "loop": true
   },
   "flying_knee_punch_combo": {
    "src": "mx_flying_knee_punch_combo",
@@ -1360,7 +1361,8 @@
   },
   "warrior_idle": {
    "src": "mx_warrior_idle",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "loop": true
   },
   "casting_spell": {
    "src": "mx_casting_spell",
@@ -2223,10 +2225,7 @@
   },
   "nico": {
    "inherit": "dual_blade",
-   "idle": [
-    "nico_ginga_variation_3",
-    "nico_ginga_variation_2"
-   ],
+   "idle": "nico_ginga_variation_3",
    "walk_forward": "nico_ginga_forward",
    "walk_back": "nico_ginga_backward",
    "sidestep": [
@@ -2235,7 +2234,7 @@
    ],
    "roll_side": "nico_au",
    "crouch_guard": "nico_esquiva_low",
-   "intro": "nico_ginga_variation_1",
+   "intro": "nico_capoeira",
    "victory": [
     "nico_capoeira",
     "nico_capoeira_2",
@@ -2253,7 +2252,9 @@
    ],
    "crouch": "nico_esquiva_low",
    "anim:sweep": "nico_rasteira_1",
-   "anim:frontkick": "nico_pontera"
+   "anim:frontkick": "nico_pontera",
+   "select_idle": "nico_ginga_variation_1",
+   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2."
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
@@ -2263,7 +2264,22 @@
    "move:blackDust": "casting_spell",
    "move:charmNebula": "wide_arm_spell_casting",
    "move:oblivion": "wide_arm_spell_casting",
-   "move:crystalBurst": "wide_arm_spell_casting"
+   "move:crystalBurst": "wide_arm_spell_casting",
+   "idle": "offensive_idle",
+   "select_idle": "female_standing_pose",
+   "intro": "casting_spell",
+   "_rate": {
+    "idle": 0.85
+   },
+   "_form": {
+    "upright": 0.25,
+    "chest": 0.06,
+    "breath": [
+     0.015,
+     1.4
+    ]
+   },
+   "_stance": "v1.17 stance pilot: composed and confident, not a boxer - wide relaxed stance, arms low, upright (offensive_idle at 0.85x); select = female_standing_pose; intro = a short spell flourish (casting_spell, Semuda only). Fallback: warrior_idle. Rejected: idle_2 (boxer guard), adv_idle_5 (turns her back)."
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
@@ -2277,10 +2293,7 @@
    "victory": null
   },
   "rai": {
-   "idle": [
-    "idle_1",
-    "bouncing_fight_idle"
-   ],
+   "idle": "bouncing_fight_idle",
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
@@ -2291,7 +2304,7 @@
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
    "_note": "Rai fights MMA (Amber, 2026-12-11): MMA stance, boxing hands, MMA kicks, double-leg takedown. Hand-to-hand clips only - his katana stays on his back. v1.16 base form: compact and grounded (slightly lower hips, wider knees, quick light breathing).",
-   "select_idle": "offensive_idle",
+   "select_idle": "boxing",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
@@ -2306,7 +2319,9 @@
      0.012,
      3.2
     ]
-   }
+   },
+   "intro": "taunt",
+   "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1."
   },
   "akira": {
    "idle": [
@@ -2381,10 +2396,7 @@
    "victory": "victory"
   },
   "diastre": {
-   "idle": [
-    "bouncing_fight_idle",
-    "idle_2"
-   ],
+   "idle": "warrior_idle",
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
@@ -2402,7 +2414,20 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "victory",
+   "intro": "warrior_idle",
+   "_rate": {
+    "idle": 0.75
+   },
+   "_form": {
+    "stance": 0.08,
+    "crouch": 0.02,
+    "breath": [
+     0.02,
+     1.0
+    ]
+   },
+   "_stance": "v1.17 stance pilot: imposing before he moves - broad planted warrior stance, quiet shoulders, slow weight shifts (warrior_idle at 0.75x, wider knees, slow breath); select = offensive_idle. Fallback: offensive_idle. Rejected in audition: bouncing_fight_idle (read as a generic boxer)."
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",

@@ -93,3 +93,8 @@ html[lang="ja"] body #battleCharacterScreen .battle-roster-panel h1#battleRoster
   html body #battleCharacterScreen .team-mini-card .portrait-slot { display: none !important; }
   html body #battleCharacterScreen .team-mini-card strong { font-size: 2.4vw !important; } html body #battleCharacterScreen .team-mini-card em { display: none !important; }
 }
+
+/* v1.17 (Shun: at 960x540 the hint footer covered the Continue button's click area): the roster column stops above the
+   footer at every size, so Continue is fully clickable without a second confirm target */
+html body #battleCharacterScreen .battle-roster-panel { bottom: max(9.5vh, 58px) !important; }
+@media (max-aspect-ratio: 1/1) { html body #battleCharacterScreen .battle-roster-panel { bottom: max(9vh, 58px) !important; } }

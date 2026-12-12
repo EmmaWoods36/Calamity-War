@@ -317,13 +317,33 @@ export function updateGLB(model, o = {}) {
   followWeapons(rig, B);
 }
 // weapons follow the model's hands (the rig's hands sit where the rig's shorter/longer arms end)
+// v1.16 (Shun: Nico's blades looked like rigid extensions of his arms): hand-held weapons used to take only the GLB
+// hand's POSITION; their angle came from the hidden procedural hand, which doesn't play the clips. Now a weapon in a
+// GLB hand also takes that hand's orientation: the blade leaves the fist along the grip axis (in the hand bone's own
+// frame, so it turns with every wrist movement of the clip). Grip: blade along the hand's thumb side, perpendicular to
+// the fingers, tilted toward the knuckles - a forward sword grip. GRIP can be overridden per character for testing.
+const _wq = new THREE.Quaternion(), _wq2 = new THREE.Quaternion(), _gv = new THREE.Vector3(), _down = new THREE.Vector3(0, -1, 0);
+export const GRIP = { axis: { L: [0, .35, 1], R: [0, .35, 1] }, mode: 'legacy' };   // hand-local blade direction; mode 'grip' | 'legacy'
+// piloted on Nico first (Shun: finish a small set before rolling across the roster); others keep 'legacy' for now
 export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
-    hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c);
+    hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c.clone());
     for (const w of rh.children) if (rig.weapons && rig.weapons.includes(w)) {
-      if (!w.userData.basePos) w.userData.basePos = w.position.clone();
-      w.position.copy(w.userData.basePos).add(local);
+      if (!w.userData.basePos) { w.userData.basePos = w.position.clone(); w.userData.baseQ = w.quaternion.clone(); }
+      const mode = (rig.grip && rig.grip.mode) || GRIP.mode;
+      if (mode === 'legacy') { w.position.copy(w.userData.basePos).add(local); w.quaternion.copy(w.userData.baseQ); continue; }
+      // world target: the GLB hand's rotation, then the grip axis; expressed in the procedural hand's frame
+      // grip axis: given, or measured from this rig's own knuckles - from the little-finger knuckle to the index knuckle
+      // (a fist around a hilt points the blade that way), leaning a little toward the fingers
+      let ax = rig.grip && rig.grip.axis && rig.grip.axis[s];
+      if (!ax) { const ix = B[s + 'Index1'], pk = B[s + 'Pinky1'];
+        if (ix && pk) { const k = (rig.gripAx || (rig.gripAx = {})); if (!k[s]) { const a = ix.position.clone().sub(pk.position).normalize(), f = ix.position.clone().add(pk.position).normalize(); k[s] = a.addScaledVector(f, .25).normalize().toArray(); } ax = k[s]; }
+        else ax = GRIP.axis[s]; }
+      hb.getWorldQuaternion(_wq); _gv.set(ax[0], ax[1], ax[2]).normalize();
+      _wq2.setFromUnitVectors(_down, _gv); _wq.multiply(_wq2);
+      rh.getWorldQuaternion(_wq2).invert(); w.quaternion.copy(_wq2.multiply(_wq));
+      w.position.copy(local);
     }
   }
 }
