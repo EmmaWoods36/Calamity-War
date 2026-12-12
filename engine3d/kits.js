@@ -54,6 +54,9 @@ export const KITS = {
     specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry' },
     supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
     gauge: { kind: 'mimic', label: 'MIMICRY' },
+    // v1.28 (Amber / Aaron's pages, Ch.34-37): Rai carries a katana at the hip and fights with it - drawn only for sword
+    // moves, back in the sheath for his MMA. Katana Draw (down-forward + K) chains into a return cut on J.
+    normals: { qcfHeavy: 'katanaDraw' },
     // three Rais (per Amber + Aaron's transformation pages): base (blue aura) -> Overflow Level 1 (red eyes, cracked skin,
     // purple-black darkness; same black gi) -> press again in Level 1 -> Overflow Level 2: Dark Impulse (black body, red gi
     // and headband ties, red aura). v1.18 (Aaron: forms amplify strength, speed, durability): Level 1 = +15% power, +10% speed,
@@ -67,6 +70,8 @@ export const KITS = {
       { overflow: 'natural', id: 'darkImpulse', label: 'OVERFLOW LEVEL 2: DARK IMPULSE', dur: 720, powr: 1.3, spd: 1.2, defense: .68, walkMul: .7, visual: { eyes: '#ff1a1a', marks: '#120006', vapor: '#14000a', aura: '#b0102a' } }
     ],
     moves: {
+      katanaDraw: S('Katana Draw', 'slash2', 6, 4, 18, 82, 1.45, { hs: 26, push: 3, eff: 'stagger', blade: true, limb: 'blade', pow: 1.35, chain: { light: 'returnCut' } }),
+      returnCut: S('Return Cut', 'slash', 4, 4, 16, 60, 1.4, { hs: 24, push: 4, blade: true, limb: 'blade', pow: 1.2 }),
       bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#ff9a3a')], { s: 11 }),
       risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
       hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),
@@ -312,7 +317,7 @@ export const KITS = {
       eclipseBarrage: P('Eclipse Barrage', 'cross', [K(.1, 30, 30, 'bullet', '#ff3a4a', { eff: 'none' })], { s: 8, a: 14, volley: { every: 5, count: 3 }, gun: true }),
       executionRound: P('Execution Round', 'cross', [K(.22, 13, 110, 'bullet', '#ff2a3a', { eff: 'blow' })], { s: 18, gun: true, pow: 1.5 }),
       tyrantCutter: S('Tyrant Cutter', 'slash2', 8, 8, 18, 90, 1.7, { cost: 25, push: 3, eff: 'stagger', step: 10, blade: true, limb: 'blade', pow: 1.4 }),
-      bladeAndBullet: S('Blade & Bullet', 'slash', 7, 4, 18, 70, 1.4, { cost: 25, push: 2, eff: 'stagger', blade: true, limb: 'blade', followShot: K(.1, 30, 45, 'bullet', '#ff3a4a') }),
+      bladeAndBullet: S('Blade & Bullet', 'slash', 7, 4, 18, 70, 1.4, { cost: 25, push: 2, eff: 'stagger', blade: true, gun: true, limb: 'blade', followShot: K(.1, 30, 45, 'bullet', '#ff3a4a') }),
       uprisingKick: S('Uprising Kick', 'capoeira', 6, 8, 24, 85, 1.15, { cost: 25, hs: 30, eff: 'launch', limb: 'ftR', pow: 1.4, inv: [1, 6] }),
       omegaLeap: S('Omega Leap', 'jump', 4, 22, 10, 0, 0, { cost: 10, leap: { vy: 9, speed: 9 } }),
       perfectResponse: { ...C('Perfect Response', 'any', 'responseStrike', { a: 26 }), cost: 0, needGauge: 50, projCounter: true },

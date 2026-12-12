@@ -183,6 +183,21 @@ function curlFingers(T, s, kind) {
 }
 
 // drive the model's rigged body (model.userData.glb) from a DirPose
+const _fw = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: new THREE.Vector3(), r: new THREE.Vector3(), d: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), g: new THREE.Vector3(),
+  H: new THREE.Vector3(), K: new THREE.Vector3(), A: new THREE.Vector3(), u: new THREE.Vector3(), w: new THREE.Vector3(), ft: new THREE.Vector3() };
+// two-bone leg IK: thigh -> shin -> ankle onto T, the knee bending toward `fwd`; the foot keeps its world direction
+function legIK(th, sh, ft, T, fwd) {
+  const { H, K, A, u, w } = _fw; th.getWorldPosition(H); sh.getWorldPosition(K); ft.getWorldPosition(A);
+  const toe = ft.children.find(o => o.isBone); const toeDir = toe ? toe.getWorldPosition(_fw.ft).sub(A).normalize().clone() : null;
+  const l1 = H.distanceTo(K), l2 = K.distanceTo(A); if (l1 < 1e-4 || l2 < 1e-4) return;
+  u.copy(T).sub(H); const dist = Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, u.length())); u.normalize();
+  w.copy(fwd).addScaledVector(u, -fwd.dot(u)); if (w.lengthSq() < 1e-6) w.set(0, 0, 1); w.normalize();
+  const cosA = Math.max(-1, Math.min(1, (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist))), sinA = Math.sqrt(1 - cosA * cosA);
+  const knee = K.copy(H).addScaledVector(u, l1 * cosA).addScaledVector(w, l1 * sinA);
+  aim(th, sh, A.copy(knee).sub(H)); sh.getWorldPosition(K);
+  aim(sh, ft, A.copy(H).addScaledVector(u, dist).sub(K));
+  if (toe && toeDir) aim(ft, toe, toeDir);
+}
 export function applyDirPose(model, P, followWeapons) {
   const G = model.userData.glb; if (!G) return;
   const T = prep(model), J = T.J;
@@ -222,6 +237,7 @@ export function applyDirPose(model, P, followWeapons) {
 // anywhere stays procedural.
 const fbxLoader = () => import('three/addons/loaders/FBXLoader.js').then(m => new m.FBXLoader());
 const gltfLoader = () => import('three/addons/loaders/GLTFLoader.js').then(m => new m.GLTFLoader());
+const NO_STRIDE = typeof location !== 'undefined' && /[?&]stride=0/.test(location.search);   // A/B check
 export const LIB = { ready: false, man: { sources: {}, clips: {}, sets: {} }, src: new Map(), loading: new Map() };
 let libPromise = null;
 export function loadLibrary(url) {
@@ -352,6 +368,7 @@ export class AnimGraph {
       (state === 'attack' ? this.set[attackClass(f)] : this.set[BROADER[state]]);
     // v1.11: a list means variety - each new entry into the state takes the next clip (hit 1 looks different from hit 2)
     if (Array.isArray(id)) id = id[((this.nth[state] || 0) + this.seed) % id.length];
+    this.lastId = id || null;   // audit: the library clip id this state resolved to
     const C = id && LIB.man.clips[id]; if (!C) return null;
     const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); return null; }
     const clip = clipOf(rec, C); if (!clip) return null;
@@ -359,6 +376,69 @@ export class AnimGraph {
     return { C, clip, sr };
   }
   // clip time for this frame; attacks are warped onto the move's frame data (startup -> contact, active -> recover)
+  // v1.28 planted footwork (Shun's combat-walking brief): during a walk the clip keeps the upper body, but the feet are
+  // placed by the game - each foot stays nailed to the ground while it carries weight, and steps a compact distance
+  // (set._stride = step length as a fraction of height) to its spot in the fighter's own stance once the body has
+  // moved past it. Step length and cadence follow the ground the fighter really covers, so there is no skating and no
+  // lunge; on release the feet keep their plant and ease back into the stance.
+  footwork(stepK, dt) {
+    const m = this.model, J = m.userData.glb.T && m.userData.glb.T.J; if (!J || !J.thL || !J.shL || !J.ftL || !J.thR || !J.shR || !J.ftR) return;
+    const F = this.feet || (this.feet = { L: { a: new THREE.Vector3(), from: new THREE.Vector3(), to: new THREE.Vector3(), t: -1 }, R: { a: new THREE.Vector3(), from: new THREE.Vector3(), to: new THREE.Vector3(), t: -1 }, last: new THREE.Vector3(), v: new THREE.Vector3(), ok: false });
+    m.updateWorldMatrix(true, true);
+    const pos = m.getWorldPosition(_fw.p), q = m.getWorldQuaternion(_fw.q), fwd = _fw.f.set(0, 0, 1).applyQuaternion(q).setY(0).normalize(), rt = _fw.r.set(1, 0, 0).applyQuaternion(q).setY(0).normalize();
+    const want = stepK ? 1 : 0; this.footW = Math.max(0, Math.min(1, (this.footW || 0) + (want ? dt / .08 : -dt / .16)));
+    if (!F.ok || (stepK && !this.footOn)) {   // entering a walk: the feet start where the stance put them
+      for (const s of ['L', 'R']) { const ft = J['ft' + s].getWorldPosition(_fw.t); F[s].a.copy(ft); F[s].t = -1;
+        const off = _fw.t.sub(pos); F[s].stance = [off.dot(rt) * .85, off.y, off.dot(fwd) * .62]; }   // a tighter stance on the move: hips stay under the torso
+      F.last.copy(pos); F.ok = true;
+    }
+    this.footOn = !!stepK;
+    const H = this.H || 1.6, L = (stepK || .45) * H, lift = .07 * H;
+    F.v.copy(pos).sub(F.last).divideScalar(Math.max(dt, 1e-3)).setY(0); F.last.copy(pos);
+    const speed = F.v.length(), dir = speed > .05 ? _fw.d.copy(F.v).normalize() : _fw.d.copy(fwd);
+    const Ts = Math.min(.22, Math.max(.1, .5 * L / Math.max(speed, .5)));
+    for (const s of ['L', 'R']) {
+      const o = s === 'L' ? 'R' : 'L', ft = F[s], st = ft.stance;
+      const N = _fw.n.copy(pos).addScaledVector(rt, st[0]).addScaledVector(fwd, st[2]); N.y = pos.y + st[1];
+      if (ft.t >= 0) { ft.t += dt / Ts; if (ft.t >= 1) { ft.t = -1; ft.a.copy(ft.to); } }
+      else {
+        // how far this leg can reach along the ground from its hip (a planted foot past that would be dragged)
+        const hip = J['th' + s].getWorldPosition(_fw.u), legL = J['th' + s].getWorldPosition(_fw.w).distanceTo(J['sh' + s].getWorldPosition(_fw.H)) + J['sh' + s].getWorldPosition(_fw.H).distanceTo(J['ft' + s].getWorldPosition(_fw.K));
+        const reach = Math.sqrt(Math.max(.01, (legL * .97) ** 2 - (hip.y - ft.a.y) ** 2));
+        const behind = _fw.t.copy(ft.a).sub(N).dot(dir), far = _fw.t.copy(ft.a).sub(N).setY(0).length(), strain = _fw.t.copy(ft.a).sub(hip).setY(0).length() / reach;
+        const otherOk = F[o].t < 0 || F[o].t > .6;
+        // a step when the body has carried this foot half a step behind its stance spot, when the leg is near full
+        // stretch, or (stopping) when the foot is out of its stance spot
+        if (otherOk && ((stepK && speed > .2 && (behind < -L / 2 || strain > .9)) || (!stepK && far > .06 * H) || strain > 1)) {
+          ft.from.copy(ft.a);
+          let ahead = stepK && speed > .2 ? L / 2 + speed * Ts * .5 : 0;
+          ft.to.copy(N).addScaledVector(dir, ahead); ft.to.y = N.y;
+          // never land the foot beyond what the leg will reach from where the hip is when it lands
+          const land = _fw.n.copy(hip).addScaledVector(dir, speed * Ts); land.y = ft.to.y;
+          const off = _fw.t.copy(ft.to).sub(land).setY(0), dl = off.length();
+          if (dl > reach * .85) ft.to.copy(land).addScaledVector(off.normalize(), reach * .85).setY(N.y);
+          ft.t = 0;
+        }
+      }
+      const T = _fw.g.copy(ft.t >= 0 ? ft.from : ft.a);
+      if (ft.t >= 0) { const e = ft.t * ft.t * (3 - 2 * ft.t); T.lerp(ft.to, e); T.y += Math.sin(Math.PI * ft.t) * lift; }
+      // blend toward the clip's own foot while the footwork fades in / out
+      if (this.footW < 1) T.lerp(J['ft' + s].getWorldPosition(_fw.t), 1 - this.footW);
+      (F.tgt || (F.tgt = {}))[s] = (F.tgt[s] || new THREE.Vector3()).copy(T);
+    }
+    // sink the hips into the stance when a wide stance needs it (a straight leg cannot reach a wide-planted foot)
+    let need = 0;
+    for (const s of ['L', 'R']) {
+      const hip = J['th' + s].getWorldPosition(_fw.u), T = F.tgt[s];
+      const legL = hip.distanceTo(J['sh' + s].getWorldPosition(_fw.w)) + J['sh' + s].getWorldPosition(_fw.w).distanceTo(J['ft' + s].getWorldPosition(_fw.K));
+      const hd = Math.hypot(T.x - hip.x, T.z - hip.z), vy = Math.sqrt(Math.max(0, (legL * .96) ** 2 - hd * hd));
+      need = Math.max(need, (hip.y - T.y) - vy);
+    }
+    this.hipDrop = (this.hipDrop || 0) + (Math.min(.25 * H, need) * this.footW - (this.hipDrop || 0)) * Math.min(1, dt * 14);
+    if (this.hipDrop > .002) { const G = m.userData.glb, sc = m.getWorldScale(_fw.t).y || 1; G.holder.position.y -= this.hipDrop / sc; G.holder.updateMatrixWorld(true); }
+    for (const s of ['L', 'R']) legIK(J['th' + s], J['sh' + s], J['ft' + s], F.tgt[s], fwd);
+    if (!stepK && this.footW <= 0) F.ok = false;
+  }
   clipTime(state, f, c, dt) {
     const d = c.clip.duration;
     if (state === 'attack' && f.moves) {
@@ -390,6 +470,7 @@ export class AnimGraph {
   update(f, dt, followWeapons, opts = {}) {
     if (this.base) this.set = f.transformT ? this.formSet(f.tf?.form) : this.base;
     const state = opts.state || animState(f);
+    this.H = f.H || 1.6;
     if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
     this.rate = opts.rate || 1; this.forceT = opts.time ?? null;   // sports: locomotion clips play at the athlete's real ground speed
     if (this.set && this.set._rate && this.set._rate[state]) this.rate *= this.set._rate[state];   // a form's own tempo
@@ -401,6 +482,7 @@ export class AnimGraph {
       this.walkRate = (this.walkRate || want) + (want - (this.walkRate || want)) * .25;
       this.rate *= Math.min(1.9, Math.max(.45, this.walkRate)) / (c.C.speed || 1);
     }
+    const plant = !NO_STRIDE && this.set && this.set._stride && this.set._stride[state];   // v1.28 planted compact footwork (below)
     const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
       if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = FADE[state] ?? .12; }
@@ -428,6 +510,7 @@ export class AnimGraph {
     }
     copyPose(P, this.cur);
     applyDirPose(this.model, P, followWeapons);
+    if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) levelHeadWorld(this.model);
     return !!c;
   }

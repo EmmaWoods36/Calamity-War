@@ -275,7 +275,7 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
 function underHolder(o) { for (let p = o; p; p = p.parent) if (p.name === 'glbHolder') return true; return false; }
 // the engine's procedural body stays for animation but is hidden (layer 5); called again after form visuals add parts
 export function hideRigBody(model) {
-  const rig = model.userData.rig || {}; const keep = new Set(); (rig.weapons || []).forEach(w => w.traverse(o => keep.add(o)));
+  const rig = model.userData.rig || {}; const keep = new Set(); [...(rig.weapons || []), ...(rig.sheathed || [])].forEach(w => w.traverse(o => keep.add(o)));   // v1.28 sheathed swords stay visible on the hip / back
   model.traverse(o => { if ((o.isMesh || o.isLine || o.isPoints) && !keep.has(o) && !underHolder(o)) o.layers.set(5); });
 }
 // v0.97: switch to a transformation model (or back to the base model with null). Returns true if a model exists for it.

@@ -2589,7 +2589,11 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "victory",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "mammon": {
    "victory": "sitting_laughing",
@@ -2602,7 +2606,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "nico": {
    "inherit": "dual_blade",
@@ -2657,10 +2665,11 @@
    "guard": "body_block",
    "dash": "adv_running",
    "crouch": "crouch_kneel",
-   "_rate": {
-    "walk_forward": 0.78
-   },
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_rate": {},
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "victory": "female_standing_pose",
+   "_victoryNote": "v1.28 (Amber): her standing pose is for winning only - never the select screen",
+   "_walkNote": "v1.28: her own walk clip (adv_walking, arms swing) already plants well (measured 0.41 m/s slide vs 1.4 for the boxer step) - no planted-footwork layer"
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
@@ -2705,10 +2714,7 @@
    "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1."
   },
   "akira": {
-   "idle": [
-    "bouncing_fight_idle",
-    "idle_2"
-   ],
+   "idle": "boxing",
    "anim:jab": "punching_1",
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
@@ -2727,7 +2733,13 @@
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
    "victory": "victory",
-   "anim:chainpunch": "punching_bag"
+   "anim:chainpunch": "punching_bag",
+   "_idleNote": "v1.28 Shun/Amber UAT: bouncing_fight_idle puts the rear fist on his centreline - on this slim, narrow-shouldered rig it read as a forearm folded across the chest (same joints as the old coat model, measured). boxing = compact kickboxing guard, fists at the chin.",
+   "_stride": {
+    "walk_forward": 0.42,
+    "walk_back": 0.4
+   },
+   "_strideNote": "v1.28 Shun: planted footwork - _stride is the step length as a fraction of height; the game places the feet (no skating), cadence follows the real travel speed. Akira compact (.42), Shanti short and measured (.36), Semuda deliberate (.46), the rest .45; Rai and Nico untouched."
   },
   "daisuke": {
    "idle": [
@@ -2751,7 +2763,11 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "victory",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "michelle": {
    "idle": [
@@ -2775,7 +2791,11 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "victory",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "diastre": {
    "idle": "warrior_idle",
@@ -2809,7 +2829,11 @@
      1.0
     ]
    },
-   "_stance": "v1.17 stance pilot: imposing before he moves - broad planted warrior stance, quiet shoulders, slow weight shifts (warrior_idle at 0.75x, wider knees, slow breath); select = offensive_idle. Fallback: offensive_idle. Rejected in audition: bouncing_fight_idle (read as a generic boxer)."
+   "_stance": "v1.17 stance pilot: imposing before he moves - broad planted warrior stance, quiet shoulders, slow weight shifts (warrior_idle at 0.75x, wider knees, slow breath); select = offensive_idle. Fallback: offensive_idle. Rejected in audition: bouncing_fight_idle (read as a generic boxer).",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -2867,7 +2891,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed.",
@@ -2961,7 +2989,11 @@
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
    "dash": "adv_running",
-   "guard": "center_block_2"
+   "guard": "center_block_2",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "mystic": {
    "_note": "v1.18 mystics fight with their hands and feet too (Amber: no dead cats): a guarded stance and real footwork; Kani moves keep their own anims",
@@ -2971,11 +3003,15 @@
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
    "dash": "adv_running",
-   "guard": "center_block_2"
+   "guard": "center_block_2",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "shanti": {
    "_note": "v1.18 Shanti (Control / Counter-Attacker): a high guard (idle_2) so she reads as the one waiting to counter; footwork and strikes from the mystic/default sets. No strut or catwalk walks (she is 15).",
-   "idle": "idle_2",
+   "idle": "offensive_idle",
    "select_idle": "adv_idle_2",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
@@ -2984,11 +3020,13 @@
    "guard": "body_block",
    "dash": "adv_running",
    "crouch": "crouch_kneel",
-   "_rate": {
-    "walk_forward": 0.9,
-    "walk_back": 0.9
-   },
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_rate": {},
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_idleNote": "v1.28 Amber UAT: no high guard in neutral - a quiet, staggered counter stance; she raises her hands when she guards",
+   "_stride": {
+    "walk_forward": 0.36,
+    "walk_back": 0.34
+   }
   },
   "sports_tennis": {
    "_note": "v1.21 Calamity Sports tennis: Tennis-MoCap strokes (two players a/b, picked in turn). Swing timing is driven by the game: the clip is scrubbed so keys.contact lands on the hit window.",
@@ -3057,7 +3095,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "malachai": {
    "idle": "warrior_idle",
@@ -3068,7 +3110,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "diego": {
    "idle": "offensive_idle",
@@ -3079,7 +3125,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "shinichi": {
    "idle": "offensive_idle",
@@ -3090,7 +3140,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "yuta": {
    "idle": "bouncing_fight_idle",
@@ -3101,7 +3155,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "machai": {
    "idle": "offensive_idle",
@@ -3112,7 +3170,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "mahje": {
    "idle": "idle_2",
@@ -3123,7 +3185,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "raijin": {
    "idle": "warrior_idle",
@@ -3134,7 +3200,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "rikku": {
    "idle": "offensive_idle",
@@ -3145,7 +3215,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "pierre": {
    "idle": "offensive_idle",
@@ -3156,7 +3230,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "nox_aries": {
    "idle": "warrior_idle",
@@ -3167,7 +3245,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "seccla_aries": {
    "idle": "offensive_idle",
@@ -3178,7 +3260,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "awar_aries": {
    "idle": "offensive_idle",
@@ -3189,7 +3275,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "dammo": {
    "idle": "offensive_idle",
@@ -3200,7 +3290,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "baburu": {
    "idle": "idle_2",
@@ -3211,7 +3305,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "mani": {
    "idle": "bouncing_fight_idle",
@@ -3222,7 +3320,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "akila": {
    "idle": "bouncing_fight_idle",
@@ -3233,7 +3335,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "nikki": {
    "idle": "idle_2",
@@ -3244,7 +3350,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   },
   "rose": {
    "idle": "idle_2",
@@ -3255,7 +3365,11 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_stride": {
+    "walk_forward": 0.45,
+    "walk_back": 0.42
+   }
   }
  },
  "_rules": {

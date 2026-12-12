@@ -1687,7 +1687,12 @@ function updateModels(dt) {
       for (const h of rig.hairStrands) { h.pivot.rotation.x = h.rx + Math.min(.6, speed * .05) + (f.vy < -2 ? -.5 : f.vy > 2 ? .4 : 0) + Math.sin(time * 3 + h.len * 9) * .04 + (f.state === 'charge' || rig.floatHair ? -1.1 + (rig.floatHair ? Math.sin(time * 4 + h.len * 7) * .25 : 0) : 0); }
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
-      if (rig.drawnBlade) rig.drawnBlade.visible = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
+      if (rig.drawnBlade) {
+        const out = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
+        rig.drawnBlade.visible = out; if (rig.drawnBlade2) rig.drawnBlade2.visible = out;
+        if (rig.sheathed) for (const o of rig.sheathed) o.visible = !out;   // v1.28 the sword leaves the sheath while drawn
+      }
+      if (rig.gun) { const gm = mv || (f.state === 'rushing' ? f.moves[f.move] : null); rig.gun.visible = !!(gm && gm.gun); }
       // v1.17 option for hand-held blades (Nico, Amber's choice pending): unarmed stance, blades out only for the moves that use them
       // v1.22 (Amber): Nico's blades are retractable - he punches and kicks bare-handed and the blades snap out of the grip
       // only for the moves that use them (startup), then slide back in
