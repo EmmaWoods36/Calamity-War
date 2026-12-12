@@ -1625,7 +1625,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.9';
+  const CW_BUILD = 'v1.27.10';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3962,7 +3962,9 @@
   // v1.03 frame-rate preset: 30 FPS renders every other frame; the game itself (moves, clock, intros) always runs at 60
   try { const v = localStorage.getItem('cw.fps'); if (v) state.settings.fpsCap = Number(v); } catch (err) {}
   { const fr = document.getElementById('frameRate'); if (fr) { fr.value = String(state.settings.fpsCap === 30 ? 30 : 60); fr.addEventListener('change', e => { state.settings.fpsCap = Number(e.target.value); try { localStorage.setItem('cw.fps', e.target.value); } catch (err) {} }); } }
-  if (graphicsQuality) { graphicsQuality.value = state.settings.quality || 'high'; graphicsQuality.addEventListener('change', e => { state.settings.quality = e.target.value; try { localStorage.setItem('cw.quality', e.target.value); } catch (err) {} }); }
+  if (graphicsQuality) { graphicsQuality.value = state.settings.quality || 'auto'; graphicsQuality.addEventListener('change', e => { state.settings.quality = e.target.value; try { localStorage.setItem('cw.quality', e.target.value); } catch (err) {}
+    // v1.27.10 a fixed choice sets the performance tier; Auto re-detects this computer and lets the game step down if it lags
+    import('./engine3d/perf.js').then(P => { if (e.target.value === 'auto') P.resetPerfTier(); else P.setPerfTier({ high: 1, medium: 2, low: 3 }[e.target.value]); }); }); }
   const physicsLevel = document.getElementById('physicsLevel');
   try { const v = localStorage.getItem('cw.physics'); if (v !== null) state.settings.physics = +v; } catch (err) {}
   if (physicsLevel) { physicsLevel.value = String(state.settings.physics ?? 1); if (!physicsLevel.value) physicsLevel.value = '1'; physicsLevel.addEventListener('change', e => { state.settings.physics = +e.target.value; try { localStorage.setItem('cw.physics', e.target.value); } catch (err) {} }); }
@@ -5002,7 +5004,7 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'high',
+      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

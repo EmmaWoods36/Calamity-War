@@ -47,6 +47,7 @@ import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
 import { Sim, FPS, blankInput } from './sim.js';
 import { Brain } from './ai.js';
+import { perfTier, setPerfTier, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, TIERS } from './perf.js';
 
 const STEP = 1 / FPS;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1v = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -366,7 +367,7 @@ let ctx = null;
 function ensureRenderer(root) {
   if (!renderer) {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    applyShadows(renderer, null);   // v1.27.10 shadows follow the performance tier (engine3d/perf.js)
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.className = 'cw3d-canvas';
@@ -391,6 +392,7 @@ function start(cfg) {
   bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .82);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
+  bloom.enabled = bloomFor();
 
   // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
   const ready0 = { v: false };
@@ -398,6 +400,9 @@ function start(cfg) {
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false });
+  applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
+  { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..4
+  cfg.autoPerf = !cfg.quality || cfg.quality === 'auto'; if (cfg.autoPerf) cfg.quality = kitQualityFor();
   setKitQuality(cfg.quality || (/[?&]q=(low|medium|high)/.exec(location.search) || [])[1] || 'high');
   const fx = new FX(scene); fx.blood = cfg.blood !== false;
   const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
@@ -420,7 +425,7 @@ function start(cfg) {
     destruction, renderer,
     cfg, root, scene, camera, stage, detail, fx, sim, hud, audio, models, brains,
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
-    paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: Math.min(window.devicePixelRatio || 1, 1.75) },
+    paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: pixelRatioFor() },
     poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
     sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: (cfg.meshes === true || /[?&]meshes=1/.test(location.search)) && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
@@ -743,13 +748,14 @@ function rawFor(s) {
   return mergeRaw(mergeRaw(readKeys(KEYMAPS[0]), readKeys(KEYMAPS[1])), readPad(0));
 }
 
+// v1.27.10 (Aaron: lag): the tier steps down when real frame rate stays low, and is remembered for the next match
 function adaptQuality(dt) {
-  const p = ctx.perf; p.t += dt; p.n++;
-  if (p.t > 2.5) {
-    const fps = p.n / p.t; p.t = 0; p.n = 0;
-    if (fps < 40 && p.pr > .75) { p.pr = Math.max(.75, p.pr - .25); onResize(); if (p.pr <= 1) renderer.shadowMap.type = THREE.PCFShadowMap; }
-    if (fps < 30 && bloom.enabled && p.pr <= .75) bloom.enabled = false;
-  }
+  if (!ctx.gov) ctx.gov = makeGovernor(nt => applyTier(nt), { target: ctx.cfg.fpsCap === 30 ? 26 : 50 });
+  if (ctx.cfg.autoPerf !== false) ctx.gov(dt);
+}
+function applyTier(t) {
+  if (!ctx) return; ctx.perf.pr = pixelRatioFor(t); onResize(); bloom.enabled = bloomFor(t); applyShadows(renderer, ctx.scene, t);
+  console.info('[perf] tier ->', TIERS[t]);
 }
 
 // ---------------------------------------------------------------------------
@@ -2205,8 +2211,8 @@ function stagePreview(canvas, url, onReady, stageId) {
       sp.canvas = canvas;
       sp.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     } catch (e) { sp.renderer = null; return; } // no WebGL: the skin still works on its own
-    sp.renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
-    sp.renderer.shadowMap.enabled = true; sp.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sp.renderer.setPixelRatio(Math.min(1.5, pixelRatioFor()));
+    applyShadows(sp.renderer, null);
     sp.renderer.toneMapping = THREE.ACESFilmicToneMapping; sp.renderer.toneMappingExposure = 1.1; sp.renderer.outputColorSpace = THREE.SRGBColorSpace;
     sp.scene = new THREE.Scene(); sp.camera = new THREE.PerspectiveCamera(48, 16 / 9, .1, 240);
     sp.url = ''; sp.stage = null;
