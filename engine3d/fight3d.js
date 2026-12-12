@@ -400,7 +400,7 @@ function start(cfg) {
   const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id);
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
-  const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false });
+  const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
   applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
   { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..4
   cfg.autoPerf = !cfg.quality || cfg.quality === 'auto'; if (cfg.autoPerf) cfg.quality = kitQualityFor();

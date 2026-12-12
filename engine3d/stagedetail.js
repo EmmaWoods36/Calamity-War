@@ -168,23 +168,92 @@ export function buildDetail(scene, stageState, opts = {}) {
     group.add(pts); anim.push(pts);
   }
 
-  // ---- rain: thin bright streaks falling through the arena (wet stone stages)
+  // ---- rain (v1.27.15, Amber: "make the rain look more realistic"). All animated on the GPU (no per-frame CPU work):
+  //   streaks   ~4-5k drops as thin camera-facing quads, slanted by the wind, motion-blurred (bright head, fading tail),
+  //             varied size / speed / brightness; near drops read bigger and softer, far ones thin, so the rain has depth
+  //   splashes  each drop's landing spot on the arena floor: a tiny bright pop plus an expanding ripple ring
+  //   sheets    distant curtains of rain on a cylinder around the arena, scrolling at two speeds for parallax
+  //   the existing mist and wet-floor reflections do the rest
   if (P.rain) {
-    const N = 1400, pos = new Float32Array(N * 6), spd = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const a = r() * 6.28, rad = Math.sqrt(r()) * (ARENA_R + 7), y = r() * 11, x = Math.cos(a) * rad, z = Math.sin(a) * rad;
-      pos.set([x, y, z, x + .05, y + .42, z], i * 6); spd[i] = 11 + r() * 6; }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#c8d4ff', transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending }));
-    rain.frustumCulled = false; rain.userData.rain = spd; group.add(rain); anim.push(rain);
+    const lite = (opts.tier ?? 1) >= 2, N = lite ? 2600 : 4800, H = 13, TOP = 12.5, WIND = new THREE.Vector3(.16, -1, .05).normalize();
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
+    const st = new Float32Array(N * 3), pr = new Float32Array(N * 4);
+    for (let i = 0; i < N; i++) {
+      const a = r() * 6.28, rad = Math.sqrt(r()) * (ARENA_R + 9);
+      st.set([Math.cos(a) * rad - WIND.x * 6, r() * 40, Math.sin(a) * rad - WIND.z * 6], i * 3);
+      const big = r() < .08;                       // a few heavy drops
+      pr.set([9 + r() * 4 + (big ? 2 : 0), .75 + r() * .55 + (big ? .3 : 0), (big ? .024 : .013) + r() * .007, .3 + r() * .3 + (big ? .15 : 0)], i * 4);
+    }
+    geo.setAttribute('aStart', new THREE.InstancedBufferAttribute(st, 3));
+    geo.setAttribute('aP', new THREE.InstancedBufferAttribute(pr, 4));
+    geo.instanceCount = N;
+    const U = { uTime: { value: 0 }, uTop: { value: TOP }, uLen: { value: H / -WIND.y }, uDir: { value: WIND }, uCol: { value: new THREE.Color('#c9d6e6') }, uFloor: { value: 0 } };
+    const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
+      vertexShader: `uniform float uTime, uTop, uLen, uFloor; uniform vec3 uDir; attribute vec3 aStart; attribute vec4 aP; varying vec2 vUv; varying float vA;
+        void main() {
+          float s = mod(aStart.y + uTime * aP.x, uLen);
+          vec3 head = vec3(aStart.x, uTop, aStart.z) + uDir * s;
+          float L = aP.y * clamp((head.y - uFloor) / .4, 0., 1.);          // the streak shortens as it reaches the floor (no clipping through)
+          vec3 p = head - uDir * L * position.y;
+          vec3 toCam = normalize(cameraPosition - head), side = normalize(cross(uDir, toCam));
+          float dist = length(cameraPosition - head);
+          float w = max(aP.z * (1. + clamp(4. - dist, 0., 4.) * .6), dist * .0021);   // at least ~1.5 px wide at any distance; drops near the lens read wider
+          p += side * position.x * w;
+          vUv = vec2(position.x + .5, position.y);
+          vA = aP.w * (1. - smoothstep(16., 70., dist)) * smoothstep(.0, 1.2, dist) * clamp(aP.z / w * 1.6, .35, 1.);   // thin far drops spread their light, so dimmer
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
+        }`,
+      fragmentShader: `uniform vec3 uCol; varying vec2 vUv; varying float vA;
+        void main() {
+          float across = 1. - abs(vUv.x * 2. - 1.); across = across * across;
+          float along = pow(1. - vUv.y, 1.6) * smoothstep(0., .08, vUv.y + .02);   // bright head (y=0) fading up the tail
+          float a = vA * across * along; if (a < .004) discard;
+          gl_FragColor = vec4(uCol * (1.25 + .6 * along), min(1., a * 1.3));
+        }` });
+    const streaks = new THREE.Mesh(geo, mat); streaks.frustumCulled = false; streaks.renderOrder = 4; streaks.userData.rainU = U; group.add(streaks); anim.push(streaks);
+
+    // splashes + ripples on the arena floor (each one lives a short cycle at a fresh hashed spot)
+    const NS = lite ? 260 : 520, sg = new THREE.InstancedBufferGeometry();
+    sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]), 3)); sg.setIndex([0, 2, 1, 0, 3, 2]);
+    const sp = new Float32Array(NS * 3); for (let i = 0; i < NS; i++) sp.set([r() * 100, .45 + r() * .5, r()], i * 3);
+    sg.setAttribute('aS', new THREE.InstancedBufferAttribute(sp, 3)); sg.instanceCount = NS;
+    const SU = { uTime: U.uTime, uR: { value: ARENA_R + 4 }, uFloor: { value: .012 } };
+    const smat = new THREE.ShaderMaterial({ uniforms: SU, transparent: true, depthWrite: false,
+      vertexShader: `uniform float uTime, uR, uFloor; attribute vec3 aS; varying vec2 vQ; varying float vK;
+        float h(float n) { return fract(sin(n) * 43758.5453); }
+        void main() {
+          float t = uTime / aS.y + aS.z, cyc = floor(t); vK = fract(t);
+          float a = h(aS.x + cyc * 7.13) * 6.2832, rad = sqrt(h(aS.x * 1.7 + cyc * 3.1)) * uR;
+          vec3 c = vec3(cos(a) * rad, uFloor, sin(a) * rad);
+          float sz = .015 + vK * (.1 + .06 * h(aS.x));                   // real ripples: a hand's width at most
+          vQ = position.xz;
+          gl_Position = projectionMatrix * viewMatrix * vec4(c + vec3(position.x * sz, 0., position.z * sz), 1.);
+        }`,
+      fragmentShader: `varying vec2 vQ; varying float vK;
+        void main() {
+          float d = length(vQ);
+          float ring = (1. - smoothstep(0., .12, abs(d - .82))) * (1. - vK) * .4;           // expanding ripple
+          float pop = (1. - smoothstep(0., .45, d)) * (1. - smoothstep(0., .2, vK)) * .8;           // the impact itself
+          float a = ring + pop; if (a < .01) discard;
+          gl_FragColor = vec4(vec3(.85, .9, 1.), a * .45);
+        }` });
+    const splashes = new THREE.Mesh(sg, smat); splashes.frustumCulled = false; splashes.renderOrder = 3; group.add(splashes);
+
+    // distant rain curtains: two open cylinders of streak texture, scrolling at different speeds (parallax)
+    const sheetTex = softTex('rainSheet', (gg, w, h) => { gg.clearRect(0, 0, w, h); for (let i = 0; i < 520; i++) { const x = Math.random() * w, y = Math.random() * h, L = 14 + Math.random() * 34, a = .05 + Math.random() * .16;
+      const gr = gg.createLinearGradient(x, y, x - L * .16, y - L); gr.addColorStop(0, `rgba(225,235,255,${a})`); gr.addColorStop(1, 'rgba(225,235,255,0)'); gg.strokeStyle = gr; gg.lineWidth = 1; gg.beginPath(); gg.moveTo(x, y); gg.lineTo(x - L * .16, y - L); gg.stroke(); } }, 256, 512);
+    [[ARENA_R + 14, 4.5, .55], [ARENA_R + 26, 2.6, .4]].forEach(([R, spd, op]) => {
+      const t = sheetTex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(Math.round(R * 1.1), 2); t.needsUpdate = true;
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 22, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, side: THREE.BackSide, fog: true }));
+      m.position.y = 9; m.userData.sheet = spd; group.add(m); anim.push(m);
+    });
   }
   det.update = (dt, time) => {
     for (const o of anim) {
-      if (o.userData.rain) {
-        const p = o.geometry.attributes.position.array, sp = o.userData.rain;
-        for (let i = 0; i < sp.length; i++) { const d = sp[i] * dt; p[i * 6 + 1] -= d; p[i * 6 + 4] -= d; p[i * 6] -= d * .02; p[i * 6 + 3] -= d * .02;
-          if (p[i * 6 + 1] < 0) { p[i * 6 + 1] += 11; p[i * 6 + 4] += 11; p[i * 6] += d * .02 * 0; } }
-        o.geometry.attributes.position.needsUpdate = true; continue;
-      }
+      if (o.userData.rainU) { o.userData.rainU.uTime.value = time; continue; }
+      if (o.userData.sheet) { o.material.map.offset.y += dt * o.userData.sheet * .12; o.material.map.offset.x -= dt * .02; continue; }
       if (o.isPoints) {
         const p = o.geometry.attributes.position, b = o.userData.base, sd = o.userData.seed, fl = o.userData.kind === 'fireflies';
         for (let i = 0; i < sd.length; i++) {
