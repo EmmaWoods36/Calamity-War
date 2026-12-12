@@ -1,0 +1,20 @@
+{
+  "_readme": "Aaron's music map (his texts, 2026-12-12). Files go in assets/audio/music/ under 'file'. A role with no file yet stays silent - never a placeholder.",
+  "mainMenu": [{ "title": "where do we go", "credit": "prod. by ampm", "file": "main_menu_where_do_we_go.m4a" }],
+  "fight": [
+    { "title": "whooohoowhooooh", "credit": "prod. Aaron Mack", "file": "fight_whooohoowhooooh.m4a" },
+    { "title": "HIT", "credit": "prod. by AmPm, Aaron Mack", "file": "fight_hit.m4a" },
+    { "title": "Misunderstood", "credit": "prod. by AmPm", "file": "fight_misunderstood.m4a" },
+    { "title": "hood rat bass", "credit": "prod. by AmPm", "file": "fight_hood_rat_bass.m4a" },
+    { "title": "tell kinn", "credit": "prod. AmPm", "file": "fight_tell_kinn.m4a" },
+    { "title": "Storm", "credit": "", "file": "fight_storm.m4a" }
+  ],
+  "story": {
+    "ominous": { "title": "choir", "file": "story_ominous_choir.m4a" },
+    "cool": { "title": "newer groove", "file": "story_cool_newer_groove.m4a" },
+    "smooth": { "title": "AmPm Salsa Rap", "file": "story_smooth_ampm_salsa_rap.m4a" },
+    "emotional": { "title": "GET WELL SOON (instrumental)", "file": "story_emotional_get_well_soon.m4a" },
+    "touching": { "title": "the spot", "credit": "prod. by ampm", "file": "story_touching_the_spot.m4a" },
+    "inspirational": { "title": "Climbing", "credit": "Prod. AmPm", "file": "story_inspirational_climbing.m4a" }
+  }
+}
