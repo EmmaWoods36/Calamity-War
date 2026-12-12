@@ -511,7 +511,7 @@
     cpuDifficulty: 'normal',
     handicap: 'off',
     menuIndex: 0,
-    settings: { mute: false, volume: 0.7, language: 'english', announcer: true, roundTimeSeconds: 90, p1HealthBars: 2, p2HealthBars: 2,   /* v1.27.9 Aaron: rounds were long - 90 s and 2 health layers; still best of 3 (win 2 rounds) */ trainingDummyType: 'kekkushin', trainingDummyBehavior: 'idle', trainingDummyDifficulty: 'normal' },
+    settings: { mute: false, volume: 0.7, language: 'english', announcer: true, roundTimeSeconds: 90, roundsTotal: 3, p1HealthBars: 2, p2HealthBars: 2,   /* v1.27.9 Aaron: rounds were long - 90 s and 2 health layers; still best of 3 (win 2 rounds) */ trainingDummyType: 'kekkushin', trainingDummyBehavior: 'idle', trainingDummyDifficulty: 'normal' },
     pvp: false,
     fightMode: 'story',
     lastFightItem: null,
@@ -1626,7 +1626,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.13';
+  const CW_BUILD = 'v1.27.14';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3966,6 +3966,10 @@
   if (graphicsQuality) { graphicsQuality.value = state.settings.quality || 'auto'; graphicsQuality.addEventListener('change', e => { state.settings.quality = e.target.value; try { localStorage.setItem('cw.quality', e.target.value); } catch (err) {}
     // v1.27.10 a fixed choice sets the performance tier; Auto re-detects this computer and lets the game step down if it lags
     import('./engine3d/perf.js').then(P => { if (e.target.value === 'auto') P.resetPerfTier(); else { const t = { high: 1, medium: 2, low: 3 }[e.target.value]; P.setPerfTier(t, true, 'fight'); P.setPerfTier(t + 1, true, 'sports'); } }); }); }
+  // v1.27.14 Rounds per match (total rounds, best of 1 / 3 / 5), remembered on this device
+  try { const v = +localStorage.getItem('cw.rounds'); if ([1, 3, 5].includes(v)) state.settings.roundsTotal = v; } catch (err) {}
+  { const pick = document.getElementById('roundsPick'); if (pick) { const sync = () => pick.querySelectorAll('[data-rounds]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rounds === state.settings.roundsTotal))); sync();
+    pick.querySelectorAll('[data-rounds]').forEach(b => b.addEventListener('click', () => { state.settings.roundsTotal = +b.dataset.rounds; try { localStorage.setItem('cw.rounds', b.dataset.rounds); } catch (err) {} playMenuTone('move'); sync(); })); } }
   const physicsLevel = document.getElementById('physicsLevel');
   try { const v = localStorage.getItem('cw.physics'); if (v !== null) state.settings.physics = +v; } catch (err) {}
   if (physicsLevel) { physicsLevel.value = String(state.settings.physics ?? 1); if (!physicsLevel.value) physicsLevel.value = '1'; physicsLevel.addEventListener('change', e => { state.settings.physics = +e.target.value; try { localStorage.setItem('cw.physics', e.target.value); } catch (err) {} }); }
@@ -5000,7 +5004,7 @@
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
-      bestOf3: !o.isStory,
+      bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3,
       stats: id => characters[id] || {},
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it

@@ -221,6 +221,7 @@ class HUD {
           h.xform.className = 'cw3d-xform' + (ready ? ' ready' : f.transformT && human ? ' active' : '');
           h.xform.innerHTML = ready ? `<kbd>${keys}</kbd><span>${nx.label}</span>` : f.transformT && human ? `<span>${cur}</span>` : '';
           if (ready) h.xform.style.setProperty('--xc', nx.visual?.aura || f.aura); } }
+      if (h.pips.length !== sim.winsNeeded) { const box = h.pips[0].parentNode; while (h.pips.length < sim.winsNeeded) { const i = document.createElement('i'); box.appendChild(i); h.pips.push(i); } while (h.pips.length > sim.winsNeeded) h.pips.pop().remove(); }   // one pip per round win needed
       h.pips.forEach((p, i) => p.classList.toggle('won', i < sd.wins));
       // character gauge (Mimicry, Bloodlust, Gaze, Element, Formula…) + status chips
       const ui = f.ui;
@@ -409,7 +410,7 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
+  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
