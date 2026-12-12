@@ -662,7 +662,7 @@
       if (window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(stageId)) return stageId;
       return 'forest'; // fallback
     }
-    if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'stageSelect';
+    if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'title';   // character / stage select keep Aaron's menu song (the old select theme was AI music, removed)
     // All menu screens get the title/adventure theme
     if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission') return 'title';
     if (name === 'story') return 'story';   // v1.27.3 Aaron has story-scene music coming: silent until it lands, not the menu song
@@ -1625,7 +1625,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.7';
+  const CW_BUILD = 'v1.27.8';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
