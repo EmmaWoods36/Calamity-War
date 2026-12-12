@@ -14,7 +14,10 @@ import { makeBallMesh } from './balls.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 
 const C = { halfW: 4.115, dblW: 5.485, base: 11.885, svc: 6.4, netY: .914, netPostY: 1.07 };
-const RULES = { firstTo: 7, winBy: 2, faultsPerPoint: 2 };      // prototype: a tiebreak to 7 (confirm with Amber / Aaron)
+// v1.27.13 Aaron: real tennis scoring - 0, 15, 30, 40, game; 40-40 is deuce and you win by two (advantage). The match is
+// first to RULES.games games (short on purpose for a mini game; a full set would be 6).
+const RULES = { games: 3, faultsPerPoint: 2 };
+const CALL = ['0', '15', '30', '40'];
 const G = 9.8, DT = 1 / 60, BALL_R = .035, DRAW_R = .07;
 const STR_EN = {
   title: 'BADGE TRIALS', sub: '{a} vs {b}', proto: 'Prototype rules: tiebreak to 7, win by 2 (to be confirmed)',
@@ -22,7 +25,7 @@ const STR_EN = {
   serve: '{name} TO SERVE', fault: 'FAULT', double: 'DOUBLE FAULT', out: 'OUT', net: 'NET', ace: 'ACE!', winner: 'WINNER!', point: 'POINT {name}',
   early: 'EARLY', late: 'LATE', good: 'GOOD', perfect: 'PERFECT', whiff: 'MISSED',
   wins: '{name} WINS THE TRIAL', score: '{a} – {b}', rematch: 'Rematch', exit: 'Sports Menu', paused: 'PAUSED', resume: 'Resume', restart: 'Restart',
-  loading: 'LOADING {name}', howToPlay: 'How to Play', htpRules: 'Rules', htpKeyboard: 'Keyboard', htpPad: 'Controller', htpTouch: 'Touch', back: '← Back', you: 'YOU', cpu: 'CPU', matchPoint: 'MATCH POINT'
+  loading: 'LOADING {name}', howToPlay: 'How to Play', htpRules: 'Rules', htpKeyboard: 'Keyboard', htpPad: 'Controller', htpTouch: 'Touch', back: '← Back', you: 'YOU', cpu: 'CPU', matchPoint: 'MATCH POINT', gamePoint: 'GAME POINT', deuce: 'DEUCE', adv: 'ADVANTAGE {name}', game: 'GAME {name}', games: 'GAMES', firstToGames: 'FIRST TO {n} GAMES'
 };
 let S = STR_EN;
 const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
@@ -216,7 +219,7 @@ function venueTick(dt) {
   const c = ctx, u = c.scene.userData; c.vt = (c.vt || 0) + dt;
   if (c.crowd) c.crowd.update(dt);
   if (u.flags) u.flags.forEach(f => f.update(c.vt));
-  if (u.board) { const key = c.score.join('-') + c.pl.map(p => p.name).join(); if (key !== u.boardKey) { u.boardKey = key; drawBoard(u.board, 'CALAMITY SPORTS · TENNIS', c.pl[0].name, c.pl[1].name, c.score[0], c.score[1], `FIRST TO ${RULES.firstTo}`); } }
+  if (u.board) { const key = c.score.join('-') + (c.pts || []).join('-') + c.pl.map(p => p.name).join(); if (key !== u.boardKey) { u.boardKey = key; drawBoard(u.board, 'CALAMITY SPORTS · TENNIS', c.pl[0].name, c.pl[1].name, c.score[0], c.score[1], `${c.pts ? callText() : ''} · ${fmt('firstToGames', { n: RULES.games })}`); } }
 }
 function makeBall(scene) {
   // drawn a little larger than a real ball so it reads at TV distance; the felt keeps a faint glow so it never gets lost
@@ -230,10 +233,10 @@ function makeBall(scene) {
 }
 
 // ------------------------------------------------------------------ match flow
-function newMatch() { ctx.pl.forEach(p => { p.celebrating = false; }); ctx.score = [0, 0]; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
-function server() { return ((ctx.n + 1) >> 1) % 2; }          // tiebreak rotation: A serves 1, then B 2, A 2...
+function newMatch() { ctx.pl.forEach(p => { p.celebrating = false; }); ctx.score = [0, 0]; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 0; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
+function server() { return ctx.gsv; }                         // one player serves a whole game, then the serve changes
 function setupPoint() {
-  const sv = server(), deuce = ctx.n % 2 === 0, [a, b] = ctx.pl;
+  const sv = server(), deuce = ctx.pn % 2 === 0, [a, b] = ctx.pl;   // first point of a game from the deuce (right) court, then alternate
   // near player (+z) faces -z, so their right is +x; the far player faces +z, their right is -x
   const sx = (s) => (deuce ? 1 : -1) * (s === 0 ? 1 : -1);
   a.p.set(sv === 0 ? sx(0) * .9 : -sx(1) * 2.6, 0, C.base + (sv === 0 ? .25 : 1)); b.p.set(sv === 1 ? sx(1) * .9 : -sx(0) * 2.6, 0, -C.base - (sv === 1 ? .25 : 1));
@@ -241,17 +244,27 @@ function setupPoint() {
   const bl = ctx.ball; bl.state = 'held'; bl.holder = sv; bl.serve = true; bl.bounces = 0; bl.lastHit = -1; bl.v.set(0, 0, 0); bl.hist.length = 0;
   ctx.serveBox = { side: 1 - sv, x0: sv === 0 ? (deuce ? -C.halfW : 0) : (deuce ? 0 : -C.halfW), x1: sv === 0 ? (deuce ? 0 : C.halfW) : (deuce ? C.halfW : 0) };
   ctx.phase = 'serve'; ctx.phaseT = 0; ctx.faults = ctx.faults || 0; ctx.tossT = -1;
-  ctx.hud.setScore(); ctx.hud.banner(fmt('serve', { name: ctx.pl[sv].name }), 1, isMatchPoint() ? fmt('matchPoint') : '');
+  ctx.hud.setScore(); ctx.hud.banner(fmt('serve', { name: ctx.pl[sv].name }), 1, isMatchPoint() ? fmt('matchPoint') : isGamePoint() >= 0 ? fmt('gamePoint') : callText());
 }
-function isMatchPoint() { const [x, y] = ctx.score; return Math.max(x, y) >= RULES.firstTo - 1 && Math.abs(x - y) >= 1; }
+// the umpire's call for the current game: 15-30, DEUCE, ADVANTAGE X (listed P1 - P2)
+function callText() {
+  const [x, y] = ctx.pts;
+  if (x >= 3 && y >= 3) return x === y ? fmt('deuce') : fmt('adv', { name: ctx.pl[x > y ? 0 : 1].name });
+  return `${CALL[Math.min(x, 3)]} – ${CALL[Math.min(y, 3)]}`;
+}
+function isGamePoint() { const [x, y] = ctx.pts; if (x >= 3 && x > y) return 0; if (y >= 3 && y > x) return 1; return -1; }
+function isMatchPoint() { const g = isGamePoint(); return g >= 0 && ctx.score[g] >= RULES.games - 1; }
 function pointTo(side, why) {
   if (ctx.phase === 'dead' || ctx.phase === 'over') return;
-  ctx.score[side]++; ctx.faults = 0; ctx.n++;
+  ctx.pts[side]++; ctx.pn++; ctx.faults = 0; ctx.n++;
+  const [px, py] = ctx.pts, won = Math.max(px, py) >= 4 && Math.abs(px - py) >= 2;
+  if (won) { ctx.score[side]++; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 1 - ctx.gsv; }
   if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
   if (ctx.audio) ctx.audio.cheer(.75);   // v1.17 crowd on: applause for the point (crowd off: the room stays quiet)
-  ctx.hud.flash(why ? `${fmt(why)}  ·  ${fmt('point', { name: ctx.pl[side].name })}` : fmt('point', { name: ctx.pl[side].name }), side); ctx.hud.setScore();
+  const call = won ? fmt('game', { name: ctx.pl[side].name }) : callText();
+  ctx.hud.flash(why ? `${fmt(why)}  ·  ${call}` : call, side); ctx.hud.setScore();
   const [x, y] = ctx.score;
-  if (Math.max(x, y) >= RULES.firstTo && Math.abs(x - y) >= RULES.winBy) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; ctx.pl.forEach((p, i) => { p.celebrating = i === ctx.winner; p.cele = null; }); return; }
+  if (won && Math.max(x, y) >= RULES.games) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; ctx.pl.forEach((p, i) => { p.celebrating = i === ctx.winner; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0;
 }
 function fault(kind) {
@@ -278,7 +291,7 @@ function serving(me, inp, cpu, ai) {
   // toss on the first press, hit on the second; the ball's height at contact decides pace and accuracy
   if (ctx.tossT < 0) {
     s.p.x += (sv === 0 ? inp.x : 0) * 1.2 * DT; s.p.x = THREE.MathUtils.clamp(s.p.x, -C.halfW + .3, C.halfW - .3);
-    if (Math.sign(s.p.x) !== Math.sign(ctx.serveBox ? (sv === 0 ? (ctx.n % 2 === 0 ? 1 : -1) : (ctx.n % 2 === 0 ? -1 : 1)) : 1)) s.p.x = (sv === 0 ? (ctx.n % 2 === 0 ? 1 : -1) : (ctx.n % 2 === 0 ? -1 : 1)) * .25;
+    if (Math.sign(s.p.x) !== Math.sign(ctx.serveBox ? (sv === 0 ? (ctx.pn % 2 === 0 ? 1 : -1) : (ctx.pn % 2 === 0 ? -1 : 1)) : 1)) s.p.x = (sv === 0 ? (ctx.pn % 2 === 0 ? 1 : -1) : (ctx.pn % 2 === 0 ? -1 : 1)) * .25;
     // the toss peaks a little above the server's own contact point, so a tall server tosses higher
     if (i.aDown && ctx.phaseT > .6) { ctx.tossT = 0; bl.state = 'toss'; handPos(s, 'L', bl.p); bl.p.y = Math.max(bl.p.y, s.H * .8); bl.v.set(0, Math.sqrt(2 * G * Math.max(.4, s.H * 1.45 + .35 + .3 - bl.p.y)), 0); s.swing = { t: 0, kind: 'serve', hit: false }; }
     else holdBall(s);
@@ -561,7 +574,7 @@ function makeHud(root) {
   };
   const H = {
     root: R,
-    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = ctx.pl[i].name + ' · ' + fmt(i ? 'cpu' : 'you'); x.sc.textContent = ctx.score[i]; }); midT.textContent = fmt('title'); },
+    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = ctx.pl[i].name + ' · ' + fmt(i ? 'cpu' : 'you'); x.sc.textContent = ctx.score[i]; }); midT.textContent = (ctx.pts ? callText() : '') ; },
     banner(t, s, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bT0 = s; },
     toast(t, s) { toast.textContent = t; toast.classList.add('on'); tT = s; },
     flash(t, side) { flash.textContent = t; flash.className = 'cwb-flash on s' + side; fT = 1.3; },
