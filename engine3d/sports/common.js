@@ -2,6 +2,7 @@
 // Sports reuse the fighters' approved rigs (same GLB, same height, same proportions); each sport has its own movement,
 // poses and rules. Weapons are hidden; sport props (racket, ball) are attached here.
 import * as THREE from 'three';
+import { pixelRatioFor, applyShadows } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
@@ -94,7 +95,7 @@ export function readKeys(ctx) {
 
 export function makeRenderer(root) {
   const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.setPixelRatio(pixelRatioFor()); applyShadows(r, null);
   r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
   root.innerHTML = ''; root.appendChild(r.domElement); return r;
 }
