@@ -41,10 +41,14 @@ let S = STR_EN;
 const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 
 let ctx = null;
-export function danceListFor(id) {
+// Twerk rules (Aaron 2026-12-12, inside Amber's canon rule): in a dance BATTLE only the confirmed adult women twerk; in
+// FREESTYLE any confirmed adult can. Never anyone under 18 or with an unconfirmed age.
+export function danceListFor(id, mode = 'freestyle') {
   const adult = (LIB.man.sets.sports_celebrate || {}).adultOnly || { clips: ['dancing_twerk'], ids: [] };
-  return DANCES.filter(([clip]) => LIB.man.clips[clip] && (!NICO_ONLY.test(clip) || id === 'nico') && (!adult.clips.includes(clip) || adult.ids.includes(id)));
+  const may = adult.ids.includes(id) || (mode !== 'battle' && (adult.menIds || []).includes(id));
+  return DANCES.filter(([clip]) => LIB.man.clips[clip] && (!NICO_ONLY.test(clip) || id === 'nico') && (!adult.clips.includes(clip) || may));
 }
+export { DANCES };
 export function start(root, opts = {}) {
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});

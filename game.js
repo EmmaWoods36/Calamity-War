@@ -840,13 +840,13 @@
   // v1.16 Calamity Soccer (prototype) - Badge Trials 3v3, Chapter 44
   // v1.19 Calamity Dance Studio
   Object.assign(LOCALIZATION.english, { extras: 'Extras & Credits', crCore: 'Core Team', crAnim: 'Animation & Motion Capture', crTools: 'Production Tools & Assistance', crSoftware: 'Software & Fonts', danceStudio: 'Calamity Dance Studio', dzFreestyle: 'Freestyle', dzFreestyleCopy: 'Pick a dancer, a battle stage and a song, then mix any of the dance moves live. Your camera, your speed.',
-    dzRhythm: 'Rhythm Game', dzRhythmCopy: 'Coming soon: waiting on Aaron\'s design and songs.', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
+    dzRhythm: 'Rhythm Game', dzRhythmCopy: 'Hit the arrows on the beat to Aaron\'s music. 1 player or a 2-player dance battle, four difficulties.', dzClean: 'Clean call-outs (hides the bleeped lines)', dzRhythmKicker: 'RHYTHM GAME', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
     dzNoMusic: 'No music', dzSongsSoon: 'Aaron\'s song list will appear here. Until then: no music, or play a song file from your device.', dzBackHub: '← Dance Studio', dzBackMain: '← Main Menu', dzMiniGames: 'MINI GAMES' });
   Object.assign(LOCALIZATION.spanish, { extras: 'Extras y créditos', crCore: 'Equipo principal', crAnim: 'Animación y captura de movimiento', crTools: 'Herramientas y asistencia de producción', crSoftware: 'Software y tipografías', danceStudio: 'Estudio de Baile Calamity', dzFreestyle: 'Estilo libre', dzFreestyleCopy: 'Elige bailarín, escenario de batalla y canción, y mezcla los pasos en vivo. Tu cámara, tu velocidad.',
-    dzRhythm: 'Juego de ritmo', dzRhythmCopy: 'Próximamente: a la espera del diseño y las canciones de Aaron.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
+    dzRhythm: 'Juego de ritmo', dzRhythmCopy: 'Pulsa las flechas al ritmo de la música de Aaron. 1 jugador o batalla de baile de 2, cuatro dificultades.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
     dzNoMusic: 'Sin música', dzSongsSoon: 'Aquí aparecerá la lista de canciones de Aaron. Mientras tanto: sin música o una canción de tu dispositivo.', dzBackHub: '← Estudio de Baile', dzBackMain: '← Menú principal', dzMiniGames: 'MINIJUEGOS' });
   Object.assign(LOCALIZATION.japanese, { extras: 'おまけ・クレジット', crCore: 'コアチーム', crAnim: 'アニメーション・モーションキャプチャー', crTools: '制作ツール・協力', crSoftware: 'ソフトウェア・フォント', danceStudio: 'カラミティ・ダンススタジオ', dzFreestyle: 'フリースタイル', dzFreestyleCopy: 'ダンサー、バトルステージ、曲を選んで、ダンスをライブでミックス。カメラも速さも自由。',
-    dzRhythm: 'リズムゲーム', dzRhythmCopy: '準備中：Aaronのデザインと曲を待っています。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
+    dzRhythm: 'リズムゲーム', dzRhythmCopy: 'Aaronの曲に合わせて矢印キーを押そう。1人プレイか2人ダンスバトル、難易度は4段階。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
     dzNoMusic: '音楽なし', dzSongsSoon: 'ここにAaronの曲リストが入ります。それまでは音楽なし、または端末の曲ファイルを使えます。', dzBackHub: '← ダンススタジオ', dzBackMain: '← メインメニュー', dzMiniGames: 'ミニゲーム' });
   // v1.17 crowd on/off (sports setup): presentation only
   Object.assign(LOCALIZATION.english, { spCrowd: 'CROWD', bbTooHard: 'TOO HARD!', spCrowdOn: 'On', spCrowdOff: 'Off', spCrowdNoteOn: 'Spectators, cheers and a gasp when something breaks.', spCrowdNoteOff: 'A quiet gym: just the ball, the sneakers and the room.' });
@@ -3808,10 +3808,11 @@
   // ------------------------------------------------------------------ v1.19 Calamity Dance Studio
   // Hub (Freestyle playable; Rhythm Game labelled as waiting on Aaron) -> setup on cards, not drop-downs (dancer from the
   // rigged roster with the select-screen art, a battle stage, a song) -> engine3d/dance/studio.js
-  const dz = { dancer: null, stage: null, song: null, own: null, songs: null };
+  const dz = { dancer: null, stage: null, song: null, own: null, songs: null, mode: 'freestyle', n: 1, p: ['rai', null], diff: ['easy', 'easy'], slot: 0 };
+  const DZ_DIFFS = ['easy', 'normal', 'hard', 'expert'];
   function dzText() {
     document.querySelectorAll('#danceScreen [data-dz]').forEach(e => { const k = e.dataset.dz, map = { kicker: 'dzMiniGames', title: 'danceStudio', freestyle: 'dzFreestyle', freestyleCopy: 'dzFreestyleCopy', rhythm: 'dzRhythm', rhythmCopy: 'dzRhythmCopy',
-      step1: 'dzStep1', step2: 'dzStep2', step3: 'dzStep3', ownSong: 'dzOwnSong', start: 'dzStart', backHub: 'dzBackHub', backMain: 'dzBackMain' }; if (map[k]) e.textContent = t(map[k]); });
+      step1: 'dzStep1', step2: 'dzStep2', step3: 'dzStep3', ownSong: 'dzOwnSong', start: 'dzStart', backHub: 'dzBackHub', backMain: 'dzBackMain', clean: 'dzClean' }; if (map[k]) e.textContent = t(map[k]); });
   }
   function showDanceHub() {
     dzText(); showScreen('dance');
@@ -3824,31 +3825,62 @@
     dzSummary();
   }
   function dzSummary() {
-    const nm = dz.dancer ? (characters[dz.dancer] || {}).name || dz.dancer : '—', st = dz.stage ? (stageOptions.find(x => x.id === dz.stage) || {}).name : '—';
+    const rh = dz.mode === 'rhythm', who = rh ? dz.p.slice(0, dz.n).map((id, i) => (id ? (characters[id] || {}).name || id : '—') + ' (' + dz.diff[i].toUpperCase() + ')').join(' vs ') : null;
+    const nm = rh ? who : dz.dancer ? (characters[dz.dancer] || {}).name || dz.dancer : '—', st = dz.stage ? (stageOptions.find(x => x.id === dz.stage) || {}).name : '—';
     document.getElementById('danceSummary').textContent = `${t('dzStep1').replace(/^1\s*[·・]\s*/, '')}: ${nm}  ·  ${t('dzStep2').replace(/^2\s*[·・]\s*/, '')}: ${st}  ·  ♪ ${dz.song ? dz.song.title : t('dzNoMusic')}`;
-    document.getElementById('danceStart').disabled = !(dz.dancer && dz.stage);
+    document.getElementById('danceStart').disabled = rh ? !(dz.p.slice(0, dz.n).every(Boolean) && dz.stage && dz.song) : !(dz.dancer && dz.stage);
   }
   function openDanceSetup() {
     dzText();
     document.getElementById('danceHub').classList.add('hidden'); document.getElementById('danceSetup').classList.remove('hidden');
     const chars = document.getElementById('danceChars');
     chars.innerHTML = SPORTS_RIGGED.filter(id => characters[id]).map(id => `<button type="button" class="cwd-card${dz.dancer === id ? ' on' : ''}" data-id="${id}" style="background-image:url('${selectCardSrc(id)}')"><b>${characters[id].name}</b></button>`).join('');
-    chars.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move'); dz.dancer = b.dataset.id; chars.querySelectorAll('.cwd-card').forEach(x => x.classList.toggle('on', x === b)); dzStep(1); });
+    const rh = dz.mode === 'rhythm';
+    document.getElementById('danceScreen').classList.toggle('rhythm', rh);
+    document.getElementById('danceSetupKicker').textContent = rh ? t('dzRhythmKicker') : t('dzFreestyle');
+    const marks = () => chars.querySelectorAll('.cwd-card').forEach(x => { const id = x.dataset.id; x.querySelector('.slot')?.remove();
+      if (rh) { const k = dz.p.slice(0, dz.n).map((p, i) => p === id ? 'P' + (i + 1) : '').filter(Boolean).join('+'); x.classList.toggle('on', !!k); if (k) { const sp = document.createElement('span'); sp.className = 'slot'; sp.textContent = k; x.appendChild(sp); } }
+      else x.classList.toggle('on', id === dz.dancer); });
+    const drawDiffs = () => { const box = document.getElementById('danceDiffs');
+      box.innerHTML = [...Array(dz.n)].map((_, i) => `<span>P${i + 1}</span>` + DZ_DIFFS.map(d => `<button type="button" data-p="${i}" data-d="${d}" class="${dz.diff[i] === d ? 'on' : ''}">${d.toUpperCase()}</button>`).join('')).join('<i style="width:18px"></i>');
+      box.querySelectorAll('button').forEach(b => b.onclick = () => { playMenuTone('move'); dz.diff[+b.dataset.p] = b.dataset.d; drawDiffs(); dzSummary(); }); };
+    document.querySelectorAll('#dancePlayers button').forEach(b => { b.classList.toggle('on', +b.dataset.n === dz.n); b.onclick = () => { playMenuTone('move'); dz.n = +b.dataset.n; dz.slot = 0; document.querySelectorAll('#dancePlayers button').forEach(x => x.classList.toggle('on', x === b)); drawDiffs(); marks(); dzSummary(); }; });
+    drawDiffs();
+    chars.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move');
+      if (rh) { dz.p[dz.slot] = b.dataset.id; marks(); if (dz.n === 2 && dz.slot === 0) { dz.slot = 1; dzSummary(); return; } dz.slot = 0; dzStep(1); return; }
+      dz.dancer = b.dataset.id; marks(); dzStep(1); });
+    marks();
+    const cl = document.getElementById('danceClean'); try { state.settings.danceClean = localStorage.getItem('cw.danceClean') === '1'; } catch (e) {} cl.checked = !!state.settings.danceClean; cl.onchange = () => { state.settings.danceClean = cl.checked; try { localStorage.setItem('cw.danceClean', cl.checked ? '1' : '0'); } catch (e) {} };
     const stages = document.getElementById('danceStages');
     stages.innerHTML = stageOptions.filter(o => assets[o.id]).map(o => `<button type="button" class="cwd-card${dz.stage === o.id ? ' on' : ''}" data-id="${o.id}" style="background-image:url('${assets[o.id]}')"><b>${o.name}</b></button>`).join('');
     stages.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move'); dz.stage = b.dataset.id; stages.querySelectorAll('.cwd-card').forEach(x => x.classList.toggle('on', x === b)); dzStep(2); });
     const songs = document.getElementById('danceSongs');
     const drawSongs = () => {
       const list = (dz.songs || []).map((sg, i) => `<button type="button" data-i="${i}" class="${dz.song && dz.song.url === './assets/dance/' + sg.file ? 'on' : ''}">♪ ${sg.title}${sg.artist ? ' — ' + sg.artist : ''}</button>`).join('');
-      songs.innerHTML = `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own ? `<button type="button" data-i="own" class="${dz.song === dz.own ? 'on' : ''}">♪ ${dz.own.title}</button>` : ''}`;
-      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: dz.songs[+i].title, url: './assets/dance/' + dz.songs[+i].file }; drawSongs(); dzSummary(); });
+      songs.innerHTML = (rh ? '' : `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>`) + `${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own && !rh ? `<button type="button" data-i="own" class="${dz.song === dz.own ? 'on' : ''}">♪ ${dz.own.title}</button>` : ''}`;
+      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i, sg = dz.songs && dz.songs[+i]; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset }; drawSongs(); dzSummary(); });
     };
-    if (!dz.songs) fetch('./assets/dance/songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { songs: [] }).catch(() => ({ songs: [] })).then(j => { dz.songs = (j.songs || []).filter(x => x && x.file && x.title); drawSongs(); });
+    if (rh && dz.song && (dz.song === dz.own || !dz.song.url.startsWith('./assets/dance/'))) dz.song = null;   // rhythm plays Aaron's music only
+    const autoSong = () => { if (rh && !dz.song && dz.songs && dz.songs.length) { const sg = dz.songs[0]; dz.song = { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset }; } };
+    if (!dz.songs) fetch('./assets/dance/songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { songs: [] }).catch(() => ({ songs: [] })).then(j => { dz.songs = (j.songs || []).filter(x => x && x.file && x.title); autoSong(); drawSongs(); dzSummary(); });
+    autoSong();
     drawSongs();
     document.getElementById('danceOwnSong').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (dz.own && dz.own.url) URL.revokeObjectURL(dz.own.url); dz.own = { title: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }; dz.song = dz.own; drawSongs(); dzSummary(); };
-    dzStep(dz.dancer ? (dz.stage ? 2 : 1) : 0);
+    dzStep(rh ? 0 : dz.dancer ? (dz.stage ? 2 : 1) : 0);
+  }
+  function startRhythm() {
+    document.getElementById('danceSetup').classList.add('hidden');
+    const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
+    import('./engine3d/dance/rhythm.js').then(m => {
+      if (state.screen !== 'dance') return;
+      m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i] })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
+        clean: !!state.settings.danceClean, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
+        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); } });
+      state.dance = m;
+    }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); });
   }
   function startDance() {
+    if (dz.mode === 'rhythm') { if (dz.p.slice(0, dz.n).every(Boolean) && dz.stage && dz.song) startRhythm(); return; }
     if (!dz.dancer || !dz.stage) return;
     document.getElementById('danceSetup').classList.add('hidden');
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
@@ -3859,7 +3891,8 @@
       state.dance = m;
     }).catch(err => { console.error('[dance]', err); openDanceSetup(); });
   }
-  document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); openDanceSetup(); });
+  document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'freestyle'; openDanceSetup(); });
+  document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
   document.getElementById('danceBack')?.addEventListener('click', () => showScreen('main'));
   document.getElementById('danceSetupBack')?.addEventListener('click', () => showDanceHub());
   document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });

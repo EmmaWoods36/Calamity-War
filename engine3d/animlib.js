@@ -186,7 +186,7 @@ function curlFingers(T, s, kind) {
 const _fw = { p: new THREE.Vector3(), q: new THREE.Quaternion(), f: new THREE.Vector3(), r: new THREE.Vector3(), d: new THREE.Vector3(), n: new THREE.Vector3(), t: new THREE.Vector3(), g: new THREE.Vector3(),
   H: new THREE.Vector3(), K: new THREE.Vector3(), A: new THREE.Vector3(), u: new THREE.Vector3(), w: new THREE.Vector3(), ft: new THREE.Vector3() };
 // two-bone leg IK: thigh -> shin -> ankle onto T, the knee bending toward `fwd`; the foot keeps its world direction
-function legIK(th, sh, ft, T, fwd) {
+export function legIK(th, sh, ft, T, fwd) {
   const { H, K, A, u, w } = _fw; th.getWorldPosition(H); sh.getWorldPosition(K); ft.getWorldPosition(A);
   const toe = ft.children.find(o => o.isBone); const toeDir = toe ? toe.getWorldPosition(_fw.ft).sub(A).normalize().clone() : null;
   const l1 = H.distanceTo(K), l2 = K.distanceTo(A); if (l1 < 1e-4 || l2 < 1e-4) return;
