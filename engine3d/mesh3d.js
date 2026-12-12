@@ -232,6 +232,14 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
     k = (entry.height || H) * ratio / Math.max(hh, 1e-3);
   } else k = (entry.height || H) * (entry.hairAllowance ?? 1.03) / h;
   g.scale.multiplyScalar(k); g.updateMatrixWorld(true);
+  // v1.19 (Amber chose option C, 2026-12-11): the Tripo kids were authored with chibi heads that made 11-12-year-olds read
+  // as big as adults. Until the refined models land, the head joint (head, hair, face) is scaled down by age: under 14 to
+  // 80%, 14-17 to 90%. The body and the fitted height don't change (the fit uses the head joint, which stays put).
+  // A model entry can set its own "headScale" (1 = off) once its proportions are fixed at the source.
+  if (headB && !entry.static) {
+    const hs = entry.headScale ?? (L.age && L.age < 14 ? .8 : L.age && L.age < 18 ? .9 : 1);
+    if (hs !== 1) { if (!headB.userData.s0) headB.userData.s0 = headB.scale.clone(); headB.scale.copy(headB.userData.s0).multiplyScalar(hs); g.updateMatrixWorld(true); }
+  }
   const box2 = new THREE.Box3().setFromObject(g); g.position.y -= box2.min.y; g.position.x -= (box2.min.x + box2.max.x) / 2; g.position.z -= (box2.min.z + box2.max.z) / 2;
   holder.add(g); model.add(holder);
   holder.updateMatrixWorld(true);

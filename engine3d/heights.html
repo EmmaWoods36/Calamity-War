@@ -28,7 +28,9 @@ for (const [i, id] of ids.entries()) {
   const e = glbEntry(id), L = lookFor(id), g = await loadGLB(id, e, 5);
   const m = buildFighterModel(id); scene.add(m);
   m.position.x = (i - (ids.length - 1) / 2) * gap; m.rotation.y = 0;
-  attachGLB(m, g, e, L.h / 100);              // the same call and height the fight uses
+  const HH = Object.fromEntries((q.get('hh') || '').split(',').filter(Boolean).map(x => x.split(':')).map(([k, v]) => [k, +v]));   // preview only: proposed heights (cm)
+  const Lh = HH[id] || L.h;
+  attachGLB(m, g, e, Lh / 100);              // the same call the fight uses (with the listed height, or a proposed one)
   m.updateMatrixWorld(true); updateGLB(m); m.updateMatrixWorld(true);
   const G = m.userData.glb; let top = -1e9, bot = 1e9, hb = null, ht = null, nk = null;
   G.g.traverse(o => {
@@ -38,8 +40,11 @@ for (const [i, id] of ids.entries()) {
     if (o.isSkinnedMesh) { const n = o.geometry.attributes.position.count; for (let k = 0; k < n; k += 2) { o.getVertexPosition(k, v); o.localToWorld(v); top = Math.max(top, v.y); bot = Math.min(bot, v.y); } }
   });
   const hp = new THREE.Vector3(); if (hb) hb.getWorldPosition(hp);
+  // preview only (?hs=akila:.8,rai:.8): scale the head joint of a model to test a head-size correction before anyone ships it
+  const HS = Object.fromEntries((q.get('hs') || '').split(',').filter(Boolean).map(x => x.split(':')).map(([k, v]) => [k, +v]));
+  if (hb && HS[id]) { hb.scale.multiplyScalar(HS[id]); m.updateMatrixWorld(true); top = -1e9; G.g.traverse(o => { if (o.isSkinnedMesh) { o.skeleton.update(); const n = o.geometry.attributes.position.count; for (let k = 0; k < n; k += 2) { o.getVertexPosition(k, v); o.localToWorld(v); top = Math.max(top, v.y); } } }); }
   const tp = new THREE.Vector3(), np = new THREE.Vector3(); if (ht) ht.getWorldPosition(tp); if (nk) nk.getWorldPosition(np);
-  res.push({ id, name: id, h: L.h, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x, headTop: ht ? tp.y - bot : null, neck: nk ? np.y - bot : null });
+  res.push({ id, name: id, h: Lh, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x, headTop: ht ? tp.y - bot : null, neck: nk ? np.y - bot : null });
 }
 const half = (ids.length * gap) / 2 + .2, top = 2.3, bottom = -+(q.get('foot') || .25);
 const cam = new THREE.OrthographicCamera(-half, half, top, bottom, .1, 50);
