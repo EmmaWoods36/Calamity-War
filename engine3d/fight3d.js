@@ -1660,7 +1660,13 @@ function updateModels(dt) {
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
       if (rig.drawnBlade) rig.drawnBlade.visible = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
       // v1.17 option for hand-held blades (Nico, Amber's choice pending): unarmed stance, blades out only for the moves that use them
-      if (rig.grip && rig.grip.drawn && rig.weapons.length) { const on = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)); for (const w of rig.weapons) w.visible = on; }
+      // v1.22 (Amber): Nico's blades are retractable - he punches and kicks bare-handed and the blades snap out of the grip
+      // only for the moves that use them (startup), then slide back in
+      if (rig.grip && rig.grip.drawn && rig.weapons.length) {
+        const on = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && f.arch === 'assassin');
+        rig.bladeExt = Math.max(0, Math.min(1, (rig.bladeExt || 0) + (on ? 1 : -1) * dt / (on ? .07 : .16)));
+        for (const w of rig.weapons) { w.visible = rig.bladeExt > .02; w.scale.y = Math.max(.02, rig.bladeExt); }
+      }
       // trails
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
@@ -2047,6 +2053,7 @@ function pvLoop(now) {
       // elbows and knees soft, breathing, weight drifting from foot to foot. Procedural, so every fighter gets it.
       if (!rig.wpn0) rig.wpn0 = (rig.weapons || []).map(w => w.quaternion.clone());
       (rig.weapons || []).forEach((w, i) => { w.quaternion.copy(rig.wpn0[i]); w.rotateX(Math.PI / 2); });   // blades hang at the side
+      if (rig.grip && rig.grip.drawn) (rig.weapons || []).forEach(w => { w.visible = false; });   // retractable blades stay in on select
       applyPose(rig, readyIdle(e.id, pv.t, L), 1, L.h / 178);
       m.updateMatrixWorld(true);
       (m.userData.anim || (m.userData.anim = new AnimGraph(m, e.id, L))).update({ state: 'stand' }, .033, () => followWeapons(rig, m.userData.glb.B), { state: 'select_idle', curl: 'relaxed' });

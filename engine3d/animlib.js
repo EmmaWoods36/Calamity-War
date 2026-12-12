@@ -321,6 +321,7 @@ export class AnimGraph {
   constructor(model, id, look = {}) {
     this.model = model; this.id = id; this.arch = look.arch || ''; this.style = look.style2 || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
+    this.levelHead = typeof id === 'string' && !/^(sports_|dance)/.test(id);
     this.nth = {}; this.lastState = ''; this.rate = 1; this.seed = Math.floor(Math.random() * 97);   // cosmetic only: which take of a list plays first
     this.tmp = newPose(); this.rigPose = newPose(); this.clipPose = newPose(); this.blended = newPose();
     loadLibrary().then(() => {
@@ -379,7 +380,7 @@ export class AnimGraph {
     return C.loop ? r0 + this.clock % (r1 - r0) : Math.min(r0 + this.clock, r1);
   }
   curlFor(state, f) {
-    if (this.armed) return 'grip';
+    const rg = this.model.userData.rig; if (this.armed && !(rg && rg.grip && rg.grip.drawn && !(rg.bladeExt > .3))) return 'grip';   // retractable blades in: real fists
     if (state === 'attack') { const a = f.moves?.[f.move]?.anim || ''; return /blast|beam|install|charge|parry|lotus/.test(a) ? 'open' : /grab|throw/.test(a) ? 'claw' : 'fist'; }
     if (/guard|crouch_guard|charge/.test(state)) return 'fist';
     if (/hit|launched|thrown|down|ko/.test(state)) return 'open';
@@ -420,6 +421,11 @@ export class AnimGraph {
     const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
     this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);
     if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
+    // v1.22 (Amber): heads stay level in a fight - many guard / idle takes hold the head cocked to one side. The sideways
+    // part of the neck and head directions is mostly taken out (a nod and a turn stay); hit reactions keep theirs.
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) {
+      for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
+    }
     copyPose(P, this.cur);
     applyDirPose(this.model, P, followWeapons);
     return !!c;

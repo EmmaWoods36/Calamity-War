@@ -15,6 +15,7 @@ import path from 'node:path';
 const TD = process.env.THREE_DIR || '/tmp/mocap/tool/node_modules/three';
 const THREE = await import(path.join(TD, 'build/three.module.js'));
 const { BVHLoader } = await import(path.join(TD, 'examples/jsm/loaders/BVHLoader.js'));
+const { FBXLoader } = await import(path.join(TD, 'examples/jsm/loaders/FBXLoader.js'));
 const { GLTFExporter } = await import(path.join(TD, 'examples/jsm/exporters/GLTFExporter.js'));
 
 // Node has Blob but no FileReader; GLTFExporter only needs these two reads
@@ -29,10 +30,40 @@ const MAPS = {
     LeftHip: 'LeftUpLeg', LeftKnee: 'LeftLeg', LeftAnkle: 'LeftFoot', '@end:LeftAnkle': 'LeftToeBase',
     RightHip: 'RightUpLeg', RightKnee: 'RightLeg', RightAnkle: 'RightFoot', '@end:RightAnkle': 'RightToeBase' },
   // CMU Graphics Lab database, B. Hahne's MotionBuilder-friendly BVH release: already Mixamo-style except the chest
-  cmu: { Spine1: 'Spine2', '@end:Head': 'HeadTop_End' }
+  cmu: { Spine1: 'Spine2', '@end:Head': 'HeadTop_End' },
+  // Rokoko Default (Anderson Rohr packs): Spine1-4, Thigh/Shin/Toe, Finger1-5 (1 = thumb)
+  rokoko: Object.assign({ Spine1: 'Spine', Spine2: 'RkSpine2', Spine3: 'RkSpine3', Spine4: 'Spine2', HeadTip: 'HeadTop_End',
+    LeftThigh: 'LeftUpLeg', LeftShin: 'LeftLeg', LeftToe: 'LeftToeBase', RightThigh: 'RightUpLeg', RightShin: 'RightLeg', RightToe: 'RightToeBase' },
+    ...['Left', 'Right'].flatMap(sd => [[1, 'Thumb'], [2, 'Index'], [3, 'Middle'], [4, 'Ring'], [5, 'Pinky']].map(([n, f]) => ({ [`${sd}Finger${n}Proximal`]: `${sd}Hand${f}1`, [`${sd}Finger${n}Medial`]: `${sd}Hand${f}2`, [`${sd}Finger${n}Distal`]: `${sd}Hand${f}3` })))),
+  mixamo: {}
 };
 
-function load(file) { return new BVHLoader().parse(fs.readFileSync(file, 'utf8')); }
+function load(file) {
+  if (!/\.fbx$/i.test(file)) return new BVHLoader().parse(fs.readFileSync(file, 'utf8'));
+  // FBX (Rokoko / Mixamo exports). Rokoko files double every joint (an offset node + a same-named joint under it), so the
+  // take is BAKED: sampled in world space through three's own binding, then rebuilt on one clean bone per joint from the
+  // Hips down (a Root / reference bone above it is dropped), with local rotations per frame and the hips' world position
+  const b = fs.readFileSync(file), o = new FBXLoader().parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), '');
+  const strip = n => n.replace(/^mixamorig\d*[:_]?/, '');
+  let hips = null; o.traverse(x => { if (!hips && x.isBone && strip(x.name) === 'Hips') hips = x; });
+  const src = []; hips.traverse(x => { if (x.isBone && !(x.parent && x.parent.isBone && strip(x.parent.name) === strip(x.name))) src.push(x); });
+  const clip0 = o.animations[0], mixer = new THREE.AnimationMixer(o), act = mixer.clipAction(clip0);
+  o.updateMatrixWorld(true);
+  const W = x => ({ p: x.getWorldPosition(new THREE.Vector3()), q: x.getWorldQuaternion(new THREE.Quaternion()) });
+  const anc = x => { let y = x.parent; while (y && !src.includes(y)) y = y.parent; return y; };
+  const rest = src.map(W), nb = src.map(x => { const n = new THREE.Bone(); n.name = strip(x.name); return n; });
+  src.forEach((x, i) => { const pa = anc(x), j = pa ? src.indexOf(pa) : -1, wq = rest[i].q, wp = rest[i].p;
+    if (j < 0) { nb[i].position.copy(wp); nb[i].quaternion.copy(wq); }
+    else { const iq = rest[j].q.clone().invert(); nb[j].add(nb[i]); nb[i].position.copy(wp.clone().sub(rest[j].p).applyQuaternion(iq)); nb[i].quaternion.copy(iq.multiply(wq)); } });
+  act.play(); const fps = 60, n = Math.max(2, Math.round(clip0.duration * fps) + 1), times = new Float32Array(n);
+  const qv = src.map(() => new Float32Array(n * 4)), pv = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) { times[k] = k / fps; act.time = Math.min(clip0.duration, k / fps); mixer.update(0); o.updateMatrixWorld(true);
+    const w = src.map(W); src.forEach((x, i) => { const pa = anc(x), j = pa ? src.indexOf(pa) : -1; const q = j < 0 ? w[i].q : w[j].q.clone().invert().multiply(w[i].q); q.toArray(qv[i], k * 4); });
+    w[0].p.toArray(pv, k * 3); }
+  const tracks = nb.map((x, i) => new THREE.QuaternionKeyframeTrack(x.name + '.quaternion', times, qv[i]));
+  tracks.push(new THREE.VectorKeyframeTrack(nb[0].name + '.position', times, pv));
+  return { skeleton: { bones: nb }, clip: new THREE.AnimationClip(clip0.name, clip0.duration, tracks) };
+}
 
 function rename(res, mapName) {
   const map = MAPS[mapName], ren = new Map();

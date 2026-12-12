@@ -119,7 +119,16 @@ export function devGLB(id) {
   for (const part of decodeURIComponent(m[1]).split(',')) { const [k, path] = part.split(':'); if (k === id && path) return { glb: path, dev: true, yaw: 0 }; }
   return null;
 }
-export function glbEntry(id) { return index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null; }
+// v1.22 staged model set: ?models=v2 (or localStorage cw_models=v2) loads Shun's repainted handoff GLBs where they exist,
+// so Amber can review them in the real game before they replace the live models
+const MODELS_V2 = (() => { try { return new URLSearchParams(location.search).get('models') === 'v2' || localStorage.getItem('cw_models') === 'v2'; } catch (e) { return false; } })();
+const _v2 = new Map();
+export function glbEntry(id) {
+  const e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
+  if (!e || !MODELS_V2 || !e.glbV2) return e;
+  if (!_v2.has(id)) _v2.set(id, Object.assign({}, e, { glb: e.glbV2, headScale: e.headScaleV2 ?? e.headScale }));
+  return _v2.get(id);
+}
 // v0.98 loading: a small priority queue (3 downloads at once). Character-select previews and the picked fighters jump
 // the line; transformation forms come after base bodies. Finished models are also kept in `ready` so a fight that was
 // prepared can attach them on its very first frame (no stand-in flash).

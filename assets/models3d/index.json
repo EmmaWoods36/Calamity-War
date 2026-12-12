@@ -9,15 +9,19 @@
    "darkImpulse": "rai/rai_dark_impulse.glb"
   },
   "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "glbV2": "rai/rai_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "nico": {
   "enabled": true,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glb": "nico/nico.glb",
   "yaw": 0,
-  "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 0.73,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "nico/nico_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "adrian": {
   "enabled": true,
@@ -26,7 +30,9 @@
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "forms": {
    "elementalBlack": "adrian/adrian_elemental_black.glb"
-  }
+  },
+  "glbV2": "adrian/adrian_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "shanti": {
   "enabled": true,
@@ -34,15 +40,19 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "headScale": 0.85,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "glbV2": "shanti/shanti_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "akila": {
   "enabled": true,
   "glb": "akila/akila.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 0.62,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "akila/akila_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "akira": {
   "enabled": true,
@@ -57,20 +67,26 @@
   "glb": "daisuke/daisuke.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.85,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 0.71,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "daisuke/daisuke_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "baburu": {
   "enabled": true,
   "glb": "baburu/baburu.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "baburu/baburu_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "semuda": {
   "enabled": true,
   "glb": "semuda/semuda.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); 2026-12-10: fix_weights surface pass, locs rebound to head/spine (rebind_hair.py, hue 320-10), hand-to-thigh bridge triangles cut (cut_bridges.py)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); 2026-12-10: fix_weights surface pass, locs rebound to head/spine (rebind_hair.py, hue 320-10), hand-to-thigh bridge triangles cut (cut_bridges.py)",
+  "glbV2": "semuda/semuda_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "semuda_ponytail": {
   "enabled": false,
@@ -83,22 +99,28 @@
   "glb": "michelle/michelle.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 1.0,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "michelle/michelle_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "nikki": {
   "enabled": true,
   "glb": "nikki/nikki.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "nikki/nikki_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "mani": {
   "enabled": true,
   "glb": "mani/mani.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 0.7,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "mani/mani_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "machai": {
   "enabled": true,
@@ -112,14 +134,18 @@
   "enabled": true,
   "glb": "mammon/mammon.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "mammon/mammon_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "goro": {
   "enabled": true,
   "glb": "goro/goro.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
-  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
+  "glbV2": "goro/goro_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "esther": {
   "enabled": true,
@@ -132,7 +158,9 @@
   "enabled": true,
   "glb": "mahje/mahje.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "mahje/mahje_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "malachai": {
   "enabled": true,
@@ -172,8 +200,10 @@
   "glb": "awar_aries/awar_aries.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 1.0,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 1.22,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "awar_aries/awar_aries_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "rose": {
   "enabled": true,
@@ -181,26 +211,34 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "glbV2": "rose/rose_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "roger": {
   "enabled": true,
   "glb": "roger/roger.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "roger/roger_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "rikku": {
   "enabled": true,
   "glb": "rikku/rikku.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbV2": "rikku/rikku_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "raijin": {
   "enabled": true,
   "glb": "raijin/raijin.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
-  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
+  "glbV2": "raijin/raijin_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "nox_aries": {
   "enabled": true,
@@ -227,8 +265,10 @@
   "glb": "yuta/yuta.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScale": 0.69,
+  "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
+  "glbV2": "yuta/yuta_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "shinichi": {
   "enabled": true,
@@ -252,7 +292,9 @@
   "source": "tripo (Amber, 2026-12-09), raw Tripo weights (shirtless: the cleanup pulled his forearm skin)",
   "forms": {
    "liberation": "diastre/diastre_liberation.glb"
-  }
+  },
+  "glbV2": "diastre/diastre_v2.glb",
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
  },
  "training_dummy_shadow": {
   "enabled": true,

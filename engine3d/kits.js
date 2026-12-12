@@ -80,6 +80,7 @@ export const KITS = {
   },
   // =================================================================== NICO
   nico: {
+    retractable: true,   // v1.22 blades slide out of his grips only for blade moves (fight3d.js)
     kekku: ['cancel', 'predatorsHunt'],
     style: 'Rushdown / Duelist', identity: 'Shuts down your techniques',
     specials: { neutral: 'bathynomus', fwd: 'vulcanStrike', back: 'capoeira', down: 'capoeira', dp: 'capoeira', guard: 'cancel' },

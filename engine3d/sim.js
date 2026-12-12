@@ -100,6 +100,8 @@ export class Fighter {
     this.moves = archMoves(this.arch);
     Object.assign(this.moves, clone(UNIVERSAL_MOVES));        // v1.02 shared movement/energy moves (kits may override)
     if (this.kit) Object.assign(this.moves, clone(this.kit.moves));
+    // v1.22 (Amber): retractable blades - the plain jab is a real punch (blades stay in); fwd+J, specials and supers draw them
+    if (this.kit && this.kit.retractable && this.moves.jab) { const j = this.moves.jab, b0 = BASE_MOVES.jab; j.anim = b0.anim; j.blade = false; j.limb = b0.limb; }
     this.prof = profileFor(id, this.arch);                      // movement personality (engine3d/movement.js)
     this.radius = BODY_R * Math.max(.85, Math.min(1.35, this.H / 1.78 * (L.build === 'huge' ? 1.18 : L.build === 'heavy' ? 1.25 : 1)));
     this.reachScale = Math.max(.82, this.H / 1.78);
