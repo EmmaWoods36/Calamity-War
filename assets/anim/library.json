@@ -2414,7 +2414,8 @@
    "tf_stir": "crouch_to_stand",
    "tf_build": "taunt_1",
    "tf_reveal": "victory",
-   "_tfNote": "v1.20b transformation beats (stir / build / reveal); first-pass picks, review with Amber/Aaron"
+   "_tfNote": "v1.20b transformation beats (stir / build / reveal); first-pass picks, review with Amber/Aaron",
+   "anim:chainpunch": "punching_bag"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2691,7 +2692,8 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "victory",
+   "anim:chainpunch": "punching_bag"
   },
   "daisuke": {
    "idle": [

@@ -427,7 +427,7 @@ export class Sim {
     const d = f.bufDir || inp, n = f.kit?.normals;
     if (btn === 'light' && d.motion === 'qcf' && !(n && n.qcfLight)) return 'blast';   // v1.18 the fireball beats a kit's →+J (it's a motion, not just →)
     if (n) {
-      if (btn === 'light') { if (d.motion === 'dp' && n.dpLight) return n.dpLight; if (d.fwd && !d.down && n.fwdLight) return n.fwdLight; }
+      if (btn === 'light') { if (d.motion === 'dp' && n.dpLight) return n.dpLight; if (d.fwd && !d.down && n.fwdLight) return n.fwdLight; if (d.back && !d.down && n.backLight) return n.backLight; }
       if (btn === 'heavy') { if (d.motion === 'qcf' && n.qcfHeavy) return n.qcfHeavy; if (d.fwd && !d.down && n.fwdHeavy) return n.fwdHeavy; }
     }
     // v1.18 universal command normals (when the kit has no command normal of its own on that input):
