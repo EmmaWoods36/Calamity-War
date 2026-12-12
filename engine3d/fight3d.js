@@ -921,7 +921,18 @@ function handleEvents(evs) {
       }
       case 'beamStart': audio.play('release', 1, .7); ctx.camShake = .1; break;
       case 'beamEnd': break;
-      case 'rush': hud.say('RUSH!', false, 30); break;
+      case 'rush': if (!(sim.f(e.s).rushScript && sim.f(e.s).rushScript.swarm)) hud.say('RUSH!', false, 30); break;
+      // v1.28 Kekkushin: Malice Swarm (render + sound only; the sim owns every hit)
+      case 'tell': if (e.kind === 'malice') { const f = sim.f(e.s); laugh(f.x, 1, .62, 1.3); swarmPull(f, e.frames / FPS); } break;
+      case 'swarmRing': {
+        ctx.swarmFx = ctx.swarmFx || [null, null]; ctx.swarmFx[e.s] = { ring: e.ring, cx: e.cx, cz: e.cz, t: 0, end: -1 };
+        e.ring.forEach((q, k) => { fx.smoke(_a.set(q.x, .1, q.z), '#0a0410', 10); if (k) setTimeout(() => ctx && laugh(q.x, .55 + k * .1, .8 + k * .12, .9), 140 + k * 170); });
+        if (!REDUCED) ctx.camShot = { type: 'swarm', side: e.s, t: 0, dur: 3.4, cx: e.cx, cz: e.cz };
+        hud.say('MALICE SWARM', false, 50); break;
+      }
+      case 'swarmHit': { if (e.n % 2) { const S = ctx.swarmFx && ctx.swarmFx[e.s], q = S && S.ring[e.slot]; if (q) laugh(q.x, .35, 1 + (e.n % 3) * .12, .5); } if (!REDUCED) ctx.camShake = Math.max(ctx.camShake, .06); break; }
+      case 'swarmFinish': { const f = sim.f(e.s); laugh(f.x, 1, .7, 1.4); break; }
+      case 'swarmEnd': { const S = ctx.swarmFx && ctx.swarmFx[e.s]; if (S) S.end = 0; if (ctx.camShot && ctx.camShot.type === 'swarm') ctx.camShot = null; const f = sim.f(e.s); setTimeout(() => ctx && laugh(f.x, .5, .58, 1.6), 250); break; }
       case 'grab': audio.play('block', .6, .6); break;
       case 'break': hud.say('BREAK!', false, 40); fx.ring(new THREE.Vector3(e.x, e.y, e.z), '#ffffff', 2, .3); audio.play('block', 1, .8); break;
       case 'vanish': {
@@ -1234,6 +1245,88 @@ function moveFX(f, m, mv, fs, s, i) {
   if (f.state === 'dash' && f.t % 4 === 0 && st.dt !== f.t) { st.dt = f.t; afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
 }
 // Afterimages: pooled translucent copies of the fighter frozen in its current pose
+// ------------------------------------------------------------------ v1.28 Kekkushin: Malice Swarm (visuals + sound)
+const REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A low, layered laugh synthesized on the fly (no voice asset yet - Amber / Aaron approve the final audio). Follows the
+// game's mute and volume; panned to where the laughing body is.
+function laugh(x, vol = 1, pitch = 1, len = 1) {
+  const A = ctx && ctx.audio; if (!A || A.mute || !(A.vol > 0)) return;
+  try {
+    const ac = ctx.ac || (ctx.ac = new (window.AudioContext || window.webkitAudioContext)()); if (ac.state === 'suspended') ac.resume();
+    const out = ac.createGain(); out.gain.value = Math.min(1, A.vol * vol * .55);
+    const pan = ac.createStereoPanner ? ac.createStereoPanner() : null; if (pan) { pan.pan.value = Math.max(-.9, Math.min(.9, ((x - ctx.camLook.x) || 0) / 5)); out.connect(pan).connect(ac.destination); } else out.connect(ac.destination);
+    const n = Math.round(4 + len * 2), t0 = ac.currentTime + .02;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * (.16 + .03 * Math.random()) * (1 + len * .15), f0 = (128 - i * 6) * pitch;
+      for (const det of [1, 1.012]) {
+        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * det * 1.25, t); o.frequency.exponentialRampToValueAtTime(f0 * det * .8, t + .13);
+        const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 620 * pitch; bp.Q.value = 2.2;
+        const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5 / (1 + i * .12), t + .025); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+        o.connect(bp).connect(g).connect(out); o.start(t); o.stop(t + .16);
+      }
+    }
+    setTimeout(() => { try { out.disconnect(); } catch (e) {} }, (n * .25 + 1) * 1000);
+  } catch (e) {}
+}
+// the tell: shadows drift in toward the Kekkushin while it stands still
+function swarmPull(f, secs) {
+  const fx = ctx.fx; if (!fx) return;
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2, r = 2.2 + Math.random() * 1.6, y = .1 + Math.random() * f.H;
+    const p = _a.set(f.x + Math.sin(a) * r, y, f.z + Math.cos(a) * r), v = _b.set(-Math.sin(a) * r / secs, (f.H * .5 - y) / secs * .4, -Math.cos(a) * r / secs);
+    fx.add.spawn(p, v, new THREE.Color(i % 3 ? '#0a0410' : '#3a1a5a'), .16 + Math.random() * .12, secs * (.85 + Math.random() * .2));
+  }
+}
+function swarmClone(gid) {
+  const e = glbEntry(gid), g = e && glbNow(gid, e); if (!g) return null;
+  const m = buildFighterModel('kekkushin'); attachGLB(m, g, e, (lookFor('kekkushin').h || 178) / 100); hideRigBody(m);
+  m.traverse(o => { if (o.isMesh && o.material && !o.userData.cloneMat) {
+    const mk = mt => { const c = mt.clone(); if (c.color) c.color.multiplyScalar(.08); if (c.emissive) { c.emissive.set('#34105e'); c.emissiveIntensity = 1; } if ('emissiveMap' in c) c.emissiveMap = null; c.transparent = false; return c; };
+    o.material = Array.isArray(o.material) ? o.material.map(mk) : mk(o.material); o.userData.cloneMat = true; } });
+  const hb = m.userData.glb && m.userData.glb.B.head;
+  if (hb) { const em = new THREE.MeshBasicMaterial({ color: '#c070ff', toneMapped: false }); const sc = 1 / Math.max(1e-3, hb.getWorldScale(new THREE.Vector3()).x);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(.012 * sc, 6, 4), em); e.position.set(sx * .032 * sc, .07 * sc, .085 * sc); hb.add(e); } }
+  ctx.scene.add(m); m.visible = false;
+  return { m, anim: new AnimGraph(m, 'kekkushin', lookFor('kekkushin')), pf: { id: 'kekkushin', state: 'stand', move: null, moves: { swing: { s: 5, a: 2, r: 6, anim: 'cross' } }, fs: [5, 2, 6], mf: 0, H: 1.78, vx: 0, vz: 0, walk: 0, atkSerial: 0 }, k: 0 };
+}
+const SWING = ['cross', 'hook', 'roundhouse', 'uppercut', 'jab', 'hook'];
+function updateSwarmFX(dt) {
+  const { sim, fx } = ctx; if (!ctx.swarmFx) return;
+  for (let s = 0; s < 2; s++) {
+    const V = ctx.swarmFx[s]; if (!V) continue;
+    const sd = sim.sides[s], f = sd.team[sd.active], o = sim.f(1 - s), S = f.state === 'rushing' && f.swarm;
+    if (!S && V.end < 0) V.end = 0;   // KO, reset, rematch: the sim ended it - collapse what is on screen
+    V.t += dt; if (V.end >= 0) V.end += dt;
+    if (!V.clones) V.clones = [1, 2, 3].map(() => swarmClone(glbIdFor('kekkushin')));
+    if (S && !REDUCED && (!ctx.camShot || ctx.camShot.type !== 'swarm')) ctx.camShot = { type: 'swarm', side: s, t: Math.min(V.t, 3), dur: 9, cx: V.cx, cz: V.cz };
+    let alive = false;
+    V.clones.forEach((C, j) => {
+      if (!C) return; const k = j + 1, q = V.ring[k];
+      const rise = Math.min(1, Math.max(0, (V.t - j * .09) / .28)), sink = V.end >= 0 ? Math.min(1, V.end / .32) : 0;
+      const vis = rise > 0 && sink < 1; C.m.visible = vis; if (!vis) { if (sink >= 1 && !C.gone) { C.gone = true; fx.smoke(_a.set(q.x, .15, q.z), '#0a0410', 14); } return; }
+      alive = true;
+      let x = q.x, z = q.z;
+      const mine = S && S.slot === k && S.hitT < 12;
+      if (mine) { const ph = S.hitT, l = ph < 5 ? ph / 5 : Math.max(0, 1 - (ph - 5) / 6); x += (o.x - q.x) * l * .55; z += (o.z - q.z) * l * .55;
+        if (C.pf.state !== 'attack' || C.lastN !== S.slot + ':' + Math.floor((S.hitT === 0 ? -1 : 0))) { if (C.pf.state !== 'attack') { C.pf.atkSerial++; C.pf.moves.swing.anim = SWING[(C.k++ + j) % SWING.length]; } }
+        C.pf.state = 'attack'; C.pf.move = 'swing'; C.pf.mf = ph + 1; }
+      else { C.pf.state = 'stand'; C.pf.move = null; C.pf.mf = 0; }
+      C.m.position.set(x + Math.sin(V.t * (1.3 + j * .4) + j) * .04, -(1 - rise) * 1.5 - sink * 1.6, z + Math.cos(V.t * (1.1 + j * .3)) * .04);
+      C.m.rotation.y = Math.atan2(o.x - x, o.z - z);
+      C.m.scale.setScalar(1); C.m.updateMatrixWorld(true);
+      C.anim.update(C.pf, dt, () => followWeapons(C.m.userData.rig, C.m.userData.glb.B), C.pf.state === 'stand' ? { rate: .7 + j * .15 } : undefined);
+      // the doubles hold their heads at a wrong angle while they wait (the real one does not)
+      const hb = C.m.userData.glb && C.m.userData.glb.B.head; if (hb && C.pf.state === 'stand') { hb.rotateZ((j % 2 ? 1 : -1) * (.35 + .12 * Math.sin(V.t * 2 + j))); C.m.updateMatrixWorld(true); }
+      if (Math.random() < dt * 5) fx.add.spawn(_a.set(x + (Math.random() - .5) * .5, .05, z + (Math.random() - .5) * .5), _b.set(0, .5 + Math.random() * .4, 0), new THREE.Color('#12061c'), .22, .7);
+    });
+    // the real one is the one with the light: a ring of its aura at its feet while the doubles are out
+    if (S && Math.random() < dt * 3) fx.ring(_a.set(f.x, .03, f.z), f.aura || '#2ad4ff', .9, .4, _b.set(0, 1, 0));
+    if (!alive && V.end >= 0 && V.end > .5) { V.clones.forEach(C => C && (C.m.visible = false)); ctx.swarmFx[s] = null; V.clones.forEach(C => C && C.m.parent && C.m.parent.remove(C.m)); }
+  }
+  // the tell: the real Kekkushin cocks its head while it goes still
+  for (let s = 0; s < 2; s++) { const sd = sim.sides[s], f = sd.team[sd.active], mv = f.state === 'attack' && f.moves[f.move];
+    if (mv && mv.tell && f.mf < (f.fs ? f.fs[0] : mv.s)) { const m = ctx.models[s][sd.active], hb = m && m.userData.glb && m.userData.glb.B.head; if (hb) { hb.rotateZ(Math.min(1, f.mf / 12) * .55); m.updateMatrixWorld(true); } } }
+}
 function afterimage(side, at, quiet) {
   if (!ctx) return;
   const sd = ctx.sim.sides[side]; const f = sd.team[sd.active], m = ctx.models[side][sd.active]; if (!m || !m.visible) return;
@@ -1603,7 +1696,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state } : undefined);   // v1.20b the transformation plays its own clips
+        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);
@@ -1863,6 +1956,9 @@ function updateCamera(dt) {
       }
     } else if (shot.type === 'breakLand') {   // after the reveal: start wide and ease back into fight framing as the body lands
       k = .05 + u * .1;
+    } else if (shot.type === 'swarm') {   // v1.28 the whole ring in frame: high, a little wider, a slow drift
+      const ang = Math.atan2(px, pz) + .35 + u * .35;
+      target.set(shot.cx + Math.sin(ang) * 5.8, 5.2, shot.cz + Math.cos(ang) * 5.8); look.set(shot.cx, .5, shot.cz); k = .16;   // high enough that the ring reads as a circle
     } else if (shot.type === 'cine') { // cinematic super: slow orbit around attacker and victim, low angle
       const f = sim.f(shot.side), o = sim.f(1 - shot.side);
       const cx = (f.x + o.x) / 2, cz = (f.z + o.z) / 2, cy = Math.max(f.y, o.y);
@@ -1903,6 +1999,7 @@ function render(dt) {
   if (ctx.tfScene) updateTfScene(dt);
   if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
   updateModels(dt);
+  updateSwarmFX(dt);
   updateGhosts(dt);
   updateCamera(dt);
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';

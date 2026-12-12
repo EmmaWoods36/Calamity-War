@@ -83,6 +83,23 @@ export const KITS = {
       overflow2: R('Overflow Level 2', 'power', 100, 3, CINE(10, 5, 30, 'void', 170, 'void', { blade: true, teleport: true }), { overflow: true })
     }
   },
+  // =================================================================== KEKKUSHIN (v1.28, Shun's brief; name pending Amber + Aaron)
+  kekkushin: {
+    kekku: ['maliceSwarm'],
+    style: 'Swarm / Shadow', identity: 'Every shadow is one of them',
+    specials: { neutral: 'blast', fwd: 'rush', back: 'rising', down: 'rising' },
+    // I or →+I: Malice Swarm (Level 2 cost, 75 KANI). Tell: a 0.2 s super flash, then ~0.55 s of stillness, a head tilt and one low laugh before the
+    // lunge - guard, step or hit it out. Only a clean hit starts the swarm; on block or whiff it is a long, punishable
+    // recovery. ~27% of a standard 1000 HP bar before the usual damage scaling.
+    supers: { l1: 'maliceSwarm', l2: 'maliceSwarm', ult: 'ultimate' },
+    moves: {
+      maliceSwarm: R('Kekkushin: Malice Swarm', 'dash', 75, 2, {
+        hits: 0, every: 1, dmg: 0, style: 'shadow', fin: {}, finisher: 'shadow', cinematic: false,
+        swarm: { radius: 1.35, angles: [0, 1.75, 3.2, 4.6], firstHit: 40, every: 12, order: [1, 3, 2, 0, 2, 1], heights: ['high', 'mid', 'low', 'mid', 'high', 'mid'],
+          dmg: 27, pow: 1.15, finGap: 10, fin: { dmg: 135, pow: 2.6 }, release: 16 }
+      }, { s: 44, a: 7, r: 40, step: 14, reach: 1.35, dmg: 30, tell: 'malice', freeze: 12 })
+    }
+  },
   // =================================================================== NICO
   nico: {
     retractable: true,   // v1.22 blades slide out of his grips only for blade moves (fight3d.js)

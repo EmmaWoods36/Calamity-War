@@ -3370,6 +3370,14 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    }
+  },
+  "kekkushin": {
+   "idle": "adv_idle_4",
+   "select_idle": "adv_idle_4",
+   "_rate": {
+    "idle": 0.75
+   },
+   "_note": "v1.28 Shun: its own eerie, non-human weight shift - a crouched, head-searching idle at 0.75x (a creature, not a boxer; not Nico's ginga). Punches and hit reactions use the shared clips so they still read."
   }
  },
  "_rules": {

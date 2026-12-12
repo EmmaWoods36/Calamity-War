@@ -692,8 +692,9 @@ export class Sim {
     if (m.gaugeBoost && f.g >= 100) { f.useMul = m.gaugeBoost === 'pressure' ? 1.4 : 1.5; f.boosted = true; if (m.gaugeBoost === 'pressure') f.g = 0; } else f.boosted = false;
     if (!m.air && !m.rise && !m.leap) { f.vx *= .3; f.vz *= .3; }
     if ((m.cost || m.super) && !m.quiet) this.emit({ t: 'special', s: f.side, move: name, label: m.label || name });
+    if (m.tell) this.emit({ t: 'tell', s: f.side, kind: m.tell, frames: m.s });   // v1.28 a readable wind-up (Malice Swarm laugh / head tilt)
     if (m.buff === 'transform') { this.superFreeze = s + 18; this.superOwner = f.side; this.emit({ t: 'transformStart', s: f.side, id: f.tfNext.id, label: m.label, overflow: f.tfNext.overflow || null, color: f.tfNext.visual?.aura || f.aura, dur: s }); }
-    else if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.super === 3 ? 44 : 30; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
+    else if (m.super >= 2 || m.beam && m.super) { this.superFreeze = m.freeze ?? (m.super === 3 ? 44 : 30); this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: m.super, label: m.label }); }
     else if (m.super === 1) { this.superFreeze = 14; this.superOwner = f.side; this.emit({ t: 'super', s: f.side, level: 1, label: m.label }); }
     if (m.autoTransform && f.tfNext && !f.transformT) this.addBuff(f, Object.assign({}, f.tfNext, { id: 'transform', form: f.tfNext.id }), true);
     // Rikku watches: copy the opponent's special (weaker)
@@ -1276,8 +1277,66 @@ export class Sim {
     this.emit({ t: 'rush', s: f.side, cinematic: !!script.cinematic, style: script.style, label: f.moves[f.move]?.label || '' });
     if (script.cinematic) this.emit({ t: 'cinematic', s: f.side, style: script.style, finisher: script.finisher });
   }
+  // v1.28 Kekkushin: Malice Swarm (Shun's brief). The opener (a clean hit only - a block or whiff takes the normal
+  // recovery and spawns nothing) starts a fixed schedule: three shadow doubles + the real Kekkushin form a ring around the
+  // victim, the ring holds a beat, then strikes come from around the circle, each turning and knocking the victim a
+  // different way, and the real one finishes and launches them out of the ring. The doubles are visuals only: every hit
+  // and all the damage belong to this one move, owned by the real Kekkushin; the schedule is frame-counted in the sim, so
+  // pause stops it and KO / reset / rematch (state change) end it.
+  updateSwarm(f, o, sc) {
+    const W = sc.swarm, t = ++f.rushT;
+    if (t === 1) {
+      // ring centre: the victim, pulled in from the arena edge so no double stands outside the arena or behind geometry
+      const R = W.radius, lim = ARENA_R - R - .6, d = Math.hypot(o.x, o.z), k = d > lim ? lim / d : 1;
+      const cx = o.x * k, cz = o.z * k, a0 = Math.atan2(f.x - cx, f.z - cz);
+      f.swarm = { cx, cz, ring: W.angles.map(a => ({ x: cx + Math.sin(a0 + a) * R, z: cz + Math.cos(a0 + a) * R })), hit: -1, hitT: 0, slot: -1 };
+      f.x = f.swarm.ring[0].x; f.z = f.swarm.ring[0].z;
+      this.emit({ t: 'swarmRing', s: f.side, ring: f.swarm.ring, cx, cz });
+    }
+    const S = f.swarm; if (!S) { this.endRush(f); return; }
+    if (o.dead || o.state === 'ko' || this.phase !== 'fight') { this.endSwarm(f); return; }
+    // the victim is held at the centre, nudged by each hit and drifting back; it turns to look around during the reveal
+    S.kx = (S.kx || 0) * .86; S.kz = (S.kz || 0) * .86;
+    o.x = S.cx + S.kx; o.z = S.cz + S.kz; o.y = Math.max(0, o.y * .8); o.vx = o.vz = 0;
+    if (t < W.firstHit) { const look = Math.min(W.order.length - 1, Math.floor(t / (W.firstHit / 3)) + 1), q = S.ring[look % S.ring.length]; o.yaw = Math.atan2(q.x - o.x, q.z - o.z); }
+    if (o.state !== 'hit') { o.state = 'hit'; o.t = 0; } o.hitstun = 30; o.move = null;
+    f.yaw = Math.atan2(o.x - f.x, o.z - f.z);
+    // the real one stalks its slot; when its turn comes it lunges in and back like the doubles
+    const i = Math.floor((t - W.firstHit) / W.every), ph = (t - W.firstHit) % W.every;
+    const slot0 = S.ring[0];
+    if (t >= W.firstHit && i < W.order.length) {
+      const sl = W.order[i];
+      S.slot = sl; S.hitT = ph;
+      if (sl === 0) { const lunge = ph < 5 ? ph / 5 : Math.max(0, 1 - (ph - 5) / 6); f.x = slot0.x + (o.x - slot0.x) * lunge * .55; f.z = slot0.z + (o.z - slot0.z) * lunge * .55; }
+      else { f.x = slot0.x; f.z = slot0.z; }
+      if (ph === 5) {
+        const q = S.ring[sl], dx = o.x - q.x, dz = o.z - q.z, dl = Math.hypot(dx, dz) || 1;
+        const hh = W.heights[i % W.heights.length];
+        const m = { dmg: W.dmg, h: hh, eff: 'none', push: 0, hs: 30, bs: 10, pow: W.pow, ki: 3, anim: 'rush', limb: i % 2 ? 'handL' : 'handR', noStop: true };
+        this.resolveHit(f, o, m, this.geom(f, o), true, { x: dx / dl, z: dz / dl }, { scripted: true, style: 'shadow', unblockable: true, shadow: true, swarmSlot: sl });
+        if (o.dead) { this.endSwarm(f); return; }
+        o.hitHeight = hh; o.yaw = Math.atan2(q.x - o.x, q.z - o.z) + (i % 2 ? .5 : -.5);   // turned toward the one that hit, twisted
+        S.kx = dx / dl * .34; S.kz = dz / dl * .34;
+        this.emit({ t: 'swarmHit', s: f.side, slot: sl, n: i, x: o.x, y: o.y + o.H * (hh === 'high' ? .85 : hh === 'low' ? .3 : .6), z: o.z });
+      }
+    }
+    const finAt = W.firstHit + W.order.length * W.every + W.finGap;
+    if (t > finAt - W.finGap && t < finAt) { const k2 = (t - (finAt - W.finGap)) / W.finGap; f.x = slot0.x + (o.x - slot0.x) * k2 * .62; f.z = slot0.z + (o.z - slot0.z) * k2 * .62; }
+    if (t === finAt - W.finGap + 1) this.emit({ t: 'swarmFinish', s: f.side });
+    if (t === finAt) {
+      const fin = W.fin, m = { dmg: fin.dmg, h: 'mid', eff: 'launch', push: 6, hs: 30, bs: 10, pow: fin.pow, ki: 4, anim: 'power', limb: 'handR' };
+      o.state = 'hit';
+      this.resolveHit(f, o, m, this.geom(f, o), true, { x: Math.sin(f.yaw), z: Math.cos(f.yaw) }, { scripted: true, unblockable: true, style: 'shadow' });
+      f.chaseWin = 40;
+      this.emit({ t: 'finisher', s: f.side, style: 'shadow', x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura });
+    }
+    if (t >= finAt + W.release) this.endSwarm(f);
+  }
+  endSwarm(f) { if (f.swarm) this.emit({ t: 'swarmEnd', s: f.side }); f.swarm = null; this.endRush(f); }
+  endRush(f) { f.state = f.y > .05 ? 'air' : 'stand'; f.t = 0; f.rushT = 0; f.rushScript = null; f.move = null; }
   updateRush(f, o) {
     const sc = f.rushScript || DEFAULT_RUSH;
+    if (sc.swarm) return this.updateSwarm(f, o, sc);
     f.rushT++;
     const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
     if (!sc.ranged) { // hold victim in front of the attacker
@@ -1509,7 +1568,7 @@ export class Sim {
     return {
       fr: this.frame, ph: this.phase, pt: this.phaseT, tm: this.timer === Infinity ? -1 : this.timer, rd: this.round, hs: this.hitstop, sm: this.slowmo, sf: this.superFreeze || 0, so: this.superOwner,
       sd: this.sides.map(sd => ({ a: sd.active, w: sd.wins, t: sd.team.map(f => [R(f.x), R(f.y), R(f.z), R(f.yaw), f.state, f.move, f.mf, f.t, Math.round(f.hp), Math.round(f.redHp), R(f.ki), f.combo, f.comboDmg, f.comboShow, f.crouch ? 1 : 0, f.guarding ? 1 : 0, R(f.walkPhase), f.walk, f.charging ? 1 : 0, f.flash, f.hitHeight || '', f.inv, f.rushT, f.throwT, R(f.vy), f.hover || 0,
-        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks } : null, f.injury, f.clones,
+        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks, swarm: f.rushScript.swarm } : null, f.injury, f.clones,
         [f.gliding ? 1 : 0, f.jumpKind, f.rollKind, f.vanished ? 1 : 0, f.rollDir ? R(f.rollDir.x) : 0, f.rollDir ? R(f.rollDir.z) : 0, f.glideT]]) })),
       pj: this.projectiles.map(p => [p.id, R(p.x), R(p.y), R(p.z), p.size, p.color, p.style || '', R(p.vx), R(p.vz), p.delay || 0]),
       bm: this.beams.map(b => b && [R(b.x), R(b.y), R(b.z), R(b.dx), R(b.dz), R(b.len), b.w, b.color]),
