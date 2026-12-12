@@ -17,6 +17,8 @@ import * as THREE from 'three';
 import { meshIndexReady } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource, legIK } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
+import { pixelRatioFor, applyShadows, sportsTier, kitQualityFor } from '../perf.js';
+import { setKitQuality } from '../stagekit.js';
 import { makeAthlete, loadAthlete, updateGLB, el } from '../sports/common.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
@@ -46,14 +48,16 @@ export function start(root, opts = {}) {
   S = Object.assign({}, STR, opts.strings || {});
   root.innerHTML = ''; root.classList.add('cwd-root', 'cwr-root');
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(pixelRatioFor(sportsTier())); applyShadows(renderer, null, sportsTier());   // Aaron: Dance Battle lagged - dance uses the lighter tier
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   root.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#07060a');
   const camera = new THREE.PerspectiveCamera(38, 16 / 9, .1, 260);
+  setKitQuality(kitQualityFor(sportsTier()));
   const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true; }, opts.stage?.id || 'forest');
   const spot = new THREE.SpotLight('#fff0dc', 30, 18, .6, .6, 1.4); spot.position.set(0, 7.5, 3.5); spot.target.position.set(0, 1, 0); spot.castShadow = true; scene.add(spot, spot.target);
   const rimA = new THREE.PointLight('#ff3aa5', 14, 9, 1.6), rimB = new THREE.PointLight('#3a8cff', 14, 9, 1.6); rimA.position.set(-2.4, 2.4, -1.6); rimB.position.set(2.4, 2.4, -1.6); scene.add(rimA, rimB);
+  applyShadows(renderer, scene, sportsTier());
   const players = (opts.players || [{ id: 'rai', diff: 'normal' }]).slice(0, 2);
   const battle = players.length > 1;
   const P = players.map((pl, i) => {
@@ -145,7 +149,7 @@ export function debugAdvance(n = 1, dt = 1 / 30) { if (!ctx) return; ctx.manual 
 export function debugPress(player, lane, down = true) { if (ctx) press(ctx.P[player], lane, down); }
 
 function resize() {
-  const c = ctx, w = c.root.clientWidth || innerWidth, h = c.root.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  const c = ctx, w = c.root.clientWidth || innerWidth, h = c.root.clientHeight || innerHeight, dpr = Math.min(devicePixelRatio || 1, 2, pixelRatioFor(sportsTier()) + .25);
   c.renderer.setSize(w, h, false); c.renderer.domElement.style.width = '100%'; c.renderer.domElement.style.height = '100%';
   c.camera.aspect = w / h; c.camera.fov = w / h < 1 ? 60 : 38; c.camera.updateProjectionMatrix();
   c.overlay.width = Math.round(w * dpr); c.overlay.height = Math.round(h * dpr); c.W = w; c.H = h; c.dpr = dpr;
