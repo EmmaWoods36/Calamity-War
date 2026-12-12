@@ -2649,7 +2649,7 @@
    "intro": "casting_spell",
    "_stance": "v1.18 (Amber: Semuda moved like a dead cat): the v1.17 offensive_idle at 0.85x with the upright layer read as limp - she now fights from the mystic guard (idle_1, hands up) with real footwork and strikes; select = female_standing_pose; intro = casting_spell (Semuda only).",
    "idle": "warrior_idle",
-   "select_idle": "adv_idle",
+   "select_idle": "female_standing_pose",
    "walk_forward": "adv_walking",
    "walk_back": "step_backward",
    "backdash": "step_backward",
@@ -2660,7 +2660,9 @@
    "_rate": {
     "walk_forward": 0.78
    },
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "_selectNote": "v1.27.2 Aaron (the boss): he likes her moe standing pose on the character select - Semuda and her alternate outfit share this set, so both use it. Supersedes the v1.27 removal.",
+   "victory": "female_standing_pose"
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
