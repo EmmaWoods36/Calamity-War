@@ -433,7 +433,7 @@ function start(cfg) {
     attachGLB(m, g, e, f.H); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
-      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height }, f.H, { form }); m.userData.formKey = null; } };
+      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); m.userData.formKey = null; } };
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);

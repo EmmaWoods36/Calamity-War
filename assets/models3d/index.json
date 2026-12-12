@@ -7,13 +7,17 @@
   "forms": {
    "overflow1": "rai/rai_overflow1.glb",
    "darkImpulse": "rai/rai_dark_impulse.glb"
-  }
+  },
+  "headScale": 0.8,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "nico": {
   "enabled": true,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glb": "nico/nico.glb",
-  "yaw": 0
+  "yaw": 0,
+  "headScale": 0.8,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "adrian": {
   "enabled": true,
@@ -28,25 +32,33 @@
   "enabled": true,
   "glb": "shanti/shanti.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.85,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "akila": {
   "enabled": true,
   "glb": "akila/akila.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.8,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "akira": {
   "enabled": true,
   "glb": "akira/akira.glb",
   "yaw": 0,
-  "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4"
+  "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "headScale": 1.0,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "daisuke": {
   "enabled": true,
   "glb": "daisuke/daisuke.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.85,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "baburu": {
   "enabled": true,
@@ -70,7 +82,9 @@
   "enabled": true,
   "glb": "michelle/michelle.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.95,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "nikki": {
   "enabled": true,
@@ -82,13 +96,17 @@
   "enabled": true,
   "glb": "mani/mani.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.8,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "machai": {
   "enabled": true,
   "glb": "machai/machai.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 1.0,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "mammon": {
   "enabled": true,
@@ -133,7 +151,9 @@
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "forms": {
    "darkEsplanade": "diego/diego_dark_esplanade.glb"
-  }
+  },
+  "headScale": 0.85,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "danpen_tokei": {
   "enabled": true,
@@ -151,13 +171,17 @@
   "enabled": true,
   "glb": "awar_aries/awar_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 1.0,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "rose": {
   "enabled": true,
   "glb": "rose/rose.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.95,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "roger": {
   "enabled": true,
@@ -188,7 +212,9 @@
   "enabled": true,
   "glb": "pierre/pierre.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 1.0,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "dammo": {
   "enabled": true,
@@ -200,14 +226,18 @@
   "enabled": true,
   "glb": "yuta/yuta.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "headScale": 0.8,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "shinichi": {
   "enabled": true,
   "glb": "shinichi/shinichi.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "note": "long coat still lifts a little with raised arms"
+  "note": "long coat still lifts a little with raised arms",
+  "headScale": 0.95,
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "seccla_aries": {
   "enabled": true,

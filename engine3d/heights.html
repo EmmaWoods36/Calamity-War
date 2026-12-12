@@ -42,6 +42,7 @@ for (const [i, id] of ids.entries()) {
   const hp = new THREE.Vector3(); if (hb) hb.getWorldPosition(hp);
   // preview only (?hs=akila:.8,rai:.8): scale the head joint of a model to test a head-size correction before anyone ships it
   const HS = Object.fromEntries((q.get('hs') || '').split(',').filter(Boolean).map(x => x.split(':')).map(([k, v]) => [k, +v]));
+  if (hb && q.get('rawhead') && hb.userData.s0) { hb.scale.copy(hb.userData.s0); m.updateMatrixWorld(true); }   // the authored head, no age correction
   if (hb && HS[id]) { hb.scale.multiplyScalar(HS[id]); m.updateMatrixWorld(true); top = -1e9; G.g.traverse(o => { if (o.isSkinnedMesh) { o.skeleton.update(); const n = o.geometry.attributes.position.count; for (let k = 0; k < n; k += 2) { o.getVertexPosition(k, v); o.localToWorld(v); top = Math.max(top, v.y); } } }); }
   const tp = new THREE.Vector3(), np = new THREE.Vector3(); if (ht) ht.getWorldPosition(tp); if (nk) nk.getWorldPosition(np);
   res.push({ id, name: id, h: Lh, age: L.age, est: !!L.est, x: m.position.x, head: hp.y - bot, top: top - bot, floor: bot, k: G.g.scale.x, headTop: ht ? tp.y - bot : null, neck: nk ? np.y - bot : null });
@@ -56,5 +57,12 @@ const lineM = new THREE.LineBasicMaterial({ color: '#5a5068' });
 for (let y = 0; y <= 2.3; y += .1) { const gg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(cam.left, y, -2), new THREE.Vector3(cam.right, y, -2)]); const L2 = new THREE.Line(gg, y === 0 ? new THREE.LineBasicMaterial({ color: '#d9b04a' }) : lineM); L2.material.transparent = true; L2.material.opacity = y === 0 ? 1 : (Math.round(y * 10) % 5 === 0 ? .55 : .18); scene.add(L2); }
 r.render(scene, cam);
 window.result = { res, cam: { left: cam.left, right: cam.right, top: cam.top, bottom: cam.bottom }, W, H };
+// v1.19 head audit: re-frame the orthographic camera on any point (x, y, half-height) and draw 1 cm guides there
+window.view = (x, y, half) => {
+  const asp = W / H; cam.left = x - half * asp; cam.right = x + half * asp; cam.top = y + half; cam.bottom = y - half; cam.updateProjectionMatrix();
+  if (!window.__g1) { window.__g1 = new THREE.Group(); scene.add(window.__g1); const lm = new THREE.LineBasicMaterial({ color: '#3a3448' }), lm5 = new THREE.LineBasicMaterial({ color: '#7a6a98' });
+    for (let k = 0; k <= 300; k++) { const yy = k / 100; const gg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-50, yy, -1), new THREE.Vector3(50, yy, -1)]); window.__g1.add(new THREE.Line(gg, k % 5 ? lm : lm5)); } }
+  r.render(scene, cam);
+};
 window.ready = true;
 </script></body></html>
