@@ -146,7 +146,8 @@ export class Sim {
     this.cfg = cfg;
     this.training = !!cfg.training;
     this.roundFrames = cfg.roundSeconds ? Math.round(cfg.roundSeconds * FPS) : Infinity;
-    this.winsNeeded = cfg.bestOf3 === false ? 1 : 2;
+    // v1.27.14 Aaron: the setting is the TOTAL rounds (best of 1 / 3 / 5): best of 3 = first to 2 round wins
+    this.winsNeeded = cfg.bestOf3 === false ? 1 : Math.ceil(([1, 3, 5].includes(cfg.rounds) ? cfg.rounds : 3) / 2);
     this.sides = [0, 1].map(s => ({
       team: (cfg.teams[s] || ['rai']).map((id, i) => new Fighter(id, s, i, Object.assign({}, cfg.stats?.(id) || {}, (cfg.mods && cfg.mods[s]) || {}))),
       active: 0, wins: 0

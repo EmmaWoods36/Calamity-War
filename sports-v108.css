@@ -93,8 +93,14 @@
 .cwb-setup .cwb-crowd button { min-width: 5.5rem; padding: .35rem .8rem; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .7); color: #e8dcc6; font: 700 .8rem system-ui, sans-serif; letter-spacing: .08em; cursor: pointer; }
 .cwb-setup .cwb-crowd button[aria-pressed="true"] { background: linear-gradient(180deg, #5b0f17, #2a070c); border-color: #d8283a; color: #fff; }
 .cwb-setup .cwb-crowd small { display: block; width: 100%; text-align: center; color: #b8ad9a; font-size: .72rem; }
+<<<<<<< HEAD
 /* v1.28 team colours row (sports setup) */
 .cwb-setup .cwb-colors { display: flex; gap: .8rem; align-items: center; justify-content: center; flex-wrap: wrap; margin: .2rem 0 .4rem; }
 .cwb-setup .cwb-colors > span { font: 700 .8rem Cinzel, Georgia, serif; letter-spacing: .12em; color: #e9c98a; }
 .cwb-setup .cwb-colors label { display: flex; gap: .4rem; align-items: center; font: 700 .75rem system-ui, sans-serif; color: #e8dcc6; }
 .cwb-setup .cwb-colors select { padding: .3rem .5rem; background: rgba(10, 8, 12, .8); color: #e8dcc6; border: 1px solid rgba(233, 201, 138, .45); }
+=======
+/* v1.27.14 Settings > Battle Mode Rounds (best of 1 / 3 / 5) */
+.rounds-setting [data-rounds] { min-width: 3rem; }
+.rounds-setting [data-rounds][aria-pressed="true"] { background: linear-gradient(180deg, #5b0f17, #2a070c); border-color: #d8283a; color: #fff; }
+>>>>>>> main
