@@ -221,13 +221,11 @@
  },
  "rose": {
   "enabled": true,
-  "glb": "rose/rose.glb",
+  "glb": "rose/rose_v2.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "source": "Shun's handoff (neutral eye paint, textures 2048 JPEG); approved by Amber 2026-12-12. The Dec 9 Tripo export was rejected and removed.",
   "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
-  "glbV2": "rose/rose_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "roger": {
   "enabled": true,
