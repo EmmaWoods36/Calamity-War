@@ -56,14 +56,15 @@ export const KITS = {
     gauge: { kind: 'mimic', label: 'MIMICRY' },
     // three Rais (per Amber + Aaron's transformation pages): base (blue aura) -> Overflow Level 1 (red eyes, cracked skin,
     // purple-black darkness; same black gi) -> press again in Level 1 -> Overflow Level 2: Dark Impulse (black body, red gi
-    // and headband ties, red aura). Level 1's numbers are placeholders between base and Dark Impulse until Aaron sets them.
-    transform: { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.1, spd: 1.08, walkMul: .85, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
+    // and headband ties, red aura). v1.18 (Aaron: forms amplify strength, speed, durability): Level 1 = +15% power, +10% speed,
+    // takes 80% damage; Dark Impulse = +30% / +20% / takes 68%. Placeholder numbers until Aaron sets exact ones.
+    transform: { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.15, spd: 1.1, defense: .8, walkMul: .85, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
     transformStages: [
       // walkMul (v1.16, Shun's UAT): each form moves differently - Level 1 advances braced and heavy, Dark Impulse stalks.
       // Only the walk is slower; strikes, dashes and the rest keep the form's speed boost. All forms keep the paired
       // double-leg takedown: tested against the shoulder throw and the slam, it is the one whose hands stay on the opponent.
-      { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.1, spd: 1.08, walkMul: .85, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
-      { overflow: 'natural', id: 'darkImpulse', label: 'OVERFLOW LEVEL 2: DARK IMPULSE', dur: 720, powr: 1.2, spd: 1.15, walkMul: .7, visual: { eyes: '#ff1a1a', marks: '#120006', vapor: '#14000a', aura: '#b0102a' } }
+      { overflow: 'natural', id: 'overflow1', label: 'OVERFLOW LEVEL 1', dur: 720, powr: 1.15, spd: 1.1, defense: .8, walkMul: .85, visual: { eyes: '#ff2a2a', marks: '#120818', vapor: '#140a20', aura: '#5a3a8a' } },
+      { overflow: 'natural', id: 'darkImpulse', label: 'OVERFLOW LEVEL 2: DARK IMPULSE', dur: 720, powr: 1.3, spd: 1.2, defense: .68, walkMul: .7, visual: { eyes: '#ff1a1a', marks: '#120006', vapor: '#14000a', aura: '#b0102a' } }
     ],
     moves: {
       bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#ff9a3a')], { s: 11 }),

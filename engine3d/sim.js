@@ -25,6 +25,8 @@ const BASE_MOVES = {
   power:    { anim: 'power', s: 16, a: 5, r: 22, dmg: 125, reach: 1.25, h: 'mid', hs: 26, bs: 16, push: 5, eff: 'blow', step: 3.5, limb: 'handR', pow: 1.7, ki: 8, armor: 1 },
   sweep:    { anim: 'sweep', s: 10, a: 5, r: 20, dmg: 68, reach: 1.3, h: 'low', hs: 20, bs: 14, push: 1.5, eff: 'trip', track: true, limb: 'ftR', pow: 1.0, ki: 6 },
   launcher: { anim: 'uppercut', s: 12, a: 4, r: 24, dmg: 78, reach: 1.1, step: 1.5, h: 'mid', hs: 30, bs: 14, push: .6, eff: 'launch', limb: 'handR', pow: 1.3, ki: 7 },
+  // v1.18 (Amber: everyone gets the street-fighter basics): headbutt - close, fast, staggers (back + J)
+  headbutt: { label: 'Headbutt', anim: 'headbutt', s: 7, a: 3, r: 16, dmg: 58, reach: .88, step: 1.5, h: 'high', hs: 24, bs: 12, push: 2.2, eff: 'stagger', limb: 'head', pow: .95, ki: 5 },
   lowjab:   { anim: 'lowjab', s: 5, a: 3, r: 10, dmg: 28, reach: 1.05, h: 'low', hs: 14, bs: 8, push: 1, eff: 'none', limb: 'handL', pow: .6, ki: 3, chain: { light: 'lowjab', heavy: 'sweep' } },
   airL:     { anim: 'airpunch', s: 4, a: 6, r: 8, dmg: 44, reach: 1.0, h: 'over', hs: 18, bs: 10, push: 1.2, eff: 'none', limb: 'handL', pow: .8, ki: 4, air: true, chain: { light: 'airL2', heavy: 'airH' } },
   airL2:    { anim: 'airpunch', s: 4, a: 6, r: 8, dmg: 44, reach: 1.0, h: 'over', hs: 18, bs: 10, push: 1.2, eff: 'none', limb: 'handL', pow: .8, ki: 4, air: true, chain: { heavy: 'airH' } },
@@ -241,12 +243,19 @@ export class Sim {
   mods(f) {
     const M = { spd: 1, powr: 1, defense: 1, kaniDmg: 1, bladeDmg: 1, startup: 0, recovery: 1, reachMul: 1, counterMul: 1, regenMul: 1, armor: 0, noGuard: false,
       slowMul: 1, tkBoost: 1, gazeMul: 1, meteorBonus: 0, auraMul: 1, grabMul: 1, elementBoost: 1, gaugeMul: 1, jump: 1, qahrMul: 1, reflect: 0, enemyDmg: 1, kaniRegen: 0,
-      scale: 1, deflect: false, windSlashes: false, allFormulas: false, trapBoost: 1 };
+      scale: 1, deflect: false, windSlashes: false, allFormulas: false, trapBoost: 1, atkSpd: 1 };
     const suppressed = f.db.suppress > 0;
     for (const b of f.buffs) {
       if (suppressed && b.kekku) continue;            // Cancel suppresses Kekku-based states (Overflow included)
       const d = b.def;
       for (const k of ['spd', 'powr', 'defense', 'kaniDmg', 'bladeDmg', 'recovery', 'reachMul', 'counterMul', 'regenMul', 'slowMul', 'tkBoost', 'gazeMul', 'auraMul', 'grabMul', 'elementBoost', 'gaugeMul', 'jump', 'qahrMul', 'enemyDmg', 'scale', 'trapBoost']) if (d[k] !== undefined) M[k] *= d[k];
+      // v1.18 (Aaron: every transformation amplifies strength, speed and durability, and makes the fighter harder to kill):
+      // whatever a form lists, it gets at least +15% power, +10% speed (moves AND attacks come out faster) and takes at
+      // most 80% damage; forms that already list more keep their own numbers
+      if (b.id === 'transform') {
+        M.powr *= Math.max(1, 1.15 / (d.powr || 1)); M.spd *= Math.max(1, 1.1 / (d.spd || 1));
+        M.defense *= Math.min(1, .8 / (d.defense || 1)); M.atkSpd *= Math.max(1.1, d.spd || 1);
+      }
       if (d.startup) M.startup += d.startup;
       if (d.armor) M.armor = Math.max(M.armor, d.armor);
       if (d.noGuard) M.noGuard = true;
@@ -414,11 +423,14 @@ export class Sim {
   }
   normalFor(f, btn, inp) {
     const d = f.bufDir || inp, n = f.kit?.normals;
+    if (btn === 'light' && d.motion === 'qcf' && !(n && n.qcfLight)) return 'blast';   // v1.18 the fireball beats a kit's →+J (it's a motion, not just →)
     if (n) {
       if (btn === 'light') { if (d.motion === 'dp' && n.dpLight) return n.dpLight; if (d.fwd && !d.down && n.fwdLight) return n.fwdLight; }
       if (btn === 'heavy') { if (d.motion === 'qcf' && n.qcfHeavy) return n.qcfHeavy; if (d.fwd && !d.down && n.fwdHeavy) return n.fwdHeavy; }
     }
-    if (btn === 'light') return d.down ? 'lowjab' : 'jab';
+    // v1.18 universal command normals (when the kit has no command normal of its own on that input):
+    //   down-forward motion + J = KANI Blast (the fireball; same move as Charge + K)  ·  forward + J = right hook (the cross)  ·  back + J = headbutt
+    if (btn === 'light') return d.motion === 'qcf' ? 'blast' : d.down ? 'lowjab' : d.fwd ? 'cross' : d.back ? 'headbutt' : 'jab';
     return d.down ? 'sweep' : d.back ? 'launcher' : d.fwd ? 'power' : 'roundhouse';
   }
 
@@ -429,10 +441,12 @@ export class Sim {
     // v1.17 (tag test): a tag refused while hit or blocking is refused for good - it used to stay in the 10-frame buffer and
     // go through the moment block-stun ended, right after the screen had said CAN'T TAG. A press during cooldown in any
     // other state (the drop-in itself, an attack) now says how long is left instead of doing nothing silently.
+    // v1.18: record this frame's direction BEFORE reading button presses, so a motion finished on the same frame as the
+    // button (↓ ↘ then → + J together - how everyone actually does a fireball) counts; it used to miss the last direction
+    this.recordDir(f, inp);
     let tagRefused = false;
     if (inp.tag && !f.prev.tag) { f.tagDir = inp.tag; if (this.sides[f.side].team.length > 1 && f.state !== 'stand' && f.state !== 'idle') { const why = f.state === 'hit' || f.state === 'launched' || f.state === 'thrown' || f.state === 'down' ? 'CAN\'T TAG WHILE HIT' : f.state === 'block' ? 'CAN\'T TAG WHILE BLOCKING' : f.tagCD > 0 && this.nextTeammate(f.side) >= 0 ? `TAG READY IN ${(f.tagCD / 60).toFixed(1)}s` : null; if (why) { this.emit({ t: 'tagDenied', s: f.side, why }); tagRefused = true; } } }
     for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up']) { pressed[k] = inp[k] && !f.prev[k]; if (k === 'tag' && tagRefused) { pressed.tag = false; f.buf.tag = 0; continue; } if (pressed[k]) { f.buf[k] = 10; if (k !== 'up' && k !== 'tag') f.bufDir = this.dirSnapshot(f, inp); } }
-    this.recordDir(f, inp);
     if (inp.fwd && !f.prev.fwd) { if (f.frame - f.fwdTap < 13) f.buf.dash = 6; f.fwdTap = f.frame; }
     if (inp.back && !f.prev.back) { if (f.frame - f.backTap < 13) f.buf.backdash = 6; f.backTap = f.frame; }
     if (inp.side && !f.prev.side) f.buf.side = 6;
@@ -666,7 +680,8 @@ export class Sim {
     if (m.cooldown) f.cd[name] = m.cooldown;
     if (m.needGauge) f.g -= m.needGauge;
     const M = f.M || this.mods(f);
-    const s = Math.max(1, m.s + (m.super ? 0 : M.startup)), a = m.a, r = Math.max(2, Math.round(m.r * M.recovery));
+    const as = m.super || m.beam ? 1 : (M.atkSpd || 1);   // v1.18 transformed fighters attack faster (supers keep their timing)
+    const s = Math.max(1, Math.round((m.s + (m.super ? 0 : M.startup)) / as)), a = m.a, r = Math.max(2, Math.round(m.r * M.recovery / as));
     f.fs = [s, a, r];
     f.state = 'attack'; f.move = name; f.mf = 0; f.t = 0; f.hitDone = false; f.hitCount = 0; f.neutralT = 0; f.counterFired = false; f.volley = null;
     f.armorHits = Math.max(m.armor || 0, (f.kit?.gauge?.kind === 'bloodlust' && f.g >= 100 && m.armor) ? m.armor + 1 : 0);

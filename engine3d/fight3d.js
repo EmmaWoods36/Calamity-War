@@ -319,6 +319,15 @@ function charMoveList(id, name) {
   ${L.transformMoves && L.transformMoves.length ? `<table><tr><th>While transformed</th><th></th><th></th></tr>${L.transformMoves.map(row).join('')}</table>` : ''}
   ${L.normals && L.normals.length ? `<table><tr><th>Command normals</th><th></th><th></th></tr>${L.normals.map(row).join('')}</table>` : ''}`;
 }
+// v1.18 (Amber: everyone has the street-fighter basics and the fireball): the shared strikes, worded per character (a kit
+// that gives →+J or →+K its own move shows that move instead)
+function basicsList(id) {
+  const k = KITS[id] || {}, n = k.normals || {}, mv = k.moves || {}, lab = x => (mv[x] && mv[x].label) || x;
+  const rows = [['J', 'Jab'], ['J J J', 'Jab · right hook · left hook'], ['→ + J', n.fwdLight ? lab(n.fwdLight) : 'Right hook'], ['← + J', 'Headbutt'], ['↓ + J', 'Low jab'],
+    ['K', 'Roundhouse kick'], ['← + K', 'Uppercut (launcher)'], ['→ + K', n.fwdHeavy ? lab(n.fwdHeavy) : 'Power strike'], ['↓ + K', 'Sweep'], ['U (or J+K)', 'Throw'],
+    ['↓ ↘ → + J', '<b>KANI Blast</b> — fireball (25 KANI)'], ['hold O + K', '<b>KANI Blast</b> — fireball (25 KANI)'], ['hold O + J', 'KANI Shot — quick small shot (8 KANI)']];
+  return `<table><tr><th>Input</th><th>Basics (everyone)</th><th></th></tr>${rows.map(([i, l]) => `<tr><td>${i}</td><td>${l}</td><td></td></tr>`).join('')}</table>`;
+}
 const MOVE_LIST = `
 <h3>Controls</h3>
 <table>
@@ -336,6 +345,7 @@ const MOVE_LIST = `
 </table>
 <h3>Moves</h3>
 <ul>
+<li><b>KANI Blast (fireball):</b> ↓ ↘ → + J, or hold O + K — every fighter has it (25 KANI)</li>
 <li><b>Strings:</b> J J J K &nbsp;·&nbsp; J K &nbsp;·&nbsp; J J K = <b>launcher</b></li>
 <li><b>Launcher:</b> back + K &nbsp;→ then press <b>W</b> to <b>chase-teleport</b> and juggle with J J K in the air (costs 10 KANI)</li>
 <li><b>Sweep:</b> down + K (low — block crouching) &nbsp;·&nbsp; <b>Power strike:</b> forward + K (armored on bruisers)</li>
@@ -624,7 +634,22 @@ function togglePause(force) {
   if (ctx.paused) {
     p.innerHTML = `<div class="cw3d-pause-panel"><div class="kicker">PAUSED</div><h2>Fight Paused</h2>
       <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button><button data-p="quit">Quit to Menu</button></div>
-      <div class="cw3d-moves hidden">${[0, 1].filter(s => s === 0 || !ctx.brains[s]).map(s => { const f = ctx.sim.f(s); return charMoveList(f.id, ctx.cfg.names?.[f.id] || f.name); }).join('')}${MOVE_LIST}</div></div>`;
+      <div class="cw3d-moves hidden"></div></div>`;
+    // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
+    // picker for any other character; your active fighter opens first
+    const nm = id => ctx.cfg.names?.[id] || (KITS[id] && KITS[id].name) || id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const inMatch = []; ctx.sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { if (KITS[f.id] && !inMatch.some(x => x.id === f.id)) inMatch.push({ id: f.id, s, name: ctx.cfg.names?.[f.id] || f.name }); }));
+    const others = Object.keys(KITS).filter(id => !inMatch.some(x => x.id === id) && !/^(dummy|wraith|ambusher|guard|vasta|handler)$/.test(id)).sort();
+    const box = p.querySelector('.cw3d-moves');
+    const show = id => {
+      box.querySelectorAll('.cw3d-who button').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
+      box.querySelector('.cw3d-ml').innerHTML = charMoveList(id, nm(id)) + basicsList(id) + MOVE_LIST;
+    };
+    box.innerHTML = `<div class="cw3d-who">${inMatch.map(x => `<button type="button" data-id="${x.id}" class="s${x.s}">${x.s ? 'P2' : 'P1'} · ${x.name}</button>`).join('')}
+      <label>Any character <select>${['<option value="">—</option>', ...others.map(id => `<option value="${id}">${nm(id)}</option>`)].join('')}</select></label></div><div class="cw3d-ml"></div>`;
+    box.querySelectorAll('.cw3d-who button').forEach(b => b.onclick = e => { e.stopPropagation(); show(b.dataset.id); });
+    box.querySelector('.cw3d-who select').onchange = e => { if (e.target.value) show(e.target.value); };
+    show(ctx.sim.f(0).id);
     p.querySelectorAll('button').forEach(b => b.onclick = () => {
       const a = b.dataset.p;
       if (a === 'resume') togglePause(false);
@@ -1351,8 +1376,8 @@ function statusFX(f, m) {
 // Kekkushin (creator-approved training dummy): continuous black steam from the head, both hands, both elbows and both
 // feet. Emitters follow the animated skeleton, so the steam trails every movement. Rate is per second (frame-rate safe).
 // ---------------------------------------------------------------------------------------------------------------------
-const KEKKUSHIN_EMITTERS = [['head', 9, .17, [0, .08, 0]], ['handL', 7, .12], ['handR', 7, .12], ['faL', 5, .1], ['faR', 5, .1], ['ftL', 5, .12], ['ftR', 5, .12]];
-const _steamCol = new THREE.Color('#060608'), _steamCol2 = new THREE.Color('#202028');   // black steam with a smoky edge so it reads on dark stages
+const KEKKUSHIN_EMITTERS = [['head', 12, .19, [0, .08, 0]], ['chest', 8, .17], ['handL', 9, .13], ['handR', 9, .13], ['faL', 6, .11], ['faR', 6, .11], ['ftL', 5, .12], ['ftR', 5, .12]];   // v1.18 denser, plus the chest
+const _steamCol = new THREE.Color('#030304'), _steamCol2 = new THREE.Color('#111116');   // v1.18 blacker (Aaron: black steam)   // black steam with a smoky edge so it reads on dark stages
 // Transformed forms (Overflow, Dark Impulse, Liberation, Chimera... every transformation). Amber, correcting the first
 // pass: not a zombie and not a hunch - "beast mode, god mode", Ogre-from-Tekken intensity: they stand TALL and fight like
 // they are no longer human. So the pose is pushed bigger, not lower: chest up and out, chin up at the opponent, a slight
@@ -1373,7 +1398,7 @@ function kekkushinSteam(m, f, dt) {
   const rig = m.userData.rig, fx = ctx.fx; if (!rig || !fx) return;
   const st = m.userData.steam || (m.userData.steam = {}), q = (ctx.cfg.quality || 'high') === 'low' ? .5 : 1;
   for (const [j, rate, size, off] of KEKKUSHIN_EMITTERS) {
-    const b = rig.all[j]; if (!b) continue;
+    const B = m.userData.glb && m.userData.glb.B, b = (B && B[j]) || rig.all[j]; if (!b) continue;   // v1.18 the model's own bones, so the steam follows the clip
     st[j] = Math.max(0, st[j] || 0) + rate * q * Math.min(.1, Math.max(0, dt));   // the live loop can hand a negative dt on its first frames
     while (st[j] >= 1) {
       st[j] -= 1; b.getWorldPosition(_b); if (off) _b.y += off[1] * f.H;
@@ -1381,6 +1406,31 @@ function kekkushinSteam(m, f, dt) {
       _c.set((Math.random() - .5) * .35 - f.vx * .15, .45 + Math.random() * .45, (Math.random() - .5) * .35 - f.vz * .15);
       fx.norm.spawn(_b, _c, Math.random() < .7 ? _steamCol : _steamCol2, size * (.8 + Math.random() * .5), .75 + Math.random() * .45, -.55, 1.4, 2);
     }
+  }
+}
+// v1.18 (Aaron): black steam rises off anyone in a DARK transformation (an Overflow, Dark ..., ... Black), and off any
+// weapon held in ANY transformed state. Normal-blended particles (the old vapor was additive, so a dark colour drew as
+// almost nothing). Emitters are the model's own bones, so the steam follows the clip, not the hidden procedural rig.
+const DARK_BODY = ['head', 'chest', 'spine', 'uaL', 'uaR', 'faL', 'faR', 'handL', 'handR', 'thL', 'thR'];
+function isDarkForm(f) { const t = f.tf; return !!(t && (t.dark || /OVERFLOW|DARK|BLACK/i.test(t.label || ''))); }
+function steamPuff(at, f, size, q) {
+  _c.set((Math.random() - .5) * .3 - f.vx * .12, .5 + Math.random() * .5, (Math.random() - .5) * .3 - f.vz * .12);
+  ctx.fx.norm.spawn(at, _c, Math.random() < .7 ? _steamCol : _steamCol2, size * (.8 + Math.random() * .5) * q, .7 + Math.random() * .5, -.55, 1.4, 2);
+}
+function transformSteam(m, f, dt) {
+  const rig = m.userData.rig, fx = ctx.fx; if (!rig || !fx) return;
+  const B = m.userData.glb && m.userData.glb.B, st = m.userData.tfSteam || (m.userData.tfSteam = { body: 0, wep: 0 }), q = (ctx.cfg.quality || 'high') === 'low' ? .6 : 1, k = f.H / 1.78;
+  const step = Math.min(.1, Math.max(0, dt));
+  if (isDarkForm(f)) {
+    st.body += 34 * q * step;
+    while (st.body >= 1) { st.body -= 1; const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], b = (B && B[j]) || rig[j] || rig.all?.[j]; if (!b) continue;
+      b.getWorldPosition(_b); _b.x += (Math.random() - .5) * .12 * k; _b.z += (Math.random() - .5) * .12 * k; steamPuff(_b, f, .13 * k, 1); }
+  }
+  const W = (rig.weapons || []).filter(w => w.visible);
+  if (W.length) {
+    st.wep += 16 * W.length * q * step;
+    while (st.wep >= 1) { st.wep -= 1; const w = W[Math.floor(Math.random() * W.length)]; w.updateMatrixWorld(true);
+      const tip = w.userData.tip || _d.set(0, -.6, 0), u = Math.random(); _b.set(tip.x * u, tip.y * u, tip.z * u); w.localToWorld(_b); steamPuff(_b, f, .08 * k, 1); }
   }
 }
 // v1.03 contact shadow: a soft dark pool right under the feet grounds every fighter on every floor (the shadow map alone
@@ -1547,7 +1597,8 @@ function updateModels(dt) {
       if (form) {
         ap = Math.max(ap, .14);   // v1.16 a faint aura, not a shell around the body: the vapor and the body carry the form
         // Overflow vapor: thin dark wisps rising off the body, tinted by the aura (not solid smoke balls)
-        if (form.vapor && Math.random() < .5) { const a = Math.random() * 6.28, r = .15 + Math.random() * .2; fx.add.spawn(_c.set(f.x + Math.cos(a) * r, f.y + f.H * (.2 + Math.random() * .7), f.z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * .2, .8 + Math.random() * 1.2, Math.sin(a) * .2), new THREE.Color(form.aura || f.aura).multiplyScalar(.55), .05 + Math.random() * .06, .5 + Math.random() * .4, -.5, .8); }
+        if (f.transformT) transformSteam(m, f, dt);
+        if (form.vapor && !isDarkForm(f) && Math.random() < .5) { const a = Math.random() * 6.28, r = .15 + Math.random() * .2; fx.add.spawn(_c.set(f.x + Math.cos(a) * r, f.y + f.H * (.2 + Math.random() * .7), f.z + Math.sin(a) * r), new THREE.Vector3(Math.cos(a) * .2, .8 + Math.random() * 1.2, Math.sin(a) * .2), new THREE.Color(form.aura || f.aura).multiplyScalar(.55), .05 + Math.random() * .06, .5 + Math.random() * .4, -.5, .8); }
         if (form.field && Math.random() < .5) fx.embers(_c.set(f.x, 0, f.z), 1.6, form.field, 2, 1.5);
       }
       const auraCol = (form && form.aura) || f.aura;

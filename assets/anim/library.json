@@ -2056,7 +2056,20 @@
    "down": "getting_smashed_down",
    "throw": "shoulder_throw_aggressor",
    "thrown": "getting_thrown",
-   "thrown_takedown": "double_leg_takedown_victim"
+   "thrown_takedown": "double_leg_takedown_victim",
+   "_basics": "v1.18 (Amber: everyone moves like a normal fighter - jab, right hook, uppercut, headbutt, roundhouse): motion-capture strikes for every fighter whose own set doesn't map these moves. Weapon archetypes keep their slash anims (different anim names).",
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:uppercut": "surprise_uppercut",
+   "anim:roundhouse": [
+    "mma_kick",
+    "mma_kick_1"
+   ],
+   "anim:frontkick": "side_kick",
+   "anim:sweep": "leg_sweep_2",
+   "anim:power": "mutant_punch",
+   "anim:headbutt": "illegal_headbutt"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2265,21 +2278,9 @@
    "move:charmNebula": "wide_arm_spell_casting",
    "move:oblivion": "wide_arm_spell_casting",
    "move:crystalBurst": "wide_arm_spell_casting",
-   "idle": "offensive_idle",
    "select_idle": "female_standing_pose",
    "intro": "casting_spell",
-   "_rate": {
-    "idle": 0.85
-   },
-   "_form": {
-    "upright": 0.25,
-    "chest": 0.06,
-    "breath": [
-     0.015,
-     1.4
-    ]
-   },
-   "_stance": "v1.17 stance pilot: composed and confident, not a boxer - wide relaxed stance, arms low, upright (offensive_idle at 0.85x); select = female_standing_pose; intro = a short spell flourish (casting_spell, Semuda only). Fallback: warrior_idle. Rejected: idle_2 (boxer guard), adv_idle_5 (turns her back)."
+   "_stance": "v1.18 (Amber: Semuda moved like a dead cat): the v1.17 offensive_idle at 0.85x with the upright layer read as limp - she now fights from the mystic guard (idle_1, hands up) with real footwork and strikes; select = female_standing_pose; intro = casting_spell (Semuda only)."
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
@@ -2560,7 +2561,31 @@
    "_rate": {
     "idle": 0.6
    },
-   "_recoverHold": 2.2
+   "_note2": "v1.18: _recoverHold removed - Dark Impulse is a speed amplifier (Aaron), so its strikes recover faster, not held"
+  },
+  "striker": {
+   "_note": "v1.18 unarmed strikers without their own set: MMA stance and boxer footwork",
+   "idle": "idle_1",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "dash": "adv_running",
+   "guard": "center_block_2"
+  },
+  "mystic": {
+   "_note": "v1.18 mystics fight with their hands and feet too (Amber: no dead cats): a guarded stance and real footwork; Kani moves keep their own anims",
+   "idle": "idle_1",
+   "walk_forward": "medium_step_forward",
+   "walk_back": "step_backward",
+   "backdash": "step_backward",
+   "sidestep": "short_left_side_step",
+   "dash": "adv_running",
+   "guard": "center_block_2"
+  },
+  "shanti": {
+   "_note": "v1.18 Shanti (Control / Counter-Attacker): a high guard (idle_2) so she reads as the one waiting to counter; footwork and strikes from the mystic/default sets. No strut or catwalk walks (she is 15).",
+   "idle": "idle_2"
   }
  },
  "_rules": {

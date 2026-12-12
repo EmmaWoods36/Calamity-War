@@ -438,3 +438,13 @@
 .cw3d-mate .lbl{display:flex;justify-content:space-between;align-items:center;height:11px;margin-top:-1px;padding:0 2px}
 .cw3d-mate .lbl .n,.cw3d-mate .lbl em{position:static;top:auto;left:auto;right:auto;font-size:10px;line-height:1}
 .cw3d-mate .pic{background-color:#0b0610}
+
+/* v1.18 move list for everybody: fighter tabs (both teams) + any-character picker */
+.cw3d-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}
+.cw3d-who button{padding:4px 10px;border:1px solid rgba(201,162,74,.45);background:rgba(10,8,12,.7);color:#e8dcc8;font:700 12px system-ui,sans-serif;cursor:pointer;border-radius:3px}
+.cw3d-who button.s1{border-color:rgba(180,110,255,.5)}
+.cw3d-who button.sel{background:linear-gradient(180deg,#5b0f17,#2a070c);border-color:#ffd56a;color:#fff}
+.cw3d-who label{font:700 12px system-ui,sans-serif;color:#d9b56a;margin-left:auto}
+.cw3d-who select{margin-left:6px;background:#0b0908;color:#e8dcc8;border:1px solid rgba(201,162,74,.45);font:12px system-ui,sans-serif;padding:3px}
+/* v1.18 the pause panel (and its move list) sits above the HUD - the portrait diamonds and HP jewels used to show through it */
+.cw3d-pause{z-index:50}

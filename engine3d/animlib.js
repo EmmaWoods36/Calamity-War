@@ -434,7 +434,10 @@ export class AnimGraph {
 function formWeight(state, f) {
   if (/^(idle|select_idle|walk_forward|walk_back|sidestep|guard|crouch_guard|crouch|dash|backdash|charge|land|victory|intro)$/.test(state)) return 1;
   if (state === 'throw' || state === 'thrown') return 0;   // paired throws keep their exact hand contact
-  if (state === 'attack') { const m = f.moves?.[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]); const mf = f.mf || 0; return mf < fs[0] ? .45 : mf < fs[0] + fs[1] ? .15 : .45 + .55 * Math.min(1, (mf - fs[0] - fs[1]) / Math.max(1, fs[2])); }
+  // v1.18 (Aaron: Rai's transformed kick looked weaker than his base kick): the form's posture layer (upright, arms out,
+  // braced) used to stay at 45% through wind-up and recovery and damped the strike itself; strikes now play almost
+  // untouched (5% through the hit, 15% either side) and the form posture comes back only as the recovery finishes
+  if (state === 'attack') { const m = f.moves?.[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]); const mf = f.mf || 0; return mf < fs[0] ? .15 : mf < fs[0] + fs[1] ? .05 : .15 + .85 * Math.max(0, (mf - fs[0] - fs[1]) / Math.max(1, fs[2]) - .5) * 2; }
   return 0;
 }
 const _fu = new THREE.Vector3();
