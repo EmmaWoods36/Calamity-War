@@ -530,10 +530,10 @@
       // v1.27.3 (Aaron): his own music only - every AI / synth placeholder is gone. Menus: "where do we go" (prod. by
       // ampm). Fights, character / stage select, training and story are silent until his tracks arrive.
       title: './assets/audio/music/main_menu_where_do_we_go.m4a',
-      // Aaron's story-scene music by mood (each story scene carries a `mood`); Climbing (inspirational) still to come
+      // Aaron's story-scene music by mood (each story scene carries a `mood`)
       story_ominous: './assets/audio/music/story_ominous_choir.m4a', story_cool: './assets/audio/music/story_cool_newer_groove.m4a',
       story_smooth: './assets/audio/music/story_smooth_ampm_salsa_rap.m4a', story_emotional: './assets/audio/music/story_emotional_get_well_soon.m4a',
-      story_touching: './assets/audio/music/story_touching_the_spot.m4a',
+      story_touching: './assets/audio/music/story_touching_the_spot.m4a', story_inspirational: './assets/audio/music/story_inspirational_climbing.m4a',
       // Aaron's fight music - one picked at random for every fight and every Calamity Sports match
       battle: ['./assets/audio/music/fight_whooohoowhooooh.m4a', './assets/audio/music/fight_hit.m4a', './assets/audio/music/fight_misunderstood.m4a',
         './assets/audio/music/fight_hood_rat_bass.m4a', './assets/audio/music/fight_tell_kinn.m4a', './assets/audio/music/fight_storm.m4a']
@@ -1625,7 +1625,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.6';
+  const CW_BUILD = 'v1.27.7';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
