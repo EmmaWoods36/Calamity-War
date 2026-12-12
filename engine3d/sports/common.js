@@ -12,7 +12,7 @@ export { THREE, POSES, applyPose, lerpPose, meshIndexReady, updateGLB, lookFor }
 export function makeAthlete(scene, id, side) {
   const L = lookFor(id), model = buildFighterModel(id, 0); model.visible = false; scene.add(model);
   const H = (L.h || 170) / 100;
-  return { id, side, model, L, H, name: id.replace(/_.*/, '').toUpperCase(), p: new THREE.Vector3(), v: new THREE.Vector3(), y: 0, vy: 0, yaw: 0, ready: false,
+  return { id, side, model, L, H, name: (id.startsWith('danpen_') ? id.slice(7) : id.replace(/_.*/, '')).toUpperCase(), p: new THREE.Vector3(), v: new THREE.Vector3(), y: 0, vy: 0, yaw: 0, ready: false,
     pose: lerpPose(POSES.stance, POSES.stance, 0) };
 }
 export function loadAthlete(a) {
@@ -128,7 +128,18 @@ export function makeEnv(scene) {
     }
     if (shards.length > 400) shards.splice(0, shards.length - 400).forEach(s => scene.remove(s.m));
   }
-  function add(mesh, kind, o = {}) { const it = { mesh, kind, hp: o.hp ?? 2, min: o.min ?? 8, state: 'ok', v: new THREE.Vector3(), w: new THREE.Vector3(), onBreak: o.onBreak, mass: o.mass ?? 1, h0: null }; items.push(it); return it; }
+  function add(mesh, kind, o = {}) { const it = { mesh, kind, hp: o.hp ?? 2, min: o.min ?? 8, state: 'ok', v: new THREE.Vector3(), w: new THREE.Vector3(), onBreak: o.onBreak, mass: o.mass ?? 1, h0: null,
+    o0: { hp: o.hp ?? 2, pos: mesh.position.clone(), rot: mesh.rotation.clone(), mat: mesh.material, lamp: null } }; items.push(it); return it; }
+  // v1.28 rematch: everything goes back as it was (glass whole, lights on, furniture where it stood, no shards)
+  function reset() {
+    shards.forEach(s => scene.remove(s.m)); shards.length = 0;
+    for (const it of items) {
+      it.state = 'ok'; it.hp = it.o0.hp; it.v.set(0, 0, 0); it.w.set(0, 0, 0); it.mesh.visible = true; it.mesh.position.copy(it.o0.pos); it.mesh.rotation.copy(it.o0.rot);
+      if (it.mesh.material !== it.o0.mat) it.mesh.material = it.o0.mat;
+      if (it.crack) { scene.remove(it.crack); it.crack = null; }
+      if (it.lamp && it.lampI != null) it.lamp.intensity = it.lampI;
+    }
+  }
   function damage(it, speed, at, dir) {
     if (it.kind === 'prop') {
       // knocked: velocity from the hit, spin, and it tumbles until it settles where it lands
@@ -174,7 +185,7 @@ export function makeEnv(scene) {
       if (m.position.y < floorY) { m.position.y = floorY; it.v.y *= -.25; it.v.x *= .6; it.v.z *= .6; it.w.multiplyScalar(.6); if (it.v.length() < .3 && it.w.length() < .6) { it.state = 'down'; it.v.set(0, 0, 0); } }
     }
   }
-  const api = { glass: (m, o) => add(m, 'glass', o), light: (m, o) => add(m, 'light', o), prop: (m, o) => add(m, 'prop', o), hitBall, push, update, burst, items, onBreak: null };
+  const api = { glass: (m, o) => add(m, 'glass', o), light: (m, o) => add(m, 'light', o), prop: (m, o) => add(m, 'prop', o), hitBall, push, update, burst, reset, items, onBreak: null };
   return api;
 }
 

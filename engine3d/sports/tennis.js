@@ -264,7 +264,7 @@ function fault(kind) {
 const tA = new THREE.Vector3(), tB = new THREE.Vector3();
 function step() {
   ctx.t += DT; ctx.phaseT += DT;
-  const [me, cpu] = ctx.pl, inp = readKeys(ctx), ai = cpuThink(cpu);
+  const [me, cpu] = ctx.pl, inp = ctx.opts.demo ? demoThink(me) : readKeys(ctx), ai = cpuThink(cpu);   // demo: a CPU plays your side too
   if (ctx.phase === 'serve') { serving(me, inp, cpu, ai); }
   else if (ctx.phase === 'live') { move(me, inp); move(cpu, ai); swing(me, inp); swing(cpu, ai); }
   else if (ctx.phase === 'dead') { move(me, { x: 0, z: 0 }); move(cpu, { x: 0, z: 0 }); if (ctx.phaseT > 1.5) setupPoint(); }
@@ -425,6 +425,30 @@ function cpuThink(c) {
   if (dd > .12) { out.x = out.aDown ? out.x : dx / dd; out.z = -dz / dd; if (out.aDown) out.x = dx / dd; }
   // the CPU's own aim goes in swing(); it reads inp.x at contact
   if (out.aDown) c.aiAim = Math.random() < .5 ? (ctx.pl[0].p.x > 0 ? -1 : 1) : (Math.random() - .5) * 2;
+  return out;
+}
+
+// demo / watch mode: the near-side player (+z) on autopilot - the CPU logic mirrored to the near half
+function demoThink(c) {
+  const out = { x: 0, z: 0, a: false, aDown: false, b: false, bDown: false, run: true }, bl = ctx.ball;
+  if (ctx.phase === 'serve' && server() === 0) {
+    if (ctx.tossT < 0 && ctx.phaseT > 1.2) out.aDown = true;
+    else if (ctx.tossT > 0 && bl.v.y < (c.aiServeAt ??= .6 - Math.random() * 1.4)) { out.aDown = true; c.aiServeAt = undefined; }
+    return out;
+  }
+  if (ctx.phase !== 'live') return out;
+  let tx = 0, tz = C.base - .6;
+  if (bl.state === 'flight' && bl.lastHit === 1) {
+    const p = bl.p.clone(), v = bl.v.clone(); let b = bl.bounces, best = null;
+    for (let i = 0; i < 240; i++) { v.y -= G * DT; p.addScaledVector(v, DT); if (p.y <= BALL_R && v.y < 0) { p.y = BALL_R; v.y *= -.72; v.x *= .8; v.z *= .8; b++; } if (p.z > 1 && b >= 1 && v.y < 0 && p.y < c.H * .8 && p.y > .35) { best = p.clone(); break; } }
+    if (!best) best = p.clone();
+    tx = best.x - .55; tz = Math.min(best.z + .2, C.base + .4);
+    const d = Math.hypot(bl.p.x - c.p.x + .55, bl.p.z - c.p.z);
+    if (!c.swing && d < c.reach + 1.6 + Math.abs(bl.v.z) * .1 && bl.p.z > .5 && (bl.bounces >= 1 || Math.abs(bl.p.z) > C.svc)) out.aDown = true;
+  }
+  const dx = tx - c.p.x, dz = tz - c.p.z, dd = Math.hypot(dx, dz);
+  if (dd > .12) { out.x = dx / dd; out.z = dz / dd; }
+  if (out.aDown) out.x = (Math.random() - .5) * 2;   // aim at contact
   return out;
 }
 

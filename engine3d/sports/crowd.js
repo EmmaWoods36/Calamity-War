@@ -65,7 +65,7 @@ function loadCrowdMocap() {   // one shared fetch for every venue
 export function makeCrowd(scene, seats, opts = {}) {
   const on = opts.on !== false, lite = opts.quality === 'low', n = on ? (lite ? Math.ceil(seats.length / 2) : seats.length) : 0;
   const group = new THREE.Group(); group.name = 'crowd'; scene.add(group);
-  if (!n) return { on: false, update() {}, react() {}, group };
+  if (!n) return { on: false, update() {}, react() {}, bonk() { return 0; }, nearFan() { return null; }, fans: [], group };
   const fansSeats = lite ? seats.filter((_, i) => i % 2 === 0) : seats;
   // unit parts: segments are built along +Y from the origin (scaled to length), so a part is placed by its start point and direction
   const seg = (r, sides = 7) => { const g = new THREE.CylinderGeometry(r * .9, r, 1, sides, 1); g.translate(0, .5, 0); return g; };
@@ -102,7 +102,8 @@ export function makeCrowd(scene, seats, opts = {}) {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), E = new THREE.Euler();
   let t = 0;
   // world point from fan-local (x right, y up, z forward toward the court)
-  const W = (f, lx, ly, lz, out) => { const s = Math.sin(f.yaw), co = Math.cos(f.yaw); return out.set(f.x + (co * lx + s * lz) * f.size, f.y + ly * f.size, f.z + (-s * lx + co * lz) * f.size); };
+  // v1.28 bonk: a fan hit by a ball tips straight back in the seat (f.kd = tilt in radians) and sits back up a few seconds later
+  const W = (f, lx, ly, lz, out) => { if (f.kd) { const cs = Math.cos(f.kd), sn = Math.sin(f.kd), y2 = ly * cs + lz * sn; lz = -ly * sn + lz * cs; ly = y2; } const s = Math.sin(f.yaw), co = Math.cos(f.yaw); return out.set(f.x + (co * lx + s * lz) * f.size, f.y + ly * f.size, f.z + (-s * lx + co * lz) * f.size); };
   const putSeg = (k, j, from, to, thick = 1) => { d.subVectors(to, from); const L = d.length(); if (L < 1e-4) { mtx.compose(from, Q.identity(), S0); M[k].setMatrixAt(j, mtx); return; } Q.setFromUnitVectors(Y, d.multiplyScalar(1 / L)); mtx.compose(from, Q, sc.set(thick, L, thick)); M[k].setMatrixAt(j, mtx); };
   const putAt = (k, j, p, yaw = 0, pitch = 0, s = 1) => { E.set(pitch, yaw, 0, 'YXZ'); Q.setFromEuler(E); mtx.compose(p, Q, sc.set(s, s, s)); if (k) M[k].setMatrixAt(j, mtx); };
   const hip = new THREE.Vector3(), neck = new THREE.Vector3(), headP = new THREE.Vector3(), sh = new THREE.Vector3(), el = new THREE.Vector3(), hd = new THREE.Vector3(), kn = new THREE.Vector3(), an = new THREE.Vector3(), hp = new THREE.Vector3();
@@ -202,12 +203,21 @@ export function makeCrowd(scene, seats, opts = {}) {
     for (const k in M) M[k].instanceMatrix.needsUpdate = true;
     FM.forEach(fm => fm.instanceMatrix.needsUpdate = true);
   }
-  function update(dt) { if (MC.data) updateMocap(dt); else updateProc(dt); }
+  function knockTick(dt) { for (const f of fans) { if (f.knT > 0) { f.knT -= dt; f.kd = (f.kd || 0) + (1.25 - (f.kd || 0)) * Math.min(1, dt * 14); } else if (f.kd) { f.kd = Math.max(0, f.kd - dt * .9); } } }
+  function update(dt) { knockTick(dt); if (MC.data) updateMocap(dt); else updateProc(dt); }
+  // fans within r of a point (world) are knocked back; returns how many went down. The rest of the section gasps.
+  function bonk(at, r = 1.1, len = 3.2) {
+    let n = 0; for (const f of fans) { const d = Math.hypot(f.x - at.x, f.y + .55 - at.y, f.z - at.z); if (d < r) { if (!(f.knT > 0)) n++; f.knT = len * (.8 + Math.random() * .5); f.hold = 0; } }
+    if (n) fans.forEach(f => { if (!(f.knT > 0) && Math.hypot(f.x - at.x, f.z - at.z) < 7) { f.kind = 'gasp'; f.want = 1.6; f.delay = Math.random() * .15; } });
+    return n;
+  }
+  // is there a seated fan near this point? (stray balls fly until they reach someone or the seating deck)
+  function nearFan(at, r = .7) { for (const f of fans) if (Math.hypot(f.x - at.x, f.y + .55 - at.y, f.z - at.z) < r) return f; return null; }
   function react(kind, at, len = kind === 'cheer' ? 1.8 : 1.4) {
     fans.forEach(f => { const dd = at ? Math.hypot(f.x - at.x, f.z - at.z) : Math.random() * 8; f.kind = kind; f.want = len * (.8 + Math.random() * .4); f.delay = dd * .025 + Math.random() * .12; });
   }
   update(0);
-  return { on: true, update, react, group, count: n };
+  return { on: true, update, react, bonk, nearFan, fans, group, count: n };
 }
 
 // ------------------------------------------------------------------ the room's sound

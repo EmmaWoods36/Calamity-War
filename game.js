@@ -662,7 +662,7 @@
       if (window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(stageId)) return stageId;
       return 'forest'; // fallback
     }
-    if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'stageSelect';
+    if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'title';   // v1.28 character / stage select keep Aaron's menu song (the old select theme was AI music, removed)
     // All menu screens get the title/adventure theme
     if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission') return 'title';
     if (name === 'story') return 'story';   // v1.27.3 Aaron has story-scene music coming: silent until it lands, not the menu song
@@ -854,15 +854,18 @@
   // v1.16 Calamity Soccer (prototype) - Badge Trials 3v3, Chapter 44
   // v1.19 Calamity Dance Studio
   Object.assign(LOCALIZATION.english, { extras: 'Extras & Credits', crCore: 'Core Team', crAnim: 'Animation & Motion Capture', crTools: 'Production Tools & Assistance', crSoftware: 'Software & Fonts', danceStudio: 'Calamity Dance Studio', dzFreestyle: 'Freestyle', dzFreestyleCopy: 'Pick a dancer, a battle stage and a song, then mix any of the dance moves live. Your camera, your speed.',
-    dzRhythm: 'Rhythm Game', dzRhythmCopy: 'Hit the arrows on the beat to Aaron\'s music. 1 player or a 2-player dance battle, four difficulties.', dzClean: 'Clean call-outs (hides the bleeped lines)', dzRhythmKicker: 'RHYTHM GAME', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
+    dzRhythm: 'Dance Battle', dzRhythmCopy: 'Hit the arrows on the beat to Aaron\'s music. Solo or 2-player versus, four difficulties.', dzClean: 'Clean call-outs (hides the bleeped lines)', dzRhythmKicker: 'DANCE BATTLE', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
     dzNoMusic: 'No music', dzSongsSoon: 'Aaron\'s song list will appear here. Until then: no music, or play a song file from your device.', dzBackHub: '← Dance Studio', dzBackMain: '← Main Menu', dzMiniGames: 'MINI GAMES' });
   Object.assign(LOCALIZATION.spanish, { extras: 'Extras y créditos', crCore: 'Equipo principal', crAnim: 'Animación y captura de movimiento', crTools: 'Herramientas y asistencia de producción', crSoftware: 'Software y tipografías', danceStudio: 'Estudio de Baile Calamity', dzFreestyle: 'Estilo libre', dzFreestyleCopy: 'Elige bailarín, escenario de batalla y canción, y mezcla los pasos en vivo. Tu cámara, tu velocidad.',
-    dzRhythm: 'Juego de ritmo', dzRhythmCopy: 'Pulsa las flechas al ritmo de la música de Aaron. 1 jugador o batalla de baile de 2, cuatro dificultades.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
+    dzRhythm: 'Batalla de baile', dzRhythmKicker: 'BATALLA DE BAILE', dzRhythmCopy: 'Pulsa las flechas al ritmo de la música de Aaron. 1 jugador o 2 jugadores cara a cara, cuatro dificultades.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
     dzNoMusic: 'Sin música', dzSongsSoon: 'Aquí aparecerá la lista de canciones de Aaron. Mientras tanto: sin música o una canción de tu dispositivo.', dzBackHub: '← Estudio de Baile', dzBackMain: '← Menú principal', dzMiniGames: 'MINIJUEGOS' });
   Object.assign(LOCALIZATION.japanese, { extras: 'おまけ・クレジット', crCore: 'コアチーム', crAnim: 'アニメーション・モーションキャプチャー', crTools: '制作ツール・協力', crSoftware: 'ソフトウェア・フォント', danceStudio: 'カラミティ・ダンススタジオ', dzFreestyle: 'フリースタイル', dzFreestyleCopy: 'ダンサー、バトルステージ、曲を選んで、ダンスをライブでミックス。カメラも速さも自由。',
-    dzRhythm: 'リズムゲーム', dzRhythmCopy: 'Aaronの曲に合わせて矢印キーを押そう。1人プレイか2人ダンスバトル、難易度は4段階。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
+    dzRhythm: 'ダンスバトル', dzRhythmKicker: 'ダンスバトル', dzRhythmCopy: 'Aaronの曲に合わせて矢印キーを押そう。1人プレイか2人対戦、難易度は4段階。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
     dzNoMusic: '音楽なし', dzSongsSoon: 'ここにAaronの曲リストが入ります。それまでは音楽なし、または端末の曲ファイルを使えます。', dzBackHub: '← ダンススタジオ', dzBackMain: '← メインメニュー', dzMiniGames: 'ミニゲーム' });
   // v1.17 crowd on/off (sports setup): presentation only
+  Object.assign(LOCALIZATION.english, { spTeamCols: 'TEAM COLOURS', teamCol_red: 'Red', teamCol_blue: 'Blue', teamCol_green: 'Green', teamCol_purple: 'Purple', spPowers: 'POWERS', spPowersOn: 'Kani meter fills as you play; E / pad Y uses your power. Every power has a tell and a counter.', spPowersOff: 'Straight sports: no meters, no powers.' });
+  Object.assign(LOCALIZATION.spanish, { spTeamCols: 'COLORES DE EQUIPO', teamCol_red: 'Rojo', teamCol_blue: 'Azul', teamCol_green: 'Verde', teamCol_purple: 'Morado', spPowers: 'PODERES', spPowersOn: 'El medidor de Kani se llena jugando; E / Y del mando usa tu poder. Cada poder se anuncia y se puede esquivar.', spPowersOff: 'Deporte puro: sin medidores ni poderes.' });
+  Object.assign(LOCALIZATION.japanese, { spTeamCols: 'チームカラー', teamCol_red: '赤', teamCol_blue: '青', teamCol_green: '緑', teamCol_purple: '紫', spPowers: 'パワー', spPowersOn: 'プレイでカニメーターがたまり、E／パッドYでパワー発動。どのパワーにも予兆と対処法あり。', spPowersOff: '純粋なスポーツ：メーターもパワーもなし。' });
   Object.assign(LOCALIZATION.english, { spCrowd: 'CROWD', bbTooHard: 'TOO HARD!', spCrowdOn: 'On', spCrowdOff: 'Off', spCrowdNoteOn: 'Spectators, cheers and a gasp when something breaks.', spCrowdNoteOff: 'A quiet gym: just the ball, the sneakers and the room.' });
   Object.assign(LOCALIZATION.spanish, { spCrowd: 'PÚBLICO', bbTooHard: '¡DEMASIADO FUERTE!', spCrowdOn: 'Sí', spCrowdOff: 'No', spCrowdNoteOn: 'Espectadores, ovaciones y un grito ahogado cuando algo se rompe.', spCrowdNoteOff: 'Un gimnasio en silencio: solo el balón, las zapatillas y el eco.' });
   Object.assign(LOCALIZATION.japanese, { spCrowd: '観客', bbTooHard: '強すぎ！', spCrowdOn: 'あり', spCrowdOff: 'なし', spCrowdNoteOn: '観客席、歓声、何かが壊れたときのどよめき。', spCrowdNoteOff: '静かな体育館：ボールとシューズの音、響く館内だけ。' });
@@ -1625,7 +1628,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28-uat3';
+  const CW_BUILD = 'v1.28-uat4';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3752,7 +3755,7 @@
 
   // v1.08 Calamity Basketball: Sports -> Basketball -> pick two rigged fighters -> half-court match -> results -> rematch
   // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
-  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther'];
+  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
   function basketballStrings() {
     const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbTooHard', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
       .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });
@@ -3808,11 +3811,23 @@
     crowdBtns.forEach(b => { b.onclick = () => { playMenuTone('move'); setCrowd(b.dataset.crowd === 'on'); }; });
     document.querySelectorAll('#basketballSetup [data-bb]').forEach(e => { const k = e.dataset.bb; if (k === 'crowd' || k === 'crowdOn' || k === 'crowdOff') { e.textContent = t(k === 'crowd' ? 'spCrowd' : k === 'crowdOn' ? 'spCrowdOn' : 'spCrowdOff'); return; } if (k === 'crowdNote') return; e.textContent = k === 'back' ? '← ' + t('calamitySports') : k === 'p1' ? t('player1') : k === 'p2' ? t('bbCpu') : k === 'kicker' ? t('calamitySports').toUpperCase() : k === 'title' ? SP.title() : k === 'rules' ? SP.rules() : k === 'controls' ? SP.controls() : k === 'play' ? t('bbPlay') : e.textContent; });
     setCrowd(crowdOn);
+    // v1.28 team colours (one rig each; a palette slot recolours the marked fabric) and Powers On/Off, both remembered
+    const COLS = ['red', 'blue', 'green', 'purple'], c1 = document.getElementById('bbCol1'), c2 = document.getElementById('bbCol2');
+    [c1, c2].forEach(sel => { sel.innerHTML = COLS.map(c => `<option value="${c}">${t('teamCol_' + c)}</option>`).join(''); });
+    const cols = (state.sportCols || (state.sportCols = {}))[kind] || ['red', 'blue']; c1.value = cols[0]; c2.value = cols[1];
+    c1.onchange = () => { if (c2.value === c1.value) c2.value = COLS.find(c => c !== c1.value); }; c2.onchange = () => { if (c1.value === c2.value) c1.value = COLS.find(c => c !== c2.value); };
+    let powersOn = true; try { powersOn = localStorage.getItem('cw.sportsPowers') !== 'off'; } catch (e) {}
+    const pwBtns = [...document.querySelectorAll('#basketballSetup [data-powers]')], pwNote = document.querySelector('#basketballSetup [data-bb="powersNote"]');
+    const setPowers = on => { powersOn = on; pwBtns.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.powers === 'on') === on))); if (pwNote) pwNote.textContent = t(on ? 'spPowersOn' : 'spPowersOff'); try { localStorage.setItem('cw.sportsPowers', on ? 'on' : 'off'); } catch (e) {} };
+    pwBtns.forEach(b => { b.onclick = () => { playMenuTone('move'); setPowers(b.dataset.powers === 'on'); }; });
+    document.querySelectorAll('#basketballSetup [data-bb="colors"]').forEach(e => e.textContent = t('spTeamCols')); document.querySelectorAll('#basketballSetup [data-bb="powers"]').forEach(e => e.textContent = t('spPowers'));
+    setPowers(powersOn);
     document.getElementById('bbStart').onclick = () => {
+      state.sportCols[kind] = [c1.value, c2.value];
       state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
       import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return;
-        m.start(root, { p1: p1.value, p2: p2.value, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
+        m.start(root, { p1: p1.value, p2: p2.value, colors: [c1.value, c2.value], powers: powersOn, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
           onResult: r => window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }) });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
@@ -3822,7 +3837,7 @@
   }
 
   // ------------------------------------------------------------------ v1.19 Calamity Dance Studio
-  // Hub (Freestyle playable; Rhythm Game labelled as waiting on Aaron) -> setup on cards, not drop-downs (dancer from the
+  // Hub (Freestyle; Dance Battle, the arrow game - renamed from Rhythm Game per Aaron, 2026-12-12) -> setup on cards, not drop-downs (dancer from the
   // rigged roster with the select-screen art, a battle stage, a song) -> engine3d/dance/studio.js
   const dz = { dancer: null, stage: null, song: null, own: null, songs: null, mode: 'freestyle', n: 1, p: ['rai', null], diff: ['easy', 'easy'], slot: 0 };
   const DZ_DIFFS = ['easy', 'normal', 'hard', 'expert'];

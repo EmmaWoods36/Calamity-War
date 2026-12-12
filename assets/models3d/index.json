@@ -191,13 +191,23 @@
   "enabled": true,
   "glb": "danpen_tokei/danpen_tokei.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "team": {
+   "mask": "danpen_tokei/danpen_tokei_team_mask.png",
+   "gain": 3.2,
+   "note": "DEV auto mask (smooth charcoal cloak panels; striped wraps, blue glyphs and gold excluded, panel edges imperfect). Replace with the hand-marked mask from the approved asset ZIP."
+  }
  },
  "danpen_shikake": {
   "enabled": true,
   "glb": "danpen_shikake/danpen_shikake.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "team": {
+   "mask": "danpen_shikake/danpen_shikake_team_mask.png",
+   "gain": 2.8,
+   "note": "DEV auto mask (maroon cloak fabric by colour; wraps, gold trim and face excluded). Replace with the hand-marked mask from the approved asset ZIP."
+  }
  },
  "awar_aries": {
   "enabled": true,

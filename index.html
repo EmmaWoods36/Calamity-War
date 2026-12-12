@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calamity War — v1.28-uat3</title>
+  <title>Calamity War — v1.28-uat4</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
@@ -84,7 +84,7 @@
     </div>
 
 
-    <!-- v1.19 Calamity Dance Studio: hub (Freestyle / Rhythm Game) -> setup (dancer, stage, song) -> studio -->
+    <!-- v1.19 Calamity Dance Studio: hub (Freestyle / Dance Battle) -> setup (dancer, stage, song) -> studio -->
     <div id="extrasScreen" class="screen extras-screen">
       <div class="extras-wrap">
         <h1 data-i18n="extras">Extras &amp; Credits</h1>
@@ -129,7 +129,7 @@
         <h1 data-dz="title">Calamity Dance Studio</h1>
         <div class="cwd-modes">
           <button type="button" class="cwd-modecard" id="danceFreestyle"><span class="ic">💃</span><strong data-dz="freestyle">Freestyle</strong><em data-dz="freestyleCopy"></em></button>
-          <button type="button" class="cwd-modecard" id="danceRhythm"><span class="ic">🎵</span><strong data-dz="rhythm">Rhythm Game</strong><em data-dz="rhythmCopy"></em></button>
+          <button type="button" class="cwd-modecard" id="danceRhythm"><span class="ic">🎵</span><strong data-dz="rhythm">Dance Battle</strong><em data-dz="rhythmCopy"></em></button>
         </div>
       </div>
       <div id="danceSetup" class="cwd-panel hidden">
@@ -137,7 +137,7 @@
         <div class="kicker" id="danceSetupKicker" data-dz="freestyle">FREESTYLE</div>
         <div class="cwd-steps"><button type="button" data-step="0" class="on" data-dz="step1">1 · Dancer</button><button type="button" data-step="1" data-dz="step2">2 · Stage</button><button type="button" data-step="2" data-dz="step3">3 · Music</button></div>
         <div class="cwd-step" data-step="0">
-          <div class="cwd-players cwd-rhythm-only" id="dancePlayers"><button type="button" data-n="1" class="on">1 Player</button><button type="button" data-n="2">2 Players · Dance Battle</button></div>
+          <div class="cwd-players cwd-rhythm-only" id="dancePlayers"><button type="button" data-n="1" class="on">1 Player</button><button type="button" data-n="2">2 Players · Versus</button></div>
           <div class="cwd-diffs cwd-rhythm-only" id="danceDiffs"></div>
           <div class="cwd-grid" id="danceChars"></div></div>
         <div class="cwd-step hidden" data-step="1"><div class="cwd-grid stages" id="danceStages"></div></div>
@@ -159,6 +159,8 @@
           <label><span data-bb="p2">CPU</span><select id="bbP2"></select></label>
         </div>
         <div class="cwb-crowd" role="group" aria-labelledby="bbCrowdLbl"><span id="bbCrowdLbl" data-bb="crowd">CROWD</span><button type="button" id="bbCrowdOn" data-crowd="on" aria-pressed="true" data-bb="crowdOn">On</button><button type="button" id="bbCrowdOff" data-crowd="off" aria-pressed="false" data-bb="crowdOff">Off</button><small data-bb="crowdNote"></small></div>
+        <div class="cwb-colors" id="bbColors"><span data-bb="colors">TEAM COLOURS</span><label><b data-bb="p1">Player 1</b><select id="bbCol1"></select></label><label><b data-bb="p2">CPU</b><select id="bbCol2"></select></label></div>
+        <div class="cwb-crowd" role="group" aria-labelledby="bbPowersLbl"><span id="bbPowersLbl" data-bb="powers">POWERS</span><button type="button" data-powers="on" aria-pressed="true" data-bb="crowdOn">On</button><button type="button" data-powers="off" aria-pressed="false" data-bb="crowdOff">Off</button><small data-bb="powersNote"></small></div>
         <p class="small" data-bb="controls"></p>
         <div class="cwb-setup-acts"><button id="bbStart" type="button" class="primary-wide" data-bb="play">Play</button><button id="bbBack" type="button" data-bb="back">← Calamity Sports</button></div>
       </div>

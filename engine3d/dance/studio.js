@@ -88,7 +88,10 @@ export function start(root, opts = {}) {
     if (!ctx) return;
     ctx.list = danceListFor(dancer.id);
     ctx.anim = dancer.noRig ? null : new AnimGraph(dancer.model, 'dance_studio', {});
-    if (ctx.anim) { ctx.anim.base = ctx.anim.set = { idle: 'idle', danceA: null, danceB: null }; }
+    // the dance set replaces the fighter set; AnimGraph fills its own set in a loadLibrary().then, so ours goes in after it
+    // (assigning it straight away was overwritten a microtask later: the dancer stood still on the select pose)
+    const own = { idle: 'idle', danceA: null, danceB: null };
+    if (ctx.anim) { const g = ctx.anim; g.base = g.set = own; loadLibrary().then(() => { if (ctx && ctx.anim === g) { own.danceA = own.danceA || (g.base && g.base.danceA) || null; g.base = g.set = own; } }); }
     ctx.list.forEach(([clip]) => { const C = LIB.man.clips[clip]; if (C) loadSource(C.src); });   // warm every take for instant switching
     loadSource(LIB.man.clips.idle.src);
     fillDances(); ui.status.textContent = fmt('idle');

@@ -1,4 +1,4 @@
-/* v1.28 Dance Studio - Rhythm Game */
+/* v1.28 Dance Studio - Dance Battle (the arrow game) */
 .cwr-root { position: absolute; inset: 0; }
 .cwr-root > canvas { position: absolute; inset: 0; display: block; }
 .cwr-root canvas.cwr-hw { z-index: 2; touch-action: none; }

@@ -268,7 +268,7 @@ function step() {
   if (bl.owner && bl.owner.team === 0 && bl.owner !== ctx.user) ctx.user = bl.owner;
   if (inp.q && !(bl.owner && bl.owner.team === 0)) switchUser();
   if (bl.intended && bl.intended.team === 0 && !bl.owner && ctx.user !== bl.intended) ctx.user = bl.intended;   // pass receiver
-  for (const a of ctx.pl) { if (a === ctx.user) userControl(a, inp); else think(a); }
+  for (const a of ctx.pl) { if (a === ctx.user && !ctx.opts.demo) userControl(a, inp); else think(a); }   // demo: the CPU plays both sides (watch mode / QA videos)
   for (const a of ctx.pl) integrate(a);
   separate();
   ballStep();

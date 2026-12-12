@@ -1,4 +1,4 @@
-// Calamity Dance Studio - RHYTHM GAME (v1.28, Aaron's design, 2026-12-12)
+// Calamity Dance Studio - DANCE BATTLE, the arrow game (v1.28, Aaron's design, 2026-12-12; named "Dance Battle" by Aaron, was "Rhythm Game")
 //
 //   "Select your character, or characters if two players are playing, the song and the stage. As the song goes you press
 //    the arrow keys on the beat - up on beat, down on beat, two keys at a time when it calls for it. Easy: a 10-year-old
@@ -83,7 +83,7 @@ export function start(root, opts = {}) {
     P.forEach(p => {
       p.list = danceListFor(p.id, battle ? 'battle' : 'freestyle');
       p.anim = p.a.noRig ? null : new AnimGraph(p.a.model, 'dance_studio', {});
-      if (p.anim) p.anim.base = p.anim.set = { idle: 'idle', danceA: null, danceB: null };
+      if (p.anim) { const g = p.anim, own = { idle: 'idle', danceA: null, danceB: null }; g.base = g.set = own; loadLibrary().then(() => { if (p.anim === g) g.base = g.set = own; }); }   // after AnimGraph's own set lands (else it overwrites ours)
       p.list.forEach(([clip]) => { const C = LIB.man.clips[clip]; if (C) loadSource(C.src); });
     });
     loadSource(LIB.man.clips.idle.src);

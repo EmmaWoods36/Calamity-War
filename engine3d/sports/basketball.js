@@ -23,13 +23,17 @@ import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 import { blockTex, textTex, pennant, bottle, towel, wallClock, exitSign, door, bench, sign } from './venue.js';
+import { makeChaos } from './chaos.js';
+import { makePowers, powerFor } from './powers.js';
+import { applyTeamColor, TEAM_COLORS } from '../teamcolor.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
 const COURT = { halfW: 7.5, depth: 14, rimY: 3.05, rimZ: 1.575, rimR: .225, boardZ: 1.2, boardHalfW: .9, boardY0: 2.9, boardY1: 3.95, arcR: 6.0, laneHalfW: 2.45, ftZ: 5.8 };
 const BALL_R = .12, G = 9.8, WIN = 7, FPS = 60, DT = 1 / FPS;
 const STR_EN = {
   title: 'CALAMITY BASKETBALL', firstTo: 'FIRST TO {n}', rules: 'Inside the arc 1 · outside 2 · after a steal or defensive rebound, take it back past the arc',
-  controls: 'WASD move · Shift drive · J hold & release to shoot (contest on D) · K crossover (steal on D) · Esc pause',
+  controls: 'WASD move · Shift drive · J hold & release to shoot (contest on D) · K crossover (steal on D) · E power (Kani meter full) · Esc pause',
+  whistle: 'WHISTLE · BACKBOARD DOWN', restored: 'BACKBOARD REPLACED · SCORE UNCHANGED · PLAY ON', untouch: 'UNTOUCHABLE', loose: 'LOOSE BALL!',
   check: 'CHECK BALL', make: 'BUCKET!', makeTwo: 'FROM DEEP!', miss: 'MISS', steal: 'STEAL!', block: 'BLOCKED!', out: 'OUT OF BOUNDS', takeBack: 'TAKE IT BACK',
   perfect: 'PERFECT RELEASE', good: 'GOOD RELEASE', early: 'EARLY', late: 'LATE', tooHard: 'TOO HARD!', contested: 'CONTESTED', open: 'OPEN', rebound: 'REBOUND',
   youBall: 'YOUR BALL', cpuBall: "CPU'S BALL", wins: '{name} WINS', score: '{a} – {b}', rematch: 'Rematch', exit: 'Sports Menu', paused: 'PAUSED', resume: 'Resume', restart: 'Restart',
@@ -68,7 +72,7 @@ export function start(root, opts = {}) {
     }
     if (e.repeat && k !== 'shift') return;
     if (ctx.audio) ctx.audio.resume();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'e', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
     if (!ctx.keys.has(k)) ctx.pressed.add(k); ctx.keys.add(k);
   };
@@ -93,6 +97,17 @@ export function start(root, opts = {}) {
   ctx.crowd = makeCrowd(scene, bleacherSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   ctx.inset = makeBreakInset(hud.root);
+  ctx.win = opts.firstTo || WIN;
+  // v1.28 sports work order: team colours (palette slot, one rig each), powers with tells, a venue that breaks, crowd gags
+  ctx.colors = (opts.colors || ['red', 'blue']).map((c, i) => TEAM_COLORS[c] ? c : i ? 'blue' : 'red');
+  players.forEach((p, i) => { p.teamCol = TEAM_COLORS[ctx.colors[i]]; p.ring.material.color.set(p.teamCol); });
+  hud.teamColors(players.map(p => p.teamCol));
+  const powersOn = opts.powers !== false;
+  ctx.chaos = makeChaos(scene, { root: hud.root, crowd: ctx.crowd, field: { x0: -COURT.halfW - 1.4, x1: COURT.halfW + 1.4, z0: -1, z1: COURT.depth + 1.6 }, athletes: players, demo: !!opts.demo,
+    rate: powersOn ? (opts.demo === 'qa' ? 2.4 : 1) : 0, volume: opts.volume, mute: opts.mute, ground: '#7a5530', user: () => players[0], onFan: n => fanGag(n) });
+  if (!powersOn) hud.root.classList.add('cw-no-powers');
+  ctx.powers = makePowers(scene, ctx.chaos, powerAdapter(), { on: powersOn, onUse: a => { stat('powers'); ctx.crowd.react('ooh', a.p); if (ctx.audio) ctx.audio.ooh(); } });
+  sideProps(scene);
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
 }
@@ -117,9 +132,9 @@ export function debugAdvance(n, keys = [], draw = true) {   // draw=false: step 
   ctx.keys = held;
   for (let i = 0; i < n; i++) { if (ctx.phase !== 'loading' && ctx.phase !== 'pre') step(); ctx.pressed.clear(); ctx.released.clear(); }
   if (!draw) return { phase: ctx.phase };
-  ctx.players.forEach(animate);
+  ctx.players.forEach(animate); ctx.powers.draw();
   const b = ctx.ball; b.mesh.position.copy(b.p); b.shadow.position.set(b.p.x, .006, b.p.z);
-  venueFx(n * DT); updateCamera(); drawScoreboard(); ctx.hud.update(n * DT); render();
+  venueFx(n * DT); updateCamera(); ctx.chaos.draw(n * DT, ctx.camera); drawScoreboard(); ctx.hud.update(n * DT); render();
   return { phase: ctx.phase, score: ctx.score.slice(), poss: ctx.poss, ball: b.state };
 }
 
@@ -354,7 +369,7 @@ function makePlayer(scene, id, side) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(.42, .52, 40), new THREE.MeshBasicMaterial({ color: side === 0 ? '#ff4a3a' : '#4a8cff', transparent: true, opacity: .8, depthWrite: false }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .012; scene.add(ring);
   const name = (L.name || id).toUpperCase ? String(L.name || id).toUpperCase() : id;
-  return { id, side, model, H, L, name: id.replace(/_.*/, '').toUpperCase(), ring,
+  return { id, side, model, H, L, name: (id.startsWith('danpen_') ? id.slice(7) : id.replace(/_.*/, '')).toUpperCase(), ring,
     speed: 3.6 * (1 - k * .16), drive: 5.7 * (1 - k * .14), accel: 22 * (1 - k * .2), reach: H * 1.28 + .2 * (1 + k), jumpV: 3.9 - k * .45,
     p: new THREE.Vector3(side ? .6 : -.6, 0, 8), v: new THREE.Vector3(), yaw: Math.PI, y: 0, vy: 0, state: 'idle', t: 0, dribT: Math.random(),
     shot: null, stealCD: 0, crossT: 0, contestT: 0, ai: { t: 0, target: new THREE.Vector3(), plan: null, react: 0 }, pose: lerpPose(POSES.stance, POSES.stance, 0), ready: false };
@@ -362,7 +377,7 @@ function makePlayer(scene, id, side) {
 function loadRig(pl) {
   const e = glbEntry(pl.id);
   if (!e) { pl.ready = true; pl.noRig = true; pl.model.visible = true; return Promise.resolve(); }   // labelled below
-  return Promise.all([loadGLB(pl.id, e, 10), preloadFor('sports_basketball').catch(() => {})]).then(([g]) => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); pl.bg = new AnimGraph(pl.model, 'sports_basketball', {}); pl.ready = true; pl.model.visible = true; })
+  return Promise.all([loadGLB(pl.id, e, 10), preloadFor('sports_basketball').catch(() => {})]).then(([g]) => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); if (ctx && ctx.colors) pl.teamMask = applyTeamColor(pl.model, pl.id, ctx.colors[pl.side]); pl.bg = new AnimGraph(pl.model, 'sports_basketball', {}); pl.ready = true; pl.model.visible = true; })
     .catch(err => { console.error('[CWB] rig failed', pl.id, err); pl.ready = true; pl.noRig = true; pl.model.visible = true; });
 }
 function hideWeapons(pl) {
@@ -378,7 +393,9 @@ function handWorld(pl, side = 'R', out = new THREE.Vector3()) {
 function newGame() {
   ctx.players.forEach(p => { p.celebrating = false; });
   ctx.score = [0, 0]; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(ctx.score, ctx.players);
-  ctx.hud.banner(fmt('title'), 1.6, fmt('firstTo', { n: WIN }));
+  // rematch = a fresh venue: glass, lights, furniture, floor, backboard, props, meters, powers, ball
+  ctx.scene.userData.env.reset(); ctx.chaos.reset(); ctx.powers.reset(); restoreBoard(true); ctx.players.forEach(p => { p.slowT = p.snapT = p.untouchT = 0; });
+  ctx.hud.refresh(); ctx.hud.banner(fmt('title'), 1.6, fmt('firstTo', { n: ctx.win }));
   setTimeout(() => ctx && ctx.hud.toast(fmt('rules'), 3.5), 900);
   checkBall(Math.random() < .5 ? 0 : 1, true);
 }
@@ -387,12 +404,12 @@ function checkBall(side, first) {
   o.p.set(-.5, 0, 9.4); o.v.set(0, 0, 0); o.y = 0; o.vy = 0; o.state = 'idle'; o.shot = null;
   d.p.set(.45, 0, 7.5); d.v.set(0, 0, 0); d.y = 0; d.vy = 0; d.state = 'idle'; d.shot = null;
   ctx.poss = side; ctx.needClear = false; ctx.lastTouch = side;
-  const b = ctx.ball; b.state = 'held'; b.holder = side; b.flight = null;
+  const b = ctx.ball; b.state = 'held'; b.holder = side; b.flight = null; b.strayed = b.flinched = false; b.mesh.visible = true;
   ctx.phase = 'check'; ctx.phaseT = first ? -1.2 : 0;
   ctx.hud.banner(fmt('check'), 1.1, side === 0 ? fmt('youBall') : fmt('cpuBall'));
 }
 function gainPossession(side, why) {
-  const changed = side !== ctx.poss; ctx.poss = side; ctx.lastTouch = side;
+  const changed = side !== ctx.poss; if (changed && ctx.pops && ctx.lastPopT != null && ctx.t - ctx.lastPopT < 3) stat('powerTurnovers'); ctx.poss = side; ctx.lastTouch = side;
   const b = ctx.ball; b.state = 'held'; b.holder = side; b.flight = null; b.v.set(0, 0, 0);
   // a defensive rebound or steal has to be taken back past the arc before it can be shot
   if (changed && (why === 'steal' || why === 'rebound')) { ctx.needClear = true; ctx.hud.toast(fmt('takeBack'), 1.6); }
@@ -400,10 +417,11 @@ function gainPossession(side, why) {
 }
 function scored(side, pts) {
   ctx.score[side] += pts;
+  ctx.chaos.gain(ctx.players[1 - side], 18); ctx.chaos.gain(ctx.players[side], 8);
   ctx.hud.flash(pts === 2 ? fmt('makeTwo') : fmt('make'), side, pts);
   if (ctx.audio) ctx.audio.cheer(pts === 2 ? 1 : .7); ctx.crowd && ctx.crowd.react('cheer', null);
   ctx.hud.setScore(ctx.score, ctx.players);
-  if (ctx.score[side] >= WIN) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = side; ctx.players.forEach((p, i) => { p.celebrating = i === side; p.cele = null; }); return; }
+  if (ctx.score[side] >= ctx.win) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = side; ctx.players.forEach((p, i) => { p.celebrating = i === side; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0; ctx.nextCheck = 1 - side;
 }
 
@@ -413,18 +431,19 @@ function readInput(pl) {
   let x = (K.has('d') || K.has('arrowright') ? 1 : 0) - (K.has('a') || K.has('arrowleft') ? 1 : 0);
   let z = (K.has('s') || K.has('arrowdown') ? 1 : 0) - (K.has('w') || K.has('arrowup') ? 1 : 0);
   let shoot = K.has('j') || K.has(' '), shootDown = P.has('j') || P.has(' '), shootUp = R.has('j') || R.has(' ');
-  let act = P.has('k'), drive = K.has('shift');
+  let act = P.has('k'), drive = K.has('shift'), power = P.has('e');
   const pad = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
   if (pad) {
     const ax = pad.axes[0] || 0, az = pad.axes[1] || 0; if (Math.hypot(ax, az) > .25) { x = ax; z = az; }
     const b = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
-    const was = ctx.padPrev || {}; const now = { a: b(0) || b(7), x: b(2), rb: b(5) || b(6), start: b(9) };
+    const was = ctx.padPrev || {}; const now = { a: b(0) || b(7), x: b(2), rb: b(5) || b(6), start: b(9), y: b(3) };
+    if (now.y && !was.y) power = true;
     if (now.a) shoot = true; if (now.a && !was.a) shootDown = true; if (!now.a && was.a) shootUp = true;
     if (now.x && !was.x) act = true; if (now.rb) drive = true; if (now.start && !was.start) togglePause();
     ctx.padPrev = now;
   }
   const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; }
-  return { x, z, shoot, shootDown, shootUp, act, drive };
+  return { x, z, shoot, shootDown, shootUp, act, drive, power };
 }
 
 // ------------------------------------------------------------------ simulation
@@ -435,7 +454,7 @@ function outOfBounds(p, pad = 0) { return Math.abs(p.x) > COURT.halfW + pad || p
 function step() {
   const [me, cpu] = ctx.players, b = ctx.ball;
   ctx.t += DT; ctx.phaseT += DT;
-  const inp = readInput(me), aiInp = cpuThink(cpu, me);
+  const inp = ctx.opts.demo ? cpuThink(me, cpu) : readInput(me), aiInp = cpuThink(cpu, me);   // demo: CPU vs CPU
   if (ctx.phase === 'check') {
     // a short check: both stand at the top, then live
     me.v.set(0, 0, 0); cpu.v.set(0, 0, 0);
@@ -443,6 +462,12 @@ function step() {
   } else if (ctx.phase === 'live') {
     movePlayer(me, inp); movePlayer(cpu, aiInp);
     actions(me, inp, cpu); actions(cpu, aiInp, me);
+    if (inp.power) ctx.powers.use(me, cpu); if (aiInp.power) ctx.powers.use(cpu, me);
+    ctx.chaos.step(DT);
+  } else if (ctx.phase === 'repair') {
+    // a break that makes play impossible: the whistle went, the damage is shown, the fixture is put back, same score
+    movePlayer(me, { x: 0, z: 0 }); movePlayer(cpu, { x: 0, z: 0 });
+    if (ctx.phaseT > 2.8) { restoreBoard(); ctx.hud.toast(fmt('restored'), 2.4); checkBall(ctx.repairPoss); }
   } else if (ctx.phase === 'dead') {
     movePlayer(me, { x: 0, z: 0 }); movePlayer(cpu, { x: 0, z: 0 });
     if (ctx.phaseT > 1.4) checkBall(ctx.nextCheck);
@@ -450,6 +475,7 @@ function step() {
     movePlayer(me, { x: 0, z: 0 }); movePlayer(cpu, { x: 0, z: 0 });
     if (ctx.phaseT > 1.6 && !ctx.over) { ctx.over = true; ctx.hud.results(ctx.winner, ctx.score, ctx.players, { rematch: () => newGame(), exit: () => ctx.opts.onExit && ctx.opts.onExit() }); ctx.opts.onResult && ctx.opts.onResult({ score: ctx.score.slice(), names: ctx.players.map(p => p.name), winner: ctx.winner }); }
   }
+  ctx.powers.step(DT);
   ballStep(b);
   // clear the arc after a change of possession
   if (ctx.needClear && b.state === 'held' && distToHoop(ctx.players[b.holder].p) > COURT.arcR + .25) { ctx.needClear = false; ctx.hud.toast(fmt('cleared'), .8); }
@@ -462,6 +488,8 @@ function movePlayer(pl, inp) {
   const tgt = tmp.set(inp.x, 0, inp.z);
   const top = inp.drive && ctx.ball.holder === pl.side && ctx.ball.state === 'held' ? pl.drive : inp.drive ? pl.speed * 1.18 : pl.speed;
   tgt.multiplyScalar(busy ? 0 : top);
+  if (pl.slowT > 0) tgt.multiplyScalar(.4);          // TIME SNARE
+  if (pl.snapT > 0) tgt.set(0, 0, 0);                // caught in a TRAP / rocked by a burst (under a second)
   if (pl.crossT > 0) { pl.crossT -= DT; tgt.add(tmp2.copy(pl.crossDir).multiplyScalar(4.2)); }
   // acceleration toward the stick (plants feet on stops and cuts instead of sliding at full speed)
   const dv = tmp2.copy(tgt).sub(pl.v), max = pl.accel * DT * (pl.y > 0 ? .25 : 1);
@@ -506,7 +534,7 @@ function actions(pl, inp, opp) {
       if ((inp.shootUp && pl.shot.jumped) || m >= 1.12) release(pl, opp, Math.min(m, 1.12), m >= 1.12 && !inp.shootUp);
     }
     // crossover: a quick side burst with the ball switching hands (beats a reaching defender)
-    if (inp.act && pl.crossT <= 0 && !pl.shot) { const s = Math.sign(pl.p.x - opp.p.x) || 1; pl.crossDir = new THREE.Vector3(-s, 0, 0); pl.crossT = .22; pl.dribHand = pl.dribHand === 'L' ? 'R' : 'L'; }
+    if (inp.act && pl.crossT <= 0 && !pl.shot && !(pl.slowT > 0)) { const s = Math.sign(pl.p.x - opp.p.x) || 1; pl.crossDir = new THREE.Vector3(-s, 0, 0); pl.crossT = .22; pl.dribHand = pl.dribHand === 'L' ? 'R' : 'L'; }
   }
   if (!hasBall) {
     // defense: J = contest (jump with a hand up), K = poke at the ball
@@ -530,9 +558,10 @@ function trySteal(pl, h) {
   pl.stealCD = .9; pl.reachT = .3;
   const d = Math.hypot(pl.p.x - h.p.x, pl.p.z - h.p.z);
   if (d > 1.25 || h.shot) return;
+  if (h.untouchT > 0) { ctx.hud.flash(fmt('untouch'), h.side); pl.v.multiplyScalar(.3); return; }
   // easier on the side the ball is dribbled on, much harder against a crossover
   const handSide = (h.dribHand || 'R') === 'R' ? 1 : -1, rel = Math.sign((pl.p.x - h.p.x) * Math.cos(h.yaw) - (pl.p.z - h.p.z) * Math.sin(h.yaw));
-  let ch = .26 + (rel === handSide ? .14 : -.08) - (h.crossT > 0 ? .2 : 0) - h.v.length() * .015;
+  let ch = .26 + (rel === handSide ? .14 : -.08) - (h.crossT > 0 ? .2 : 0) - h.v.length() * .015 + (h.slowT > 0 ? .22 : 0);
   if (Math.random() < ch) {
     const b = ctx.ball; b.state = 'loose'; handWorld(h, h.dribHand || 'R', b.p); b.p.y = Math.max(.4, b.p.y - .3);
     b.v.set((pl.p.x - h.p.x) * -1.5 + (Math.random() - .5) * 2, 1.4, (pl.p.z - h.p.z) * -1.5 + 1); ctx.lastTouch = pl.side; ctx.poked = pl.side; ctx.hud.flash(fmt('steal'), pl.side);
@@ -543,7 +572,8 @@ function beginShot(pl, opp) {
   // the meter: fills over the gather and rise; the green window is forgiving on purpose (brief: start forgiving)
   pl.shot = { t: 0, layup, gather: layup ? .16 : .2, fill: layup ? .5 : .66, win: layup ? [.62, .95] : [.74, .92], jumped: false, two: d > COURT.arcR };
   // the CPU aims for the green window but isn't perfect (normal difficulty)
-  if (pl.side === 1) pl.shot.relAt = (pl.shot.win[0] + pl.shot.win[1]) / 2 + (Math.random() - .5) * .28;
+  if (pl.side === 1 || ctx.opts.demo) pl.shot.relAt = (pl.shot.win[0] + pl.shot.win[1]) / 2 + (Math.random() - .5) * .28;
+  if (pl.side === 0 && ctx.opts.demo === 'qa' && Math.random() < .12) pl.shot.relAt = 9;   // QA bot: holds it too long (too hard)
   pl.state = layup ? 'layup' : 'shoot';
 }
 function release(pl, opp, m, tooHard = false) {
@@ -606,10 +636,10 @@ function ballStep(b) {
     b.rimHits++;
   }
   // glass
-  if (b.p.z - BALL_R < COURT.boardZ + .02 && b.p.z > COURT.boardZ - .3 && Math.abs(b.p.x) < COURT.boardHalfW && b.p.y > COURT.boardY0 && b.p.y < COURT.boardY1 && b.v.z < 0) {
+  if (!boardDown() && b.p.z - BALL_R < COURT.boardZ + .02 && b.p.z > COURT.boardZ - .3 && Math.abs(b.p.x) < COURT.boardHalfW && b.p.y > COURT.boardY0 && b.p.y < COURT.boardY1 && b.v.z < 0) {
     const hard = Math.max(-b.v.z, b.flight && b.flight.tooHard ? b.v.length() : 0); b.p.z = COURT.boardZ + .02 + BALL_R;   // v1.17: a too-hard rocket from the wing still hits the glass hard b.v.z *= -.62; b.v.x *= .9; b.v.y *= .92;
     ctx.boardFx = { t: 0, k: Math.min(1, hard / 9) };
-    if (hard > 10 && !ctx.scene.userData.boardCracked) { ctx.scene.userData.boardCracked = true; const env = ctx.scene.userData.env; const it = env.glass(ctx.scene.userData.glass, { min: 0, hp: 99 }); it.state = 'ok'; env.hitBall(b.p.clone().setZ(COURT.boardZ), new THREE.Vector3(0, 0, -hard), 0); }
+    if (hard > 10) boardDamage(1, b.p.clone().setZ(COURT.boardZ));
   }
   // through the hoop: crossing the rim plane downward, inside the ring
   if (b.flight && !b.flight.scored && prevY > COURT.rimY && b.p.y <= COURT.rimY && b.v.y < 0 && Math.hypot(b.p.x - HOOP.x, b.p.z - HOOP.z) < COURT.rimR - BALL_R * .35) {
@@ -628,11 +658,19 @@ function ballStep(b) {
   if (b.state === 'loose' && ctx.phase === 'live' && outOfBounds(b.p, .1) && !(b.flight && b.flight.scored)) { ctx.hud.flash(fmt('out'), 1 - ctx.lastTouch); ctx.phase = 'dead'; ctx.phaseT = .4; ctx.nextCheck = 1 - ctx.lastTouch; }
   b.spin.set(b.v.z * 6, 0, -b.v.x * 6);
   // the venue reacts: a loose or stray ball knocks chairs and racks, and a hard one can break glass and lights
-  const env = ctx.scene.userData.env; if (env && (b.state === 'loose' || b.state === 'flight') && (Math.abs(b.p.x) > 7.6 || b.p.y > 6 || b.p.z < -.5 || b.p.z > 14.2)) env.hitBall(b.p, b.v, BALL_R);
+  const env = ctx.scene.userData.env; if (env && (b.state === 'loose' || b.state === 'flight') && (Math.abs(b.p.x) > 7.6 || b.p.y > 6 || b.p.z < -.5 || b.p.z > 14.2)) { env.hitBall(b.p, b.v, BALL_R); ctx.chaos.ballHit(b.p, b.v); }
+  if ((b.state === 'loose' || b.state === 'flight') && ctx.crowd.on) {
+    const sx = Math.sign(b.p.x);
+    if (!b.flinched && Math.abs(b.p.x) > 6.6 && b.v.x * sx > 3) { b.flinched = true; ctx.crowd.react('ooh', b.p); }          // front rows flinch
+    if (!b.strayed && Math.abs(b.p.x) > 8.4 && b.v.x * sx > 3.2) {                                                         // it keeps going into the seats
+      b.strayed = true; b.mesh.visible = false; ctx.chaos.stray(b.mesh, b.p.clone(), new THREE.Vector3(b.v.x * 1.15, Math.max(b.v.y, 2.2), b.v.z));
+    }
+  }
 }
 
 // ------------------------------------------------------------------ CPU
-function cpuThink(c, opp) {
+function cpuThink(c, opp) { const out = cpuThink0(c, opp); powerAI(c, opp, out); return out; }
+function cpuThink0(c, opp) {
   const b = ctx.ball, out = { x: 0, z: 0, shoot: false, shootDown: false, shootUp: false, act: false, drive: false };
   if (ctx.phase !== 'live') return out;
   const A = c.ai; A.t -= DT;
@@ -762,17 +800,18 @@ function loop(now) {
   if (ctx.phase === 'loading') { if (ctx.players.every(p => p.ready)) ctx.phase = 'pre'; updateCamera(); ctx.hud.update(0); render(); return; }
   if (ctx.manual) return;
   if (!ctx.paused) { ctx.acc += dt; let n = 0; while (ctx.acc >= DT && n < 6) { ctx.acc -= DT; step(); n++; } }
-  ctx.players.forEach(animate);
+  ctx.players.forEach(animate); ctx.powers.draw();
   venueFx(dt);
   const b = ctx.ball; b.mesh.position.copy(b.p); b.mesh.rotation.x += b.spin.x * dt; b.mesh.rotation.z += b.spin.z * dt;
   b.shadow.position.set(b.p.x, .006, b.p.z); const s = Math.max(.4, 1.4 - b.p.y * .25); b.shadow.scale.set(s, s, s);
-  updateCamera(); drawScoreboard(); ctx.hud.update(dt); render();
+  updateCamera(); ctx.chaos.draw(dt, ctx.camera); drawScoreboard(); ctx.hud.update(dt); render();
 }
 function render() {
   const c = ctx; c.renderer.render(c.scene, c.camera);
   if (c.inset) c.inset.render(c.renderer, c.scene, c.t);
   // meter follows the shooter on screen
   c.players.forEach(p => placeWhoops(p, c.camera, c.root));
+  c.hud.placeCalls(c.players.map(p => { const q = tmp2.set(p.p.x, (p.y || 0) + p.H + .75, p.p.z).project(c.camera); return [(q.x * .5 + .5) * c.root.clientWidth, (-q.y * .5 + .5) * c.root.clientHeight]; }));
   const me = c.players[0]; const v = tmp.set(me.p.x, me.y + me.H + .45, me.p.z).project(c.camera);
   c.hud.placeMeter((v.x * .5 + .5) * c.root.clientWidth, (-v.y * .5 + .5) * c.root.clientHeight);
   c.players.forEach((p, i) => { if (p.noRig) { const q = tmp.set(p.p.x, p.H + .3, p.p.z).project(c.camera); c.hud.tagAt(i, (q.x * .5 + .5) * c.root.clientWidth, (-q.y * .5 + .5) * c.root.clientHeight, '2D / NO RIG'); } });
@@ -796,6 +835,7 @@ function makeHud(root) {
   const rel = el('div', 'cwb-release', R);
   const help = el('div', 'cwb-help', R);
   const tags = [el('div', 'cwb-tag', R), el('div', 'cwb-tag', R)];
+  const calls = [el('div', 'cwc-call', R), el('div', 'cwc-call', R)], ann = el('div', 'cwc-ann', R);
   const pauseEl = el('div', 'cwb-pause hidden', R); const resEl = el('div', 'cwb-results hidden', R);
   let bannerT = 0, toastT = 0, flashT = 0, relT = 0;
   // v1.10 How to Play (pause menu): rules, then keyboard / controller / touch controls, in the current language
@@ -808,7 +848,7 @@ function makeHud(root) {
   };
   const H = {
     root: R,
-    refresh() { help.textContent = fmt('controls'); mid.firstChild.textContent = fmt('firstTo', { n: WIN }); if (ctx) H.setScore(ctx.score, ctx.players); },
+    refresh() { help.textContent = fmt('controls'); mid.firstChild.textContent = fmt('firstTo', { n: ctx ? ctx.win : WIN }); if (ctx) H.setScore(ctx.score, ctx.players); },
     setScore(sc, pl) { sides.forEach((x, i) => { x.n.textContent = pl[i].name + (i === 0 ? ' · ' + fmt('you') : ' · ' + fmt('cpu')); x.sc.textContent = sc[i]; }); },
     banner(t, secs, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bannerT = secs || 999; },
     toast(t, secs) { toast.textContent = t; toast.classList.add('on'); toastT = secs; },
@@ -838,8 +878,94 @@ function makeHud(root) {
       row.firstChild.focus();
       resEl.onkeydown = e => { const bs = [...row.children], i = bs.indexOf(document.activeElement); if (/arrow(left|right|up|down)/i.test(e.key)) { e.preventDefault(); bs[(i + 1) % 2].focus(); bs.forEach(x => x.classList.toggle('sel', x === document.activeElement)); } };
     },
-    hideResults() { resEl.classList.add('hidden'); }
+    hideResults() { resEl.classList.add('hidden'); },
+    teamColors(cols) { sides.forEach((x, i) => { x.s.style.boxShadow = `inset 0 -4px 0 ${cols[i]}`; }); },
+    call(text, side, col, warn) { const c = calls[side]; if (!c) return; c.textContent = text; c.style.color = col || '#fff'; c.classList.toggle('warn', !!warn); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); },
+    placeCalls(pts) { pts.forEach(([x, y], i) => { calls[i].style.left = x + 'px'; calls[i].style.top = y + 'px'; }); },
+    announce(text) { ann.textContent = '📣 ' + text; ann.classList.remove('on'); void ann.offsetWidth; ann.classList.add('on'); }
   };
   H.refresh();
   return H;
+}
+
+// ------------------------------------------------------------------ v1.28 powers on court (see powers.js for the canon notes)
+function powerAdapter() {
+  return {
+    all: () => ctx.players, opponentsOf: a => [ctx.players[1 - a.side]], floorY: 0,
+    canDodge: f => f.crossT > 0 || f.y > .3,                               // a crossover or a jump goes through a burst
+    onTrap: f => { stat('trapSnaps'); popBall(f); },
+    // TIME SNARE: the snared handler's dribble stops in time - the ball hangs where it was; whoever gets a hand to it has it
+    onSnare: f => { stat('snares'); popBall(f, true); },
+    onDodge: () => stat('dodges'),
+    onBurst: (f, c, at) => { const dx = f.p.x - at.x, dz = f.p.z - at.z, L = Math.hypot(dx, dz) || 1; f.v.x += dx / L * 6; f.v.z += dz / L * 6; f.snapT = Math.max(f.snapT || 0, .45); popBall(f); },
+    afterBurst: (c, at) => { if (Math.hypot(at.x - HOOP.x, at.z - HOOP.z) < 2.6) boardDamage(1, new THREE.Vector3(at.x * .3, (COURT.boardY0 + COURT.boardY1) / 2, COURT.boardZ)); },
+    call: (text, a, col, warn) => ctx.hud.call(text, a.side, col, warn)
+  };
+}
+// a power can knock the ball loose; it never hands it over: whoever gets to it first has it
+function stat(k) { const S = ctx.stats || (ctx.stats = {}); S[k] = (S[k] || 0) + 1; }
+function popBall(f, frozen) {
+  const b = ctx.ball; if (!(b.state === 'held' && b.holder === f.side)) return;
+  if (f.shot) { f.shot = null; f.state = 'idle'; if (f.side === 0) ctx.hud.meter(-1); }
+  b.state = 'loose'; handWorld(f, f.dribHand || 'R', b.p); b.p.y = Math.max(.7, b.p.y);
+  if (frozen) b.v.set(0, .6, 0);   // hangs, then drops
+  else { const o = ctx.players[1 - f.side], dx = f.p.x - o.p.x, dz = f.p.z - o.p.z, L = Math.hypot(dx, dz) || 1, sp = 4 + Math.random() * 3.5;   // knocked away from the caster
+    b.v.set(dx / L * sp + (Math.random() - .5) * 2, 2.6, dz / L * sp + (Math.random() - .5) * 2); }
+  ctx.lastTouch = f.side; ctx.hud.flash(fmt('loose'), -1); b.flight = null; ctx.pops = (ctx.pops || 0) + 1; ctx.lastPopT = ctx.t;
+}
+// the CPU uses its power at sensible moments and reads the human's tells (steps out of a glyph, crosses over a burst)
+function powerAI(c, opp, out) {
+  if (ctx.phase !== 'live') return;
+  const P = ctx.powers, th = P.threatTo(c), b = ctx.ball, mine = b.state === 'held' && b.holder === c.side, theirs = b.state === 'held' && b.holder === opp.side;
+  if (th) {
+    if (c.dodgeFor !== th) { c.dodgeFor = th; c.dodgeOK = Math.random() < (c.side === 1 ? .6 : .6); }
+    if (c.dodgeOK) { const dx = c.p.x - th.at.x, dz = c.p.z - th.at.z, L = Math.hypot(dx, dz) || 1; out.x = dx / L; out.z = dz / L; out.drive = true;
+      if (mine && th.def && th.def.kind === 'burst' && c.crossT <= 0) out.act = true; }
+  }
+  if (!P.canUse(c)) return;
+  const d = Math.hypot(opp.p.x - c.p.x, opp.p.z - c.p.z), kind = powerFor(c.id).kind, roll = Math.random() < (ctx.opts.demo === 'qa' ? .05 : .02);
+  if (!roll) return;
+  if (kind === 'untouchable') { if (mine && d < 1.6) out.power = true; return; }
+  if (kind === 'trap') { if (theirs && d < 4 && d > 1.6) out.power = true; return; }
+  if (kind === 'snare' && theirs && d < 3.2) out.power = true;
+  else if (theirs && d < 1.9) out.power = true;                      // defence: rock the handler, ball may come loose
+  else if (mine && d < 1.4 && !c.shot) out.power = true;        // offence: clear space for a look
+}
+// ------------------------------------------------------------------ v1.28 scoring fixture: crack, shatter, whistle, restore
+function boardDown() { const it = ctx.scene.userData.boardItem; return !!(it && it.state === 'broken'); }
+function boardDamage(k, at) {
+  const u = ctx.scene.userData, env = u.env; if (boardDown() || ctx.phase === 'repair') return;
+  if (!u.boardItem) u.boardItem = env.glass(u.glass, { min: 0, hp: 99 });
+  u.boardHits = (u.boardHits || 0) + k;
+  if (u.boardHits < 2) { env.hitBall(at.clone(), new THREE.Vector3(0, 0, -12), 0); return; }
+  // second big hit: the glass goes and the rim folds - nobody can score on that
+  const it = u.boardItem; it.state = 'broken'; u.glass.visible = false; if (it.crack) it.crack.visible = false; env.burst(at, 44); env.burst(at, 18, '#cfe8ff', 5);
+  if (u.rim) u.rim.rotation.x = Math.PI / 2 + .42;
+  ctx.chaos.impact(new THREE.Vector3(at.x, .1, COURT.boardZ + .8), .35, '#cfe8ff', { noKnock: true });
+  const b = ctx.ball; ctx.repairPoss = b.state === 'held' ? b.holder : b.flight ? b.flight.shooter : ctx.poss;
+  if (b.flight) b.flight.scored = true;                      // a shot in the air when the glass goes does not count
+  ctx.phase = 'repair'; ctx.phaseT = 0; ctx.hud.flash(fmt('whistle'), -1);
+  if (ctx.audio) { ctx.audio.crash(); ctx.audio.gasp(); } ctx.crowd.react('gasp', at);
+  ctx.inset.show(at, at.clone().add(new THREE.Vector3(1.6, .3, 3.2)), ctx.t);   // the ball is dead: show what broke
+  ctx.breaks = (ctx.breaks || 0) + 1; ctx.fixtureBreaks = (ctx.fixtureBreaks || 0) + 1;
+}
+function restoreBoard(silent) {
+  const u = ctx.scene.userData; u.boardHits = 0; u.glass.visible = true; if (u.rim) u.rim.rotation.x = Math.PI / 2;
+  const it = u.boardItem; if (it) { it.state = 'ok'; it.hp = 99; if (it.crack) { ctx.scene.remove(it.crack); it.crack = null; } }
+}
+// ------------------------------------------------------------------ v1.28 side props (dev stand-ins until the venue art lands)
+function sideProps(scene) {
+  const wood = new THREE.MeshStandardMaterial({ color: '#5a3a22', roughness: .7 }), cool = new THREE.MeshStandardMaterial({ color: '#e8762a', roughness: .5 });
+  const table = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(.7, .08, 1.6), wood); top.position.y = .76; table.add(top);
+  [[-.28, -.7], [.28, -.7], [-.28, .7], [.28, .7]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(.06, .72, .06), wood); l.position.set(x, .36, z); table.add(l); });
+  const jug = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .42, 14), cool); jug.position.set(0, 1.01, -.3); table.add(jug);
+  table.position.set(-8.55, 0, 2.4); table.traverse(o => { o.castShadow = true; }); scene.add(table);
+  ctx.chaos.breakable(table, { hp: 2, pieces: 5, pts: 6 });
+}
+function fanGag(n, at) {
+  const lines = ['Heads up in the stands! Somebody get that fan some ice!', 'Oh! Right in the snack tray!', "He's okay, folks! He's okay!", 'Front-row tax, my friends!', 'That one went home with a souvenir!'];
+  ctx.hud.announce('ANNOUNCER: ' + lines[(ctx.fanGags = (ctx.fanGags || 0) + 1) % lines.length]);
+  ctx.crowd.react('gasp', at || null); if (ctx.audio) ctx.audio.gasp();
+  // the camera only goes to the gag once the ball is dead (an inset, never the main camera)
+  if (at && ctx.phase !== 'live') ctx.inset.show(at, at.clone().add(new THREE.Vector3(-2.4 * Math.sign(at.x || 1), 1.1, 1.8)), ctx.t);
 }
