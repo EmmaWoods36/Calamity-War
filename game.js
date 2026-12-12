@@ -527,7 +527,7 @@
   // The game still has procedural fallbacks, but these are the actual file-based SFX/music hooks.
   const audioSources = {
     music: {
-      title: './assets/dance/songs/way_up.m4a',   // v1.27: Aaron's song "Way Up" (one file shared with the Dance Studio)
+      title: './assets/audio/music/title_theme_loop_placeholder.wav',
       battle: './assets/audio/music/battle_theme_loop_placeholder.wav',
       stageSelect: './assets/audio/music/stage_select_loop_placeholder.wav',
       training: './assets/audio/music/training_loop_placeholder.wav'
@@ -607,8 +607,7 @@
     if (currentMusicKey === key) return;
 
     // Try procedural music engine first
-    const realSong = key === 'title';   // v1.27: Aaron's own song plays as the file, never the synth stand-in
-    if (!realSong && useProceduralMusic && window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(key)) {
+    if (useProceduralMusic && window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(key)) {
       stopMusic();
       window.CalamityMusicEngine.setVolume(audioVolume(0.5));
       window.CalamityMusicEngine.setMuted(false);
@@ -626,7 +625,7 @@
     try {
       const a = new Audio(src);
       a.loop = true;
-      a.volume = audioVolume(key === 'battle' ? 0.42 : key === 'title' ? 0.5 : 0.34);
+      a.volume = audioVolume(key === 'battle' ? 0.42 : 0.34);
       a.preload = 'auto';
       currentMusic = a;
       currentMusicKey = key;
@@ -1611,7 +1610,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27';
+  const CW_BUILD = 'v1.27.1';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
