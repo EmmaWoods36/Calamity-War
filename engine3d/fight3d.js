@@ -1460,12 +1460,30 @@ function preloadTfScenes(teams) { return;   // v1.20b panels are not shown in th
 // tf_reveal keys (assets/anim/library.json). The whole sequence the first time a form appears in a match, a short build
 // and the burst on repeats. J / K / 1 / 2 / Enter skips to the burst. Online play keeps the plain transformation.
 const _tfC = new THREE.Color(), _tfV = new THREE.Vector3();
+// v1.25 per-form looks for the sequence, from Aaron's transformation clips: Rai's darkness swallows him (one eye glows
+// red first), Dark Impulse burns red-black, Diego's purple storm and glowing blades, Diastre's red veins, burning fists
+// and a halo of fire behind him. Colours stay with the kit visuals; these only add the extras.
+const TF_STYLE = {
+  overflow1: { darken: .72, swirl: '#1a0c2c', swirl2: '#5a3a8a', oneEye: true },
+  darkImpulse: { darken: .8, swirl: '#1a0006', swirl2: '#b0102a', oneEye: true },
+  darkEsplanade: { darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
+  liberation: { darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
+  pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a' },
+  elementalBlack: { darken: .7, swirl: '#120a22', swirl2: '#7e43ff', hands: '#b46aff' }
+};
+const _tfBlack = new THREE.Color('#050307');
+function tfTint(m, k, flush) {   // darkens (or flushes red) the base body through the build; restored at the end
+  if (!m) return; m.traverse(o => { if (!o.isMesh || !o.material) return; const rig = m.userData.rig; if (rig && (rig.weapons || []).some(w => w === o || w.getObjectById(o.id))) return;
+    for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) { if (!mt.color) continue; if (!mt.userData.tf0) mt.userData.tf0 = mt.color.clone();
+      mt.color.copy(mt.userData.tf0); if (flush) mt.color.lerp(_tfC.set(flush), k); else mt.color.lerp(_tfBlack, k); } });
+}
+function tfUntint(m) { if (m) m.traverse(o => { if (o.isMesh && o.material) for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) if (mt.userData.tf0) { mt.color.copy(mt.userData.tf0); delete mt.userData.tf0; } }); }
 function startTfScene(e) {
   const c = ctx; if (!c || c.net || !e.id || c.cfg.tfAnim === false) return false;
   const f = c.sim.f(e.s), st = f.tfNext || {}, vis = st.visual || {};
   const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
   const T = full ? { stir: 1.3, build: 1.7, reveal: 1.5 } : { stir: 0, build: .6, reveal: 1.1 };
-  c.tfScene = { s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
+  c.tfScene = { st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
     eyes: vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
   c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 };
   c.vignette = 1; c.audio.play('charge', 1, .45); c.hud.speed.classList.add('on');
@@ -1481,8 +1499,8 @@ function tfEyes(m, f, col, k) {
     E = c.tfEyeFx = [0, 1].map(() => { const sp = new THREE.Sprite(mat.clone()); sp.renderOrder = 20; c.scene.add(sp); return sp; }); }
   const B = m && m.userData.glb && m.userData.glb.B, hb = B && B.head; if (!hb || k <= 0) { E.forEach(sp => sp.visible = false); return; }
   const sc = (f.H || 1.78) / 1.78, fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); hb.getWorldPosition(_tfV);
-  E.forEach((sp, i) => { const side = (i ? 1 : -1) * .032 * sc; sp.visible = true; sp.material.color.set(col); sp.material.opacity = Math.min(1, k) * (.8 + Math.random() * .2);
-    sp.position.set(_tfV.x + fx2 * .085 * sc + fz2 * side, _tfV.y + .07 * sc, _tfV.z + fz2 * .085 * sc - fx2 * side); sp.scale.setScalar((.028 + k * .022) * sc); });
+  E.forEach((sp, i) => { const side = (i ? 1 : -1) * .032 * sc, ki = i && ctx.tfScene && ctx.tfScene.st.oneEye ? Math.max(0, (k - .45) / .55) : k; sp.visible = ki > .02; sp.material.color.set(col); sp.material.opacity = Math.min(1, ki) * (.8 + Math.random() * .2);
+    sp.position.set(_tfV.x + fx2 * .085 * sc + fz2 * side, _tfV.y + .07 * sc, _tfV.z + fz2 * .085 * sc - fx2 * side); sp.scale.setScalar((.028 + ki * .022) * sc); });
 }
 function updateTfScene(dt) {
   const c = ctx, q = c.tfScene; if (!q) return;
@@ -1504,16 +1522,27 @@ function updateTfScene(dt) {
       if (Math.random() < .07 + u * .14) fx.crack(_a.set(f.x + (Math.random() - .5) * .8, 0, f.z + (Math.random() - .5) * .8), q.aura, .9 + u * 2.2, .8);
       if (q.dark) for (let k = 0; k < 2; k++) { const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], bb = (B && B[j]) || (rig && rig[j]); if (bb) { bb.getWorldPosition(_b); steamPuff(_b, f, (.08 + u * .12) * f.H / 1.78, 1); } }
       if (u > .4 && Math.random() < .3) fx.dust(_a.set(f.x, 0, f.z), .3 + u * .5);
+      // the storm: wisps spiral round the body and climb (dark smoke for dark forms, the form's colour on top)
+      const st = q.st; if (st.swirl) for (let k = 0; k < 2 + u * 4; k++) { const a = Math.random() * 6.28, r = .45 + Math.random() * .7, y = Math.random() * f.H * 1.1;
+        _b.set(-Math.sin(a) * (2.2 + u * 2), .8 + Math.random() * 1.4, Math.cos(a) * (2.2 + u * 2));
+        if (Math.random() < .6) fx.norm.spawn(_a.set(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r), _b, _tfC.set(st.swirl), (.14 + u * .16) * f.H / 1.78, .9, -.3, 1.2, 2);
+        else fx.add.spawn(_a.set(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r), _b, _tfC.set(st.swirl2 || q.aura), .06 + u * .05, .6, 0, .4); }
+      // burning hands / glowing blades
+      if ((st.hands || st.blades) && B) for (const h of [B.handL, B.handR]) if (h) { h.getWorldPosition(_b); fx.add.spawn(_b, _c.set((Math.random() - .5) * .4, .4 + Math.random() * .6, (Math.random() - .5) * .4), _tfC.set(st.hands || st.blades), .08 + u * .07, .35, 0, .5); if (Math.random() < .08) fx.light(_b, st.hands || st.blades, 14, .12); }
     }
+    tfTint(q.base, q.st.flush ? u * .35 : (q.st.darken || 0) * u * u, q.st.flush);
     if (u > .5 && !q.roared) { q.roared = true; c.audio.play('charge', 1.1, .75); fx.pulse(_a.set(f.x, .05, f.z), q.aura, 1.6, .5); }
   }
   if (!q.fired && q.t >= q.burst) {   // BURST: run the held startup through (opponent frozen by the super freeze), so the model changes here
     q.fired = true; q.t = Math.max(q.t, q.burst);
     for (let k = 0; k < 140 && !(f.transformT && f.tf && f.tf.id === q.id); k++) { c.sim.step([blankInput(), blankInput()]); handleEvents(c.sim.events.splice(0)); }   // (Level 2 from inside Level 1 too)
-    c.hud.doFlash(q.aura, .3); c.camShake = .5; fx.pulse(_a.set(f.x, .05, f.z), q.aura, 4, .6); fx.ring(_a.set(f.x, f.H * .5, f.z), q.eyes, 2.6, .4);
+    c.hud.doFlash(q.aura, .3); c.camShake = .5; fx.pulse(_a.set(f.x, .05, f.z), q.aura, 4, .6); fx.ring(_a.set(f.x, f.H * .5, f.z), q.eyes || q.aura, 2.6, .4);
+    tfUntint(q.base);
+    if (q.st.halo) { const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); fx.ring(_a.set(f.x - fx2 * .35, f.y + f.H * .78, f.z - fz2 * .35), q.st.halo, 1.6 * f.H / 1.78, 1.4, _b.set(fx2, 0, fz2), true); }
   }
   if (q.t >= q.end) {   // done: the fight carries on from the frame it stopped on
-    c.tfScene = null; c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
+    tfUntint(q.base); c.tfScene = null; c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
+
     c.camShot = { type: 'breakLand', t: 0, dur: .8 };
   }
 }
