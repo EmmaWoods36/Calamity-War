@@ -1493,6 +1493,7 @@ function updateModels(dt) {
       const auraCol = (form && form.aura) || f.aura;
       if (f.ki >= 100 && ap === 0 && Math.random() < .25) fx.auraEmit(m.position, f.H, auraCol, .4);
       if (f.state === 'rushing' || (f.state === 'attack' && f.moves[f.move]?.cost)) ap = Math.max(ap, .4);
+      if (f.state === 'attack' && f.moves[f.move]?.buff === 'transform') ap = Math.min(ap, .28);   // v1.16 (Shun): the body changes inside a thin aura, not a solid shell
       fx.setAura(`${s}_${i}`, m.position, auraCol, f.H * (rig.formScale || 1), ap);
       if (ap > .2) fx.auraEmit(m.position, f.H * (rig.formScale || 1), auraCol, ap * (f.state === 'charge' ? 2.2 : 1));
       if (f.state === 'charge' && Math.random() < .3) fx.dust(m.position, .25);
