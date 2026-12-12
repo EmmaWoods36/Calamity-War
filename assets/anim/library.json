@@ -785,6 +785,38 @@
   "tm_backhand_b": {
    "file": "clips/tennis_mocap/tn_backhand_b.glb",
    "from": "Tennis-MoCap lvargas_Reves.bvh @9.10s (CC BY-SA 3.0, Pulgarin-Giraldo et al.)"
+  },
+  "cmu_jumpshot": {
+   "file": "clips/basketball_mocap/bb_jumpshot.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 124_05 (B. Hahne BVH release), 2.2-4.5s"
+  },
+  "cmu_setshot": {
+   "file": "clips/basketball_mocap/bb_setshot.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 124_03 (B. Hahne BVH release), 3.0-5.2s"
+  },
+  "cmu_freethrow": {
+   "file": "clips/basketball_mocap/bb_freethrow.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 124_04 (B. Hahne BVH release), 3.2-5.4s"
+  },
+  "cmu_layup": {
+   "file": "clips/basketball_mocap/bb_layup.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 124_06 (B. Hahne BVH release), 1.6-4.4s"
+  },
+  "cmu_dribble_shot": {
+   "file": "clips/basketball_mocap/bb_dribble_shot.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 06_15 (B. Hahne BVH release), 1.6-3.6s"
+  },
+  "cmu_crossover": {
+   "file": "clips/basketball_mocap/bb_crossover.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 06_14 (B. Hahne BVH release), 0.3-1.6s"
+  },
+  "cmu_dribble_walk": {
+   "file": "clips/basketball_mocap/bb_dribble_walk.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 06_02 (B. Hahne BVH release), 1.86-3.6s"
+  },
+  "cmu_dribble_low": {
+   "file": "clips/basketball_mocap/bb_dribble_low.glb",
+   "from": "CMU Graphics Lab Motion Capture Database 06_13 (B. Hahne BVH release), 10.42-11.59s"
   }
  },
  "clips": {
@@ -2155,6 +2187,74 @@
     "contact": 0.85
    },
    "note": "mocap tennis stroke; contact at keys.contact"
+  },
+  "bb_jumpshot": {
+   "src": "cmu_jumpshot",
+   "clip": "bb_jumpshot",
+   "len": 2.3,
+   "keys": {
+    "contact": 1.3
+   },
+   "rootY": "none",
+   "note": "mocap shot; keys.contact = release; the game owns the jump (rootY none)"
+  },
+  "bb_setshot": {
+   "src": "cmu_setshot",
+   "clip": "bb_setshot",
+   "len": 2.2,
+   "keys": {
+    "contact": 1.2
+   },
+   "rootY": "none",
+   "note": "mocap shot; keys.contact = release; the game owns the jump (rootY none)"
+  },
+  "bb_freethrow": {
+   "src": "cmu_freethrow",
+   "clip": "bb_freethrow",
+   "len": 2.2,
+   "keys": {
+    "contact": 1.3
+   },
+   "rootY": "none",
+   "note": "mocap shot; keys.contact = release; the game owns the jump (rootY none)"
+  },
+  "bb_layup": {
+   "src": "cmu_layup",
+   "clip": "bb_layup",
+   "len": 2.8,
+   "keys": {
+    "contact": 1.8
+   },
+   "rootY": "none",
+   "note": "mocap shot; keys.contact = release; the game owns the jump (rootY none)"
+  },
+  "bb_dribble_shot": {
+   "src": "cmu_dribble_shot",
+   "clip": "bb_dribble_shot",
+   "len": 2.0,
+   "keys": {
+    "contact": 1.3
+   },
+   "rootY": "none",
+   "note": "mocap shot; keys.contact = release; the game owns the jump (rootY none)"
+  },
+  "bb_crossover": {
+   "src": "cmu_crossover",
+   "clip": "bb_crossover",
+   "len": 1.3,
+   "note": "mocap dribble / move; scrubbed by the game"
+  },
+  "bb_dribble_walk": {
+   "src": "cmu_dribble_walk",
+   "clip": "bb_dribble_walk",
+   "len": 1.74,
+   "note": "mocap dribble / move; scrubbed by the game"
+  },
+  "bb_dribble_low": {
+   "src": "cmu_dribble_low",
+   "clip": "bb_dribble_low",
+   "len": 1.17,
+   "note": "mocap dribble / move; scrubbed by the game"
   }
  },
  "sets": {
@@ -2750,6 +2850,19 @@
    ],
    "run": "adv_running",
    "walk": "adv_walking"
+  },
+  "sports_basketball": {
+   "_note": "v1.21 Calamity Sports basketball: CMU mocap (subjects 6 and 124). Shots are scrubbed so keys.contact lands on the release; dribble is scrubbed by the ball bounce.",
+   "jumpshot": [
+    "bb_jumpshot",
+    "bb_dribble_shot"
+   ],
+   "setshot": "bb_setshot",
+   "freethrow": "bb_freethrow",
+   "layup": "bb_layup",
+   "dribble": "bb_dribble_walk",
+   "dribble_low": "bb_dribble_low",
+   "crossover": "bb_crossover"
   }
  },
  "_rules": {

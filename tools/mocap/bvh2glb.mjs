@@ -27,7 +27,9 @@ const MAPS = {
     LeftCollar: 'LeftShoulder', LeftShoulder: 'LeftArm', LeftElbow: 'LeftForeArm', LeftWrist: 'LeftHand', '@end:LeftWrist': 'LeftHandMiddle1',
     RightCollar: 'RightShoulder', RightShoulder: 'RightArm', RightElbow: 'RightForeArm', RightWrist: 'RightHand', '@end:RightWrist': 'RightHandMiddle1',
     LeftHip: 'LeftUpLeg', LeftKnee: 'LeftLeg', LeftAnkle: 'LeftFoot', '@end:LeftAnkle': 'LeftToeBase',
-    RightHip: 'RightUpLeg', RightKnee: 'RightLeg', RightAnkle: 'RightFoot', '@end:RightAnkle': 'RightToeBase' }
+    RightHip: 'RightUpLeg', RightKnee: 'RightLeg', RightAnkle: 'RightFoot', '@end:RightAnkle': 'RightToeBase' },
+  // CMU Graphics Lab database, B. Hahne's MotionBuilder-friendly BVH release: already Mixamo-style except the chest
+  cmu: { Spine1: 'Spine2', '@end:Head': 'HeadTop_End' }
 };
 
 function load(file) { return new BVHLoader().parse(fs.readFileSync(file, 'utf8')); }
@@ -42,11 +44,13 @@ function rename(res, mapName) {
   const old = new Map(res.skeleton.bones.map(b => [b, b.name]));
   for (const [b, n] of ren) b.name = n;
   // tracks: keep hips position + every mapped joint's rotation
+  // every joint keeps its rotation (unmapped in-between joints like CMU's LowerBack still carry the chain); only the
+  // hips keep a position track
   res.clip.tracks = res.clip.tracks.filter(t => {
     const [bn, prop] = t.name.split('.'); const b = res.skeleton.bones.find(x => old.get(x) === bn);
-    if (!b || !ren.has(b)) return false;
-    if (prop === 'position' && ren.get(b) !== 'Hips') return false;
-    t.name = ren.get(b) + '.' + prop; return true;
+    if (!b) return false;
+    if (prop === 'position' && b !== res.skeleton.bones[0]) return false;
+    t.name = b.name + '.' + prop; return true;
   });
   // a Spine between Hips and Spine2 (the game reads spine->chest)
   const hips = res.skeleton.bones.find(b => b.name === 'Hips'), chest = res.skeleton.bones.find(b => b.name === 'Spine2');
@@ -68,7 +72,7 @@ function worldSampler(res) {
 
 function peaks(file) {
   const res = load(file), S = worldSampler(res), dt = 1 / 100, n = Math.floor(res.clip.duration / dt);
-  const w = { L: res.skeleton.bones.find(b => b.name === 'LeftWrist'), R: res.skeleton.bones.find(b => b.name === 'RightWrist') };
+  const w = { L: res.skeleton.bones.find(b => b.name === 'LeftWrist' || b.name === 'LeftHand'), R: res.skeleton.bones.find(b => b.name === 'RightWrist' || b.name === 'RightHand') };
   const sp = { L: [], R: [] }, prev = {}, v = new THREE.Vector3();
   for (let i = 0; i < n; i++) { S.at(i * dt); for (const s of ['L', 'R']) { w[s].getWorldPosition(v); sp[s].push(prev[s] ? v.distanceTo(prev[s]) / dt : 0); prev[s] = v.clone(); } }
   const out = {};
@@ -100,8 +104,13 @@ async function cut(file, outFile, name, t0, t1, fps = 30, mapName = 'arena', fac
     const rest = res.skeleton.bones.map(b => [b.position.clone(), b.quaternion.clone()]);
     const S = worldSampler({ skeleton: res.skeleton, clip }), J = n => res.skeleton.bones.find(b => b.name === n);
     const hand = J(handName), a = new THREE.Vector3(), b = new THREE.Vector3();
-    S.at(Math.max(0, faceAt - .03)); hand.getWorldPosition(a); S.at(Math.min(dur, faceAt + .03)); hand.getWorldPosition(b);
-    const shot = b.sub(a).setY(0).normalize();
+    let shot;
+    if (faceAt === 'hips') {   // the way the body faces on average over the cut (dribbles, idles, reactions)
+      const hipsB = res.skeleton.bones[0], acc = new THREE.Vector3(), q0 = new THREE.Quaternion(), f0 = new THREE.Vector3();
+      for (const sd of ['Left', 'Right']) { const t = J(sd + 'ToeBase'); if (t) f0.add(t.position.clone().setY(0)); } if (f0.lengthSq() < 1e-8) f0.set(0, 0, 1);
+      for (let k = 0; k <= 10; k++) { S.at(dur * k / 10); hipsB.getWorldQuaternion(q0); acc.add(f0.clone().normalize().applyQuaternion(q0).setY(0)); }
+      shot = acc.normalize();
+    } else { S.at(Math.max(0, faceAt - .03)); hand.getWorldPosition(a); S.at(Math.min(dur, faceAt + .03)); hand.getWorldPosition(b); shot = b.sub(a).setY(0).normalize(); }
     const fwd = new THREE.Vector3(); for (const sd of ['Left', 'Right']) { const t = J(sd + 'ToeBase'), f = J(sd + 'Foot'); if (t && f) fwd.add(t.position.clone().applyQuaternion(new THREE.Quaternion())); }
     fwd.setY(0); if (fwd.lengthSq() < 1e-8) fwd.set(0, 0, 1); fwd.normalize();
     const ang = Math.atan2(fwd.x, fwd.z) - Math.atan2(shot.x, shot.z), qy = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ang), q = new THREE.Quaternion(), v = new THREE.Vector3();
@@ -125,7 +134,15 @@ async function cut(file, outFile, name, t0, t1, fps = 30, mapName = 'arena', fac
   return { out: outFile, bytes: fs.statSync(outFile).size, frames: n, bones: res.skeleton.bones.map(b => b.name) };
 }
 
+// a coarse look at a take: every `step` s, hips height and both hands' heights (source units)
+function track(file, step = .1) {
+  const res = load(file), S = worldSampler(res), J = n => res.skeleton.bones.find(b => b.name === n), v = new THREE.Vector3(), rows = [];
+  const hips = res.skeleton.bones[0], L = J('LeftWrist') || J('LeftHand'), R = J('RightWrist') || J('RightHand'), fL = J('LeftAnkle') || J('LeftFoot');
+  for (let t = 0; t <= res.clip.duration; t += step) { S.at(t); rows.push([+t.toFixed(2), +hips.getWorldPosition(v).y.toFixed(1), +L.getWorldPosition(v).y.toFixed(1), +R.getWorldPosition(v).y.toFixed(1), +fL.getWorldPosition(v).y.toFixed(1)]); }
+  return { duration: +res.clip.duration.toFixed(2), cols: 't hips handL handR footL', rows };
+}
 const [cmd, ...a] = process.argv.slice(2);
-if (cmd === 'peaks') console.log(JSON.stringify(peaks(a[0])));
-else if (cmd === 'cut') console.log(JSON.stringify(await cut(a[0], a[1], a[2], +a[3], +a[4], +(a[5] || 30), a[6] || 'arena', a[7] != null ? +a[7] : null, a[8] || 'RightHand')));
+if (cmd === 'track') console.log(JSON.stringify(track(a[0], +(a[1] || .1))));
+else if (cmd === 'peaks') console.log(JSON.stringify(peaks(a[0])));
+else if (cmd === 'cut') console.log(JSON.stringify(await cut(a[0], a[1], a[2], +a[3], +a[4], +(a[5] || 30), a[6] || 'arena', a[7] == null ? null : a[7] === 'hips' ? 'hips' : +a[7], a[8] || 'RightHand')));
 else console.log('usage: peaks <in.bvh> | cut <in.bvh> <out.glb> <name> <t0> <t1> [fps] [map]');

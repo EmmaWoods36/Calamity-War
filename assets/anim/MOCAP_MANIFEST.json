@@ -165,6 +165,118 @@
    "set": "sports_tennis.backhand",
    "characters": "every rigged athlete in Calamity Sports tennis",
    "status": "integrated (v1.21): drives the swing, contact frame scrubbed onto the hit window"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/124/124_05.bvh",
+   "segment_s": [
+    2.2,
+    4.5
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_jumpshot.glb",
+   "library_clip": "bb_jumpshot",
+   "assigned_action": "jump shot (J hold & release); also dribble-into-shot",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.22)"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/124/124_03.bvh",
+   "segment_s": [
+    3.0,
+    5.2
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_setshot.glb",
+   "library_clip": "bb_setshot",
+   "assigned_action": "set shot (library, not wired yet)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "converted, in the library, not used yet"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/124/124_04.bvh",
+   "segment_s": [
+    3.2,
+    5.4
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_freethrow.glb",
+   "library_clip": "bb_freethrow",
+   "assigned_action": "free throw (library, not wired yet - no free throws in the rules)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "converted, in the library, not used yet"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/124/124_06.bvh",
+   "segment_s": [
+    1.6,
+    4.4
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_layup.glb",
+   "library_clip": "bb_layup",
+   "assigned_action": "layup (shot started near the rim)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.22)"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/006/06_15.bvh",
+   "segment_s": [
+    1.6,
+    3.6
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_dribble_shot.glb",
+   "library_clip": "bb_dribble_shot",
+   "assigned_action": "jump shot variant (picked in turn)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.22)"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/006/06_14.bvh",
+   "segment_s": [
+    0.3,
+    1.6
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_crossover.glb",
+   "library_clip": "bb_crossover",
+   "assigned_action": "crossover (library, not wired yet)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "converted, in the library, not used yet"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/006/06_02.bvh",
+   "segment_s": [
+    1.86,
+    3.6
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_dribble_walk.glb",
+   "library_clip": "bb_dribble_walk",
+   "assigned_action": "moving dribble, right hand (scrubbed by the ball bounce)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "integrated (v1.22)"
+  },
+  {
+   "source": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH release by B. Hahne via github.com/sfd158/cmu-mocap",
+   "original_file": "data/006/06_13.bvh",
+   "segment_s": [
+    10.42,
+    11.59
+   ],
+   "license": "free for any use incl. commercial; may not be resold as mocap data; credit requested",
+   "converted_file": "assets/anim/clips/basketball_mocap/bb_dribble_low.glb",
+   "library_clip": "bb_dribble_low",
+   "assigned_action": "low fast dribble (library, not wired yet)",
+   "characters": "every rigged athlete in Calamity Sports basketball",
+   "status": "converted, in the library, not used yet"
   }
  ],
  "pending": [
@@ -184,7 +296,7 @@
    "source": "CMU Graphics Lab Motion Capture Database, subject 6 (basketball)",
    "url": "https://mocap.cs.cmu.edu/search.php?maincat=4&subcat=1",
    "license": "free for any use incl. commercial; credit requested",
-   "status": "needs Amber: site did not respond to this session"
+   "status": "DONE for basketball (subjects 6 and 124) via the GitHub BVH mirror; CMU also has stretch / drink / laugh / happy / sad / shrug / boxing / kicks / referee signals for later"
   },
   {
    "source": "KinemIQ (ACCAD martial arts, 115 clips)",

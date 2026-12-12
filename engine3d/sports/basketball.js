@@ -21,6 +21,7 @@ import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
+import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 import { blockTex, textTex, pennant, bottle, towel, wallClock, exitSign, door, bench, sign } from './venue.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
@@ -361,7 +362,7 @@ function makePlayer(scene, id, side) {
 function loadRig(pl) {
   const e = glbEntry(pl.id);
   if (!e) { pl.ready = true; pl.noRig = true; pl.model.visible = true; return Promise.resolve(); }   // labelled below
-  return loadGLB(pl.id, e, 10).then(g => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); pl.ready = true; pl.model.visible = true; })
+  return Promise.all([loadGLB(pl.id, e, 10), preloadFor('sports_basketball').catch(() => {})]).then(([g]) => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); pl.bg = new AnimGraph(pl.model, 'sports_basketball', {}); pl.ready = true; pl.model.visible = true; })
     .catch(err => { console.error('[CWB] rig failed', pl.id, err); pl.ready = true; pl.noRig = true; pl.model.visible = true; });
 }
 function hideWeapons(pl) {
@@ -546,7 +547,7 @@ function beginShot(pl, opp) {
   pl.state = layup ? 'layup' : 'shoot';
 }
 function release(pl, opp, m, tooHard = false) {
-  const s = pl.shot; pl.shot = null; if (pl.side === 0) ctx.hud.meter(-1);
+  const s = pl.shot; pl.shot = null; pl.follow = { t0: ctx.t, state: s.layup ? 'layup' : 'jumpshot' }; if (pl.side === 0) ctx.hud.meter(-1);
   const b = ctx.ball; handWorld(pl, 'R', b.p); b.p.y = Math.max(b.p.y, pl.y + pl.H * (s.layup ? 1.05 : 1.12));
   const center = (s.win[0] + s.win[1]) / 2, half = (s.win[1] - s.win[0]) / 2, e = THREE.MathUtils.clamp((m - center) / (half * 2.2), -1.6, 1.6);
   // contest: how close the defender is, whether they're between shooter and hoop, and whether the hand is up
@@ -678,6 +679,25 @@ const CONTEST = lerpPose(POSES.stance, POSES.stance, 0); Object.assign(CONTEST, 
 const REACH = lerpPose(POSES.stance, POSES.stance, 0); Object.assign(REACH, { spine: [.35, 0, 0], uaR: [-1.5, 0, -.1], faR: [-.2, 0, 0], thL: [-.7, 0, .1], shL: [.9, 0, 0], hy: -.12 });
 const work = lerpPose(POSES.stance, POSES.stance, 0);
 
+function clipInfo(pl, state) { const g = pl.bg, id = g && g.set && g.set[state], cid = Array.isArray(id) ? id[((g.nth[state] || 0) + g.seed) % id.length] : id; return (cid && LIB.man.clips[cid]) || null; }
+function bballClip(pl, hasBall, spd) {
+  const s = pl.shot;
+  if (s) {   // gather -> rise -> release: the clip's release frame lands where the meter's sweet spot is
+    const st = s.layup ? 'layup' : 'jumpshot', C = clipInfo(pl, st), c = C && C.keys ? C.keys.contact : 1.2;
+    const sweet = (s.win[0] + s.win[1]) / 2 * s.fill;
+    return { state: st, time: c * Math.min(1.04, s.t / sweet) };
+  }
+  if (pl.follow) {   // follow-through: the rest of the clip after the release, at real speed
+    const C = clipInfo(pl, pl.follow.state), c = C && C.keys ? C.keys.contact : 1.2, dt = ctx.t - pl.follow.t0;
+    if (dt < .7) return { state: pl.follow.state, time: c + dt };
+    pl.follow = null;
+  }
+  if (hasBall && spd > .6 && (pl.dribHand || 'R') === 'R' && pl.y === 0) {   // two bounces per take; the ball rides the real hand
+    const C = clipInfo(pl, 'dribble'), len = (C && C.len) || 1.74;
+    return { state: 'dribble', time: (((pl.dribT || 0) % 2) / 2) * len, curl: 'open' };
+  }
+  return null;
+}
 function animate(pl) {
   const b = ctx.ball, hasBall = b.state === 'held' && b.holder === pl.side, spd = Math.hypot(pl.v.x, pl.v.z);
   let base;
@@ -709,6 +729,9 @@ function animate(pl) {
   pl.model.position.set(pl.p.x, pl.y, pl.p.z); pl.model.rotation.y = pl.yaw;
   pl.model.updateMatrixWorld(true);
   locomote(pl, !hasBall && !pl.shot && pl.state !== 'contest' && !(pl.reachT > 0) && !(ctx.phase === 'dead'));
+  // v1.21 mocap (CMU): shots scrubbed onto the release, the follow-through after it, the dribble scrubbed by the bounce
+  const mc = pl.bg && !pl.celebrating && pl.whoopsAt == null ? bballClip(pl, hasBall, spd) : null;
+  if (mc) pl.bg.update({ state: 'stand' }, 1 / 60, null, { state: mc.state, time: mc.time, curl: mc.curl || 'open' });
   pl.ring.position.set(pl.p.x, .012, pl.p.z); pl.ring.visible = hasBall; pl.ring.material.opacity = .55 + .3 * Math.sin(ctx.t * 6);
 }
 

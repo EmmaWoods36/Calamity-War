@@ -411,6 +411,7 @@ export class AnimGraph {
       P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose);
       // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
       if (c.C.root !== 'keep') { P.hipsOff.x = 0; P.hipsOff.z = 0; }
+      if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = poseFromRig(this.model, this.rigPose);
     const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
