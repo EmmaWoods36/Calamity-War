@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calamity War — v1.18</title>
+  <title>Calamity War — v1.19</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="menus-v101.css" />
   <link rel="stylesheet" href="menus-v107.css" />
   <link rel="stylesheet" href="sports-v108.css" />
+  <link rel="stylesheet" href="dance-v119.css" />
   <link rel="stylesheet" href="controls-v110.css" />
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,6 +39,7 @@
         <button data-action="pvp"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Battle Mode</span></button>
         <button data-action="training"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Training Mode</span></button>
         <button data-action="calamity-sports"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Sports</span></button>
+        <button data-action="dance-studio"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Dance Studio</span></button>
         <button data-action="gallery"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Gallery</span></button>
         <button data-action="options"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Settings</span></button>
       </nav>
@@ -79,6 +81,30 @@
     </div>
 
 
+    <!-- v1.19 Calamity Dance Studio: hub (Freestyle / Rhythm Game) -> setup (dancer, stage, song) -> studio -->
+    <div id="danceScreen" class="screen dance-screen">
+      <div id="danceRoot" class="cwd-stage"></div>
+      <div id="danceHub" class="cwd-panel">
+        <button class="back-btn" id="danceBack" type="button" data-dz="backMain">← Main Menu</button>
+        <div class="kicker" data-dz="kicker">MINI GAMES</div>
+        <h1 data-dz="title">Calamity Dance Studio</h1>
+        <div class="cwd-modes">
+          <button type="button" class="cwd-modecard" id="danceFreestyle"><span class="ic">💃</span><strong data-dz="freestyle">Freestyle</strong><em data-dz="freestyleCopy"></em></button>
+          <button type="button" class="cwd-modecard soon" id="danceRhythm" aria-disabled="true"><span class="ic">🎵</span><strong data-dz="rhythm">Rhythm Game</strong><em data-dz="rhythmCopy"></em></button>
+        </div>
+      </div>
+      <div id="danceSetup" class="cwd-panel hidden">
+        <button class="back-btn" id="danceSetupBack" type="button" data-dz="backHub">← Dance Studio</button>
+        <div class="kicker" data-dz="freestyle">FREESTYLE</div>
+        <div class="cwd-steps"><button type="button" data-step="0" class="on" data-dz="step1">1 · Dancer</button><button type="button" data-step="1" data-dz="step2">2 · Stage</button><button type="button" data-step="2" data-dz="step3">3 · Music</button></div>
+        <div class="cwd-step" data-step="0"><div class="cwd-grid" id="danceChars"></div></div>
+        <div class="cwd-step hidden" data-step="1"><div class="cwd-grid stages" id="danceStages"></div></div>
+        <div class="cwd-step hidden" data-step="2"><div class="cwd-songs" id="danceSongs"></div>
+          <label class="cwd-own"><span data-dz="ownSong">Play my own song file</span><input type="file" id="danceOwnSong" accept="audio/*"></label></div>
+        <div class="cwd-summary" id="danceSummary"></div>
+        <div class="cwb-setup-acts"><button id="danceStart" type="button" class="primary-wide" data-dz="start">Start Dancing</button></div>
+      </div>
+    </div>
     <div id="basketballScreen" class="screen basketball-screen">
       <div id="basketballRoot" class="cwb-stage"></div>
       <div id="basketballSetup" class="cwb-setup">

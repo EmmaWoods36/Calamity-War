@@ -7,6 +7,7 @@
     loadGame: document.getElementById('loadGameScreen'),
     calamitySports: document.getElementById('calamitySportsScreen'),
     basketball: document.getElementById('basketballScreen'),
+    dance: document.getElementById('danceScreen'),
     worldMap: document.getElementById('worldMapScreen'),
     battleCharacters: document.getElementById('battleCharacterScreen'),
     stageSelect: document.getElementById('stageSelectScreen'),
@@ -834,6 +835,16 @@
   Object.assign(LOCALIZATION.japanese, { tnTitle: 'バッジ試験・テニス', tnSub: '{a} 対 {b}', tnProto: '仮ルール：7点先取のタイブレーク、2点差（ストーリールールは確認中）', tnRules: 'バッジ試験の試合。仮ルール：7点先取のタイブレーク、2点差。対角のサービスボックスへサーブ。フォールト2回で失点。2バウンド前に相手コートへ返すこと。',
     tnControls: 'WASD 移動・Shift ダッシュ・J ボールが来たらスイング（A / D で狙う）・K ロブ・サーブ：J でトス、頂点でもう一度 J', tnServe: '{name}のサーブ', tnFault: 'フォールト', tnDouble: 'ダブルフォールト', tnOut: 'アウト', tnNet: 'ネット', tnAce: 'エース！', tnWinner: 'ウィナー！', tnPoint: '{name}のポイント', tnPerfect: 'パーフェクト', tnWhiff: '空振り', tnWins: '{name} 試験突破', tnMatchPoint: 'マッチポイント' });
   // v1.16 Calamity Soccer (prototype) - Badge Trials 3v3, Chapter 44
+  // v1.19 Calamity Dance Studio
+  Object.assign(LOCALIZATION.english, { danceStudio: 'Calamity Dance Studio', dzFreestyle: 'Freestyle', dzFreestyleCopy: 'Pick a dancer, a battle stage and a song, then mix any of the dance moves live. Your camera, your speed.',
+    dzRhythm: 'Rhythm Game', dzRhythmCopy: 'Coming soon: waiting on Aaron\'s design and songs.', dzStep1: '1 · Dancer', dzStep2: '2 · Stage', dzStep3: '3 · Music', dzOwnSong: 'Play my own song file', dzStart: 'Start Dancing',
+    dzNoMusic: 'No music', dzSongsSoon: 'Aaron\'s song list will appear here. Until then: no music, or play a song file from your device.', dzBackHub: '← Dance Studio', dzBackMain: '← Main Menu', dzMiniGames: 'MINI GAMES' });
+  Object.assign(LOCALIZATION.spanish, { danceStudio: 'Estudio de Baile Calamity', dzFreestyle: 'Estilo libre', dzFreestyleCopy: 'Elige bailarín, escenario de batalla y canción, y mezcla los pasos en vivo. Tu cámara, tu velocidad.',
+    dzRhythm: 'Juego de ritmo', dzRhythmCopy: 'Próximamente: a la espera del diseño y las canciones de Aaron.', dzStep1: '1 · Bailarín', dzStep2: '2 · Escenario', dzStep3: '3 · Música', dzOwnSong: 'Usar mi propia canción', dzStart: 'A bailar',
+    dzNoMusic: 'Sin música', dzSongsSoon: 'Aquí aparecerá la lista de canciones de Aaron. Mientras tanto: sin música o una canción de tu dispositivo.', dzBackHub: '← Estudio de Baile', dzBackMain: '← Menú principal', dzMiniGames: 'MINIJUEGOS' });
+  Object.assign(LOCALIZATION.japanese, { danceStudio: 'カラミティ・ダンススタジオ', dzFreestyle: 'フリースタイル', dzFreestyleCopy: 'ダンサー、バトルステージ、曲を選んで、ダンスをライブでミックス。カメラも速さも自由。',
+    dzRhythm: 'リズムゲーム', dzRhythmCopy: '準備中：Aaronのデザインと曲を待っています。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
+    dzNoMusic: '音楽なし', dzSongsSoon: 'ここにAaronの曲リストが入ります。それまでは音楽なし、または端末の曲ファイルを使えます。', dzBackHub: '← ダンススタジオ', dzBackMain: '← メインメニュー', dzMiniGames: 'ミニゲーム' });
   // v1.17 crowd on/off (sports setup): presentation only
   Object.assign(LOCALIZATION.english, { spCrowd: 'CROWD', bbTooHard: 'TOO HARD!', spCrowdOn: 'On', spCrowdOff: 'Off', spCrowdNoteOn: 'Spectators, cheers and a gasp when something breaks.', spCrowdNoteOff: 'A quiet gym: just the ball, the sneakers and the room.' });
   Object.assign(LOCALIZATION.spanish, { spCrowd: 'PÚBLICO', bbTooHard: '¡DEMASIADO FUERTE!', spCrowdOn: 'Sí', spCrowdOff: 'No', spCrowdNoteOn: 'Espectadores, ovaciones y un grito ahogado cuando algo se rompe.', spCrowdNoteOff: 'Un gimnasio en silencio: solo el balón, las zapatillas y el eco.' });
@@ -956,7 +967,7 @@
     document.documentElement.lang = LANG_TAGS[lang] || 'en';
 
     const actionLabels = {
-      story: t('storyMode'), 'world-map': t('worldMap'), 'load-game': t('loadGame'), tournament: t('tournament'), pvp: t('battleMode'), training: t('trainingMode'), 'calamity-sports': t('calamitySports'), gallery: t('gallery'), options: t('settings'),
+      story: t('storyMode'), 'world-map': t('worldMap'), 'load-game': t('loadGame'), tournament: t('tournament'), pvp: t('battleMode'), training: t('trainingMode'), 'calamity-sports': t('calamitySports'), 'dance-studio': t('danceStudio'), gallery: t('gallery'), options: t('settings'),
       'gallery-characters': t('characters'), 'gallery-stages': t('stages'), 'gallery-cutscenes': t('cutScenes'), 'gallery-extras': t('extras')
     };
     decorateMainMenuButtons();
@@ -1592,12 +1603,13 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.18';
+  const CW_BUILD = 'v1.19';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
     document.body.classList.toggle('cw-show-build', name === 'main' || name === 'options');
     if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
+    if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
     clearReadyCountdown();
     if (name !== 'fight') hideMatchOverPopup();
     Object.values(screens).forEach(s => s.classList.remove('active'));
@@ -3783,6 +3795,66 @@
     document.getElementById('bbStart').focus();
   }
 
+  // ------------------------------------------------------------------ v1.19 Calamity Dance Studio
+  // Hub (Freestyle playable; Rhythm Game labelled as waiting on Aaron) -> setup on cards, not drop-downs (dancer from the
+  // rigged roster with the select-screen art, a battle stage, a song) -> engine3d/dance/studio.js
+  const dz = { dancer: null, stage: null, song: null, own: null, songs: null };
+  function dzText() {
+    document.querySelectorAll('#danceScreen [data-dz]').forEach(e => { const k = e.dataset.dz, map = { kicker: 'dzMiniGames', title: 'danceStudio', freestyle: 'dzFreestyle', freestyleCopy: 'dzFreestyleCopy', rhythm: 'dzRhythm', rhythmCopy: 'dzRhythmCopy',
+      step1: 'dzStep1', step2: 'dzStep2', step3: 'dzStep3', ownSong: 'dzOwnSong', start: 'dzStart', backHub: 'dzBackHub', backMain: 'dzBackMain' }; if (map[k]) e.textContent = t(map[k]); });
+  }
+  function showDanceHub() {
+    dzText(); showScreen('dance');
+    document.getElementById('danceHub').classList.remove('hidden'); document.getElementById('danceSetup').classList.add('hidden'); document.getElementById('danceRoot').innerHTML = '';
+    document.getElementById('danceFreestyle').focus();
+  }
+  function dzStep(n) {
+    document.querySelectorAll('#danceSetup .cwd-steps button').forEach(b => b.classList.toggle('on', +b.dataset.step === n));
+    document.querySelectorAll('#danceSetup .cwd-step').forEach(b => b.classList.toggle('hidden', +b.dataset.step !== n));
+    dzSummary();
+  }
+  function dzSummary() {
+    const nm = dz.dancer ? (characters[dz.dancer] || {}).name || dz.dancer : '—', st = dz.stage ? (stageOptions.find(x => x.id === dz.stage) || {}).name : '—';
+    document.getElementById('danceSummary').textContent = `${t('dzStep1').replace(/^1\s*[·・]\s*/, '')}: ${nm}  ·  ${t('dzStep2').replace(/^2\s*[·・]\s*/, '')}: ${st}  ·  ♪ ${dz.song ? dz.song.title : t('dzNoMusic')}`;
+    document.getElementById('danceStart').disabled = !(dz.dancer && dz.stage);
+  }
+  function openDanceSetup() {
+    dzText();
+    document.getElementById('danceHub').classList.add('hidden'); document.getElementById('danceSetup').classList.remove('hidden');
+    const chars = document.getElementById('danceChars');
+    chars.innerHTML = SPORTS_RIGGED.filter(id => characters[id]).map(id => `<button type="button" class="cwd-card${dz.dancer === id ? ' on' : ''}" data-id="${id}" style="background-image:url('${selectCardSrc(id)}')"><b>${characters[id].name}</b></button>`).join('');
+    chars.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move'); dz.dancer = b.dataset.id; chars.querySelectorAll('.cwd-card').forEach(x => x.classList.toggle('on', x === b)); dzStep(1); });
+    const stages = document.getElementById('danceStages');
+    stages.innerHTML = stageOptions.filter(o => assets[o.id]).map(o => `<button type="button" class="cwd-card${dz.stage === o.id ? ' on' : ''}" data-id="${o.id}" style="background-image:url('${assets[o.id]}')"><b>${o.name}</b></button>`).join('');
+    stages.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move'); dz.stage = b.dataset.id; stages.querySelectorAll('.cwd-card').forEach(x => x.classList.toggle('on', x === b)); dzStep(2); });
+    const songs = document.getElementById('danceSongs');
+    const drawSongs = () => {
+      const list = (dz.songs || []).map((sg, i) => `<button type="button" data-i="${i}" class="${dz.song && dz.song.url === './assets/dance/' + sg.file ? 'on' : ''}">♪ ${sg.title}${sg.artist ? ' — ' + sg.artist : ''}</button>`).join('');
+      songs.innerHTML = `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own ? `<button type="button" data-i="own" class="${dz.song === dz.own ? 'on' : ''}">♪ ${dz.own.title}</button>` : ''}`;
+      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: dz.songs[+i].title, url: './assets/dance/' + dz.songs[+i].file }; drawSongs(); dzSummary(); });
+    };
+    if (!dz.songs) fetch('./assets/dance/songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { songs: [] }).catch(() => ({ songs: [] })).then(j => { dz.songs = (j.songs || []).filter(x => x && x.file && x.title); drawSongs(); });
+    drawSongs();
+    document.getElementById('danceOwnSong').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (dz.own && dz.own.url) URL.revokeObjectURL(dz.own.url); dz.own = { title: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }; dz.song = dz.own; drawSongs(); dzSummary(); };
+    dzStep(dz.dancer ? (dz.stage ? 2 : 1) : 0);
+  }
+  function startDance() {
+    if (!dz.dancer || !dz.stage) return;
+    document.getElementById('danceSetup').classList.add('hidden');
+    const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
+    import('./engine3d/dance/studio.js').then(m => {
+      if (state.screen !== 'dance') return;
+      m.start(root, { dancer: dz.dancer, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
+        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); } });
+      state.dance = m;
+    }).catch(err => { console.error('[dance]', err); openDanceSetup(); });
+  }
+  document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); openDanceSetup(); });
+  document.getElementById('danceBack')?.addEventListener('click', () => showScreen('main'));
+  document.getElementById('danceSetupBack')?.addEventListener('click', () => showDanceHub());
+  document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });
+  document.querySelectorAll('#danceSetup .cwd-steps button').forEach(b => b.addEventListener('click', () => dzStep(+b.dataset.step)));
+
   function showSportsPlaceholder(kind) {
     const msg = document.getElementById('sportsPlaceholderMessage');
     if (!msg) return;
@@ -3805,6 +3877,7 @@
       if (action === 'pvp') { refreshDifficultyUI(); renderBattleModeSetup(); showScreen('pvp'); }
       if (action === 'tournament') beginTournamentCharacterSelect();
       if (action === 'calamity-sports') showCalamitySports();
+      if (action === 'dance-studio') showDanceHub();
       if (action === 'sports-basketball') openBasketball();
       if (action === 'sports-tennis') openBasketball('tennis');
       if (action === 'scoreboards') window.CWBoards && window.CWBoards.show('basketball');

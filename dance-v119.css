@@ -1,0 +1,52 @@
+/* v1.19 Calamity Dance Studio */
+.dance-screen { background: radial-gradient(ellipse at 50% 30%, #2a0d2a 0%, #0b0610 70%); }
+.dance-screen .cwd-stage { position: absolute; inset: 0; overflow: hidden; }
+.dance-screen .cwd-stage canvas { display: block; }
+.cwd-panel { position: absolute; inset: 0; overflow: auto; padding: 72px 5vw 40px; z-index: 3; color: #f2ebe0; }
+.cwd-panel.hidden, .cwd-step.hidden { display: none; }
+.cwd-panel h1 { font: 700 clamp(28px, 5vw, 56px) Cinzel, Georgia, serif; margin: 4px 0 24px; color: #ffe3b0; }
+.cwd-panel .kicker { font: 700 12px Cinzel, Georgia, serif; letter-spacing: .3em; color: #ff6ac8; }
+.cwd-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; max-width: 900px; }
+.cwd-modecard { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 22px; min-height: 170px; border: 1px solid rgba(255, 106, 200, .5); background: linear-gradient(160deg, rgba(60, 14, 56, .85), rgba(12, 6, 18, .9)); color: #f2ebe0; cursor: pointer; border-radius: 6px; }
+.cwd-modecard .ic { font-size: 34px; } .cwd-modecard strong { font: 700 22px Cinzel, Georgia, serif; } .cwd-modecard em { font: 14px/1.45 system-ui, sans-serif; font-style: normal; opacity: .85; }
+.cwd-modecard:hover, .cwd-modecard:focus-visible { border-color: #ffd56a; box-shadow: 0 0 18px rgba(255, 106, 200, .45); outline: none; }
+.cwd-modecard.soon { opacity: .6; cursor: default; border-style: dashed; }
+.cwd-steps { display: flex; gap: 8px; margin: 10px 0 16px; flex-wrap: wrap; }
+.cwd-steps button { padding: 8px 16px; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .7); color: #e8dcc6; font: 700 14px Cinzel, Georgia, serif; cursor: pointer; }
+.cwd-steps button.on { background: linear-gradient(180deg, #5b0f2f, #2a0718); border-color: #ff6ac8; color: #fff; }
+.cwd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.cwd-grid.stages { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.cwd-card { position: relative; aspect-ratio: 2 / 3; border: 2px solid rgba(201, 162, 74, .5); background: #111 center / cover no-repeat; cursor: pointer; border-radius: 4px; overflow: hidden; padding: 0; }
+.cwd-grid.stages .cwd-card { aspect-ratio: 16 / 9; }
+.cwd-card b { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 6px; font: 700 13px Cinzel, Georgia, serif; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); text-align: center; }
+.cwd-card.on { border-color: #ff6ac8; box-shadow: 0 0 14px rgba(255, 106, 200, .7); transform: translateY(-2px); }
+.cwd-card:focus-visible { outline: 2px solid #ffd56a; }
+.cwd-songs { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.cwd-songs button { text-align: left; padding: 10px 14px; border: 1px solid rgba(233, 201, 138, .4); background: rgba(10, 8, 12, .7); color: #f2ebe0; font: 15px system-ui, sans-serif; cursor: pointer; }
+.cwd-songs button.on { border-color: #ff6ac8; background: rgba(91, 15, 47, .7); }
+.cwd-songs p { opacity: .75; font: 14px/1.5 system-ui, sans-serif; margin: 4px 0 10px; }
+.cwd-own { display: inline-flex; gap: 10px; align-items: center; margin-top: 14px; font: 14px system-ui, sans-serif; color: #e9c98a; }
+.cwd-summary { margin: 18px 0 8px; font: 15px system-ui, sans-serif; color: #e8dcc6; }
+/* in-studio overlay */
+.cwd-ui { position: absolute; inset: 0; pointer-events: none; z-index: 4; color: #fff; font: 14px system-ui, sans-serif; }
+.cwd-ui.hidden { display: none; }
+.cwd-ui > * { pointer-events: auto; }
+.cwd-top { position: absolute; left: 16px; top: 12px; right: 260px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; text-shadow: 0 2px 6px #000; pointer-events: none; }
+.cwd-title { font: 700 20px Cinzel, Georgia, serif; color: #ffe3b0; } .cwd-mode { font: 700 12px Cinzel, Georgia, serif; letter-spacing: .2em; color: #ff8ad6; }
+.cwd-status { width: 100%; font: 700 18px system-ui, sans-serif; } .cwd-status small { font: 700 11px system-ui; letter-spacing: .2em; color: #ffb1e4; margin-right: 6px; }
+.cwd-song { font-size: 13px; opacity: .85; }
+.cwd-side { position: absolute; right: 10px; top: 10px; bottom: 78px; width: 236px; overflow: auto; background: rgba(8, 4, 12, .72); border: 1px solid rgba(255, 106, 200, .35); border-radius: 6px; padding: 8px; }
+.cwd-side h3 { margin: 2px 4px 6px; font: 700 13px Cinzel, Georgia, serif; color: #ffd56a; }
+.cwd-grp { margin: 8px 4px 4px; font: 700 11px system-ui; letter-spacing: .18em; color: #ff8ad6; text-transform: uppercase; }
+.cwd-dances button { display: block; width: 100%; text-align: left; margin: 2px 0; padding: 6px 8px; border: 1px solid transparent; background: rgba(255, 255, 255, .05); color: #f2ebe0; cursor: pointer; border-radius: 3px; font: 14px system-ui, sans-serif; }
+.cwd-dances button i { display: inline-block; width: 18px; font-style: normal; color: #ffd56a; font-weight: 700; }
+.cwd-dances button:hover { background: rgba(255, 106, 200, .18); } .cwd-dances button.on { border-color: #ff6ac8; background: rgba(255, 106, 200, .3); }
+.cwd-bar { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 8px 12px; background: rgba(8, 4, 12, .78); border: 1px solid rgba(255, 106, 200, .35); border-radius: 6px; }
+.cwd-bar label { display: inline-flex; align-items: center; gap: 6px; } .cwd-bar input[type=range] { width: 110px; }
+.cwd-cams { display: inline-flex; gap: 4px; align-items: center; } .cwd-cams span { margin-right: 4px; opacity: .8; }
+.cwd-bar button { padding: 5px 10px; border: 1px solid rgba(233, 201, 138, .45); background: rgba(20, 10, 22, .8); color: #f2ebe0; cursor: pointer; border-radius: 3px; font: 13px system-ui, sans-serif; }
+.cwd-bar button.on { border-color: #ff6ac8; background: #5b0f2f; }
+.cwd-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+.cwd-keys { position: absolute; left: 16px; bottom: 66px; font-size: 12px; opacity: .7; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.cwd-show { position: absolute; right: 12px; top: 12px; z-index: 3; padding: 6px 10px; border: 1px solid rgba(255, 106, 200, .5); background: rgba(8, 4, 12, .7); color: #fff; cursor: pointer; }
+@media (max-width: 760px) { .cwd-side { top: auto; bottom: 120px; height: 34vh; width: auto; left: 10px; } .cwd-top { right: 16px; } .cwd-keys { display: none; } }
