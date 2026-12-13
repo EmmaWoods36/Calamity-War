@@ -1794,6 +1794,7 @@ function updateModels(dt) {
         if (rig.sheathed) for (const o of rig.sheathed) o.visible = !out;   // v1.28 the sword leaves the sheath while drawn
       }
       if (rig.gun) { const gm = mv || (f.state === 'rushing' ? f.moves[f.move] : null); rig.gun.visible = !!(gm && gm.gun); }
+      if (rig.dual && f.state !== 'intro' && f.state !== 'ko') { if (rig.drawnBlade) rig.drawnBlade.visible = true; if (rig.sheathed) for (const o of rig.sheathed) o.visible = false; if (rig.gun) rig.gun.visible = true; }   // Awar: both weapons out
       // v1.17 option for hand-held blades (Nico, Amber's choice pending): unarmed stance, blades out only for the moves that use them
       // v1.22 (Amber): Nico's blades are retractable - he punches and kicks bare-handed and the blades snap out of the grip
       // only for the moves that use them (startup), then slide back in
