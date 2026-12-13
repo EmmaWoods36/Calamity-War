@@ -410,7 +410,7 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
+  const sim = new Sim({ story: !!cfg.story, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
@@ -454,6 +454,7 @@ function start(cfg) {
   const eachGLB = fn => sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { const gid = glbId(f); const e = devGLB(gid) || glbEntry(gid); if (e) fn(s, i, f, e, gid); }));
   if (meshReadyFlag) eachGLB((s, i, f, e, gid) => { const g = glbNow(gid, e); if (g) { attachBody(s, i, f, g, e, gid); attachedNow++; } });
   if (attachedNow) { try { renderer.compile(scene, camera); } catch (err) { /* compiles on first draw instead */ } }   // shaders now, not at FIGHT
+  try { fx.prewarm(renderer, camera); } catch (err) { console.warn('[fx] prewarm', err); }   // v1.27.16 every effect's shader too
   meshIndexReady.then(() => eachGLB((s, i, f, e, gid) => {
     if (models[s][i].userData.glbBase) return;
     loadGLB(gid, e, i === 0 ? 9 : 6).then(g => { if (ctx === thisCtx) attachBody(s, i, f, g, e, gid); })
