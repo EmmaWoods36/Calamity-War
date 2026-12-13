@@ -33,6 +33,8 @@ const BIOMES = {
   ruinedLab:     { floor: [.3, .80, .7, .93], kind: 'stone', props: 'ruinedLab', light: 'lab', foot: 'dust' },
   village:       { floor: [.3, .78, .7, .92], kind: 'earth', props: 'village', light: 'dusk', foot: 'dust' },
   dojo:          { floor: [.25, .83, .75, .97], kind: 'earth', props: 'manor', light: 'day', foot: 'dust' },
+  // v1.27.21 Aaron: Badge Trials final tournament arena (his art is the backdrop; the floor is a drawn arena, not the painting)
+  tournament:    { floor: [.35, .62, .65, .70], kind: 'polished', detail: 'arena', props: 'arena', light: 'arena', foot: 'dust' },
 };
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
@@ -48,6 +50,7 @@ const LIGHTS = {
   purpleTorch: { key: '#c8a0ff', keyI: .9, hemiI: .55, rimA: '#a050ff', rimB: '#d080ff', torch: '#a64dff' },
   lab:         { key: '#c8b0ff', keyI: 1.0, hemiI: .6, rimA: '#9a5aff', rimB: '#5ac8ff', torch: '#b06aff', flicker: true },
   dusk:        { key: '#ffc090', keyI: 1.5, hemiI: .8, rimA: '#ff9a5a', rimB: '#8aa0ff', torch: '#ffb060' },
+  arena:       { key: '#f4ecff', keyI: 2.5, hemiI: 1.05, rimA: '#9a4aff', rimB: '#ffd27a', torch: '#b46aff' },
   generic:     { key: '#fff0dc', keyI: 2.3, hemiI: 1.1, rimA: '#7aa8ff', rimB: '#ff7a5a' },
 };
 const FOOT = { // footstep / landing material
@@ -202,6 +205,27 @@ function grateOverlay(c) {
   g.fillStyle = 'rgba(200,200,220,.25)'; for (let x = S / 8; x < S; x += S / 4) for (let y = S / 8; y < S; y += S / 4) for (const [dx, dy] of [[-48, -48], [48, -48], [-48, 48], [48, 48]]) { g.beginPath(); g.arc(x + dx, y + dy, 3, 0, 6.28); g.fill(); }
   return c;
 }
+function arenaFloorCanvas() {   // dark violet competition panels with fine seams (tiles about 1.4 m)
+  const S = 256, c = canvas(S), g = c.getContext('2d');
+  g.fillStyle = '#2a1d4a'; g.fillRect(0, 0, S, S);
+  const gr = g.createLinearGradient(0, 0, S, S); gr.addColorStop(0, 'rgba(120,80,200,.18)'); gr.addColorStop(1, 'rgba(20,10,40,.2)'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.strokeStyle = 'rgba(10,6,22,.75)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, S - 3, S - 3);
+  g.strokeStyle = 'rgba(190,150,255,.12)'; g.lineWidth = 1; g.strokeRect(5, 5, S - 10, S - 10);
+  return c;
+}
+function arenaEmblemCanvas() {   // gold rings and an eight-point compass star at centre ring (Badge Trials floor)
+  const S = 1024, c = canvas(S), g = c.getContext('2d'), h = S / 2;
+  const gold = '#e2b34a';
+  g.strokeStyle = gold; g.shadowColor = 'rgba(255,200,90,.6)'; g.shadowBlur = 8;
+  for (const [r, w] of [[.96, 10], [.9, 4], [.62, 8], [.56, 3], [.2, 6]]) { g.lineWidth = w; g.beginPath(); g.arc(h, h, r * h, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = gold;
+  const star = (n, R, r, rot) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; g.lineTo(h + Math.cos(a) * rr, h + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+  g.globalAlpha = .55; star(8, h * .54, h * .09, -Math.PI / 2 + Math.PI / 8); g.globalAlpha = .95; star(4, h * .86, h * .08, -Math.PI / 2);
+  g.fillStyle = '#2a1d4a'; g.beginPath(); g.arc(h, h, h * .12, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = gold; g.lineWidth = 5; g.beginPath(); g.arc(h, h, h * .12, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.lineWidth = i % 4 ? 2 : 4; g.beginPath(); g.moveTo(h + Math.cos(a) * h * .9, h + Math.sin(a) * h * .9); g.lineTo(h + Math.cos(a) * h * (i % 4 ? .87 : .83), h + Math.sin(a) * h * (i % 4 ? .87 : .83)); g.stroke(); }
+  return c;
+}
 function puddleRough(S = 256) { // roughness map: dark = glossy puddles, light = rough stone
   const c = canvas(S), g = c.getContext('2d'); g.fillStyle = '#d0d0d0'; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 40; i++) { const x = Math.random() * S, y = Math.random() * S, r = 6 + Math.random() * 34; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(70,70,70,.9)'); gr.addColorStop(1, 'rgba(70,70,70,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * (.5 + Math.random() * .5), Math.random() * 3, 0, 6.28); g.fill(); }
@@ -276,7 +300,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   };
 
   // ---- materials that get tinted once the painting loads
-  const floorMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: biome.kind === 'wet' ? .6 : biome.kind === 'metal' ? .6 : .9, metalness: biome.kind === 'metal' ? .25 : biome.kind === 'wet' ? .08 : .04, envMapIntensity: biome.kind === 'wet' ? .9 : biome.kind === 'metal' ? .2 : .35 });
+  const floorMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: biome.kind === 'polished' ? .32 : biome.kind === 'wet' ? .6 : biome.kind === 'metal' ? .6 : .9, metalness: biome.kind === 'polished' ? .15 : biome.kind === 'metal' ? .25 : biome.kind === 'wet' ? .08 : .04, envMapIntensity: biome.kind === 'polished' ? 1.0 : biome.kind === 'wet' ? .9 : biome.kind === 'metal' ? .2 : .35 });
   if (biome.kind === 'wet') floorMat.roughnessMap = puddleRough();
   const stoneMat = new THREE.MeshStandardMaterial({ color: '#4a443c', roughness: .88 });
   const woodMat = new THREE.MeshStandardMaterial({ color: '#5a3e26', roughness: .8 });
@@ -475,6 +499,23 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     corridor() { wallRing(24, 9); around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); curb(ARENA_R + .35); },
     courtyard() { wallRing(26, 8); around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
     hall() { wallRing(22, 12); around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
+    arena() {
+      // Badge Trials final: gold emblem on the competition floor, a glowing purple barrier ring, banners and spotlights
+      const em = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + .6, 96), new THREE.MeshStandardMaterial({ map: tex(arenaEmblemCanvas()), transparent: true, depthWrite: false, roughness: .3, metalness: .5, emissive: '#5a3a10', emissiveIntensity: .35 }));
+      em.material.emissiveMap = em.material.map; em.rotation.x = -Math.PI / 2; em.position.y = .012; em.receiveShadow = true; em.renderOrder = 2; group.add(em);
+      const R = ARENA_R + 3.2, n = 36, panelMat = new THREE.MeshStandardMaterial({ color: '#1c1630', roughness: .35, metalness: .6 });
+      const glowMat = new THREE.MeshBasicMaterial({ color: '#b46aff', toneMapped: false });
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R;
+        const p = new THREE.Mesh(new THREE.BoxGeometry(2 * Math.PI * R / n - .08, 1.15, .14), panelMat); p.position.set(x, .575, z); p.rotation.y = -a + Math.PI / 2; p.castShadow = true; p.receiveShadow = true; group.add(p);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.3, .2), metalMat); post.position.set(Math.cos(a + Math.PI / n) * R, .65, Math.sin(a + Math.PI / n) * R); group.add(post);
+      }
+      for (const y of [.08, 1.12]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R - .09, .035, 6, 160), glowMat); t.rotation.x = Math.PI / 2; t.position.y = y; group.add(t); }
+      const floorGlow = new THREE.Mesh(new THREE.RingGeometry(R - .4, R - .12, 160), new THREE.MeshBasicMaterial({ color: '#8a3aff', transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .015; group.add(floorGlow);
+      around(8, 19, 20, 0).forEach(([x, z], i) => banner(x, z, 9, i % 2 ? '#4a1e8a' : '#2e1460'));
+      around(6, 15, 15, 0).forEach(([x, z], i) => lantern(x, z, 4.2, '#c89aff', i % 2 === 0));
+    },
     plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); curb(ARENA_R + .35); },
     academy() {
       const tgt = new THREE.MeshStandardMaterial({ map: targetCanvas(), roughness: .8 });
@@ -544,8 +585,9 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     // floor: the painting's own ground (deck stages get planks in the deck's wood colour)
     let fc;
     if (biome.kind === 'deck') { const g = canvas(4); g.getContext('2d').drawImage(tex0.image, tex0.image.width * .3, tex0.image.height * .7, tex0.image.width * .4, tex0.image.height * .1, 0, 0, 4, 4); const p = g.getContext('2d').getImageData(1, 1, 1, 1).data; fc = plankCanvas(`rgb(${p[0]},${p[1]},${p[2]})`); }
+    else if (biome.detail === 'arena') fc = arenaFloorCanvas();
     else { fc = floorFromPainting(tex0.image, biome.floor); if (biome.kind === 'metal') grateOverlay(fc); if (biome.detail === 'dirt') dirtDetail(fc, hash(stageId || 'x') % 9999 + 1); if (biome.detail === 'ashlar') ashlarDetail(fc, hash(stageId || 'x') % 9999 + 1, false); if (biome.detail === 'ruinSlabs') ashlarDetail(fc, hash(stageId || 'x') % 9999 + 1, true); if (biome.detail === 'forestFloor') forestFloorDetail(fc, hash(stageId || 'x') % 9999 + 3); }
-    const rep = biome.detail === 'ashlar' || biome.detail === 'ruinSlabs' ? 9 : biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;   // slabs about 1 m
+    const rep = biome.detail === 'arena' ? 50 : biome.detail === 'ashlar' || biome.detail === 'ruinSlabs' ? 9 : biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;   // slabs about 1 m
     if (biome.wear) { const wm = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + 7, 48), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wearOverlay(biome.wear, hash(stageId || 'x') % 999 + 1)), transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
       wm.material.map.colorSpace = THREE.SRGBColorSpace; wm.rotation.x = -Math.PI / 2; wm.position.y = .005; wm.receiveShadow = true; wm.renderOrder = 1; group.add(wm); }
     floorMat.map = tex(fc, rep, rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;

@@ -11,7 +11,14 @@
   "headScale": 0.8,
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "glbV2": "rai/rai_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "rai/rai_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsForms": {
+   "darkImpulse": "rai/rai_dark_impulse_sports.glb",
+   "overflow1": "rai/rai_overflow1_sports.glb"
+  }
  },
  "nico": {
   "enabled": true,
@@ -21,7 +28,10 @@
   "headScale": 0.73,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "nico/nico_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "nico/nico_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "adrian": {
   "enabled": true,
@@ -32,7 +42,13 @@
    "elementalBlack": "adrian/adrian_elemental_black.glb"
   },
   "glbV2": "adrian/adrian_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "adrian/adrian_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsForms": {
+   "elementalBlack": "adrian/adrian_elemental_black_sports.glb"
+  }
  },
  "shanti": {
   "enabled": true,
@@ -42,7 +58,10 @@
   "headScale": 0.85,
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "glbV2": "shanti/shanti_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "shanti/shanti_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "akila": {
   "enabled": true,
@@ -54,7 +73,10 @@
   "glbV2": "akila/akila_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "girth": 0.9,
-  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s"
+  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s",
+  "sports": "akila/akila_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "akira": {
   "enabled": true,
@@ -62,7 +84,10 @@
   "yaw": 0,
   "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4",
   "headScale": 1.0,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "akira/akira_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "daisuke": {
   "enabled": true,
@@ -72,7 +97,10 @@
   "headScale": 0.71,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "daisuke/daisuke_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "daisuke/daisuke_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "baburu": {
   "enabled": true,
@@ -80,7 +108,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "baburu/baburu_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "baburu/baburu_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "semuda": {
   "enabled": true,
@@ -88,7 +119,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); 2026-12-10: fix_weights surface pass, locs rebound to head/spine (rebind_hair.py, hue 320-10), hand-to-thigh bridge triangles cut (cut_bridges.py)",
   "glbV2": "semuda/semuda_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "semuda/semuda_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "semuda_ponytail": {
   "enabled": false,
@@ -112,7 +146,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "nikki/nikki_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "nikki/nikki_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "mani": {
   "enabled": true,
@@ -132,7 +169,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "headScale": 1.0,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "machai/machai_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "mammon": {
   "enabled": true,
@@ -140,13 +180,16 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "mammon/mammon_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "mammon/mammon_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "goro": {
   "enabled": true,
   "glb": "goro/goro.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass); fused sword removed by tools/mesh3d/remove_sword.py (v1.27.19, Aaron: Malachai gave his sword to Rai)",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass); fused sword removed by tools/mesh3d/remove_sword.py (v1.27.19, Aaron: Malachai gave his sword to Rai); sleeves re-weighted to the arms by Shun (Malachai_Combat_Sleeve_Reweight, v1.27.22)",
   "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
   "glbV2": "goro/goro_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
@@ -156,7 +199,10 @@
   "glb": "esther/esther.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "note": "story/cutscene character only, not playable"
+  "note": "story/cutscene character only, not playable",
+  "sports": "esther/esther_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "mahje": {
   "enabled": true,
@@ -164,7 +210,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "mahje/mahje_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "mahje/mahje_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "malachai": {
   "enabled": true,
@@ -174,7 +223,13 @@
   "forms": {
    "pitchBlack": "malachai/malachai_pitch_black.glb"
   },
-  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up"
+  "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
+  "sports": "malachai/malachai_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsForms": {
+   "pitchBlack": "malachai/malachai_pitch_black_sports.glb"
+  }
  },
  "diego": {
   "enabled": true,
@@ -185,7 +240,13 @@
    "darkEsplanade": "diego/diego_dark_esplanade.glb"
   },
   "headScale": 0.8,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "diego/diego_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsForms": {
+   "darkEsplanade": "diego/diego_dark_esplanade_sports.glb"
+  }
  },
  "danpen_tokei": {
   "enabled": true,
@@ -196,7 +257,10 @@
    "mask": "danpen_tokei/danpen_tokei_team_mask.png",
    "gain": 3.2,
    "note": "DEV auto mask (smooth charcoal cloak panels; striped wraps, blue glyphs and gold excluded, panel edges imperfect). Replace with the hand-marked mask from the approved asset ZIP."
-  }
+  },
+  "sports": "danpen_tokei/danpen_tokei_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "danpen_shikake": {
   "enabled": true,
@@ -207,7 +271,10 @@
    "mask": "danpen_shikake/danpen_shikake_team_mask.png",
    "gain": 2.8,
    "note": "DEV auto mask (maroon cloak fabric by colour; wraps, gold trim and face excluded). Replace with the hand-marked mask from the approved asset ZIP."
-  }
+  },
+  "sports": "danpen_shikake/danpen_shikake_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "awar_aries": {
   "enabled": true,
@@ -225,7 +292,10 @@
   "yaw": 0,
   "source": "Shun's handoff (neutral eye paint, textures 2048 JPEG); approved by Amber 2026-12-12. The Dec 9 Tripo export was rejected and removed.",
   "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "rose/rose_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "roger": {
   "enabled": true,
@@ -233,7 +303,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "roger/roger_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "roger/roger_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "rikku": {
   "enabled": true,
@@ -243,7 +316,10 @@
   "glbV2": "rikku/rikku_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "headScale": 0.8,
-  "headScaleNote": "v1.27.18 Aaron: Rikku read as a big-headed chibi next to the rest of the roster - head brought into proportion (body and 160 cm unchanged)"
+  "headScaleNote": "v1.27.18 Aaron: Rikku read as a big-headed chibi next to the rest of the roster - head brought into proportion (body and 160 cm unchanged)",
+  "sports": "rikku/rikku_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "raijin": {
   "enabled": true,
@@ -252,7 +328,10 @@
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
   "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
   "glbV2": "raijin/raijin_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "raijin/raijin_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "nox_aries": {
   "enabled": true,
@@ -266,7 +345,10 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "headScale": 1.0,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "pierre/pierre_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "dammo": {
   "enabled": true,
@@ -282,7 +364,10 @@
   "headScale": 0.69,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "yuta/yuta_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "yuta/yuta_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "shinichi": {
   "enabled": true,
@@ -291,7 +376,10 @@
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "long coat still lifts a little with raised arms",
   "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
+  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "sports": "shinichi/shinichi_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "seccla_aries": {
   "enabled": true,
@@ -308,7 +396,13 @@
    "liberation": "diastre/diastre_liberation.glb"
   },
   "glbV2": "diastre/diastre_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "sports": "diastre/diastre_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsForms": {
+   "liberation": "diastre/diastre_liberation_sports.glb"
+  }
  },
  "training_dummy_shadow": {
   "enabled": true,
@@ -348,20 +442,27 @@
   "glb": "training_dummy_kekkushin/training_dummy_kekkushin.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-10). Weights left as rigged: the arm cleanup pass glued its forearm blades to the chest",
-  "note": "replaces the shadow dummy; until the GLB is delivered the procedural stand-in body is used (matte black, electric-blue eyes, golden-orange mouth); black steam from head, hands, elbows and feet is added at runtime"
+  "note": "replaces the shadow dummy; until the GLB is delivered the procedural stand-in body is used (matte black, electric-blue eyes, golden-orange mouth); black steam from head, hands, elbows and feet is added at runtime",
+  "sports": "training_dummy_kekkushin/training_dummy_kekkushin_sports.glb",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "miwa": {
   "enabled": true,
   "glb": "miwa/miwa.glb",
   "sports": "miwa/miwa_sports.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3"
+  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "dante_aries": {
   "enabled": true,
   "glb": "dante_aries/dante_aries.glb",
   "sports": "dante_aries/dante_aries_sports.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3"
+  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
+  "teamVariants": true,
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  }
 }

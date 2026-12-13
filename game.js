@@ -34,6 +34,7 @@
     randomSelectCard: './assets/select_cards/web/random_card.webp',
     gameOverDefeat: './assets/game_over_story_defeat.png',
     dojo: './assets/bg_dojo_ruins.jpg',
+    tournament: './assets/bg_tournament_arena.jpg',
     forest: './assets/bg_forest.jpg',
     courtyard: './assets/bg_fortress_courtyard.jpg',
     hall: './assets/bg_fortress_hall.jpg',
@@ -1345,7 +1346,8 @@
     { id: 'experimentLab', name: 'Kekku Experiment Lab', tag: 'Memory of Blood', desc: 'Chains, machines, and purple electric arcs.' },
     { id: 'ruinedLab', name: 'Ruined Laboratory Arena', tag: 'Destroyed Lab', desc: 'The aftermath of experiments and rebellion.' },
     { id: 'village', name: 'Hidden Mountain Village', tag: 'Refuge', desc: 'Warm village at twilight beneath the mountains.' },
-    { id: 'dojo', name: 'Malachai Manor Ruins', tag: 'Origin', desc: 'The ruined training grounds where Rai’s path begins.' }
+    { id: 'dojo', name: 'Malachai Manor Ruins', tag: 'Origin', desc: 'The ruined training grounds where Rai’s path begins.' },
+    { id: 'tournament', name: 'Badge Trials Final Arena', tag: 'Zenith Tournament', desc: 'The packed dome arena where the Badge Trials final tournament is decided.' }
   ];
   function randomChoice(list) {
     return list[Math.floor(Math.random() * list.length)];
@@ -3756,7 +3758,7 @@
 
   // v1.08 Calamity Basketball: Sports -> Basketball -> pick two rigged fighters -> half-court match -> results -> rematch
   // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
-  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
+  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake', 'miwa', 'dante_aries', 'machai'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
   function basketballStrings() {
     const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbTooHard', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
       .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });

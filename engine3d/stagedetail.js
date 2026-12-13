@@ -18,6 +18,7 @@ const PROFILES = {
   hall:     { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns' },
   corridor: { scatter: 'rubble', shafts: '#9fb8ff', mist: '#3a3a5a', motes: 'dust', frame: 'columns', rain: true },
   courtyard: { scatter: 'rubble', shafts: '#c8d0ff', mist: '#4a4a62', motes: 'dust', frame: 'columns', rain: true },
+  arena:    { scatter: null, shafts: '#e0c8ff', mist: '#2a1a4a', mistA: .07, motes: 'dust', frame: null },   // Badge Trials tournament
   village:  { scatter: 'leaves', shafts: null, mist: '#4a3a3a', motes: 'fireflies', frame: 'foliage' },
 };
 

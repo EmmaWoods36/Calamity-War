@@ -94,5 +94,11 @@
     "name": "Malachai Manor Ruins",
     "tag": "Origin",
     "desc": "The ruined training grounds where Rai’s path begins."
+  },
+  {
+    "id": "tournament",
+    "name": "Badge Trials Final Arena",
+    "tag": "Zenith Tournament",
+    "desc": "The packed dome arena where the Badge Trials final tournament is decided."
   }
 ]

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
+import { applyTeamColor } from '../teamcolor.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 
@@ -20,7 +21,11 @@ export function loadAthlete(a) {
   const e = glbEntry(a.id);
   if (!e) { a.ready = true; a.noRig = true; a.model.visible = true; return Promise.resolve(); }
   warmLocomotion();
-  return loadGLB(a.id, e, 10).then(g => { attachGLB(a.model, g, e, a.H); hideWeapons(a); a.ready = true; a.model.visible = true; })
+  return loadGLB(a.id, e, 10).then(g => {
+    attachGLB(a.model, g, e, a.H); hideWeapons(a);
+    // v1.28 four-team sports fits: wear the team colour (a.teamColor, or red for side 0 / blue for side 1 like the soccer kits)
+    if (e.teamVariants) applyTeamColor(a.model, a.id, a.teamColor || (a.side === 1 ? 'blue' : 'red'));
+    a.ready = true; a.model.visible = true; })
     .catch(err => { console.error('[sports] rig failed', a.id, err); a.ready = true; a.noRig = true; a.model.visible = true; });
 }
 export function hideWeapons(a) {

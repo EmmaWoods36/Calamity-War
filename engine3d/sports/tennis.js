@@ -33,8 +33,8 @@ let ctx = null;
 
 import { setOutfit } from '../mesh3d.js';
 export function start(root, opts = {}) {
-  setOutfit('sports');   // v1.27.17 sports fits where a model has one (Miwa, Dante Aries)
   stop();
+  setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
   const renderer = makeRenderer(root);
@@ -42,7 +42,7 @@ export function start(root, opts = {}) {
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 120);
   buildCourt(scene);
   const ids = [opts.p1 || 'akila', opts.p2 || 'goro'];
-  const pl = ids.map((id, i) => { const a = makeAthlete(scene, id, i); a.racket = makeRacket(scene, i ? '#c94a2a' : '#2a7ac9'); return a; });
+  const pl = ids.map((id, i) => { const a = makeAthlete(scene, id, i); a.teamColor = i ? 'red' : 'blue'; a.racket = makeRacket(scene, i ? '#c94a2a' : '#2a7ac9'); return a; });   // kit colour matches the racket
   pl.forEach(a => { const k = THREE.MathUtils.clamp((a.H - 1.6) / .9, -.4, 1); a.speed = 5.6 * (1 - k * .22); a.reach = .62 + a.H * .32; a.power = 1 + k * .25; a.control = 1 - k * .12; a.swing = null; a.lastHit = -1; });
   const ball = makeBall(scene);
   const hud = makeHud(root);
