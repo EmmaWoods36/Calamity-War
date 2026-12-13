@@ -1373,7 +1373,8 @@
     dante: 'dante_aries',
     handler: 'tenganisha',
     tenganisha: 'tenganisha',
-    danpen: 'danpen_shikake'
+    danpen: 'danpen_shikake',
+    kekkushin: 'training_dummy_kekkushin'   // v1.28 his art lives under the training-dummy name (cutouts, HUD bust, story scenes)
   };
 
   // v1.01: the game loads 512x768 web copies (~90 KB) of Amber's 1024x1536 card masters (~2.6 MB each, 108 MB in all);
@@ -1466,7 +1467,22 @@
     return team[state.battle.activeSlot];
   }
 
+  // v1.28 MISSION 00 (Amber, 2026-12-13): the prologue before Mission 01. Fight 1 is Rai vs one Kekkushin and teaches how
+  // to play (tutorial: true). The Kekkushin calls in more: Rai vs three. That fight continues the story either way
+  // (loseContinues) - win and you get the extra "still standing" beat, lose and Adrian saves you - and both lead into
+  // Adrian talking to Rai, which hands over to Mission 01. Scene text is placeholder wording for Amber / Aaron to replace
+  // (draft: true); nothing here adds lore beyond the beats Amber described.
+  const PROLOGUE = [
+    { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Something in the Dark', mood: 'ominous', draft: true, text: 'Rai is alone on the forest path when a Kekkushin, one of the shadow creatures that hunt in packs, steps out of the dark and blocks the way.' },
+    { type: 'fight', stage: 'forest', arc: 'Prologue', player: 'rai', enemy: 'kekkushin', title: 'First Lesson', chapter: 'MISSION 00', tutorial: true, intro: 'One Kekkushin. Learn to move, strike and guard, then put it down.' },
+    { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'They Hunt in Packs', mood: 'ominous', draft: true, text: 'The first one falls, and more Kekkushin pour out of the shadows. Rai is surrounded.' },
+    { type: 'fight', stage: 'forest', arc: 'Prologue', player: 'rai', team2: ['kekkushin', 'kekkushin', 'kekkushin'], title: 'Surrounded', chapter: 'MISSION 00', loseContinues: true, intro: 'Three Kekkushin. Win, or survive long enough for help to arrive. The story goes on either way.' },
+    { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Still Standing', mood: 'cool', branch: 'win', draft: true, text: 'Rai drops the last Kekkushin on his own and is still on his feet when Adrian steps out of the trees.' },
+    { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Saved', mood: 'ominous', branch: 'lose', draft: true, text: 'The swarm drags Rai down. Then something cuts through the Kekkushin, and when Rai comes to, Adrian is standing over him.' },
+    { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Adrian', mood: 'smooth', draft: true, text: 'Adrian talks with Rai about what just happened, and about what comes next.' },
+  ];
   const story = [
+    ...PROLOGUE,
     { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 01', title: 'The Explosion', mood: 'cool', text: 'Rai’s Kan tears through Malachai Manor. Adrian arrives after the blast, carrying a boy who refuses to admit he has pushed too far.', line: 'Adrian: “Strength is not readiness. Not yet.”' },
     { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 01', title: 'The Recommendation Deal', mood: 'smooth', text: 'Rai wants a recommendation letter. Adrian offers a mission instead: investigate disappearances near Honsu Village and prove he can survive outside the training grounds.', line: 'Rai: “So if I complete this… you’ll write the letter?”' },
     { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'ambusher', title: 'Forest Ambush', chapter: 'MISSION 02', intro: 'Rai and Shanti are stopped by masked fighters on the road. First lesson: survive the ambush.' },
@@ -1493,9 +1509,10 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 13', title: 'Winner: Rai', mood: 'emotional', text: 'Rai defeats Shinichi’s group, but the answer only opens more questions. Why does the Ten’no clan hate his family? What did Raijin do?', line: 'Rai: “I’m not finished yet.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', title: 'Nico vs Diastre', chapter: 'MISSION 14', intro: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre. Nico clears the mob. One remains.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 14', title: 'Valore', mood: 'ominous', text: 'Diastre’s kekku leaks fear through his sweat and skin. Strong warriors tremble. Nico does not reveal his own ability. He simply stands and fights.', line: 'Diastre: “Then let me show you true fear.”' },
-    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Rai and Diego vs Diastre', chapter: 'MISSION 15', intro: 'Diastre returns for a real test. Rai and Diego stand together against the Fear Monger’s Valore.' },
-    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Dark Impulse / Dark Esplanade', mood: 'ominous', text: 'Valore drags out nightmares. Rai becomes Dark Impulse. Diego becomes Dark Esplanade. Their hatred takes shape — and Diastre only smiles.', line: 'Diastre: “I see in front of me Rai Ten’no and Diego Fernandez.”' },
-    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Memory of Blood', mood: 'emotional', text: 'Diego’s inner world reveals the lab, the experiments, Mani’s suffering, and Danpen’s offer. He was made into a weapon and survived by burning the world that broke him.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
+    // v1.28 Aaron: the Diastre fight comes after Rai runs into Diego and learns his past
+    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Memory of Blood', mood: 'emotional', text: 'Diego’s inner world reveals the lab, the experiments, Mani’s suffering, and Danpen’s offer. He was made into a weapon and survived by burning the world that broke him.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Rai and Diego vs Diastre', chapter: 'MISSION 16', intro: 'Diastre returns for a real test. Rai and Diego stand together against the Fear Monger’s Valore.' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Dark Impulse / Dark Esplanade', mood: 'ominous', text: 'Valore drags out nightmares. Rai becomes Dark Impulse. Diego becomes Dark Esplanade. Their hatred takes shape — and Diastre only smiles.', line: 'Diastre: “I see in front of me Rai Ten’no and Diego Fernandez.”' },
     { type: 'scene', bg: 'forest', arc: 'Arc 2', chapter: 'MISSION 17', title: 'The Assassin Arrives', mood: 'smooth', text: 'Rikku reveals herself: assassin, observer, and not nearly as detached as she pretends. She was hired to watch Rai — attacking him was merely an option.', line: 'Rikku: “You’re cuter than I expected.”' },
     { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 18', intro: 'Vasta attacks from the shadows, but Miwa cuts through fire with wind and concentration. Pride gets you nowhere.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 19', title: 'The White Storm', mood: 'cool', text: 'Elsewhere, Akira faces Awar and opens the path with cold, effortless precision. The undefeated champion is already moving toward the next phase.', line: 'Akira: “See you at the next phase… if you can move in time.”' },
@@ -1508,10 +1525,10 @@
   const missions = (() => {
     const nm = id => (characters[id] || {}).name || String(id).replace(/_/g, ' ');
     const stg = id => (stageOptions.find(x => x.id === id) || {}).name || id;
-    const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Rai’s recommendation mission through the current Badge Trials endpoint.' }];
+    const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Mission 0 (the Kekkushin prologue) through the current Badge Trials endpoint.' }];
     let arc = '';
     story.forEach((it, i) => {
-      if (it.arc !== arc && /^Arc/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials Opening' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
+      if (it.arc !== arc && /^(Arc|Prologue)/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Prologue' ? 'Mission 0: Prologue' : it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials Opening' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
       if (it.type !== 'fight') return;
       const you = (it.team1 || [it.player]).map(nm).join(' & '), foe = (it.team2 || [it.enemy]).map(nm).join(' & ');
       list.push({ title: it.title, index: i, tag: it.chapter, desc: `You play ${you} · vs ${foe} · ${stg(it.stage)}`, fight: true });
@@ -1550,7 +1567,7 @@
   function writeSaveSlot(slot) {
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.20',
+      version: '0.21',   // 0.21: Mission 00 (7 prologue entries) added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1576,9 +1593,10 @@
       return;
     }
     state.storyDifficulty = data.storyDifficulty || 'normal';
-    state.lastStoryIndex = Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0);
+    const shift = data.version === '0.21' ? 0 : PROLOGUE.length;   // saves from before Mission 00 point PROLOGUE.length entries earlier
+    state.lastStoryIndex = Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) + shift;
     refreshDifficultyUI();
-    openStory(Math.max(0, Number(data.storyIndex) || 0));
+    openStory(Math.max(0, Number(data.storyIndex) || 0) + shift);
   }
 
   function formatSaveDate(iso) {
@@ -1633,7 +1651,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28-uat19';
+  const CW_BUILD = 'v1.28-uat20';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1707,6 +1725,9 @@
   }
 
   function openStory(index = 0) {
+    // v1.28 branch scenes (Mission 00): a scene with branch 'win' / 'lose' plays only after that result
+    const skips = it => it && it.type === 'scene' && it.branch && it.branch !== state.storyBranch;
+    while (skips(story[index])) index++;
     state.storyIndex = index;
     const item = story[state.storyIndex];
     if (!item) { renderMissions(); return showScreen('mission'); }
@@ -1717,7 +1738,8 @@
     }
     // a run of scenes (same arc) and the fight that closes it
     const block = []; let j = index;
-    while (story[j] && story[j].type === 'scene' && story[j].arc === item.arc) block.push(story[j++]);
+    while (story[j] && story[j].type === 'scene' && story[j].arc === item.arc) { if (!skips(story[j])) block.push(story[j]); j++; }
+    state.storyBranch = null;   // a branch only colours the scenes right after its fight
     const fight = story[j] && story[j].type === 'fight' && story[j].arc === item.arc ? story[j] : null;
     setStoryScreen(item);
     showScreen('story');
@@ -5078,7 +5100,8 @@
         return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
-      roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
+      tutorial: !!(o.isStory && o.item && o.item.tutorial),   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
+      roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3, story: !!o.isStory,   // story: no plot-armor auto transform
       stats: id => characters[id] || {},
       mods, names, specialNames,
@@ -5100,7 +5123,9 @@
     if (o.isStory) {
       setTimeout(() => {
         if (window.CW3D) window.CW3D.stop();
-        if (p1Won) { state.storyIndex += 1; openStory(state.storyIndex); }
+        const it = o.item || {};
+        // v1.28 Mission 00: some fights continue the story whether you win or lose (Adrian saves you if you lose)
+        if (p1Won || it.loseContinues) { state.storyBranch = p1Won ? 'win' : 'lose'; state.storyIndex += 1; openStory(state.storyIndex); }
         else showStoryGameOver();
       }, 1400);
       return;

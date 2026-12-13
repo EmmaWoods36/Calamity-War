@@ -280,6 +280,11 @@ function poseDancer(p, dt) {
   const dancing = p.mood !== 'fold' && ctx.phase !== 'loading';
   const st = dancing && p.cur ? p.slot : 'idle';
   fakeF.H = a.H; p.anim.update(fakeF, dt, null, { state: st, rate: 1, curl: 'relaxed', idleWhileLoading: true });
+  // v1.28 (Amber: "they shouldn't randomly stop moving mid-battle"): a take that doesn't loop used to hold its last frame
+  // until the next 4-8 bar swap. When it is about to run out, the next take crossfades in instead.
+  if (dancing && p.cur) { const c = p.anim.clipFor(p.slot, fakeF);
+    if (c && !c.C.loop) { const r0 = c.C.range ? c.C.range[0] : 0, r1 = c.C.range ? Math.min(c.clip.duration, c.C.range[1]) : c.clip.duration;
+      if (p.anim.clock >= (r1 - r0) - .25) playRandom(p); } }
   if (p.fold > .02) foldArms(a, p.fold);
   stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
 }

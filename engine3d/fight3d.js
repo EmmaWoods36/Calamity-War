@@ -39,6 +39,7 @@ import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
 import { WingRig } from './wings.js';
 import { attachAdultClothFollow } from './adultCloth.js';
+import { createTutorial } from './tutorial.js';   // v1.28 Mission 00 lessons
 import { attachSemudaAdultMotion, updateSemudaAdultMotion } from './semudaAdultMotion.js';   // v1.28 Shun: Semuda ponytail outfit cloth follow (marked GLB only, age-gated)   // v1.28 review: Esther / Mahje cloth follow (age-gated)   // v1.28 winged forms (Mammon's Horned Beast)
 import { autoHair } from './hairchains.js';
 import { ClipPlayer, clipState } from './motion3d.js';
@@ -436,6 +437,7 @@ function start(cfg) {
     poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
     sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: (cfg.meshes === true || /[?&]meshes=1/.test(location.search)) && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
+  if (cfg.tutorial && brains[1]) { try { ctx.tut = createTutorial(ctx); } catch (e) { console.error('[CW3D tutorial]', e); } }
   // real 3D bodies (rebuilt from turnarounds) take priority over the 2.5D art when a fighter has one
   const thisCtx = ctx;
   // rigged GLB models (Tripo/Meshy/Rodin/artist) are used whenever the index lists one, even with the experiment off
@@ -637,6 +639,7 @@ function stop() {
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('keydown', onCtrlKey); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
   ctx.hud.destroy();
+  if (ctx.tut) { ctx.tut.dispose(); ctx.tut = null; }
   // v1.28 perf (Aaron's lag): free every GPU buffer this match made. The old pass only freed some geometry; textures and
   // materials piled up each match (measured 56 -> 168 geometries, 49 -> 144 textures after 3 rematches). Anything still
   // cached for the next match (fighter GLBs, props) is simply uploaded again when it is next drawn.
@@ -733,7 +736,9 @@ function frameBody(dt) {
         if (sim.phase === 'intro' && !ctx.net) { const pr = [0, 1].some(s => !ctx.brains[s] && (inputs[s].light || inputs[s].heavy)); if (pr && !ctx.skipHeld && sim.skipIntro()) ctx.hud.subtitle('', ''); ctx.skipHeld = pr; }
         sim.step(inputs);
         if (ctx.net && ctx.net.role === 'host') hostBroadcast();
-        handleEvents(sim.events.splice(0));
+        const evs = sim.events.splice(0);
+        handleEvents(evs);
+        if (ctx.tut) ctx.tut.step(STEP, inputs[0], evs);
       }
       if (n >= 15) ctx.acc = 0;
     }
