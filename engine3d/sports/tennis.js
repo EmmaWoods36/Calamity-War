@@ -483,6 +483,18 @@ function strokeFor(a) {
 }
 function poseFor(a) {
   const p = lerpPose(READY, READY, 0, work), s = a.swing, spd = Math.hypot(a.v.x, a.v.z);
+  // v1.27.18 (Amber: "they should never be still as a statue"): between strokes a player is alive - breathing, a light
+  // bounce on the toes (faster when the ball is in play, like a split step), a little sway of the shoulders and racket
+  if (spd <= .3 && (!s || s.t > .7)) {
+    const tm = performance.now() / 1000 + a.side * 1.7 + (a.H || 1.7), live = ctx.phase === 'live' || ctx.phase === 'serve';
+    const br = Math.sin(tm * 2.1), bob = live ? Math.abs(Math.sin(tm * 4.6)) : (Math.sin(tm * 1.6) * .5 + .5) * .4;
+    p.spine[0] += br * .025; if (p.chest) p.chest[0] += br * .03;
+    p.hy -= .012 + bob * (live ? .03 : .012);
+    p.thL[0] -= bob * (live ? .1 : .04); p.thR[0] -= bob * (live ? .1 : .04); p.shL[0] += bob * (live ? .16 : .06); p.shR[0] += bob * (live ? .16 : .06);
+    p.spine[1] = (p.spine[1] || 0) + Math.sin(tm * .8) * .07;
+    p.uaR[0] += Math.sin(tm * 1.3) * .06; p.uaL[0] += Math.sin(tm * 1.3 + 1) * .05;
+    if (p.head) p.head[1] = (p.head[1] || 0) + Math.sin(tm * .55) * .12;
+  }
   if (spd > .3 && (!s || s.t > .7)) {
     a.stride = (a.stride || 0) + DT * spd / (a.H * .42) * Math.PI; const sn = Math.sin(a.stride), cs = Math.cos(a.stride), amp = Math.min(1, spd / 5) * .7;
     p.thL[0] += sn * amp; p.thR[0] -= sn * amp; p.shL[0] += Math.max(0, -cs) * amp * 1.3; p.shR[0] += Math.max(0, cs) * amp * 1.3; p.spine[0] += .12;

@@ -2391,7 +2391,12 @@
     "zombie_stand_up",
     "standing_up_1"
    ],
-   "victory": "joyful_jump",
+   "victory": [
+    "taunt",
+    "taunt_1",
+    "taunt_2",
+    "warrior_idle"
+   ],
    "hit_high": [
     "light_hit_to_head",
     "receive_uppercut_to_the_face",
@@ -2428,7 +2433,8 @@
    "tf_reveal": "victory",
    "_tfNote": "v1.20b transformation beats (stir / build / reveal); first-pass picks, review with Amber/Aaron",
    "anim:chainpunch": "punching_bag",
-   "dash": "adv_running"
+   "dash": "adv_running",
+   "_victoryNote": "v1.27.18 Amber/Aaron: winners don't jump for joy - the tone is brooding and menacing. Default = taunts / warrior stance; joyful_jump only for Akila, Shanti and Michelle. Semuda keeps her moe pose, Nico his capoeira, Mammon his laugh."
   },
   "sports_celebrate": {
    "walkout": [
@@ -2589,7 +2595,12 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": [
+    "taunt",
+    "taunt_1",
+    "taunt_2",
+    "warrior_idle"
+   ]
   },
   "mammon": {
    "victory": "sitting_laughing",
@@ -2728,7 +2739,12 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory",
+   "victory": [
+    "taunt",
+    "taunt_1",
+    "taunt_2",
+    "warrior_idle"
+   ],
    "anim:chainpunch": "punching_bag"
   },
   "daisuke": {
@@ -2753,7 +2769,12 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": [
+    "taunt",
+    "taunt_1",
+    "taunt_2",
+    "warrior_idle"
+   ]
   },
   "michelle": {
    "idle": [
@@ -2777,7 +2798,7 @@
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory"
+   "victory": "joyful_jump"
   },
   "diastre": {
    "idle": "warrior_idle",
@@ -2791,14 +2812,19 @@
    "anim:sweep": "leg_sweep_2",
    "dash": "adv_running",
    "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
-   "select_idle": "offensive_idle",
+   "select_idle": "warrior_idle",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
-   "victory": "victory",
+   "victory": [
+    "taunt",
+    "taunt_1",
+    "taunt_2",
+    "warrior_idle"
+   ],
    "intro": "warrior_idle",
    "_rate": {
     "idle": 0.75
@@ -2811,7 +2837,8 @@
      1.0
     ]
    },
-   "_stance": "v1.17 stance pilot: imposing before he moves - broad planted warrior stance, quiet shoulders, slow weight shifts (warrior_idle at 0.75x, wider knees, slow breath); select = offensive_idle. Fallback: offensive_idle. Rejected in audition: bouncing_fight_idle (read as a generic boxer)."
+   "_stance": "v1.17 stance pilot: imposing before he moves - broad planted warrior stance, quiet shoulders, slow weight shifts (warrior_idle at 0.75x, wider knees, slow breath); select = offensive_idle. Fallback: offensive_idle. Rejected in audition: bouncing_fight_idle (read as a generic boxer).",
+   "_idleNote": "v1.27.18 Aaron: a more evil, menacing idle for D'Astre - the heavy warrior stance"
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -2990,7 +3017,8 @@
     "walk_forward": 0.9,
     "walk_back": 0.9
    },
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "victory": "joyful_jump"
   },
   "sports_tennis": {
    "_note": "v1.21 Calamity Sports tennis: Tennis-MoCap strokes (two players a/b, picked in turn). Swing timing is driven by the game: the clip is scrubbed so keys.contact lands on the hit window.",
@@ -3235,7 +3263,8 @@
    "sidestep": "short_left_side_step",
    "guard": "center_block_2",
    "dash": "adv_running",
-   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety"
+   "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
+   "victory": "joyful_jump"
   },
   "nikki": {
    "idle": "idle_2",
