@@ -123,8 +123,13 @@ export function devGLB(id) {
 // so Amber can review them in the real game before they replace the live models
 const MODELS_V2 = (() => { try { return new URLSearchParams(location.search).get('models') === 'v2' || localStorage.getItem('cw_models') === 'v2'; } catch (e) { return false; } })();
 const _v2 = new Map();
+// v1.27.17 outfits: a model entry may carry "sports": "<id>/<id>_sports.glb" (Amber's sports fits). Calamity Sports calls
+// setOutfit('sports') while it runs; everywhere else uses the fighting outfit.
+let OUTFIT = null; const _fit = new Map();
+export function setOutfit(o) { OUTFIT = o || null; }
 export function glbEntry(id) {
-  const e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
+  let e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
+  if (e && OUTFIT === 'sports' && e.sports) { if (!_fit.has(id)) _fit.set(id, Object.assign({}, e, { glb: e.sports, team: e.teamSports || null })); return _fit.get(id); }
   if (!e || !MODELS_V2 || !e.glbV2) return e;
   if (!_v2.has(id)) _v2.set(id, Object.assign({}, e, { glb: e.glbV2, headScale: e.headScaleV2 ?? e.headScale }));
   return _v2.get(id);

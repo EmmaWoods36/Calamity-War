@@ -42,7 +42,9 @@ const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, 
 // ------------------------------------------------------------------ module state
 let ctx = null;
 
+import { setOutfit } from '../mesh3d.js';
 export function start(root, opts = {}) {
+  setOutfit('sports');   // v1.27.17 sports fits where a model has one (Miwa, Dante Aries)
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -98,6 +100,7 @@ export function start(root, opts = {}) {
 }
 
 export function stop() {
+  setOutfit(null);
   if (!ctx) return;
   cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);

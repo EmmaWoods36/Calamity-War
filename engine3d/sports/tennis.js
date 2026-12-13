@@ -31,7 +31,9 @@ let S = STR_EN;
 const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
 let ctx = null;
 
+import { setOutfit } from '../mesh3d.js';
 export function start(root, opts = {}) {
+  setOutfit('sports');   // v1.27.17 sports fits where a model has one (Miwa, Dante Aries)
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
@@ -72,6 +74,7 @@ export function start(root, opts = {}) {
   return ctx;
 }
 export function stop() {
+  setOutfit(null);
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   if (ctx.audio) ctx.audio.stop();

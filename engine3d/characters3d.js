@@ -3,6 +3,7 @@
 // Look data is taken from each character's select card (assets/select_cards/*_select.png),
 // which is treated as the source of truth for the character's design.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // ---------------------------------------------------------------------------
 // HEIGHT CHART (cm) — Calamity War Height Chart V2 (2026-12-07). 19 measurements recovered from the
@@ -31,7 +32,7 @@ export const LOOKS = {
   shinichi:  { sex:'m', h:165, age:14, build:'slim', skin:SK.light, hair:{style:'long', color:'#111114', len:.9}, top:{color:'#121216', type:'suit', tie:'#0a0a0a'}, coat:{color:'#121216', len:.85, tattered:true}, pants:{color:'#121216', baggy:.95}, boots:'#0b0b0b', weapon:{type:'katana', where:'hip', color:'#cfd3dd'}, aura:'#a98cff', arch:'blade', element:'shadow' },
   yuta:      { sex:'m', h:147, age:12, build:'athletic', skin:SK.brown, hair:{style:'spiky', color:'#f2ead8', root:'#2a2420', len:.45}, top:{color:'#151515', type:'vest'}, pants:{color:'#eeece6', baggy:1.25}, boots:'#1a1714', wraps:'#222', weapon:{type:'knife', where:'hands', color:'#d8dde6'}, aura:'#ffd27a', arch:'assassin', element:'speed' },
   daisuke:   { sex:'m', h:142, age:12, build:'athletic', skin:SK.tan, hair:{style:'spiky', color:'#121212', len:.55}, top:{color:'#eeece6', type:'gi', pattern:'#9a9a9a'}, sash:'#121212', pants:{color:'#eeece6', baggy:1.2}, boots:'#222', weapon:{type:'katana', where:'back', color:'#c9d3e0'}, aura:'#9fd8ff', arch:'striker', element:'lightning' },
-  miwa:      { sex:'f', h:142, age:11, est:true, hNote:'Amber 2026-12-11: Miwa is 11 (the June chart\'s 21 / 5\'7" is outdated); height = average 11-year-old girl until Amber/Aaron give the real one', build:'athletic', skin:SK.deep, hair:{style:'curly', color:'#1d2a6b', len:.9}, top:{color:'#2d5edb', type:'armor', armor:'#b8bcc4', trim:'#2d5edb'}, cape:'#24408f', pants:{color:'#1e2f6a', baggy:1.0}, boots:'#a8acb4', weapon:{type:'saber', where:'hands', color:'#d8e0ee'}, aura:'#3a78ff', arch:'blade', element:'wind' },
+  miwa:      { sex:'f', h:142, age:11, est:true, hNote:'Amber 2026-12-11: Miwa is 11 (the June chart\'s 21 / 5\'7" is outdated); height = average 11-year-old girl until Amber/Aaron give the real one', build:'athletic', skin:SK.deep, hair:{style:'curly', color:'#1d2a6b', len:.9}, top:{color:'#2d5edb', type:'armor', armor:'#b8bcc4', trim:'#2d5edb'}, cape:'#24408f', pants:{color:'#1e2f6a', baggy:1.0}, boots:'#a8acb4', weapon:{type:'saber', where:'hands', color:'#d8e0ee', glb:'miwa_saber', glbLen:1.05, glbUp:'blade', glbGuard:.24}, aura:'#3a78ff', arch:'blade', element:'wind' },
   michelle:  { hNote3:'v1.25 Aaron: Awar and Michelle were a perfect height - they are kids (v1.24 raise reverted)', sex:'f', h:157, age:15, est:true, hNote:'Amber 2026-12-11: 15-16, exact age and height pending', build:'athletic', skin:SK.caramel, hair:{style:'braids', color:'#2e8a4a', len:1.0}, top:{color:'#f0eee8', type:'tank'}, pants:{color:'#4d5135', baggy:1.1}, boots:'#2a241c', wraps:'#3a3328', aura:'#2ec471', arch:'striker', element:'nature' },
   nikki:     { sex:'f', h:163, age:20, est:true, build:'slim', skin:SK.caramel, hair:{style:'curly', color:'#6e1626', len:.85}, top:{color:'#18161a', type:'tank'}, pants:{color:'#26262a', baggy:1.05}, boots:'#141414', weapon:{type:'knife', where:'hands', color:'#d6dbe4'}, aura:'#e0476e', arch:'assassin', element:'blood' },
   awar_aries:{ hNote3:'v1.25 Aaron: Awar and Michelle were a perfect height - they are kids (v1.24 raise reverted)', sex:'m', h:152, age:12, build:'slim', skin:SK.light, hair:{style:'long', color:'#1a1012', len:.45}, top:{color:'#3a0e14', type:'armor', armor:'#2a0a0e', trim:'#b8862e'}, coat:{color:'#5a1218', len:.95, tattered:true}, pants:{color:'#22080c', baggy:1.0}, boots:'#140608', weapon:{type:'gunblade', where:'hands', color:'#cfd3dd'}, aura:'#c41e30', arch:'blade', element:'dark' },
@@ -39,7 +40,7 @@ export const LOOKS = {
   pierre:    { sex:'m', h:178, age:13, build:'slim', skin:SK.pale, hair:{style:'long', color:'#121012', len:.75}, top:{color:'#2a0c10', type:'armor', armor:'#3a1216', trim:'#7a1a1e'}, coat:{color:'#3a1216', len:1.0, tattered:true}, pants:{color:'#1a0a0c', baggy:1.0}, boots:'#0e0a0a', weapon:{type:'katana', where:'hip', color:'#d0d4dc'}, aura:'#d02a32', arch:'blade', element:'blood' },
   goro:      { sex:'m', h:229, est:true, hNote:'giant per Aaron 2026-12-10, exact value pending', age:18, ageNote:'approximately 18 per Amber 2026-12-10', build:'heavy', skin:SK.deep, hair:{style:'bald', color:'#111'}, beard:'#121212', top:{color:'#4a1414', type:'harness', armor:'#6b1c1c'}, pants:{color:'#2a1c18', baggy:1.3}, boots:'#1c1614', weapon:{type:'club', where:'shoulder', color:'#3a2c22'}, aura:'#c43a2a', arch:'brute', element:'earth' },
   mammon:    { sex:'m', h:201, age:34, build:'huge', skin:SK.brown, hair:{style:'mane', color:'#151210', len:.8}, beard:'#151210', top:{color:SK.brown, type:'bare'}, cape:'#3a2a1e', fur:'#4a3a2a', pants:{color:'#2a1e16', baggy:1.25}, boots:'#1a1410', weapon:{type:'greatsword', where:'hands', color:'#8a2a22'}, aura:'#d0943a', arch:'brute', element:'earth' },
-  dante_aries:{ sex:'m', h:254, hNote:'8\'4" approved by Amber 2026-12-10 (profile chart said 7\'2")', age:42, build:'huge', skin:SK.brown, hair:{style:'mane', color:'#151210', len:1.0}, beard:'#151210', top:{color:'#8a6a2a', type:'armor', armor:'#8a6a2a', trim:'#e0c060'}, cape:'#5a1414', pants:{color:'#2a1812', baggy:1.15}, boots:'#3a2a1a', weapon:{type:'spear', where:'hands', color:'#b87333'}, aura:'#ff7a2a', arch:'brute', element:'fire' },
+  dante_aries:{ sex:'m', h:254, hNote:'8\'4" approved by Amber 2026-12-10 (profile chart said 7\'2")', age:42, build:'huge', skin:SK.brown, hair:{style:'mane', color:'#151210', len:1.0}, beard:'#151210', top:{color:'#8a6a2a', type:'armor', armor:'#8a6a2a', trim:'#e0c060'}, cape:'#5a1414', pants:{color:'#2a1812', baggy:1.15}, boots:'#3a2a1a', weapon:{type:'greatsword', where:'hands', color:'#5a5a60', glb:'dante_sword', glbLen:1.12, glbUp:'handle', glbGuard:.27}, aura:'#ff7a2a', arch:'brute', element:'fire' },
   diastre:   { hNote2:'v1.19 Amber: bigger than Goro, Broly energy - 8\'0" (245 cm) placeholder until Aaron gives the exact height (June chart said 6\'2")', sex:'m', h:245, hNote:'6\'2" kept per Amber 2026-12-10', age:30, build:'huge', skin:SK.ember, hair:{style:'mane', color:'#e0201e', len:1.1, volume:1.6}, top:{color:SK.ember, type:'bare', marks:'#6a1a14'}, pants:{color:'#3a1414', baggy:1.3}, boots:SK.ember, wraps:'#2a1010', aura:'#ff1d24', arch:'brute', element:'fear' },
   nox_aries: { sex:'m', h:183, age:25, est:true, build:'slim', skin:SK.light, hair:{style:'long', color:'#121016', len:.4}, top:{color:'#1e1426', type:'armor', armor:'#24182e', trim:'#8a1a2a'}, coat:{color:'#1e1426', len:1.05, tattered:true, inner:'#7a1424'}, pants:{color:'#140e18', baggy:1.0}, boots:'#0e0a10', aura:'#7a3cff', arch:'mystic', element:'void' },
   seccla_aries:{ sex:'m', h:185, age:25, est:true, build:'athletic', skin:SK.tan, hair:{style:'long', color:'#1a1210', len:.4}, top:{color:'#5a1410', type:'armor', armor:'#6a1a14', trim:'#e0b050'}, coat:{color:'#6a1a14', len:1.0, inner:'#2a0a08'}, pants:{color:'#2a1210', baggy:1.0}, boots:'#3a2410', aura:'#ffc24a', arch:'mystic', element:'gold' },
@@ -651,6 +652,7 @@ function buildWeapon(rig, L, H, chest, hips, torsoL) {
       part(g, box(.06, .06, .02), glowMat('#ffd76a', 2), [0, -.3 * s, .06], [0, 0, 0], [1, 1, 1], false);
       g.userData.tip = new THREE.Vector3(0, -.55 * s, 0); g.userData.len = .55 * s;
     }
+    if (w.glb) swapInWeaponGLB(g, w, s);
     return g;
   };
   const inHands = w.where === 'hands' || w.type === 'dual' || w.type === 'knife';
@@ -676,4 +678,28 @@ function buildWeapon(rig, L, H, chest, hips, torsoL) {
   }
   rig.weaponType = w.type;
   if (w.grip) rig.grip = Object.assign({}, w.grip);   // v1.16 weapons that turn with the GLB hand (mesh3d.js followWeapons)
+}
+
+// v1.27.17 modelled weapons (Amber's Tripo exports in assets/weapons/<name>.glb): the procedural weapon shows until the
+// model loads, then is hidden and the model takes its place in the same frame of reference (guard at the origin, blade
+// along -Y, grip along +Y). glbLen = total length in units of the body scale; glbUp = which end points +Y in the file;
+// glbGuard = where the guard sits, as a fraction of the length from the handle end.
+const _wcache = new Map();
+function swapInWeaponGLB(g, w, s) {
+  const url = new URL('../assets/weapons/' + w.glb + '.glb', import.meta.url).href;
+  if (!_wcache.has(url)) _wcache.set(url, new GLTFLoader().loadAsync(url).then(r => r.scene).catch(() => null));
+  _wcache.get(url).then(src => {
+    if (!src) return;
+    const m = src.clone(true), box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3()), L = (w.glbLen || 1) * s, k = L / size.y;
+    m.scale.setScalar(k);
+    if (w.glbUp === 'blade') m.rotation.x = Math.PI;                               // handle must end up on +Y
+    const handleY = w.glbUp === 'blade' ? box.min.y : box.max.y, guardY = handleY + (w.glbUp === 'blade' ? 1 : -1) * size.y * (w.glbGuard ?? .25);
+    const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+    const holder = new THREE.Group(); holder.add(m);
+    m.position.set(-cx * k, -guardY * k, -cz * k); if (w.glbUp === 'blade') m.position.set(-cx * k, guardY * k, cz * k);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    g.children.slice().forEach(c => { c.visible = false; });
+    g.add(holder);
+    const bl = L * (1 - (w.glbGuard ?? .25)); g.userData.tip = new THREE.Vector3(0, -bl, 0); g.userData.len = bl;
+  });
 }
