@@ -461,6 +461,7 @@ export const KITS = {
   // =================================================================== PIERRE
   pierre: {
     kekku: ['blindside', 'withdrawal', 'deadAngle', 'phantomStepP', 'blink', 'shadowStrategist', 'warEquation', 'pathOpens'],
+    // v1.27.20 Aaron: guns are Awar Aries' alone - Pierre's four gun specials are now sword cuts (same inputs and roles).
     style: 'Tactical Assassin / Teleport Specialist', identity: 'Dismantles one target at a time',
     specials: { neutral: 'doubleTap', fwd: 'blindside', back: 'withdrawal', up: 'deadAngle', guard: 'phantomStepP', down: 'crimsonArc', qcf: 'eclipseShotP', qcb: 'suppressionFire', dp: 'qahr', charge: 'executionLine', du: 'blink' },
     normals: { fwdLight: 'tacticalDraw' },
@@ -468,20 +469,20 @@ export const KITS = {
     gauge: { kind: 'mark', label: 'MARKED' },
     passive: { mark: true, freeChase: true },
     moves: {
-      tacticalDraw: S('Tactical Draw', 'slash', 6, 4, 14, 45, 1.35, { push: 1, blade: true, limb: 'blade', followShot: K(.1, 30, 30, 'bullet', '#ff4a3a', { eff: 'none' }) }),
-      doubleTap: P('Double Tap', 'cross', [K(.1, 30, 28, 'bullet', '#ff4a3a', { eff: 'none', life: 30 })], { s: 6, cost: 10, volley: { every: 5, count: 2 }, gun: true }),
+      tacticalDraw: S('Tactical Draw', 'slash', 6, 4, 14, 45, 1.35, { push: 1, blade: true, limb: 'blade' }),
+      doubleTap: S('Double Cut', 'slash2', 6, 4, 14, 60, 1.3, { cost: 10, push: 2, blade: true, limb: 'blade' }),
       blindside: S('Blindside', 'slash2', 6, 4, 16, 85, 1.35, { cost: 25, push: 3, eff: 'stagger', flankFirst: 'behind', blade: true, limb: 'blade', pow: 1.4, markBonus: true }),
       withdrawal: M('Strategic Withdrawal', { teleport: -3.5, inv: [1, 8] }, { cost: 10 }),
-      deadAngle: P('Dead Angle', 'cross', [K(.12, 26, 60, 'bullet', '#ff4a3a', { h: 'over' })], { s: 8, aboveFirst: true, gun: true, markBonus: true }),
+      deadAngle: S('Dead Angle', 'overhead', 10, 5, 18, 85, 1.35, { cost: 25, h: 'over', push: 3, eff: 'trip', aboveFirst: true, blade: true, limb: 'blade', markBonus: true }),
       phantomStepP: { ...C('Phantom Step', 'hit', 'phantomCut'), anim: 'side' },
       phantomCut: S('Phantom Step', 'slash2', 1, 4, 14, 90, 1.6, { push: 4, eff: 'blow', blade: true, limb: 'blade', pow: 1.6, markBonus: true, flankFirst: true }),
       crimsonArc: S('Crimson Arc', 'slash', 9, 5, 18, 80, 1.6, { cost: 25, push: 3, eff: 'stagger', track: true, blade: true, limb: 'blade', pow: 1.3 }),
-      eclipseShotP: P('Eclipse Shot', 'cross', [K(.12, 32, 75, 'bullet', '#ff2a2a', { pierce: true })], { s: 10, gun: true }),
-      suppressionFire: P('Suppression Fire', 'cross', [K(.09, 30, 18, 'bullet', '#ff4a3a', { eff: 'none' })], { s: 8, a: 24, volley: { every: 4, count: 6 }, gun: true }),
+      eclipseShotP: S('Eclipse Cut', 'slash', 8, 4, 18, 90, 1.4, { cost: 25, push: 4, eff: 'stagger', step: 10, blade: true, limb: 'blade' }),
+      suppressionFire: S('Suppression Cuts', 'spinSlash', 8, 18, 16, 28, 1.3, { cost: 25, track: true, blade: true, limb: 'blade', multihit: { every: 6, count: 3 }, spin: 1 }),
       qahr: S('Qahr', 'blast', 8, 4, 18, 55, 1.1, { cost: 25, hs: 60, push: .5, pow: 1.4, qahr: true, markBonus: true }),
       executionLine: S('Execution Line', 'cross', 12, 4, 20, 120, 1.9, { cost: 25, push: 5, eff: 'blow', step: 9, guardBreak: true, blade: true, limb: 'blade', pow: 1.7 }),
       blink: M('Blink', { teleport: 3, inv: [1, 6], cancel: true }, { cost: 10, a: 6 }),
-      shadowStrategist: R('Shadow Strategist', 'slash', 50, 1, SCRIPT(4, 8, 30, 'slash', { dmg: 95, anim: 'blast' }, 'qahr', { blade: true, teleport: true, gunFinish: true }), { blade: true, limb: 'blade', step: 14 }),
+      shadowStrategist: R('Shadow Strategist', 'slash', 50, 1, SCRIPT(4, 8, 30, 'slash', { dmg: 95, anim: 'blast' }, 'qahr', { blade: true, teleport: true }), { blade: true, limb: 'blade', step: 14 }),
       warEquation: R('War Equation', 'slash2', 75, 2, SCRIPT(10, 4, 22, 'slash', { dmg: 120, blade: true, anim: 'cross' }, 'cross', { blade: true, teleport: true, vanish: true }), { blade: true, limb: 'blade', step: 14 }),
       pathOpens: R('The Path Opens', 'slash', 100, 3, CINE(12, 4, 24, 'slash', 190, 'qahr', { blade: true, teleport: true, invisibleCuts: true }), { blade: true, limb: 'blade', markBonus: true })
     }
