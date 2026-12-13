@@ -559,6 +559,7 @@ window.CalamityMusicEngine = (function () {
   }
 
   function getThemeForStage(stageId) {
+    if (stageId === 'badgeTrials') return 'terraPlaza';   // the tournament ring plays the tournament city's theme
     return THEMES[stageId] ? stageId : 'forest';
   }
 

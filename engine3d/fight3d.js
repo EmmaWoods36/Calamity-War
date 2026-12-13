@@ -510,7 +510,8 @@ const STAGE_LINKS = {
 const STAGE_FILES = { forest: 'bg_forest.jpg', moonlitRuins: 'bg_moonlit_ruins.jpg', stoneRuins: 'bg_mystical_forest_ruins.jpg', redForest: 'bg_red_forest.jpg',
   southernRidge: 'bg_southern_ridge.jpg', hall: 'bg_fortress_hall.jpg', courtyard: 'bg_fortress_courtyard.jpg', stoneCorridor: 'bg_stone_corridor.jpg',
   experimentLab: 'bg_experiment_lab.jpg', ruinedLab: 'bg_ruined_lab.jpg', academy: 'bg_kemt_academy.jpg', terraPlaza: 'bg_terra_registration_plaza.jpg',
-  village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg' };
+  village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg',
+  badgeTrials: 'bg_terra_registration_plaza.jpg' };
 function stageInfo(cfg, id) {
   const g = cfg.stageInfo && cfg.stageInfo(id);
   return { url: (g && g.url) || `${cfg.base || '../'}assets/${STAGE_FILES[id] || 'bg_forest.jpg'}`, name: (g && g.name) || id.replace(/([A-Z])/g, ' $1').toUpperCase() };

@@ -52,7 +52,8 @@
     southernRidge: './assets/bg_southern_ridge.jpg',
     academy: './assets/bg_kemt_academy.jpg',
     airship: './assets/bg_airship_deck.jpg',
-    darkEsplanade: './assets/bg_dark_esplanade.jpg'
+    darkEsplanade: './assets/bg_dark_esplanade.jpg',
+    badgeTrials: './assets/bg_terra_registration_plaza.jpg'
   };
 
   const images = {};
@@ -1334,6 +1335,7 @@
     { id: 'redForest', name: 'Valore Nightmare Forest', tag: 'Fear Monger', desc: 'Corrupted red forest for Diastre and nightmare battles.' },
     { id: 'stoneCorridor', name: 'Stone Wall Labyrinth', tag: 'Badge Trials', desc: 'Blue-lit corridor arena with wind banners.' },
     { id: 'terraPlaza', name: 'Terra Registration Plaza', tag: 'Tournament City', desc: 'The bright city plaza where the Badge Trials begin.' },
+    { id: 'badgeTrials', name: 'Badge Trials Tournament Stage', tag: 'Badge Trials', desc: 'The raised stone ring in Terra where the Badge Trials are fought, with the whole city watching.' },
     { id: 'academy', name: 'Kemt Academy Courtyard', tag: 'Training Grounds', desc: 'Daylight practice arena with weapon racks and target posts.' },
     { id: 'airship', name: 'Hovercraft Sky Deck', tag: 'Airship Route', desc: 'Sunset deck battle high above the clouds.' },
     { id: 'darkEsplanade', name: 'Dark Esplanade', tag: 'Inner World', desc: 'Diego’s chained nightmare realm made into a battle arena.' },
@@ -1626,7 +1628,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.21';
+  const CW_BUILD = 'v1.27.22';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
