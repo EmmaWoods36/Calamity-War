@@ -16,7 +16,8 @@ import { setKitQuality } from '../stagekit.js';
 import { meshIndexReady } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
-import { makeAthlete, loadAthlete, updateGLB, el } from '../sports/common.js';
+import { PropSet } from '../props3d.js';
+import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sports/common.js';
 
 // the catalogue: [clip, label, group]. Groups are just for the picker.
 const DANCES = [
@@ -62,13 +63,16 @@ export function start(root, opts = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#07060a');
   const camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 260);
   setKitQuality(kitQualityFor(sportsTier()));   // v1.27.12 (Aaron: Freestyle lagged) lighter grass / rocks on the dance stage; fights set their own
-  const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true; }, opts.stage?.id || 'forest');
+  // v1.28: the stage's authored props and per-stage rules (props/index.json) apply here too, as in fights - otherwise the
+  // studio showed the generic placeholder rocks and slabs the fight stages no longer use
+  const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true;
+    setTimeout(() => { if (!ctx || ctx.scene !== scene) return; ctx.props = new PropSet(scene, null, 'high'); ctx.props.build(opts.stage?.id || 'forest', stage.kit ? stage.kit.heightAt : undefined, stage).catch(() => {}); }, 0); }, opts.stage?.id || 'forest');
   // show lights: a warm key spot on the dancer and two coloured rims that can drift (Stage lights toggle)
   const spot = new THREE.SpotLight('#fff0dc', 30, 18, .5, .6, 1.4); spot.position.set(0, 7.5, 3.5); spot.target.position.set(0, 1, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024);
   scene.add(spot, spot.target);
   const rimA = new THREE.PointLight('#ff3aa5', 14, 9, 1.6), rimB = new THREE.PointLight('#3a8cff', 14, 9, 1.6); rimA.position.set(-2.4, 2.4, -1.6); rimB.position.set(2.4, 2.4, -1.6); scene.add(rimA, rimB);
   applyShadows(renderer, scene, sportsTier());   // stage + spot shadow maps sized for the tier
-  const dancer = makeAthlete(scene, opts.dancer || 'rai', 0);
+  const dancer = makeAthlete(scene, opts.dancer || 'rai', 0, opts.outfit || null);   // outfit: an alternate model id (Semuda's ponytail)
   const ui = buildUI(root, opts);
   ctx = { root, renderer, scene, camera, stage, dancer, ui, opts, t: 0, last: performance.now(), raf: 0, stageReady: false, anim: null, list: [], cur: null, slot: 'danceA', el: 0, dur: 0,
     speed: 1, autoMix: false, cam: 'orbit', camYaw: 0, camPitch: .12, camDist: 4.6, drag: null, lights: true, hidden: false, audio: null, manual: false, played: [] };
@@ -109,6 +113,7 @@ export function stop() {
   cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKey, true); removeEventListener('resize', ctx.onResize);
   if (ctx.audio) { ctx.audio.pause(); ctx.audio.src = ''; }
+  if (ctx.props) ctx.props.dispose();
   if (ctx.stage && ctx.stage.dispose) ctx.stage.dispose();
   ctx.renderer.dispose(); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root');
   ctx = null;
@@ -154,6 +159,7 @@ function frame(dt, draw) {
         // a take ends: Auto mix moves on to another dance, otherwise the same take loops (crossfading its end into its start)
         if (c.dur && c.el >= c.dur - .2) { if (c.autoMix) playRandom(); else play(c.cur); }
       }
+      stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
     } else updateGLB(a.model);
   }
   // lights: slow colour drift on the rims (toggle)

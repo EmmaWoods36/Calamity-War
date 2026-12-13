@@ -17,9 +17,10 @@ import * as THREE from 'three';
 import { meshIndexReady } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource, legIK } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
+import { PropSet } from '../props3d.js';
 import { pixelRatioFor, applyShadows, sportsTier, kitQualityFor } from '../perf.js';
 import { setKitQuality } from '../stagekit.js';
-import { makeAthlete, loadAthlete, updateGLB, el } from '../sports/common.js';
+import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sports/common.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
 
@@ -54,14 +55,17 @@ export function start(root, opts = {}) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#07060a');
   const camera = new THREE.PerspectiveCamera(38, 16 / 9, .1, 260);
   setKitQuality(kitQualityFor(sportsTier()));
-  const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true; }, opts.stage?.id || 'forest');
+  // v1.28: the stage's authored props and per-stage rules (props/index.json) apply here too, as in fights - otherwise the
+  // studio showed the generic placeholder rocks and slabs the fight stages no longer use
+  const stage = buildStage(scene, opts.stage?.url || './assets/bg_forest.jpg', () => { if (ctx) ctx.stageReady = true;
+    setTimeout(() => { if (!ctx || ctx.scene !== scene) return; ctx.props = new PropSet(scene, null, 'high'); ctx.props.build(opts.stage?.id || 'forest', stage.kit ? stage.kit.heightAt : undefined, stage).catch(() => {}); }, 0); }, opts.stage?.id || 'forest');
   const spot = new THREE.SpotLight('#fff0dc', 30, 18, .6, .6, 1.4); spot.position.set(0, 7.5, 3.5); spot.target.position.set(0, 1, 0); spot.castShadow = true; scene.add(spot, spot.target);
   const rimA = new THREE.PointLight('#ff3aa5', 14, 9, 1.6), rimB = new THREE.PointLight('#3a8cff', 14, 9, 1.6); rimA.position.set(-2.4, 2.4, -1.6); rimB.position.set(2.4, 2.4, -1.6); scene.add(rimA, rimB);
   applyShadows(renderer, scene, sportsTier());
   const players = (opts.players || [{ id: 'rai', diff: 'normal' }]).slice(0, 2);
   const battle = players.length > 1;
   const P = players.map((pl, i) => {
-    const a = makeAthlete(scene, pl.id, i);
+    const a = makeAthlete(scene, pl.id, i, pl.outfit || null);
     return { i, id: pl.id, diff: WIN[pl.diff] ? pl.diff : 'normal', a, anim: null, list: [], cur: null, slot: 'danceA', nextSwap: 0,
       chart: [], next: 0, score: 0, combo: 0, maxCombo: 0, counts: [0, 0, 0, 0], perfRun: 0, missRun: 0, hitRun: 0, mood: 'dance', fold: 0,
       x: battle ? (i ? 1.15 : -1.15) : 0, held: [false, false, false, false], flash: [0, 0, 0, 0], judge: null, said: {}, total: 0 };
@@ -139,6 +143,7 @@ export function stop() {
   removeEventListener('keydown', ctx.onKey, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   try { ctx.src && ctx.src.stop(); } catch (e) {}
   try { ctx.ac && ctx.ac.close(); } catch (e) {}
+  if (ctx.props) ctx.props.dispose();
   if (ctx.stage && ctx.stage.dispose) ctx.stage.dispose();
   ctx.renderer.dispose(); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root', 'cwr-root');
   ctx = null;
@@ -265,6 +270,7 @@ function poseDancer(p, dt) {
   const st = dancing && p.cur ? p.slot : 'idle';
   fakeF.H = a.H; p.anim.update(fakeF, dt, null, { state: st, rate: 1, curl: 'relaxed' });
   if (p.fold > .02) foldArms(a, p.fold);
+  stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
 }
 // "Stop dancing and fold their arms" - two-bone IK puts each hand on the opposite upper arm, elbows out, over the idle
 function foldArms(a, w) {

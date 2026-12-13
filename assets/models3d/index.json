@@ -142,7 +142,7 @@
   "enabled": true,
   "glb": "semuda/semuda_ponytail.glb",
   "yaw": 0,
-  "source": "tripo alternate outfit (ponytail), updated upload 2026-12-13 (arm weights fixed); Semuda's 2nd outfit in the battle-setup picker (v1.28 UAT, not yet gameplay-tested by Amber)"
+  "source": "Shun's refined ponytail review (2026-12-13): refined eye-framing loc + gold cuff, ponytail follow-through joints, hand seam weight fix, adult-only CW_Semuda_Chest_L/R cloth follow (semudaAdultMotion.js). v1.28 UAT review, Semuda's 2nd outfit"
  },
  "michelle": {
   "enabled": true,

@@ -6,22 +6,25 @@ import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { applyTeamColor } from '../teamcolor.js';
+import { SecondaryRig, physicsReady } from '../secondary.js';
+import { attachAdultClothFollow } from '../adultCloth.js';
+import { attachSemudaAdultMotion, updateSemudaAdultMotion } from '../semudaAdultMotion.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 
 export { THREE, POSES, applyPose, lerpPose, meshIndexReady, updateGLB, lookFor };
 
-export function makeAthlete(scene, id, side) {
+export function makeAthlete(scene, id, side, glbId = null) {
   const L = lookFor(id), model = buildFighterModel(id, 0); model.visible = false; scene.add(model);
   const H = (L.h || 170) / 100;
-  return { id, side, model, L, H, name: (id.startsWith('danpen_') ? id.slice(7) : id.replace(/_.*/, '')).toUpperCase(), p: new THREE.Vector3(), v: new THREE.Vector3(), y: 0, vy: 0, yaw: 0, ready: false,
+  return { id, glbId: glbId || id, side, model, L, H, name: (id.startsWith('danpen_') ? id.slice(7) : id.replace(/_.*/, '')).toUpperCase(), p: new THREE.Vector3(), v: new THREE.Vector3(), y: 0, vy: 0, yaw: 0, ready: false,
     pose: lerpPose(POSES.stance, POSES.stance, 0) };
 }
 export function loadAthlete(a) {
-  const e = glbEntry(a.id);
+  const gid = a.glbId || a.id, e = glbEntry(gid);   // glbId: an alternate outfit (Semuda's ponytail) on the same character
   if (!e) { a.ready = true; a.noRig = true; a.model.visible = true; return Promise.resolve(); }
   warmLocomotion();
-  return loadGLB(a.id, e, 10).then(g => {
+  return loadGLB(gid, e, 10).then(g => {
     attachGLB(a.model, g, e, a.H); hideWeapons(a);
     // v1.28 four-team sports fits: wear the team colour (a.teamColor, or red for side 0 / blue for side 1 like the soccer kits)
     if (e.teamVariants) applyTeamColor(a.model, a.id, a.teamColor || (a.side === 1 ? 'blue' : 'red'));
@@ -271,4 +274,17 @@ export function placeWhoops(a, camera, root) {
   if (!a.whoopsEl || a.whoopsAt == null) return;
   const v = _wv.set(a.p.x, (a.y || 0) + a.H * 1.02, a.p.z).project(camera);
   a.whoopsEl.style.left = ((v.x * .5 + .5) * root.clientWidth) + 'px'; a.whoopsEl.style.top = ((-v.y * .5 + .5) * root.clientHeight) + 'px';
+}
+
+// v1.28 hair / cloth physics outside fights (Dance Studio, Dance Battles): the same SecondaryRig and age-gated adapters the
+// fight renderer runs, built once per loaded model. Call after the body pose each frame.
+const _secF = { y: 0, state: 'stand' };
+export function stepSecondary(a, dt) {
+  const G = a.model.userData.glb; if (!G || !G.g) return;
+  if (!a.sec) { if (a.secPending) return; a.secPending = true;
+    physicsReady.then(() => { a.sec = new SecondaryRig(a.id, G.g, G.B, a.H); a.cloth = attachAdultClothFollow(a.id, G.g); a.semCloth = a.sec.active ? attachSemudaAdultMotion(a.id, G, a.sec) : null; });
+    return; }
+  if (a.sec.active) a.sec.update(dt);
+  if (a.cloth) a.cloth.update();
+  if (a.semCloth) { _secF.y = a.y || 0; updateSemudaAdultMotion(a.semCloth, _secF, dt); }
 }

@@ -38,7 +38,8 @@ import { hasLook } from './characters3d.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
 import { WingRig } from './wings.js';
-import { attachAdultClothFollow } from './adultCloth.js';   // v1.28 review: Esther / Mahje cloth follow (age-gated)   // v1.28 winged forms (Mammon's Horned Beast)
+import { attachAdultClothFollow } from './adultCloth.js';
+import { attachSemudaAdultMotion, updateSemudaAdultMotion } from './semudaAdultMotion.js';   // v1.28 Shun: Semuda ponytail outfit cloth follow (marked GLB only, age-gated)   // v1.28 review: Esther / Mahje cloth follow (age-gated)   // v1.28 winged forms (Mammon's Horned Beast)
 import { autoHair } from './hairchains.js';
 import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
@@ -1821,8 +1822,9 @@ function updateModels(dt) {
         if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
           U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
-        if (U.sec && U.clothG !== U.glb) { U.clothG = U.glb; U.cloth = attachAdultClothFollow(f.id, U.glb.g); }   // base model only (forms have no shape keys)
+        if (U.sec && U.clothG !== U.glb) { U.clothG = U.glb; U.cloth = attachAdultClothFollow(f.id, U.glb.g); U.semCloth = U.sec.active ? attachSemudaAdultMotion(f.id, U.glb, U.sec) : null; }   // base model only (forms have no shape keys)
         if (U.cloth) U.cloth.update();
+        if (U.semCloth) updateSemudaAdultMotion(U.semCloth, f, dt);
       }
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
