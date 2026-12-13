@@ -347,5 +347,19 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-10). Weights left as rigged: the arm cleanup pass glued its forearm blades to the chest",
   "note": "replaces the shadow dummy; until the GLB is delivered the procedural stand-in body is used (matte black, electric-blue eyes, golden-orange mouth); black steam from head, hands, elbows and feet is added at runtime"
+ },
+ "miwa": {
+  "enabled": true,
+  "glb": "miwa/miwa.glb",
+  "sports": "miwa/miwa_sports.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3"
+ },
+ "dante_aries": {
+  "enabled": true,
+  "glb": "dante_aries/dante_aries.glb",
+  "sports": "dante_aries/dante_aries_sports.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3"
  }
 }

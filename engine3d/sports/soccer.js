@@ -50,7 +50,9 @@ function roster(team, lead) {
   else if (at < 0) base[0] = { id: lead, n: base[0].n };
   return base;
 }
+import { setOutfit } from '../mesh3d.js';
 export function start(root, opts = {}) {
+  setOutfit('sports');   // v1.27.17 sports fits where a model has one (Miwa, Dante Aries)
   stop();
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
@@ -101,6 +103,7 @@ export function start(root, opts = {}) {
   return ctx;
 }
 export function stop() {
+  setOutfit(null);
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   if (ctx.audio) ctx.audio.stop();
