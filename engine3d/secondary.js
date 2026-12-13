@@ -108,6 +108,22 @@ export class SecondaryRig {
       this.joints.push(new Joint(b, child, k, p, sc)); this.found[k]++;
     }
     this.joints.sort((a, b) => depth(a.bone) - depth(b.bone));
+    // v1.28 Shun's rebuilt per-loc ponytail (Semuda's ponytail outfit): only the reconstructed locks and the three face-framing
+    // strands move. The older hair bones stay in the file for bind compatibility, not motion - running all 124 at the generic
+    // authored tune stacked their swings (Amber: "her hair is looking a little crazy"). Tunes from his semudaLocMotion.js.
+    const PONY = /^SM_Hair_Pony_Full_Loc(\d{2})_(\d{2})$/i, FRONT = /^SM_Hair_Pony_Front_(Sweep_Left|Slim_Left|Temple_Right)_(\d{2})$/i;
+    if (this.joints.some(j => j.kind === 'hair' && PONY.test(j.bone.name))) {
+      this.joints = this.joints.filter(j => j.kind !== 'hair' || PONY.test(j.bone.name) || FRONT.test(j.bone.name));
+      for (const j of this.joints) {
+        if (j.kind !== 'hair') continue;
+        const f = j.bone.name.match(FRONT), m = j.bone.name.match(PONY);
+        if (f) { const root = +f[2] === 1, asym = f[1].toLowerCase() === 'temple_right' ? .08 : 0;
+          Object.assign(j.p, { stiffness: (root ? .82 : .76) + asym, damping: .83, gravity: .045, inertia: root ? .31 : .28, radius: .0032 * sc, maxAngle: root ? 3.5 : 2.9 }); }
+        else if (m) { const root = +m[2] === 1;
+          Object.assign(j.p, { stiffness: root ? .65 : .72, damping: .76, gravity: .15, inertia: root ? .55 : .40, radius: .007 * sc, maxAngle: root ? 8 : 5 }); }
+      }
+      this.found.hair = this.joints.filter(j => j.kind === 'hair').length; this.ponyRebuilt = true;
+    }
     const R = Object.assign({}, C.colliders || {});
     for (const [a, b, r, up] of CAPSULES) if (B[a]) this.caps.push({ a: B[a], b: b && B[b], r: (R[a] ?? r) * sc, up: (up || 0) * sc, pa: new THREE.Vector3(), pb: new THREE.Vector3() });
     this.kickV = new THREE.Vector3();

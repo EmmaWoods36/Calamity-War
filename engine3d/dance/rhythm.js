@@ -92,9 +92,13 @@ export function start(root, opts = {}) {
       p.list = danceListFor(p.id, battle ? 'battle' : 'freestyle');
       p.anim = p.a.noRig ? null : new AnimGraph(p.a.model, 'dance_studio', {});
       if (p.anim) { const g = p.anim, own = { idle: 'idle', danceA: null, danceB: null }; g.base = g.set = own; loadLibrary().then(() => { if (p.anim === g) g.base = g.set = own; }); }   // after AnimGraph's own set lands (else it overwrites ours)
-      p.list.forEach(([clip]) => { const C = LIB.man.clips[clip]; if (C) loadSource(C.src); });
+      p.a.model.visible = false;   // shown once the idle has landed, so nobody stands frozen on the bind pose
     });
-    loadSource(LIB.man.clips.idle.src);
+    // v1.28 (Amber: "characters awkwardly pause at the beginning"): every dance file used to download at once, so the idle
+    // and the first dance queued behind ~30 others and both dancers stood still for ~5 s into the song. Now: the idle
+    // first, then one opening dance each, then the rest one at a time in the background.
+    const idleP = loadSource(LIB.man.clips.idle.src);
+    const firstP = Promise.all(P.map(p => { const d = p.list[Math.floor(Math.random() * p.list.length)]; p.first = d ? d[0] : null; const C = d && LIB.man.clips[d[0]]; return C ? loadSource(C.src) : null; }));
     const call = await callP; ctx.calls = prepCalls(call, !!opts.clean);
     status.textContent = fmt('listening');
     const ab = await songP;
@@ -107,6 +111,9 @@ export function start(root, opts = {}) {
     const seed = [...(opts.song.title || 'song')].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
     P.forEach(p => { p.chart = buildChart(ctx.A, p.diff, seed); p.chart.forEach(n => n.res = n.lanes.map(() => -1)); p.total = p.chart.reduce((s, n) => s + n.lanes.length, 0); });
     ctx.endT = ctx.buf.duration;
+    await idleP; await firstP; if (!ctx) return;
+    P.forEach(p => { p.a.model.visible = true; });
+    (async () => { for (const p of P) for (const [clip] of p.list) { const C = LIB.man.clips[clip]; if (C) await loadSource(C.src); if (!ctx) return; } })();
     begin();
   }).catch(err => { console.error('[rhythm]', err); if (ctx) { ctx.phase = 'error'; status.textContent = fmt('noSong'); } });
   ctx.raf = requestAnimationFrame(loop);
@@ -253,7 +260,11 @@ function exit() { const cb = ctx && ctx.opts.onExit; stop(); cb && cb(); }
 // ------------------------------------------------------------------ dancing
 function playRandom(p) {
   if (!p.anim || !p.list.length) return;
-  const pool = p.list.filter(d => d[0] !== p.cur), d = pool[Math.floor(Math.random() * pool.length)] || p.list[0];
+  // only takes that have finished loading (the rest arrive in the background); the opening one was loaded up front
+  const ready = p.list.filter(d => { const C = LIB.man.clips[d[0]]; return C && LIB.src.has(C.src); });
+  const pool = ready.filter(d => d[0] !== p.cur), first = p.first && ready.find(d => d[0] === p.first);
+  const d = first || pool[Math.floor(Math.random() * pool.length)] || ready[0]; p.first = null;
+  if (!d) { p.cur = null; p.nextSwap = Math.max(0, songTime()) + 1; return; }   // nothing loaded yet: the idle keeps going
   p.slot = p.slot === 'danceA' ? 'danceB' : 'danceA'; p.anim.base[p.slot] = d[0]; p.cur = d[0];
   // a new dance every 4 or 8 bars, landing on a bar line (on the beat when the song gives one)
   const A = ctx.A, t = Math.max(0, songTime());
@@ -268,7 +279,7 @@ function poseDancer(p, dt) {
   if (!p.anim) { updateGLB(a.model); return; }
   const dancing = p.mood !== 'fold' && ctx.phase !== 'loading';
   const st = dancing && p.cur ? p.slot : 'idle';
-  fakeF.H = a.H; p.anim.update(fakeF, dt, null, { state: st, rate: 1, curl: 'relaxed' });
+  fakeF.H = a.H; p.anim.update(fakeF, dt, null, { state: st, rate: 1, curl: 'relaxed', idleWhileLoading: true });
   if (p.fold > .02) foldArms(a, p.fold);
   stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
 }

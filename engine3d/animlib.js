@@ -370,7 +370,7 @@ export class AnimGraph {
     if (Array.isArray(id)) id = id[((this.nth[state] || 0) + this.seed) % id.length];
     this.lastId = id || null;   // audit: the library clip id this state resolved to
     const C = id && LIB.man.clips[id]; if (!C) return null;
-    const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); return null; }
+    const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); this.pendingSrc = true; return null; }
     const clip = clipOf(rec, C); if (!clip) return null;
     let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
     return { C, clip, sr };
@@ -476,7 +476,11 @@ export class AnimGraph {
     if (state !== this.lastState) { this.nth[state] = (this.nth[state] || 0) + 1; this.lastState = state; }
     this.rate = opts.rate || 1; this.forceT = opts.time ?? null;   // sports: locomotion clips play at the athlete's real ground speed
     if (this.set && this.set._rate && this.set._rate[state]) this.rate *= this.set._rate[state];   // a form's own tempo
-    const c = opts.procedural ? null : this.clipFor(state, f);
+    this.pendingSrc = false;
+    let c = opts.procedural ? null : this.clipFor(state, f);
+    // v1.28 (Amber: "they should always be moving"): a take that is still downloading never freezes the body - dance modes
+    // ask for the idle to keep playing until it lands (fights keep their procedural fallback)
+    if (!c && this.pendingSrc && opts.idleWhileLoading && state !== 'idle') c = this.clipFor('idle', f);
     // v1.16 no foot skate: a walk clip that knows its own ground speed ("mps", m/s at 1x for a 1.78 m body) plays at the
     // fighter's real speed, scaled by height (a longer stride covers more ground per step)
     if (c && c.C.mps && /^(walk_forward|walk_back|sidestep)$/.test(state)) {

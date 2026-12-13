@@ -100,8 +100,12 @@ export function start(root, opts = {}) {
     // (assigning it straight away was overwritten a microtask later: the dancer stood still on the select pose)
     const own = { idle: 'idle', danceA: null, danceB: null };
     if (ctx.anim) { const g = ctx.anim; g.base = g.set = own; loadLibrary().then(() => { if (ctx && ctx.anim === g) { own.danceA = own.danceA || (g.base && g.base.danceA) || null; g.base = g.set = own; } }); }
-    ctx.list.forEach(([clip]) => { const C = LIB.man.clips[clip]; if (C) loadSource(C.src); });   // warm every take for instant switching
-    loadSource(LIB.man.clips.idle.src);
+    // v1.28 (Amber: "they should always be moving"): the idle first (the dancer appears when it has landed), then every
+    // take one at a time in the background - all at once used to bury the idle and the dancer stood still for seconds
+    dancer.model.visible = false;
+    const list = ctx.list;
+    loadSource(LIB.man.clips.idle.src).then(() => { if (!ctx || ctx.dancer !== dancer) return; dancer.model.visible = true;
+      (async () => { for (const [clip] of list) { const C = LIB.man.clips[clip]; if (C) await loadSource(C.src); if (!ctx || ctx.dancer !== dancer) return; } })(); });
     fillDances(); ui.status.textContent = fmt('idle');
     if (opts.autoStart) play(opts.autoStart);
   });
@@ -132,6 +136,7 @@ function play(clip) {
   if (!ctx || !ctx.anim) return;
   ctx.slot = ctx.slot === 'danceA' ? 'danceB' : 'danceA';   // alternate the state so a new take (or the same one again) crossfades in
   ctx.anim.base[ctx.slot] = clip; ctx.cur = clip; ctx.el = 0; ctx.dur = 0; ctx.played.push(clip);
+  const C = LIB.man.clips[clip]; if (C && !LIB.src.has(C.src)) { const me = ctx; loadSource(C.src).then(() => { if (ctx === me && ctx.cur === clip) { ctx.el = 0; ctx.dur = 0; } }); }   // idles until the take lands
   const d = DANCES.find(x => x[0] === clip);
   ctx.ui.status.innerHTML = `<small>${fmt('nowPlaying')}</small> ${d ? d[1] : clip}`;
   ctx.ui.dances.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.clip === clip));
@@ -152,7 +157,7 @@ function frame(dt, draw) {
     a.model.position.set(0, 0, 0); a.model.rotation.y = 0; a.model.updateMatrixWorld(true);
     if (c.anim) {
       const state = c.cur ? c.slot : 'idle';
-      fakeF.H = a.H; c.anim.update(fakeF, dt, null, { state, rate: c.cur ? c.speed : 1, curl: 'relaxed' });
+      fakeF.H = a.H; c.anim.update(fakeF, dt, null, { state, rate: c.cur ? c.speed : 1, curl: 'relaxed', idleWhileLoading: true });
       if (c.cur) {
         if (!c.dur) { const r = c.anim.clipFor(state, fakeF); if (r) c.dur = r.clip.duration / (r.C.speed || 1); }
         c.el += dt * c.speed;
