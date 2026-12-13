@@ -19,12 +19,11 @@ export const CONFIRMED_ADULT_WOMEN = { semuda: 'adult', baburu: 21, esther: 54, 
 export const AGE_PENDING = {
   miwa: 'Amber 2026-12-11: Miwa is 11 - a minor',
   rose: 'height chart says 21 - Amber is confirming with Aaron',
-  rikku: 'June chart says 18, prototype says 12 - pending creator verification',
   nikki: 'age unknown',
   michelle: 'prototype age 12, unverified'
 };
 // Minors: never, under any setting or config.
-export const MINORS = ['rai', 'nico', 'shanti', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'awar_aries', 'awar', 'pierre', 'goro', 'machai'];
+export const MINORS = ['rai', 'nico', 'shanti', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'awar_aries', 'awar', 'pierre', 'goro', 'machai', 'rikku'];   // Rikku: 12 (Aaron's encyclopedia)
 export function chestPhysicsAllowed(id) {
   if (!id || MINORS.includes(id) || Object.prototype.hasOwnProperty.call(AGE_PENDING, id)) return false;
   const a = CONFIRMED_ADULT_WOMEN[id];

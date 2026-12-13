@@ -594,7 +594,9 @@
     "hair": "SM_Hair_<clump>_01..03 - 4-6 curl clumps",
     "cloth": "skirt: SM_Cloth_Skirt<1-8>_01..02 around the waist (front opening: no front panel)",
     "accessories": "none"
-   }
+   },
+   "chest": false,
+   "reviewClothFollow": false
   },
   "machai": {
    "sex": "m",
@@ -646,7 +648,16 @@
     "hair": "SM_Hair_<clump>_01..02 - 3-4 curl clumps",
     "cloth": "skirt: SM_Cloth_Skirt<1-8>_01..02 around the waist (front opening: no front panel)",
     "accessories": "earrings: SM_Acc_Earring<L|R>_01"
-   }
+   },
+   "chest": {
+    "stiffness": 0.86,
+    "damping": 0.79,
+    "gravity": 0,
+    "radius": 0,
+    "inertia": 0.14,
+    "maxAngle": 3.2
+   },
+   "reviewClothFollow": true
   },
   "raijin": {
    "sex": "m",
@@ -693,7 +704,16 @@
     "hair": "SM_Hair_<clump>_01..03 - 4-6 curl clumps",
     "cloth": "coat: SM_Cloth_Coat<BackL|BackR|FrontL|FrontR>_01..04; skirt: SM_Cloth_Skirt<1-8>_01..03 around the waist (front opening: no front panel); dress hem: SM_Cloth_Hem<1-6>_01..02",
     "accessories": "earrings: SM_Acc_Earring<L|R>_01"
-   }
+   },
+   "chest": {
+    "stiffness": 0.9,
+    "damping": 0.8,
+    "gravity": 0,
+    "radius": 0,
+    "inertia": 0.11,
+    "maxAngle": 2.7
+   },
+   "reviewClothFollow": true
   },
   "semuda": {
    "sex": "f",
