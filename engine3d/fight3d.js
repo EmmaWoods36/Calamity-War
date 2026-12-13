@@ -415,7 +415,7 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ story: !!cfg.story, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
+  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
@@ -1680,7 +1680,10 @@ function updateTfScene(dt) {
   // the surge: snaps in on the burst (.12 s), holds while the power rolls through, then lets go into the stance
   { const r = q.beat === 2 ? q.t - q.burst : -1, hold = q.T.reveal * .5;
     q.surge = r < 0 ? 0 : r < .12 ? r / .12 : r < hold ? 1 : Math.max(0, 1 - (r - hold) / (q.T.reveal * .34)); }
-  if (q.eyes) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
+  // v1.28 (Amber: the dots don't line up with transformed Roger's eyes): glints only on the base model during the power-up;
+  // once the transformation model shows, its own eyes take over
+  if (q.eyes && (q.beat < 2 || !(m.userData.glbForms && m.userData.glbForms[q.id]))) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
+  else if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
   if (q.beat === 0 && Math.random() < .3) { const a = Math.random() * 6.28; fx.add.spawn(_a.set(f.x + Math.cos(a) * .5, .05, f.z + Math.sin(a) * .5), _b.set(0, .6 + Math.random() * .6, 0), _tfC.set(q.aura), .06, .8, 0, .5); }
   if (q.beat === 1 && !q.fired) {
     const u = (q.t - q.T.stir) / Math.max(.1, q.T.build);

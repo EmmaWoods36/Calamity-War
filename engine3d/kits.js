@@ -32,7 +32,9 @@ const SCRIPT = (hits, every, dmg, style, fin, finisher, extra = {}) => ({ hits, 
 const CINE = (hits, every, dmg, style, finDmg, finisher, extra = {}) => SCRIPT(hits, every, dmg, style, { dmg: finDmg, pow: 2.9 }, finisher, { cinematic: true, ...extra });
 const B = (label, cost, level, def, extra = {}) => ({ label, anim: 'install', s: level >= 2 ? 26 : 16, a: 1, r: 10, cost, super: level || 0, buff: def.id, buffDef: def, ...extra });
 // Transformation: ~1.1 s cutscene (opponent frozen, transformer invulnerable), see sim.startMove + fight3d transformFX
-const TF = (label) => ({ label, anim: 'transform', s: 66, a: 1, r: 14, cost: 50, super: 2, buff: 'transform', inv: [1, 72] });
+// v1.28 (Amber: "you have to build up your stat"): a transformation takes a full Kani bar, and part of it has to be won in the
+// fight (sim.js: f.earned) - charging alone can't get you there. Story-mode CPU opponents are exempt.
+const TF = (label) => ({ label, anim: 'transform', s: 66, a: 1, r: 14, cost: 100, super: 2, buff: 'transform', inv: [1, 72], earn: 40 });
 const C = (label, trigger, strike, extra = {}) => ({ label, anim: 'parry', s: 2, a: 22, r: 14, cost: 10, counter: { from: 2, to: 24, trigger, strike }, ...extra });
 const M = (label, mobility, extra = {}) => ({ label, anim: 'step', s: 2, a: 10, r: 6, cost: 10, mobility, ...extra });
 const G = (label, dmg, extra = {}) => ({ label, anim:'grab', s:6, a:4, r:30, cost:25, dmg:0, reach:1.2, h:'throw', pow:1.7, ...extra, grab:{ dmg, ...(extra.grab || {}) } });

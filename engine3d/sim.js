@@ -112,7 +112,7 @@ export class Fighter {
     this.x = x; this.y = 0; this.z = z; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = yaw;
     this.state = 'stand'; this.t = 0; this.move = null; this.mf = 0; this.hitDone = false; this.crouch = false; this.guarding = false;
     this.hitstun = 0; this.juggles = 0; this.bounce = false; this.inv = 0; this.armorHits = 0;
-    this.ki = this.god ? 70 : 10; this.combo = 0; this.comboDmg = 0; this.comboShow = 0;
+    this.ki = this.god ? 70 : 10; this.earned = 0; this.combo = 0; this.comboDmg = 0; this.comboShow = 0;
     this.prev = BLANK(); this.buf = {}; this.fwdTap = -99; this.backTap = -99; this.frame = 0; this.walk = 0; this.walkPhase = 0; this.sideDir = 0;
     this.chaseWin = 0; this.hover = 0; this.tagCD = 0; this.dead = this.hp <= 0; this.charging = false; this.flash = 0;
     this.rushT = 0; this.rushScript = null; this.throwT = 0; this.breakWin = 0; this.lastHitBy = null; this.neutralT = 0;
@@ -704,7 +704,11 @@ export class Sim {
     if (m.oncePerRound && f.secondWindUsed) { this.emit({ t: 'noki', s: f.side }); return; }
     if (m.needGauge && f.g < m.needGauge) { this.emit({ t: 'noki', s: f.side }); return; }
     if (m.install === 'mirror' && !f.copy) { this.emit({ t: 'announce', text: 'NOTHING COPIED YET' }); return; }
-    if (m.cost) { if (f.ki < m.cost) { this.emit({ t: 'noki', s: f.side }); return; } f.ki -= m.cost; }
+    // v1.28 transformations must be built up in the fight (a full bar, part of it earned by landing / taking blows), except
+    // for a Story-mode CPU opponent - the villain plays by the story's rules
+    const storyCpu = this.cfg.story && this.cfg.cpu && this.cfg.cpu[f.side];
+    if (m.buff === 'transform' && !storyCpu && (f.earned || 0) < (m.earn || 0)) { this.emit({ t: 'noki', s: f.side }); this.emit({ t: 'announce', text: 'BUILD YOUR KANI IN THE FIGHT', s: f.side, quiet: true }); return; }
+    if (m.cost && !(m.buff === 'transform' && storyCpu)) { if (f.ki < m.cost) { this.emit({ t: 'noki', s: f.side }); return; } f.ki -= m.cost; }
     if (m.oncePerRound) f.secondWindUsed = true;
     if (m.cooldown) f.cd[name] = m.cooldown;
     if (m.needGauge) f.g -= m.needGauge;
@@ -1034,7 +1038,7 @@ export class Sim {
         if (m.unblockableChip) chip = Math.round((m.dmg || 40) * f.powr * m.unblockableChip);
         o.hp = Math.max(1, o.hp - chip * OM.defense);
         o.state = 'block'; o.t = 0; o.hitstun = Math.round((m.bs || 12) + o.db.fear / 10 + (m.guardBreak ? 12 : 0)); o.vx = dirX * (m.push || 1) * .9; o.vz = dirZ * (m.push || 1) * .9;
-        o.ki = Math.min(o.maxKi, o.ki + 2); f.ki = Math.min(f.maxKi, f.ki + 1.5);
+        o.ki = Math.min(o.maxKi, o.ki + 2); f.ki = Math.min(f.maxKi, f.ki + 1.5); o.earned = (o.earned || 0) + 2; f.earned = (f.earned || 0) + 1.5;
         // perfect block / block gauges
         const perfect = o.guardStart !== undefined && o.frame - o.guardStart <= 8;
         const gk = o.kit?.gauge;
@@ -1088,7 +1092,7 @@ export class Sim {
     if (OM.reflect > 0) { f.hp -= dmg * OM.reflect; this.emit({ t: 'reflect', s: o.side, x: f.x, y: f.y + f.H * .6, z: f.z }); }
     dmg = Math.round(dmg);
     o.hp -= dmg; f.combo++; f.comboDmg += dmg; f.comboShow = 90; o.lastHitBy = f.side; o.sinceHit = 0;
-    f.ki = Math.min(f.maxKi, f.ki + (m.ki ?? 4)); o.ki = Math.min(o.maxKi, o.ki + 3);
+    f.ki = Math.min(f.maxKi, f.ki + (m.ki ?? 4)); o.ki = Math.min(o.maxKi, o.ki + 3); f.earned = (f.earned || 0) + (m.ki ?? 4); o.earned = (o.earned || 0) + 3;
     o.flash = 6;
     // gauges & passives
     if (f.kit?.gauge?.onHit) this.addGauge(f, f.kit.gauge.onHit);
