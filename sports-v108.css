@@ -101,3 +101,11 @@
 /* v1.27.14 Settings > Battle Mode Rounds (best of 1 / 3 / 5) */
 .rounds-setting [data-rounds] { min-width: 3rem; }
 .rounds-setting [data-rounds][aria-pressed="true"] { background: linear-gradient(180deg, #5b0f17, #2a070c); border-color: #d8283a; color: #fff; }
+
+/* v1.28 the huff (penalty / error): an anger mark pops above the head */
+.cw-huff { position: absolute; transform: translate(-50%, -100%) scale(.2); opacity: 0; pointer-events: none; z-index: 7; }
+.cw-huff.on { animation: cwHuff 2s ease-out forwards; }
+.cw-huff b { display: block; font: 900 46px/1 system-ui, sans-serif; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+@keyframes cwHuff { 0% { opacity: 0; transform: translate(-50%, -100%) scale(.2); } 10% { opacity: 1; transform: translate(-50%, -100%) scale(1.25); }
+  18%, 40% { transform: translate(-50%, -100%) scale(1) rotate(-6deg); } 29% { transform: translate(-50%, -100%) scale(1.15) rotate(6deg); }
+  85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%) scale(.95); } }

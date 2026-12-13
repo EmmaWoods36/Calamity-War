@@ -19,7 +19,7 @@ import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
-import { makeEnv, whoops, whoopsPose, placeWhoops, locomote } from './common.js';
+import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, huff, huffPose } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
@@ -515,7 +515,7 @@ function movePlayer(pl, inp) {
   let dy = face - pl.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); pl.yaw += dy * Math.min(1, DT * 12);
   pl.t += DT;
   // out of bounds with the ball
-  if (hasBall && outOfBounds(pl.p, .05) && ctx.phase === 'live') { ctx.hud.flash(fmt('out'), 1 - pl.side); ctx.phase = 'dead'; ctx.phaseT = .4; ctx.nextCheck = 1 - pl.side; }
+  if (hasBall && outOfBounds(pl.p, .05) && ctx.phase === 'live') { huff(pl, ctx.hud.root, ctx.t); ctx.hud.flash(fmt('out'), 1 - pl.side); ctx.phase = 'dead'; ctx.phaseT = .4; ctx.nextCheck = 1 - pl.side; }
 }
 
 function actions(pl, inp, opp) {
@@ -658,7 +658,7 @@ function ballStep(b) {
   // a shot that comes off the rim and starts down without going in is a live rebound
   if (b.state === 'flight' && b.v.y < 0 && b.p.y < COURT.rimY - .3 && !b.flight.scored) { b.state = 'loose'; if (!b.flight.missFlagged) { b.flight.missFlagged = true; ctx.hud.flash(fmt('miss'), -1); } }
   // out of bounds (loose ball): the side that didn't touch it last
-  if (b.state === 'loose' && ctx.phase === 'live' && outOfBounds(b.p, .1) && !(b.flight && b.flight.scored)) { ctx.hud.flash(fmt('out'), 1 - ctx.lastTouch); ctx.phase = 'dead'; ctx.phaseT = .4; ctx.nextCheck = 1 - ctx.lastTouch; }
+  if (b.state === 'loose' && ctx.phase === 'live' && outOfBounds(b.p, .1) && !(b.flight && b.flight.scored)) { huff(ctx.players[ctx.lastTouch], ctx.hud.root, ctx.t); ctx.hud.flash(fmt('out'), 1 - ctx.lastTouch); ctx.phase = 'dead'; ctx.phaseT = .4; ctx.nextCheck = 1 - ctx.lastTouch; }
   b.spin.set(b.v.z * 6, 0, -b.v.x * 6);
   // the venue reacts: a loose or stray ball knocks chairs and racks, and a hard one can break glass and lights
   const env = ctx.scene.userData.env; if (env && (b.state === 'loose' || b.state === 'flight') && (Math.abs(b.p.x) > 7.6 || b.p.y > 6 || b.p.z < -.5 || b.p.z > 14.2)) { env.hitBall(b.p, b.v, BALL_R); ctx.chaos.ballHit(b.p, b.v); }
@@ -775,13 +775,13 @@ function animate(pl) {
     p.spine[0] += .12; p.hy -= .05;
   }
   if (pl.y > 0) { p.thL[0] -= .15; p.thR[0] -= .05; p.shL[0] += .25; }
-  whoopsPose(pl, p, ctx.t);
+  whoopsPose(pl, p, ctx.t); huffPose(pl, p, ctx.t);
   const rig = pl.model.userData.rig; applyPose(rig, p, .35, pl.H / 1.78);
   pl.model.position.set(pl.p.x, pl.y, pl.p.z); pl.model.rotation.y = pl.yaw;
   pl.model.updateMatrixWorld(true);
   locomote(pl, !hasBall && !pl.shot && pl.state !== 'contest' && !(pl.reachT > 0) && !(ctx.phase === 'dead'));
   // v1.21 mocap (CMU): shots scrubbed onto the release, the follow-through after it, the dribble scrubbed by the bounce
-  const mc = pl.bg && !pl.celebrating && pl.whoopsAt == null ? bballClip(pl, hasBall, spd) : null;
+  const mc = pl.bg && !pl.celebrating && pl.whoopsAt == null && pl.huffAt == null ? bballClip(pl, hasBall, spd) : null;
   if (mc) pl.bg.update({ state: 'stand' }, 1 / 60, null, { state: mc.state, time: mc.time, curl: mc.curl || 'open' });
   pl.ring.position.set(pl.p.x, .012, pl.p.z); pl.ring.visible = hasBall; pl.ring.material.opacity = .55 + .3 * Math.sin(ctx.t * 6);
 }

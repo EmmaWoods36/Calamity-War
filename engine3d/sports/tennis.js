@@ -7,7 +7,7 @@
 // prototype rules and live in one place (RULES) to change later. Match logic is reusable for a future exhibition.
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
-import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el } from './common.js';
+import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops } from './common.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeBallMesh } from './balls.js';
@@ -260,6 +260,7 @@ function isMatchPoint() { const g = isGamePoint(); return g >= 0 && ctx.score[g]
 function pointTo(side, why) {
   if (ctx.phase === 'dead' || ctx.phase === 'over') return;
   ctx.pts[side]++; ctx.pn++; ctx.faults = 0; ctx.n++;
+  if (why === 'double' || why === 'out' || why === 'net') huff(ctx.pl[1 - side], ctx.hud.root || ctx.root, ctx.t);   // v1.28 lost the point on an error: arms folded, foot stamped
   const [px, py] = ctx.pts, won = Math.max(px, py) >= 4 && Math.abs(px - py) >= 2;
   if (won) { ctx.score[side]++; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 1 - ctx.gsv; }
   if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
@@ -273,6 +274,7 @@ function pointTo(side, why) {
 function fault(kind) {
   ctx.faults++;
   if (ctx.faults >= RULES.faultsPerPoint) { pointTo(1 - server(), 'double'); return; }
+  huff(ctx.pl[server()], ctx.hud.root || ctx.root, ctx.t);   // v1.28 a fault: the server huffs
   ctx.hud.flash(fmt(kind === 'net' ? 'net' : 'fault'), -1); ctx.phase = 'refault'; ctx.phaseT = 0;
 }
 
@@ -485,7 +487,7 @@ function strokeKind(a, kind) {
   return kind === 'fore' ? (net ? 'volley_fh' : 'forehand') : (net ? 'volley_bh' : 'backhand');
 }
 function strokeFor(a) {
-  if (!a.tg || a.celebrating) return null;
+  if (!a.tg || a.celebrating || a.huffAt != null) return null;   // v1.28 a huff plays over everything
   const s = a.swing, bl = ctx.ball;
   if (s) {
     if (!s.clip) s.clip = strokeKind(a, s.kind);
@@ -541,6 +543,7 @@ function poseFor(a) {
       p.thL[0] -= .25; p.shL[0] += .35;
     }
   }
+  huffPose(a, p, ctx.t);
   return p;
 }
 
@@ -565,6 +568,7 @@ function draw(dt) {
   c.camX = (c.camX || 0) + (cx - (c.camX || 0)) * .05;
   c.camera.position.set(c.camX, 8.4 * wide, 22.8 * wide); c.camera.lookAt(c.camX * .5, .4, .9);
   venueTick(dt);
+  c.pl.forEach(a => placeWhoops(a, c.camera, c.hud.root));   // v1.28 the huff's anger mark rides above the head
   c.hud.update(dt); c.renderer.render(c.scene, c.camera);
   const me = c.pl[0], v = tA.set(me.p.x, me.H + .5, me.p.z).project(c.camera); c.hud.place((v.x * .5 + .5) * c.root.clientWidth, (-v.y * .5 + .5) * c.root.clientHeight);
 }

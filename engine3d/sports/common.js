@@ -53,7 +53,7 @@ export function locomote(a, free) {
   // when the match is decided (hip-hop / b-boy takes - Calamity Sports victories only)
   if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, 1 / 60, null, { state: 'victory', curl: 'relaxed' }); return; }
   const spd = Math.hypot(a.v.x, a.v.z), fwd = spd > .01 ? (a.v.x * Math.sin(a.yaw) + a.v.z * Math.cos(a.yaw)) / spd : 0;
-  const go = free && a.y === 0 && spd > 1.1 && fwd > .7 && a.whoopsAt == null;
+  const go = free && a.y === 0 && spd > 1.1 && fwd > .7 && a.whoopsAt == null && a.huffAt == null;
   if (!go && !a.anim) { updateGLB(a.model); return; }
   const anim = a.anim || (a.anim = new AnimGraph(a.model, 'sports_move', {}));
   const st = !go ? 'sport_pose' : spd > 3 ? 'run' : 'walk', rate = st === 'run' ? Math.min(1.45, Math.max(.7, spd / 4.75)) : Math.min(1.6, Math.max(.6, spd / 1.8));
@@ -218,8 +218,36 @@ export function whoopsPose(a, p, t) {
   mix('spine', [-.18, 0, 0]); mix('head', [-.2, 0, 0]); p.hy += .04 * k;
   return p;
 }
+// v1.28 (Amber: "if they get a penalty they clearly get mad - cross their arms and stomp their foot"): the huff. Arms fold
+// hard across the chest, one foot stamps twice, a quick head shake, then a sulky look away. 2 s on the sport's clock.
+const HUFF_LEN = 2;
+export function huff(a, root, t) {
+  if (!a || a.celebrating) return; a.huffAt = t; a.whoopsAt = null;
+  if (!a.huffEl) { const e = el('div', 'cw-huff', root); el('b', '', e, '\u{1F4A2}'); a.huffEl = e; }
+  const e = a.huffEl; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on');
+}
+export function huffPose(a, p, t) {
+  if (a.huffAt == null) return p; const u = t - a.huffAt;
+  if (u < 0 || u > HUFF_LEN) { a.huffAt = null; if (a.huffEl) a.huffEl.classList.remove('on'); return p; }
+  const k = Math.min(1, u / .15) * Math.min(1, (HUFF_LEN - u) / .3);
+  const mix = (j, v) => { if (p[j]) p[j] = p[j].map((x, i) => x + (v[i] - x) * k); };
+  const O = (typeof window !== 'undefined' && window.__huff) || {};   // (QA hook for tuning)
+  mix('uaL', O.uaL || [-.5, -1.2, -.2]); mix('faL', O.faL || [-1.85, 0, 0]); mix('uaR', O.uaR || [-.5, 1.2, .2]); mix('faR', O.faR || [-1.85, 0, 0]);   // arms folded across the chest (tuned on the sports rigs)
+  mix('handL', [0, 0, 0]); mix('handR', [0, 0, 0]);
+  // two stamps of the right foot: knee up fast, slam down
+  const st = (a0) => { const v = (u - a0) / .22; return v > 0 && v < 1 ? Math.sin(v * Math.PI) : 0; }, lift = Math.max(st(.18), st(.5));
+  mix('thR', [-.15 - .75 * lift, 0, -.1]); mix('shR', [.15 + 1.0 * lift, 0, 0]); mix('thL', [-.08, 0, .12]); mix('shL', [.12, 0, 0]);
+  if (lift > .95 && !a._stampAt) a._stampAt = u; if (lift < .1) a._stampAt = 0;
+  // a head shake through the stamps, then chin up and the head turned away (hmph)
+  const shake = u < .85 ? Math.sin(u * 26) * .28 : 0, away = u > .85 ? Math.min(1, (u - .85) / .2) : 0;
+  mix('head', [-.12 - .1 * away, shake + .45 * away, 0]); mix('chest', [-.14, .12 * away, 0]); mix('spine', [-.06, 0, 0]);
+  p.hy -= .02 * k * lift;
+  return p;
+}
 const _wv = new THREE.Vector3();
 export function placeWhoops(a, camera, root) {
+  if (a.huffEl && a.huffAt != null) { const v = _wv.set(a.p.x, (a.y || 0) + a.H * 1.05, a.p.z).project(camera);
+    a.huffEl.style.left = ((v.x * .5 + .5) * root.clientWidth) + 'px'; a.huffEl.style.top = ((-v.y * .5 + .5) * root.clientHeight) + 'px'; }
   if (!a.whoopsEl || a.whoopsAt == null) return;
   const v = _wv.set(a.p.x, (a.y || 0) + a.H * 1.02, a.p.z).project(camera);
   a.whoopsEl.style.left = ((v.x * .5 + .5) * root.clientWidth) + 'px'; a.whoopsEl.style.top = ((-v.y * .5 + .5) * root.clientHeight) + 'px';
