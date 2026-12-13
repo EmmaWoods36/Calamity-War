@@ -415,7 +415,11 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "roger/roger_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "forms": {
+   "rogerOverflow": "roger/roger_artificial_overflow.glb"
+  },
+  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's coat/sleeve reweight)"
  },
  "rikku": {
   "enabled": true,
