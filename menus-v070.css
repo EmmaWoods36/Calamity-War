@@ -159,3 +159,6 @@ canvas.cw3d-preview { position: absolute; inset: 0; width: 100%; height: 100%; d
 .cw3d-colorpick button{background:transparent;border:0;color:#d9b04a;font-size:13px;line-height:1;padding:4px 6px;cursor:pointer}
 .cw3d-colorpick button:hover,.cw3d-colorpick button:focus-visible{color:#fff;outline:none}
 .big-avatar{position:relative}
+
+/* v1.28 outfit picker sits above the colour picker */
+.cw3d-colorpick.cw3d-outfitpick{bottom:44px}

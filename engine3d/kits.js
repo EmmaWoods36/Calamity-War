@@ -434,14 +434,14 @@ export const KITS = {
   },
   // =================================================================== MALACHAI
   malachai: {
-    kekku: ['slowField', 'temporalPalm', 'dragonsDomain', 'timeLock', 'slowCollapse', 'pitchBlackUlt'],
+    kekku: ['slowField', 'temporalPalm', 'dragonsDomain', 'timeLock', 'slowCollapse', 'pitchBlack', 'pitchBlackUlt'],
     style: 'Master Martial Artist / Boss', identity: 'Fighting someone far above your level',
     specials: { neutral: 'kaniBurstM', fwd: 'dragonPalm', back: 'skyDragon', dp: 'skyDragon', down: 'slowField', guard: 'dragonsLesson', up: 'temporalPalm', qcf: 'blackImpact', qcb: 'dragonsDomain', du: 'timeLock', charge: 'qahrM' },
     normals: { fwdLight: 'chainPunch' },
-    supers: { l1: 'dragonKing', l2: 'slowCollapse', ult: 'pitchBlackUlt' },   // v1.28 Amber: Malachai is already the strongest - he never needs to transform in a fight (Pitch Black stays for story)
+    supers: { l1: 'dragonKing', l2: 'slowCollapse', transform: 'pitchBlack', ult: 'pitchBlackUlt' },   // v1.28 Amber: Malachai DOES transform in fights (Pitch Black)
     gauge: { kind: 'presence', label: "DRAGON'S PRESENCE" },
     passive: { onHitDebuff: { debuff: 'pressure', n: 6 } },
-    storyForm: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
+    transform: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
     moves: {
       chainPunch: S('Chain Punch', 'jab', 3, 10, 10, 18, 1.1, { hs: 16, push: .5, multihit: { every: 3, count: 4 }, limb: 'handL', pow: .7, chain: { light: 'cross', heavy: 'roundhouse' } }),
       kaniBurstM: { label: 'Kani Burst', anim: 'blast', s: 8, a: 4, r: 14, cost: 25, push: { radius: 2.2, dmg: 75, eff: 'blow' }, pow: 1.4 },

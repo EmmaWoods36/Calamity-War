@@ -199,16 +199,37 @@ function aim(b, child, d) {
 // outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
 export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 } };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
 const _rimU = { value: FIGHTER_LOOK.rim };
+// v1.28 (Amber): alternate colours for the 3D fighters. The texture's hue turns by cwHue, except skin and skin-like
+// browns (hue ~5-50 degrees at moderate saturation) and anything near grey - so outfits, hair and trim take the new colour
+// while faces, hands and black/white stay as painted.
+const HUE_GLSL = `vec3 cwShift(vec3 lin) {
+  vec3 c = pow(max(lin, vec3(0.)), vec3(1. / 2.2));   // judge colours as painted (sRGB), not in linear light
+  vec4 K = vec4(0., -1. / 3., 2. / 3., -1.); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
+  vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y), e = 1.0e-10;
+  vec3 hsv = vec3(abs(q.z + (q.w - q.y) / (6. * d + e)), d / (q.x + e), q.x);
+  if (hsv.y < .14) return lin;                                         // greys, black, white
+  if (hsv.x > .012 && hsv.x < .15 && hsv.y < .9) return lin;           // skin and browns
+  if ((hsv.x >= .955 || hsv.x <= .012) && hsv.y < .72) return lin;     // reddish skin tones
+  hsv.x = fract(hsv.x + cwHue);
+  vec4 K2 = vec4(1., 2. / 3., 1. / 3., 3.); vec3 pp = abs(fract(hsv.xxx + K2.xyz) * 6. - K2.www);
+  return pow(hsv.z * mix(K2.xxx, clamp(pp - K2.xxx, 0., 1.), hsv.y), vec3(2.2));
+}`;
+export const GLB_HUES = [0, .5, .17, .7];   // Canon, then three alternate colours
+export const GLB_HUE_NAMES = ['Canon', 'Alt 1', 'Alt 2', 'Alt 3'];
+export function setGLBHue(model, idx) { const h = GLB_HUES[(idx || 0) % GLB_HUES.length]; model.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.cwHue) o.material.userData.cwHue.value = h; }); }
 function fighterMaterial(src) {
   const m = src.clone();
   if (m.isMeshStandardMaterial) {
     if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.emissive = new THREE.Color('#ffffff'); }
     m.metalness = Math.min(m.metalness ?? 0, .35);   // Tripo metallic maps read as chrome under night lights
+    const hueU = m.userData.cwHue = { value: 0 };   // v1.28 alternate colours (0 = canon); setGLBHue sets it per fighter
     m.onBeforeCompile = sh => {
-      sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK;
+      sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwHue = hueU;
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK;')
+        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwHue;\n' + HUE_GLSL)
+        .replace('#include <map_fragment>', '#include <map_fragment>\n  if (cwHue > .001) diffuseColor.rgb = cwShift(diffuseColor.rgb);')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  if (cwHue > .001) totalEmissiveRadiance = cwShift(totalEmissiveRadiance);
   totalEmissiveRadiance *= cwFillK;
   { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 4.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
     };

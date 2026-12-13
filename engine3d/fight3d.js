@@ -7,7 +7,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons } from './mesh3d.js';
+import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { AnimGraph, preloadFor, clipTimings } from './animlib.js';
 import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
@@ -420,7 +420,7 @@ function start(cfg) {
 
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
-  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { f.outfitPal = palettes[s][i] || 0; const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
+  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { f.outfitPal = (cfg.outfits && cfg.outfits[s] && cfg.outfits[s][i]) || +((/[?&]outfit=([\d,]+)/.exec(location.search) || [, ''])[1].split(',')[s] || 0); f.colorPal = palettes[s][i] || 0; const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
   destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
@@ -440,10 +440,10 @@ function start(cfg) {
   // so nobody starts as a stand-in. Anything not prepared (dev links, a skipped VS screen) still loads in the background.
   const attachBody = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
-    attachGLB(m, g, e, f.H); const G = m.userData.glb;
+    attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
-      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); m.userData.formKey = null; } };
+      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null; } };
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
@@ -1007,8 +1007,8 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // (anticipation, lunge, recoil, tilt) so single frames read as attacks and reactions.
 // ---------------------------------------------------------------------------
 // which model-index entry a fighter uses: the training dummy follows the Dummy setting (shadow / ninja / stationary)
-// v1.28 alternate outfits (Semuda's ponytail): a rigged fighter whose index entry lists "alts" uses its colour slot as the
-// outfit pick - slot 0 is the main model, slot n is alts[n-1]
+// v1.28 alternate outfits (Semuda's ponytail): a rigged fighter whose index entry lists "alts" has an outfit pick (separate
+// from its colour) - 0 is the main model, n is alts[n-1]
 function altGlbId(gid, palette) { const e = glbEntry(gid); return e && e.alts && palette > 0 ? e.alts[(palette - 1) % e.alts.length] : gid; }
 function glbId(f) { return altGlbId(glbIdFor(f.id, ctx && ctx.cfg.dummyType), f.outfitPal || 0); }
 // the procedural body to build: the training dummy uses its type's look when one exists (Kekkushin stand-in)
@@ -2134,8 +2134,8 @@ function pvInit() {
   pv.ring = new THREE.Mesh(new THREE.RingGeometry(.35, .5, 48), new THREE.MeshBasicMaterial({ color: '#ff4a6a', transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
   pv.ring.rotation.x = -Math.PI / 2; pv.ring.position.y = .01; pv.scene.add(pv.ring);
 }
-function pvModel(id, palette = 0) {
-  const key = id + ':' + palette;
+function pvModel(id, palette = 0, glbKey = id) {
+  const key = id + ':' + palette + ':' + glbKey;   // v1.28: outfit (alternate model) is part of the key
   if (!pv.models.has(key)) { const m = buildFighterModel(id, palette); m.visible = false; pv.scene.add(m); pv.models.set(key, m); }
   return pv.models.get(key);
 }
@@ -2146,7 +2146,7 @@ function preview(canvas, id, opts = {}) {
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
   if (e.id !== id) { e.drawn = null; e.loadingName = opts.name || id; }   // the last frame stays only as a dimmed, labelled placeholder
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
-  e.glbId = altGlbId(opts.glbId || id, e.palette); e.portrait = null;   // v1.07: no card art behind or in place of the model
+  e.outfit = opts.outfit || 0; e.glbId = altGlbId(opts.glbId || id, e.outfit); e.portrait = null;   // v1.07: no card art behind or in place of the model
   // facing inward (P1 looks right, P2 looks left) with only a small sway, so the pose reads; fixed yaw on request
   e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false; e.side = opts.side || null;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
@@ -2166,7 +2166,7 @@ function pvLoop(now) {
   const frameH = Math.max(1.45, ...shown.map(e => (lookFor(e.id).h || 170) / 100));
   for (const e of pv.list) {
     if (!e.canvas.offsetParent) continue;
-    const m = pvModel(e.id, e.palette); const L = lookFor(e.id); const rig = m.userData.rig;
+    const m = pvModel(e.id, e.palette, e.glbId); const L = lookFor(e.id); const rig = m.userData.rig;
     pv.models.forEach(o => o.visible = false); m.visible = true;
     // characters with art show the same picture they fight with (and the same colourway)
     pv.sprites = pv.sprites || {};
@@ -2178,7 +2178,7 @@ function pvLoop(now) {
     else if (ge) {
       if (!m.userData.glbBase) {
         const g = glbNow(e.glbId, ge);
-        if (g) attachGLB(m, g, ge, L.h / 100);
+        if (g) { attachGLB(m, g, ge, L.h / 100); setGLBHue(m, e.palette); }
         else {
           if (!m.userData.glbReq) { m.userData.glbReq = true; loadGLB(e.glbId, ge, 10).catch(err => { m.userData.glbFail = true; console.error('[CW3D] preview model failed', { fighter: e.glbId, path: ge.glb, reason: err.reason || String(err) }); }); }
           waitMsg = m.userData.glbFail ? 'MODEL FAILED TO LOAD' : 'LOADING 3D';
@@ -2356,5 +2356,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame, hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), palettesFor: id => { const ge = glbEntry(id); if (ge && ge.altNames) return ge.altNames; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
+window.CW3D = { debugFrame, hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

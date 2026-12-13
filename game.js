@@ -2724,6 +2724,10 @@
   // Costume colors per side and fighter (slot 0 = canon). Saved between sessions.
   function costumePalettes() { try { return state.costumes || (state.costumes = JSON.parse(localStorage.getItem('cw.costumes') || '{}')); } catch (e) { return (state.costumes = {}); } }
   function costumePalette(side, id) { const c = costumePalettes(); return (c[side] && c[side][id]) || 0; }
+  // v1.28 alternate outfits (separate from colour): 0 = main model, n = the n-th alternate (Semuda's ponytail)
+  function costumeOutfits() { try { return state.outfits || (state.outfits = JSON.parse(localStorage.getItem('cw.outfits') || '{}')); } catch (e) { return (state.outfits = {}); } }
+  function costumeOutfit(side, id) { const c = costumeOutfits(); return (c[side] && c[side][id]) || 0; }
+  function setCostumeOutfit(side, id, idx) { const c = costumeOutfits(); (c[side] || (c[side] = {}))[id] = idx; try { localStorage.setItem('cw.outfits', JSON.stringify(c)); } catch (e) {} }
   function setCostumePalette(side, id, idx) { const c = costumePalettes(); (c[side] || (c[side] = {}))[id] = idx; try { localStorage.setItem('cw.costumes', JSON.stringify(c)); } catch (e) {} }
 
   function fillPreviewArt(el, id) {
@@ -2738,7 +2742,8 @@
       // Costume color picker (battle setup previews only): ◀ ▶ cycles the fighter's color slot for that side
       const side = el.id === 'battleP1PreviewArt' ? 'p1' : el.id === 'battleSidePreviewArt' ? 'p2' : null;
       const pal = side ? costumePalette(side, id) : 0;
-      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal, side, name: isTrainingDummyId(id) ? trainingDummyDisplayName() : c3.name,
+      const outfit = side ? costumeOutfit(side, id) : 0;
+      window.CW3D.preview(cv, isTrainingDummyId(id) ? 'dummy' : id, { mirror: el.id === 'battleSidePreviewArt', palette: pal, outfit, side, name: isTrainingDummyId(id) ? trainingDummyDisplayName() : c3.name,
         glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: isTrainingDummyId(id) ? null : selectCardSrc(id) });
       if (side && !isTrainingDummyId(id) && window.CW3D.palettes) {
         let pick = el.querySelector('.cw3d-colorpick');
@@ -2753,10 +2758,27 @@
           });
           el.appendChild(pick);
         }
-        // v0.99: colour palettes recolour the 2.5D art only; a fighter shown as its rigged 3D model has no picker yet
-        pick.style.display = window.CW3D.hasRig && window.CW3D.hasRig(isTrainingDummyId(id) ? trainingDummyVariantKey() : id) && !(window.CW3D.hasOutfits && window.CW3D.hasOutfits(id)) ? 'none' : '';   // v1.28: rigged fighters with alternate outfits (Semuda) keep the picker
+        // v1.28: every fighter has colours (3D models shift their outfit / hair / trim colours, skin stays); the training
+        // dummy keeps its own look
+        pick.style.display = '';
+        // v1.28 outfit picker (only for fighters with an alternate model) above the colour picker
+        let opick = el.querySelector('.cw3d-outfitpick');
+        if (!opick) {
+          opick = document.createElement('div'); opick.className = 'cw3d-colorpick cw3d-outfitpick';
+          opick.innerHTML = '<button type="button" data-d="-1" aria-label="Previous outfit">◀</button><span></span><button type="button" data-d="1" aria-label="Next outfit">▶</button>';
+          opick.addEventListener('click', ev => {
+            const b = ev.target.closest('button'); ev.stopPropagation(); if (!b) return;
+            const cid = el.dataset.characterId, n = window.CW3D.outfitsFor(cid).length;
+            setCostumeOutfit(side, cid, (costumeOutfit(side, cid) + Number(b.dataset.d) + n) % n);
+            fillPreviewArt(el, cid);
+          });
+          el.appendChild(opick);
+        }
+        const outfits = window.CW3D.hasOutfits && window.CW3D.hasOutfits(id) ? window.CW3D.outfitsFor(id) : null;
+        opick.style.display = outfits ? '' : 'none';
+        if (outfits) opick.querySelector('span').textContent = `OUTFIT ${(outfit % outfits.length) + 1} · ${String(outfits[outfit % outfits.length]).toUpperCase()}`;
         const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
-        pick.querySelector('span').textContent = `${window.CW3D.hasOutfits && window.CW3D.hasOutfits(id) ? 'OUTFIT' : 'COLOR'} ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
+        pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
       }
       return;
     }
@@ -5048,6 +5070,7 @@
       root, base: './',
       teams: [o.p1Ids.slice(), o.p2Ids.slice()],
       palettes: o.isStory ? null : [o.p1Ids.map(id => costumePalette('p1', id)), o.p2Ids.map(id => costumePalette('p2', id))], // story keeps canon colors
+      outfits: o.isStory ? null : [o.p1Ids.map(id => costumeOutfit('p1', id)), o.p2Ids.map(id => costumeOutfit('p2', id))],   // v1.28 alternate outfits; story keeps canon
       ai, aiLevel,
       training: o.isTraining, dummyType: trainingDummyType(), trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
