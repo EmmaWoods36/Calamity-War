@@ -232,7 +232,7 @@ export function huffPose(a, p, t) {
   const k = Math.min(1, u / .15) * Math.min(1, (HUFF_LEN - u) / .3);
   const mix = (j, v) => { if (p[j]) p[j] = p[j].map((x, i) => x + (v[i] - x) * k); };
   const O = (typeof window !== 'undefined' && window.__huff) || {};   // (QA hook for tuning)
-  mix('uaL', O.uaL || [-.5, -1.2, -.2]); mix('faL', O.faL || [-1.85, 0, 0]); mix('uaR', O.uaR || [-.5, 1.2, .2]); mix('faR', O.faR || [-1.85, 0, 0]);   // arms folded across the chest (tuned on the sports rigs)
+  mix('uaL', O.uaL || [-.3, -1.2, -.2]); mix('faL', O.faL || [-1.75, 0, 0]); mix('uaR', O.uaR || [-.3, 1.2, .2]); mix('faR', O.faR || [-1.75, 0, 0]);   // arms folded across the chest (tuned on the sports rigs)
   mix('handL', [0, 0, 0]); mix('handR', [0, 0, 0]);
   // two stamps of the right foot: knee up fast, slam down
   const st = (a0) => { const v = (u - a0) / .22; return v > 0 && v < 1 ? Math.sin(v * Math.PI) : 0; }, lift = Math.max(st(.18), st(.5));
