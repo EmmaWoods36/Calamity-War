@@ -1,4 +1,428 @@
 {
-  "props": {},
-  "stages": {}
+ "_readme": "Breakable stage props. Damage states: intact -> damaged -> broken (an authored 'broken' model swaps in under the debris). Amber's Tripo generations (2026-12-12), decimated to ~30k triangles + 1024 WebP textures with gltf-transform (originals ~154 MB each).",
+ "props": {
+  "stone_arch_a": {
+   "glb": "assets/props/stone_arch_a.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 4.2,
+   "hp": 3,
+   "break": "crumble",
+   "pieces": 14
+  },
+  "stone_arch_b": {
+   "glb": "assets/props/stone_arch_b.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 4.0,
+   "hp": 3,
+   "break": "crumble",
+   "pieces": 14
+  },
+  "stone_arch_weathered": {
+   "glb": "assets/props/stone_arch_weathered.glb",
+   "broken": "assets/props/stone_arch_shattered.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 3.9,
+   "hp": 2,
+   "break": "crumble",
+   "pieces": 12
+  },
+  "stone_lantern": {
+   "glb": "assets/props/stone_lantern.glb",
+   "kind": "lantern",
+   "material": "stone",
+   "height": 1.7,
+   "hp": 1,
+   "break": "topple",
+   "pieces": 8
+  },
+  "stone_pillar": {
+   "glb": "assets/props/stone_pillar.glb",
+   "kind": "pillar",
+   "material": "stone",
+   "height": 3.2,
+   "hp": 2,
+   "pieces": 10
+  },
+  "mossy_rock_cluster": {
+   "glb": "assets/props/mossy_rock_cluster.glb",
+   "kind": "rock",
+   "material": "stone",
+   "height": 1.3,
+   "hp": 2,
+   "pieces": 9
+  },
+  "japanese_temple": {
+   "glb": "assets/props/japanese_temple.glb",
+   "kind": "building",
+   "material": "wood",
+   "height": 7.5,
+   "hp": 4,
+   "pieces": 16
+  },
+  "ancient_stone_ruins": {
+   "glb": "assets/props/ancient_stone_ruins.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 4.2,
+   "hp": 3,
+   "pieces": 14
+  },
+  "stone_castle_gate": {
+   "glb": "assets/props/stone_castle_gate.glb",
+   "kind": "wall",
+   "material": "stone",
+   "height": 6.5,
+   "hp": 4,
+   "pieces": 16
+  },
+  "gnarled_tree": {
+   "glb": "assets/props/gnarled_tree.glb",
+   "kind": "tree",
+   "material": "wood",
+   "height": 7,
+   "hp": 2,
+   "pieces": 10
+  },
+  "mossy_tree_log": {
+   "glb": "assets/props/mossy_tree_log.glb",
+   "kind": "crate",
+   "material": "wood",
+   "height": 1.0,
+   "hp": 2,
+   "break": "shatter",
+   "pieces": 8
+  },
+  "red_maple_branch": {
+   "glb": "assets/props/red_maple_branch.glb",
+   "kind": "tree",
+   "material": "wood",
+   "height": 3.6,
+   "hp": 1,
+   "pieces": 8
+  },
+  "tree_trunk": {
+   "glb": "assets/props/tree_trunk.glb",
+   "kind": "tree",
+   "material": "wood",
+   "height": 3.0,
+   "hp": 2,
+   "pieces": 9
+  }
+ },
+ "stages": {
+  "dojo": [
+   {
+    "prop": "stone_arch_a",
+    "x": -6.5,
+    "z": -12.5,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "stone_arch_weathered",
+    "x": 7,
+    "z": -13,
+    "ry": -0.15,
+    "s": 1.05
+   },
+   {
+    "prop": "stone_arch_b",
+    "x": -13,
+    "z": -4,
+    "ry": 1.4,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -10.6,
+    "z": -9.4,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 10.6,
+    "z": -9.4,
+    "ry": -0.4,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -12,
+    "z": 5,
+    "ry": 0.9,
+    "s": 0.95
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 12,
+    "z": 5,
+    "ry": -0.8,
+    "s": 0.95
+   },
+   {
+    "prop": "japanese_temple",
+    "x": 0,
+    "z": -21,
+    "ry": 0,
+    "s": 1
+   }
+  ],
+  "village": [
+   {
+    "prop": "stone_lantern",
+    "x": -10.4,
+    "z": -9.6,
+    "ry": 0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 10.4,
+    "z": -9.6,
+    "ry": -0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -3.5,
+    "z": -13.4,
+    "ry": 0,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 3.5,
+    "z": -13.4,
+    "ry": 0,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_arch_b",
+    "x": 0,
+    "z": -16,
+    "ry": 0,
+    "s": 1.25
+   },
+   {
+    "prop": "japanese_temple",
+    "x": -16,
+    "z": -18,
+    "ry": 0.45,
+    "s": 0.9
+   },
+   {
+    "prop": "gnarled_tree",
+    "x": 17,
+    "z": -13,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "mossy_tree_log",
+    "x": 11.5,
+    "z": -10.5,
+    "ry": 0.6,
+    "s": 1
+   }
+  ],
+  "hall": [
+   {
+    "prop": "stone_arch_a",
+    "x": -8,
+    "z": -13,
+    "ry": 0.1,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_arch_a",
+    "x": 8,
+    "z": -13,
+    "ry": -0.1,
+    "s": 1.1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -11,
+    "z": -7,
+    "ry": 0.5,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 11,
+    "z": -7,
+    "ry": -0.5,
+    "s": 1
+   },
+   {
+    "prop": "stone_castle_gate",
+    "x": 0,
+    "z": -19,
+    "ry": 0,
+    "s": 1
+   }
+  ],
+  "courtyard": [
+   {
+    "prop": "stone_castle_gate",
+    "x": 0,
+    "z": -18,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "ancient_stone_ruins",
+    "x": -15,
+    "z": -12,
+    "ry": 0.5,
+    "s": 1
+   }
+  ],
+  "moonlitRuins": [
+   {
+    "prop": "ancient_stone_ruins",
+    "x": -12.5,
+    "z": -14,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "ancient_stone_ruins",
+    "x": 14,
+    "z": -15,
+    "ry": -0.5,
+    "s": 0.9
+   },
+   {
+    "prop": "gnarled_tree",
+    "x": -17,
+    "z": -6,
+    "ry": 1.2,
+    "s": 1
+   },
+   {
+    "prop": "tree_trunk",
+    "x": 12,
+    "z": -10.5,
+    "ry": 0,
+    "s": 1
+   }
+  ],
+  "stoneRuins": [
+   {
+    "prop": "ancient_stone_ruins",
+    "x": 0,
+    "z": -17,
+    "ry": 0,
+    "s": 1.1
+   },
+   {
+    "prop": "tree_trunk",
+    "x": 12.5,
+    "z": -11,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "mossy_tree_log",
+    "x": -11.5,
+    "z": -11,
+    "ry": 0.4,
+    "s": 1
+   }
+  ],
+  "redForest": [
+   {
+    "prop": "red_maple_branch",
+    "x": 10.5,
+    "z": -11,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "gnarled_tree",
+    "x": -14,
+    "z": -13,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "tree_trunk",
+    "x": 15,
+    "z": -9,
+    "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "mossy_tree_log",
+    "x": -10.5,
+    "z": -10.5,
+    "ry": -0.4,
+    "s": 1
+   }
+  ],
+  "forest": [
+   {
+    "prop": "mossy_tree_log",
+    "x": 11,
+    "z": -10.5,
+    "ry": 0.5,
+    "s": 1
+   },
+   {
+    "prop": "tree_trunk",
+    "x": -12.5,
+    "z": -11,
+    "ry": 0,
+    "s": 1
+   }
+  ],
+  "southernRidge": [
+   {
+    "prop": "mossy_rock_cluster",
+    "x": 12,
+    "z": -10,
+    "ry": 0,
+    "s": 1.4
+   },
+   {
+    "prop": "mossy_rock_cluster",
+    "x": -13,
+    "z": -9.5,
+    "ry": 1,
+    "s": 1.2
+   }
+  ],
+  "stoneCorridor": [
+   {
+    "prop": "ancient_stone_ruins",
+    "x": -14,
+    "z": -13,
+    "ry": 0.4,
+    "s": 1
+   }
+  ]
+ },
+ "auto": {
+  "_note": "v1.28 (Amber): generic stand-ins replaced by her props - every stage's stone pillars and boulders (stage3d pillar()/rock()) become these, nearest first",
+  "pillar": {
+   "prop": "stone_pillar"
+  },
+  "rock": {
+   "prop": "mossy_rock_cluster",
+   "minSize": 0.4,
+   "perSize": 1.7
+  },
+  "max": 18,
+  "maxDist": 24,
+  "wall": {
+   "prop": "ancient_stone_ruins"
+  }
+ }
 }

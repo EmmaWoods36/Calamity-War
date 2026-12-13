@@ -43,7 +43,7 @@ export class Destruction {
     // v1.01: authored GLB props placed for this stage (assets/props/index.json) join the same damage system
     if (this.propSet) this.propSet.dispose();
     this.propSet = new PropSet(this.scene, this, this.quality);
-    this.propSet.build(stage.id, this.kit ? this.kit.heightAt : undefined);
+    this.propSet.build(stage.id, this.kit ? this.kit.heightAt : undefined, stage);
   }
   // ------------------------------------------------------------------ ground marks
   px(x) { return (x / SIZE + .5) * this.canvas.width; }

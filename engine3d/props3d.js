@@ -52,6 +52,7 @@ function loadProp(path) {
 export async function preloadStageProps(stageId) {
   const I = await propIndex(); const list = (I.stages || {})[stageId] || [];
   const paths = new Set(); for (const p of list) { const d = I.props[p.prop]; if (d) { paths.add(d.glb); if (d.broken) paths.add(d.broken); } }
+  for (const a of Object.values(I.auto || {})) { const d = a && I.props[a.prop]; if (d) paths.add(d.glb); }   // v1.28 generic pillar / rock replacements
   return Promise.all([...paths].map(loadProp));
 }
 
@@ -112,18 +113,32 @@ export class PropSet {
     this.scene = scene; this.D = destruction; this.q = quality; this.items = []; this.group = new THREE.Group(); this.group.name = 'stageProps';
     this.maxPieces = quality === 'low' ? 6 : quality === 'medium' ? 10 : 16; scene.add(this.group);
   }
-  async build(stageId, heightAt = () => 0) {
-    const I = await propIndex(); const list = (I.stages || {})[stageId] || [];
+  async build(stageId, heightAt = () => 0, stage = null) {
+    const I = await propIndex(); const list = [...((I.stages || {})[stageId] || [])];
+    // v1.28 (Amber: "since we have assets, they should replace generic pillars and rocks"): every stage's generic stone
+    // pillars and boulders become the authored props ("auto" in the index maps a generic type to a prop), breakable like
+    // the rest. Pebbles stay procedural, and only the nearest few are swapped so the frame rate holds.
+    const A = I.auto || {}, near = [];
+    if (stage && stage.autoProps) for (const g of stage.autoProps) {
+      const a = A[g.type]; if (!a || !I.props[a.prop]) continue;
+      if (g.type === 'rock' && g.s < (a.minSize || .4)) continue;
+      const d = Math.hypot(g.x, g.z); if (d > (a.maxDist || 24)) continue;
+      near.push({ d, pl: { prop: a.prop, x: g.x, z: g.z, ry: g.ry || 0, h: g.type === 'pillar' ? g.h : g.type === 'wall' ? Math.max(2.4, g.h) : g.s * (a.perSize || 1.6), hide: g.obj, fade: true } });
+    }
+    near.sort((a, b) => a.d - b.d).slice(0, A.max || 14).forEach(n => list.push(n.pl));
+    await Promise.all([...new Set(list.map(pl => I.props[pl.prop] && I.props[pl.prop].glb).filter(Boolean))].map(loadProp));   // every model at once, not one after another
     for (const pl of list) {
       const def = I.props[pl.prop]; if (!def) { console.warn('[CW3D props] unknown prop', pl.prop); continue; }
       const g = await loadProp(def.glb); if (!g) continue;
       const root = new THREE.Group(), model = g.scene.clone(true);
       // scale to the listed height, stand it on the ground, centre it on its footprint
       const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
-      const k = (def.height || size.y || 1) / Math.max(1e-3, size.y) * (pl.s || 1);
+      const k = (pl.h || def.height || size.y || 1) / Math.max(1e-3, size.y) * (pl.s || 1);
       model.scale.setScalar(k); model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * k, -(box.min.z + size.z / 2) * k);
       model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); } });
       root.add(model); root.position.set(pl.x, heightAt(pl.x, pl.z), pl.z); root.rotation.y = pl.ry || 0; this.group.add(root);
+      if (pl.hide) pl.hide.visible = false;   // the generic stand-in it replaces
+      if (pl.fade && stage && stage.occluders) { model.traverse(o => { if (o.isMesh) o.material.transparent = true; }); stage.occluders.push({ obj: root, rad: Math.max(.8, (pl.h || 1) * .3), fade: 1 }); }
       root.updateMatrixWorld(true);
       const wb = new THREE.Box3().setFromObject(model), ws = wb.getSize(new THREE.Vector3());
       const kind = def.kind || 'other', box3 = BOX_KINDS.test(kind);
