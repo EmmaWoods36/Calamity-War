@@ -771,15 +771,17 @@
     "maxAngle": 12
    },
    "cloth": {
-    "stiffness": 0.32,
-    "damping": 0.82,
-    "gravity": 0.75
+    "stiffness": 0.55,
+    "damping": 0.84,
+    "gravity": 0.6,
+    "maxAngle": 26
    },
    "expected_bones": {
     "hair": "optional: SM_Hair_<tuft>_01 per spike group (very stiff, wind only)",
     "cloth": "coat: SM_Cloth_Coat<BackL|BackR>_01..03",
     "accessories": "none"
-   }
+   },
+   "_clothNote": "v1.28 Shun's separate Artificial Overflow coat tails (16 SM_Cloth_DammoCoat joints): conservative swing - his notes say the capsule spring alone can still touch the trousers in deep crouch guard"
   },
   "wraith": {
    "sex": "m",

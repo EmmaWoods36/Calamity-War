@@ -104,8 +104,11 @@
 
 /* v1.28 the huff (penalty / error): an anger mark pops above the head */
 .cw-huff { position: absolute; transform: translate(-50%, -100%) scale(.2); opacity: 0; pointer-events: none; z-index: 7; }
-.cw-huff.on { animation: cwHuff 2s ease-out forwards; }
+.cw-huff.on { animation: cwHuff 1.3s ease-out forwards; }
 .cw-huff b { display: block; font: 900 46px/1 system-ui, sans-serif; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 @keyframes cwHuff { 0% { opacity: 0; transform: translate(-50%, -100%) scale(.2); } 10% { opacity: 1; transform: translate(-50%, -100%) scale(1.25); }
   18%, 40% { transform: translate(-50%, -100%) scale(1) rotate(-6deg); } 29% { transform: translate(-50%, -100%) scale(1.15) rotate(6deg); }
   85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -110%) scale(.95); } }
+
+/* v1.28 tennis: calls sit over the near court, not on the far player */
+.cwt-hud .cwb-flash { top: 52% !important; }

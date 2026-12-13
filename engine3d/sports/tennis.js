@@ -20,7 +20,7 @@ const RULES = { games: 3, faultsPerPoint: 2 };
 const CALL = ['0', '15', '30', '40'];
 const G = 9.8, DT = 1 / 60, BALL_R = .035, DRAW_R = .07;
 const STR_EN = {
-  title: 'BADGE TRIALS', sub: '{a} vs {b}', proto: 'Prototype rules: tiebreak to 7, win by 2 (to be confirmed)',
+  title: 'BADGE TRIALS', sub: '{a} vs {b}', proto: 'First to 3 games · regular scoring (15 · 30 · 40 · deuce)',
   controls: 'WASD move · Shift sprint · J swing (time it as the ball reaches you) · aim with A / D while swinging · K lob · on serve: J to toss, J again to hit',
   serve: '{name} TO SERVE', fault: 'FAULT', double: 'DOUBLE FAULT', out: 'OUT', net: 'NET', ace: 'ACE!', winner: 'WINNER!', point: 'POINT {name}',
   early: 'EARLY', late: 'LATE', good: 'GOOD', perfect: 'PERFECT', whiff: 'MISSED',
@@ -230,7 +230,7 @@ function makeBall(scene) {
   const sh = new THREE.Mesh(new THREE.CircleGeometry(DRAW_R * 1.2, 16), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .4, depthWrite: false })); sh.rotation.x = -Math.PI / 2; scene.add(sh);
   // bounce marker: a ring that flashes where the ball lands (the readable bounce the brief asks for)
   const mk = new THREE.Mesh(new THREE.RingGeometry(.12, .2, 24), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); mk.rotation.x = -Math.PI / 2; mk.position.y = .01; scene.add(mk);
-  const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 10 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: '#efffa0', transparent: true, opacity: .45 }));
+  const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 10 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: '#efffa0', transparent: true, opacity: .22 }));
   trail.frustumCulled = false; scene.add(trail);
   return { mesh: m, shadow: sh, marker: mk, trail, hist: [], p: new THREE.Vector3(), v: new THREE.Vector3(), state: 'held', lastHit: -1, bounces: 0, bounceSide: 0, markT: 0, serve: false };
 }
@@ -266,7 +266,9 @@ function pointTo(side, why) {
   if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
   if (ctx.audio) ctx.audio.cheer(.75);   // v1.17 crowd on: applause for the point (crowd off: the room stays quiet)
   const call = won ? fmt('game', { name: ctx.pl[side].name }) : callText();
-  ctx.hud.flash(why ? `${fmt(why)}  ·  ${call}` : call, side); ctx.hud.setScore();
+  // v1.28 (Shun's tennis pass): what happened first, then the score - "OUT · POINT AKILA", then "15 – 0"
+  ctx.hud.flash(`${fmt(why || 'winner')}  ·  ${fmt('point', { name: ctx.pl[side].name })}`, side);
+  ctx.pendingCall = { call, at: ctx.t + .9, side };
   const [x, y] = ctx.score;
   if (won && Math.max(x, y) >= RULES.games) { ctx.phase = 'over'; ctx.phaseT = 0; ctx.winner = x > y ? 0 : 1; ctx.pl.forEach((p, i) => { p.celebrating = i === ctx.winner; p.cele = null; }); return; }
   ctx.phase = 'dead'; ctx.phaseT = 0;
@@ -284,8 +286,10 @@ function step() {
   ctx.t += DT; ctx.phaseT += DT;
   const [me, cpu] = ctx.pl, inp = ctx.opts.demo ? demoThink(me) : readKeys(ctx), ai = cpuThink(cpu);   // demo: a CPU plays your side too
   if (ctx.phase === 'serve') { serving(me, inp, cpu, ai); }
+  else if (ctx.phase === 'contact') { serveContact(); }
   else if (ctx.phase === 'live') { move(me, inp); move(cpu, ai); swing(me, inp); swing(cpu, ai); }
-  else if (ctx.phase === 'dead') { move(me, { x: 0, z: 0 }); move(cpu, { x: 0, z: 0 }); if (ctx.phaseT > 1.5) setupPoint(); }
+  else if (ctx.phase === 'dead') { move(me, { x: 0, z: 0 }); move(cpu, { x: 0, z: 0 }); if (ctx.phaseT > 2.2) setupPoint(); }
+  if (ctx.pendingCall && ctx.t >= ctx.pendingCall.at) { const pc = ctx.pendingCall; ctx.pendingCall = null; ctx.hud.flash(pc.call, pc.side); ctx.hud.setScore(); }
   else if (ctx.phase === 'refault') { if (ctx.phaseT > 1.1) { const f = ctx.faults; setupPoint(); ctx.faults = f; } }
   else if (ctx.phase === 'over') { if (ctx.phaseT > 1.6 && !ctx.over) { ctx.over = true; ctx.hud.results(ctx.winner, { rematch: newMatch, exit: () => ctx.opts.onExit && ctx.opts.onExit() }); ctx.opts.onResult && ctx.opts.onResult({ score: ctx.score.slice(), names: ctx.pl.map(p => p.name), winner: ctx.winner }); } }
   ballStep();
@@ -315,10 +319,24 @@ function serving(me, inp, cpu, ai) {
     const err = (1 - q) * 1.6 / s.control + .1;
     const tx = aimX + (Math.random() - .5) * err, tz = (sv === 0 ? -1 : 1) * (C.svc - .6 - (Math.random() * err));
     const pace = (17 + q * 9) * s.power;
-    launch(bl, s, tx, tz, pace, .25 + (1 - q) * .3);
-    bl.serve = true; s.swing.t = .5; s.swing.done = false; ctx.phase = 'live'; ctx.phaseT = 0;
+    // v1.28 (Shun's tennis pass): the racket comes up and meets the ball - launch on that frame, from the strings
+    s.swing.pending = { tx, tz, pace, clear: .25 + (1 - q) * .3, t0: s.swing.t }; s.swing.hitAt = ctx.t;
+    ctx.phase = 'contact'; ctx.phaseT = 0;
   }
 }
+// the racket travels from where the strike began to the contact frame (~0.1 s); the ball stays at the top of the toss,
+// then leaves from the strings
+function serveContact() {
+  const sv = server(), s = ctx.pl[sv], bl = ctx.ball, P = s.swing && s.swing.pending; if (!P) { ctx.phase = 'live'; return; }
+  const u = Math.min(1, ctx.phaseT / .1); s.swing.t = P.t0 + (.5 - P.t0) * u;
+  bl.v.set(0, 0, 0);   // hangs at the top of the toss for that instant
+  if (u >= 1) { strings(s, bl.p); launch(bl, s, P.tx, P.tz, P.pace, P.clear); bl.serve = true; s.swing.pending = null; s.swing.done = false; ctx.phase = 'live'; ctx.phaseT = 0; splitStep(1 - sv); }
+}
+// where the strings are: the middle of the racket head
+const _rs = new THREE.Vector3();
+function strings(a, out) { if (!a.racket) return out; a.racket.updateMatrixWorld(true); return out.copy(_rs.set(0, .44, 0)).applyMatrix4(a.racket.matrixWorld); }
+// the receiver's split step as the opponent strikes: a small hop onto both feet, ready to push either way
+function splitStep(side) { const r = ctx.pl[side]; if (r) r.splitAt = ctx.t; }
 function holdBall(s) { handPos(s, 'L', ctx.ball.p); ctx.ball.p.y = Math.max(ctx.ball.p.y, .8); }
 function handPos(a, side, out) { const G2 = a.model.userData.glb, b = (G2 && G2.B && G2.B['hand' + side]) || a.model.userData.rig.all['hand' + side]; return b.getWorldPosition(out); }
 
@@ -345,8 +363,10 @@ function swing(a, inp) {
   if (!a.swing) return;
   const s = a.swing; s.t += DT / .42; if (inp.x) s.aimX = inp.x;
   if (!s.hit && s.t > .18 && s.t < .62 && bl.state === 'flight' && bl.lastHit !== a.side) {
-    const off = (s.kind === 'fore' ? -1 : 1) * (a.side ? -1 : 1) * .55;
-    tA.set(a.p.x + off, Math.min(Math.max(bl.p.y, .3), a.H * 1.2), a.p.z); const d = Math.hypot(bl.p.x - tA.x, bl.p.z - tA.z);
+    const off = (s.kind === 'fore' ? -1 : 1) * (a.side ? -1 : 1) * .55, fw = a.side ? 1 : -1;   // forward: toward the net
+    // where the racket is at this point of the swing: out in front early (t < .4), level at .4, beside / behind the hip late
+    const lead = (.4 - s.t) * 2.2 * fw;
+    tA.set(a.p.x + off, Math.min(Math.max(bl.p.y, .3), a.H * 1.2), a.p.z + lead); const d = Math.hypot(bl.p.x - tA.x, bl.p.z - tA.z);
     const reachY = bl.p.y < a.H * 1.35 + .2;
     if (d < a.reach && reachY) {
       s.hit = true;
@@ -361,8 +381,9 @@ function swing(a, inp) {
       tx += (Math.random() - .5) * err; let tz = dir * (depth + (Math.random() - .5) * err * 1.2);
       if (!early && q < .35) tz += dir * 1.2;                     // late and wild: long
       const pace = s.lob ? 12 : (15 + q * 10) * a.power;
+      s.metAt = s.t; strings(a, bl.p);   // off the strings, on the frame they meet
       launch(bl, a, tx, tz, pace, s.lob ? 3.2 : .35 + (1 - q) * .3);
-      bl.serve = false;
+      bl.serve = false; splitStep(1 - a.side);
     }
   }
   if (s.t >= 1) { if (!s.hit && a.side === 0 && bl.state === 'flight' && bl.lastHit !== 0 && Math.hypot(bl.p.x - a.p.x, bl.p.z - a.p.z) < 2.5) ctx.hud.feedback(fmt('whiff'), 'late'); a.swing = null; }
@@ -402,7 +423,7 @@ function ballStep() {
   }
   if (bl.state === 'flight' && ctx.phase === 'live' && (Math.abs(bl.p.z) > C.base + 9 || Math.abs(bl.p.x) > C.dblW + 8)) pointTo(bl.bounces ? bl.lastHit : 1 - bl.lastHit);
   // trail
-  bl.hist.unshift(bl.p.clone()); if (bl.hist.length > 10) bl.hist.length = 10;
+  bl.hist.unshift(bl.p.clone()); if (bl.hist.length > 4) bl.hist.length = 4;   // v1.28 short trail: the ball reads, not the streak
 }
 function judgeBounce(bl) {
   const hitter = bl.lastHit, oppSide = 1 - hitter, sideOfBounce = bl.p.z > 0 ? 0 : 1;
@@ -525,6 +546,15 @@ function poseFor(a) {
     a.stride = (a.stride || 0) + DT * spd / (a.H * .42) * Math.PI; const sn = Math.sin(a.stride), cs = Math.cos(a.stride), amp = Math.min(1, spd / 5) * .7;
     p.thL[0] += sn * amp; p.thR[0] -= sn * amp; p.shL[0] += Math.max(0, -cs) * amp * 1.3; p.shR[0] += Math.max(0, cs) * amp * 1.3; p.spine[0] += .12;
   }
+  // v1.28 (Shun's tennis pass) footwork: a split step as the opponent strikes - a little hop onto both feet, landing
+  // wide and low, ready to push off; a push-off lean into the first steps; then the run cycle takes over
+  if (a.splitAt != null) { const u = (ctx.t - a.splitAt) / .34;
+    if (u >= 0 && u < 1) { const lift = Math.sin(u * Math.PI), land = u > .5 ? (u - .5) * 2 : 0;
+      p.hy += .045 * lift - .05 * land * (1 - land * .5); p.thL[2] = (p.thL[2] || 0) + .16 * (1 - lift * .3); p.thR[2] = (p.thR[2] || 0) - .16 * (1 - lift * .3);
+      p.thL[0] -= .2 * land; p.thR[0] -= .2 * land; p.shL[0] += .32 * land; p.shR[0] += .32 * land; p.spine[0] += .1; }
+    else if (u >= 1) a.splitAt = null; }
+  const acc = spd - (a.prevSpd || 0); a.prevSpd = spd; a.push = Math.max(0, (a.push || 0) * .9 + (acc > .08 ? acc * 2 : 0));
+  if (a.push > .02 && (!s || s.t > .7)) { const k = Math.min(1, a.push); p.spine[0] += .22 * k; p.hy -= .03 * k; }
   if (s) {
     const t = Math.min(1, s.t), sw = (k, a0, a1, b0, b1) => { const u = t < .4 ? t / .4 : (t - .4) / .6; return t < .4 ? a0 + (a1 - a0) * u : b0 + (b1 - b0) * u; };
     if (s.kind === 'serve') {
@@ -566,7 +596,10 @@ function draw(dt) {
   // camera: high behind the near baseline, the whole court in view, drifting a little with the ball sideways
   const wide = c.camera.aspect < 1 ? 1.35 : 1, cx = THREE.MathUtils.clamp(bl.p.x * .25, -1.5, 1.5);
   c.camX = (c.camX || 0) + (cx - (c.camX || 0)) * .05;
-  c.camera.position.set(c.camX, 8.4 * wide, 22.8 * wide); c.camera.lookAt(c.camX * .5, .4, .9);
+  // v1.28 (Shun's tennis pass) broadcast framing: close enough to read a toss and a racket, high enough that the far
+  // player's feet clear the net; it eases a little toward whichever half the ball is in
+  const zb = THREE.MathUtils.clamp(bl.p.z, -C.base, C.base); c.camZ = (c.camZ ?? 0) + ((zb * .12) - (c.camZ ?? 0)) * .04;
+  c.camera.position.set(c.camX, 8.8 * wide, (20.2 + c.camZ * .5) * wide); c.camera.lookAt(c.camX * .5, 0, 5.3 + c.camZ);
   venueTick(dt);
   c.pl.forEach(a => placeWhoops(a, c.camera, c.hud.root));   // v1.28 the huff's anger mark rides above the head
   c.hud.update(dt); c.renderer.render(c.scene, c.camera);
@@ -597,7 +630,7 @@ function makeHud(root) {
     banner(t, s, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bT0 = s; },
     toast(t, s) { toast.textContent = t; toast.classList.add('on'); tT = s; },
     flash(t, side) { flash.textContent = t; flash.className = 'cwb-flash on s' + side; fT = 1.3; },
-    feedback(t, kind) { fb.innerHTML = ''; el('b', kind, fb, t); fb.className = 'cwb-release on'; fbT = .9; },
+    feedback(t, kind) { if (ctx && ctx.opts.prompts === false) return; fb.innerHTML = ''; el('b', kind, fb, t); fb.className = 'cwb-release on'; fbT = .9; },
     place(x, y) { fb.style.left = x + 'px'; fb.style.top = y - 30 + 'px'; },
     update(dt) {
       if ((bT0 -= dt) <= 0) banner.classList.remove('on'); if ((tT -= dt) <= 0) toast.classList.remove('on'); if ((fT -= dt) <= 0) flash.classList.remove('on'); if ((fbT -= dt) <= 0) fb.classList.remove('on');

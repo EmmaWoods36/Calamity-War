@@ -218,9 +218,12 @@ export function whoopsPose(a, p, t) {
   mix('spine', [-.18, 0, 0]); mix('head', [-.2, 0, 0]); p.hy += .04 * k;
   return p;
 }
-// v1.28 (Amber: "if they get a penalty they clearly get mad - cross their arms and stomp their foot"): the huff. Arms fold
-// hard across the chest, one foot stamps twice, a quick head shake, then a sulky look away. 2 s on the sport's clock.
-const HUFF_LEN = 2;
+// v1.28 the huff (Amber: "they clearly get mad - cross their arms and stomp"; Shun: a planted step, a weight shift, the
+// shoulders rise and drop with the exhale, a flick of the racket, no long pose hold). 1.3 s on the sport's clock:
+//   0-.3  one planted stamp of the right foot, weight drops onto it
+//   .2-.85 arms fold below the chest; shoulders come up (.35-.55) and drop with the exhale (.55-.85), head shakes
+//   .85-1.3 the arms let go - the racket arm flicks down and out - and the sulky look away fades back into play
+const HUFF_LEN = 1.3;
 export function huff(a, root, t) {
   if (!a || a.celebrating) return; a.huffAt = t; a.whoopsAt = null;
   if (!a.huffEl) { const e = el('div', 'cw-huff', root); el('b', '', e, '\u{1F4A2}'); a.huffEl = e; }
@@ -229,19 +232,24 @@ export function huff(a, root, t) {
 export function huffPose(a, p, t) {
   if (a.huffAt == null) return p; const u = t - a.huffAt;
   if (u < 0 || u > HUFF_LEN) { a.huffAt = null; if (a.huffEl) a.huffEl.classList.remove('on'); return p; }
-  const k = Math.min(1, u / .15) * Math.min(1, (HUFF_LEN - u) / .3);
-  const mix = (j, v) => { if (p[j]) p[j] = p[j].map((x, i) => x + (v[i] - x) * k); };
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), win = (a0, a1, b0, b1) => ease((u - a0) / (a1 - a0)) * (1 - ease((u - b0) / (b1 - b0)));
+  const mixW = (j, v, w) => { if (p[j]) p[j] = p[j].map((x, i) => x + (v[i] - x) * w); };
   const O = (typeof window !== 'undefined' && window.__huff) || {};   // (QA hook for tuning)
-  mix('uaL', O.uaL || [-.3, -1.2, -.2]); mix('faL', O.faL || [-1.75, 0, 0]); mix('uaR', O.uaR || [-.3, 1.2, .2]); mix('faR', O.faR || [-1.75, 0, 0]);   // arms folded across the chest (tuned on the sports rigs)
-  mix('handL', [0, 0, 0]); mix('handR', [0, 0, 0]);
-  // two stamps of the right foot: knee up fast, slam down
-  const st = (a0) => { const v = (u - a0) / .22; return v > 0 && v < 1 ? Math.sin(v * Math.PI) : 0; }, lift = Math.max(st(.18), st(.5));
-  mix('thR', [-.15 - .75 * lift, 0, -.1]); mix('shR', [.15 + 1.0 * lift, 0, 0]); mix('thL', [-.08, 0, .12]); mix('shL', [.12, 0, 0]);
-  if (lift > .95 && !a._stampAt) a._stampAt = u; if (lift < .1) a._stampAt = 0;
-  // a head shake through the stamps, then chin up and the head turned away (hmph)
-  const shake = u < .85 ? Math.sin(u * 26) * .28 : 0, away = u > .85 ? Math.min(1, (u - .85) / .2) : 0;
-  mix('head', [-.12 - .1 * away, shake + .45 * away, 0]); mix('chest', [-.14, .12 * away, 0]); mix('spine', [-.06, 0, 0]);
-  p.hy -= .02 * k * lift;
+  // the stamp: knee up, slam down, weight onto it
+  const st = u < .3 ? Math.sin(Math.min(1, u / .3) * Math.PI) : 0, wt = win(.12, .3, .9, 1.25);
+  mixW('thR', [-.15 - .7 * st, 0, -.1], Math.max(st, wt * .6)); mixW('shR', [.15 + .95 * st, 0, 0], Math.max(st, wt * .6));
+  if (p.hips) p.hips[2] = (p.hips[2] || 0) - .1 * wt; p.hy -= .03 * wt;
+  // arms folded below the chest
+  const fold = win(.18, .36, .82, 1.0);
+  mixW('uaL', O.uaL || [-.3, -1.2, -.2], fold); mixW('faL', O.faL || [-1.75, 0, 0], fold); mixW('uaR', O.uaR || [-.3, 1.2, .2], fold); mixW('faR', O.faR || [-1.75, 0, 0], fold);
+  // shoulders up, then down with the exhale
+  const rise = win(.35, .5, .55, .85), drop = win(.55, .75, .95, 1.25);
+  mixW('chest', [-.18 * rise + .16 * drop, 0, 0], Math.max(rise, drop)); if (p.uaL) p.uaL[2] -= .12 * rise; if (p.uaR) p.uaR[2] += .12 * rise;
+  // the head: a shake through the stamp, then a look away
+  const shake = u < .7 ? Math.sin(u * 24) * .22 * ease(u / .15) : 0, away = win(.7, .9, 1.05, 1.3);
+  mixW('head', [-.1 + .12 * drop, shake + .4 * away, 0], Math.max(.6 * ease(u / .15), away));
+  // racket flick as the arms let go
+  const flick = win(.85, .98, 1.05, 1.3); mixW('uaR', [-.6, 0, -.35], flick); mixW('faR', [-.2, 0, 0], flick);
   return p;
 }
 const _wv = new THREE.Vector3();

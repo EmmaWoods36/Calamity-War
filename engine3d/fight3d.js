@@ -1881,7 +1881,12 @@ function updateModels(dt) {
       if (rig.extendPole) { const mvE = f.state === 'attack' ? f.moves[f.move] : null; let want = 1;
         if (mvE && mvE.blade) { const fs = f.fs || [mvE.s, mvE.a, mvE.r], mf = f.mf || 0, X = mvE.extend || 1.25;
           want = mf < fs[0] ? 1 + (X - 1) * Math.min(1, mf / Math.max(1, fs[0] * .6)) : mf < fs[0] + fs[1] + 4 ? X : 1 + (X - 1) * Math.max(0, 1 - (mf - fs[0] - fs[1] - 4) / Math.max(1, fs[2] * .5)); }
-        for (const w of rig.weapons) { const hd = w.getObjectByName('weaponGLB'); if (!hd) continue; const k = hd.scale.y + (want - hd.scale.y) * .5; hd.scale.set(1, k, 1);
+        for (const w of rig.weapons) { const X = w.userData.ext;
+          if (X) {   // Shun's staff: only the far shaft slides out (its own Extend clip); the grip and the rear cap stay put
+            const e = Math.max(0, Math.min(1, (want - 1) / 1.4)); X.e += (e - X.e) * .5; X.action.time = X.e * X.dur; X.mixer.update(0);
+            if (X.tipNode && w.userData.tip) { X.tipNode.updateWorldMatrix(true, false); w.updateWorldMatrix(true, false); X.tipNode.getWorldPosition(w.userData.tip); w.worldToLocal(w.userData.tip); w.userData.len = w.userData.tip.length(); }
+            continue; }
+          const hd = w.getObjectByName('weaponGLB'); if (!hd) continue; const k = hd.scale.y + (want - hd.scale.y) * .5; hd.scale.set(1, k, 1);
           if (w.userData.len0 == null) w.userData.len0 = w.userData.len || 1; w.userData.len = w.userData.len0 * k; if (w.userData.tip) w.userData.tip.y = -w.userData.len; } }
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
