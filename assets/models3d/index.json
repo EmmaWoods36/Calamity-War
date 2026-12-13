@@ -473,7 +473,13 @@
   "forms": {
    "dammoOverflow": "dammo/dammo_artificial_overflow.glb"
   },
-  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's weight recheck)"
+  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's weight recheck)",
+  "sportsForms": {
+   "dammoOverflow": "dammo/dammo_artificial_overflow_sports.glb"
+  },
+  "teamVariants": true,
+  "sportsFormsNote": "v1.28 UAT: Shun's #27 sports fits - base (sunglasses) and Artificial Overflow, four team variants each (Blue/Red/Purple/Green).",
+  "sports": "dammo/dammo_sports.glb"
  },
  "yuta": {
   "enabled": true,

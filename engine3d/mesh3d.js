@@ -130,7 +130,8 @@ let OUTFIT = null; const _fit = new Map();
 export function setOutfit(o) { OUTFIT = o || null; }
 export function glbEntry(id) {
   let e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
-  if (e && OUTFIT === 'sports' && e.sports) { if (!_fit.has(id)) _fit.set(id, Object.assign({}, e, { glb: e.sports, team: e.teamSports || null, forms: e.sportsForms || e.forms })); return _fit.get(id); }
+  // v1.28: a fighter may have a sports fit only for a transformed form (Dammo #27) - the base keeps the fight outfit then
+  if (e && OUTFIT === 'sports' && (e.sports || e.sportsForms)) { if (!_fit.has(id)) _fit.set(id, Object.assign({}, e, { glb: e.sports || e.glb, team: e.sports ? (e.teamSports || null) : (e.team || null), forms: e.sportsForms || e.forms })); return _fit.get(id); }
   if (!e || !MODELS_V2 || !e.glbV2) return e;
   if (!_v2.has(id)) _v2.set(id, Object.assign({}, e, { glb: e.glbV2, headScale: e.headScaleV2 ?? e.headScale }));
   return _v2.get(id);

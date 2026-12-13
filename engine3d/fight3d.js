@@ -494,7 +494,7 @@ function stageEnv(scene, st) {
   if (st.rim) FIGHTER_LOOK.rim.copy(st.rim.isLight ? st.rim.color : st.rim).multiplyScalar(.7);   // 3D fighters take the stage's rim colour
   if (ctx && ctx.fx) ctx.fx.wetFloor = !!st.wet;
   setTimeout(() => { if (ctx && ctx.scene === scene && ctx.destruction && (ctx.stage === st || !ctx.destruction.stage)) ctx.destruction.attach(st); }, 0);
-  try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); } } catch (e) {}
+  try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); scene.environment = rt.texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); scene.userData.envRT = rt; scene.userData.envSrc = t; } } catch (e) {}
 }
 
 // ---------------------------------------------------------------------------
@@ -611,6 +611,24 @@ function resolvePalettes(teams, req) {
   return out;
 }
 
+function disposeScene(scene) {
+  const geos = new Set(), mats = new Set(), texs = new Set();
+  const addTex = t => { if (t && t.isTexture) texs.add(t); };
+  scene.traverse(o => {
+    if (o.geometry) geos.add(o.geometry);
+    const ms = Array.isArray(o.material) ? o.material : o.material ? [o.material] : [];
+    for (const m of ms) { mats.add(m); for (const k in m) addTex(m[k]); if (m.uniforms) for (const u of Object.values(m.uniforms)) addTex(u && u.value); }
+    if (o.isSkinnedMesh && o.skeleton && o.skeleton.boneTexture) addTex(o.skeleton.boneTexture);
+  });
+  addTex(scene.background); addTex(scene.environment);
+  try { scene.userData.envRT && scene.userData.envRT.dispose(); scene.userData.envSrc && scene.userData.envSrc.dispose(); } catch (e) {}
+  for (const g of geos) try { g.dispose(); } catch (e) {}
+  for (const m of mats) try { m.dispose(); } catch (e) {}
+  for (const t of texs) try { t.dispose(); } catch (e) {}
+  try { renderer && renderer.renderLists && renderer.renderLists.dispose(); } catch (e) {}
+  return { geometries: geos.size, materials: mats.size, textures: texs.size };
+}
+
 function stop() {
   running = false;
   if (!ctx) return;
@@ -618,10 +636,16 @@ function stop() {
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('keydown', onCtrlKey); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
   ctx.hud.destroy();
-  ctx.scene.traverse(o => { if (o.geometry && !o.geometry.parameters) o.geometry.dispose(); });
+  // v1.28 perf (Aaron's lag): free every GPU buffer this match made. The old pass only freed some geometry; textures and
+  // materials piled up each match (measured 56 -> 168 geometries, 49 -> 144 textures after 3 rematches). Anything still
+  // cached for the next match (fighter GLBs, props) is simply uploaded again when it is next drawn.
+  disposeScene(ctx.scene);
   if (ctx.net && ctx.net.onStop) ctx.net.onStop();
   if (renderer && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
-  composer && composer.dispose();
+  // v1.28 perf: EffectComposer.dispose() frees only its own two targets - the bloom pass alone holds ~11 more per match
+  if (composer) { for (const ps of composer.passes || []) try { ps.dispose && ps.dispose(); } catch (e) {} composer.dispose(); }
+  // the shadow map belongs to this match's light
+  try { ctx.scene.traverse(o => { if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); } catch (e) {}
   keys.clear();
   ctx = null;
 }

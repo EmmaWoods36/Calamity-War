@@ -46,7 +46,8 @@
    "material": "stone",
    "height": 3.2,
    "hp": 2,
-   "pieces": 10
+   "pieces": 10,
+   "lo": "assets/props/stone_pillar_lo.glb"
   },
   "mossy_rock_cluster": {
    "glb": "assets/props/mossy_rock_cluster.glb",
@@ -54,7 +55,8 @@
    "material": "stone",
    "height": 1.3,
    "hp": 2,
-   "pieces": 9
+   "pieces": 9,
+   "lo": "assets/props/mossy_rock_cluster_lo.glb"
   },
   "japanese_temple": {
    "glb": "assets/props/japanese_temple.glb",
@@ -62,7 +64,8 @@
    "material": "wood",
    "height": 7.5,
    "hp": 4,
-   "pieces": 16
+   "pieces": 16,
+   "lo": "assets/props/japanese_temple_lo.glb"
   },
   "ancient_stone_ruins": {
    "glb": "assets/props/ancient_stone_ruins.glb",
@@ -70,7 +73,8 @@
    "material": "stone",
    "height": 4.2,
    "hp": 3,
-   "pieces": 14
+   "pieces": 14,
+   "lo": "assets/props/ancient_stone_ruins_lo.glb"
   },
   "stone_castle_gate": {
    "glb": "assets/props/stone_castle_gate.glb",
@@ -78,7 +82,8 @@
    "material": "stone",
    "height": 6.5,
    "hp": 4,
-   "pieces": 16
+   "pieces": 16,
+   "lo": "assets/props/stone_castle_gate_lo.glb"
   },
   "gnarled_tree": {
    "glb": "assets/props/gnarled_tree.glb",
@@ -86,7 +91,8 @@
    "material": "wood",
    "height": 7,
    "hp": 2,
-   "pieces": 10
+   "pieces": 10,
+   "lo": "assets/props/gnarled_tree_lo.glb"
   },
   "mossy_tree_log": {
    "glb": "assets/props/mossy_tree_log.glb",
@@ -95,7 +101,8 @@
    "height": 1.0,
    "hp": 2,
    "break": "shatter",
-   "pieces": 8
+   "pieces": 8,
+   "lo": "assets/props/mossy_tree_log_lo.glb"
   },
   "red_maple_branch": {
    "glb": "assets/props/red_maple_branch.glb",
@@ -103,7 +110,8 @@
    "material": "wood",
    "height": 3.6,
    "hp": 1,
-   "pieces": 8
+   "pieces": 8,
+   "lo": "assets/props/red_maple_branch_lo.glb"
   },
   "tree_trunk": {
    "glb": "assets/props/tree_trunk.glb",
@@ -111,66 +119,74 @@
    "material": "wood",
    "height": 3.0,
    "hp": 2,
-   "pieces": 9
+   "pieces": 9,
+   "lo": "assets/props/tree_trunk_lo.glb"
   }
  },
  "stages": {
   "dojo": [
-   {
-    "prop": "stone_arch_a",
-    "x": -6.5,
-    "z": -12.5,
-    "ry": 0,
-    "s": 1
-   },
-   {
-    "prop": "stone_arch_weathered",
-    "x": 7,
-    "z": -13,
-    "ry": -0.15,
-    "s": 1.05
-   },
-   {
-    "prop": "stone_arch_b",
-    "x": -13,
-    "z": -4,
-    "ry": 1.4,
-    "s": 1
-   },
-   {
-    "prop": "stone_lantern",
-    "x": -10.6,
-    "z": -9.4,
-    "ry": 0.3,
-    "s": 1
-   },
-   {
-    "prop": "stone_lantern",
-    "x": 10.6,
-    "z": -9.4,
-    "ry": -0.4,
-    "s": 1
-   },
-   {
-    "prop": "stone_lantern",
-    "x": -12,
-    "z": 5,
-    "ry": 0.9,
-    "s": 0.95
-   },
-   {
-    "prop": "stone_lantern",
-    "x": 12,
-    "z": 5,
-    "ry": -0.8,
-    "s": 0.95
-   },
    {
     "prop": "japanese_temple",
     "x": 0,
     "z": -21,
     "ry": 0,
     "s": 1
+   },
+   {
+    "prop": "stone_arch_a",
+    "x": -8,
+    "z": -14,
+    "ry": 0.15,
+    "s": 1
+   },
+   {
+    "prop": "stone_arch_a",
+    "x": 8,
+    "z": -14,
+    "ry": -0.15,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -4,
+    "z": -15.5,
+    "ry": 0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 4,
+    "z": -15.5,
+    "ry": -0.2,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -11,
+    "z": -8,
+    "ry": 0.6,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 11,
+    "z": -8,
+    "ry": -0.6,
+    "s": 1
+   },
+   {
+    "prop": "gnarled_tree",
+    "x": -15.5,
+    "z": -16,
+    "ry": 1,
+    "s": 1
+   },
+   {
+    "prop": "gnarled_tree",
+    "x": 15.5,
+    "z": -17,
+    "ry": -2.2,
+    "s": 0.95
    }
   ],
   "village": [
@@ -233,38 +249,24 @@
   ],
   "hall": [
    {
-    "prop": "stone_arch_a",
-    "x": -8,
-    "z": -13,
-    "ry": 0.1,
-    "s": 1.1
-   },
-   {
-    "prop": "stone_arch_a",
-    "x": 8,
-    "z": -13,
-    "ry": -0.1,
-    "s": 1.1
-   },
-   {
-    "prop": "stone_lantern",
-    "x": -11,
-    "z": -7,
-    "ry": 0.5,
-    "s": 1
-   },
-   {
-    "prop": "stone_lantern",
-    "x": 11,
-    "z": -7,
-    "ry": -0.5,
-    "s": 1
-   },
-   {
     "prop": "stone_castle_gate",
     "x": 0,
     "z": -19,
     "ry": 0,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": -5.5,
+    "z": -16.5,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 5.5,
+    "z": -16.5,
+    "ry": -0.3,
     "s": 1
    }
   ],
@@ -277,41 +279,69 @@
     "s": 1
    },
    {
-    "prop": "ancient_stone_ruins",
-    "x": -15,
-    "z": -12,
-    "ry": 0.5,
+    "prop": "stone_lantern",
+    "x": -5.5,
+    "z": -15.5,
+    "ry": 0.3,
+    "s": 1
+   },
+   {
+    "prop": "stone_lantern",
+    "x": 5.5,
+    "z": -15.5,
+    "ry": -0.3,
     "s": 1
    }
   ],
   "moonlitRuins": [
    {
-    "prop": "ancient_stone_ruins",
-    "x": -12.5,
-    "z": -14,
-    "ry": 0.3,
+    "prop": "stone_arch_weathered",
+    "x": 0,
+    "z": -18,
+    "ry": 0,
     "s": 1
    },
    {
     "prop": "ancient_stone_ruins",
-    "x": 14,
-    "z": -15,
-    "ry": -0.5,
-    "s": 0.9
+    "x": -13,
+    "z": -17.5,
+    "ry": 0.4,
+    "s": 0.8
+   },
+   {
+    "prop": "ancient_stone_ruins",
+    "x": 13,
+    "z": -17.5,
+    "ry": -0.4,
+    "s": 0.8
    },
    {
     "prop": "gnarled_tree",
     "x": -17,
-    "z": -6,
+    "z": -7,
     "ry": 1.2,
     "s": 1
    },
    {
     "prop": "tree_trunk",
-    "x": 12,
-    "z": -10.5,
+    "x": 16,
+    "z": -8,
     "ry": 0,
     "s": 1
+   },
+   {
+    "prop": "mossy_rock_cluster",
+    "x": -14.5,
+    "z": -9.5,
+    "ry": 0.7,
+    "s": 1
+   },
+   {
+    "prop": "mossy_rock_cluster",
+    "x": 13.5,
+    "z": -10.5,
+    "ry": -0.4,
+    "s": 0.9
    }
   ],
   "stoneRuins": [
@@ -401,28 +431,59 @@
   ],
   "stoneCorridor": [
    {
-    "prop": "ancient_stone_ruins",
-    "x": -14,
-    "z": -13,
-    "ry": 0.4,
-    "s": 1
+    "prop": "stone_pillar",
+    "x": 13.86,
+    "z": -5.74,
+    "ry": 0,
+    "s": 1,
+    "h": 6
+   },
+   {
+    "prop": "stone_pillar",
+    "x": 5.74,
+    "z": -13.86,
+    "ry": 0,
+    "s": 1,
+    "h": 6
+   },
+   {
+    "prop": "stone_pillar",
+    "x": -5.74,
+    "z": -13.86,
+    "ry": 0,
+    "s": 1,
+    "h": 6
+   },
+   {
+    "prop": "stone_pillar",
+    "x": -13.86,
+    "z": -5.74,
+    "ry": 0,
+    "s": 1,
+    "h": 6
    }
   ]
  },
- "auto": {
-  "_note": "v1.28 (Amber): generic stand-ins replaced by her props - every stage's stone pillars and boulders (stage3d pillar()/rock()) become these, nearest first",
-  "pillar": {
-   "prop": "stone_pillar"
+ "_lodNote": "v1.28 UAT perf pass: 'lo' (~3.5-4k triangles) is used for the generic-replacement pieces and anything more than 12 m from the ring centre; only props within 13 m cast shadows (Aaron's lag - props were ~625k triangles drawn twice)",
+ "stageRules": {
+  "_note": "v1.28 (Amber): props match the stage and are placed on purpose. Per stage, each kind of generic piece (rock, pillar, wall, block, plank) is kept, hidden (the placed props take over) or replaced one-for-one in place - never a mix. Stages not listed keep their generic pieces.",
+  "dojo": {
+   "hide": [
+    "wall",
+    "plank",
+    "rock"
+   ]
   },
-  "rock": {
-   "prop": "mossy_rock_cluster",
-   "minSize": 0.4,
-   "perSize": 1.7
+  "hall": {
+   "replace": {
+    "pillar": "stone_pillar"
+   }
   },
-  "max": 18,
-  "maxDist": 24,
-  "wall": {
-   "prop": "ancient_stone_ruins"
+  "moonlitRuins": {
+   "hide": [
+    "block",
+    "rock"
+   ]
   }
  }
 }

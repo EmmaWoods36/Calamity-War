@@ -357,6 +357,8 @@ export function buildKit(state, env) {
 
   // ---- rocks: cliff formations (ridge), boulders and stones
   const rockGeos = [0, 1, 2, 3].map(i => rockGeometry(101 + i * 17, true));
+  // v1.28 perf: gravel and half-sunk stones are a few centimetres across - a 500-triangle rock each was ~80k triangles nobody can see
+  const pebbleGeo = new THREE.IcosahedronGeometry(1, 0);
   const rocksByGeo = [[], [], [], []];
   const addRock = (x, z, s, sy = 1, sink = .3, big = false) => { const gi = Math.floor(rng() * 4), y = height(x, z) - s * sy * sink; const t = { x, y, z, ry: rng() * 6.28, rx: (rng() - .5) * .25, rz: (rng() - .5) * .25, sx: s * (.8 + rng() * .5), sy: s * sy, sz: s * (.8 + rng() * .5), color: new THREE.Color().setScalar(.8 + rng() * .35) }; rocksByGeo[gi].push(t); if (s > .5) kit.destructibles.push({ kind: 'rock', geo: gi, idx: rocksByGeo[gi].length - 1, pos: new THREE.Vector3(x, Math.max(0, y), z), radius: s * 1.1, hp: big ? 3 : 1, t }); };
   if (ridge) {
@@ -458,7 +460,7 @@ export function buildKit(state, env) {
     const stones = [];
     for (let i = 0; i < Math.round(46 * K + 8); i++) { const a = rng() * 6.28, r = 1.5 + Math.sqrt(rng()) * (ARENA_R - 1), x = Math.cos(a) * r, z = Math.sin(a) * r, d = laneD(x, z);
       if (d < -.6 || d > 1.8) continue; const s2 = .05 + rng() * .09; stones.push({ x, y: -s2 * .45, z, ry: rng() * 6.28, rx: rng() * .4, sx: s2 * (1.2 + rng()), sy: s2 * .55, sz: s2 * (1 + rng() * .6) }); }
-    if (stones.length) kit.stones = instanced(rockGeos[3], rockMat, stones, false);
+    if (stones.length) kit.stones = instanced(pebbleGeo, rockMat, stones, false);
     // the ground painting for the ring: soil in the lane, moss either side, a ragged boundary, fading into the forest floor
     const splat = ringSplat(state.id, laneD, N, rng);
     const sm = new THREE.Mesh(new THREE.PlaneGeometry(2 * (ARENA_R + 3.5), 2 * (ARENA_R + 3.5)), new THREE.MeshStandardMaterial({ map: splat, transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
@@ -505,7 +507,7 @@ export function buildKit(state, env) {
     kit.leaves3d = instanced(leafGeo, leafMat, leaves, false);
     // fine gravel worked into the trampled lane
     const grit = []; for (const p of scatter(Math.round(700 * K + 100), 0, ARENA_R + 1, () => true)) { if (laneD(p.x, p.z) > .4 || rng() < .25) continue; const g2 = .012 + rng() * .022; grit.push({ x: p.x, y: height(p.x, p.z) - g2 * .3, z: p.z, ry: rng() * 6.28, rx: rng(), sx: g2 * (1 + rng()), sy: g2 * .6, sz: g2 }); }
-    kit.gravel = instanced(rockGeos[3], rockMat, grit, false);
+    kit.gravel = instanced(pebbleGeo, rockMat, grit, false);
     const twigGeo = new THREE.CylinderGeometry(.5, .7, 1, 4, 1); twigGeo.rotateZ(Math.PI / 2);
     const twigs = [];
     for (const p of scatter(Math.round(260 * K + 40), 0, ARENA_R + 5, () => true)) { const d = laneD(p.x, p.z); if (d < -.7 && rng() < .7) continue;
