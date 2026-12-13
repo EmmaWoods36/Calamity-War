@@ -5,6 +5,7 @@
 // It is skinned to the engine's own fighter rig, so every pose the combat engine already animates moves it.
 // =====================================================================================================
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const BASE = new URL('../assets/models3d/', import.meta.url).href;
 const cache = new Map();
@@ -152,13 +153,33 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
   const p = new Promise((res, rej) => {
     const w = { key, prio, res, rej, run: () => gltfLoader().then(L => new Promise((ok, bad) => L.load(url, ok, undefined, bad))) };
     waiting.set(key, w); Q.wait.push(w); pump();
-  }).then(g => { ready.set(key, g); return g; }, err => {
+  }).then(g => { mergeSkinnedParts(g.scene); ready.set(key, g); return g; }, err => {
     cache.delete(key);   // so Retry really retries
     const why = String(err && (err.message || err.type || err));
     const er = new Error('[CW3D] model failed: ' + id + ' (' + e.glb + ') - ' + why);
     er.fighter = id; er.path = url; er.reason = why; throw er;
   });
   cache.set(key, p); return p;
+}
+// v1.28 (Shun's separated loc tails: Nico arrives as 43 skinned meshes): parts that share one skin, one material and one
+// bind pose are merged into a single skinned mesh right after loading, so separated hair costs one draw call, not forty.
+// Every vertex keeps its own joints and weights, so each tip still moves on its own control.
+function mergeSkinnedParts(root) {
+  const groups = new Map();
+  root.traverse(o => {
+    if (!o.isSkinnedMesh || Array.isArray(o.material) || !o.skeleton || o.geometry.morphAttributes.position) return;
+    const k = o.material.uuid + '|' + o.skeleton.bones.length + '|' + o.skeleton.bones[0].uuid + '|' + o.bindMatrix.elements.join(',') + '|' + Object.keys(o.geometry.attributes).sort().join(',');
+    (groups.get(k) || groups.set(k, []).get(k)).push(o);
+  });
+  for (const list of groups.values()) {
+    if (list.length < 2) continue;
+    const geos = list.map(o => { const g = o.geometry.index ? o.geometry : o.geometry; return g; });
+    let merged = null; try { merged = mergeGeometries(geos, false); } catch (e) { merged = null; }
+    if (!merged) continue;
+    const keep = list[0]; keep.geometry = merged; merged.computeBoundingSphere();
+    for (const o of list.slice(1)) { if (o.parent) o.parent.remove(o); }
+    keep.userData.mergedParts = list.length;
+  }
 }
 // already downloaded and parsed? (sync)
 export function glbNow(id, e = glbEntry(id)) { return e ? ready.get('glb:' + id + ':' + e.glb) || null : null; }
@@ -392,4 +413,15 @@ export function followWeapons(rig, B) {
       w.position.copy(local);
     }
   }
+  // v1.28 (Amber: "Rai's sword just floats"): a sheathed weapon hangs from the hidden engine skeleton, which doesn't follow the
+  // model's pose. It is re-anchored every frame to the model's own hip / chest joint, keeping the offset it had the first time
+  // it was seen (rotation and position only, so a form with a different scale carries it the same way)
+  if (rig.sheathed) for (const o of rig.sheathed) {
+    const key = o.userData.sheathOn || (o.userData.sheathOn = o.parent === rig.chest ? 'chest' : 'hips'), b = B[key]; if (!b || !o.parent) continue;
+    b.updateWorldMatrix(true, false); b.matrixWorld.decompose(_sp, _sq, _ss); _sm.compose(_sp, _sq, _one);
+    if (!o.userData.sheathOff) { o.updateWorldMatrix(true, false); o.userData.sheathOff = _sm.clone().invert().multiply(o.matrixWorld); }
+    _sm.multiply(o.userData.sheathOff); o.parent.updateWorldMatrix(true, false);
+    _sm2.copy(o.parent.matrixWorld).invert().multiply(_sm); _sm2.decompose(o.position, o.quaternion, o.scale);
+  }
 }
+const _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _ss = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1), _sm = new THREE.Matrix4(), _sm2 = new THREE.Matrix4();

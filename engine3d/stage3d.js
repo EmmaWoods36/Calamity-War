@@ -282,7 +282,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   }
   const L = LIGHTS[biome.light] || LIGHTS.generic;
   const rng = mulberry(hash(stageId || bgUrl));
-  const state = { group, id: stageId, biome, colors: null, ambientColor: new THREE.Color(L.rimA), foot: FOOT[biome.foot] || FOOT.dust, occluders: [], animated: [], flicker: [], t: 0, wet: biome.kind === 'wet' };
+  const state = { group, id: stageId, biome, colors: null, ambientColor: new THREE.Color(L.rimA), foot: FOOT[biome.foot] || FOOT.dust, occluders: [], animated: [], flicker: [], t: 0, wet: biome.kind === 'wet', autoProps: [] };   // v1.28 autoProps: generic pillars / rocks that authored props replace (props3d.js)
 
   // ---- lights
   const hemi = new THREE.HemisphereLight('#a8b8ff', '#2a2018', L.hemiI); group.add(hemi);
@@ -390,7 +390,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   const P = new THREE.Vector3();
   const occluder = (obj, rad) => { obj.traverse(o => { if (o.isSprite) o.material = o.material.clone(); if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => { const c = m.clone(); c.transparent = true; return c; }) : Object.assign(o.material.clone(), { transparent: true }); } }); state.occluders.push({ obj, rad, fade: 1 }); group.add(obj); return obj; };
   const around = (n, r0, r1, jitter = .5) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + (rng() - .5) * jitter * (Math.PI * 2 / n); const r = r0 + rng() * (r1 - r0); return [Math.cos(a) * r, Math.sin(a) * r, a]; });
-  const rock = (x, z, s) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), stoneMat); m.position.set(x, s * .25, z); m.rotation.set(rng() * 3, rng() * 3, rng() * 3); m.scale.y = .5 + rng() * .5; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
+  const rock = (x, z, s) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), stoneMat); m.position.set(x, s * .25, z); m.rotation.set(rng() * 3, rng() * 3, rng() * 3); m.scale.y = .5 + rng() * .5; m.castShadow = m.receiveShadow = true; group.add(m); state.autoProps.push({ type: 'rock', x, z, s, obj: m, ry: rng() * 6.28 }); return m; };
   const tree = (x, z, r = .7, h = 18, twisted = false) => {
     const g = new THREE.Group(); g.position.set(x, 0, z);
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(r * .7, r * 1.15, h, 10, 6), barkMat); trunk.position.y = h / 2;
@@ -443,7 +443,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   };
   const curb = (r) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .22, 6, 96), stoneMat); m.rotation.x = Math.PI / 2; m.scale.z = .5; m.position.y = .05; m.receiveShadow = true; group.add(m); };
   const chain = (x, z, top, bottom) => { const g = new THREE.Group(); for (let y = top, k = 0; y > bottom; y -= .55, k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(.28, .08, 6, 12), metalMat); l.position.y = y; l.rotation.y = k % 2 ? Math.PI / 2 : 0; g.add(l); } g.position.set(x, 0, z); state.animated.push({ type: 'swing', obj: g, ph: rng() * 6 }); return occluder(g, .8); };
-  const pillar = (x, z, h, r = .6) => { const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 12), stoneMat); p.position.y = h / 2; g.add(p); const c = new THREE.Mesh(new THREE.BoxGeometry(r * 2.6, .4, r * 2.6), stoneMat); c.position.y = h; g.add(c); const b = c.clone(); b.position.y = .2; g.add(b); return occluder(g, r + .8); };
+  const pillar = (x, z, h, r = .6) => { const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 12), stoneMat); p.position.y = h / 2; g.add(p); const c = new THREE.Mesh(new THREE.BoxGeometry(r * 2.6, .4, r * 2.6), stoneMat); c.position.y = h; g.add(c); const b = c.clone(); b.position.y = .2; g.add(b); state.autoProps.push({ type: 'pillar', x, z, h, r, obj: g, ry: rng() * 6.28 }); return occluder(g, r + .8); };
   const flameTex = flameCanvas();
   let brickMat = stoneMat;
 

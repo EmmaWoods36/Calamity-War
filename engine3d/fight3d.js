@@ -1604,6 +1604,23 @@ function startTfScene(e) {
 }
 function tfSceneSkip() { const q = ctx && ctx.tfScene; if (q && q.t < q.burst) q.t = q.burst; }
 // two small glints where the eyes are (from the head bone, scaled by the body), brightening through the build
+const _tfM = new THREE.Matrix4(), _tfV2 = new THREE.Vector3();
+// eye points in the skinned mesh's own space, plus the matrix that takes them into the head joint's frame
+function eyePoints(G, hb) {
+  let mesh = null; G.g.traverse(o => { if (!mesh && o.isSkinnedMesh && o.skeleton.bones.includes(hb)) mesh = o; }); if (!mesh) return null;
+  const sk = mesh.skeleton, hi = sk.bones.indexOf(hb), top = hb.children.find(b => b.isBone && /headtop/i.test(b.name)), ti = sk.bones.indexOf(top); if (hi < 0 || ti < 0) return null;
+  // measured in the bind pose's own world (Y up, facing +Z), not the mesh's raw vertex space (some exports store it Z-up)
+  const toJoint = sk.boneInverses[hi].clone();   // bind world -> head joint space
+  const geo = i => new THREE.Vector3().applyMatrix4(sk.boneInverses[i].clone().invert());
+  const head = geo(hi), tp = geo(ti), up = tp.clone().sub(head), L = up.length(); up.normalize();
+  // forward = where the toes point in the bind pose (exports differ in which axis is "front")
+  const J = rx => sk.bones.findIndex(b => rx.test(b.name)), fwd = new THREE.Vector3();
+  for (const sd of ['Left', 'Right']) { const fi = J(new RegExp(sd + 'Foot$', 'i')), oi = J(new RegExp(sd + 'ToeBase$', 'i')); if (fi >= 0 && oi >= 0) fwd.add(geo(oi).sub(geo(fi)).normalize()); }   // both feet: each splays out
+  if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.addScaledVector(up, -fwd.dot(up)).normalize();
+  const side = new THREE.Vector3().crossVectors(up, fwd).normalize();
+  const at = sx => head.clone().addScaledVector(up, .25 * L).addScaledVector(fwd, .44 * L).addScaledVector(side, sx * .19 * L);
+  return { toJoint, head, top: tp, l: at(1), r: at(-1) };
+}
 function tfEyes(m, f, col, k) {
   const c = ctx; let E = c.tfEyeFx;
   if (!E) { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -1611,9 +1628,15 @@ function tfEyes(m, f, col, k) {
     const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false });
     E = c.tfEyeFx = [0, 1].map(() => { const sp = new THREE.Sprite(mat.clone()); sp.renderOrder = 20; c.scene.add(sp); return sp; }); }
   const B = m && m.userData.glb && m.userData.glb.B, hb = B && B.head; if (!hb || k <= 0) { E.forEach(sp => sp.visible = false); return; }
-  const sc = (f.H || 1.78) / 1.78, fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); hb.getWorldPosition(_tfV);
-  E.forEach((sp, i) => { const side = (i ? 1 : -1) * .032 * sc, ki = i && ctx.tfScene && ctx.tfScene.st.oneEye ? Math.max(0, (k - .45) / .55) : k; sp.visible = ki > .02; sp.material.color.set(col); sp.material.opacity = Math.min(1, ki) * (.8 + Math.random() * .2);
-    sp.position.set(_tfV.x + fx2 * .085 * sc + fz2 * side, _tfV.y + .07 * sc, _tfV.z + fz2 * .085 * sc - fx2 * side); sp.scale.setScalar((.028 + ki * .022) * sc); });
+  // v1.28 (Amber: "the red dots aren't aligned with his eyes"): the eyes are found on the model itself - measured from its own
+  // head and head-top joints in the bind pose (eye line ~30% up the head, on the face surface) - then carried by the head
+  // joint's live transform, so they follow every nod and turn and each fighter's head size (headScale included)
+  const G = m.userData.glb, eye = G.eyePts || (G.eyePts = eyePoints(G, hb));
+  if (!eye) { E.forEach(sp => sp.visible = false); return; }
+  hb.updateWorldMatrix(true, false); _tfM.multiplyMatrices(hb.matrixWorld, eye.toJoint);
+  const L = _tfV.copy(eye.head).applyMatrix4(_tfM).distanceTo(_tfV2.copy(eye.top).applyMatrix4(_tfM));
+  E.forEach((sp, i) => { const ki = i && ctx.tfScene && ctx.tfScene.st.oneEye ? Math.max(0, (k - .45) / .55) : k; sp.visible = ki > .02; sp.material.color.set(col); sp.material.opacity = Math.min(1, ki) * (.75 + Math.random() * .2);
+    sp.position.copy(i ? eye.l : eye.r).applyMatrix4(_tfM); sp.scale.setScalar(L * (.1 + ki * .07)); });
 }
 function updateTfScene(dt) {
   const c = ctx, q = c.tfScene; if (!q) return;

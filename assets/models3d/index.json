@@ -465,7 +465,11 @@
   "enabled": true,
   "glb": "dammo/dammo.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "forms": {
+   "dammoOverflow": "dammo/dammo_artificial_overflow.glb"
+  },
+  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's weight recheck)"
  },
  "yuta": {
   "enabled": true,

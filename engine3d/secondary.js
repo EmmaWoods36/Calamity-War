@@ -97,7 +97,9 @@ export class SecondaryRig {
       // v1.28 authored hair (Shun's weights + hair pack): SM_Hair_Loc_* joints are hand-weighted strands - start them on the
       // conservative tune from Hair_Integration.md (max 5-8 deg, stiff, light gravity) unless physics.json sets them per bone
       if (/^SM_Hair_Loc_/i.test(b.name) && !(C.bones || {})[b.name] && !(C.hair && C.hair.authored === false)) {
-        Object.assign(p, { maxAngle: 7, stiffness: .75, damping: .72, gravity: .08, inertia: .25 }, (CFG.kinds || {}).hairAuthored || {}, C.hairAuthored || {});
+        Object.assign(p, { maxAngle: 14, stiffness: .6, damping: .74, gravity: .14, inertia: .45 }, (CFG.kinds || {}).hairAuthored || {}, C.hairAuthored || {});
+        // separated loc tips (SM_Hair_Loc_Free_*): Shun's notes say start at 1-2 degrees a link and never swing every tip fully
+        if (/^SM_Hair_Loc_Free_/i.test(b.name)) Object.assign(p, { maxAngle: 7, stiffness: .7, gravity: .1 });
       }
       if (k === 'chest') {   // subtle and natural, never exaggerated - hard caps regardless of config
         p.maxAngle = Math.min(p.maxAngle, 8); p.gravity = Math.min(p.gravity, .1); p.stiffness = Math.max(p.stiffness, .7); p.inertia = Math.min(p.inertia, .4);

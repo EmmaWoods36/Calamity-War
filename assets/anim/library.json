@@ -1856,7 +1856,8 @@
   "standing_up_1": {
    "src": "mx_standing_up_1",
    "clip": "mixamo.com",
-   "note": "up off the floor in 1.67 s"
+   "note": "up off the floor in 1.67 s; v1.28 the default getup (Amber: the zombie stand-up slid along on its butt - 'no one moves like this')",
+   "fit": 20
   },
   "sp_chip": {
    "src": "mx_sp_chip",
@@ -2387,10 +2388,7 @@
     "reaction_1",
     "big_side_hit"
    ],
-   "getup": [
-    "zombie_stand_up",
-    "standing_up_1"
-   ],
+   "getup": "standing_up_1",
    "victory": [
     "warrior_idle"
    ],
