@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { buildKit } from './stagekit.js';
 
 export const ARENA_R = 9;
+const TOURNEY_HALF = ARENA_R + 1.4, TOURNEY_H = 1.7;   // Badge Trials ring: half-width and height of the raised platform
 
 // ---------------------------------------------------------------------------------------------- biome table
 // floor: rectangle (fractions of the painting) where its walkable ground is; kind: surface type
@@ -34,7 +35,10 @@ const BIOMES = {
   village:       { floor: [.3, .78, .7, .92], kind: 'earth', props: 'village', light: 'dusk', foot: 'dust' },
   dojo:          { floor: [.25, .83, .75, .97], kind: 'earth', props: 'manor', light: 'day', foot: 'dust' },
   // v1.27.21 Aaron: Badge Trials final tournament arena (his art is the backdrop; the floor is a drawn arena, not the painting)
-  tournament:    { floor: [.35, .62, .65, .70], kind: 'polished', detail: 'arena', props: 'arena', light: 'arena', foot: 'dust', raised: 1.3 },   // raised competition ring (Aaron)
+  finalArena:    { floor: [.35, .62, .65, .70], kind: 'polished', detail: 'arena', props: 'arena', light: 'arena', foot: 'dust', raised: 1.3 },   // raised competition ring (Aaron)
+  // v1.27.22 (Amber): the Badge Trials tournament ring - a raised stone platform the fighters fight on top of, with stairs,
+  // corner braziers, banners and a crowd in the stands, set in Terra's tournament plaza
+  badgeTrials:   { floor: [.3, .80, .7, .93], kind: 'tile', detail: 'ashlar', props: 'tourney', light: 'day', foot: 'dust', edge: 'tourney' },
 };
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
@@ -318,6 +322,32 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     for (let i = 1; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), r = Math.hypot(x, y); if (r > ARENA_R + 4) { const k = 1 + (rng() - .5) * .22; pos.setXY(i, x * k, y * k); } }
     floor = new THREE.Mesh(g, floorMat); floor.rotation.x = -Math.PI / 2;
     const cliff = new THREE.Mesh(new THREE.CylinderGeometry(ARENA_R + 4.8, ARENA_R + 1.5, 7, 48, 3, true), stoneMat); cliff.position.y = -3.5; group.add(cliff);
+  } else if (biome.edge === 'tourney') {
+    // The ring: a square stone platform whose top is the fighting floor (y = 0, as on every stage), standing
+    // TOURNEY_H above the plaza. Its half-width clears the arena circle, so the fight never reaches the drop.
+    const H = TOURNEY_HALF, D = TOURNEY_H;
+    floor = new THREE.Mesh(new THREE.PlaneGeometry(H * 2, H * 2), floorMat); floor.rotation.x = -Math.PI / 2;
+    const platMat = new THREE.MeshStandardMaterial({ color: '#b8ad9c', roughness: .85 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: '#e2d8c4', roughness: .7 });
+    const bandMat = new THREE.MeshStandardMaterial({ color: '#24408f', roughness: .6 });                       // Badge Trials blue
+    const goldMat = new THREE.MeshStandardMaterial({ color: '#d8aa48', roughness: .35, metalness: .6 });
+    state.tourney = { platMat, trimMat, groundMat: new THREE.MeshStandardMaterial({ color: '#8a8070', roughness: .95 }) };
+    const body = new THREE.Mesh(new THREE.BoxGeometry(H * 2, D, H * 2), platMat); body.position.y = -D / 2 - .002; body.castShadow = body.receiveShadow = true; group.add(body);
+    // pale capstone border round the top edge (outside the fighting circle) and a plinth step at the foot
+    for (const [w, d, x, z] of [[H * 2 + .3, .7, 0, H - .2], [H * 2 + .3, .7, 0, -H + .2], [.7, H * 2 - 1.1, H - .2, 0], [.7, H * 2 - 1.1, -H + .2, 0]]) {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(w, .16, d), bandMat); cap.position.set(x, -.06, z); cap.castShadow = cap.receiveShadow = true; group.add(cap);
+    }
+    // a thin gold line inside the blue band: the ring's outline reads from the fight camera
+    const R0 = H - .62;
+    for (const [w, d, x, z] of [[R0 * 2 + .08, .08, 0, R0], [R0 * 2 + .08, .08, 0, -R0], [.08, R0 * 2, R0, 0], [.08, R0 * 2, -R0, 0]]) {
+      const g = new THREE.Mesh(new THREE.BoxGeometry(w, .03, d), goldMat); g.position.set(x, .012, z); group.add(g);
+    }
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(H * 2 + 1.2, .35, H * 2 + 1.2), trimMat); plinth.position.y = -D + .175; plinth.receiveShadow = true; group.add(plinth);
+    // stairs down the back (away from the default camera) to the plaza
+    const steps = 5, rise = D / steps, run = .55;
+    for (let k = 0; k < steps; k++) { const st = new THREE.Mesh(new THREE.BoxGeometry(5, rise * (steps - k), run), trimMat); st.position.set(0, -D + rise * (steps - k) / 2, -H - .6 - run * (k + .5)); st.castShadow = st.receiveShadow = true; group.add(st); }
+    // the plaza below
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(70, 64), state.tourney.groundMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -D; ground.receiveShadow = true; group.add(ground);
   } else {
     floor = new THREE.Mesh(new THREE.CircleGeometry(70, 64), floorMat); floor.rotation.x = -Math.PI / 2;
   }
@@ -346,7 +376,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   const ring = new THREE.Mesh(new THREE.RingGeometry(ARENA_R - .05, ARENA_R + .05, 128), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = .02; group.add(ring);
   ring.visible = false;   // v1.16 (Shun): no visible combat perimeter; collision, camera and stage breaks are unchanged (sim-side)
   state.ring = ringMat;
-  if (biome.edge !== 'deck' && biome.edge !== 'void') {
+  if (biome.edge !== 'deck' && biome.edge !== 'void' && biome.edge !== 'tourney') {
     const fc = canvas(256), fg = fc.getContext('2d'); const gr = fg.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); fg.fillStyle = gr; fg.fillRect(0, 0, 256, 256);
     const shade = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = .01 - (biome.raised || 0); group.add(shade);
   }
@@ -589,6 +619,39 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       around(5, ARENA_R + 8, 20).forEach(([x, z]) => { const h = 1 + rng() * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(2 + rng() * 2, h, .8), brickMat); m.position.set(x, h / 2, z); m.rotation.y = rng() * 3; occluder(m, 2); });
       around(30, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .4]));
     },
+    tourney() {
+      const D = TOURNEY_H, H = TOURNEY_HALF;
+      const low = o => { o.position.y -= D; return o; };   // props stand on the plaza, below the ring
+      // corner braziers on stone posts, two of them lit
+      [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sx, sz], i) => low(torch(sx * (H + 1.3), sz * (H + 1.3), 3.6, '#ffb45a', i >= 2)));
+      // Badge Trials banners in blue and gold, and lanterns between them
+      around(10, 18, 18.5, 0).forEach(([x, z], i) => low(banner(x, z, 8.5, i % 2 ? '#e8c25a' : '#2a4ab0')));
+      around(6, 15, 15, 0).forEach(([x, z]) => low(lantern(x, z, 3.2, '#ffd48a', false)));
+      // tiered stands all round, out beyond the camera, with a crowd that bounces as it cheers
+      const tierMat = new THREE.MeshStandardMaterial({ color: '#6a6070', roughness: .9 });
+      const crowdCols = ['#c8463a', '#3a64c8', '#e8c25a', '#e8e0d0', '#3a9a6a', '#8a4ab0', '#d87a3a', '#2a2a34'];
+      for (let t = 0; t < 4; t++) {
+        const r = 28 + t * 2.2, y = -D + .9 + t * 1.25, n = Math.round(2 * Math.PI * r / 1.0);
+        const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.1, r + 1.1, .9 + t * 1.25 + .9, 72, 1, true), tierMat);
+        tier.position.y = -D + (.9 + t * 1.25 + .9) / 2 - .9; tier.material.side = THREE.DoubleSide; group.add(tier);
+        const seat = new THREE.Mesh(new THREE.RingGeometry(r - 1.1, r + 1.1, 72), tierMat); seat.rotation.x = -Math.PI / 2; seat.position.y = y; group.add(seat);
+        const body = new THREE.CapsuleGeometry(.26, .45, 3, 8); body.translate(0, .45, 0);
+        const crowd = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ roughness: .85 }), n);
+        // heads, in a spread of skin tones, so the stands read as people and not jelly beans
+        const headG = new THREE.SphereGeometry(.17, 10, 8); headG.translate(0, 1.12, 0);
+        const heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ roughness: .7 }), n);
+        const skins = ['#5a3a28', '#8a5a3a', '#c08a60', '#e0b490', '#f0cfb0', '#6e4630'];
+        const m = new THREE.Matrix4(), c = new THREE.Color();
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2 + (rng() - .5) * .02, rr = r + (rng() - .5) * .5, sc = .85 + rng() * .35;
+          m.makeScale(sc, sc, sc).setPosition(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+          crowd.setMatrixAt(k, m); crowd.setColorAt(k, c.set(crowdCols[Math.floor(rng() * crowdCols.length)]).multiplyScalar(.55 + rng() * .3));
+          heads.setMatrixAt(k, m); heads.setColorAt(k, c.set(skins[Math.floor(rng() * skins.length)]));
+        }
+        const fans = new THREE.Group(); fans.add(crowd, heads); fans.position.y = y; group.add(fans);
+        state.animated.push({ type: 'cheer', obj: fans, y, ph: t * 1.7 });
+      }
+    },
     generic() {
       around(26, ARENA_R + 3, ARENA_R + 25, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
       around(8, ARENA_R + 6, ARENA_R + 12).forEach(([x, z]) => pillar(x, z, 2 + rng() * 6));
@@ -611,7 +674,13 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     const rep = biome.detail === 'arena' ? 50 : biome.detail === 'ashlar' || biome.detail === 'ruinSlabs' ? 9 : biome.kind === 'deck' ? 6 : biome.edge === 'void' ? 6 : 26;   // slabs about 1 m
     if (biome.wear) { const wm = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + 7, 48), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(wearOverlay(biome.wear, hash(stageId || 'x') % 999 + 1)), transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
       wm.material.map.colorSpace = THREE.SRGBColorSpace; wm.rotation.x = -Math.PI / 2; wm.position.y = .005; wm.receiveShadow = true; wm.renderOrder = 1; group.add(wm); }
-    floorMat.map = tex(fc, rep, rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
+    if (state.tourney) {
+      // the ring's top: big pale slabs; the plaza below keeps the painting's own paving; the sides are dressed stone
+      const T = state.tourney;
+      T.groundMat.map = tex(floorFromPainting(tex0.image, biome.floor), 26, 26); T.groundMat.color.set('#8a8278');   // the plaza sits in the ring's shade: darker, so the drop reads T.groundMat.needsUpdate = true;
+      T.platMat.map = tex(brickCanvas(hex(col.mid.clone().lerp(new THREE.Color('#c8bca8'), .7))), 12, 1); T.platMat.color.set('#ffffff'); T.platMat.needsUpdate = true;
+    }
+    floorMat.map = tex(fc, state.tourney ? 1.4 : rep, state.tourney ? 1.4 : rep); floorMat.color.set(L.floorTint || { wet: '#d0d0d8', earth: '#fff0dc', void: '#9a88a8', metal: '#d8d8e0' }[biome.kind] || '#ffffff'); floorMat.needsUpdate = true;
     // tint the props from the painting
     const groundCol = col.ground.clone().lerp(col.mid, .25).multiplyScalar(.55);
     stoneMat.color.copy(col.mid).lerp(new THREE.Color('#5a5048'), .5).multiplyScalar(.9);
@@ -643,6 +712,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       else if (a.type === 'sway') a.obj.rotation.y = Math.sin(t * 1.3 + a.ph) * .18;
       else if (a.type === 'swing') a.obj.rotation.z = Math.sin(t * .7 + a.ph) * .05;
       else if (a.type === 'float') a.obj.position.y = a.y + Math.sin(t * .6 + a.ph) * .6;
+      else if (a.type === 'cheer') a.obj.position.y = a.y + Math.abs(Math.sin(t * 4.2 + a.ph)) * .07;
     }
     for (const f of state.flicker) f.light.intensity = f.base * (L.flicker ? (Math.random() < .03 ? .2 : .85 + Math.sin(t * 9 + f.ph) * .15) : .88 + Math.sin(t * 11 + f.ph) * .07 + Math.sin(t * 17 + f.ph) * .05);
   };
