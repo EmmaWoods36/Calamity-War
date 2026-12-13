@@ -1621,6 +1621,9 @@ function updateTfScene(dt) {
   // v1.28 hunch depth: settles into the power-up crouch through the stir, deepens and strains through the build; at the
   // burst it lets go and the reveal plays the new form's fighting stance (no arms in the air)
   q.pu = q.beat === 0 ? .7 * Math.min(1, q.t / Math.max(.2, q.T.stir * .6)) : q.beat === 1 ? (q.T.stir ? .7 : Math.min(.7, (q.t - q.T.stir) * 3)) + .3 * Math.min(1, (q.t - q.T.stir) / Math.max(.1, q.T.build)) : 0;
+  // the surge: snaps in on the burst (.12 s), holds while the power rolls through, then lets go into the stance
+  { const r = q.beat === 2 ? q.t - q.burst : -1, hold = q.T.reveal * .5;
+    q.surge = r < 0 ? 0 : r < .12 ? r / .12 : r < hold ? 1 : Math.max(0, 1 - (r - hold) / (q.T.reveal * .34)); }
   if (q.eyes) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
   if (q.beat === 0 && Math.random() < .3) { const a = Math.random() * 6.28; fx.add.spawn(_a.set(f.x + Math.cos(a) * .5, .05, f.z + Math.sin(a) * .5), _b.set(0, .6 + Math.random() * .6, 0), _tfC.set(q.aura), .06, .8, 0, .5); }
   if (q.beat === 1 && !q.fired) {
@@ -1726,7 +1729,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);

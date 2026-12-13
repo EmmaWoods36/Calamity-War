@@ -505,6 +505,9 @@ export class AnimGraph {
     if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
     // v1.28 (Amber: "hunch to transform, like Dragon Ball Z"): the power-up layer for the transformation build - squared up,
     // knees bent, back rounded forward, elbows bent with clenched fists pulled in at the hips, trembling harder as it builds
+    // v1.28 (Amber: "a burst of power going through them" before the stance): the surge at the burst - chest thrown forward
+    // with a curve in the back, bent arms driven further back, standing tall - then it lets go into the stance
+    if (opts.surge > 0) P = surgeLayer(P === this.blended ? P : copyPose(P, this.blended), Math.min(1, opts.surge), (this.puT = (this.puT || 0) + dt));
     if (opts.powerUp > 0) P = powerUpLayer(P === this.blended ? P : copyPose(P, this.blended), Math.min(1, opts.powerUp), (this.puT = (this.puT || 0) + dt));
     // v1.22 (Amber): heads stay level in a fight - many guard / idle takes hold the head cocked to one side. The sideways
     // part of the neck and head directions is mostly taken out (a nod and a turn stay); hit reactions keep theirs.
@@ -586,6 +589,23 @@ function powerUpLayer(P, k, t) {
   if (D.chest) { D.chest.x += tr * .5; D.chest.normalize(); }
   P.hipsQ.slerp(_pu.id, w);                                  // square to the camera, no bladed stance
   P.hipsOff.y += (-.11 - P.hipsOff.y) * w + tr * .15;        // the knee bend (keeps the feet on the floor)
+  return P;
+}
+const SU = { spine: [0, .95, -.3], chest: [0, .8, -.6], neck: [0, .97, .2], head: [0, .95, -.3],
+  uaL: [.42, -.5, -.76], faL: [.14, -.74, -.66], thL: [.12, -.99, .02], shL: [.04, -1, 0], toeL: [.12, -.3, .95] };
+function surgeLayer(P, k, t) {
+  const D = P.dirs, w = k * k * (3 - 2 * k), tr = .035 * k * (Math.sin(t * 59) * .6 + Math.sin(t * 83 + .7) * .4);
+  const to = (d, a, mx = 1) => d && d.lerp(_pu.v.set(a[0] * mx, a[1], a[2]).normalize(), w).normalize();
+  to(D.spine, SU.spine); to(D.chest, SU.chest); to(D.neck, SU.neck);
+  P.headDir = (P.headDir || new THREE.Vector3(0, 1, 0)).lerp(_pu.v.set(...SU.head).normalize(), w).normalize();
+  for (const [s, mx] of [['L', 1], ['R', -1]]) {
+    to(D['ua' + s], SU.uaL, mx); to(D['fa' + s], SU.faL, mx); to(D['th' + s], SU.thL, mx); to(D['sh' + s], SU.shL, mx);
+    if (P.toe[s]) to(P.toe[s], SU.toeL, mx); if (w > .5) { P.hand[s] = null; P.across[s] = null; P.curl[s] = 'fist'; }
+    const ua = D['ua' + s]; if (ua) { ua.x += tr * mx; ua.normalize(); }
+  }
+  if (w > .5) P.fingers = null;
+  if (D.chest) { D.chest.x += tr * .6; D.chest.normalize(); }
+  P.hipsQ.slerp(_pu.id, w); P.hipsOff.y += (0 - P.hipsOff.y) * w + tr * .1;
   return P;
 }
 function attackClass(f) {
