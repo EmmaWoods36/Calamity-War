@@ -164,7 +164,7 @@ export class Sim {
   f(s) { const sd = this.sides[s]; return sd.team[sd.active]; }
   emit(e) { this.events.push(e); }
   startRound() {
-    for (const sd of this.sides) { sd.active = 0; sd.team.forEach(f => { f.hp = f.maxHp; f.redHp = f.hp; f.dead = false; f.secondWindUsed = false; }); }
+    for (const sd of this.sides) { sd.active = 0; sd.team.forEach(f => { f.hp = f.maxHp; f.redHp = f.hp; f.dead = false; f.secondWindUsed = false; f.plotRolled = false; }); }
     this.f(0).reset(-2.2, 0, Math.PI / 2); this.f(1).reset(2.2, 0, -Math.PI / 2);
     for (const sd of this.sides) sd.team.forEach((f, i) => { if (i !== sd.active) { f.reset(0, 0, 0); f.state = 'out'; } });
     this.f(0).state = this.f(1).state = 'intro';
@@ -292,7 +292,22 @@ export class Sim {
     return M;
   }
   // per-frame statuses: debuff decay, poison, petrify, passives, gauges, buffs
+  // v1.27.16 Aaron: Rai is the main character - plot armor. On the brink of death (15% health or less), half the time he
+  // goes straight to OVERFLOW LEVEL 2 (Dark Impulse), skipping Level 1. One roll per round; every mode except Story.
+  plotArmor(f) {
+    if (f.id !== 'rai' || this.cfg.story || f.plotRolled || f.hp <= 0 || f.hp > f.maxHp * .15 || this.phase !== 'fight') return;
+    f.plotRolled = true; if (Math.random() >= .5) return;
+    const st = f.kit?.transformStages, top = st && st[st.length - 1]; if (!top) return;
+    const b = f.buffs.find(x => x.id === 'transform'); if (b && b.def.form === top.id) return;   // already there
+    if (b) f.buffs = f.buffs.filter(x => x !== b);
+    this.addBuff(f, Object.assign({}, top, { id: 'transform', form: top.id }), true);
+    this.superFreeze = 40; this.superOwner = f.side;
+    this.emit({ t: 'transformStart', s: f.side, id: top.id, label: top.label, overflow: top.overflow || null, color: top.visual?.aura || f.aura, dur: 22 });
+    this.emit({ t: 'transform', s: f.side, id: top.id, label: top.label, overflow: top.overflow || null });
+    this.emit({ t: 'announce', text: 'PLOT ARMOR', big: true });
+  }
   updateStatus(f, o) {
+    this.plotArmor(f);
     const db = f.db, P = f.kit?.passive || {};
     db.fear = Math.max(0, db.fear - .12); db.gaze = Math.max(0, db.gaze - .2); db.corruption = Math.max(0, db.corruption - .08); db.pressure = Math.max(0, db.pressure - .15);
     for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify']) if (db[k] > 0) db[k]--;

@@ -169,7 +169,17 @@ export class FX {
     this.ringGeo = new THREE.PlaneGeometry(2, 2);
     this.flashGeo = new THREE.SphereGeometry(1, 16, 12);
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#fff', 0, 9, 1.6); scene.add(l); this.lights.push({ l, t: 0 }); }
+    // v1.27.16 (Aaron: lag) - projectiles and beams used to ADD a light to the scene and remove it afterwards. Every change
+    // in the number of lights makes three.js recompile every lit material in the fight (fighters, stage, props): a freeze of
+    // a fraction of a second to seconds on each fireball / beam / transformation. They now borrow from a fixed pool that is
+    // always in the scene (intensity 0 when free), so the light count never changes during a match.
+    this.follow = []; for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#fff', 0, 6, 1.5); scene.add(l); this.follow.push({ l, owner: null, at: 0 }); }
   }
+  grabLight(owner, color, intensity, distance, decay) {
+    let s = this.follow.find(x => x.owner === owner) || this.follow.find(x => !x.owner) || this.follow.reduce((a, b) => (a.at < b.at ? a : b));
+    s.owner = owner; s.at = performance.now(); s.l.color.set(color); s.l.intensity = intensity; s.l.distance = distance; s.l.decay = decay; return s;
+  }
+  dropLight(owner) { const s = this.follow.find(x => x.owner === owner); if (s) { s.owner = null; s.l.intensity = 0; } }
   color(c) { return c instanceof THREE.Color ? c : new THREE.Color(c); }
   light(pos, color, intensity = 30, dur = .18) {
     const slot = this.lights.reduce((a, b) => (a.t < b.t ? a : b));
@@ -379,7 +389,7 @@ export class FX {
   // Projectile visual — shaped by style (blade crescent, spike, shadow orb, fire, glass, ground shock, bullet, default KANI orb)
   projectile(id, p, color, size, alive, style = 'kani', vx = 0, vz = 1) {
     let o = this.projMeshes.get(id);
-    if (!alive) { if (o) { this.scene.remove(o.g); this.projMeshes.delete(id); } return; }
+    if (!alive) { if (o) { this.scene.remove(o.g); this.projMeshes.delete(id); this.dropLight('p' + id); } return; }
     const kind = ['blade', 'wind', 'cross', 'cuts', 'slash'].includes(style) ? 'arc' : ['spike', 'knife', 'thread', 'needle'].includes(style) ? 'spike' : style === 'bullet' ? 'bullet'
       : ['shadow', 'flood', 'dark', 'void', 'chain'].includes(style) ? 'shadow' : ['explosive', 'fire'].includes(style) ? 'fire' : ['meteor', 'glass', 'crystal'].includes(style) ? 'glass' : style === 'shock' ? 'shock' : 'orb';
     if (!o) {
@@ -407,10 +417,11 @@ export class FX {
         const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(kind === 'fire' ? '#fff0c0' : '#ffffff').multiplyScalar(3), toneMapped: false })); core.scale.setScalar(size * .55); g.add(core);
         const sh = new THREE.Mesh(this.flashGeo, glow(kind === 'fire' ? '#ff6a1a' : color, .55, 2.5)); sh.scale.setScalar(size); g.add(sh); spin = sh;
       }
-      if (kind !== 'spike' && kind !== 'bullet') g.add(new THREE.PointLight(kind === 'shadow' ? '#7a2aff' : color, 12 * Math.min(1, size / .26) ** 2, 6, 1.5));   // small shots light less
       this.scene.add(g); o = { g, color: c, kind, spin, size }; this.projMeshes.set(id, o);
+      if (kind !== 'spike' && kind !== 'bullet') o.lit = [kind === 'shadow' ? '#7a2aff' : color, 12 * Math.min(1, size / .26) ** 2];   // small shots light less (pooled light, see grabLight)
     }
     o.g.position.copy(p);
+    if (o.lit) this.grabLight('p' + id, o.lit[0], o.lit[1], 6, 1.5).l.position.copy(p);
     if (Math.abs(vx) + Math.abs(vz) > .01) o.g.rotation.y = Math.atan2(vx, vz);
     if (o.spin) { if (o.kind === 'glass') { o.spin.rotation.y += .3; o.spin.rotation.x += .17; } else if (o.kind === 'shock') { o.spin.scale.setScalar(1 + Math.sin(this.time * 30) * .15); } else o.spin.scale.setScalar(o.size * (o.kind === 'shadow' ? 1.25 : 1) * (1 + Math.sin(this.time * 40) * .12)); }
     // trails by kind
@@ -421,24 +432,26 @@ export class FX {
     else if (o.kind === 'arc') { this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .5, .18, 0, 4); }
     else if (o.kind === 'orb') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .9, .25, 0, 3); }
   }
+  // v1.27.16: effect materials are no longer disposed when an effect ends. Disposing the last user of a shader program
+  // makes three.js delete the program, so the NEXT hit or ring compiled it from scratch again - a hitch on every hit
+  // (Aaron's lag). Ended effects are just removed; their programs stay cached for the whole fight.
   // Beam visual (ultimate)
   beam(id, from, dir, len, width, color, alive) {
     let b = this.beams.get(id);
-    if (!alive) { if (b) { this.scene.remove(b.g); this.beams.delete(id); } return; }
+    if (!alive) { if (b) { this.scene.remove(b.g); this.beams.delete(id); this.dropLight('b' + id); } return; }
     if (!b) {
       const g = new THREE.Group();
       const geo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); geo.translate(0, .5, 0); geo.rotateX(Math.PI / 2);
       const outer = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.6), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
       const inner = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3.2), toneMapped: false }));
       const head = new THREE.Mesh(this.flashGeo, outer.material);
-      const l = new THREE.PointLight(color, 60, 18, 1.2);
-      g.add(outer, inner, head, l); this.scene.add(g); b = { g, outer, inner, head, l, color: this.color(color) }; this.beams.set(id, b);
+      g.add(outer, inner, head); this.scene.add(g); b = { g, outer, inner, head, color: this.color(color) }; this.beams.set(id, b);
     }
     b.g.position.copy(from); b.g.lookAt(_v.copy(from).add(dir));
     const wob = 1 + Math.sin(this.time * 50) * .08;
     b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .42, width * .42, len);
     b.head.scale.setScalar(width * 1.5 * wob); b.head.position.set(0, 0, 0);
-    b.l.position.set(0, 0, Math.min(len, 6));
+    this.grabLight('b' + id, color, 60, 18, 1.2).l.position.copy(from).addScaledVector(dir, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
   }
   // ---- transformation / special-move effects (v0.72)
@@ -497,7 +510,7 @@ export class FX {
     const key = '_' + kind; if (!this[key]) this[key] = new Map();
     const map = this[key], alive = new Set();
     for (const o of list) { alive.add(o.id); let m = map.get(o.id); if (!m) { m = make.call(this, o); this.scene.add(m); map.set(o.id, m); } update.call(this, m, o); }
-    for (const [id, m] of map) if (!alive.has(id)) { this.scene.remove(m); m.traverse(x => { if (x.material) x.material.dispose?.(); }); map.delete(id); }
+    for (const [id, m] of map) if (!alive.has(id)) { this.scene.remove(m); map.delete(id); }
   }
   glowMat(color, opacity = .5, mul = 1.8) { return new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(mul), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); }
   zones(list) {
@@ -585,20 +598,36 @@ export class FX {
     this.add.update(dt); this.norm.update(dt);
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i]; r.t += dt; const k = r.t / r.dur;
-      if (k >= 1) { this.scene.remove(r.m); r.m.material.dispose(); this.rings.splice(i, 1); continue; }
+      if (k >= 1) { this.scene.remove(r.m); this.rings.splice(i, 1); continue; }
       r.m.scale.setScalar(r.size); r.m.material.uniforms.k.value = k;
       if (r.m.userData.billboard) r.m.quaternion.copy(camera.quaternion);
     }
     for (let i = this.flashes.length - 1; i >= 0; i--) {
       const f = this.flashes[i]; f.t += dt; const k = f.t / f.dur;
-      if (k >= 1) { this.scene.remove(f.m); f.m.material.dispose(); this.flashes.splice(i, 1); continue; }
+      if (k >= 1) { this.scene.remove(f.m); this.flashes.splice(i, 1); continue; }
       f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.opacity = 1 - k;
     }
-    if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); b.mat.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
-    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
-    if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); a.m.material.dispose(); a.m.children[0].material.dispose(); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
+    if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
+    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
+    if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (!d.dry && d.t > 14) { d.dry = true; d.m.material = this.decalDry[d.m.userData.k]; } }   // stains dry and stay for the match
+  }
+  // v1.27.16 (Aaron: lag) - compile every effect's shader during the VS intro instead of on the first hit / first
+  // fireball / first transformation of the fight. Each effect is fired once far below the floor, drawn once by
+  // renderer.compile(), then cleared; nothing is visible and the programs stay cached (effects no longer dispose them).
+  prewarm(renderer, camera) {
+    const P = new THREE.Vector3(0, -60, 0), D = new THREE.Vector3(1, 0, 0), c = '#ff4a2a';
+    const tries = [() => this.ring(P, c), () => this.ring(P, c, 1.6, .3, null, true), () => this.flash(P, c), () => this.hit(P, D, c, 1, false, false), () => this.hit(P, D, c, 1, true, false),
+      () => this.impact(P, D, c, {}), () => this.guard(P, D, c), () => this.whiff(P, D, c, true, true), () => this.dust(P), () => this.slashArc(P, 0, c), () => this.bolt(P, P.clone().add(D), c),
+      () => this.converge(P, c), () => this.pulse(P, c), () => this.sparkle(P, c), () => this.smoke(P, c), () => this.explosion(P, c), () => this.crack(P, c)];
+    for (const k of ['kani', 'fire', 'shadow', 'glass', 'shock', 'arc', 'orb', 'spike', 'bullet']) tries.push(() => this.projectile('warm_' + k, P, c, .3, true, k));
+    tries.push(() => this.beam('warm', P, D, 4, .4, c, true), () => this.pillar('warm', P, c, 4, 1, 1));
+    for (const f of tries) { try { f(); } catch (e) { /* an effect that needs a live fighter just skips */ } }
+    try { renderer.compile(this.scene, camera); } catch (e) {}
+    for (const k of ['kani', 'fire', 'shadow', 'glass', 'shock', 'arc', 'orb', 'spike', 'bullet']) try { this.projectile('warm_' + k, null, null, 0, false); } catch (e) {}
+    try { this.beam('warm', null, null, 0, 0, null, false); this.pillar('warm', P, c, 0, 0, 0); } catch (e) {}
+    this.update(10, camera); this.clearAll(true);
   }
   clearDecals() { for (const d of this.decals) this.scene.remove(d.m); this.decals = []; }
   clearAll(keepDecals = false) {

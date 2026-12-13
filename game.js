@@ -1626,7 +1626,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.15';
+  const CW_BUILD = 'v1.27.16';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -5004,7 +5004,7 @@
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       roundSeconds: o.isTraining ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
-      bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3,
+      bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3, story: !!o.isStory,   // story: no plot-armor auto transform
       stats: id => characters[id] || {},
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
