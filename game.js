@@ -34,7 +34,7 @@
     randomSelectCard: './assets/select_cards/web/random_card.webp',
     gameOverDefeat: './assets/game_over_story_defeat.png',
     dojo: './assets/bg_dojo_ruins.jpg',
-    tournament: './assets/bg_tournament_arena.jpg',
+    finalArena: './assets/bg_tournament_arena.jpg',
     forest: './assets/bg_forest.jpg',
     courtyard: './assets/bg_fortress_courtyard.jpg',
     hall: './assets/bg_fortress_hall.jpg',
@@ -53,7 +53,8 @@
     southernRidge: './assets/bg_southern_ridge.jpg',
     academy: './assets/bg_kemt_academy.jpg',
     airship: './assets/bg_airship_deck.jpg',
-    darkEsplanade: './assets/bg_dark_esplanade.jpg'
+    darkEsplanade: './assets/bg_dark_esplanade.jpg',
+    badgeTrials: './assets/bg_terra_registration_plaza.jpg'
   };
 
   const images = {};
@@ -1338,6 +1339,7 @@
     { id: 'redForest', name: 'Valore Nightmare Forest', tag: 'Fear Monger', desc: 'Corrupted red forest for Diastre and nightmare battles.' },
     { id: 'stoneCorridor', name: 'Stone Wall Labyrinth', tag: 'Badge Trials', desc: 'Blue-lit corridor arena with wind banners.' },
     { id: 'terraPlaza', name: 'Terra Registration Plaza', tag: 'Tournament City', desc: 'The bright city plaza where the Badge Trials begin.' },
+    { id: 'badgeTrials', name: 'Badge Trials Tournament Stage', tag: 'Badge Trials', desc: 'The raised stone ring in Terra where the Badge Trials are fought, with the whole city watching.' },
     { id: 'academy', name: 'Kemt Academy Courtyard', tag: 'Training Grounds', desc: 'Daylight practice arena with weapon racks and target posts.' },
     { id: 'airship', name: 'Hovercraft Sky Deck', tag: 'Airship Route', desc: 'Sunset deck battle high above the clouds.' },
     { id: 'darkEsplanade', name: 'Dark Esplanade', tag: 'Inner World', desc: 'Diego’s chained nightmare realm made into a battle arena.' },
@@ -1347,7 +1349,7 @@
     { id: 'ruinedLab', name: 'Ruined Laboratory Arena', tag: 'Destroyed Lab', desc: 'The aftermath of experiments and rebellion.' },
     { id: 'village', name: 'Hidden Mountain Village', tag: 'Refuge', desc: 'Warm village at twilight beneath the mountains.' },
     { id: 'dojo', name: 'Malachai Manor Ruins', tag: 'Origin', desc: 'The ruined training grounds where Rai’s path begins.' },
-    { id: 'tournament', name: 'Badge Trials Final Arena', tag: 'Zenith Tournament', desc: 'The packed dome arena where the Badge Trials final tournament is decided.' }
+    { id: 'finalArena', name: 'Badge Trials Final Arena', tag: 'Zenith Tournament', desc: 'The packed dome arena where the Badge Trials final tournament is decided.' }
   ];
   function randomChoice(list) {
     return list[Math.floor(Math.random() * list.length)];

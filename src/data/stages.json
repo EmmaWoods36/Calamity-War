@@ -42,6 +42,12 @@
     "desc": "The bright city plaza where the Badge Trials begin."
   },
   {
+    "id": "badgeTrials",
+    "name": "Badge Trials Tournament Stage",
+    "tag": "Badge Trials",
+    "desc": "The raised stone ring in Terra where the Badge Trials are fought, with the whole city watching."
+  },
+  {
     "id": "academy",
     "name": "Kemt Academy Courtyard",
     "tag": "Training Grounds",
@@ -96,7 +102,7 @@
     "desc": "The ruined training grounds where Rai’s path begins."
   },
   {
-    "id": "tournament",
+    "id": "finalArena",
     "name": "Badge Trials Final Arena",
     "tag": "Zenith Tournament",
     "desc": "The packed dome arena where the Badge Trials final tournament is decided."
