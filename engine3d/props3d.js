@@ -123,7 +123,7 @@ export class PropSet {
       const a = A[g.type]; if (!a || !I.props[a.prop]) continue;
       if (g.type === 'rock' && g.s < (a.minSize || .4)) continue;
       const d = Math.hypot(g.x, g.z); if (d > (a.maxDist || 24)) continue;
-      near.push({ d, pl: { prop: a.prop, x: g.x, z: g.z, ry: g.ry || 0, h: g.type === 'pillar' ? g.h : g.s * (a.perSize || 1.6), hide: g.obj, fade: true } });
+      near.push({ d, pl: { prop: a.prop, x: g.x, z: g.z, ry: g.ry || 0, h: g.type === 'pillar' ? g.h : g.type === 'wall' ? Math.max(2.4, g.h) : g.s * (a.perSize || 1.6), hide: g.obj, fade: true } });
     }
     near.sort((a, b) => a.d - b.d).slice(0, A.max || 14).forEach(n => list.push(n.pl));
     await Promise.all([...new Set(list.map(pl => I.props[pl.prop] && I.props[pl.prop].glb).filter(Boolean))].map(loadProp));   // every model at once, not one after another

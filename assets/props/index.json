@@ -419,7 +419,10 @@
    "minSize": 0.4,
    "perSize": 1.7
   },
-  "max": 14,
-  "maxDist": 24
+  "max": 18,
+  "maxDist": 24,
+  "wall": {
+   "prop": "ancient_stone_ruins"
+  }
  }
 }

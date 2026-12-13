@@ -616,7 +616,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     manor() {
       around(14, ARENA_R + 2, ARENA_R + 12, 1).forEach(([x, z]) => { const l = 1.5 + rng() * 3; const m = new THREE.Mesh(new THREE.BoxGeometry(l, .28, .28), woodMat); m.position.set(x, .3 + rng() * .4, z); m.rotation.set(rng() * .5, rng() * 3, rng() * .6); m.castShadow = m.receiveShadow = true; group.add(m); });
       around(14, ARENA_R + 2, ARENA_R + 11, 1).forEach(([x, z]) => rock(x, z, .2 + rng() * .6));
-      around(5, ARENA_R + 8, 20).forEach(([x, z]) => { const h = 1 + rng() * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(2 + rng() * 2, h, .8), brickMat); m.position.set(x, h / 2, z); m.rotation.y = rng() * 3; occluder(m, 2); });
+      around(5, ARENA_R + 8, 20).forEach(([x, z]) => { const h = 1 + rng() * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(2 + rng() * 2, h, .8), brickMat); m.position.set(x, h / 2, z); m.rotation.y = rng() * 3; occluder(m, 2); state.autoProps.push({ type: 'wall', x, z, h, obj: m, ry: m.rotation.y }); });
       around(30, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .4]));
     },
     tourney() {
