@@ -413,15 +413,5 @@ export function followWeapons(rig, B) {
       w.position.copy(local);
     }
   }
-  // v1.28 (Amber: "Rai's sword just floats"): a sheathed weapon hangs from the hidden engine skeleton, which doesn't follow the
-  // model's pose. It is re-anchored every frame to the model's own hip / chest joint, keeping the offset it had the first time
-  // it was seen (rotation and position only, so a form with a different scale carries it the same way)
-  if (rig.sheathed) for (const o of rig.sheathed) {
-    const key = o.userData.sheathOn || (o.userData.sheathOn = o.parent === rig.chest ? 'chest' : 'hips'), b = B[key]; if (!b || !o.parent) continue;
-    b.updateWorldMatrix(true, false); b.matrixWorld.decompose(_sp, _sq, _ss); _sm.compose(_sp, _sq, _one);
-    if (!o.userData.sheathOff) { o.updateWorldMatrix(true, false); o.userData.sheathOff = _sm.clone().invert().multiply(o.matrixWorld); }
-    _sm.multiply(o.userData.sheathOff); o.parent.updateWorldMatrix(true, false);
-    _sm2.copy(o.parent.matrixWorld).invert().multiply(_sm); _sm2.decompose(o.position, o.quaternion, o.scale);
-  }
 }
 const _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _ss = new THREE.Vector3(), _one = new THREE.Vector3(1, 1, 1), _sm = new THREE.Matrix4(), _sm2 = new THREE.Matrix4();

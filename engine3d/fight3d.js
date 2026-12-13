@@ -1582,7 +1582,8 @@ const TF_STYLE = {
   darkImpulse: { darken: .8, swirl: '#120004', swirl2: '#ff1a2a', oneEye: true, hands: '#ff3a3a', bolts: '#ff2a2a', halo: '#ff2020', pillar: '#ff1a1a', steam: 2 },
   darkEsplanade: { darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
   liberation: { darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
-  pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a' },
+  pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a', noEyes: true },   // v1.28 (Amber): Malachai wears sunglasses - no glowing eyes
+  dammoOverflow: { noEyes: true },   // Dammo too
   elementalBlack: { darken: .7, swirl: '#120a22', swirl2: '#7e43ff', hands: '#b46aff' }
 };
 const _tfBlack = new THREE.Color('#050307');
@@ -1598,7 +1599,7 @@ function startTfScene(e) {
   const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
   const T = full ? { stir: 1.3, build: 1.7, reveal: 1.5 } : { stir: 0, build: .6, reveal: 1.1 };
   c.tfScene = { st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
-    eyes: vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
+    eyes: (TF_STYLE[e.id] || {}).noEyes ? null : vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
   c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 };
   c.vignette = 1; c.audio.play('charge', 1, .45); c.hud.speed.classList.add('on');
   return true;
@@ -1606,6 +1607,35 @@ function startTfScene(e) {
 function tfSceneSkip() { const q = ctx && ctx.tfScene; if (q && q.t < q.burst) q.t = q.burst; }
 // two small glints where the eyes are (from the head bone, scaled by the body), brightening through the build
 const _tfM = new THREE.Matrix4(), _tfV2 = new THREE.Vector3();
+// v1.28 (Amber: "Rai's sword is still floating"): a sheathed sword is placed from the 3D model's own hip joint every frame -
+// on the left hip, hilt forward, blade running back along the thigh and a little down - in the model's own frame (up from
+// the hips to the head, forward from the toes in the bind pose), so it never drifts off the body or out from the leg
+const _shP = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shQ2 = new THREE.Quaternion(), _shV = new THREE.Vector3(), _shM = new THREE.Matrix4(), _shS = new THREE.Vector3();
+function anchorSheaths(m, f) {
+  const rig = m.userData.rig, G = m.userData.glb; if (!rig || !rig.sheathed || !rig.sheathed.length || !G || !G.B || !G.B.hips) return;
+  let A = G.sheathA;
+  if (A === undefined) { A = G.sheathA = null; let mesh = null; G.g.traverse(o => { if (!mesh && o.isSkinnedMesh && o.skeleton.bones.includes(G.B.hips)) mesh = o; });
+    if (mesh) { const sk = mesh.skeleton, idx = b => sk.bones.indexOf(b), bw = i => new THREE.Vector3().applyMatrix4(sk.boneInverses[i].clone().invert());
+      const hi = idx(G.B.hips), q = new THREE.Quaternion(); sk.boneInverses[hi].clone().invert().decompose(new THREE.Vector3(), q, new THREE.Vector3());
+      const up = (G.B.head && idx(G.B.head) >= 0 ? bw(idx(G.B.head)) : new THREE.Vector3(0, 1, 0).add(bw(hi))).sub(bw(hi)).normalize(), fwd = new THREE.Vector3();
+      for (const sd of ['Left', 'Right']) { const fi = sk.bones.findIndex(b => new RegExp(sd + 'Foot$', 'i').test(b.name)), ti = sk.bones.findIndex(b => new RegExp(sd + 'ToeBase$', 'i').test(b.name)); if (fi >= 0 && ti >= 0) fwd.add(bw(ti).sub(bw(fi)).normalize()); }
+      if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, 1); fwd.addScaledVector(up, -fwd.dot(up)).normalize(); const left = new THREE.Vector3().crossVectors(up, fwd).normalize();
+      A = G.sheathA = { bindQi: q.invert(), basis: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(left, up, fwd)) }; } }
+  if (!A) return;
+  const hips = G.B.hips; hips.updateWorldMatrix(true, false); hips.getWorldPosition(_shP); hips.getWorldQuaternion(_shQ);
+  _shQ.multiply(A.bindQi).multiply(A.basis);   // the hips' frame now, as (left, up, forward)
+  const sc = (f.H || 1.78) / 1.78, back = rig.sheathWhere === 'back';
+  rig.sheathed.forEach((o, i) => {
+    if (!o.parent) return; const side = i ? -1 : 1;
+    if (back) _shV.set(-.11 * sc, .5 * sc, -.16 * sc); else _shV.set(side * .165 * sc, .01 * sc, .05 * sc);
+    const wp = _shV.applyQuaternion(_shQ).add(_shP);
+    // the sheath's blade runs along its own -Y: point it back (and down / across the back)
+    const d = back ? new THREE.Vector3(side * .85, -1, -.08) : new THREE.Vector3(side * .1, -.42, -1);
+    _shQ2.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize()); const wq = _shQ.clone().multiply(_shQ2);
+    o.getWorldScale(_shS); _shM.compose(wp, wq, _shS); o.parent.updateWorldMatrix(true, false);
+    _shM.premultiply(new THREE.Matrix4().copy(o.parent.matrixWorld).invert()); _shM.decompose(o.position, o.quaternion, o.scale);
+  });
+}
 // eye points in the skinned mesh's own space, plus the matrix that takes them into the head joint's frame
 function eyePoints(G, hb) {
   let mesh = null; G.g.traverse(o => { if (!mesh && o.isSkinnedMesh && o.skeleton.bones.includes(hb)) mesh = o; }); if (!mesh) return null;
@@ -1760,6 +1790,7 @@ function updateModels(dt) {
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
         // Full Obsidian) gets its own secondary rig, bound to its own joints, reset on every swap (Shun's integration notes)
+        anchorSheaths(m, f);   // v1.28 sheathed swords ride the model's own hip
         if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
           U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
@@ -1845,6 +1876,13 @@ function updateModels(dt) {
       for (const c of rig.cloth) c.pivot.rotation.x = (c.front ? -.05 : .08) + Math.min(.9, speed * .06) * (c.front ? -1 : 1) + (f.vy > 2 ? -.4 : f.vy < -2 ? .5 : 0) + sway * .5 - (f.state === 'charge' ? .5 + Math.sin(time * 25 + c.base) * .2 : 0);
       if (rig.cape) rig.cape.rotation.x = .12 + Math.min(1.1, speed * .09) + sway + (f.state === 'charge' ? .7 + Math.sin(time * 22) * .2 : 0) + (f.vy < -2 ? .6 : 0);
       for (const h of rig.hairStrands) { h.pivot.rotation.x = h.rx + Math.min(.6, speed * .05) + (f.vy < -2 ? -.5 : f.vy > 2 ? .4 : 0) + Math.sin(time * 3 + h.len * 9) * .04 + (f.state === 'charge' || rig.floatHair ? -1.1 + (rig.floatHair ? Math.sin(time * 4 + h.len * 7) * .25 : 0) : 0); }
+      // v1.28 (Amber: Akila's pole should extend, like the Power Pole): a move with "extend" shoots the pole out through its
+      // startup, holds it through the hit and pulls it back in recovery; staff strikes without it stretch a little
+      if (rig.extendPole) { const mvE = f.state === 'attack' ? f.moves[f.move] : null; let want = 1;
+        if (mvE && mvE.blade) { const fs = f.fs || [mvE.s, mvE.a, mvE.r], mf = f.mf || 0, X = mvE.extend || 1.25;
+          want = mf < fs[0] ? 1 + (X - 1) * Math.min(1, mf / Math.max(1, fs[0] * .6)) : mf < fs[0] + fs[1] + 4 ? X : 1 + (X - 1) * Math.max(0, 1 - (mf - fs[0] - fs[1] - 4) / Math.max(1, fs[2] * .5)); }
+        for (const w of rig.weapons) { const hd = w.getObjectByName('weaponGLB'); if (!hd) continue; const k = hd.scale.y + (want - hd.scale.y) * .5; hd.scale.set(1, k, 1);
+          if (w.userData.len0 == null) w.userData.len0 = w.userData.len || 1; w.userData.len = w.userData.len0 * k; if (w.userData.tip) w.userData.tip.y = -w.userData.len; } }
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
       if (rig.drawnBlade) {
