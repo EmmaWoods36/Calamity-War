@@ -1097,7 +1097,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
         if (t < S) { o.lunge = -.1 * (t / Math.max(1, S)); o.squash = -.03 * (t / Math.max(1, S)); if (S > 6 && t < S * .5) p = 'guard'; }  // wind-up
         else if (t <= S + A) { o.lunge = reach; o.squash = .02; }
         else { const r = Math.min(1, (t - S - A) / Math.max(1, R)); o.lunge = reach * (1 - r); }
-        if (kmv && kmv.anim === 'install') p = 'victory';
+        if (kmv && kmv.anim === 'install') { p = 'victory'; o.shake = .025; }   // v1.28 Amber: power-ups channel - the victory set is now the planted warrior stance (no wrist-tap taunt), with a tremble
       }
       break;
     }

@@ -2392,9 +2392,6 @@
     "standing_up_1"
    ],
    "victory": [
-    "taunt",
-    "taunt_1",
-    "taunt_2",
     "warrior_idle"
    ],
    "hit_high": [
@@ -2429,12 +2426,13 @@
    "anim:power": "mutant_punch",
    "anim:headbutt": "illegal_headbutt",
    "tf_stir": "crouch_to_stand",
-   "tf_build": "taunt_1",
+   "tf_build": "warrior_idle",
    "tf_reveal": "victory",
    "_tfNote": "v1.20b transformation beats (stir / build / reveal); first-pass picks, review with Amber/Aaron",
    "anim:chainpunch": "punching_bag",
    "dash": "adv_running",
-   "_victoryNote": "v1.27.18 Amber/Aaron: winners don't jump for joy - the tone is brooding and menacing. Default = taunts / warrior stance; joyful_jump only for Akila, Shanti and Michelle. Semuda keeps her moe pose, Nico his capoeira, Mammon his laugh."
+   "_victoryNote": "v1.27.18 Amber/Aaron: winners don't jump for joy - the tone is brooding and menacing. Default = taunts / warrior stance; joyful_jump only for Akila, Shanti and Michelle. Semuda keeps her moe pose, Nico his capoeira, Mammon his laugh.",
+   "_tauntNote": "v1.28 Amber: no wrist-tap taunt anywhere (it read as random). Power-ups channel in a planted warrior stance, then the reveal bursts; intros use the offensive idle; victories brood."
   },
   "sports_celebrate": {
    "walkout": [
@@ -2466,7 +2464,7 @@
     "dance_thriller_part_3"
    ],
    "lose": "defeated",
-   "taunt": "taunt",
+   "taunt": "offensive_idle",
    "adultOnly": {
     "clips": [
      "dancing_twerk"
@@ -2560,22 +2558,21 @@
   },
   "brawler": {
    "intro": [
-    "taunt",
-    "taunt_1"
+    "offensive_idle"
    ]
   },
   "kickboxer": {
-   "intro": "taunt"
+   "intro": "offensive_idle"
   },
   "agile": {
-   "intro": "taunt"
+   "intro": "offensive_idle"
   },
   "heavy": {
-   "intro": "taunt",
+   "intro": "offensive_idle",
    "anim:power": "mutant_punch"
   },
   "mercenary": {
-   "intro": "taunt"
+   "intro": "offensive_idle"
   },
   "roger": {
    "intro": "boxing",
@@ -2601,9 +2598,6 @@
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
    "victory": [
-    "taunt",
-    "taunt_1",
-    "taunt_2",
     "warrior_idle"
    ],
    "_stride": {
@@ -2726,7 +2720,7 @@
      3.2
     ]
    },
-   "intro": "taunt",
+   "intro": "offensive_idle",
    "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1."
   },
   "akira": {
@@ -2749,9 +2743,6 @@
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
    "victory": [
-    "taunt",
-    "taunt_1",
-    "taunt_2",
     "warrior_idle"
    ],
    "anim:chainpunch": "punching_bag",
@@ -2785,9 +2776,6 @@
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
    "victory": [
-    "taunt",
-    "taunt_1",
-    "taunt_2",
     "warrior_idle"
    ],
    "_stride": {
@@ -2843,9 +2831,6 @@
    "anim:frontkick": "side_kick",
    "guard": "center_block_2",
    "victory": [
-    "taunt",
-    "taunt_1",
-    "taunt_2",
     "warrior_idle"
    ],
    "intro": "warrior_idle",

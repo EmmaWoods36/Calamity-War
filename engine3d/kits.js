@@ -434,14 +434,14 @@ export const KITS = {
   },
   // =================================================================== MALACHAI
   malachai: {
-    kekku: ['slowField', 'temporalPalm', 'dragonsDomain', 'timeLock', 'slowCollapse', 'pitchBlack', 'pitchBlackUlt'],
+    kekku: ['slowField', 'temporalPalm', 'dragonsDomain', 'timeLock', 'slowCollapse', 'pitchBlackUlt'],
     style: 'Master Martial Artist / Boss', identity: 'Fighting someone far above your level',
     specials: { neutral: 'kaniBurstM', fwd: 'dragonPalm', back: 'skyDragon', dp: 'skyDragon', down: 'slowField', guard: 'dragonsLesson', up: 'temporalPalm', qcf: 'blackImpact', qcb: 'dragonsDomain', du: 'timeLock', charge: 'qahrM' },
     normals: { fwdLight: 'chainPunch' },
-    supers: { l1: 'dragonKing', l2: 'slowCollapse', transform: 'pitchBlack', ult: 'pitchBlackUlt' },
+    supers: { l1: 'dragonKing', l2: 'slowCollapse', ult: 'pitchBlackUlt' },   // v1.28 Amber: Malachai is already the strongest - he never needs to transform in a fight (Pitch Black stays for story)
     gauge: { kind: 'presence', label: "DRAGON'S PRESENCE" },
     passive: { onHitDebuff: { debuff: 'pressure', n: 6 } },
-    transform: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
+    storyForm: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
     moves: {
       chainPunch: S('Chain Punch', 'jab', 3, 10, 10, 18, 1.1, { hs: 16, push: .5, multihit: { every: 3, count: 4 }, limb: 'handL', pow: .7, chain: { light: 'cross', heavy: 'roundhouse' } }),
       kaniBurstM: { label: 'Kani Burst', anim: 'blast', s: 8, a: 4, r: 14, cost: 25, push: { radius: 2.2, dmg: 75, eff: 'blow' }, pow: 1.4 },
@@ -576,7 +576,7 @@ export const KITS = {
     normals: { fwdLight: 'hornJab', fwdHeavy: 'predatorKick' },
     supers: { l1: 'beastmansWrath', l2: 'chimeraKing', transform: 'chimeraForm', ult: 'apexOfViolence' },
     passive: { lowHpTarget: { below: .5, dmg: 1.2 } },
-    transform: { kekkuForm: true, id: 'chimeraForm', label: 'BEASTMAN: CHIMERA FORM', dur: 780, powr: 1.25, defense: .85, scale: 1.12, grabMul: 1.4, visual: { horns: true, wings: true, claws: true, eyes: '#ffb020', aura: '#d0943a', vapor: '#1a1008' } },
+    transform: { kekkuForm: true, id: 'chimeraForm', label: 'HORNED BEAST', dur: 780, powr: 1.25, defense: .85, scale: 1.12, grabMul: 1.4, visual: { horns: true, wings: true, claws: true, eyes: '#ffb020', aura: '#d0943a', vapor: '#1a1008' } },
     moves: {
       hornJab: S('Horn Jab', 'jab', 4, 3, 10, 40, 1.0, { push: 1, pow: .9, chain: { light: 'cross', heavy: 'roundhouse' } }),
       predatorKick: S('Predator Kick', 'frontkick', 10, 4, 16, 85, 1.4, { push: 5, eff: 'blow', limb: 'ftR', pow: 1.4 }),
@@ -592,7 +592,7 @@ export const KITS = {
       partialShift: B('Partial Shift', 25, 0, { id: 'partialShift', label: 'PARTIAL SHIFT', dur: 480, powr: 1.12, spd: 1.12, jump: 1.15, visual: { claws: true } }),
       beastmansWrath: R("Beastman's Wrath", 'slash', 50, 1, SCRIPT(5, 6, 28, 'claw', { dmg: 110, eff: 'spike' }, 'explosion')),
       chimeraKing: R('Chimera King', 'power', 75, 2, SCRIPT(8, 5, 26, 'claw', { dmg: 130, eff: 'spike' }, 'explosion', { aerial: true }), { autoTransform: true }),
-      chimeraForm: TF('Beastman: Chimera Form'),
+      chimeraForm: TF('Horned Beast'),
       apexOfViolence: R('Apex of Violence', 'dash', 100, 3, CINE(10, 5, 28, 'claw', 195, 'crater', { aerial: true }), { overflow: true, autoTransform: true })
     }
   },
