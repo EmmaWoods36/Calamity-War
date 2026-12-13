@@ -467,6 +467,8 @@ export class AnimGraph {
     return 'relaxed';
   }
   // per render frame, after the procedural rig has been posed for this frame
+  // v1.28 duration of the clip a state plays (callers that scrub a loop, e.g. the sports side shuffle)
+  durOf(state) { const c = this.clipFor(state, { state: 'stand' }); return c && c.clip ? c.clip.duration : 0; }
   update(f, dt, followWeapons, opts = {}) {
     if (this.base) this.set = f.transformT ? this.formSet(f.tf?.form) : this.base;
     const state = opts.state || animState(f);

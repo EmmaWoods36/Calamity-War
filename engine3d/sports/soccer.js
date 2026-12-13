@@ -559,7 +559,7 @@ function makeHud(root, pl) {
   };
   const H = {
     root: R0,
-    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = fmt(i ? 'blue' : 'red') + ' · ' + fmt(i ? 'cpu' : 'you'); x.sc.textContent = ctx.score[i]; }); },
+    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = fmt(i ? 'blue' : 'red') + ' · P' + (i + 1); x.sc.textContent = ctx.score[i]; }); },
     banner(t, s, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bT0 = s; },
     toast(t, s) { toast.textContent = t; toast.classList.add('on'); tT = s; },
     flash(t, side) { flash.textContent = t; flash.className = 'cwb-flash on s' + side; fT = 1.4; },

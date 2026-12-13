@@ -852,7 +852,7 @@ function makeHud(root) {
   const H = {
     root: R,
     refresh() { help.textContent = fmt('controls'); mid.firstChild.textContent = fmt('firstTo', { n: ctx ? ctx.win : WIN }); if (ctx) H.setScore(ctx.score, ctx.players); },
-    setScore(sc, pl) { sides.forEach((x, i) => { x.n.textContent = pl[i].name + (i === 0 ? ' · ' + fmt('you') : ' · ' + fmt('cpu')); x.sc.textContent = sc[i]; }); },
+    setScore(sc, pl) { sides.forEach((x, i) => { x.n.textContent = pl[i].name + ' · P' + (i + 1); x.sc.textContent = sc[i]; }); },
     banner(t, secs, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bannerT = secs || 999; },
     toast(t, secs) { toast.textContent = t; toast.classList.add('on'); toastT = secs; },
     flash(t, side, pts) { flash.textContent = t + (pts ? `  +${pts}` : ''); flash.className = 'cwb-flash on s' + side; flashT = 1.1; },

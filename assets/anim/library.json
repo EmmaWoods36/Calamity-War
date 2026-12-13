@@ -2689,7 +2689,8 @@
    "crouch_guard": null,
    "hit": null,
    "getup": null,
-   "victory": null
+   "victory": null,
+   "shuffle": "sp_goalkeeper_sidestep"
   },
   "rai": {
    "idle": "bouncing_fight_idle",

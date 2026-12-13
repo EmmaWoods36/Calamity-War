@@ -53,9 +53,21 @@ export function locomote(a, free) {
   // when the match is decided (hip-hop / b-boy takes - Calamity Sports victories only)
   if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, 1 / 60, null, { state: 'victory', curl: 'relaxed' }); return; }
   const spd = Math.hypot(a.v.x, a.v.z), fwd = spd > .01 ? (a.v.x * Math.sin(a.yaw) + a.v.z * Math.cos(a.yaw)) / spd : 0;
-  const go = free && a.y === 0 && spd > 1.1 && fwd > .7 && a.whoopsAt == null && a.huffAt == null;
-  if (!go && !a.anim) { updateGLB(a.model); return; }
+  const ok = free && a.y === 0 && a.whoopsAt == null && a.huffAt == null;
+  const go = ok && spd > 1.1 && fwd > .7;
+  // v1.28 (Amber: "they should still walk and run, not just be dragged left and right"): moving sideways while facing the
+  // play is a side shuffle (the goalkeeper side-step take, scrubbed forward or backward with the direction of travel);
+  // moving away from the way they face is a backpedal (the walk played in reverse)
+  const lat = spd > .01 ? (a.v.x * Math.cos(a.yaw) - a.v.z * Math.sin(a.yaw)) : 0;
+  const shuffle = ok && !go && spd > .7 && Math.abs(lat) > spd * .6, back = ok && !go && !shuffle && spd > .7 && fwd < -.6;
+  if (!go && !shuffle && !back && !a.anim) { updateGLB(a.model); return; }
   const anim = a.anim || (a.anim = new AnimGraph(a.model, 'sports_move', {}));
+  if (shuffle || back) {
+    const st = shuffle ? 'shuffle' : 'walk', C = LIB.man.clips[(LIB.man.sets.sports_move || {})[st]], dur = (C && C.dur) || (shuffle ? .9 : 1.1);
+    a.locoT = (a.locoT || 0) + (1 / 60) * (shuffle ? Math.sign(lat) * Math.min(1.7, Math.max(.7, Math.abs(lat) / 2.2)) : -Math.min(1.4, Math.max(.6, spd / 1.8)));
+    const d = anim.durOf ? anim.durOf(st) : 0, D = d || dur, t = ((a.locoT % D) + D) % D;
+    anim.update({ state: 'stand' }, 1 / 60, null, { state: st, time: t, curl: 'relaxed' }); return;
+  }
   const st = !go ? 'sport_pose' : spd > 3 ? 'run' : 'walk', rate = st === 'run' ? Math.min(1.45, Math.max(.7, spd / 4.75)) : Math.min(1.6, Math.max(.6, spd / 1.8));
   anim.update({ state: 'stand' }, 1 / 60, null, { state: st, rate, procedural: !go, curl: 'relaxed' });
 }

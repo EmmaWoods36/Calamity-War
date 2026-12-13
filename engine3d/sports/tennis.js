@@ -349,7 +349,10 @@ function move(a, inp) {
   a.p.z = a.side === 0 ? THREE.MathUtils.clamp(a.p.z, .7, C.base + 5) : THREE.MathUtils.clamp(a.p.z, -C.base - 5, -.7);
   // face the ball when it's coming, the net otherwise
   const bl = ctx.ball, toward = Math.atan2(bl.p.x - a.p.x, bl.p.z - a.p.z), net = a.side ? 0 : Math.PI;
-  const want = bl.state === 'flight' ? net + THREE.MathUtils.clamp(Math.atan2(Math.sin(toward - net), Math.cos(toward - net)), -.9, .9) * .6 : net;
+  let want = bl.state === 'flight' ? net + THREE.MathUtils.clamp(Math.atan2(Math.sin(toward - net), Math.cos(toward - net)), -.9, .9) * .6 : net;
+  // v1.28 (Amber: they should walk and run): a long chase turns and runs; the player squares up again as the ball arrives
+  const spd = Math.hypot(a.v.x, a.v.z), coming = bl.state === 'flight' && bl.lastHit !== a.side, eta = coming ? Math.abs(bl.p.z - a.p.z) / (Math.abs(bl.v.z) || 1) : 9;
+  if (spd > 2.4 && eta > .55 && !a.swing) want = Math.atan2(a.v.x, a.v.z);
   let d = want - a.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); a.yaw += d * Math.min(1, DT * 10);
 }
 // swing: press J (or K for a lob). The racket is in the hitting zone for a short window; contact inside it returns the
@@ -626,7 +629,7 @@ function makeHud(root) {
   };
   const H = {
     root: R,
-    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = ctx.pl[i].name + ' · ' + fmt(i ? 'cpu' : 'you'); x.sc.textContent = ctx.score[i]; }); midT.textContent = (ctx.pts ? callText() : '') ; },
+    setScore() { if (!ctx) return; sides.forEach((x, i) => { x.n.textContent = ctx.pl[i].name + ' · P' + (i + 1); x.sc.textContent = ctx.score[i]; }); midT.textContent = (ctx.pts ? callText() : '') ; },
     banner(t, s, sub = '') { bT.textContent = t; bS.textContent = sub; banner.classList.add('on'); bT0 = s; },
     toast(t, s) { toast.textContent = t; toast.classList.add('on'); tT = s; },
     flash(t, side) { flash.textContent = t; flash.className = 'cwb-flash on s' + side; fT = 1.3; },
