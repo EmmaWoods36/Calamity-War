@@ -122,13 +122,20 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "semuda/semuda_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "alts": [
+   "semuda_ponytail"
+  ],
+  "altNames": [
+   "Loose Locs",
+   "Ponytail"
+  ]
  },
  "semuda_ponytail": {
-  "enabled": false,
+  "enabled": true,
   "glb": "semuda/semuda_ponytail.glb",
   "yaw": 0,
-  "source": "tripo alternate outfit (ponytail), updated upload 2026-12-13 (arm weights fixed); not wired to the roster yet"
+  "source": "tripo alternate outfit (ponytail), updated upload 2026-12-13 (arm weights fixed); Semuda's 2nd outfit in the battle-setup picker (v1.28 UAT, not yet gameplay-tested by Amber)"
  },
  "michelle": {
   "enabled": true,

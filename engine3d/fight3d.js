@@ -420,7 +420,7 @@ function start(cfg) {
 
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
-  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
+  const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { f.outfitPal = palettes[s][i] || 0; const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
 
   destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
@@ -1007,7 +1007,10 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 // (anticipation, lunge, recoil, tilt) so single frames read as attacks and reactions.
 // ---------------------------------------------------------------------------
 // which model-index entry a fighter uses: the training dummy follows the Dummy setting (shadow / ninja / stationary)
-function glbId(f) { return glbIdFor(f.id, ctx && ctx.cfg.dummyType); }
+// v1.28 alternate outfits (Semuda's ponytail): a rigged fighter whose index entry lists "alts" uses its colour slot as the
+// outfit pick - slot 0 is the main model, slot n is alts[n-1]
+function altGlbId(gid, palette) { const e = glbEntry(gid); return e && e.alts && palette > 0 ? e.alts[(palette - 1) % e.alts.length] : gid; }
+function glbId(f) { return altGlbId(glbIdFor(f.id, ctx && ctx.cfg.dummyType), f.outfitPal || 0); }
 // the procedural body to build: the training dummy uses its type's look when one exists (Kekkushin stand-in)
 function modelLookId(id, dummyType) { if (id !== 'dummy') return id; const k = glbIdFor(id, dummyType); return hasLook(k) ? k : id; }
 function spriteFor(s, i, f, m) {
@@ -2089,6 +2092,7 @@ async function prepareFight(o = {}, onProgress) {
     const gid = glbIdFor(id, o.dummyType), e = devGLB(gid) || glbEntry(gid); if (!e) return;   // no rigged model: uses its art
     jobs.push({ id: gid, variant: 'base', path: e.glb, run: () => loadGLB(gid, e, i === 0 ? 9 : 7) });
     for (const [form, path] of Object.entries(e.forms || {})) jobs.push({ id: gid, variant: form, path, run: () => loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw }, 4) });
+    for (const aid of e.alts || []) { const ae = glbEntry(aid); if (ae) jobs.push({ id: aid, variant: 'alt', path: ae.glb, run: () => loadGLB(aid, ae, 5) }); }
   }));
   // animation clips this matchup uses (their sets in assets/anim/library.json) load with the models, before the countdown
   const animIds = [...new Set((o.teams || []).flat().filter(Boolean))];
@@ -2142,7 +2146,7 @@ function preview(canvas, id, opts = {}) {
   if (!e) { e = { canvas, ctx: canvas.getContext('2d') }; pv.list.push(e); }
   if (e.id !== id) { e.drawn = null; e.loadingName = opts.name || id; }   // the last frame stays only as a dimmed, labelled placeholder
   e.id = id; e.palette = opts.palette || 0; e.mirror = !!opts.mirror; e.pose = opts.pose || 'stance'; e.angle = opts.mirror ? -.5 : .5;
-  e.glbId = opts.glbId || id; e.portrait = null;   // v1.07: no card art behind or in place of the model
+  e.glbId = altGlbId(opts.glbId || id, e.palette); e.portrait = null;   // v1.07: no card art behind or in place of the model
   // facing inward (P1 looks right, P2 looks left) with only a small sway, so the pose reads; fixed yaw on request
   e.yaw = opts.yaw; e.sway = opts.sway ?? .18; e.ring = opts.ring !== false; e.side = opts.side || null;
   if (!pv.raf) pv.raf = requestAnimationFrame(pvLoop);
@@ -2352,5 +2356,5 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame, palettesFor: id => { const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
+window.CW3D = { debugFrame, hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), palettesFor: id => { const ge = glbEntry(id); if (ge && ge.altNames) return ge.altNames; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

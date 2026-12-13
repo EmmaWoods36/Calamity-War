@@ -2754,9 +2754,9 @@
           el.appendChild(pick);
         }
         // v0.99: colour palettes recolour the 2.5D art only; a fighter shown as its rigged 3D model has no picker yet
-        pick.style.display = window.CW3D.hasRig && window.CW3D.hasRig(isTrainingDummyId(id) ? trainingDummyVariantKey() : id) ? 'none' : '';
+        pick.style.display = window.CW3D.hasRig && window.CW3D.hasRig(isTrainingDummyId(id) ? trainingDummyVariantKey() : id) && !(window.CW3D.hasOutfits && window.CW3D.hasOutfits(id)) ? 'none' : '';   // v1.28: rigged fighters with alternate outfits (Semuda) keep the picker
         const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
-        pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
+        pick.querySelector('span').textContent = `${window.CW3D.hasOutfits && window.CW3D.hasOutfits(id) ? 'OUTFIT' : 'COLOR'} ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
       }
       return;
     }
