@@ -503,6 +503,9 @@ export class AnimGraph {
     const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
     this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);
     if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
+    // v1.28 (Amber: "hunch to transform, like Dragon Ball Z"): the power-up layer for the transformation build - squared up,
+    // knees bent, back rounded forward, elbows bent with clenched fists pulled in at the hips, trembling harder as it builds
+    if (opts.powerUp > 0) P = powerUpLayer(P === this.blended ? P : copyPose(P, this.blended), Math.min(1, opts.powerUp), (this.puT = (this.puT || 0) + dt));
     // v1.22 (Amber): heads stay level in a fight - many guard / idle takes hold the head cocked to one side. The sideways
     // part of the neck and head directions is mostly taken out (a nod and a turn stay); hit reactions keep theirs.
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) {
@@ -563,6 +566,26 @@ function formLayer(P, F, w, t) {
   if (F.stance) { if (D.thL) { D.thL.x += F.stance * w; D.thL.normalize(); } if (D.thR) { D.thR.x -= F.stance * w; D.thR.normalize(); } }
   if (F.crouch) P.hipsOff.y -= F.crouch * w;
   if (br) P.hipsOff.y += br * .15 * w;
+  return P;
+}
+const _pu = { v: new THREE.Vector3(), id: new THREE.Quaternion() };
+const PU = { spine: [0, .9, .44], chest: [0, .76, .65], neck: [0, .95, .28], head: [0, 1, -.04],
+  uaL: [.58, -.72, -.38], faL: [-.22, -.62, .75], thL: [.26, -.8, .52], shL: [.06, -.96, -.26], toeL: [.12, -.3, .95] };
+function powerUpLayer(P, k, t) {
+  const D = P.dirs, w = k * k * (3 - 2 * k), tr = (.012 + .05 * k * k) * (Math.sin(t * 53) * .6 + Math.sin(t * 71 + 1.3) * .4);
+  const to = (d, a, mx = 1) => d && d.lerp(_pu.v.set(a[0] * mx, a[1], a[2]).normalize(), w).normalize();
+  to(D.spine, PU.spine); to(D.chest, PU.chest); to(D.neck, PU.neck);
+  // the head is held upright from the first frame (Amber: "why is he cocking his head?") - no clip tilt, no nod into the hunch
+  P.headDir = (P.headDir || new THREE.Vector3(0, 1, 0)).lerp(_pu.v.set(...PU.head).normalize(), Math.min(1, k * 4)).normalize();
+  for (const [s, mx] of [['L', 1], ['R', -1]]) {
+    to(D['ua' + s], PU.uaL, mx); to(D['fa' + s], PU.faL, mx); to(D['th' + s], PU.thL, mx); to(D['sh' + s], PU.shL, mx);
+    if (P.toe[s]) to(P.toe[s], PU.toeL, mx); P.hand[s] = null; P.across[s] = null; P.curl[s] = 'fist';
+    const ua = D['ua' + s]; if (ua) { ua.x += tr * mx; ua.z += tr * .7; ua.normalize(); }
+  }
+  P.fingers = null;
+  if (D.chest) { D.chest.x += tr * .5; D.chest.normalize(); }
+  P.hipsQ.slerp(_pu.id, w);                                  // square to the camera, no bladed stance
+  P.hipsOff.y += (-.11 - P.hipsOff.y) * w + tr * .15;        // the knee bend (keeps the feet on the floor)
   return P;
 }
 function attackClass(f) {
