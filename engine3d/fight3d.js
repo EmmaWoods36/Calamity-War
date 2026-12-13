@@ -1572,8 +1572,11 @@ const _tfC = new THREE.Color(), _tfV = new THREE.Vector3();
 // red first), Dark Impulse burns red-black, Diego's purple storm and glowing blades, Diastre's red veins, burning fists
 // and a halo of fire behind him. Colours stay with the kit visuals; these only add the extras.
 const TF_STYLE = {
-  overflow1: { darken: .72, swirl: '#1a0c2c', swirl2: '#5a3a8a', oneEye: true },
-  darkImpulse: { darken: .8, swirl: '#1a0006', swirl2: '#b0102a', oneEye: true },
+  // v1.28 (Aaron: Diego's transformation is cool, Rai's isn't - and Rai is the lead with two): Overflow 1 is a blue storm
+  // (Rai's aura is blue), Dark Impulse the red-and-black one; both get burning fists, lightning striking the body through
+  // the build, a halo and a pillar of rings on the reveal
+  overflow1: { darken: .45, swirl: '#04122e', swirl2: '#3a8cff', oneEye: true, hands: '#7ac4ff', bolts: '#8ccaff', halo: '#5aa8ff', pillar: '#4a9cff' },
+  darkImpulse: { darken: .8, swirl: '#120004', swirl2: '#ff1a2a', oneEye: true, hands: '#ff3a3a', bolts: '#ff2a2a', halo: '#ff2020', pillar: '#ff1a1a', steam: 2 },
   darkEsplanade: { darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
   liberation: { darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
   pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a' },
@@ -1635,6 +1638,10 @@ function updateTfScene(dt) {
         _b.set(-Math.sin(a) * (2.2 + u * 2), .8 + Math.random() * 1.4, Math.cos(a) * (2.2 + u * 2));
         if (Math.random() < .6) fx.norm.spawn(_a.set(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r), _b, _tfC.set(st.swirl), (.14 + u * .16) * f.H / 1.78, .9, -.3, 1.2, 2);
         else fx.add.spawn(_a.set(f.x + Math.cos(a) * r, y, f.z + Math.sin(a) * r), _b, _tfC.set(st.swirl2 || q.aura), .06 + u * .05, .6, 0, .4); }
+      // v1.28 lightning striking the body from the air around it (Rai)
+      if (st.bolts && B && Math.random() < .25 + u * .55) { const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], bb = B[j];
+        if (bb) { bb.getWorldPosition(_b); const a = Math.random() * 6.28; fx.bolt(_a.set(f.x + Math.cos(a) * (1.4 + Math.random()), f.H * (1.1 + Math.random() * .8), f.z + Math.sin(a) * (1.4 + Math.random())), _b, st.bolts, .1 + u * .08, .3); } }
+      if (st.steam && q.dark) for (let k = 0; k < st.steam; k++) { const j = DARK_BODY[Math.floor(Math.random() * DARK_BODY.length)], bb = (B && B[j]) || (rig && rig[j]); if (bb) { bb.getWorldPosition(_b); steamPuff(_b, f, (.1 + u * .14) * f.H / 1.78, 1); } }
       // burning hands / glowing blades
       if ((st.hands || st.blades) && B) for (const h of [B.handL, B.handR]) if (h) { h.getWorldPosition(_b); fx.add.spawn(_b, _c.set((Math.random() - .5) * .4, .4 + Math.random() * .6, (Math.random() - .5) * .4), _tfC.set(st.hands || st.blades), .08 + u * .07, .35, 0, .5); if (Math.random() < .08) fx.light(_b, st.hands || st.blades, 14, .12); }
     }
@@ -1647,6 +1654,11 @@ function updateTfScene(dt) {
     c.hud.doFlash(q.aura, .3); c.camShake = .5; fx.pulse(_a.set(f.x, .05, f.z), q.aura, 4, .6); fx.ring(_a.set(f.x, f.H * .5, f.z), q.eyes || q.aura, 2.6, .4);
     tfUntint(q.base);
     if (q.st.halo) { const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); fx.ring(_a.set(f.x - fx2 * .35, f.y + f.H * .78, f.z - fz2 * .35), q.st.halo, 1.6 * f.H / 1.78, 1.4, _b.set(fx2, 0, fz2), true); }
+    if (q.st.pillar) {   // v1.28 a column of rings punching up through the body, a second shockwave and a crater
+      for (let k = 0; k < 6; k++) fx.ring(_a.set(f.x, f.H * (.1 + k * .32), f.z), q.st.pillar, (1.1 + k * .25) * f.H / 1.78, .45 + k * .06);
+      fx.pulse(_a.set(f.x, .05, f.z), q.st.pillar, 6, .9); fx.crack(_a.set(f.x, 0, f.z), q.st.pillar, 3.2, 1.2); c.camShake = .8;
+      if (q.st.bolts) for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; fx.bolt(_a.set(f.x, f.H * .6, f.z), _b.set(f.x + Math.cos(a) * 3, .05, f.z + Math.sin(a) * 3), q.st.bolts, .16, .45); }
+    }
   }
   if (q.t >= q.end) {   // done: the fight carries on from the frame it stopped on
     tfUntint(q.base); c.tfScene = null; c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
