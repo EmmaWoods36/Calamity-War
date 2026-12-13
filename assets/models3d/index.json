@@ -241,7 +241,9 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "glbV2": "rikku/rikku_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "headScale": 0.8,
+  "headScaleNote": "v1.27.18 Aaron: Rikku read as a big-headed chibi next to the rest of the roster - head brought into proportion (body and 160 cm unchanged)"
  },
  "raijin": {
   "enabled": true,
