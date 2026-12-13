@@ -2432,7 +2432,7 @@
    "anim:chainpunch": "punching_bag",
    "dash": "adv_running",
    "_victoryNote": "v1.27.18 Amber/Aaron: winners don't jump for joy - the tone is brooding and menacing. Default = taunts / warrior stance; joyful_jump only for Akila, Shanti and Michelle. Semuda keeps her moe pose, Nico his capoeira, Mammon his laugh.",
-   "_tauntNote": "v1.28 Amber: no wrist-tap taunt anywhere (it read as random). Power-ups channel in a planted warrior stance, then the reveal bursts; intros use the offensive idle; victories brood."
+   "_tauntNote": "v1.28 Amber: the wrist-tap taunt is a taunt, not a transformation - it stays in pre-fight intros only. Power-ups channel in a planted warrior stance, then the reveal bursts; victories brood."
   },
   "sports_celebrate": {
    "walkout": [
@@ -2553,21 +2553,22 @@
   },
   "brawler": {
    "intro": [
-    "offensive_idle"
+    "taunt",
+    "taunt_1"
    ]
   },
   "kickboxer": {
-   "intro": "offensive_idle"
+   "intro": "taunt"
   },
   "agile": {
-   "intro": "offensive_idle"
+   "intro": "taunt"
   },
   "heavy": {
-   "intro": "offensive_idle",
+   "intro": "taunt",
    "anim:power": "mutant_punch"
   },
   "mercenary": {
-   "intro": "offensive_idle"
+   "intro": "taunt"
   },
   "roger": {
    "intro": "boxing",
@@ -2708,7 +2709,7 @@
      3.2
     ]
    },
-   "intro": "offensive_idle",
+   "intro": "taunt",
    "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1."
   },
   "akira": {
