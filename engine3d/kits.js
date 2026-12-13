@@ -379,27 +379,35 @@ export const KITS = {
     }
   },
   // =================================================================== RIKKU
+  // v1.27.21 rebuilt from Aaron's Calamity War Encyclopedia (Dec 2026): Rikku, 12, tanto. Kekku: FACSIMILE - she takes on
+  // an enemy-like form and the enemy's abilities, with double strength for 10 minutes, then a 5-minute cooldown. In a
+  // round that becomes 10 seconds of Facsimile and a 5-second cooldown after it ends. Copying techniques (Mimicry) is
+  // Rai's Kekku, not hers, so the old copy-cat moves are gone. Her other moves are plain tanto and footwork - the
+  // encyclopedia lists her techniques as unknown, so none of them is a power.
   rikku: {
-    kekku: ['mirrorAttack', 'copyCatsPeak'], kekkuPassive: true,
-    style: 'Adaptive Ninja / Technique Thief', identity: 'Steals your gameplan',
-    specials: { neutral: 'phantomKnives', fwd: 'silentFang', down: 'shinobiSweep', dp: 'crescentSlice', back: 'wallLeap', guard: 'vanishingShadow', up: 'mirrorAttack', qcf: 'shadowBurst', qcb: 'shadowThread', charge: 'predatorStrike' },
-    supers: { l1: 'shadowHunt', l2: 'thousandCuts', ult: 'copyCatsPeak' },
-    gauge: { kind: 'copy', label: 'COPY CAT' },
-    passive: { copycat: .7 }, dashMul: 1.3,
+    kekku: ['facsimile', 'facsimileArt', 'facsimileForm'], kekkuPassive: false,
+    style: 'Tanto / Facsimile', identity: 'Becomes her enemy - at double strength',
+    specials: { neutral: 'quickDraw', fwd: 'silentFang', down: 'shinobiSweep', dp: 'crescentSlice', back: 'wallLeap', guard: 'sideStep', up: 'facsimile', qcf: 'facsimileArt', qcb: 'tantoThrust', charge: 'predatorStrike' },
+    supers: { l1: 'shadowHunt', l2: 'thousandCuts', ult: 'facsimileForm' },
+    gauge: { kind: 'facsimile', label: 'FACSIMILE' },
+    dashMul: 1.3,
     moves: {
-      phantomKnives: P('Phantom Knives', 'cross', [-.12, 0, .12].map(spread => K(.12, 22, 28, 'knife', '#cfd6e2', { eff: 'none', h: 'high', spread })), { s: 8, cost: 15 }),
+      quickDraw: S('Quick Draw', 'slash', 5, 4, 14, 55, 1.2, { cost: 10, push: 2, blade: true, limb: 'blade', step: 6 }),
       silentFang: S('Silent Fang', 'slash', 3, 4, 16, 75, 1.2, { cost: 25, push: 2, eff: 'stagger', flankFirst: true, blade: true, limb: 'blade', pow: 1.3 }),
       shinobiSweep: S('Shinobi Sweep', 'sweep', 7, 5, 18, 60, 1.35, { cost: 15, h: 'low', eff: 'trip', track: true, limb: 'ftR' }),
       crescentSlice: S('Crescent Slice', 'uppercut', 5, 8, 22, 80, 1.15, { cost: 25, hs: 30, eff: 'launch', blade: true, limb: 'blade', pow: 1.4, inv: [1, 6], rise: 5 }),
       wallLeap: S('Wall Leap', 'jump', 3, 18, 8, 0, 0, { cost: 10, leap: { vy: 8, speed: -8 } }),
-      vanishingShadow: M('Vanishing Shadow', { teleport: 0, flank: true, inv: [1, 12] }, { cost: 15 }),
-      mirrorAttack: { label: 'Mirror Attack', anim: 'install', s: 4, a: 2, r: 10, cost: 25, install: 'mirror' },
-      shadowBurst: { label: 'Shadow Burst', anim: 'slash', s: 7, a: 4, r: 16, cost: 25, push: { radius: 2.1, dmg: 65, eff: 'blow' }, blade: true, pow: 1.3 },
-      shadowThread: P('Shadow Thread', 'blast', [K(.16, 16, 30, 'thread', '#6a5a8a', { eff: 'none', apply: { slow: 180 } })], { s: 10 }),
+      sideStep: M('Side Step', { teleport: 0, flank: true, inv: [1, 8] }, { cost: 15 }),
+      tantoThrust: S('Tanto Thrust', 'cross', 8, 4, 18, 85, 1.3, { cost: 25, push: 3, eff: 'stagger', step: 9, blade: true, limb: 'blade', pow: 1.3 }),
       predatorStrike: S('Predator Strike', 'cross', 10, 4, 18, 115, 1.35, { cost: 25, push: 4, eff: 'blow', blade: true, limb: 'blade', pow: 1.7 }),
-      shadowHunt: R('Shadow Hunt', 'slash', 50, 1, SCRIPT(6, 6, 24, 'slash', { dmg: 95, blade: true }, 'cross', { blade: true, teleport: true, vanish: true }), { blade: true, limb: 'blade', step: 14 }),
+      // Kekku: Facsimile - 10 s of the enemy's form and abilities at double strength; 5 s cooldown after it ends
+      facsimile: { label: 'Facsimile', anim: 'install', s: 10, a: 2, r: 14, cost: 25, install: 'facsimile', dur: 600, cooldown: 900 },
+      // while in Facsimile: use the enemy's own Kekku ability (the copy is taken when the form starts)
+      facsimileArt: { label: 'Facsimile Ability', anim: 'install', s: 4, a: 1, r: 8, cost: 0, install: 'facsimileArt' },
+      shadowHunt: R('Tanto Rush', 'slash', 50, 1, SCRIPT(6, 6, 24, 'slash', { dmg: 95, blade: true }, 'cross', { blade: true }), { blade: true, limb: 'blade', step: 14 }),
       thousandCuts: R('Thousand Cuts', 'slash2', 75, 2, SCRIPT(14, 3, 16, 'slash', { dmg: 110, blade: true }, 'cross', { blade: true }), { blade: true, limb: 'blade', step: 14 }),
-      copyCatsPeak: R("Copy Cat's Peak", 'slash', 100, 3, CINE(10, 5, 26, 'slash', 180, 'kaniSlash', { blade: true, teleport: true, copyFirst: true }), { blade: true, limb: 'blade' })
+      // level-3: she takes the enemy's form (Facsimile starts or refreshes) and opens with a full-strength tanto barrage
+      facsimileForm: R('Facsimile: Full Form', 'slash', 100, 3, CINE(10, 5, 26, 'slash', 180, 'kaniSlash', { blade: true }), { blade: true, limb: 'blade', install: 'facsimile', dur: 600 })
     }
   },
   // =================================================================== MICHELLE

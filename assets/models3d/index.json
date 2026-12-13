@@ -184,7 +184,7 @@
   "forms": {
    "darkEsplanade": "diego/diego_dark_esplanade.glb"
   },
-  "headScale": 0.85,
+  "headScale": 0.8,
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands"
  },
  "danpen_tokei": {

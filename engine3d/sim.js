@@ -347,6 +347,9 @@ export class Sim {
     const val = v => clamp(v, 0, 1);
     switch (gk.kind) {
       case 'mimic': return { label: gk.label, value: f.moves.mimicCopy ? 1 : 0, text: f.moves.mimicCopy ? f.moves.mimicCopy.label.replace('Mimicry: ', '') : 'EMPTY', color: '#ff3a4a' };
+      case 'facsimile': { const b = f.buffs.find(x => x.id === 'facsimile'), cd = f.cd.facsimile || 0;
+        return b ? { label: gk.label, value: b.t / (b.def.dur || 600), text: f.facsimileOf ? `AS ${f.facsimileOf}` : 'ACTIVE', color: '#d69c45' }
+                 : { label: gk.label, value: cd ? 1 - cd / 900 : 1, text: cd ? 'COOLDOWN' : 'READY', color: cd ? '#6b5a3a' : '#d69c45' }; }
       case 'copy': return { label: gk.label, value: f.copy ? 1 : 0, text: f.copy ? f.copy.label : 'WATCHING…', color: '#d69c45' };
       case 'element': { const e = ELEMENTS[f.element]; return { label: 'NEXT ELEMENT', value: 1, text: e.label, color: e.color }; }
       case 'formula': { const e = FORMULAS[f.formula]; return { label: 'FORMULA', value: 1, text: f.M?.allFormulas ? 'ALL' : e.label, color: e.color }; }
@@ -430,6 +433,8 @@ export class Sim {
     name = name || pick('neutral') || 'blast';
     // Rai: Mimicry slot uses the copied move once it holds one
     if (f.moves[name]?.install === 'mimicry' && f.moves.mimicCopy) return 'mimicCopy';
+    // Rikku: in Facsimile her ability slot fires the enemy ability she took on with the form
+    if (f.moves[name]?.install === 'facsimileArt' && f.moves.facsimileCopy && f.buffs.some(b => b.id === 'facsimile')) return 'facsimileCopy';
     return name;
   }
   superFor(f, inp) {
@@ -681,7 +686,7 @@ export class Sim {
     if (o.state === 'attack') { const m = o.moves[o.move]; const fs = o.fs || [m.s, m.a, m.r]; return o.mf <= fs[0] + fs[1] + 2; }
     return this.projectiles.some(p => p.side === o.side) || !!this.beams[o.side] || o.state === 'rushing' || o.state === 'dash';
   }
-  isKekkuMove(f, name) { return f.kekku.has(name) || name === 'mimicCopy' || (name === 'transform'); }
+  isKekkuMove(f, name) { return f.kekku.has(name) || name === 'mimicCopy' || name === 'facsimileCopy' || (name === 'transform'); }
 
   // ================================================================ starting a move
   startMove(f, name) {
@@ -808,6 +813,8 @@ export class Sim {
     const tk = (m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1);
     if (m.proj) { this.fireProjectile(f, o, m); if (m.volley) f.volley = { left: m.volley.count - 1, every: m.volley.every }; }
     if (m.install === 'mimicry') this.doMimicry(f, o, m);
+    if (m.install === 'facsimile') this.doFacsimile(f, o, m);
+    if (m.install === 'facsimileArt') this.emit({ t: 'announce', text: f.buffs.some(b => b.id === 'facsimile') ? 'NO ENEMY KEKKU TO USE' : 'FACSIMILE NOT ACTIVE' });
     if (m.install === 'mirror') { const c = f.moves.copyMove; if (c) { this.emit({ t: 'announce', text: `MIRROR: ${c.label}` }); const keep = f.copy; f.copy = null; f.ki += 25; this.startMove(f, 'copyMove'); f.copy = null; delete f.copyLabel; } return; }
     if (m.install === 'cancel') {
       const d = Math.hypot(o.x - f.x, o.z - f.z);
@@ -900,6 +907,18 @@ export class Sim {
     if (e === 'wind') this.addBuff(f, { id: 'windStep', label: 'WIND', dur: 240, spd: 1.15 * boost }, false);
     this.emit({ t: 'element', s: f.side, id: e, color: ELEMENTS[f.element].color, x: o.x, y: o.y + o.H * .6, z: o.z });
     f.element = (f.element + 1) % ELEMENTS.length;
+  }
+  doFacsimile(f, o, m) {
+    // Rikku's Kekku (Aaron's encyclopedia): an enemy-like form and the enemy's abilities, double strength, then a cooldown.
+    // The form doubles her power for its duration; if the enemy has a Kekku, its first ordinary Kekku move is hers to use
+    // (at full strength - the doubling comes from the form) until the form ends.
+    this.addBuff(f, { id: 'facsimile', label: 'FACSIMILE', dur: m.dur || 600, powr: 2 }, true);
+    f.cd.facsimile = Math.max(f.cd.facsimile || 0, (m.dur || 600) + 300);
+    const src = o.kit ? [...o.kekku].find(n => { const mv = o.moves[n]; return mv && !mv.super && mv.buff !== 'transform' && !['mimicry', 'mirror', 'facsimile', 'facsimileArt'].includes(mv.install); }) : null;
+    delete f.moves.facsimileCopy;
+    if (src) { const c = clone(o.moves[src]); c.cost = 0; c.label = `Facsimile: ${c.label || src}`; f.moves.facsimileCopy = c; }
+    f.facsimileOf = (o.name || o.id).toUpperCase();
+    this.emit({ t: 'announce', text: `FACSIMILE: ${f.facsimileOf}` });
   }
   doMimicry(f, o, m) {
     // Lore: Mimicry replicates Kekku only (never techniques or Kani output). Fails against fighters without a Kekku.
