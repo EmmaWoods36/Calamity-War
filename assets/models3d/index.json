@@ -129,7 +129,14 @@
   "altNames": [
    "Loose Locs",
    "Ponytail"
-  ]
+  ],
+  "forms": {
+   "semudaOverflow": "semuda/semuda_obsidian.glb"
+  },
+  "sportsForms": {
+   "semudaOverflow": "semuda/semuda_obsidian_sports.glb"
+  },
+  "formsNote": "v1.28 Full Obsidian (Amber's model, Shun's rig): 59 authored SM_Hair_Loc joints combat, 52 sports"
  },
  "semuda_ponytail": {
   "enabled": true,
@@ -190,7 +197,102 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "mammon/mammon_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "forms": {
+   "chimeraForm": "mammon/mammon_horned_beast.glb"
+  },
+  "sportsForms": {
+   "chimeraForm": "mammon/mammon_horned_beast_sports.glb"
+  },
+  "wings": {
+   "chimeraForm": {
+    "CW_Wing_R_Root": {
+     "flap": [
+      -0.7892,
+      -0.0476,
+      0.6123,
+      0.32
+     ],
+     "fold": [
+      -0.4613,
+      -0.6123,
+      -0.6421,
+      0.44
+     ]
+    },
+    "CW_Wing_R_Mid": {
+     "flap": [
+      -0.8996,
+      -0.0606,
+      -0.4325,
+      0.2016
+     ],
+     "fold": [
+      0.3669,
+      0.4325,
+      -0.8236,
+      0.2112
+     ]
+    },
+    "CW_Wing_R_Tip": {
+     "flap": [
+      -0.5737,
+      -0.0356,
+      -0.8183,
+      0.1376
+     ],
+     "fold": [
+      0.4533,
+      0.8183,
+      -0.3534,
+      0.1056
+     ]
+    },
+    "CW_Wing_L_Root": {
+     "flap": [
+      -0.7892,
+      0.0476,
+      -0.6123,
+      0.32
+     ],
+     "fold": [
+      -0.4613,
+      0.6123,
+      0.6421,
+      0.44
+     ]
+    },
+    "CW_Wing_L_Mid": {
+     "flap": [
+      -0.8996,
+      0.0605,
+      0.4325,
+      0.2016
+     ],
+     "fold": [
+      0.3669,
+      -0.4325,
+      0.8236,
+      0.2112
+     ]
+    },
+    "CW_Wing_L_Tip": {
+     "flap": [
+      -0.5737,
+      0.0356,
+      0.8183,
+      0.1376
+     ],
+     "fold": [
+      0.4533,
+      -0.8183,
+      0.3534,
+      0.1056
+     ]
+    }
+   }
+  },
+  "wingsNote": "v1.28 Horned Beast wing joints (Shun): axis+angle fold / flap poses from his proof clips, driven live by engine3d/wings.js"
  },
  "goro": {
   "enabled": true,
@@ -444,8 +546,11 @@
   "note": "same model as the Fortress Guard (Ninja_Fortress_Guard)"
  },
  "tenganisha": {
-  "enabled": false,
-  "note": "not installed: Tripo auto-rig misplaced both hand joints (right hand at the knee); needs a re-rig"
+  "enabled": true,
+  "glb": "tenganisha/tenganisha.glb",
+  "yaw": 0,
+  "source": "Shun V7 (face repair + wrist pilot rig, 2026-12-13); Amber's Tripo model, textures re-encoded 2048",
+  "note": "no Sports model yet (#40 pending)"
  },
  "training_dummy_kekkushin": {
   "enabled": true,

@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
-import { AnimGraph, preloadFor, clipTimings } from './animlib.js';
+import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
 import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
 // v1.06: Aaron's entry / victory taglines, shown as subtitles until voice actors are cast (data/taglines.json)
@@ -37,6 +37,7 @@ import { Destruction } from './destruction.js';
 import { hasLook } from './characters3d.js';
 import { setKitQuality } from './stagekit.js';
 import { SecondaryRig, physicsReady, driveFromFighter, devTestChains, setPhysicsIntensity } from './secondary.js';
+import { WingRig } from './wings.js';   // v1.28 winged forms (Mammon's Horned Beast)
 import { autoHair } from './hairchains.js';
 import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
@@ -443,7 +444,8 @@ function start(cfg) {
     attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
-      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null; } };
+      const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null;
+        const FG = (m.userData.glbForms || {})[form]; if (FG && e.wings && e.wings[form]) { const W = new WingRig(FG, e.wings[form]); if (W.ok) FG.wings = W; } } };
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
@@ -1730,6 +1732,12 @@ function updateModels(dt) {
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
         else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
+        if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
+        // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
+        // Full Obsidian) gets its own secondary rig, bound to its own joints, reset on every swap (Shun's integration notes)
+        if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
+          U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
         if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
       }
       const spr = spriteFor(s, i, f, m);
