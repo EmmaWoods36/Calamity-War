@@ -146,7 +146,7 @@
   "enabled": true,
   "glb": "goro/goro.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass)",
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v4 (surface pass); fused sword removed by tools/mesh3d/remove_sword.py (v1.27.19, Aaron: Malachai gave his sword to Rai)",
   "note": "wide sleeves improved by the v4 surface pass; small stretch remains with arms fully up",
   "glbV2": "goro/goro_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
