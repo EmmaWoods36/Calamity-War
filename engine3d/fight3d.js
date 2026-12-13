@@ -146,6 +146,7 @@ class HUD {
     });
     this.timer = el('div', 'cw3d-timer', top);
     this.stageName = el('div', 'cw3d-stagename', this.root, cfg.stageName || (cfg.stage?.id || '').replace(/([A-Z])/g, ' $1'));
+    this.stageName.style.display = 'none';   // v1.27.21 (Amber): the stage name doesn't need to be on screen during fights
     this.logo = el('div', 'cw3d-logo', this.root);
     this.combos = [el('div', 'cw3d-combo s0', this.root), el('div', 'cw3d-combo s1', this.root)];
     // v0.99 (target art IMG_0488): FIRST STRIKE! call-out and the settings / pause buttons in the top-right corner
@@ -221,7 +222,9 @@ class HUD {
           h.xform.className = 'cw3d-xform' + (ready ? ' ready' : f.transformT && human ? ' active' : '');
           h.xform.innerHTML = ready ? `<kbd>${keys}</kbd><span>${nx.label}</span>` : f.transformT && human ? `<span>${cur}</span>` : '';
           if (ready) h.xform.style.setProperty('--xc', nx.visual?.aura || f.aura); } }
-      if (h.pips.length !== sim.winsNeeded) { const box = h.pips[0].parentNode; while (h.pips.length < sim.winsNeeded) { const i = document.createElement('i'); box.appendChild(i); h.pips.push(i); } while (h.pips.length > sim.winsNeeded) h.pips.pop().remove(); }   // one pip per round win needed
+      // v1.27.21 (Amber): one diamond per round in the match - best of 3 shows 3, best of 5 shows 5; wins fill from the left
+      const nPips = sim.winsNeeded * 2 - 1;
+      if (h.pips.length !== nPips) { const box = h.pips[0].parentNode; while (h.pips.length < nPips) { const i = document.createElement('i'); box.appendChild(i); h.pips.push(i); } while (h.pips.length > nPips) h.pips.pop().remove(); }
       h.pips.forEach((p, i) => p.classList.toggle('won', i < sd.wins));
       // character gauge (Mimicry, Bloodlust, Gaze, Element, Formula…) + status chips
       const ui = f.ui;
@@ -550,7 +553,7 @@ function tryStageBreak(kind, e) {
 function arenaReady() {
   const c = ctx; if (!c) return; c.stageReady = true; c.holdSim = false;
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
-  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.hud.say(nm.toUpperCase(), false, 80); c.camShot = { type: 'breakLand', t: 0, dur: 1.2 }; }
+  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 }; }
   const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
