@@ -337,7 +337,8 @@
   "enabled": true,
   "glb": "nox_aries/nox_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review)"
  },
  "pierre": {
   "enabled": true,
@@ -348,7 +349,8 @@
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "pierre/pierre_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review)"
  },
  "dammo": {
   "enabled": true,
@@ -379,7 +381,8 @@
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "shinichi/shinichi_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review); V6 appearance, textures re-encoded 2048"
  },
  "seccla_aries": {
   "enabled": true,
