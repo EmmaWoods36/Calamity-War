@@ -330,8 +330,11 @@
   "note": "same model as the Fortress Guard (Ninja_Fortress_Guard)"
  },
  "tenganisha": {
-  "enabled": false,
-  "note": "not installed: Tripo auto-rig misplaced both hand joints (right hand at the knee); needs a re-rig"
+  "enabled": true,
+  "glb": "tenganisha/tenganisha.glb",
+  "yaw": 0,
+  "source": "Shun V7 (face repair + wrist pilot rig, 2026-12-13); Amber's Tripo model, textures re-encoded 2048",
+  "note": "no Sports model yet (#40 pending)"
  },
  "training_dummy_kekkushin": {
   "enabled": true,
