@@ -34,6 +34,7 @@
     randomSelectCard: './assets/select_cards/web/random_card.webp',
     gameOverDefeat: './assets/game_over_story_defeat.png',
     dojo: './assets/bg_dojo_ruins.jpg',
+    tournament: './assets/bg_tournament_arena.jpg',
     forest: './assets/bg_forest.jpg',
     courtyard: './assets/bg_fortress_courtyard.jpg',
     hall: './assets/bg_fortress_hall.jpg',
@@ -1342,7 +1343,8 @@
     { id: 'experimentLab', name: 'Kekku Experiment Lab', tag: 'Memory of Blood', desc: 'Chains, machines, and purple electric arcs.' },
     { id: 'ruinedLab', name: 'Ruined Laboratory Arena', tag: 'Destroyed Lab', desc: 'The aftermath of experiments and rebellion.' },
     { id: 'village', name: 'Hidden Mountain Village', tag: 'Refuge', desc: 'Warm village at twilight beneath the mountains.' },
-    { id: 'dojo', name: 'Malachai Manor Ruins', tag: 'Origin', desc: 'The ruined training grounds where Rai’s path begins.' }
+    { id: 'dojo', name: 'Malachai Manor Ruins', tag: 'Origin', desc: 'The ruined training grounds where Rai’s path begins.' },
+    { id: 'tournament', name: 'Badge Trials Final Arena', tag: 'Zenith Tournament', desc: 'The packed dome arena where the Badge Trials final tournament is decided.' }
   ];
   function randomChoice(list) {
     return list[Math.floor(Math.random() * list.length)];
@@ -1626,7 +1628,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.21';
+  const CW_BUILD = 'v1.27.22';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {

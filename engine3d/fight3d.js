@@ -505,12 +505,12 @@ const STAGE_LINKS = {
   hall: { side: 'courtyard', below: 'stoneCorridor' }, courtyard: { side: 'hall', below: 'stoneCorridor' }, stoneCorridor: { side: 'hall' },
   experimentLab: { side: 'ruinedLab' }, ruinedLab: { side: 'experimentLab' },
   academy: { side: 'terraPlaza', below: 'terraPlaza' }, terraPlaza: { side: 'academy' },
-  village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }
+  village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }, tournament: { side: 'terraPlaza' }
 };
 const STAGE_FILES = { forest: 'bg_forest.jpg', moonlitRuins: 'bg_moonlit_ruins.jpg', stoneRuins: 'bg_mystical_forest_ruins.jpg', redForest: 'bg_red_forest.jpg',
   southernRidge: 'bg_southern_ridge.jpg', hall: 'bg_fortress_hall.jpg', courtyard: 'bg_fortress_courtyard.jpg', stoneCorridor: 'bg_stone_corridor.jpg',
   experimentLab: 'bg_experiment_lab.jpg', ruinedLab: 'bg_ruined_lab.jpg', academy: 'bg_kemt_academy.jpg', terraPlaza: 'bg_terra_registration_plaza.jpg',
-  village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg' };
+  village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg', tournament: 'bg_tournament_arena.jpg' };
 function stageInfo(cfg, id) {
   const g = cfg.stageInfo && cfg.stageInfo(id);
   return { url: (g && g.url) || `${cfg.base || '../'}assets/${STAGE_FILES[id] || 'bg_forest.jpg'}`, name: (g && g.name) || id.replace(/([A-Z])/g, ' $1').toUpperCase() };
@@ -1086,7 +1086,7 @@ function spriteState(f, m, kmv, kfs, dt, petr, spr, s) {
         if (t < S) { o.lunge = -.1 * (t / Math.max(1, S)); o.squash = -.03 * (t / Math.max(1, S)); if (S > 6 && t < S * .5) p = 'guard'; }  // wind-up
         else if (t <= S + A) { o.lunge = reach; o.squash = .02; }
         else { const r = Math.min(1, (t - S - A) / Math.max(1, R)); o.lunge = reach * (1 - r); }
-        if (kmv && kmv.anim === 'install') p = 'victory';
+        if (kmv && kmv.anim === 'install') { p = 'victory'; o.shake = .025; }   // v1.28 Amber: power-ups channel - the victory set is now the planted warrior stance (no wrist-tap taunt), with a tremble
       }
       break;
     }

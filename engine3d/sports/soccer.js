@@ -52,8 +52,8 @@ function roster(team, lead) {
 }
 import { setOutfit } from '../mesh3d.js';
 export function start(root, opts = {}) {
-  setOutfit('sports');   // v1.27.17 sports fits where a model has one (Miwa, Dante Aries)
   stop();
+  setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
   const renderer = makeRenderer(root);

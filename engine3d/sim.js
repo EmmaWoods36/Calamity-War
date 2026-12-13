@@ -204,7 +204,13 @@ export class Sim {
     for (let s = 0; s < 2; s++) {
       const f = this.f(s), o = this.f(1 - s);
       let inp = fighting ? (inputs[s] || BLANK()) : BLANK();
-      if (superFreeze && this.superOwner !== s) { this.bufferOnly(inputs, s); continue; }
+      if (superFreeze && this.superOwner !== s) {
+        this.bufferOnly(inputs, s);
+        // v1.28 (Amber: nobody hangs frozen in mid-air - "this isn't JoJo"): during a transformation / super pause the other
+        // fighter can't act, but if they're airborne they keep falling and land; their inputs stay buffered for after
+        if (f.y > .001 || f.vy > 0) this.updateFighter(f, o, BLANK());
+        continue;
+      }
       if (f.db.confuse > 0) { inp = Object.assign({}, inp, { fwd: inp.back, back: inp.fwd }); }
       this.updateStatus(f, o);
       this.updateFighter(f, o, inp);
