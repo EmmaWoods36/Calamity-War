@@ -84,7 +84,7 @@
     "name": "MALACHAI",
     "role": "Protector",
     "age": 36,
-    "style": "Sword / Guardian",
+    "style": "Master Martial Artist / Guardian",
     "color": "#d9bc7b",
     "bio": "A warrior, protector, and hero whose shadow hangs over Rai’s path.",
     "stats": [
@@ -97,7 +97,7 @@
     "hp": 140,
     "speed": 3.4,
     "power": 1.25,
-    "special": "Heroic Cleave"
+    "special": "Dragon Palm"
   },
   {
     "id": "diego",

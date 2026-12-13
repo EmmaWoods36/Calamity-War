@@ -1244,7 +1244,7 @@
     shanti: { name: 'SHANTI', role: 'Forceful Guardian', age: 15, style: 'Pink Kan / Guardian', color: '#ff3aa5', bio: 'Sharp-tongued and fiercely protective. Her pink energy excels at pressure, reversals, and crowd control.', stats: [74, 78, 62, 76, 86], hp: 105, speed: 4.0, power: 1.06, special: 'Force Pulse' },
     nico: { name: 'NICO', role: 'A-Class Mercenary', age: 12, style: 'Dual Blades / Precision', color: '#1689ff', bio: 'Fast, suspicious, and loyal once trust is earned. He does not flinch, even against fear itself.', stats: [82, 94, 56, 86, 72], hp: 106, speed: 4.85, power: 1.04, special: 'Twin Arc' },
     adrian: { name: 'ADRIAN', role: 'Shadow Warrior', age: 21, style: 'Shadow Blade', color: '#7e43ff', bio: 'Disciplined master and mission gatekeeper. Calm, surgical, and impossible to read.', stats: [83, 72, 70, 93, 81], hp: 125, speed: 3.8, power: 1.12, special: 'Shadow Step' },
-    malachai: { name: 'MALACHAI', role: 'Protector', age: 36, style: 'Sword / Guardian', color: '#d9bc7b', bio: 'A warrior, protector, and hero whose shadow hangs over Rai’s path.', stats: [92, 65, 86, 80, 90], hp: 140, speed: 3.4, power: 1.25, special: 'Heroic Cleave' },
+    malachai: { name: 'MALACHAI', role: 'Protector', age: 36, style: 'Master Martial Artist / Guardian', color: '#d9bc7b', bio: 'A warrior, protector, and hero whose shadow hangs over Rai’s path.', stats: [92, 65, 86, 80, 90], hp: 140, speed: 3.4, power: 1.25, special: 'Dragon Palm' },
     diego: { name: 'DIEGO', role: 'Dragon Knight', age: 12, style: 'Dark Esplanade', color: '#7c39ff', bio: 'Forged by loss and driven by rage. His darkness is power, prison, and shield all at once.', stats: [86, 78, 72, 76, 92], hp: 120, speed: 4.05, power: 1.18, special: 'Dark Esplanade' },
     mani: { name: 'MANI', role: 'Dragon Knight', age: 12, style: 'Wind / Blade', color: '#42d8ff', bio: 'Disciplined, mission-first, and brutally focused. Her wind Kan turns precision into pressure.', stats: [76, 86, 70, 88, 78], hp: 112, speed: 4.35, power: 1.04, special: 'Kekku: Fukai' },
     rikku: { name: 'RIKKU', role: 'Assassin', age: 12, style: 'Knife / Mimicry', color: '#d69c45', bio: 'An assassin hired to observe Rai. Deadpan, dangerous, and much softer than she wants anyone to know.', stats: [78, 92, 50, 88, 68], hp: 98, speed: 4.9, power: 1.0, special: 'Mimicry' },
@@ -1626,7 +1626,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.27.18';
+  const CW_BUILD = 'v1.27.19';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
