@@ -1535,7 +1535,7 @@
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'ominous', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
     { type: 'scene', bg: 'hallCollapse', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'ominous', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
-    { type: 'fight', stage: 'hallCollapse', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
+    { type: 'fight', stage: 'hallCollapse', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 1.6, dmg: 1.25, aiUp: 1 }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
@@ -1555,7 +1555,7 @@
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', enemy: 'shanti', title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Hathor’s territory. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
     // ------------------------------------------------------------ ARC 2: BADGE TRIALS
-    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Diego: “You shouldn’t ever hit a woman; especially not around me.”' },
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Nico: “You shouldn’t ever hit a woman; especially not around me.”' },   // v1.28.11 Aaron: Nico says it, not Diego (Diego is the one who hit her)
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'The White Storm', mood: 'cool', text: 'Akira, the White Storm: number one in the Hojuko Rumble, world youth champion, undefeated at 300-0. And Diastre, the Fear Monger, Zenith Tournament champion.', line: 'Rai: “Hey, Akira right? My name is Rai.”  Akira: “Nice to meet ya, kid.”' },
     { type: 'scene', bg: 'examHall', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Written Examination', mood: 'smooth', text: 'The first challenge isn’t a fight. Strategy, leadership, ethics, combat analysis, territory politics, fifteen minutes. Then the floor disappears.', line: 'Akira: “This isn’t just about strength. It never was.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Diego: “We’re flying!”' },
@@ -1723,7 +1723,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.10';
+  const CW_BUILD = 'v1.28.11';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -5245,6 +5245,9 @@
     ];
     const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme' }[d] || 'normal');
     const aiLevel = [level(o.activeDifficulty), level(o.isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : o.activeDifficulty)];
+    // v1.28.11 per-mission boss tuning (Aaron: the group fight against Dammo should be harder - that one specifically)
+    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : null;
+    if (boss && boss.aiUp) { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, ladder.indexOf(aiLevel[1]) + boss.aiUp)]; }
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;
     const handicap = side => {
@@ -5256,8 +5259,8 @@
     const mods = [0, 1].map(side => {
       const cpuBoost = ai[side] && !o.isTraining && (o.isStory || o.isTournament || o.isPvPAI || o.isCpuCpu);
       return {
-        hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? (o.diff.enemyHp || 1) : 1),
-        dmgMul: cpuBoost ? (o.diff.enemyDamage || 1) : 1
+        hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? (o.diff.enemyHp || 1) : 1) * (boss && side === 1 ? (boss.hp || 1) : 1),
+        dmgMul: (cpuBoost ? (o.diff.enemyDamage || 1) : 1) * (boss && side === 1 ? (boss.dmg || 1) : 1)
       };
     });
     const names = {}, specialNames = {};
