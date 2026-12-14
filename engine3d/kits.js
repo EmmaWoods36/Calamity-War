@@ -283,13 +283,13 @@ export const KITS = {
       vault: S('Vault', 'jump', 4, 20, 10, 0, 0, { cost: 10, leap: { vy: 8, speed: 8, over: true } }),
       fiveOpenings: R('Five Openings', 'jab', 25, 0, SCRIPT(4, 6, 24, 'kani', { dmg: 70, anim: 'frontkick' }, 'explosion', { kicks: true }), { s: 6, a: 10, r: 16, step: 8 }),
       whirlwindStaff: S('Whirlwind Staff', 'spinSlash', 8, 20, 16, 30, 1.6, { cost: 25, track: true, blade: true, limb: 'blade', multihit: { every: 6, count: 3 }, spin: 2, deflect: { radius: 2.2 } }),
-      crushingPole: S('Crushing Pole', 'overhead', 20, 5, 22, 140, 2.5, { cost: 25, h: 'over', push: 2, eff: 'trip', blade: true, limb: 'blade', pow: 1.9, vfx: 'explode', extend: 2.4 }),   // v1.28 (Amber): the pole EXTENDS (Shun's staff: 1.2 -> 2.1 m) - reach 1.7 -> 2.5
+      crushingPole: S('Crushing Pole', 'overhead', 20, 5, 22, 140, 3.1, { cost: 25, h: 'over', push: 2, eff: 'trip', blade: true, limb: 'blade', pow: 1.9, vfx: 'explode', extend: 3.6 }),   /* v1.28.5 longer (Power Pole) */   // v1.28 (Amber): the pole EXTENDS (Shun's staff: 1.2 -> 2.1 m) - reach 1.7 -> 2.5
       stopHit: C('Stop Hit', 'advance', 'stopHitStrike', { a: 30 }),
       stopHitStrike: S('Stop Hit', 'frontkick', 1, 5, 14, 130, 1.8, { push: 5, eff: 'blow', limb: 'ftR', pow: 1.9 }),
       eightWinds: R('Eight Winds', 'jab', 50, 1, SCRIPT(8, 5, 22, 'kani', { dmg: 100 }, 'explosion', { kicks: true, blade: true })),
       masterFundamentals: B('Master of Fundamentals', 75, 2, { id: 'fundamentals', label: 'MASTER OF FUNDAMENTALS', dur: 600, spd: 1.15, powr: 1.2, startup: -1, kaniDmg: 1.3 }),
       infiniteLesson: B('Infinite Lesson', 50, 1, { id: 'infiniteLesson', label: 'INFINITE LESSON', dur: 360, spd: 1.12, recovery: .7, counterMul: 1.5 }),
-      durgasPole: { label: "Durga's Pole", anim: 'cross', s: 40, a: 4, r: 40, cost: 100, super: 3, dmg: 320, reach: 2.8, extend: 3, h: 'mid', hs: 40, bs: 30, push: 9, eff: 'blow', blade: true, limb: 'blade', pow: 3, quiet: true, vfx: 'pole' }
+      durgasPole: { label: "Durga's Pole", anim: 'cross', s: 40, a: 4, r: 40, cost: 100, super: 3, dmg: 320, reach: 4.4, extend: 6.2, h: 'mid', hs: 40, bs: 30, push: 9, eff: 'blow', blade: true, limb: 'blade', pow: 3, quiet: true, vfx: 'pole' }
     }
   },
   // =================================================================== DIASTRE

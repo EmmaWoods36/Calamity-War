@@ -1959,7 +1959,8 @@ function updateModels(dt) {
           want = mf < fs[0] ? 1 + (X - 1) * Math.min(1, mf / Math.max(1, fs[0] * .6)) : mf < fs[0] + fs[1] + 4 ? X : 1 + (X - 1) * Math.max(0, 1 - (mf - fs[0] - fs[1] - 4) / Math.max(1, fs[2] * .5)); }
         for (const w of rig.weapons) { const X = w.userData.ext;
           if (X) {   // Shun's staff: only the far shaft slides out (its own Extend clip); the grip and the rear cap stay put
-            const e = Math.max(0, Math.min(1, (want - 1) / 1.4)); X.e += (e - X.e) * .5; X.action.time = X.e * X.dur; X.mixer.update(0);
+            const e = Math.max(0, Math.min(4, (want - 1) / 1.4)); X.e += (e - X.e) * .5; X.action.time = Math.min(1, X.e) * X.dur; X.mixer.update(0);
+            if (X.e > 1 && X.sh) { const k = X.e; X.sh.scale.lerpVectors(X.s0, X.s1, k); X.cap.position.lerpVectors(X.c0, X.c1, k); }   // v1.28.5 Power Pole: keep extending past the clip
             if (X.tipNode && w.userData.tip) { X.tipNode.updateWorldMatrix(true, false); w.updateWorldMatrix(true, false); X.tipNode.getWorldPosition(w.userData.tip); w.worldToLocal(w.userData.tip); w.userData.len = w.userData.tip.length(); }
             continue; }
           const hd = w.getObjectByName('weaponGLB'); if (!hd) continue; const k = hd.scale.y + (want - hd.scale.y) * .5; hd.scale.set(1, k, 1);

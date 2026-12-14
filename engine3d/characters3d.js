@@ -722,6 +722,11 @@ function swapInWeaponGLB(g, w, s) {
     // v1.28 Shun's extending staff: the weapon's own Extend clip, scrubbed per fighter (0 = at rest, 1 = fully out)
     const ext = (src.userData.clips || []).find(c => /extend/i.test(c.name));
     if (ext) { const mixer = new THREE.AnimationMixer(m), action = mixer.clipAction(ext); action.play(); action.paused = true; action.time = 0; mixer.update(0);
-      g.userData.ext = { mixer, action, dur: ext.duration, tipNode: m.getObjectByName('Staff_Visual_Tip'), e: 0 }; }
+      g.userData.ext = { mixer, action, dur: ext.duration, tipNode: m.getObjectByName('Staff_Visual_Tip'), e: 0 };
+      // v1.28.5 (Amber: extend like Goku's Power Pole): past the clip's own end the shaft keeps growing the same way the
+      // clip grows it (Forward_Shaft scale, Forward_Cap pushed out), so a move can send the pole several times further
+      const sh = m.getObjectByName('Forward_Shaft'), cap = m.getObjectByName('Forward_Cap');
+      if (sh && cap) { const X = g.userData.ext; X.sh = sh; X.cap = cap; X.s0 = sh.scale.clone(); X.c0 = cap.position.clone();
+        action.time = ext.duration; mixer.update(0); X.s1 = sh.scale.clone(); X.c1 = cap.position.clone(); action.time = 0; mixer.update(0); } }
   });
 }
