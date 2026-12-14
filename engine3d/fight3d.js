@@ -453,16 +453,8 @@ function start(cfg) {
   // v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
   // every transformation keeps its 2048 maps resident). In team fights fighter maps are uploaded at 1024 (a quarter of the
   // memory; a fighter is a few hundred pixels tall on screen). The full-size image is kept, so a later 1v1 restores it.
-  const teamFight = (cfg.teams || []).some(t => t && t.length > 1), TEX_CAP = teamFight ? 1024 : 0;
-  const capTextures = root => { if (!root) return; root.traverse(o => { if (!o.material) return;
-    for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of TEX_KEYS) { const t = mt[k]; if (!t || !t.image) continue;
-      const full = t.userData.fullImage || t.image, w = full.width || 0, h = full.height || 0;
-      if (TEX_CAP && Math.max(w, h) > TEX_CAP) {
-        if (!t.userData.small) { const sc = TEX_CAP / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
-          try { c.getContext('2d').drawImage(full, 0, 0, c.width, c.height); t.userData.fullImage = full; t.userData.small = c; } catch (err) { continue; } }
-        if (t.image !== t.userData.small) { t.image = t.userData.small; t.needsUpdate = true; }
-      } else if (t.userData.fullImage && t.image !== t.userData.fullImage) { t.image = t.userData.fullImage; t.needsUpdate = true; }
-    } }); };
+  const TEX_CAP = (cfg.teams || []).some(t => t && t.length > 1) ? 1024 : 0;
+  const capTextures = root => capTexturesTo(root, TEX_CAP);
   const attachBody = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
     attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
@@ -817,6 +809,20 @@ function frameBody(dt) {
   perfMeter(rdt, performance.now() - t0, performance.now() - tf0);
 }
 
+// v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
+// every transformation keeps its 2048 maps resident). In team fights fighter maps are uploaded at 1024 (a quarter of the
+// memory; a fighter is a few hundred pixels tall on screen). The full-size image is kept, so a later 1v1 restores it.
+// prepareFight does this during the loading screen, so it never happens mid-fight.
+const CAP_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap'];
+function capTexturesTo(root, cap) { if (!root) return; root.traverse(o => { if (!o.material) return;
+  for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of CAP_KEYS) { const t = mt[k]; if (!t || !t.image) continue;
+    const full = t.userData.fullImage || t.image, w = full.width || 0, h = full.height || 0;
+    if (cap && Math.max(w, h) > cap) {
+      if (!t.userData.small) { const sc = cap / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+        try { c.getContext('2d').drawImage(full, 0, 0, c.width, c.height); t.userData.fullImage = full; t.userData.small = c; } catch (err) { continue; } }
+      if (t.image !== t.userData.small) { t.image = t.userData.small; t.needsUpdate = true; }
+    } else if (t.userData.fullImage && t.image !== t.userData.fullImage) { t.image = t.userData.fullImage; t.needsUpdate = true; }
+  } }); }
 // v1.03 performance readout (F3, Shift+P or ?perf=1). v1.28.17 (ChatGPT/Amber baseline request) it also tracks GPU time
 // (where the browser exposes a GPU timer), frame-time spikes with what caused them (model loads, tags, transformations,
 // stage breaks), visible vs total meshes, animated rigs and hair rigs updated per frame, and texture / geometry memory.
@@ -2377,6 +2383,8 @@ async function prepareFight(o = {}, onProgress) {
   const failures = res.map((r, k) => r.status === 'rejected' ? { id: jobs[k].id, variant: jobs[k].variant, path: jobs[k].path, reason: (r.reason && r.reason.reason) || String(r.reason) } : null).filter(Boolean);
   if (failures.length) { failures.forEach(f => console.error('[CW3D] fighter model failed to load', f)); const er = new Error('fighter models failed to load'); er.failures = failures; throw er; }
   const r = ensureRenderer(null);
+  const cap = (o.teams || []).some(t => t && t.length > 1) ? 1024 : 0;
+  for (const x of res) if (x.value && x.value.scene) capTexturesTo(x.value.scene, cap);   // v1.28.17 before the upload below
   for (const x of res) if (x.value && x.value.scene) x.value.scene.traverse(n => {
     if (!n.isMesh) return;
     for (const m of [].concat(n.material)) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap']) if (m && m[k]) r.initTexture(m[k]);
@@ -2478,6 +2486,10 @@ function pvLoop(now) {
       applyPose(rig, readyIdle(e.id, pv.t, L), 1, L.h / 178);
       m.updateMatrixWorld(true);
       (m.userData.anim || (m.userData.anim = new AnimGraph(m, e.id, L))).update({ state: 'stand' }, .033, () => followWeapons(rig, m.userData.glb.B), { state: 'select_idle', curl: 'relaxed' });
+      // v1.28.17 the select screen runs the same hair / loc physics as a fight. Without it, long authored hair stayed in its
+      // bind pose while the body leaned (Semuda's locs speared out of her back on the select screen)
+      { const G = m.userData.glb; if (G && G.g) { if (m.userData.pvSecG !== G) { m.userData.pvSecG = G; try { m.userData.pvSec = new SecondaryRig(e.glbId || e.id, G.g, G.B, (L.h || 170) / 100); } catch (err) { m.userData.pvSec = null; } }
+        const S = m.userData.pvSec; if (S && S.active) S.update(.033); } }
     } else {
       const base = POSES[e.pose !== 'stance' && POSES[e.pose] ? e.pose : (PV_STANCE[L.arch] || 'stance')];
       const p = lerpPose(base, base, 0, ctx_pose);
@@ -2629,7 +2641,7 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame, perfStats, perfReset, _bloom: () => bloom,
+window.CW3D = { debugFrame, perfStats, perfReset, _bloom: () => bloom, _pv: () => pv,
   debugImpact: (eff = 'spike', pow = 1.5) => { const c = ctx; if (!c) return null; const f = c.sim.f(1); floorImpact({ x: f.x, y: 0, z: f.z, eff, pow, move: eff === 'slam' ? 'throw' : 'x' }); return { dmg: c.floorDmg || 0, broke: c.breakT > 0 }; },   // QA: one floor impact
   debugBreak: (kind = 'below') => { const c = ctx; if (!c) return false; const f = c.sim.f(1); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)
