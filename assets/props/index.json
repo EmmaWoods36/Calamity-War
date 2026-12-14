@@ -464,7 +464,7 @@
  },
  "_lodNote": "v1.28 UAT perf pass: 'lo' (~3.5-4k triangles) is used for the generic-replacement pieces and anything more than 12 m from the ring centre; only props within 13 m cast shadows (Aaron's lag - props were ~625k triangles drawn twice)",
  "stageRules": {
-  "_note": "v1.28 (Amber): props match the stage and are placed on purpose. Per stage, each kind of generic piece (rock, pillar, wall, block, plank) is kept, hidden (the placed props take over) or replaced one-for-one in place - never a mix. Stages not listed keep their generic pieces.",
+  "_note": "v1.28 (Amber): props match the stage and are placed on purpose. Per stage, each kind of generic piece (rock, pillar, wall, block, plank) is kept, hidden (the placed props take over) or replaced one-for-one in place - never a mix. Stages not listed keep their generic pieces. v1.28.17 (refinement pass: 'replace the placeholder rocks, pillars and other primitive geometry'): every stage that still used generic stand-ins now replaces them one-for-one with the approved prop that fits its setting; the replacement breaks into its own fractured pieces.",
   "dojo": {
    "hide": [
     "wall",
@@ -482,6 +482,41 @@
     "block",
     "rock"
    ]
+  },
+  "forest": {
+   "replace": {
+    "rock": "mossy_rock_cluster"
+   }
+  },
+  "redForest": {
+   "replace": {
+    "rock": "mossy_rock_cluster"
+   }
+  },
+  "southernRidge": {
+   "replace": {
+    "rock": "mossy_rock_cluster"
+   }
+  },
+  "umoyaRoad": {
+   "replace": {
+    "rock": "mossy_rock_cluster"
+   }
+  },
+  "hallCollapse": {
+   "replace": {
+    "pillar": "stone_pillar"
+   }
+  },
+  "prisonerWing": {
+   "replace": {
+    "pillar": "stone_pillar"
+   }
+  },
+  "ariesCity": {
+   "replace": {
+    "rock": "ancient_stone_ruins"
+   }
   }
  }
 }

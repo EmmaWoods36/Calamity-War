@@ -1,5 +1,9 @@
 // Calamity War — VFX: pooled particles, blood, shockwaves, impact lights, trails, auras, projectiles, beams.
 import * as THREE from 'three';
+// v1.28.17 flash: brighter at the rim than the middle, so a fighter inside the burst stays readable
+const _white = new THREE.Color('#ffffff'), _v2 = new THREE.Vector3();
+const FLASH_VS = `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const FLASH_FS = `uniform vec3 color; uniform float opacity; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.3); gl_FragColor = vec4(color, opacity * (.22 + .78 * f)); }`;
 
 const _v = new THREE.Vector3();
 
@@ -193,9 +197,15 @@ export class FX {
     m.rotation.z += Math.random() * 6.28;
     this.scene.add(m); this.rings.push({ m, t: 0, dur: dur * 1.35, size: Math.min(size, 2.6) * .55 });
   }
+  // v1.28.17 VFX refinement ("cap the combined brightness ... make sure the fighters remain visible"): a flash is a bright
+  // rim with a see-through middle instead of a solid white ball, its size is capped, and every new flash, beam glow and
+  // energy pillar is scaled by a shared glare budget (glareScale) so stacked effects can't white the screen out.
   flash(pos, color, size = .5, dur = .12) {
-    const m = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(1.8), transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-    m.position.copy(pos); m.scale.setScalar(size * .3); this.scene.add(m); this.flashes.push({ m, t: 0, dur, size });
+    size = Math.min(size, 1.05);
+    const op = .85 * (this.glareScale ?? 1);
+    const m = new THREE.Mesh(this.flashGeo, new THREE.ShaderMaterial({ uniforms: { color: { value: this.color(color).clone().multiplyScalar(1.7) }, opacity: { value: op } },
+      vertexShader: FLASH_VS, fragmentShader: FLASH_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    m.position.copy(pos); m.scale.setScalar(size * .3); this.scene.add(m); this.flashes.push({ m, t: 0, dur, size, op });
   }
   // A hit: sparks + mana + optional blood + ring + light.
   hit(pos, dir, color, power = 1, blocked = false, blood = true) {
@@ -449,9 +459,9 @@ export class FX {
     }
     b.g.position.copy(from); b.g.lookAt(_v.copy(from).add(dir));
     const wob = 1 + Math.sin(this.time * 50) * .08;
-    b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .42, width * .42, len);
-    b.head.scale.setScalar(width * 1.5 * wob); b.head.position.set(0, 0, 0);
-    this.grabLight('b' + id, color, 60, 18, 1.2).l.position.copy(from).addScaledVector(dir, Math.min(len, 6));
+    b.w = width; b.from = (b.from || new THREE.Vector3()).copy(from); b.dir = (b.dir || new THREE.Vector3()).copy(dir); b.len = len; b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .42, width * .42, len);
+    b.head.scale.setScalar(width * 1.15 * wob); b.head.position.set(0, 0, 0);   // v1.28.17 smaller muzzle ball so the caster stays visible
+    this.grabLight('b' + id, color, 60 * (.45 + .55 * (this.glareScale ?? 1)), 18, 1.2).l.position.copy(from).addScaledVector(dir, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
   }
   // ---- transformation / special-move effects (v0.72)
@@ -473,7 +483,7 @@ export class FX {
     const wob = 1 + Math.sin(this.time * 38) * .06;
     p.g.position.set(pos.x, pos.y + height * p.pw / 2, pos.z);
     p.g.scale.set(radius * wob * (.4 + p.pw * .6), height * p.pw, radius * wob * (.4 + p.pw * .6));
-    p.outer.material.opacity = .3 * Math.min(1, p.pw); p.inner.material.opacity = .35 * Math.min(1, p.pw);
+    const gs = .6 + .4 * (this.glareScale ?? 1); p.outer.material.opacity = .3 * Math.min(1, p.pw) * gs; p.inner.material.opacity = .35 * Math.min(1, p.pw) * gs;
   }
   // Jagged lightning bolt between two points (short-lived line, glows through bloom)
   bolt(from, to, color, life = .12, jag = .25) {
@@ -605,8 +615,19 @@ export class FX {
     for (let i = this.flashes.length - 1; i >= 0; i--) {
       const f = this.flashes[i]; f.t += dt; const k = f.t / f.dur;
       if (k >= 1) { this.scene.remove(f.m); this.flashes.splice(i, 1); continue; }
-      f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.opacity = 1 - k;
+      f.m.scale.setScalar(f.size * (.3 + k * .7)); f.m.material.uniforms.opacity.value = f.op * (1 - k);
     }
+    // glare budget for the next frame: how much bright additive light is on screen right now
+    let G = 0; for (const f of this.flashes) G += f.size * (1 - f.t / f.dur);
+    for (const b of this.beams.values()) G += 4 * (b.w || 1);   // a beam is the brightest thing in the game: it spends most of the budget
+    if (this._pillars) for (const pl of this._pillars.values()) G += pl.g.visible ? pl.pw * .8 : 0;
+    this.glare = G; this.glareScale = Math.max(.45, Math.min(1, 1.5 / (1 + G * .55)));
+    // the core keeps a hot centre but carries the beam's colour instead of pure white x3.2 (which the bloom turned into a
+    // full-screen white-out: measured 61% of the screen on Charm Nebula, 99.6% on Oblivion)
+    for (const b of this.beams.values()) {
+      // a beam right beside the camera (super close-ups) fills the screen: thin its glow by how close the lens is to it
+      let near = 1; if (camera && b.from) { const t = Math.max(0, Math.min(b.len || 0, _v2.copy(camera.position).sub(b.from).dot(b.dir))), d = _v2.copy(b.from).addScaledVector(b.dir, t).distanceTo(camera.position); near = Math.max(.3, Math.min(1, (d - b.w * 1.5) / (b.w * 7))); }
+      b.outer.material.opacity = .5 * (.55 + .45 * this.glareScale) * near; b.inner.material.color.copy(b.color).lerp(_white, .55).multiplyScalar((1.15 + .6 * this.glareScale) * (.55 + .45 * near)); }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
     if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }

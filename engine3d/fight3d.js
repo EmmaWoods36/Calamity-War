@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
+import { FaceRig } from './faceRig.js';
 import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
 // v1.06: Aaron's entry / victory taglines, shown as subtitles until voice actors are cast (data/taglines.json)
@@ -313,7 +314,7 @@ class HUD {
     this.announce.textContent = text; this.announce.classList.remove('on'); void this.announce.offsetWidth;
     this.announce.classList.toggle('big', big); this.announce.classList.add('on'); this.annT = frames;
   }
-  doFlash(color = '#fff', strength = .6) { this.flash.style.background = color; this.flash.style.transition = 'none'; this.flash.style.opacity = strength; requestAnimationFrame(() => { this.flash.style.transition = 'opacity .35s'; this.flash.style.opacity = 0; }); }
+  doFlash(color = '#fff', strength = .6) { strength = Math.min(strength, .16); this.flash.style.background = color; this.flash.style.transition = 'none'; this.flash.style.opacity = strength; requestAnimationFrame(() => { this.flash.style.transition = 'opacity .35s'; this.flash.style.opacity = 0; }); }   // v1.28.17 capped at .16
   destroy() { this.root.remove(); }
 }
 
@@ -449,6 +450,19 @@ function start(cfg) {
   const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap'];
   const warmGPU = root => { try { renderer.compile(root, camera, scene);
     root.traverse(o => { if (!o.material) return; for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of TEX_KEYS) if (mt[k] && mt[k].image) renderer.initTexture(mt[k]); }); } catch (err) { /* draws it on first use instead */ } };
+  // v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
+  // every transformation keeps its 2048 maps resident). In team fights fighter maps are uploaded at 1024 (a quarter of the
+  // memory; a fighter is a few hundred pixels tall on screen). The full-size image is kept, so a later 1v1 restores it.
+  const teamFight = (cfg.teams || []).some(t => t && t.length > 1), TEX_CAP = teamFight ? 1024 : 0;
+  const capTextures = root => { if (!root) return; root.traverse(o => { if (!o.material) return;
+    for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of TEX_KEYS) { const t = mt[k]; if (!t || !t.image) continue;
+      const full = t.userData.fullImage || t.image, w = full.width || 0, h = full.height || 0;
+      if (TEX_CAP && Math.max(w, h) > TEX_CAP) {
+        if (!t.userData.small) { const sc = TEX_CAP / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+          try { c.getContext('2d').drawImage(full, 0, 0, c.width, c.height); t.userData.fullImage = full; t.userData.small = c; } catch (err) { continue; } }
+        if (t.image !== t.userData.small) { t.image = t.userData.small; t.needsUpdate = true; }
+      } else if (t.userData.fullImage && t.image !== t.userData.fullImage) { t.image = t.userData.fullImage; t.needsUpdate = true; }
+    } }); };
   const attachBody = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
     attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
@@ -456,7 +470,7 @@ function start(cfg) {
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
       const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null;
         const FG = (m.userData.glbForms || {})[form]; if (FG && e.wings && e.wings[form]) { const W = new WingRig(FG, e.wings[form]); if (W.ok) FG.wings = W; }
-        if (FG && FG.g) warmGPU(FG.g); } };
+        if (FG && FG.g) { autoHair(f.id + ':' + form, FG, f.H); capTextures(FG.g); warmGPU(FG.g); } } };   // v1.28.17 forms can have hair chains too
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
@@ -464,7 +478,7 @@ function start(cfg) {
     m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
     physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
       console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
-    warmGPU(G.g);
+    capTextures(G.g); warmGPU(G.g); perfMark('model loaded: ' + gid);
     reportAssets(ctx);
   };
   let attachedNow = 0;
@@ -766,6 +780,7 @@ function loop(now) {
 }
 // one frame of the real loop (sim gating, stage-break slow motion / hold, render) - shared by loop() and debugFrame()
 function frameBody(dt) {
+  const tf0 = performance.now();
   adaptQuality(dt);
   const { sim } = ctx;
   // v1.17 stage break: slow motion while the camera widens on the impact (first ~0.5 s), held under the flash cut and while
@@ -799,21 +814,66 @@ function frameBody(dt) {
   ctx.time += rdt;
   const t0 = performance.now();
   render(rdt);
-  perfMeter(rdt, performance.now() - t0);
+  perfMeter(rdt, performance.now() - t0, performance.now() - tf0);
 }
 
-// v1.03 performance readout (F3, or ?perf=1): real FPS, frame-time 95th percentile, the CPU cost of a frame, draw calls,
-// triangles and the active preset, so pacing can be checked on a normal desktop in Chrome during tags and big effects
-function perfMeter(dt, cpuMs) {
-  const P = ctx.pm || (ctx.pm = { frames: [], cpu: [], t: 0, on: /[?&]perf=1/.test(location.search) });
-  if (!ctx.pmKey) { ctx.pmKey = e => { if (e.key === 'F3') { P.on = !P.on; e.preventDefault(); if (!P.on && P.el) P.el.style.display = 'none'; } }; addEventListener('keydown', ctx.pmKey); }
-  P.frames.push(dt * 1000); P.cpu.push(cpuMs); if (P.frames.length > 240) { P.frames.shift(); P.cpu.shift(); }
+// v1.03 performance readout (F3, Shift+P or ?perf=1). v1.28.17 (ChatGPT/Amber baseline request) it also tracks GPU time
+// (where the browser exposes a GPU timer), frame-time spikes with what caused them (model loads, tags, transformations,
+// stage breaks), visible vs total meshes, animated rigs and hair rigs updated per frame, and texture / geometry memory.
+// CW3D.perfStats() returns the same numbers for automated 1v1 / 2v2 / 3v3 comparisons; CW3D.perfReset() clears them.
+function perfMark(label) { const P = ctx && (ctx.pm || (ctx.pm = newPerf())); if (P) P.mark = { label, t: performance.now() }; }
+function newPerf() { return { frames: [], cpu: [], gpu: [], t: 0, memT: 0, on: /[?&]perf=1/.test(location.search), spikes: [], all: [], allCpu: [], allGpu: [], frameCount: 0, anim: 0, sec: 0, animAvg: [], secAvg: [], mem: null, meshes: null }; }
+function gpuTimerBegin() {
+  const P = ctx.pm; if (!P || (!P.on && !P.collect)) return null;
+  const gl = renderer.getContext(); if (P.ext === undefined) P.ext = (gl.getExtension && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || null;
+  if (!P.ext || !gl.createQuery) return null;
+  P.q = P.q || []; while (P.q.length) {   // collect finished queries (they resolve a few frames later)
+    const q = P.q[0]; if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) break;
+    if (!gl.getParameter(P.ext.GPU_DISJOINT_EXT)) { const ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; P.gpu.push(ms); P.allGpu.push(ms); if (P.gpu.length > 240) P.gpu.shift(); }
+    gl.deleteQuery(q); P.q.shift();
+  }
+  if (P.q.length > 6) return null;
+  const q = gl.createQuery(); gl.beginQuery(P.ext.TIME_ELAPSED_EXT, q); return q;
+}
+function gpuTimerEnd(q) { if (!q) return; const gl = renderer.getContext(); gl.endQuery(ctx.pm.ext.TIME_ELAPSED_EXT); ctx.pm.q.push(q); }
+function perfMemory() {
+  const texSeen = new Set(), geoSeen = new Set(); let texB = 0, geoB = 0, meshes = 0, visMeshes = 0, skinned = 0;
+  const visibleUp = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  ctx.scene.traverse(o => {
+    if (!o.isMesh && !o.isPoints && !o.isLine) return;
+    meshes++; const vis = visibleUp(o); if (vis) { visMeshes++; if (o.isSkinnedMesh) skinned++; }
+    const g = o.geometry; if (g && !geoSeen.has(g)) { geoSeen.add(g); for (const k in g.attributes) geoB += g.attributes[k].array ? g.attributes[k].array.byteLength : 0; if (g.index) geoB += g.index.array.byteLength; }
+    for (const m of (Array.isArray(o.material) ? o.material : [o.material])) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture && !texSeen.has(t)) { texSeen.add(t); const im = t.image; if (im && im.width) texB += im.width * im.height * 4 * (t.generateMipmaps === false ? 1 : 1.33); } }
+  });
+  return { textures: texSeen.size, texMB: texB / 1048576, geometries: geoSeen.size, geoMB: geoB / 1048576, meshes, visMeshes, skinned, glTextures: renderer.info.memory.textures, glGeometries: renderer.info.memory.geometries };
+}
+function perfMeter(dt, cpuMs, totalMs = cpuMs) {
+  const P = ctx.pm || (ctx.pm = newPerf());
+  if (!ctx.pmKey) { ctx.pmKey = e => { if (e.key === 'F3' || (e.key === 'P' && e.shiftKey)) { P.on = !P.on; e.preventDefault(); if (!P.on && P.el) P.el.style.display = 'none'; } }; addEventListener('keydown', ctx.pmKey); }
+  const ms = dt * 1000; P.frameCount++;
+  P.frames.push(ms); P.cpu.push(cpuMs); if (P.frames.length > 240) { P.frames.shift(); P.cpu.shift(); }
+  P.all.push(ms); P.allCpu.push(cpuMs); (P.allTot || (P.allTot = [])).push(totalMs); P.animAvg.push(P.anim); P.secAvg.push(P.sec); P.anim = 0; P.sec = 0;
+  if (P.all.length > 20000) { P.allTot.splice(0, 10000); P.all.splice(0, 10000); P.allCpu.splice(0, 10000); P.animAvg.splice(0, 10000); P.secAvg.splice(0, 10000); }
+  if (P.frameCount > 30 && (ms > 50 || cpuMs > 33)) {   // a spike: name the cause if something just happened
+    const m = P.mark && performance.now() - P.mark.t < 600 ? P.mark.label : '';
+    P.spikes.push({ t: +(performance.now() / 1000).toFixed(1), ms: +ms.toFixed(1), cpu: +cpuMs.toFixed(1), cause: m }); if (P.spikes.length > 60) P.spikes.shift();
+  }
+  P.memT -= dt; if ((P.on || P.collect) && P.memT <= 0) { P.memT = 2; P.mem = perfMemory(); }
   P.t += dt; if (!P.on || P.t < .5) return; P.t = 0;
   if (!P.el) { P.el = document.createElement('div'); P.el.style.cssText = 'position:fixed;left:8px;top:120px;z-index:99;font:12px/1.35 monospace;color:#d8ffd8;background:rgba(0,0,0,.72);padding:6px 8px;border-radius:4px;pointer-events:none;white-space:pre'; ctx.root.appendChild(P.el); }
-  const fr = [...P.frames].sort((a, b) => a - b), avg = fr.reduce((a, b) => a + b, 0) / fr.length, p95 = fr[Math.floor(fr.length * .95)] || 0;
-  const cpu = P.cpu.reduce((a, b) => a + b, 0) / P.cpu.length, info = renderer.info.render;
+  const fr = [...P.frames].sort((a, b) => a - b), avg = fr.reduce((a, b) => a + b, 0) / fr.length, p95 = fr[Math.floor(fr.length * .95)] || 0, worst = fr[fr.length - 1] || 0;
+  const cpu = P.cpu.reduce((a, b) => a + b, 0) / P.cpu.length, info = renderer.info.render, gpu = P.gpu.length ? P.gpu.reduce((a, b) => a + b, 0) / P.gpu.length : null, M = P.mem || perfMemory();
+  const n = Math.min(60, P.animAvg.length), an = P.animAvg.slice(-n).reduce((a, b) => a + b, 0) / n, se = P.secAvg.slice(-n).reduce((a, b) => a + b, 0) / n;
+  const sp = P.spikes.slice(-3).map(x => `  ${x.ms.toFixed(0)} ms${x.cause ? ' ← ' + x.cause : ''}`).join('\n');
   P.el.style.display = 'block';
-  P.el.textContent = `${(1000 / avg).toFixed(0)} fps   p95 ${p95.toFixed(1)} ms\ncpu/frame ${cpu.toFixed(1)} ms   cap ${ctx.cfg.fpsCap || 'off'}\ndraws ${info.calls}   tris ${(info.triangles / 1000).toFixed(0)}k\npixel ratio ${renderer.getPixelRatio().toFixed(2)}   bloom ${bloom.enabled ? 'on' : 'off'}`;
+  P.el.textContent = `${(1000 / avg).toFixed(0)} fps   p95 ${p95.toFixed(1)} ms   worst ${worst.toFixed(0)} ms\ncpu/frame ${cpu.toFixed(1)} ms   gpu ${gpu == null ? 'n/a' : gpu.toFixed(1) + ' ms'}   cap ${ctx.cfg.fpsCap || 'off'}\ndraws ${info.calls}   tris ${(info.triangles / 1000).toFixed(0)}k\nmeshes ${M.visMeshes}/${M.meshes} visible   skinned ${M.skinned}\nrigs animated ${an.toFixed(1)}   hair rigs ${se.toFixed(1)}\ntextures ${M.textures} (~${M.texMB.toFixed(0)} MB)   geometry ${M.geometries} (~${M.geoMB.toFixed(0)} MB)\npixel ratio ${renderer.getPixelRatio().toFixed(2)}   bloom ${bloom.enabled ? 'on' : 'off'}   spikes ${P.spikes.length}` + (sp ? '\n' + sp : '');
+}
+export function perfReset() { if (!ctx) return; const on = ctx.pm && ctx.pm.on; ctx.pm = newPerf(); ctx.pm.on = !!on; ctx.pm.collect = true; }
+export function perfStats() {
+  if (!ctx || !ctx.pm) return null; const P = ctx.pm, a = [...P.all].sort((x, y) => x - y), c = [...P.allCpu].sort((x, y) => x - y), g = [...P.allGpu].sort((x, y) => x - y);
+  const q = (arr, f) => arr.length ? +arr[Math.min(arr.length - 1, Math.floor(arr.length * f))].toFixed(2) : null, mean = arr => arr.length ? +(arr.reduce((x, y) => x + y, 0) / arr.length).toFixed(2) : null;
+  return { frames: a.length, fps: a.length ? +(1000 / mean(a)).toFixed(1) : null, frameMs: { mean: mean(a), p95: q(a, .95), worst: q(a, 1) }, cpuMs: { mean: mean(c), p95: q(c, .95), worst: q(c, 1) }, frameWorkMs: (t => ({ mean: mean(t), p95: q(t, .95), worst: q(t, 1) }))([...(P.allTot || [])].sort((x, y) => x - y)), gpuMs: g.length ? { mean: mean(g), p95: q(g, .95) } : null,
+    draws: mean(P.dr || []), tris: mean(P.tr || []), drawsP95: q([...(P.dr || [])].sort((x, y) => x - y), .95), rigsAnimated: mean(P.animAvg), hairRigs: mean(P.secAvg), mem: perfMemory(), spikes: P.spikes.slice(-20) };
 }
 function gatherInput(s) {
   const { sim, cfg, brains, camera } = ctx;
@@ -937,7 +997,7 @@ function handleEvents(evs) {
         break;
       }
       // ---- kit mechanics (v0.71)
-      case 'transformStart': {
+      case 'transformStart': { perfMark('transformation');
         const f = sim.f(e.s);
         if (startTfScene(e)) break;   // v1.20 the manga sequence takes over (its own camera, hold and reveal)
         ctx.camShot = { type: 'transform', side: e.s, t: 0, dur: e.dur / FPS + .9, rel: e.dur / FPS };
@@ -1040,7 +1100,7 @@ function handleEvents(evs) {
       }
       case 'charge': audio.play('charge', .35, 1); break;
       case 'noki': break;
-      case 'tag': {
+      case 'tag': { perfMark('tag-in');
         const p = new THREE.Vector3(e.x, 0, e.z);
         fx.ring(_a.set(e.x, .05, e.z), e.color, 3, .45, new THREE.Vector3(0, 1, 0)); fx.light(_a.set(e.x, 2, e.z), e.color, 60, .5);
         if (!e.entrance) hud.say('TAG!', false, 35);
@@ -1867,7 +1927,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
@@ -1875,7 +1935,10 @@ function updateModels(dt) {
         anchorSheaths(m, f);   // v1.28 sheathed swords ride the model's own hip
         if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
           U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
-        if (U.sec && U.sec.active) { driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
+        if (U.sec && U.sec.active) { if (ctx.pm) ctx.pm.sec++; driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
+        // v1.28.17 facial shape keys (faceRig.js): only models that ship face morphs get a rig, one per body / form
+        if (U.glb && U.glb.g) { const fm = U.faceByG || (U.faceByG = new Map()); let FR = fm.get(U.glb); if (FR === undefined) { FR = new FaceRig(U.glb.g); fm.set(U.glb, FR.active ? FR : null); FR = FR.active ? FR : null; }
+          if (FR) { const o = sim.f(1 - f.side); FR.update(dt, f, { transforming: !!(ctx.tfScene && ctx.tfScene.s === f.side), win: sim.phase !== 'fight' && !f.dead && o && o.dead }); } }
         if (U.sec && U.clothG !== U.glb) { U.clothG = U.glb; U.cloth = attachAdultClothFollow(f.id, U.glb.g); U.semCloth = U.sec.active ? attachSemudaAdultMotion(f.id, U.glb, U.sec) : null; }   // base model only (forms have no shape keys)
         if (U.cloth) U.cloth.update();
         if (U.semCloth) updateSemudaAdultMotion(U.semCloth, f, dt);
@@ -2220,9 +2283,16 @@ function render(dt) {
   }
   if (stage.fadeOccluders) stage.fadeOccluders(camera.position, ctx.camLook, dt);
   hud.update(sim);
-  bloom.strength = .65 + (sim.beams[0] || sim.beams[1] ? .6 : 0) + (sim.superFreeze > 0 ? .4 : 0);
+  // v1.28.17 the bloom follows the same glare budget: beams and supers still bloom harder, but the total is capped, the
+  // threshold rises (only the hottest cores glow) and the exposure dips a little while the screen is crowded with light
+  { const gs = fx.glareScale ?? 1;
+    bloom.strength = Math.min(.95, .62 + (sim.beams[0] || sim.beams[1] ? .33 : 0) + (sim.superFreeze > 0 ? .25 : 0)) * (.5 + .5 * gs);
+    bloom.threshold = .82 + .2 * (1 - gs);
+    renderer.toneMappingExposure = 1.05 - .14 * (1 - gs); }
   updateJumbotron(dt);
-  composer.render(dt);
+  renderer.info.autoReset = false; renderer.info.reset();   // v1.28.17 count the whole frame (scene + bloom passes), not just the last pass
+  const gq = gpuTimerBegin(); composer.render(dt); gpuTimerEnd(gq);
+  if (ctx.pm) { const ri = renderer.info.render; (ctx.pm.dr || (ctx.pm.dr = [])).push(ri.calls); (ctx.pm.tr || (ctx.pm.tr = [])).push(ri.triangles); if (ctx.pm.dr.length > 20000) { ctx.pm.dr.splice(0, 10000); ctx.pm.tr.splice(0, 10000); } }
 }
 
 // v1.28 (Amber): the Badge Trials final's big screen carries the live fight. A broadcast camera beside the fighters renders
@@ -2559,7 +2629,7 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame,
+window.CW3D = { debugFrame, perfStats, perfReset, _bloom: () => bloom,
   debugImpact: (eff = 'spike', pow = 1.5) => { const c = ctx; if (!c) return null; const f = c.sim.f(1); floorImpact({ x: f.x, y: 0, z: f.z, eff, pow, move: eff === 'slam' ? 'throw' : 'x' }); return { dmg: c.floorDmg || 0, broke: c.breakT > 0 }; },   // QA: one floor impact
   debugBreak: (kind = 'below') => { const c = ctx; if (!c) return false; const f = c.sim.f(1); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)

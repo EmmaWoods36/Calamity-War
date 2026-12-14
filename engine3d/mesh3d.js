@@ -253,19 +253,28 @@ function fighterMaterial(src) {
   const m = src.clone();
   if (m.isMeshStandardMaterial) {
     if (m.map && !m.emissiveMap) { m.emissiveMap = m.map; m.emissive = new THREE.Color('#ffffff'); }
-    m.metalness = Math.min(m.metalness ?? 0, .35);   // Tripo metallic maps read as chrome under night lights
+    // v1.28.17 one rendering standard for the roster, per texel rather than one value for everything (the roster's maps
+    // ranged from Akira's 71% glossy texels to Diastre's matte .85, and Semuda's metal map smeared ~.3 metal over skin and
+    // cloth). Metal stays only where the map really says metal (weapons, armour, buckles - up to .8); the low "metal haze"
+    // on skin, hair and fabric goes to zero. Roughness keeps each surface's own variation but is pulled into one band, so
+    // no costume reads as wet plastic or chalk. Over-baked normal detail is softened a little.
+    if (m.metalnessMap) m.metalness = 1; else m.metalness = Math.min(m.metalness ?? 0, .35);
+    if (m.normalMap && m.normalScale) m.normalScale.multiplyScalar(.7);
     const hueU = m.userData.cwHue = { value: 0 };   // v1.28 alternate colours (0 = canon); setGLBHue sets it per fighter
     m.onBeforeCompile = sh => {
       sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwHue = hueU;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwHue;\n' + HUE_GLSL)
         .replace('#include <map_fragment>', '#include <map_fragment>\n  if (cwHue > .001) diffuseColor.rgb = cwShift(diffuseColor.rgb);')
+        .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+  metalnessFactor = smoothstep(.42, .75, metalnessFactor) * .8;
+  roughnessFactor = mix(clamp(roughnessFactor * .55 + .34, .4, .9), roughnessFactor * .6 + .2, metalnessFactor);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (cwHue > .001) totalEmissiveRadiance = cwShift(totalEmissiveRadiance);
   totalEmissiveRadiance *= cwFillK;
   { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 4.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
     };
-    m.customProgramCacheKey = () => 'cwFighter';
+    m.customProgramCacheKey = () => 'cwFighter2';
     m.needsUpdate = true;
   }
   return m;

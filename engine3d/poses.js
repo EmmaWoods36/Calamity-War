@@ -182,10 +182,14 @@ export function applyPose(rig, pose, alpha, scaleH = 1) {
 // v1.02 universal movement: style stances, rolls, glide, teleport, Kani Shot, deflect
 // ---------------------------------------------------------------------------
 Object.assign(POSES, {
-  // orthodox kickboxing (Akira): lead left side, both fists up at the cheekbones, chin tucked, rear heel up
-  stanceKick: P({ hy: -.06, hips: [0, -.38, 0], spine: [.1, .12, 0], chest: [.06, .1, 0], neck: [.08, 0, 0], head: [.04, .22, 0],
-    uaL: [-1.25, 0, .22], faL: [-2.35, 0, 0], handL: [.2, 0, 0], uaR: [-1.05, 0, -.18], faR: [-2.5, 0, 0], handR: [.2, 0, 0],
-    thL: [-.32, .28, .1], shL: [.42, 0, 0], ftL: [-.08, 0, 0], thR: [.3, .32, -.12], shR: [.48, 0, 0], ftR: [-.42, 0, 0] }),
+  // orthodox kickboxing (Akira): lead left side, both fists up at the cheekbones, chin tucked, rear heel up.
+  // v1.28.17 (Aaron: "AkiRa fights like he legit has a disability"): the old guard folded the forearms so far (-2.35/-2.5)
+  // with the elbows pinned in that the fists sank into his chest, the spine, neck and head all leaned forward (hunched) and
+  // both thighs turned in (knees caving). Now: upright torso, elbows a hand's width off the ribs, fists at cheek height and
+  // out in front of the face, knees tracking over the toes.
+  stanceKick: P({ hy: -.06, hips: [0, -.36, 0], spine: [.04, .12, 0], chest: [.02, .1, 0], neck: [.02, 0, 0], head: [-.02, .2, 0],
+    uaL: [-.82, 0, .3], faL: [-2.22, 0, 0], handL: [0, 0, 0], uaR: [-.62, 0, -.32], faR: [-2.32, 0, 0], handR: [0, 0, 0],
+    thL: [-.4, .12, .16], shL: [.5, 0, 0], ftL: [-.1, 0, 0], thR: [.32, .14, -.18], shR: [.5, 0, 0], ftR: [-.42, 0, 0] }),
   // iaido (Shinichi): side-on and low, left hand on the scabbard at the hip, right hand across the body near the hilt
   stanceIaido: P({ hy: -.14, hips: [0, -.72, 0], spine: [.16, .22, 0], chest: [.1, .18, 0], head: [-.1, .58, 0],
     uaL: [-.2, 0, .14], faL: [-1.25, 0, 0], handL: [.1, 0, 0], uaR: [-.75, 0, .48], faR: [-1.55, 0, 0], handR: [.3, 0, 0],

@@ -124,8 +124,10 @@ export class PropSet {
     if (stage && stage.autoProps) for (const g of stage.autoProps) {
       if ((R.hide || []).includes(g.type)) { if (g.obj) g.obj.visible = false; continue; }
       const rp = (R.replace || {})[g.type]; if (!rp || !I.props[rp]) continue;
-      const fitW = g.type === 'pillar' ? 2.2 * (g.r || .6) : g.type === 'rock' ? 1.9 * g.s : 0;
-      list.push({ prop: rp, x: g.x, z: g.z, ry: g.ry || 0, h: g.type === 'rock' ? g.s * 1.7 : g.h, fitW, hide: g.obj, fade: true });
+      // v1.28.17 walls / blocks / planks fit their stand-in's width too, so a replaced wall keeps the same gap in the scenery
+      const fitW = g.type === 'pillar' ? 2.2 * (g.r || .6) : g.type === 'rock' ? 1.9 * g.s : g.type === 'wall' ? (g.w || 2.5) : g.type === 'block' ? 1.9 : g.type === 'plank' ? 2.2 : 0;
+      const h = g.type === 'rock' ? g.s * 1.7 : g.type === 'plank' ? .6 : g.h;
+      list.push({ prop: rp, x: g.x, z: g.z, ry: g.ry || 0, h, fitW, hide: g.obj, fade: true });
     }
     // v1.28 perf: the light version for generic replacements and anything away from the ring; full detail only up close
     const pick = pl => { const d = I.props[pl.prop]; if (!d) return null; return d.lo && (pl.fade || Math.hypot(pl.x, pl.z) > 12) ? d.lo : d.glb; };

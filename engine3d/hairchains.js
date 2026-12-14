@@ -13,7 +13,11 @@ import * as THREE from 'three';
 // head centre the hair falls (fraction of height); scalp / full: weight ramp as percentiles of the head vertices' radii
 export const HAIR = {
   nico:   { chains: 7, arc: 150, segs: 3, len: .17, drop: .06, scalp: .35, full: .8, front: .25 },   // shoulder-length locs
-  semuda: { chains: 7, arc: 170, segs: 3, len: .30, drop: .14, scalp: .30, full: .75, front: .2 }    // long hair down the back
+  semuda: { chains: 7, arc: 170, segs: 3, len: .30, drop: .14, scalp: .30, full: .75, front: .2 },   // long hair down the back
+  // v1.28.17 transformation models are keyed 'fighter:form'. Dark Adrian's mane was weighted to a generic bun template
+  // (48 joints, a third of them empty) so it swung in a few big clumps; 'absorb' hands those weights back to the head
+  // first, then the mane gets its own chains like any other loose hair. Replaced when Shun's Elemental Black loc pass lands.
+  'adrian:elementalBlack': { chains: 11, arc: 250, segs: 3, len: .16, drop: .05, scalp: .30, full: .80, front: .24, absorb: /^SM_Hair_/i }
 };
 
 export function autoHair(id, G, H) {
@@ -22,7 +26,7 @@ export function autoHair(id, G, H) {
   if (!mesh || mesh.userData.autoHair) return 0;
   // v1.28: a model with authored hair (weighted SM_Hair_Loc_* joints) keeps its own strands - never stack procedural chains on it
   // (every skinned part is checked: separated loc tails come as their own meshes)
-  { let authored = false; G.g.traverse(o => { if (authored || !o.isSkinnedMesh) return;
+  if (!P.absorb) { let authored = false; G.g.traverse(o => { if (authored || !o.isSkinnedMesh) return;
       const locs = new Set(o.skeleton.bones.map((b, i) => /^SM_Hair_(?:Loc_|TrueLoc_|MichelleStrand_)/i.test(b.name) ? i : -1).filter(i => i >= 0)); if (!locs.size) return;
       const si0 = o.geometry.attributes.skinIndex, sw0 = o.geometry.attributes.skinWeight;
       for (let i = 0; i < si0.count && !authored; i++) for (let k = 0; k < 4; k++) if (sw0.getComponent(i, k) > 0 && locs.has(si0.getComponent(i, k))) { authored = true; break; } });
@@ -31,6 +35,16 @@ export function autoHair(id, G, H) {
   // own copy of the geometry: clones of the same character share it (a mirror match must not re-skin twice)
   mesh.geometry = mesh.geometry.clone();
   const geo = mesh.geometry, pos = geo.attributes.position, si = geo.attributes.skinIndex, sw = geo.attributes.skinWeight;
+  if (P.absorb) {   // fold a template's hair-joint weights back into the head, merging duplicate head slots
+    const ab = new Set(sk.bones.map((b, i) => P.absorb.test(b.name) ? i : -1).filter(i => i >= 0));
+    for (let i = 0; i < si.count; i++) { let wh = 0, any = false;
+      for (let k = 0; k < 4; k++) { const j = si.getComponent(i, k), w = sw.getComponent(i, k); if (ab.has(j) || j === hi) { if (ab.has(j)) any = true; wh += w; sw.setComponent(i, k, 0); } }
+      if (!any) { for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === hi && wh > 0) { sw.setComponent(i, k, wh); wh = 0; } continue; }
+      let slot = 0; for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) < sw.getComponent(i, slot)) slot = k;
+      si.setComponent(i, slot, hi); sw.setComponent(i, slot, wh); }
+    si.needsUpdate = sw.needsUpdate = true;
+    for (const j of ab) { const b = sk.bones[j]; b.name = 'Retired_' + b.name; }   // the rig no longer simulates the old clumps
+  }
   const Xh = sk.boneInverses[hi], headBind = new THREE.Matrix4().copy(Xh).invert();   // head's world matrix at bind
   const c = new THREE.Vector3().setFromMatrixPosition(headBind), bind = mesh.bindMatrix;
   // body height in bind space (the export's own units), so the shape numbers are fractions of the real figure
