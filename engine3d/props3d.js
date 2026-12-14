@@ -150,9 +150,10 @@ export class PropSet {
         const cd = I.props[def.crown.prop], cg = await loadProp(cd.lo && (pl.fade || dist > 12) ? cd.lo : cd.glb);
         if (cg) {
           const cb = new THREE.Box3().setFromObject(cg.scene || cg), cs = cb.getSize(new THREE.Vector3()), H = size.y * ky, W = Math.max(size.x, size.z) * k;
-          const n = def.crown.n || 7, kk = (def.crown.size || 2.4) / Math.max(1e-3, cs.y);
+          // each leaf cluster is ~13k triangles (separate leaves don't simplify), so crowns stay to a few big clusters, fewer far away
+          const n = Math.max(2, (def.crown.n || 4) - (pl.fade || dist > 12 ? 1 : 0)), kk = (def.crown.size || 2.4) / Math.max(1e-3, cs.y);
           for (let i = 0; i < n; i++) {
-            const a = (i / n) * Math.PI * 2 + i * .7, r = W * (.16 + ((i * 37) % 10) / 40), h = H * (.72 + ((i * 53) % 10) / 45);
+            const a = (i / n) * Math.PI * 2 + i * .7, r = def.crown.rad ? def.crown.rad * (.35 + ((i * 37) % 10) / 15) : W * (.16 + ((i * 37) % 10) / 40), h = H * ((def.crown.low ?? .72) + ((i * 53) % 10) / 45);
             const leaf = (cg.scene || cg).clone(true); leaf.traverse(o => { if (o.isMesh) { o.castShadow = dist < 13; o.receiveShadow = true; o.material = o.material.clone(); } });
             const s2 = kk * (.85 + ((i * 29) % 10) / 25);
             leaf.scale.setScalar(s2); leaf.position.set(Math.cos(a) * r - (cb.min.x + cs.x / 2) * s2, h - (cb.min.y + cs.y * .35) * s2, Math.sin(a) * r - (cb.min.z + cs.z / 2) * s2);

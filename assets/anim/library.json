@@ -2915,13 +2915,8 @@
    }
   },
   "transformed": {
-   "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed.",
-   "idle": null,
-   "select_idle": null,
-   "walk_forward": null,
-   "walk_back": null,
-   "guard": null,
-   "crouch_guard": null
+   "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed. v1.28 (Amber: transformed Roger 'looks like a zombie'): no clip for idle / walk / guard left the procedural stance on the form model - arms out in front, standing still. Forms now idle in a tall warrior stance and walk / guard with their own takes.",
+   "idle": "warrior_idle"
   },
   "rai_transformed": {
    "anim:cross": "mutant_punch",

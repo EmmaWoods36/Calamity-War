@@ -95,8 +95,8 @@
    "lo": "assets/props/gnarled_tree_lo.glb",
    "crown": {
     "prop": "red_maple_branch",
-    "n": 8,
-    "size": 2.6
+    "n": 4,
+    "size": 3.4
    }
   },
   "mossy_tree_log": {
@@ -125,7 +125,14 @@
    "height": 3.0,
    "hp": 2,
    "pieces": 9,
-   "lo": "assets/props/tree_trunk_lo.glb"
+   "lo": "assets/props/tree_trunk_lo.glb",
+   "crown": {
+    "prop": "red_maple_branch",
+    "n": 4,
+    "size": 3.0,
+    "rad": 1.2,
+    "low": 0.8
+   }
   }
  },
  "stages": {
@@ -366,13 +373,6 @@
    }
   ],
   "redForest": [
-   {
-    "prop": "red_maple_branch",
-    "x": 10.5,
-    "z": -11,
-    "ry": 0.3,
-    "s": 1
-   },
    {
     "prop": "gnarled_tree",
     "x": -14,
