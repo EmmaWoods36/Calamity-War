@@ -30,8 +30,17 @@ export class Destruction {
     this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.anisotropy = 8;
     this.layer = new THREE.Mesh(new THREE.PlaneGeometry(SIZE, SIZE), new THREE.MeshStandardMaterial({ map: this.tex, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -4 }));
     this.layer.rotation.x = -Math.PI / 2; this.layer.position.y = .03; this.layer.renderOrder = 2; this.layer.receiveShadow = true; scene.add(this.layer);
-    this.rubbleGeo = new THREE.DodecahedronGeometry(1, 0);
-    this.rubbleMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: .95, flatShading: true });
+    // v1.28 (review: "you'd still have those ugly polygonal rocks appearing as debris"): broken-floor shards instead of one
+    // round faceted blob - flat, angular slabs of varied proportions, so the rubble reads as cracked stone and tile
+    this.shardGeos = [0, 1, 2, 3, 4, 5].map(k => {
+      const g = new THREE.BoxGeometry(1, .28 + (k % 3) * .14, .6 + (k % 2) * .35, 1, 1, 1).toNonIndexed(), p = g.attributes.position;
+      let sd = 17 + k * 31; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647) - .5;
+      const off = new Map();   // the same corner moves the same way on every face it belongs to, so the shard stays closed
+      for (let i = 0; i < p.count; i++) { const key = `${Math.sign(p.getX(i))},${Math.sign(p.getY(i))},${Math.sign(p.getZ(i))}`; if (!off.has(key)) off.set(key, [r() * .38, r() * .16, r() * .3]);
+        const o = off.get(key); p.setXYZ(i, p.getX(i) + o[0], p.getY(i) + o[1], p.getZ(i) + o[2]); }
+      g.computeVertexNormals(); return g; });
+    this.shardN = 0;
+    this.rubbleMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: .9, flatShading: true });
     this.dirty = false;
   }
   attach(stage) {   // called when the arena (and its kit) is ready
@@ -167,6 +176,7 @@ export class Destruction {
       this.add(3);
     }
   }
+  get rubbleGeo() { return this.shardGeos[(this.shardN++) % this.shardGeos.length]; }
   chunk(pos, vel, size, geo, mat) {
     const m = new THREE.Mesh(geo, mat); m.position.copy(pos); m.scale.setScalar(size); m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); m.castShadow = size > .12;
     this.scene.add(m); this.debris.push({ m, v: vel.clone(), w: new THREE.Vector3((Math.random() - .5) * 8, (Math.random() - .5) * 8, (Math.random() - .5) * 8), size, sleep: false });

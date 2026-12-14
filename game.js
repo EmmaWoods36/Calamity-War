@@ -1651,7 +1651,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28-uat23';
+  const CW_BUILD = 'v1.28-uat24';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2441,33 +2441,86 @@
     return 'extreme';
   }
 
+  // v1.28 (Amber): Tournament mode is the Badge Trials bracket. Sixteen fighters; you play four best-of-3 rounds (Round of
+  // 16, Quarterfinal, Semifinal on the Terra ring; the Final in the dome). The other matches of each round are decided off
+  // screen (weighted by the fighters' stats) and the bracket screen shows the whole draw between your fights.
+  const TOUR_ROUNDS = ['Round of 16', 'Quarterfinal', 'Semifinal', 'Final'];
+  const TOUR_DIFF = ['easy', 'normal', 'hard', 'extreme'];
   function startTournamentMode() {
     const player = (state.selected && characters[state.selected] && !isLockedCharacter(state.selected)) ? state.selected : 'rai';
-    const stagePool = shuffled(stageOptions.map(s => s.id)).slice(0, 13);
-    while (stagePool.length < 13) stagePool.push(randomStage());
-    const enemyPool = shuffled(playableCharacters().filter(id => id !== player));
-    state.tournament = { index: 0, player, stagePool, enemyPool };
-    startTournamentFight();
+    const others = shuffled(playableCharacters().filter(id => id !== player && id !== 'kekkushin'));
+    const field = [player, ...others.slice(0, 15)];
+    while (field.length < 16) field.push(others[field.length % Math.max(1, others.length)] || 'kekkushin');
+    const draw = shuffled(field.slice(1)); draw.splice(Math.floor(Math.random() * 8) * 2, 0, player);   // the player lands in a random first-round pair
+    state.tournament = { format: 'bracket', player, rounds: [draw], index: 0, total: TOUR_ROUNDS.length, results: [] };
+    showTournamentBracket();
+  }
+  const tourPower = id => { const c = characters[id] || {}; const st = c.stats || [60, 60, 60, 60, 60]; return st.reduce((a, b) => a + b, 0) + (c.hp || 100) * .3; };
+  // decide every match of the current round except the player's (the player's result arrives from the fight)
+  function tourAdvance(playerWon) {
+    const t = state.tournament, cur = t.rounds[t.index], next = [];
+    for (let i = 0; i < cur.length; i += 2) {
+      const a = cur[i], b = cur[i + 1];
+      if (a === t.player || b === t.player) { next.push(playerWon ? t.player : (a === t.player ? b : a)); continue; }
+      const pa = tourPower(a), pb = tourPower(b); next.push(Math.random() < pa / (pa + pb) ? a : b);
+    }
+    t.rounds.push(next); t.index += 1;
+  }
+  function tourOpponent() { const t = state.tournament, cur = t.rounds[t.index] || [], i = cur.indexOf(t.player); return i < 0 ? null : cur[i ^ 1]; }
+  function showTournamentBracket(msg) {
+    const t = state.tournament; if (!t) return;
+    let el = document.getElementById('tourBracket');
+    if (!el) { el = document.createElement('div'); el.id = 'tourBracket'; document.body.appendChild(el); }
+    const nm = id => (characters[id] || {}).name || id, cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return `./assets/cutouts/${k}.webp`; };
+    const champion = t.index >= t.total ? t.rounds[t.total][0] : null, opp = champion ? null : tourOpponent();
+    const col = (r, list) => `<div class="tb-col"><h4>${TOUR_ROUNDS[r] || 'Champion'}</h4>${(list || []).map((id, i) => {
+      const lost = t.rounds[r + 1] && !t.rounds[r + 1].includes(id), you = id === t.player;
+      return `${i % 2 === 0 && r < 4 ? '<div class="tb-pair">' : ''}<div class="tb-slot${you ? ' you' : ''}${lost ? ' out' : ''}"><img src="${cut(id)}" alt="" onerror="this.style.visibility='hidden'"><span>${nm(id)}</span></div>${i % 2 === 1 && r < 4 ? '</div>' : ''}`; }).join('')}</div>`;
+    const cols = [0, 1, 2, 3].map(r => col(r, t.rounds[r] || Array(16 >> r).fill(null).map(() => '?'))).join('') + col(4, t.rounds[4]);
+    el.innerHTML = `<style>
+      #tourBracket{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 20%,#2a1450 0%,#0c0816 70%);color:#f4ecff;font-family:inherit;display:flex;flex-direction:column;align-items:center;padding:22px 18px;overflow:auto}
+      #tourBracket h2{margin:0;letter-spacing:.12em;font-size:clamp(20px,3vw,32px);color:#e8c25a}
+      #tourBracket .sub{opacity:.8;margin:2px 0 8px;font-size:14px}
+      #tourBracket .tb-grid{display:flex;gap:14px;align-items:stretch;justify-content:center;width:100%;max-width:1200px}
+      #tourBracket .tb-col{display:flex;flex-direction:column;justify-content:space-around;gap:6px;flex:1;min-width:0}
+      #tourBracket .tb-col h4{margin:0 0 4px;text-align:center;font-size:12px;letter-spacing:.16em;color:#c8a0ff;text-transform:uppercase}
+      #tourBracket .tb-pair{display:flex;flex-direction:column;gap:2px;padding:2px 4px;border-left:2px solid rgba(200,160,255,.35);border-radius:4px}
+      #tourBracket .tb-slot{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;height:22px;overflow:hidden}
+      #tourBracket .tb-slot img{width:19px;height:19px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#1a1028}
+      #tourBracket .tb-slot span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #tourBracket .tb-slot.you{border-color:#e8c25a;background:rgba(232,194,90,.18)}
+      #tourBracket .tb-slot.out{opacity:.38;filter:grayscale(.8)}
+      #tourBracket .next{margin-top:10px;display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.35);border:1px solid rgba(232,194,90,.5);border-radius:12px;padding:10px 18px}
+      #tourBracket button{font:inherit;font-weight:700;letter-spacing:.08em;padding:10px 22px;border-radius:8px;border:0;background:linear-gradient(180deg,#e8c25a,#b8902a);color:#1a1028;cursor:pointer}
+      #tourBracket button.ghost{background:transparent;color:#f4ecff;border:1px solid rgba(255,255,255,.35)}
+      @media (max-width:720px){#tourBracket .tb-slot span{display:none}}
+    </style>
+    <h2>BADGE TRIALS · TOURNAMENT</h2>
+    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')}`)}</div>
+    <div class="tb-grid">${cols}</div>
+    <div class="next">${champion ? `<b>${nm(champion)} wins the Badge Trials.</b>` : `<span>Next: <b>${nm(t.player)}</b> vs <b>${nm(opp)}</b> · ${t.index === t.total - 1 ? 'Badge Trials Final Arena' : 'Badge Trials Tournament Stage'}</span>`}
+      ${champion ? '' : '<button type="button" data-tb="go">FIGHT</button>'}<button type="button" class="ghost" data-tb="quit">${champion ? 'Main Menu' : 'Quit'}</button></div>`;
+    const close = () => { el.remove(); removeEventListener('keydown', key); };
+    const go = () => { close(); startTournamentFight(); }, quit = () => { close(); state.tournament = null; showScreen('main'); };
+    const key = e => { if (e.key === 'Enter' || e.key === 'j' || e.key === 'J') { e.preventDefault(); champion ? quit() : go(); } else if (e.key === 'Escape') quit(); };
+    addEventListener('keydown', key);
+    el.querySelector('[data-tb="go"]')?.addEventListener('click', go); el.querySelector('[data-tb="quit"]').addEventListener('click', quit);
   }
 
   function startTournamentFight() {
     const t = state.tournament;
-    if (!t) return startTournamentMode();
-    if (t.index >= 13) {
-      flashSmall('Tournament cleared. Champion of the 13-stage run.');
-      showScreen('main');
-      return;
-    }
-    const enemy = t.enemyPool[t.index % t.enemyPool.length] || randomCharacter(t.player);
-    const stage = t.stagePool[t.index] || randomStage();
-    state.cpuDifficulty = tournamentDifficultyFor(t.index);
+    if (!t || t.format !== 'bracket') return startTournamentMode();
+    if (t.index >= t.total) return showTournamentBracket();
+    const enemy = tourOpponent() || randomCharacter(t.player);
+    const stage = t.index === t.total - 1 ? 'finalArena' : 'badgeTrials';
+    state.cpuDifficulty = TOUR_DIFF[t.index] || 'normal';
     startFight({
       player: t.player,
       enemy,
       stage,
-      title: `Tournament Stage ${t.index + 1}/13: ${characters[t.player].name} vs ${characters[enemy].name}`,
-      chapter: `TOURNAMENT ${t.index + 1}/13`,
-      intro: `Arcade ladder fight. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance.`
+      title: `Badge Trials ${TOUR_ROUNDS[t.index]}: ${characters[t.player].name} vs ${characters[enemy].name}`,
+      chapter: `BADGE TRIALS · ${TOUR_ROUNDS[t.index].toUpperCase()}`,
+      intro: `Badge Trials tournament. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance.`
     }, 'tournament');
   }
 
@@ -5140,9 +5193,11 @@
       if (p1Won) {
         setTimeout(() => {
           if (!state.tournament) return showScreen('main');
-          state.tournament.index += 1;
-          if (state.tournament.index >= 13) { flashSmall('TOURNAMENT CLEARED — 13 stages conquered.'); showScreen('main'); window.CWBoards && window.CWBoards.record('tournament', { score: 13, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n: 13 })}` }); }
-          else startTournamentFight();
+          if (window.CW3D) window.CW3D.stop();
+          tourAdvance(true);
+          const T = state.tournament;
+          if (T.index >= T.total) { window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · Badge Trials champion` }); showTournamentBracket(); }
+          else showTournamentBracket(`${TOUR_ROUNDS[T.index - 1]} won. On to the ${TOUR_ROUNDS[T.index]}.`);
         }, 1600);
       } else {
         setTimeout(() => { showBattleMatchPopup('YOU LOSE'); const n = (state.tournament && state.tournament.index) || 0; if (window.CWBoards && n > 0) window.CWBoards.record('tournament', { score: n, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n })}` }); }, 900);
@@ -5641,13 +5696,8 @@
         flashMessage(`YOU WIN!\nTournament stage cleared.`, 1600);
         setTimeout(() => {
           if (!state.tournament) return showScreen('main');
-          state.tournament.index += 1;
-          if (state.tournament.index >= 13) {
-            flashMessage('TOURNAMENT CLEARED\n13 stages conquered.', 2200);
-            setTimeout(() => showScreen('main'), 2300);
-          } else {
-            startTournamentFight();
-          }
+          tourAdvance(true);   // v1.28 Badge Trials bracket (classic engine path)
+          stopFight(); showTournamentBracket();
         }, 1700);
       } else {
         showCenterSplash('YOU LOSE!', 1800);
@@ -5938,6 +5988,8 @@
   // Small API for add-on modules (engine3d/online.js)
   window.CWGame = {
     showScreen, characters, roster, stageOptions, assets, selectCardSrc, state,
+    // v1.28 QA: the Badge Trials bracket (start, the bracket screen, and an off-screen result for the player's match)
+    tour: { start: id => { if (id) state.selected = id; startTournamentMode(); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
     registerScreen: (name, el) => { screens[name] = el; },
     playable: () => playableCharacters(),
     isLocked: id => isLockedCharacter(id),

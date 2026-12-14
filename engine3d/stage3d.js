@@ -225,7 +225,8 @@ function arenaEmblemCanvas() {   // gold rings and an eight-point compass star a
   for (const [r, w] of [[.96, 10], [.9, 4], [.62, 8], [.56, 3], [.2, 6]]) { g.lineWidth = w; g.beginPath(); g.arc(h, h, r * h, 0, Math.PI * 2); g.stroke(); }
   g.fillStyle = gold;
   const star = (n, R, r, rot) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r : R; g.lineTo(h + Math.cos(a) * rr, h + Math.sin(a) * rr); } g.closePath(); g.fill(); };
-  g.globalAlpha = .55; star(8, h * .54, h * .09, -Math.PI / 2 + Math.PI / 8); g.globalAlpha = .95; star(4, h * .86, h * .08, -Math.PI / 2);
+  // v1.28 closer to Aaron's art: a smaller emblem inside the rings (the giant four-point star swallowed the whole floor)
+  g.globalAlpha = .3; star(8, h * .4, h * .07, -Math.PI / 2 + Math.PI / 8); g.globalAlpha = .9; star(4, h * .46, h * .06, -Math.PI / 2);
   g.fillStyle = '#2a1d4a'; g.beginPath(); g.arc(h, h, h * .12, 0, Math.PI * 2); g.fill();
   g.strokeStyle = gold; g.lineWidth = 5; g.beginPath(); g.arc(h, h, h * .12, 0, Math.PI * 2); g.stroke();
   for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; g.lineWidth = i % 4 ? 2 : 4; g.beginPath(); g.moveTo(h + Math.cos(a) * h * .9, h + Math.sin(a) * h * .9); g.lineTo(h + Math.cos(a) * h * (i % 4 ? .87 : .83), h + Math.sin(a) * h * (i % 4 ? .87 : .83)); g.stroke(); }
@@ -577,8 +578,9 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       for (const y of [.08, 1.12 + (biome.raised || 0)]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R - .09, .035, 6, 160), glowMat); t.rotation.x = Math.PI / 2; t.position.y = y; group.add(t); }
       const floorGlow = new THREE.Mesh(new THREE.RingGeometry(R - .4, R - .12, 160), new THREE.MeshBasicMaterial({ color: '#8a3aff', transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .015; group.add(floorGlow);
-      around(8, 19, 20, 0).forEach(([x, z], i) => banner(x, z, 9, i % 2 ? '#4a1e8a' : '#2e1460'));
-      around(6, 15, 15, 0).forEach(([x, z], i) => lantern(x, z, 4.2, '#c89aff', i % 2 === 0));
+      // v1.28: no pole banners or stone lanterns on the hall floor - the dome's banners hang in the backdrop, and the lanterns
+      // read as white boxes in front of the crowd. Purple uplights along the barrier instead.
+      around(8, R + .6, R + .6, 0).forEach(([x, z]) => { const l = new THREE.PointLight('#a050ff', 6, 9, 1.8); l.position.set(x, .4, z); group.add(l); });
       if (biome.raised) group.children.slice(nBefore).forEach(o => { if (o.isLight && o.parent !== group) return; o.position.y -= biome.raised; });
       // v1.28 (Amber): the big screen over the ring shows the fight live, so the crowd watches the real match. The screen is
       // part of Aaron's backdrop painting (it wraps the arena three times), so a curved panel sits exactly over each painted
