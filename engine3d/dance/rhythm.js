@@ -21,6 +21,7 @@ import { PropSet } from '../props3d.js';
 import { pixelRatioFor, applyShadows, sportsTier, kitQualityFor } from '../perf.js';
 import { setKitQuality } from '../stagekit.js';
 import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sports/common.js';
+import { applyClearance } from './clearance.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
 
@@ -286,6 +287,7 @@ function poseDancer(p, dt) {
     if (c && !c.C.loop) { const r0 = c.C.range ? c.C.range[0] : 0, r1 = c.C.range ? Math.min(c.clip.duration, c.C.range[1]) : c.clip.duration;
       if (p.anim.clock >= (r1 - r0) - .25) playRandom(p); } }
   if (p.fold > .02) foldArms(a, p.fold);
+  if (dancing && p.cur) applyClearance(a.model, p.id, p.cur);   // v1.28.5 per-take forearm clearance (Michelle, Hip-Hop 3)
   stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
 }
 // "Stop dancing and fold their arms" - two-bone IK puts each hand on the opposite upper arm, elbows out, over the idle

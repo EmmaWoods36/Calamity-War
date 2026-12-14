@@ -18,6 +18,7 @@ import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
 import { PropSet } from '../props3d.js';
 import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sports/common.js';
+import { applyClearance } from './clearance.js';
 
 // the catalogue: [clip, label, group]. Groups are just for the picker.
 const DANCES = [
@@ -164,6 +165,7 @@ function frame(dt, draw) {
         // a take ends: Auto mix moves on to another dance, otherwise the same take loops (crossfading its end into its start)
         if (c.dur && c.el >= c.dur - .2) { if (c.autoMix) playRandom(); else play(c.cur); }
       }
+      if (c.cur) applyClearance(a.model, a.id, c.cur);   // v1.28.5 per-take forearm clearance (Michelle, Hip-Hop 3)
       stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
     } else updateGLB(a.model);
   }
