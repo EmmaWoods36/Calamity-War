@@ -2167,7 +2167,27 @@ function render(dt) {
   if (stage.fadeOccluders) stage.fadeOccluders(camera.position, ctx.camLook, dt);
   hud.update(sim);
   bloom.strength = .65 + (sim.beams[0] || sim.beams[1] ? .6 : 0) + (sim.superFreeze > 0 ? .4 : 0);
+  updateJumbotron(dt);
   composer.render(dt);
+}
+
+// v1.28 (Amber): the Badge Trials final's big screen carries the live fight. A broadcast camera beside the fighters renders
+// into the screen's texture at low resolution, every other frame (every fourth on the lightest settings), never on Potato.
+const _jc = new THREE.PerspectiveCamera(30, 16 / 9, .1, 200), _jm = new THREE.Vector3(), _jp = new THREE.Vector3();
+function updateJumbotron(dt) {
+  const J = ctx.stage && ctx.stage.jumbo; if (!J) return;
+  const t = perfTier();   // 0 ultra .. 4 potato
+  J.n = (J.n || 0) + 1; if (t >= 4 || J.n % (t >= 3 ? 4 : 2)) return;
+  const a = ctx.sim.f(0), b = ctx.sim.f(1);
+  _jm.set((a.x + b.x) / 2, 0, (a.z + b.z) / 2);
+  let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  const side = J.side || (J.side = 1), dist = 3.4 + L * .75;
+  J.sway = (J.sway || 0) + dt * .25;
+  _jp.set(_jm.x - dz * dist * side + dx * Math.sin(J.sway) * 1.2, 1.7 + Math.max(a.y, b.y) * .5, _jm.z + dx * dist * side + dz * Math.sin(J.sway) * 1.2);
+  _jc.position.copy(_jp); _jc.lookAt(_jm.x, 1.05 + Math.max(a.y, b.y) * .5, _jm.z);
+  const prev = renderer.getRenderTarget(); J.group.visible = false;
+  renderer.setRenderTarget(J.rt); renderer.render(ctx.scene, _jc); renderer.setRenderTarget(prev);
+  J.group.visible = true;
 }
 
 // ---------------------------------------------------------------------------

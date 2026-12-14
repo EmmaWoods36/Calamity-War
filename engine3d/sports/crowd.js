@@ -87,7 +87,7 @@ export function makeCrowd(scene, seats, opts = {}) {
   const M = {}; for (const k in P) { const [g, per, r] = P[k]; const m = new THREE.InstancedMesh(g, mat(r), n * per); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; group.add(m); M[k] = m; }
   const c = new THREE.Color(), pick = (a, i, k) => a[(i * k + (i >> 3)) % a.length];
   const fans = fansSeats.map((s, i) => {
-    const shirt = pick(SHIRTS, i, 7), pants = pick(PANTS, i, 5), skin = pick(SKIN, i, 3), hair = pick(HAIR, i, 11), shoes = pick(SHOES, i, 13);
+    const shirt = pick(SHIRTS, i, 7), pants = pick(PANTS, i, 5), skin = pick(SKIN, i, 3), hair = pick(opts.hair || HAIR, i, 11), shoes = pick(SHOES, i, 13);
     const r10 = (i * 17 + 3) % 20, style = r10 < 3 ? 'afro' : r10 < 5 ? 'bald' : r10 < 9 ? 'long' : r10 < 12 ? 'pony' : 'cap', face = (i * 7 + (i >> 2)) % NFACES, longSleeve = (i * 7) % 10 < 4, size = .92 + ((i * 29) % 17) / 100;
     const set = (k, j, col) => M[k].setColorAt(j, c.set(col));
     set('pelvis', i, pants); set('torso', i, shirt); set('neck', i, skin); set('head', i, skin); set('hair', i, hair); set('afro', i, hair); set('long', i, hair); set('pony', i, hair); set('ear', i * 2, skin); set('ear', i * 2 + 1, skin);
@@ -204,7 +204,9 @@ export function makeCrowd(scene, seats, opts = {}) {
     FM.forEach(fm => fm.instanceMatrix.needsUpdate = true);
   }
   function knockTick(dt) { for (const f of fans) { if (f.knT > 0) { f.knT -= dt; f.kd = (f.kd || 0) + (1.25 - (f.kd || 0)) * Math.min(1, dt * 14); } else if (f.kd) { f.kd = Math.max(0, f.kd - dt * .9); } } }
-  function update(dt) { knockTick(dt); if (MC.data) updateMocap(dt); else updateProc(dt); }
+  // opts.stride: a big stadium crowd (Badge Trials) poses every Nth frame with the time it missed, so ~400 fans stay cheap
+  const ST = Math.max(1, opts.stride | 0 || 1); let stF = 0, stAcc = 0;
+  function update(dt) { knockTick(dt); if (ST > 1) { stAcc += dt; if (++stF % ST) return; dt = stAcc; stAcc = 0; } if (MC.data) updateMocap(dt); else updateProc(dt); }
   // fans within r of a point (world) are knocked back; returns how many went down. The rest of the section gasps.
   function bonk(at, r = 1.1, len = 3.2) {
     let n = 0; for (const f of fans) { const d = Math.hypot(f.x - at.x, f.y + .55 - at.y, f.z - at.z); if (d < r) { if (!(f.knT > 0)) n++; f.knT = len * (.8 + Math.random() * .5); f.hold = 0; } }

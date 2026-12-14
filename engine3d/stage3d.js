@@ -11,6 +11,7 @@
 //  • an unknown stage id gets an explicit, logged generic arena instead of silently recycling one
 import * as THREE from 'three';
 import { buildKit } from './stagekit.js';
+import { makeCrowd } from './sports/crowd.js';   // v1.28 Badge Trials stands: the Sports audience
 
 export const ARENA_R = 9;
 const TOURNEY_HALF = ARENA_R + 1.4, TOURNEY_H = 1.7;   // Badge Trials ring: half-width and height of the raised platform
@@ -549,7 +550,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
     hall() { wallRing(22, 12); around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
     arena() {
       // Badge Trials final: gold emblem on the competition floor, a glowing purple barrier ring, banners and spotlights
-      const em = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + .6, 96), new THREE.MeshStandardMaterial({ map: tex(arenaEmblemCanvas()), transparent: true, depthWrite: false, roughness: .3, metalness: .5, emissive: '#5a3a10', emissiveIntensity: .35 }));
+      const em = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + .6, 96), new THREE.MeshStandardMaterial({ map: tex(arenaEmblemCanvas()), transparent: true, depthWrite: false, roughness: .3, metalness: .5, emissive: '#6a2ac0', emissiveIntensity: .45 }));   // v1.28 purple glow, as in Aaron's art
       em.material.emissiveMap = em.material.map; em.rotation.x = -Math.PI / 2; em.position.y = .012; em.receiveShadow = true; em.renderOrder = 2; group.add(em);
       const nBefore = group.children.length;   // props added below (outside the ring) drop to the hall floor
       const R = ARENA_R + 3.2, n = 36, panelMat = new THREE.MeshStandardMaterial({ color: '#1c1630', roughness: .35, metalness: .6 });
@@ -566,6 +567,24 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       around(8, 19, 20, 0).forEach(([x, z], i) => banner(x, z, 9, i % 2 ? '#4a1e8a' : '#2e1460'));
       around(6, 15, 15, 0).forEach(([x, z], i) => lantern(x, z, 4.2, '#c89aff', i % 2 === 0));
       if (biome.raised) group.children.slice(nBefore).forEach(o => { if (o.isLight && o.parent !== group) return; o.position.y -= biome.raised; });
+      // v1.28 (Amber): the big screen over the ring shows the fight live, so the crowd watches the real match. The screen is
+      // part of Aaron's backdrop painting (it wraps the arena three times), so a curved panel sits exactly over each painted
+      // picture and fight3d.js renders a broadcast camera into it (state.jumbo.rt).
+      {
+        const jg = new THREE.Group(); jg.name = 'jumbotron';
+        const rt = new THREE.WebGLRenderTarget(512, 256, { samples: 0 });
+        const map = rt.texture; map.repeat.set(-1, 1); map.offset.set(1, 0);   // seen from inside the cylinder
+        const mat = new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false, side: THREE.BackSide, color: new THREE.Color(1.05, 1.05, 1.05) });
+        // painted picture: u .373-.638 of each tile (31.8 deg of a 120 deg tile), v .609-.844 of the 74 m backdrop (y 18-35.5)
+        const R = 61.2, yB = -27 + .609 * 74, yT = -27 + .844 * 74, arc = THREE.MathUtils.degToRad(31.8);
+        for (const c of [1 / 6, 1 / 2, 5 / 6]) {
+          const th = c * Math.PI * 2;
+          const g = new THREE.CylinderGeometry(R, R, yT - yB, 24, 1, true, th - arc / 2, arc);
+          const m = new THREE.Mesh(g, mat); m.position.y = (yT + yB) / 2; m.renderOrder = -1; jg.add(m);
+        }
+        group.add(jg);
+        state.jumbo = { group: jg, rt, w: 512, h: 256 };
+      }
     },
     plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); curb(ARENA_R + .35); },
     academy() {
@@ -627,30 +646,24 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       // Badge Trials banners in blue and gold, and lanterns between them
       around(10, 18, 18.5, 0).forEach(([x, z], i) => low(banner(x, z, 8.5, i % 2 ? '#e8c25a' : '#2a4ab0')));
       around(6, 15, 15, 0).forEach(([x, z]) => low(lantern(x, z, 3.2, '#ffd48a', false)));
-      // tiered stands all round, out beyond the camera, with a crowd that bounces as it cheers
+      // tiered stands all round, out beyond the camera
+      // v1.28 (Amber: the spectators should look like the Sports audience, only more of them, with all kinds of hair): the
+      // same seated humanoid fans with anime faces and mocap reactions as Calamity Sports, on the four tiers, posed every
+      // other frame. Hair colours run from natural to anime (purple, teal, red, white, pink, blonde).
       const tierMat = new THREE.MeshStandardMaterial({ color: '#6a6070', roughness: .9 });
-      const crowdCols = ['#c8463a', '#3a64c8', '#e8c25a', '#e8e0d0', '#3a9a6a', '#8a4ab0', '#d87a3a', '#2a2a34'];
+      const seats = [];
       for (let t = 0; t < 4; t++) {
-        const r = 28 + t * 2.2, y = -D + .9 + t * 1.25, n = Math.round(2 * Math.PI * r / 1.0);
+        const r = 28 + t * 2.2, y = -D + .9 + t * 1.25;
         const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.1, r + 1.1, .9 + t * 1.25 + .9, 72, 1, true), tierMat);
         tier.position.y = -D + (.9 + t * 1.25 + .9) / 2 - .9; tier.material.side = THREE.DoubleSide; group.add(tier);
         const seat = new THREE.Mesh(new THREE.RingGeometry(r - 1.1, r + 1.1, 72), tierMat); seat.rotation.x = -Math.PI / 2; seat.position.y = y; group.add(seat);
-        const body = new THREE.CapsuleGeometry(.26, .45, 3, 8); body.translate(0, .45, 0);
-        const crowd = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ roughness: .85 }), n);
-        // heads, in a spread of skin tones, so the stands read as people and not jelly beans
-        const headG = new THREE.SphereGeometry(.17, 10, 8); headG.translate(0, 1.12, 0);
-        const heads = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ roughness: .7 }), n);
-        const skins = ['#5a3a28', '#8a5a3a', '#c08a60', '#e0b490', '#f0cfb0', '#6e4630'];
-        const m = new THREE.Matrix4(), c = new THREE.Color();
-        for (let k = 0; k < n; k++) {
-          const a = (k / n) * Math.PI * 2 + (rng() - .5) * .02, rr = r + (rng() - .5) * .5, sc = .85 + rng() * .35;
-          m.makeScale(sc, sc, sc).setPosition(Math.cos(a) * rr, 0, Math.sin(a) * rr);
-          crowd.setMatrixAt(k, m); crowd.setColorAt(k, c.set(crowdCols[Math.floor(rng() * crowdCols.length)]).multiplyScalar(.55 + rng() * .3));
-          heads.setMatrixAt(k, m); heads.setColorAt(k, c.set(skins[Math.floor(rng() * skins.length)]));
-        }
-        const fans = new THREE.Group(); fans.add(crowd, heads); fans.position.y = y; group.add(fans);
-        state.animated.push({ type: 'cheer', obj: fans, y, ph: t * 1.7 });
+        const n = Math.round(2 * Math.PI * r / 1.35);
+        for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .37 + (rng() - .5) * .01, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2);
+          seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
       }
+      const ANIME_HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#5a3a1a', '#c8a060', '#e8dcc8', '#7a3ad8', '#2ab0b8', '#c8302c', '#f0f0f4', '#e870b0', '#e8c25a', '#3a64c8', '#1a1a2a', '#8a1a2a'];
+      const crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
+      state.crowd = crowd;
     },
     generic() {
       around(26, ARENA_R + 3, ARENA_R + 25, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
@@ -705,6 +718,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
 
   // per-frame: flames flicker, banners sway, chains swing, rocks float, torch lights breathe
   state.update = (dt, time) => {
+    if (state.crowd) state.crowd.update(dt);
     state.t += dt; const t = state.t;
     if (state.kit) state.kit.update(dt, time);
     for (const a of state.animated) {
@@ -730,7 +744,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       o.obj.traverse(m => { if (m.isMesh || m.isSprite) for (const mm of (Array.isArray(m.material) ? m.material : [m.material])) { mm.opacity = m.isSprite ? Math.max(0, (o.fade - .3) / .7) : o.fade; if (m.isMesh) mm.depthWrite = o.fade > .95; } });
     }
   };
-  state.dispose = () => { if (state.kit && state.kit.dispose) state.kit.dispose(); scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
+  state.dispose = () => { if (state.jumbo) state.jumbo.rt.dispose(); if (state.kit && state.kit.dispose) state.kit.dispose(); scene.remove(group); group.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
   return state;
 }
 
