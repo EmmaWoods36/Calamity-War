@@ -1954,9 +1954,10 @@ function updateModels(dt) {
       for (const h of rig.hairStrands) { h.pivot.rotation.x = h.rx + Math.min(.6, speed * .05) + (f.vy < -2 ? -.5 : f.vy > 2 ? .4 : 0) + Math.sin(time * 3 + h.len * 9) * .04 + (f.state === 'charge' || rig.floatHair ? -1.1 + (rig.floatHair ? Math.sin(time * 4 + h.len * 7) * .25 : 0) : 0); }
       // v1.28 (Amber: Akila's pole should extend, like the Power Pole): a move with "extend" shoots the pole out through its
       // startup, holds it through the hit and pulls it back in recovery; staff strikes without it stretch a little
-      if (rig.extendPole) { const mvE = f.state === 'attack' ? f.moves[f.move] : null; let want = 1;
+      if (rig.extendPole) { const mvE = f.state === 'attack' ? f.moves[f.move] : null; const held = f.hasBuff && f.hasBuff('powerPole') ? (f.kit?.poleHold || 2.6) : 1; let want = held;   // v1.28.6 Power Pole held out
         if (mvE && mvE.blade) { const fs = f.fs || [mvE.s, mvE.a, mvE.r], mf = f.mf || 0, X = mvE.extend || 1.25;
-          want = mf < fs[0] ? 1 + (X - 1) * Math.min(1, mf / Math.max(1, fs[0] * .6)) : mf < fs[0] + fs[1] + 4 ? X : 1 + (X - 1) * Math.max(0, 1 - (mf - fs[0] - fs[1] - 4) / Math.max(1, fs[2] * .5)); }
+          const Xh = held > 1 ? Math.max(X * (f.kit?.poleReach || 1), held) : X;   // held out: strikes shoot it further still, then back to the held length
+          want = mf < fs[0] ? held + (Xh - held) * Math.min(1, mf / Math.max(1, fs[0] * .6)) : mf < fs[0] + fs[1] + 4 ? Xh : held + (Xh - held) * Math.max(0, 1 - (mf - fs[0] - fs[1] - 4) / Math.max(1, fs[2] * .5)); }
         for (const w of rig.weapons) { const X = w.userData.ext;
           if (X) {   // Shun's staff: only the far shaft slides out (its own Extend clip); the grip and the rear cap stay put
             const e = Math.max(0, Math.min(4, (want - 1) / 1.4)); X.e += (e - X.e) * .5; X.action.time = Math.min(1, X.e) * X.dur; X.mixer.update(0);

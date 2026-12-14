@@ -271,6 +271,7 @@ export const KITS = {
     normals: { fwdLight: 'straightLead', qcfHeavy: 'sideKick' },
     supers: { l1: 'eightWinds', l2: 'masterFundamentals', l3: 'infiniteLesson', ult: 'durgasPole' },
     passive: { recovery: .72, spd: 1.06 },
+    poleReach: 1.6, poleHold: 2.6,   // v1.28.6 Power Pole (25 s after Crushing Pole): staff strikes reach 1.6x, the pole stays out (extend 2.6 = ~1.7 m)
     moves: {
       straightLead: S('Straight Lead', 'jab', 3, 3, 8, 40, 1.15, { hs: 16, push: .8, limb: 'handL', pow: .8, chain: { light: 'cross', heavy: 'roundhouse' } }),
       sideKick: S('Side Kick', 'frontkick', 8, 4, 16, 80, 1.65, { push: 4, eff: 'stagger', limb: 'ftR', pow: 1.3 }),
@@ -283,7 +284,7 @@ export const KITS = {
       vault: S('Vault', 'jump', 4, 20, 10, 0, 0, { cost: 10, leap: { vy: 8, speed: 8, over: true } }),
       fiveOpenings: R('Five Openings', 'jab', 25, 0, SCRIPT(4, 6, 24, 'kani', { dmg: 70, anim: 'frontkick' }, 'explosion', { kicks: true }), { s: 6, a: 10, r: 16, step: 8 }),
       whirlwindStaff: S('Whirlwind Staff', 'spinSlash', 8, 20, 16, 30, 1.6, { cost: 25, track: true, blade: true, limb: 'blade', multihit: { every: 6, count: 3 }, spin: 2, deflect: { radius: 2.2 } }),
-      crushingPole: S('Crushing Pole', 'overhead', 20, 5, 22, 140, 3.1, { cost: 25, h: 'over', push: 2, eff: 'trip', blade: true, limb: 'blade', pow: 1.9, vfx: 'explode', extend: 3.6 }),   /* v1.28.5 longer (Power Pole) */   // v1.28 (Amber): the pole EXTENDS (Shun's staff: 1.2 -> 2.1 m) - reach 1.7 -> 2.5
+      crushingPole: S('Crushing Pole', 'overhead', 20, 5, 22, 140, 3.1, { cost: 25, h: 'over', push: 2, eff: 'trip', blade: true, limb: 'blade', pow: 1.9, vfx: 'explode', extend: 3.6, polePower: 1500 }),   /* v1.28.5 longer; v1.28.6 also switches the Power Pole on for 25 s */   // v1.28 (Amber): the pole EXTENDS (Shun's staff: 1.2 -> 2.1 m) - reach 1.7 -> 2.5
       stopHit: C('Stop Hit', 'advance', 'stopHitStrike', { a: 30 }),
       stopHitStrike: S('Stop Hit', 'frontkick', 1, 5, 14, 130, 1.8, { push: 5, eff: 'blow', limb: 'ftR', pow: 1.9 }),
       eightWinds: R('Eight Winds', 'jab', 50, 1, SCRIPT(8, 5, 22, 'kani', { dmg: 100 }, 'explosion', { kicks: true, blade: true })),

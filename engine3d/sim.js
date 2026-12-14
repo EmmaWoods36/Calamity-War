@@ -721,6 +721,9 @@ export class Sim {
     if (m.oncePerRound) f.secondWindUsed = true;
     if (m.cooldown) f.cd[name] = m.cooldown;
     if (m.needGauge) f.g -= m.needGauge;
+    // v1.28.6 (Amber: Akila fights with the Power Pole held out for ~25 s, then it pulls back in): a move with polePower
+    // switches it on (and refreshes it); while it lasts every staff strike reaches poleReach times further
+    if (m.polePower) { this.addBuff(f, { id: 'powerPole', label: 'POWER POLE', dur: m.polePower }, false); this.emit({ t: 'announce', text: 'POWER POLE!', s: f.side, quiet: true }); }
     const M = f.M || this.mods(f);
     const as = m.super || m.beam ? 1 : (M.atkSpd || 1);   // v1.18 transformed fighters attack faster (supers keep their timing)
     const s = Math.max(1, Math.round((m.s + (m.super ? 0 : M.startup)) / as)), a = m.a, r = Math.max(2, Math.round(m.r * M.recovery / as));
@@ -994,7 +997,7 @@ export class Sim {
     const g = this.geom(f, o);
     const M = f.M || this.mods(f);
     if (g.along < -.2 && !m.behind) return null;
-    const reach = (m.reach || 1) * f.reachScale * M.reachMul * (f.transformT ? (f.tf?.reachMul || 1) : 1) + o.radius;
+    const reach = (m.reach || 1) * f.reachScale * M.reachMul * (f.transformT ? (f.tf?.reachMul || 1) : 1) * (m.blade && f.kit?.poleReach && f.hasBuff('powerPole') ? f.kit.poleReach : 1) + o.radius;
     const lat = (m.narrow ? .3 : m.track ? 1.0 : .42) + o.radius * .6;
     if (Math.abs(g.along) > reach || g.lat > lat) return null;
     if (Math.abs((f.y + f.H * .5) - (o.y + o.H * .5)) > 1.3 && !(o.state === 'launched')) return null;
