@@ -344,6 +344,12 @@ export class AnimGraph {
       this.base = this.set = setFor(id, this.arch, this.style);
       // transformed forms move like monsters (Aaron): the 'transformed' set (and an optional '<id>_transformed') sits on top
       const S = LIB.man.sets || {}; this.tfSet = { ...this.base, ...(S.transformed || {}), ...(S[id + '_transformed'] || {}) };
+      // v1.28 (Amber: "I thought you stopped doing this?" - the seated slide on a knockdown): clips load on first use, so the
+      // first knockdown of a match drew the procedural stand-in pose (half-seated, sliding) until the fall clip arrived.
+      // The reaction takes a fight always needs are fetched as soon as the set is known.
+      for (const k of ['idle', 'down', 'getup', 'ko', 'hit_high', 'hit_mid', 'hit_low', 'thrown', 'throw', 'guard', 'walk_forward', 'walk_back', 'dash', 'backdash', 'sidestep', 'victory', 'land']) {
+        const v = this.base && this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); }
+      }
     });
   }
   // v1.16 staged forms fight differently (Shun's UAT: Rai's base, Overflow Level 1 and Dark Impulse must read as three
@@ -481,6 +487,7 @@ export class AnimGraph {
     // v1.28 (Amber: "they should always be moving"): a take that is still downloading never freezes the body - dance modes
     // ask for the idle to keep playing until it lands (fights keep their procedural fallback)
     if (!c && this.pendingSrc && opts.idleWhileLoading && state !== 'idle') c = this.clipFor('idle', f);
+    const holdLast = !c && this.pendingSrc && /^(down|getup|ko)$/.test(state) && this.key;   // a fall still downloading: keep the last pose rather than the stand-in
     // v1.16 no foot skate: a walk clip that knows its own ground speed ("mps", m/s at 1x for a 1.78 m body) plays at the
     // fighter's real speed, scaled by height (a longer stride covers more ground per step)
     if (c && c.C.mps && /^(walk_forward|walk_back|sidestep)$/.test(state)) {
@@ -502,7 +509,7 @@ export class AnimGraph {
       if (c.C.root !== 'keep') { P.hipsOff.x = 0; P.hipsOff.z = 0; }
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
-    else P = poseFromRig(this.model, this.rigPose);
+    else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
     const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
     if (this.fade < 1 && this.from) { this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
     // the form's body layer eases in and out so a stance change never snaps
