@@ -124,7 +124,9 @@ export function devGLB(id) {
 // so Amber can review them in the real game before they replace the live models
 const MODELS_V2 = (() => { try { return new URLSearchParams(location.search).get('models') === 'v2' || localStorage.getItem('cw_models') === 'v2'; } catch (e) { return false; } })();
 const _v2 = new Map();
-const LOCS_REVIEW = (() => { try { const q = new URLSearchParams(location.search).get('locs'); if (q === '1') localStorage.setItem('cw_locs', '1'); if (q === '0') localStorage.removeItem('cw_locs'); return q === '1' || (q !== '0' && localStorage.getItem('cw_locs') === '1'); } catch (e) { return false; } })();
+// v1.28.11 the reviewed loc/braid models are the default (Shun's 'Michelle reviewed locs default' + Rikku/Shanti/Nico/Mani runtime
+// packs). ?locs=0 switches back to the previous models (remembered); ?locs=1 clears that.
+const LOCS_REVIEW = (() => { try { const q = new URLSearchParams(location.search).get('locs'); if (q === '0') localStorage.setItem('cw_locs', '0'); if (q === '1') localStorage.removeItem('cw_locs'); return q === '1' || (q !== '0' && localStorage.getItem('cw_locs') !== '0'); } catch (e) { return true; } })();
 const _locs = new Map();
 // v1.27.17 outfits: a model entry may carry "sports": "<id>/<id>_sports.glb" (Amber's sports fits). Calamity Sports calls
 // setOutfit('sports') while it runs; everywhere else uses the fighting outfit.

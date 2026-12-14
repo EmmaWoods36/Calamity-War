@@ -278,7 +278,7 @@ export function placeWhoops(a, camera, root) {
 
 // v1.28 hair / cloth physics outside fights (Dance Studio, Dance Battles): the same SecondaryRig and age-gated adapters the
 // fight renderer runs, built once per loaded model. Call after the body pose each frame.
-const _secF = { y: 0, state: 'stand' };
+const _secF = { y: 0, state: 'stand', poseDriven: true };
 export function stepSecondary(a, dt) {
   const G = a.model.userData.glb; if (!G || !G.g) return;
   if (!a.sec) { if (a.secPending) return; a.secPending = true;
@@ -293,7 +293,7 @@ export function stepSecondary(a, dt) {
 // keep unrelated cloth/body/legacy-hair behavior unchanged on the courts.
 export function stepCourtLocs(a, dt) {
   const G=a.model.userData.glb;
-  if (!G?.g || dt<=0) return;
+  if (!G?.g || dt<=0 || !['rikku','shanti','nico','mani'].includes(a.id)) return;   // v1.28.11 scoped like Shun's rebased runtime
   if (a._courtLocModel!==G) {
     a._courtLocModel=G; a._courtLocRig=null;
     let found=false; G.g.traverse(b=>{ if(b.isBone && /^SM_Hair_(?:TrueLoc_|MichelleStrand_)/i.test(b.name)) found=true; });
@@ -301,7 +301,7 @@ export function stepCourtLocs(a, dt) {
     physicsReady.then(()=>{
       if(a._courtLocModel!==G) return;
       const rig=new SecondaryRig(a.id,G.g,G.B,a.H);
-      if(rig.locMotion) a._courtLocRig=rig;
+      if(rig.fullReviewedLocs) a._courtLocRig=rig;
     });
   }
   if(a._courtLocRig){

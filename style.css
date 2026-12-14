@@ -4979,3 +4979,18 @@ button{font:inherit;cursor:pointer;color:var(--text)}
     overflow: hidden !important;
   }
 }
+
+/* v1.28.11 save prompt + autosave card */
+.save-slot-card.autosave-card { border-color: #f2c14e; box-shadow: 0 0 0 1px rgba(242,193,78,.45) inset; }
+.cw-save-prompt { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(5,4,12,.78); }
+.cw-save-box { width: min(620px, 92vw); padding: 26px 28px; border-radius: 14px; background: linear-gradient(160deg, #1c1630, #0d0b16); border: 1px solid rgba(242,193,78,.55); color: #f4efe2; text-align: center; font-family: inherit; }
+.cw-save-box h2 { margin: 6px 0 4px; font-size: 1.7rem; letter-spacing: .04em; }
+.cw-save-box p { margin: 0 0 16px; opacity: .8; }
+.cw-save-box em { display: block; margin-top: 12px; font-size: .82rem; opacity: .65; }
+.cw-save-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; }
+.cw-save-slots button, .cw-save-row button { cursor: pointer; padding: 10px 8px; border-radius: 9px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: inherit; font: inherit; }
+.cw-save-slots button:hover, .cw-save-row button:hover { background: rgba(242,193,78,.22); border-color: #f2c14e; }
+.cw-save-slots b { display: block; font-size: .8rem; letter-spacing: .12em; color: #f2c14e; }
+.cw-save-slots span { display: block; font-size: .78rem; opacity: .85; margin-top: 3px; }
+.cw-save-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.save-slot-card h2 { overflow-wrap: anywhere; hyphens: auto; }   /* v1.28.12 long mission titles (TRANSFORMATION) stayed inside the card */

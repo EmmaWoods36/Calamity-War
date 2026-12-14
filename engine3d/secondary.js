@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { createFullLocMotion } from './fullLocMotion.js';
 import { createMichelleLocInertia } from './michelleLocInertia.js';
+const REVIEWED_LOC_IDS = new Set(['rikku', 'shanti', 'nico', 'mani']);
 
 // --- age gate ------------------------------------------------------------------------------------
 // Confirmed by Amber 2026-12-11: "Semuda, Baburu, Esther are all adult women"; Mahje is canonically 32. Everyone else waits for Aaron.
@@ -113,7 +114,10 @@ export class SecondaryRig {
     // v1.28 Shun's rebuilt per-loc ponytail (Semuda's ponytail outfit): only the reconstructed locks and the three face-framing
     // strands move. The older hair bones stay in the file for bind compatibility, not motion - running all 124 at the generic
     // authored tune stacked their swings (Amber: "her hair is looking a little crazy"). Tunes from his semudaLocMotion.js.
-    this.locMotion = createMichelleLocInertia(id,B,this.joints,H) || createFullLocMotion(id,B,this.joints,H,root);
+    // v1.28.11 Shun's rebased runtime: Michelle keeps her dedicated solver; the full-strand controller runs only for the four
+    // reviewed fighters (Rikku, Shanti, Nico, Mani). Anyone else - or a partly weighted rig - never runs it.
+    this.locMotion = createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
+    if (!this.locMotion && REVIEWED_LOC_IDS.has(id)) { this.locMotion = createFullLocMotion(id,B,this.joints,H,root); this.fullReviewedLocs = !!this.locMotion; }
     if(!this.locMotion) { this.joints=this.joints.filter(j=>!/^SM_Hair_TrueLoc_/i.test(j.bone.name)); this.found.hair=this.joints.filter(j=>j.kind==='hair').length; }
     const PONY = /^SM_Hair_Pony_Full_Loc(\d{2})_(\d{2})$/i, FRONT = /^SM_Hair_Pony_Front_(Sweep_Left|Slim_Left|Temple_Right)_(\d{2})$/i;
     if (!this.locMotion && this.joints.some(j => j.kind === 'hair' && PONY.test(j.bone.name))) {

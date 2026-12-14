@@ -1633,7 +1633,27 @@
     }
   }
 
+  // v1.28.11 Aaron lost a hard-won fight by going to the menu without saving: every story win now autosaves (an Autosave
+  // card on Load Game, plus the slot you last saved to or loaded from), and leaving the story for the menu with unsaved
+  // progress asks which slot to save to.
+  const AUTO_SAVE_KEY = 'calamityWarStoryAuto';
+  function storySavePayload() {
+    const item = story[state.storyIndex] || story[0];
+    return {
+      version: '0.22', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
+    };
+  }
+  function storyProgressMade() {   // call right after state.storyIndex moves forward on a win
+    const payload = storySavePayload();
+    safeStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(payload));
+    if (state.activeSaveSlot) { safeStorage.setItem(saveSlotKey(state.activeSaveSlot), JSON.stringify(payload)); state.storyDirty = false; flashSmall(`Progress saved · Slot ${state.activeSaveSlot}`); }
+    else { state.storyDirty = true; flashSmall('Progress autosaved'); }
+  }
+  function readAutoSave() { try { const raw = safeStorage.getItem(AUTO_SAVE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
+
   function writeSaveSlot(slot) {
+    state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
       version: '0.22',   // 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
@@ -1656,7 +1676,8 @@
   }
 
   function loadSaveSlot(slot) {
-    const data = readSaveSlot(slot);
+    const data = slot === 'auto' ? readAutoSave() : readSaveSlot(slot);
+    if (data) { if (slot !== 'auto') state.activeSaveSlot = slot; state.storyDirty = false; }
     if (!data) {
       flashSmall(`Slot ${slot} is empty.`);
       return;
@@ -1682,6 +1703,15 @@
     const grid = document.getElementById('saveSlotGrid');
     if (!grid) return;
     grid.innerHTML = '';
+    const auto = readAutoSave();
+    if (auto) {
+      const card = document.createElement('article');
+      card.className = 'save-slot-card filled autosave-card';
+      card.innerHTML = `<div class="slot-tag">AUTOSAVE</div><h2>${auto.title}</h2><p>${auto.chapter || 'STORY MODE'} · ${String(auto.storyDifficulty || 'normal').toUpperCase()}</p>
+        <em>Saved ${formatSaveDate(auto.savedAt)} · after your last story win</em><div class="slot-actions"><button type="button" data-load-auto="1">Load</button></div>`;
+      grid.appendChild(card);
+      card.querySelector('[data-load-auto]').addEventListener('click', () => loadSaveSlot('auto'));
+    }
     for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) {
       const data = readSaveSlot(slot);
       const card = document.createElement('article');
@@ -1723,10 +1753,11 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.11';
+  const CW_BUILD = 'v1.28.12';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
+    if (name === 'main' && state.storyDirty && !state._savePromptOpen && ['story', 'fight', 'gameOver', 'basketball', 'mission', 'storySetup'].includes(state.screen)) { askSaveBeforeMenu(); return; }
     document.body.classList.toggle('cw-show-build', name === 'main' || name === 'options');
     if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
     if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
@@ -1743,6 +1774,22 @@
     }
     applyLanguage();
     updateMusicForScreen(name);
+  }
+
+  // v1.28.11 'Save your progress?' when leaving the story for the menu with progress that isn't in a slot yet
+  function askSaveBeforeMenu() {
+    state._savePromptOpen = true;
+    if (window.CW3D && window.CW3D.running) window.CW3D.stop();
+    const wrap = document.createElement('div'); wrap.className = 'cw-save-prompt';
+    const p = storySavePayload();
+    let html = `<div class="cw-save-box"><div class="kicker">STORY MODE</div><h2>Save your progress?</h2><p>${p.chapter} · ${p.title}</p><div class="cw-save-slots">`;
+    for (let slot = 1; slot <= MAX_SAVE_SLOTS; slot++) { const d = readSaveSlot(slot); html += `<button type="button" data-slot="${slot}"><b>SLOT ${slot}</b><span>${d ? d.title : 'Empty'}</span></button>`; }
+    html += `</div><div class="cw-save-row"><button type="button" data-skip="1">Leave without saving</button><button type="button" data-stay="1">Keep playing</button></div><em>Your last win is also in the Autosave on Load Game.</em></div>`;
+    wrap.innerHTML = html; document.body.appendChild(wrap);
+    const close = () => { wrap.remove(); state._savePromptOpen = false; };
+    wrap.querySelectorAll('[data-slot]').forEach(b => b.addEventListener('click', () => { writeSaveSlot(Number(b.dataset.slot)); close(); showScreen('main'); }));
+    wrap.querySelector('[data-skip]').addEventListener('click', () => { state.storyDirty = false; close(); showScreen('main'); });
+    wrap.querySelector('[data-stay]').addEventListener('click', () => { close(); openStory(Math.max(0, state.storyIndex || 0)); });
   }
 
   // Game Over menu: the art is the screen (its painted GAME OVER / title stay); the three buttons sit in its empty frames
@@ -1847,7 +1894,7 @@
       if (state.screen !== 'basketball') return;
       m.start(root, { p1: item.p1 || SP.p1, p2: item.p2 || SP.p2, colors: ['red', 'blue'], powers: true, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onResult: r => { won = r.score[0] > r.score[1]; if (won) recordSportsWin(item.sport); },
-        onExit: () => { m.stop(); state.basketball = null; if (won) { state.storyIndex = story.indexOf(item) + 1; openStory(state.storyIndex); } else openStory(story.indexOf(item)); } });
+        onExit: () => { m.stop(); state.basketball = null; if (won) { state.storyIndex = story.indexOf(item) + 1; storyProgressMade(); openStory(state.storyIndex); } else openStory(story.indexOf(item)); } });
       state.basketball = m;
     }).catch(err => { console.error('[story sports]', err); openStory(story.indexOf(item)); });
   }
@@ -5320,7 +5367,7 @@
         const it = o.item || {};
         // v1.28 Mission 00: some fights continue the story whether you win or lose (Adrian saves you if you lose)
         if (p1Won) for (const id of new Set(o.p1Ids || [])) if (id !== 'adrian' && id !== 'malachai') unlockTf(id, 'STORY');   // v1.28 Aaron: story unlocks transformations
-        if (p1Won || it.loseContinues) { state.storyBranch = p1Won ? 'win' : 'lose'; state.storyIndex += 1; openStory(state.storyIndex); }
+        if (p1Won || it.loseContinues) { state.storyBranch = p1Won ? 'win' : 'lose'; state.storyIndex += 1; storyProgressMade(); openStory(state.storyIndex); }
         else showStoryGameOver();
       }, 1400);
       return;
@@ -5966,7 +6013,7 @@
           if (f.mode === 'story') {
             if (p1Won) {
               flashMessage(`TIME!\n${f.team1[0].name}'S TEAM WINS\nContinuing story...`, 1800);
-              setTimeout(() => { state.storyIndex += 1; openStory(state.storyIndex); }, 1900);
+              setTimeout(() => { state.storyIndex += 1; storyProgressMade(); openStory(state.storyIndex); }, 1900);
             } else {
               showStoryGameOver();
             }
@@ -6004,7 +6051,7 @@
             const p1Won = livingTeamCount(f.team2) <= 0;
             if (p1Won) {
               flashMessage(`${f.team1[0].name}'S TEAM WINS\n${isStory ? 'Continuing story...' : 'Press R to rematch or ESC for menu'}`, 1800);
-              if (isStory) setTimeout(() => { state.storyIndex += 1; openStory(state.storyIndex); }, 1900);
+              if (isStory) setTimeout(() => { state.storyIndex += 1; storyProgressMade(); openStory(state.storyIndex); }, 1900);
             } else {
               if (isStory) showStoryGameOver();
               else flashMessage(`${f.team2[0].name}'S TEAM WINS\nPress R to retry or ESC for menu`, 2500);
