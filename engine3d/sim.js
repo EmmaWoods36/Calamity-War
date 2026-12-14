@@ -120,7 +120,8 @@ export class Fighter {
     this.db = newDb(); this.buffs = []; this.cd = {};
     // v1.28 Aaron: once a transformation is unlocked, Versus lets you start the match in it (Budokai / Tenkaichi style).
     // The first form is on from the bell for the whole round; further stages still have to be earned in the fight.
-    if (this.startForm) { const nx = this.kit?.transformStages?.[0] || this.kit?.transform; if (nx) this.buffs.push({ id: 'transform', t: 1e9, def: Object.assign({}, nx, { id: 'transform', form: nx.id, dur: 1e9 }), kekku: true }); }
+    if (this.startForm) { const st = this.kit?.transformStages, nx = (st && st[Math.min(st.length - 1, this.startStage || 0)]) || st?.[0] || this.kit?.transform;   // v1.28.3 story: startStage picks a later form (Dark Impulse)
+      if (nx) this.buffs.push({ id: 'transform', t: 1e9, def: Object.assign({}, nx, { id: 'transform', form: nx.id, dur: 1e9 }), kekku: true }); }
     this.g = 0; this.gT = 0; this.element = 0; this.formula = 0; this.injury = 0; this.lastBreathUsed = false;
     this.clones = this.kit?.passive?.clones || 0; this.copy = null; this.mimicKey = ''; this.copyKey = ''; delete this.moves.mimicCopy; delete this.moves.copyMove;
     this.stillT = 0; this.sinceHit = 999; this.vet = 0; this.stealth = 0; this.useMul = 1; this.volley = null; this.counterFired = false;
@@ -155,6 +156,7 @@ export class Sim {
       team: (cfg.teams[s] || ['rai']).map((id, i) => { const F = new Fighter(id, s, i, Object.assign({}, cfg.stats?.(id) || {}, (cfg.mods && cfg.mods[s]) || {}));
         // v1.28 Aaron's unlocks: cfg.tfLocked = ids whose transformation isn't unlocked yet; cfg.startForm[side] = ids starting transformed
         F.tfLocked = !!(cfg.tfLocked && cfg.tfLocked.includes(id)); F.startForm = !F.tfLocked && !!(cfg.startForm && cfg.startForm[s] && cfg.startForm[s].includes(id));
+        F.startStage = (cfg.startStage && cfg.startStage[id]) || 0;
         if (F.startForm) F.reset(0, 0, 0); return F; }),
       active: 0, wins: 0
     }));

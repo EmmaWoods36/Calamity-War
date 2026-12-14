@@ -1271,7 +1271,7 @@
     esther: { name: 'ESTHER', role: 'Lady of Thunder Court', age: '??', style: 'Thunder / Matriarch', color: '#f2d58a', bio: 'Elegant, controlled, and dangerous. Story character: appears in cutscenes, not playable.', stats: [78, 72, 82, 92, 84], hp: 124, speed: 3.85, power: 1.08, special: 'Thunder Grace' },
     roger: { name: 'ROGER', role: 'Fortress Bruiser', age: '??', style: 'Spikes and Whips', color: '#b87333', bio: 'A smug fortress enforcer guarding the prisoner wing.', stats: [82, 48, 82, 44, 70], hp: 130, speed: 2.9, power: 1.18, special: 'Wall Breaker' },
     dammo: { name: 'DAMMO', role: 'Fortress Lab Enforcer', age: '30s', style: 'Karate / Overflow 3', color: '#4a1a8a', bio: 'A calm man in a black suit who turns his own shadow into spikes, chains and floods of darkness. One of the fortress’s artificial Overflow users.', stats: [72, 66, 70, 62, 78], hp: 125, speed: 3.2, power: 1.1, special: 'Speed Blitz Barrage' },
-    handler: { name: 'TENGANSHA', role: 'Fortress Handler', age: '??', style: 'Body-Part Separation', color: '#111111', bio: 'A fortress elite linked to the captives, able to attack from bizarre angles through detachment.', stats: [76, 66, 70, 88, 92], hp: 128, speed: 3.75, power: 1.15, special: 'Second Tornado' },
+    handler: { name: 'TENGANISHA', role: 'Fortress Handler', age: '??', style: 'Body-Part Separation', color: '#111111', bio: 'A fortress elite linked to the captives, able to attack from bizarre angles through detachment.', stats: [76, 66, 70, 88, 92], hp: 128, speed: 3.75, power: 1.15, special: 'Second Tornado' },
     ambusher: { name: 'AMBUSHER', role: 'Masked Soldier', age: '??', style: 'Blade Mob', color: '#34343b', bio: 'Rank-and-file masked enemy.', stats: [48, 42, 40, 32, 25], hp: 80, speed: 2.8, power: .82, special: 'Rush Slash' },
     guard: { name: 'FORTRESS GUARD', role: 'Fortress Soldier', age: '??', style: 'Blade Guard', color: '#3f424d', bio: 'A stronger fortress soldier.', stats: [55, 46, 52, 44, 35], hp: 90, speed: 3.1, power: .9, special: 'Counter Slash' },
     wraith: { name: 'WRAITH', role: 'Shadow Vessel', age: '???', style: 'Drain / Nightmare', color: '#34135c', bio: 'A shadow bound to Diego’s inner world, feeding on hatred, loss, and life force.', stats: [78, 66, 70, 80, 88], hp: 120, speed: 3.8, power: 1.12, special: 'Soul Drain' },
@@ -1297,7 +1297,7 @@
   // v1.27 (Aaron): the Kekkushin can be picked as its own teammate in group battles and is the ONLY fighter that may fill
   // more than one slot on a team ("in reality they surround their prey"). Same black body as the Kekkushin training dummy.
   characters.kekkushin = characters.kekkushin || { name: 'KEKKUSHIN', role: 'Shadow Swarm', age: 'N/A', style: 'Swarm / Shadow', color: '#2ad4ff', bio: 'Shadow creatures that hunt in packs and surround their prey. The only fighter that can fill more than one slot on the same team.', stats: [70, 74, 70, 40, 60], hp: 90, speed: 4.2, power: 0.92, special: 'Surround' };
-  const MULTI_PICK = new Set(['kekkushin']);   // fighters allowed in more than one slot of the same team
+  const MULTI_PICK = new Set(['kekkushin', 'ambusher', 'guard']);   // v1.28.3 story mooks come in pairs   // fighters allowed in more than one slot of the same team
   characters.danpen_shikake = characters.danpen_shikake || { name: 'DANPEN SHIKAKE', role: 'Shadowbound Duo', age: '???', style: 'Trap / Mechanism', color: '#4a2577', bio: 'Locked. One half of the shadowbound Danpen pair.', stats: [95, 85, 80, 98, 98], hp: 150, speed: 4.2, power: 1.3, special: 'Trap Mechanism' };
   characters.danpen_tokei = characters.danpen_tokei || { name: 'DANPEN TOKEI', role: 'Shadowbound Duo', age: '???', style: 'Clock / Time Snare', color: '#5b2a94', bio: 'Locked. One half of the shadowbound Danpen pair. Danpen Toukei is treated as an old typo and is intentionally omitted.', stats: [94, 84, 80, 99, 98], hp: 150, speed: 4.2, power: 1.3, special: 'Clock Snare' };
   characters.danpen = characters.danpen_shikake;
@@ -1481,43 +1481,90 @@
     { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Saved', mood: 'ominous', branch: 'lose', draft: true, text: 'The swarm drags Rai down. Then something cuts through the Kekkushin, and when Rai comes to, Adrian is standing over him.' },
     { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Adrian', mood: 'smooth', draft: true, text: 'Adrian talks with Rai about what just happened, and about what comes next.' },
   ];
+  // v1.28.3 STORY REBUILD (Aaron's manga, read page by page from his Drive, 2026-12-13): 22 missions in manga order.
+  // Arc 1 = Ch.1-21 (recommendation mission, Dammo's fortress), Arc 1.5 = Ch.22-31 (105 days of training in Hathor),
+  // Arc 2 = Ch.31-44 (Badge Trials up to Phase 2). Scene text paraphrases the manga panels; quoted lines are Aaron's own.
+  // Aaron is still writing the Badge Trials: Mission 22 (Phase 2 soccer) is the current end and more missions will follow.
   const story = [
     ...PROLOGUE,
-    { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 01', title: 'The Explosion', mood: 'cool', text: 'Rai’s Kan tears through Malachai Manor. Adrian arrives after the blast, carrying a boy who refuses to admit he has pushed too far.', line: 'Adrian: “Strength is not readiness. Not yet.”' },
-    { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 01', title: 'The Recommendation Deal', mood: 'smooth', text: 'Rai wants a recommendation letter. Adrian offers a mission instead: investigate disappearances near Honsu Village and prove he can survive outside the training grounds.', line: 'Rai: “So if I complete this… you’ll write the letter?”' },
-    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'ambusher', title: 'Forest Ambush', chapter: 'MISSION 02', intro: 'Rai and Shanti are stopped by masked fighters on the road. First lesson: survive the ambush.' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 02', title: 'Split in the Woods', mood: 'ominous', text: 'The ambush scatters the team. Shanti pushes ahead while Rai realizes the forest has more enemies than it should.', line: 'Rai: “Shan? Shanti? Where’d you go?”' },
-    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'shanti', enemy: 'guard', title: 'Shanti Alone', chapter: 'MISSION 03', intro: 'Shanti is cornered. Hold the line long enough for her Kan to flare.' },
-    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'nico', title: 'A-Class Mercenary', chapter: 'MISSION 04', intro: 'Rai collides with Nico, an A-Class mercenary hunting the same kidnappers. Neither trusts the other.' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 04', title: 'For Now', mood: 'smooth', text: 'The misunderstanding clears. Nico is tracking kidnappings, too. The boys agree to work together, but trust is still thin.', line: 'Nico: “Truce?”  Rai: “For now.”' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 05', title: 'Sinking into Darkness', mood: 'ominous', text: 'A captured enemy sinks into a dark portal. Nico freezes at the sight. Rai dives after the enemy alone.', line: 'Rai: “Coward or not, I’m not letting him disappear.”' },
-    { type: 'fight', stage: 'courtyard', arc: 'Arc 1', player: 'rai', enemy: 'guard', title: 'Curious Fortress', chapter: 'MISSION 05', intro: 'A shadow gate spits Rai into the fortress courtyard. The guards surround him. He smiles anyway.' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Prisoner Wing', mood: 'ominous', text: 'Nico follows the sound of chains through the purple-lit hall. The room below is full of captives — and Shanti is among them.', line: 'Shanti: “Who… are you?”' },
-    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'nico', enemy: 'roger', title: 'Nico vs Roger', chapter: 'MISSION 06', intro: 'Roger blocks the prisoner wing. Nico does not negotiate with men who cage women.' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'Merchandise', mood: 'ominous', text: 'Rai follows the mysterious voice deeper inside the fortress and finds the red-haired captive girl. Then Tengansha reveals himself.', line: 'Tengansha: “Let’s not lose our heads.”' },
-    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'handler', title: 'Detachment', chapter: 'MISSION 07', intro: 'Tengansha attacks from impossible angles. Close the distance and survive the body-split technique.' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'ARC CLEAR', title: 'The Trial Ahead', mood: 'inspirational', text: 'The recommendation mission proves Rai can survive outside the training grounds. But the world is bigger, crueler, and already moving toward war.', line: 'Unlocked: Badge Trials Opening.' },
-
-    { type: 'scene', bg: 'city', arc: 'Arc 2', chapter: 'MISSION 08', title: 'Terra City Registration', mood: 'smooth', text: 'Rai enters the Badge Trials registration building and hands over his envelope. Nico, Mani, Diego, and the other examinees are already nearby.', line: 'Akila: “It’s Akira! Undefeated, 300–0!”' },
-    { type: 'scene', bg: 'exam', arc: 'Arc 2', chapter: 'MISSION 09', title: 'Written Examination', mood: 'smooth', text: 'The first challenge is not a fight. Strategy, leadership, ethics, resource management, intelligence gathering — the exam filters more than strength.', line: 'Akira: “This isn’t just about strength. It never was.”' },
-    { type: 'scene', bg: 'exam', arc: 'Arc 2', chapter: 'MISSION 10', title: 'The Floor Is Gone', mood: 'cool', text: 'The room breaks apart beneath the examinees. Everyone falls into open sky. The first practical challenge has begun.', line: 'Rai: “If I keep falling at this speed, I’ll die. What should I do?”' },
-    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 10', title: 'Ride the Air Current', mood: 'inspirational', text: 'Akira demonstrates control: use Kani to ride the air current instead of simply falling. Rai remembers Mahje’s lesson and refuses to let fear control him.', line: 'Diastre: “Aww yeah! This is what I’m talking about!”' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 2', chapter: 'MISSION 11', title: 'Stone Wall Labyrinth', mood: 'cool', text: 'The examinees land in the forest. Rock walls erupt from the ground, separating everyone into sectors. The first Badge Trial challenge is simple: survive.', line: 'Announcement: “Find the entrance to the next part of the exam within 48 hours.”' },
-    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'shinichi', title: 'Rai vs Shinichi Ten’no', chapter: 'MISSION 12', intro: 'Shinichi, Yuta, and Daisuke corner Rai in the stone labyrinth. The Ten’no grudge is older than Rai understands.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 12', title: 'Revelation of Blood', mood: 'ominous', text: 'Shinichi reveals the bloodline connection: Kigen had two sons, Raijin and Ryojin. Rai and Shinichi are descendants of the same fractured legacy.', line: 'Shinichi: “Ten’no. Never forget what he did.”' },
-    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 13', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 13', title: 'Winner: Rai', mood: 'emotional', text: 'Rai defeats Shinichi’s group, but the answer only opens more questions. Why does the Ten’no clan hate his family? What did Raijin do?', line: 'Rai: “I’m not finished yet.”' },
-    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', title: 'Nico vs Diastre', chapter: 'MISSION 14', intro: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre. Nico clears the mob. One remains.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 14', title: 'Valore', mood: 'ominous', text: 'Diastre’s kekku leaks fear through his sweat and skin. Strong warriors tremble. Nico does not reveal his own ability. He simply stands and fights.', line: 'Diastre: “Then let me show you true fear.”' },
-    // v1.28 Aaron: the Diastre fight comes after Rai runs into Diego and learns his past
-    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Memory of Blood', mood: 'emotional', text: 'Diego’s inner world reveals the lab, the experiments, Mani’s suffering, and Danpen’s offer. He was made into a weapon and survived by burning the world that broke him.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
-    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Rai and Diego vs Diastre', chapter: 'MISSION 16', intro: 'Diastre returns for a real test. Rai and Diego stand together against the Fear Monger’s Valore.' },
-    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Dark Impulse / Dark Esplanade', mood: 'ominous', text: 'Valore drags out nightmares. Rai becomes Dark Impulse. Diego becomes Dark Esplanade. Their hatred takes shape — and Diastre only smiles.', line: 'Diastre: “I see in front of me Rai Ten’no and Diego Fernandez.”' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 2', chapter: 'MISSION 17', title: 'The Assassin Arrives', mood: 'smooth', text: 'Rikku reveals herself: assassin, observer, and not nearly as detached as she pretends. She was hired to watch Rai — attacking him was merely an option.', line: 'Rikku: “You’re cuter than I expected.”' },
-    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 18', intro: 'Vasta attacks from the shadows, but Miwa cuts through fire with wind and concentration. Pride gets you nowhere.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 19', title: 'The White Storm', mood: 'cool', text: 'Elsewhere, Akira faces Awar and opens the path with cold, effortless precision. The undefeated champion is already moving toward the next phase.', line: 'Akira: “See you at the next phase… if you can move in time.”' },
-    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Reunited', mood: 'touching', text: 'Rai, Nico, Rikku, Mani, Diego, and Akila regroup. Michelle leaves to meet her village group near the southern ridge. The crew finally has one path forward.', line: 'Nico: “Friends. Comrades. Family. No matter the path, we walk it together.”' },
-    { type: 'scene', bg: 'nightForest', arc: 'CURRENT END', chapter: 'CURRENT CANON ENDPOINT', title: 'The Path Forges Ahead', mood: 'inspirational', text: 'Akila knows exactly where the entrance to the next phase is. For now, everyone treats it like goofy luck — but the game flags him as a hidden powerhouse, not weak comic relief. The Badge Trials are not over.', line: 'Akila: “I know exactly where the entrance to the next phase is!”' }
+    // ------------------------------------------------------------ ARC 1: THE RECOMMENDATION MISSION
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 01', title: 'Living Off the Forest', mood: 'smooth', text: 'Rai has been training on his own in the forest, surviving off scraps. An old man stops him on the path and begs for money or food. Then the bandits step out of the trees.', line: 'Rai: “I’m only gonna ask this once. Are you sure you wanna do this?”' },
+    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', team2: ['ambusher', 'ambusher'], title: 'Baraka’s Sword', chapter: 'MISSION 01', intro: 'The bandits think a kid alone in the woods is easy money. Rai leaps five meters into the air, takes Baraka’s sword and throws it back like a boomerang.' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 01', title: 'Old Man Adrian', mood: 'cool', text: 'Adrian arrives as the last bandit falls. He came for the bandits and found shadows too, weak ones. He also had someone tailing Rai the whole time: Shanti.', line: 'Adrian: “I see independent training took an interesting turn.”  Rai: “One of your men… or Shan?”' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 02', title: 'There Were Seven', mood: 'smooth', text: 'Adrian mocks Rai for not handling five bandits. Rai insists there were seven, then asks who is to blame when a student isn’t prepared. Adrian has trained every warrior from Umoya for sixteen years.', line: 'Adrian: “Next time just shut up and say thank you instead of being a brat. Show me what you’ve got, kid.”' },
+    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'adrian', title: 'Show Me What You’ve Got', chapter: 'MISSION 02', intro: 'A sparring match with Adrian the Swift, one of the 13 Shujaa. Nobody expects Rai to win. Show him anyway.' },
+    { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 03', title: 'The Explosion', mood: 'cool', text: 'Back in Umoya, an explosion of Rai’s Kani shakes the village. He has learned to emit waves of energy straight from his body, and he is already stronger than most of Umoya’s guard.', line: 'Adrian: “I have a mission for him first, before I make my decision.”' },
+    { type: 'scene', bg: 'dojo', arc: 'Arc 1', chapter: 'MISSION 03', title: 'The Recommendation Deal', mood: 'smooth', text: 'Rai needs a recommendation letter to reach the Badge Trials. Malachai won’t train him; that life isn’t the one he wants for his son. So Adrian makes a deal: investigate the disappearances near Honsu Village, a territory under the Aries Kingdom. The Badge Trials are in four months.', line: 'Rai: “So the mission is look into the disappearances and rescue the people who went missing?”  Adrian: “If you can.”' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 03', title: 'Why Are We Walking?', mood: 'smooth', text: 'Shanti escorts Rai. She is vice commander of the territory’s police force, but at fifteen she is still too young for a hovercycle, so they walk. On the road, a bandit crew demands their bags.', line: 'Shanti: “That’s not all of you. I sense 26.”  Shanti: “Like hell. Come take them.”' },
+    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'shanti', team2: ['ambusher', 'ambusher'], title: 'Twenty-Six', chapter: 'MISSION 03', intro: 'Twenty-six bandits, two kids and a set of bags. Shanti doesn’t hand anything over.' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 04', title: 'The 26th Presence', mood: 'ominous', text: 'In the brawl, one presence in the forest doesn’t belong to the bandits. It belongs to a boy hunting the same kidnappers: Nico, a mercenary raised in the Matriarch’s guild.', line: 'Nico: “I was wondering how some little kid could be on par with me.”' },
+    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'nico', title: 'On Par', chapter: 'MISSION 04', intro: 'Rai collides with Nico. Neither trusts the other, and neither is willing to lose.' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 04', title: 'Sinking into Darkness', mood: 'emotional', text: 'Malachai calls to check on his son; he slaughtered a horde of Kekkushin and a fifteen-meter giant rose from their bodies. Nico realises who Rai’s father is. Then he tells his own story: the earthquake, the flames, the Silhouettes that took his sister and dragged his father into the dark.', line: 'Nico: “Your dad is Malachai Ten’no? The strongest rogue hero?”  Rai: “Yea, for now. Pretty soon I’ll surpass him.”' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 05', title: 'Let’s Play', mood: 'ominous', text: 'Nico believes the kidnappers are trafficking young women and working with the Silhouettes. Shanti has been taken too. A portal opens into the dark, and when Nico hesitates, Rai goes in alone.', line: 'Rai: “Fine, sit here and be a coward! I’ll save them all myself.”  Nico: “My sister’s not dead!”' },
+    { type: 'fight', stage: 'courtyard', arc: 'Arc 1', player: 'rai', team2: ['guard', 'guard'], title: 'Curious Fortress', chapter: 'MISSION 05', intro: 'The portal drops Rai into a fortress. Above him, its master wants his shipment delivered. Below him, the guards close in. He smiles anyway.' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Mysterious Girl', mood: 'ominous', text: 'Nico comes in after all. Through the fortress halls a girl begs to be saved and points the way down a spiral staircase, to the prisoner wing and the man who runs it.', line: 'Roger: “It’s rude to break into someone’s house. Name’s Roger.”  Nico: “Anyone who does this to women… is gonna pay.”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'nico', enemy: 'roger', title: 'Nico vs Roger', chapter: 'MISSION 06', intro: 'Roger guards the prisoner wing with spikes and blades. Nico does not negotiate with men who cage women.' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'Merchandise', mood: 'ominous', text: 'Deeper inside, Rai runs into a man who recognises his headband.', line: 'Tenganisha: “Name’s Tenganisha. You must be the son of that guy… Malachai. I’ve always wanted to test my abilities against your father’s. You’ll make a nice warm up.”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'handler', title: 'Technique in the Clutch', chapter: 'MISSION 07', intro: 'Tenganisha can take his body apart at will. Clear your mind, read his energy with Hyper Awareness and land the Vulcan Strike.' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'The Heir', mood: 'ominous', text: 'Tenganisha gives up the secret: they need an heir. A dungeon always regenerates until the Kekkushin bloodline tied to it perishes. The children who aren’t heirs are used for experiments that turn people into Kekkushin.', line: 'Tenganisha: “If we lose a few straggler travelers along the way, what’s the harm?”' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'The Girl Who Doomed Us All', mood: 'ominous', text: 'Nico frees Shanti, and a prisoner named Kuromaku heals the wounded with her own Kekku. Then the woman behind the experiments arrives. Any man who falls under her gaze becomes a glass sculpture.', line: 'Semuda: “Nice to meet you, I’m Semuda.”  Shanti: “My master was one of the 13 Shujaa who fought in the Calamity War. Adrian the Swift.”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'shanti', enemy: 'semuda', title: 'Durga’s Breath', chapter: 'MISSION 08', intro: 'Meteor Shower. Charm Nebula. Semuda shakes the whole building. Protect the boy behind you and answer with Durga’s Breath.' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'Semuda’s Truth', mood: 'cool', text: 'Semuda thought Shanti was only blocking. She was gathering herself to unleash the same attack again. The glass breaks, and the man inside thanks her.', line: 'Shanti: “Now let’s find Rai and this Dammo guy. I bet he’s the one who runs this place.”' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'ominous', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'ominous', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
+    { type: 'scene', bg: 'courtyard', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
+    { type: 'scene', bg: 'courtyard', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
+    { type: 'fight', stage: 'courtyard', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
+    { type: 'scene', bg: 'darkEsplanade', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'ominous', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
+    { type: 'scene', bg: 'airship', arc: 'Arc 1', chapter: 'ARC 1 CLEAR', title: 'Two Days Later', mood: 'touching', text: 'Rai wakes up two days later in Adrian’s hovercraft. Nico is still there; Rai’s mother treated his injuries. Everyone argues over whether it was a tower, a fortress or a castle, and Adrian punches Rai for saying he’s out of shape.', line: 'Rai: “Wait!!! Where are we even going?”  Adrian: “We’re going to Kemt.”' },
+    // ------------------------------------------------------------ ARC 1.5: 105 DAYS IN HATHOR
+    { type: 'scene', bg: 'airship', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Going to See Gramps', mood: 'smooth', text: 'Badge or arrest: Nico can train for one on Adrian’s recommendation or be arrested for travelling without one. They will train under the man who trained Malachai and Adrian, with Mahje and Machai, for the next few months.', line: 'Rai: “We’re going to see Gramps?”  Adrian: “It’s going to be a long few months, boys. Tomorrow the real training begins.”' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Morning Chase', mood: 'smooth', text: 'Granny Esther serves breakfast, but they have to catch her first. They chase her for two hours. Every morning they fail, Raijin makes them drink his punishment juice, then fifty minutes of pushups, ten minutes per pushup.', line: 'Esther: “Catch me if you can.”  Nico: “Is your entire family insane?!”' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Training with Raijin', mood: 'cool', text: 'Master Raijin starts with a game of tag. It sounds childish until neither boy can get near the old man.', line: 'Raijin: “100,000 Macs to whomever can tag me. 100,000 each if you both can.”' },
+    { type: 'fight', stage: 'academy', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'raijin', title: 'Tag', chapter: 'MISSION 12', intro: 'Rai and Nico against Master Raijin, the man who trained Malachai. Is he even human?' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Six Bells', mood: 'smooth', text: 'Behind a wall of dense metal hang six bells that measure the Kani in an attack. Rai has a great amount of Kani but no real control over it. Nico already has decent control.', line: 'Raijin: “Looks like you have no real control over your Kani at all, Rai.”' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Adrian’s Lesson', mood: 'inspirational', text: 'Mahje, Malachai’s twin sister, seals the boys in barriers to meditate and find their Kekku. Nico’s is Nullification: no Kekku works within 36 centimetres of him. Rai’s is Mimicry, but it can’t copy everything.', line: 'Adrian: “Power without understanding is dangerous. But understanding without discipline is useless.”' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Mahje', mood: 'smooth', text: 'Not everyone takes the small teacher seriously at first.', line: 'Mahje: “Who are you calling little girl?!”' },
+    { type: 'fight', stage: 'academy', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'Day 20', mood: 'touching', text: 'Shanti tutors them in place of school and catches Nico writing song lyrics instead of notes. On day 20 they catch Granny in under five minutes, and breakfast finally beats the punishment juice.', line: 'Rai: “We’re gonna get those badges, get stronger than the 13 Shujaa, find your sister, and eradicate the Kekkushin.”' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'The Final Test', mood: 'cool', text: 'After 105 days, Shanti steps toward the boys herself.', line: 'Shanti: “Let’s go Rai, show me what you’ve got.”' },
+    { type: 'fight', stage: 'academy', arc: 'Arc 1.5', player: 'rai', enemy: 'shanti', title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
+    { type: 'scene', bg: 'academy', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Hathor’s territory. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
+    // ------------------------------------------------------------ ARC 2: BADGE TRIALS
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Diego: “You shouldn’t ever hit a woman; especially not around me.”' },
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'The White Storm', mood: 'cool', text: 'Akira, the White Storm: number one in the Hojuko Rumble, world youth champion, undefeated at 300-0. And Diastre, the Fear Monger, Zenith Tournament champion.', line: 'Rai: “Hey, Akira right? My name is Rai.”  Akira: “Nice to meet ya, kid.”' },
+    { type: 'scene', bg: 'exam', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Written Examination', mood: 'smooth', text: 'The first challenge isn’t a fight. Strategy, leadership, ethics, combat analysis, territory politics, fifteen minutes. Then the floor disappears.', line: 'Akira: “This isn’t just about strength. It never was.”' },
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Diego: “We’re flying!”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', team2: ['shinichi', 'yuta'], title: 'Rai vs Shinichi Ten’no', chapter: 'MISSION 15', intro: 'Shinichi Ten’no strikes; Yuta attacks from the side with both swords. The Ten’no grudge is older than Rai understands.' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'ominous', text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre Valedore. Nico moves like lightning and drops fourteen of them before they can react.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Counterstrike', mood: 'ominous', text: 'Rai and Diego take on Diastre together. Diastre realises one of them can copy another person’s Kekku.', line: 'Rai: “My ability is Mimicry. I can copy any Kekku ability.”  Diastre: “Two rats that can wear another’s skin… this just got a hell of a lot more fun.”' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Counterstrike', chapter: 'MISSION 18', intro: 'Rai and Diego against the Fear Monger. Level 2 of Valore makes his enemies see their worst nightmares.' },
+    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Memory of Blood', mood: 'emotional', text: 'The nightmare shows Diego his past. His own mother ran the Kekku experiments that turn humans into Kekkushin. Diego, six, born a Kekkushin hybrid, was the key; Mani, five, was drained of almost all his Kani.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
+    { type: 'scene', bg: 'village', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Akila’s Village', mood: 'touching', text: 'Diego and Mani escaped together and found refuge in a village hidden in the mountains, where Akila’s Uncle Kael took them in. That is how they met Akila, a boy with no parents either.', line: 'Kael: “No one hunts children in my village. Not on my watch.”' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Clash of Wills', mood: 'ominous', text: 'The hallucinations bring out new forms. Rai becomes Dark Impulse. Diego becomes Dark Esplanade.', line: 'Diastre: “Rai Ten’no and Diego Fernandez! I guess the hallucinations brought you to these forms I see in front of me.”' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego'], startStage: { rai: 1 }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Level 3', mood: 'ominous', text: 'Diastre walks away, still standing.', line: 'Diastre: “You’d have never lived past level 3. Have fun in your nightmares. I’ll see you all later.”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'The Storm', mood: 'cool', text: 'Elsewhere in the labyrinth, three shots ring out. Awar Aries, the rejected prodigy, came to the trials to disrupt his father’s plans, and to kill Akira.', line: 'Akira: “Three shots. Nope.”  Akira: “Then I’ll cut you down.”' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'akira', enemy: 'awar_aries', title: 'The Storm', chapter: 'MISSION 20', intro: 'The White Storm against the rejected prodigy. Awar fights with darkness and guns; Akira doesn’t show emotions. He doesn’t need to.' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Loyalty', mood: 'emotional', text: 'A path opens and Akira walks through it. Awar’s strategist finds him on the ground: the rebellion has suffered a defeat, but its king and strategist still march forward. Elsewhere, an armored giant called the Fortress removes examinee after examinee.', line: 'Akira: “See you at the next phase… if you can move in time.”  Strategist: “Your defeat changes nothing. You remain the leader of this rebellion.”' },
+    { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Resting My Eyes', mood: 'smooth', text: 'Akila falls asleep in the middle of the exam. A fireball nearly hits him, and Miwa, a Hathor mercenary, pulls him clear.', line: 'Miwa: “Are you seriously sleeping during an exam?! You could have died!”  Akila: “I was just resting my eyes…”' },
+    { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Art of Concentrated Flame', mood: 'ominous', text: 'Vasta, another Hathor mercenary, controls fire by its heat, density and speed: Will-o’-the-Wisp, Explosive Burst, Searing Comet, Steel-Melt. Miwa calls his sneak attacks against the rules.', line: 'Vasta: “The rules don’t protect you. Strategy does.”' },
+    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
+    { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Pride Gets You Nowhere', mood: 'cool', text: 'Vasta concedes. When the dust clears, Akila has vanished, leaving his manga and his chocolates behind.', line: 'Vasta: “Your Kekku… your control… was superior. I concede defeat.”  Miwa: “Exam or not, pride gets you nowhere.”' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'The Assassin Arrives', mood: 'smooth', text: 'Rikku reveals herself: assassin, observer, and not nearly as detached as she pretends. She was hired to watch Rai; attacking him was merely an option.' },
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Best Nap Ever', mood: 'touching', text: 'Akila wakes with a brownie in hand as a tall boy with white hair walks past without looking back. Akira. He didn’t feel scary to Akila; he felt like someone fighting for something big. And Akila knows where the entrance to the next phase is: west, up the river, the left path, a hidden canyon.', line: 'Akila: “One day, I’ll meet him again. Until then… I’ll keep getting stronger.”' },
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Reunited', mood: 'touching', text: 'Rai, Nico, Diego, Mani, Rikku and Akila regroup. Michelle heads off to meet the others from her village at the southern ridge.', line: 'Nico: “Friends. Comrades. Family. No matter the path, we walk it together.”' },
+    { type: 'scene', bg: 'badgeTrials', arc: 'Arc 2', chapter: 'MISSION 22', title: 'The Next Phase', mood: 'inspirational', text: 'The next phase is a Super Sports Arena: soccer field, tennis court, basketball court, kickball field. Phase 2, the Athletic Trials. Soccer is 3 vs 3, first to 5 goals. Red Team: Diego, Michelle and Nikki. Blue Team: Nico, Miwa and Rikku.', line: 'Diego: “It’s just soccer. I get to play against Nico. And Miwa. Besides… friends from home make the best rivals.”' },
+    { type: 'sports', sport: 'soccer', stage: 'badgeTrials', arc: 'Arc 2', team1: ['diego', 'michelle', 'nikki'], team2: ['nico', 'miwa', 'rikku'], p1: 'diego', p2: 'rikku', title: 'Athletic Trials: Soccer', chapter: 'MISSION 22', intro: 'Red Team (you) against Blue Team, 3 vs 3, first to 5 goals. Win the match to clear Phase 2.' },
+    { type: 'scene', bg: 'badgeTrials', arc: 'CURRENT END', chapter: 'TO BE CONTINUED', title: 'The Trials Go On', mood: 'inspirational', text: 'The soccer match is over, but Phase 2 isn’t. On the tennis court Akila faces Goro Voss, the Iron Fortress, and on the basketball court Akira and Awar share a team. The Badge Trials continue in Aaron’s next chapters.', line: 'Akila: “This is my time to shine!”' }
   ];
 
   // Mission Select (replay / testing): the arc starts plus every story fight in manga order, built from the same
@@ -1525,16 +1572,16 @@
   const missions = (() => {
     const nm = id => (characters[id] || {}).name || String(id).replace(/_/g, ' ');
     const stg = id => (stageOptions.find(x => x.id === id) || {}).name || id;
-    const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Mission 0 (the Kekkushin prologue) through the current Badge Trials endpoint.' }];
+    const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Mission 0 (the Kekkushin prologue) through Mission 22, the Badge Trials soccer match.' }];
     let arc = '';
     story.forEach((it, i) => {
-      if (it.arc !== arc && /^(Arc|Prologue)/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Prologue' ? 'Mission 0: Prologue' : it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials Opening' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
-      if (it.type !== 'fight') return;
+      if (it.arc !== arc && /^(Arc|Prologue)/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Prologue' ? 'Mission 0: Prologue' : it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 1.5' ? 'Arc 1.5: 105 Days in Hathor' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
+      if (it.type !== 'fight' && it.type !== 'sports') return;
       const you = (it.team1 || [it.player]).map(nm).join(' & '), foe = (it.team2 || [it.enemy]).map(nm).join(' & ');
       list.push({ title: it.title, index: i, tag: it.chapter, desc: `You play ${you} · vs ${foe} · ${stg(it.stage)}`, fight: true });
     });
     const end = story.findIndex(it => it.arc === 'CURRENT END');
-    if (end >= 0) list.push({ title: 'Current Endpoint', index: end, tag: 'CURRENT END', desc: 'Reunion, Akila’s hidden-god foreshadowing, and the next phase cliffhanger.' });
+    if (end >= 0) list.push({ title: 'To Be Continued', index: end, tag: 'CURRENT END', desc: 'Phase 2 goes on: tennis and basketball are still to come in Aaron’s next chapters.' });
     return list;
   })();
 
@@ -1567,7 +1614,7 @@
   function writeSaveSlot(slot) {
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.21',   // 0.21: Mission 00 (7 prologue entries) added before Mission 01
+      version: '0.22',   // 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1593,10 +1640,13 @@
       return;
     }
     state.storyDifficulty = data.storyDifficulty || 'normal';
-    const shift = data.version === '0.21' ? 0 : PROLOGUE.length;   // saves from before Mission 00 point PROLOGUE.length entries earlier
-    state.lastStoryIndex = Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) + shift;
+    // v1.28.3 the story was rebuilt from the manga, so an older save's index no longer lines up: find the same title,
+    // else the same mission number, else the start
+    let at = Math.max(0, Number(data.storyIndex) || 0);
+    if (data.version !== '0.22') { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
+    state.lastStoryIndex = data.version === '0.22' ? Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) : at;
     refreshDifficultyUI();
-    openStory(Math.max(0, Number(data.storyIndex) || 0) + shift);
+    openStory(at);
   }
 
   function formatSaveDate(iso) {
@@ -1651,7 +1701,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.2';
+  const CW_BUILD = 'v1.28.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1731,21 +1781,22 @@
     state.storyIndex = index;
     const item = story[state.storyIndex];
     if (!item) { renderMissions(); return showScreen('mission'); }
-    if (item.type === 'fight') {
+    if (item.type === 'fight' || item.type === 'sports') {
       // a mission picked straight from the list: its briefing, then the VS, all from the same encounter record
-      playStoryScenes(sceneBeats([], item), { chapter: item.chapter }, () => showStoryVersus(item));
+      playStoryScenes(sceneBeats([], item), { chapter: item.chapter }, () => item.type === 'sports' ? startStorySports(item) : showStoryVersus(item));
       return;
     }
     // a run of scenes (same arc) and the fight that closes it
     const block = []; let j = index;
     while (story[j] && story[j].type === 'scene' && story[j].arc === item.arc) { if (!skips(story[j])) block.push(story[j]); j++; }
     state.storyBranch = null;   // a branch only colours the scenes right after its fight
-    const fight = story[j] && story[j].type === 'fight' && story[j].arc === item.arc ? story[j] : null;
+    const fight = story[j] && (story[j].type === 'fight' || story[j].type === 'sports') && story[j].arc === item.arc ? story[j] : null;
     setStoryScreen(item);
     showScreen('story');
     playStoryScenes(sceneBeats(block, fight), { chapter: item.chapter }, () => {
       state.storyIndex = j;
-      if (fight) showStoryVersus(fight);
+      if (fight && fight.type === 'sports') startStorySports(fight);
+      else if (fight) showStoryVersus(fight);
       else openStory(j);
     });
   }
@@ -1762,13 +1813,30 @@
     prepareThenCount(p1, p2, () => showScreen('story'));
   }
 
+  // v1.28.3 a story mission played as a Calamity Sports match (Ch.44 Phase 2: the Athletic Trials soccer match).
+  // Same module and rules as the Sports menu, with the manga's teams; win to go on, lose (or leave) to replay the briefing.
+  function startStorySports(item) {
+    const SP = SPORTS[item.sport]; if (!SP) { state.storyIndex += 1; return openStory(state.storyIndex); }
+    stopMusic(); showScreen('basketball');
+    const setup = document.getElementById('basketballSetup'), root = document.getElementById('basketballRoot');
+    setup.classList.add('hidden'); root.innerHTML = '';
+    let won = false, crowdOn = true; try { crowdOn = localStorage.getItem('cw.sportsCrowd') !== 'off'; } catch (e) {}
+    import(SP.mod).then(m => {
+      if (state.screen !== 'basketball') return;
+      m.start(root, { p1: item.p1 || SP.p1, p2: item.p2 || SP.p2, colors: ['red', 'blue'], powers: true, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
+        onResult: r => { won = r.score[0] > r.score[1]; if (won) recordSportsWin(item.sport); },
+        onExit: () => { m.stop(); state.basketball = null; if (won) { state.storyIndex = story.indexOf(item) + 1; openStory(state.storyIndex); } else openStory(story.indexOf(item)); } });
+      state.basketball = m;
+    }).catch(err => { console.error('[story sports]', err); openStory(story.indexOf(item)); });
+  }
+
   function continueStory() {
     state.storyIndex += 1;
     openStory(state.storyIndex);
   }
 
   function skipToFight() {
-    const next = story.findIndex((item, i) => i >= state.storyIndex && item.type === 'fight');
+    const next = story.findIndex((item, i) => i >= state.storyIndex && (item.type === 'fight' || item.type === 'sports'));
     if (next >= 0) openStory(next);
   }
 
@@ -1788,7 +1856,7 @@
   // first names as they appear in the story text -> roster ids
   const SCENE_NAMES = (() => {
     const map = {};
-    ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon']
+    ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon', 'semuda', 'dante', 'awar_aries']
       .forEach(id => { if (characters[id]) map[sceneName(id).split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase()] = id; });
     map.tengansha = 'handler'; map.tenganisha = 'handler';
     return map;
@@ -2005,16 +2073,16 @@
       const out = [];
       story.forEach(it => {
         let e = out.find(o => o.chapter === it.chapter);
-        if (!e) { e = { chapter: it.chapter, arc: it.arc, title: it.title, bg: it.type === 'fight' ? stageBgUrl(stageOptions.find(st => st.id === it.stage)) : assets[it.bg || 'forest'], seen: seen.includes(it.chapter) }; out.push(e); }
+        if (!e) { e = { chapter: it.chapter, arc: it.arc, title: it.title, bg: it.type !== 'scene' ? stageBgUrl(stageOptions.find(st => st.id === it.stage)) : assets[it.bg || 'forest'], seen: seen.includes(it.chapter) }; out.push(e); }
       });
       return out;
     },
     play(chapter, onClose) {
       const items = story.filter(it => it.chapter === chapter);
-      const fight = items.find(it => it.type === 'fight');
+      const fight = items.find(it => it.type === 'fight' || it.type === 'sports');
       return playStoryScenes(sceneBeats(items.filter(it => it.type === 'scene'), fight || null), { gallery: true }, onClose || (() => {}));
     },
-    beats: (index) => { const it = story[index]; return it ? sceneBeats(it.type === 'scene' ? [it] : [], it.type === 'fight' ? it : null) : []; },
+    beats: (index) => { const it = story[index]; return it ? sceneBeats(it.type === 'scene' ? [it] : [], it.type !== 'scene' ? it : null) : []; },
     get open() { return !!scenePlayer; }
   };
 
@@ -5204,7 +5272,10 @@
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
       fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,
       tfLocked: o.isStory ? null : [...new Set([...o.p1Ids, ...o.p2Ids])].filter(id => !tfUnlocked(id)),   // v1.28 Aaron's unlocks
-      startForm: o.isStory || o.isTraining ? null : [o.p1Ids.filter(id => startForm('p1', id)), o.p2Ids.filter(id => startForm('p2', id))],
+      // v1.28.3 a story fight can open with fighters already transformed (Ch.37 Clash of Wills: Dark Impulse + Dark Esplanade)
+      startForm: o.isTraining ? null : o.isStory ? (o.item && o.item.startForm ? [o.p1Ids.filter(id => o.item.startForm.includes(id)), o.p2Ids.filter(id => o.item.startForm.includes(id))] : null)
+        : [o.p1Ids.filter(id => startForm('p1', id)), o.p2Ids.filter(id => startForm('p2', id))],
+      startStage: o.isStory && o.item ? (o.item.startStage || null) : null,
       meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
@@ -6030,6 +6101,8 @@
     showScreen, characters, roster, stageOptions, assets, selectCardSrc, state,
     // v1.28 QA: the Badge Trials bracket (start, the bracket screen, and an off-screen result for the player's match)
     tour: { start: id => { if (id) state.selected = id; startTournamentMode(); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
+    // v1.28.3 QA: story missions (open an entry, list them, find an entry by title)
+    story: { open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
     registerScreen: (name, el) => { screens[name] = el; },
     playable: () => playableCharacters(),
     isLocked: id => isLockedCharacter(id),
