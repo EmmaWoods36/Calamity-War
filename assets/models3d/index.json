@@ -152,7 +152,9 @@
   "headScale": 1.0,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "michelle/michelle_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "glbLocs": "michelle/michelle_locs.glb",
+  "glbLocsNote": "v1.28.9 review (Amber, 2026-12-14): 14 individually rigged locs (SHA 32dd04aa...) + engine3d/michelleLocInertia.js 'more motion'; live only with ?locs=1 until Amber approves (Shun's loc/braid pack held the Michelle fighter as review-only)"
  },
  "nikki": {
   "enabled": true,

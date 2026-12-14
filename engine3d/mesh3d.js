@@ -124,6 +124,8 @@ export function devGLB(id) {
 // so Amber can review them in the real game before they replace the live models
 const MODELS_V2 = (() => { try { return new URLSearchParams(location.search).get('models') === 'v2' || localStorage.getItem('cw_models') === 'v2'; } catch (e) { return false; } })();
 const _v2 = new Map();
+const LOCS_REVIEW = (() => { try { const q = new URLSearchParams(location.search).get('locs'); if (q === '1') localStorage.setItem('cw_locs', '1'); if (q === '0') localStorage.removeItem('cw_locs'); return q === '1' || (q !== '0' && localStorage.getItem('cw_locs') === '1'); } catch (e) { return false; } })();
+const _locs = new Map();
 // v1.27.17 outfits: a model entry may carry "sports": "<id>/<id>_sports.glb" (Amber's sports fits). Calamity Sports calls
 // setOutfit('sports') while it runs; everywhere else uses the fighting outfit.
 let OUTFIT = null; const _fit = new Map();
@@ -132,6 +134,8 @@ export function glbEntry(id) {
   let e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
   // v1.28: a fighter may have a sports fit only for a transformed form (Dammo #27) - the base keeps the fight outfit then
   if (e && OUTFIT === 'sports' && (e.sports || e.sportsForms)) { if (!_fit.has(id)) _fit.set(id, Object.assign({}, e, { glb: e.sports || e.glb, team: e.sports ? (e.teamSports || null) : (e.team || null), forms: e.sportsForms || e.forms })); return _fit.get(id); }
+  // v1.28.9 review flag (?locs=1, remembered): Michelle's individually rigged locs model + its loc solver, not yet the default
+  if (e && LOCS_REVIEW && e.glbLocs && OUTFIT !== 'sports') { if (!_locs.has(id)) _locs.set(id, Object.assign({}, e, { glb: e.glbLocs })); return _locs.get(id); }
   if (!e || !MODELS_V2 || !e.glbV2) return e;
   if (!_v2.has(id)) _v2.set(id, Object.assign({}, e, { glb: e.glbV2, headScale: e.headScaleV2 ?? e.headScale }));
   return _v2.get(id);
