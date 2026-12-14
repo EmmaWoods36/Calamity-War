@@ -6,7 +6,7 @@ import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { applyTeamColor } from '../teamcolor.js';
-import { SecondaryRig, physicsReady } from '../secondary.js';
+import { SecondaryRig, physicsReady, settings as secondarySettings } from '../secondary.js';
 import { attachAdultClothFollow } from '../adultCloth.js';
 import { attachSemudaAdultMotion, updateSemudaAdultMotion } from '../semudaAdultMotion.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
@@ -287,4 +287,25 @@ export function stepSecondary(a, dt) {
   if (a.sec.active) a.sec.update(dt);
   if (a.cloth) a.cloth.update();
   if (a.semCloth) { _secF.y = a.y || 0; updateSemudaAdultMotion(a.semCloth, _secF, dt); }
+}
+
+// Ball sports did not tick SecondaryRig. Run only authored full-loc motion here:
+// keep unrelated cloth/body/legacy-hair behavior unchanged on the courts.
+export function stepCourtLocs(a, dt) {
+  const G=a.model.userData.glb;
+  if (!G?.g || dt<=0) return;
+  if (a._courtLocModel!==G) {
+    a._courtLocModel=G; a._courtLocRig=null;
+    let found=false; G.g.traverse(b=>{ if(b.isBone && /^SM_Hair_(?:TrueLoc_|MichelleStrand_)/i.test(b.name)) found=true; });
+    if (!found) return;
+    physicsReady.then(()=>{
+      if(a._courtLocModel!==G) return;
+      const rig=new SecondaryRig(a.id,G.g,G.B,a.H);
+      if(rig.locMotion) a._courtLocRig=rig;
+    });
+  }
+  if(a._courtLocRig){
+    if(secondarySettings.intensity<=0) a._courtLocRig.locMotion.reset();
+    else a._courtLocRig.locMotion.step(dt,secondarySettings.intensity);
+  }
 }

@@ -31,7 +31,10 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "nico/nico_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "nico/nico_locs.glb",
+  "sportsLocs": "nico/nico_sports_locs.glb",
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (combat may show crown seams on hard turns)"
  },
  "adrian": {
   "enabled": true,
@@ -48,7 +51,8 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "elementalBlack": "adrian/adrian_elemental_black_sports.glb"
-  }
+  },
+  "formsNote": "v1.28.10: Elemental Black combat coat flap detached from the left arm/pinky (Shun's coat-isolation weights ported onto the live model, 1,581 rows; held loc pilot not installed)"
  },
  "shanti": {
   "enabled": true,
@@ -61,7 +65,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "shanti/shanti_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "sportsLocs": "shanti/shanti_sports_locs.glb",
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (Sports #02, nine braids; no combat replacement)"
  },
  "akila": {
   "enabled": true,
@@ -177,7 +183,9 @@
   "glbV2": "mani/mani_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "girth": 0.9,
-  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s"
+  "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s",
+  "glbLocs": "mani/mani_locs.glb",
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (shoulder strands may show seams on big moves)"
  },
  "machai": {
   "enabled": true,
@@ -434,7 +442,9 @@
   "headScaleNote": "v1.27.18 Aaron: Rikku read as a big-headed chibi next to the rest of the roster - head brought into proportion (body and 160 cm unchanged)",
   "sports": "rikku/rikku_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "rikku/rikku_locs.glb",
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (12 braids; check shoulder clearance)"
  },
  "raijin": {
   "enabled": true,

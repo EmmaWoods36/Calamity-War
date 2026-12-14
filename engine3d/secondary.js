@@ -10,6 +10,7 @@
 // creator confirms the age and the id goes into CONFIRMED_ADULT_WOMEN below.
 // =====================================================================================================
 import * as THREE from 'three';
+import { createFullLocMotion } from './fullLocMotion.js';
 import { createMichelleLocInertia } from './michelleLocInertia.js';
 
 // --- age gate ------------------------------------------------------------------------------------
@@ -112,8 +113,10 @@ export class SecondaryRig {
     // v1.28 Shun's rebuilt per-loc ponytail (Semuda's ponytail outfit): only the reconstructed locks and the three face-framing
     // strands move. The older hair bones stay in the file for bind compatibility, not motion - running all 124 at the generic
     // authored tune stacked their swings (Amber: "her hair is looking a little crazy"). Tunes from his semudaLocMotion.js.
+    this.locMotion = createMichelleLocInertia(id,B,this.joints,H) || createFullLocMotion(id,B,this.joints,H,root);
+    if(!this.locMotion) { this.joints=this.joints.filter(j=>!/^SM_Hair_TrueLoc_/i.test(j.bone.name)); this.found.hair=this.joints.filter(j=>j.kind==='hair').length; }
     const PONY = /^SM_Hair_Pony_Full_Loc(\d{2})_(\d{2})$/i, FRONT = /^SM_Hair_Pony_Front_(Sweep_Left|Slim_Left|Temple_Right)_(\d{2})$/i;
-    if (this.joints.some(j => j.kind === 'hair' && PONY.test(j.bone.name))) {
+    if (!this.locMotion && this.joints.some(j => j.kind === 'hair' && PONY.test(j.bone.name))) {
       this.joints = this.joints.filter(j => j.kind !== 'hair' || PONY.test(j.bone.name) || FRONT.test(j.bone.name));
       for (const j of this.joints) {
         if (j.kind !== 'hair') continue;
@@ -125,7 +128,6 @@ export class SecondaryRig {
       }
       this.found.hair = this.joints.filter(j => j.kind === 'hair').length; this.ponyRebuilt = true;
     }
-    this.michelleLocInertia = createMichelleLocInertia(id,B,this.joints,H);
     const R = Object.assign({}, C.colliders || {});
     for (const [a, b, r, up] of CAPSULES) if (B[a]) this.caps.push({ a: B[a], b: b && B[b], r: (R[a] ?? r) * sc, up: (up || 0) * sc, pa: new THREE.Vector3(), pb: new THREE.Vector3() });
     this.kickV = new THREE.Vector3();
@@ -135,14 +137,14 @@ export class SecondaryRig {
   kick(v, mult = 1) { this.kickV.addScaledVector(v, mult); }
   update(dt) {
     const K = settings.intensity; if (!this.joints.length) return;
-    if (K <= 0 || dt <= 0) { this.michelleLocInertia?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; } return; }
+    if (K <= 0 || dt <= 0) { this.locMotion?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; } return; }
     for (const c of this.caps) {
       c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa);
       if (c.up) { c.pa.y += c.up; c.pb.y += c.up; }
     }
     const steps = Math.min(4, Math.max(1, Math.round(dt * 120))), h = Math.min(dt, .05) / steps;
-    for (let s = 0; s < steps; s++) for (const j of this.joints) if (!this.michelleLocInertia || j.kind !== 'hair') this.step(j, h, K, s === 0);
-    this.michelleLocInertia?.step(dt,K);
+    for (let s = 0; s < steps; s++) for (const j of this.joints) if (!this.locMotion || j.kind !== 'hair') this.step(j, h, K, s === 0);
+    this.locMotion?.step(dt,K);
     this.kickV.set(0, 0, 0);
   }
   step(j, h, K, first) {

@@ -23,7 +23,7 @@ export function autoHair(id, G, H) {
   // v1.28: a model with authored hair (weighted SM_Hair_Loc_* joints) keeps its own strands - never stack procedural chains on it
   // (every skinned part is checked: separated loc tails come as their own meshes)
   { let authored = false; G.g.traverse(o => { if (authored || !o.isSkinnedMesh) return;
-      const locs = new Set(o.skeleton.bones.map((b, i) => /^SM_Hair_Loc_/i.test(b.name) ? i : -1).filter(i => i >= 0)); if (!locs.size) return;
+      const locs = new Set(o.skeleton.bones.map((b, i) => /^SM_Hair_(?:Loc_|TrueLoc_|MichelleStrand_)/i.test(b.name) ? i : -1).filter(i => i >= 0)); if (!locs.size) return;
       const si0 = o.geometry.attributes.skinIndex, sw0 = o.geometry.attributes.skinWeight;
       for (let i = 0; i < si0.count && !authored; i++) for (let k = 0; k < 4; k++) if (sw0.getComponent(i, k) > 0 && locs.has(si0.getComponent(i, k))) { authored = true; break; } });
     if (authored) return 0; }

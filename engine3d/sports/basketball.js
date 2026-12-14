@@ -19,7 +19,7 @@ import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
-import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, huff, huffPose } from './common.js';
+import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, huff, huffPose, stepCourtLocs } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
@@ -135,7 +135,7 @@ export function debugAdvance(n, keys = [], draw = true) {   // draw=false: step 
   ctx.keys = held;
   for (let i = 0; i < n; i++) { if (ctx.phase !== 'loading' && ctx.phase !== 'pre') step(); ctx.pressed.clear(); ctx.released.clear(); }
   if (!draw) return { phase: ctx.phase };
-  ctx.players.forEach(animate); ctx.powers.draw();
+  ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,n * DT)); ctx.powers.draw();
   const b = ctx.ball; b.mesh.position.copy(b.p); b.shadow.position.set(b.p.x, .006, b.p.z);
   venueFx(n * DT); updateCamera(); ctx.chaos.draw(n * DT, ctx.camera); drawScoreboard(); ctx.hud.update(n * DT); render();
   return { phase: ctx.phase, score: ctx.score.slice(), poss: ctx.poss, ball: b.state };
@@ -803,7 +803,7 @@ function loop(now) {
   if (ctx.phase === 'loading') { if (ctx.players.every(p => p.ready)) ctx.phase = 'pre'; updateCamera(); ctx.hud.update(0); render(); return; }
   if (ctx.manual) return;
   if (!ctx.paused) { ctx.acc += dt; let n = 0; while (ctx.acc >= DT && n < 6) { ctx.acc -= DT; step(); n++; } }
-  ctx.players.forEach(animate); ctx.powers.draw();
+  ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,dt)); ctx.powers.draw();
   venueFx(dt);
   const b = ctx.ball; b.mesh.position.copy(b.p); b.mesh.rotation.x += b.spin.x * dt; b.mesh.rotation.z += b.spin.z * dt;
   b.shadow.position.set(b.p.x, .006, b.p.z); const s = Math.max(.4, 1.4 - b.p.y * .25); b.shadow.scale.set(s, s, s);

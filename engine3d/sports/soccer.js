@@ -13,7 +13,7 @@
 // recoloured rigs (one rig per character): each player wears a team ring and a shirt number over the head instead.
 //
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
-import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB } from './common.js';
+import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs } from './common.js';
 import { AnimGraph, preloadFor } from '../animlib.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, pennant, bottle, towel, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
@@ -524,6 +524,7 @@ function draw(dt) {
   const c = ctx, bl = c.ball;
   c.pl.forEach(a => {
     animate(a, Math.min(dt, .1));
+    if (!c.paused) stepCourtLocs(a, dt);
     a.ring.position.set(a.p.x, .015, a.p.z);
     const me = a === c.user, has = bl.owner === a; a.ring.material.opacity = me ? 1 : has ? .9 : .55; a.ring.scale.setScalar(me ? 1.25 : 1);
   });
