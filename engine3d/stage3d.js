@@ -684,6 +684,8 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     manor() {
       around(14, ARENA_R + 2, ARENA_R + 12, 1).forEach(([x, z]) => { const l = 1.5 + rng() * 3; const m = new THREE.Mesh(new THREE.BoxGeometry(l, .28, .28), woodMat); m.position.set(x, .3 + rng() * .4, z); m.rotation.set(rng() * .5, rng() * 3, rng() * .6); m.castShadow = m.receiveShadow = true; group.add(m); state.autoProps.push({ type: 'plank', x, z, obj: m }); });
       around(14, ARENA_R + 2, ARENA_R + 11, 1).forEach(([x, z]) => rock(x, z, .2 + rng() * .6));
+      // v1.28 (Amber): a lot more grass round the dojo yard - well short of the forest, well past the old handful
+      if (stageId === 'dojo') { around(380, ARENA_R + .3, ARENA_R + 16, 1.4).forEach(([x, z]) => grassSpots.push([x, z, .45 + rng() * .55])); around(60, ARENA_R - 1.2, ARENA_R + .4, 1).forEach(([x, z]) => grassSpots.push([x, z, .3 + rng() * .25])); }
       around(5, ARENA_R + 8, 20).forEach(([x, z]) => { const h = 1 + rng() * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(2 + rng() * 2, h, .8), brickMat); m.position.set(x, h / 2, z); m.rotation.y = rng() * 3; occluder(m, 2); state.autoProps.push({ type: 'wall', x, z, h, w: m.geometry.parameters.width, obj: m, ry: m.rotation.y }); });
       around(30, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .4]));
     },
@@ -750,10 +752,20 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     leafMat.color.copy(col.mid).lerp(new THREE.Color(biome.props === 'redForest' ? '#3a0808' : '#14200f'), biome.props === 'ridge' ? .9 : .7);
     if (biome.props === 'ridge') { leafMat.color.multiplyScalar(.7); leafMat.flatShading = false; leafMat.needsUpdate = true; }
     woodMat.color.copy(groundCol).lerp(new THREE.Color('#5a3e26'), .6);
-    grassMat = new THREE.MeshStandardMaterial({ map: grassCanvas(hex(col.mid.clone().lerp(new THREE.Color(biome.props === 'redForest' ? '#5a1010' : '#2e4a22'), biome.props === 'ridge' ? .85 : .6).multiplyScalar(biome.props === 'ridge' ? .8 : 1))), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: 1, depthWrite: true });
+    grassMat = new THREE.MeshStandardMaterial({ map: grassCanvas(hex(col.mid.clone().lerp(new THREE.Color(biome.props === 'redForest' ? '#5a1010' : stageId === 'dojo' ? '#3f6a24' : '#2e4a22'), biome.props === 'ridge' ? .85 : stageId === 'dojo' ? .8 : .6).multiplyScalar(biome.props === 'ridge' ? .8 : 1))), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: 1, depthWrite: true });
     // the props (built now so they get the tinted materials)
     (dress[biome.props] || dress.generic)();
-    grassSpots.forEach(([x, z, s]) => grass(x, z, s));
+    // v1.28 (Amber: "it needs more grass, significantly more"): every tuft is three crossed cards; all tufts of a stage are
+    // drawn as three instanced meshes (3 draw calls whatever the count) instead of three meshes per tuft
+    if (grassMat && grassSpots.length) {
+      const card = new THREE.PlaneGeometry(1.4, 1.1); card.translate(0, .55, 0);
+      const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+      for (let k = 0; k < 3; k++) {
+        const im = new THREE.InstancedMesh(card, grassMat, grassSpots.length);
+        grassSpots.forEach(([x, z, s], i) => { const yaw = k * Math.PI / 3 + ((i * 2.399) % 6.283); m4.compose(v.set(x, 0, z), q.setFromAxisAngle(Y, yaw), sc.set(s, s * (.85 + ((i * 7) % 5) * .07), s)); im.setMatrixAt(i, m4); });
+        im.receiveShadow = true; group.add(im);
+      }
+    }
     if (state.cloudSea) { const m = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshBasicMaterial({ map: cloudCanvas(hex(col.mid.clone().lerp(col.accent, .4)), hex(col.sky)), fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = -14; group.add(m); }
     if (state.voidBelow) { const m = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshBasicMaterial({ color: col.mid.clone().lerp(new THREE.Color('#2a0a3a'), .6), fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = -18; group.add(m); }
     scene.fog.color.copy(col.mid).lerp(col.ground, .4).multiplyScalar(.85);

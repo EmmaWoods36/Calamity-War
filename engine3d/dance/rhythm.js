@@ -426,5 +426,6 @@ function results() {
   });
   let title = fmt('results');
   if (c.battle) { const [a, b] = c.P; title = a.score === b.score ? fmt('draw') : fmt('wins', { name: (a.score > b.score ? a : b).id.toUpperCase().replace(/_.*/, '') }); }
+  try { c.opts.onResult && c.opts.onResult({ battle: !!c.battle, ids: c.P.map(p => p.id), scores: c.P.map(p => p.score), grades: c.P.map(p => grade(p)) }); } catch (e) { console.error('[rhythm result]', e); }   // v1.28 unlocks
   showMenu([['restart', restart], ['change', change], ['exit', exit]], title, box);
 }

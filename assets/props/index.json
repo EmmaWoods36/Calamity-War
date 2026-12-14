@@ -92,7 +92,12 @@
    "height": 7,
    "hp": 2,
    "pieces": 10,
-   "lo": "assets/props/gnarled_tree_lo.glb"
+   "lo": "assets/props/gnarled_tree_lo.glb",
+   "crown": {
+    "prop": "red_maple_branch",
+    "n": 8,
+    "size": 2.6
+   }
   },
   "mossy_tree_log": {
    "glb": "assets/props/mossy_tree_log.glb",
@@ -125,13 +130,6 @@
  },
  "stages": {
   "dojo": [
-   {
-    "prop": "japanese_temple",
-    "x": 0,
-    "z": -21,
-    "ry": 0,
-    "s": 1
-   },
    {
     "prop": "stone_arch_a",
     "x": -8,

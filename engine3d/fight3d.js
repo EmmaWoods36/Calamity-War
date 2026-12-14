@@ -417,7 +417,7 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, quickIntro: !!cfg.quickIntro, timing });
+  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
@@ -2505,5 +2505,8 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame, hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
+window.CW3D = { debugFrame,
+  // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)
+  transformFor: id => { const k = KITS[id]; const t = k && ((k.transformStages && k.transformStages[0]) || k.transform); return t ? { id: t.id, label: t.label || 'Transformed' } : null; },
+  hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

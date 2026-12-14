@@ -1651,7 +1651,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.0';
+  const CW_BUILD = 'v1.28.1';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2273,7 +2273,7 @@
         ['VOLUME', [['range', 'gameVolumeSlider', 'Game Volume', 'gameVolumeReadout']]],
         ['SOUND', [['toggle', 'toggleMenuMute', 'Mute Menu Sounds'], ['toggle', 'toggleAnnouncerVoice', 'Announcer Voice']]] ] },
       { key: 'video', label: 'VIDEO', ico: '🖥', groups: [
-        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects'], ['toggle', 'toggleStageCrowd', 'Stadium Audience']]],
+        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects'], ['toggle', 'toggleStageCrowd', 'Stadium Audience'], ['toggle', 'toggleUnlockAll', 'Unlock All Transformations (testing)']]],
         ['EXPERIMENTAL', [['toggle', 'toggle3DModels', 'Turnaround Models (Rai, Nico)']]] ] },
       { key: 'access', label: 'ACCESSIBILITY', ico: '♿', groups: [
         ['ASSISTS', [['toggle', 'toggleAssist', 'Story Assist Hints'], ['toggle', 'toggleDebug', 'Show Hitboxes']]] ] }
@@ -2796,6 +2796,22 @@
     </div>`;
   }
 
+  // v1.28 Aaron's transformation unlocks. Story mode unlocks a fighter's transformation (clear a story fight with them on
+  // your side); Adrian's comes from beating Calamity Sports (a win in Basketball, Tennis and Soccer); Malachai's from
+  // beating the Dance Battle with 5 different characters. Once unlocked, Versus can start the fighter transformed.
+  const UNLOCK_KEY = 'cw.unlocks.v1';
+  function unlocks() { try { return state.unlocks || (state.unlocks = Object.assign({ tf: {}, sports: {}, dance: [], all: false }, JSON.parse(localStorage.getItem(UNLOCK_KEY) || '{}'))); } catch (e) { return (state.unlocks = { tf: {}, sports: {}, dance: [], all: false }); } }
+  function saveUnlocks() { try { localStorage.setItem(UNLOCK_KEY, JSON.stringify(unlocks())); } catch (e) {} }
+  function tfUnlocked(id) { const u = unlocks(); return !!(u.all || u.tf[id]); }
+  function unlockTf(id, why) { const u = unlocks(); if (u.tf[id] || !window.CW3D || !window.CW3D.transformFor || !window.CW3D.transformFor(id)) return; u.tf[id] = true; saveUnlocks();
+    flashSmall(`TRANSFORMATION UNLOCKED · ${((characters[id] || {}).name || id).toUpperCase()}${why ? ' · ' + why : ''}`); }
+  function tfHowTo(id) { return id === 'adrian' ? 'Win a match in Basketball, Tennis and Soccer' : id === 'malachai' ? 'Win the Dance Battle with 5 different characters' : 'Clear a Story Mode fight with them on your side'; }
+  function recordSportsWin(kind) { const u = unlocks(); u.sports[kind] = true; saveUnlocks(); if (['basketball', 'tennis', 'soccer'].every(k => u.sports[k])) unlockTf('adrian', 'CALAMITY SPORTS CLEARED'); }
+  function recordDanceWin(id) { const u = unlocks(), base = String(id).replace(/_.*/, ''); if (!u.dance.includes(base)) { u.dance.push(base); saveUnlocks(); } if (u.dance.length >= 5) unlockTf('malachai', 'DANCE BATTLE · 5 CHARACTERS'); }
+  function startForms() { try { return state.startForms || (state.startForms = JSON.parse(localStorage.getItem('cw.startForms') || '{}')); } catch (e) { return (state.startForms = {}); } }
+  function startForm(side, id) { const c = startForms(); return !!(c[side] && c[side][id]) && tfUnlocked(id); }
+  function setStartForm(side, id, on) { const c = startForms(); (c[side] || (c[side] = {}))[id] = !!on; try { localStorage.setItem('cw.startForms', JSON.stringify(c)); } catch (e) {} }
+
   // Costume colors per side and fighter (slot 0 = canon). Saved between sessions.
   function costumePalettes() { try { return state.costumes || (state.costumes = JSON.parse(localStorage.getItem('cw.costumes') || '{}')); } catch (e) { return (state.costumes = {}); } }
   function costumePalette(side, id) { const c = costumePalettes(); return (c[side] && c[side][id]) || 0; }
@@ -2854,6 +2870,23 @@
         if (outfits) opick.querySelector('span').textContent = `OUTFIT ${(outfit % outfits.length) + 1} · ${String(outfits[outfit % outfits.length]).toUpperCase()}`;
         const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
         pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
+        // v1.28 Aaron: start transformed (Budokai / Tenkaichi style), once the transformation is unlocked
+        let fpick = el.querySelector('.cw3d-formpick');
+        if (!fpick) {
+          fpick = document.createElement('div'); fpick.className = 'cw3d-colorpick cw3d-formpick';
+          fpick.innerHTML = '<button type="button" data-d="-1" aria-label="Base form">◀</button><span></span><button type="button" data-d="1" aria-label="Transformed">▶</button>';
+          fpick.addEventListener('click', ev => {
+            const b = ev.target.closest('button'); ev.stopPropagation(); if (!b) return;
+            const cid = el.dataset.characterId; if (!tfUnlocked(cid)) return;
+            setStartForm(side, cid, !startForm(side, cid)); fillPreviewArt(el, cid);
+          });
+          el.appendChild(fpick);
+        }
+        const tfm = window.CW3D.transformFor && window.CW3D.transformFor(id);
+        fpick.style.display = tfm ? '' : 'none';
+        if (tfm) { const ok = tfUnlocked(id), on = ok && startForm(side, id);
+          fpick.classList.toggle('locked', !ok); fpick.querySelectorAll('button').forEach(x => { x.disabled = !ok; });
+          fpick.querySelector('span').textContent = ok ? `START: ${on ? String(tfm.label).toUpperCase() : 'BASE FORM'}` : `🔒 ${tfHowTo(id).toUpperCase()}`; }
       }
       return;
     }
@@ -3932,7 +3965,7 @@
       import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return;
         m.start(root, { p1: p1.value, p2: p2.value, colors: [c1.value, c2.value], powers: powersOn, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
-          onResult: r => window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }) });
+          onResult: r => { window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }); if (r.score[0] > r.score[1]) recordSportsWin(kind); } });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
     };
@@ -4010,7 +4043,8 @@
       if (state.screen !== 'dance') return;
       m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i] })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
         clean: !!state.settings.danceClean, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
-        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); } });
+        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); },
+        onResult: r => { if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
       state.dance = m;
     }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); });
   }
@@ -4127,6 +4161,8 @@
   if (toggleModels3D) { toggleModels3D.checked = state.settings.models3d === true; toggleModels3D.addEventListener('change', e => { state.settings.models3d = e.target.checked; try { localStorage.setItem('cw.models3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   // v1.28 (Amber): the stadium audience on or off in fights, like Crowd On/Off in Calamity Sports (presentation only)
   try { const sc = localStorage.getItem('cw.stageCrowd'); if (sc !== null) state.settings.stageCrowd = sc === '1'; } catch (e) {}
+  const toggleUnlockAll = document.getElementById('toggleUnlockAll');   // v1.28 testers: every transformation unlocked
+  if (toggleUnlockAll) { toggleUnlockAll.checked = !!unlocks().all; toggleUnlockAll.addEventListener('change', e => { unlocks().all = e.target.checked; saveUnlocks(); }); }
   const toggleStageCrowd = document.getElementById('toggleStageCrowd');
   if (toggleStageCrowd) { toggleStageCrowd.checked = state.settings.stageCrowd !== false; toggleStageCrowd.addEventListener('change', e => { state.settings.stageCrowd = e.target.checked; try { localStorage.setItem('cw.stageCrowd', e.target.checked ? '1' : '0'); } catch (er) {} }); }
   const toggleBlood = document.getElementById('toggleBlood');
@@ -5166,7 +5202,10 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
+      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,
+      tfLocked: o.isStory ? null : [...new Set([...o.p1Ids, ...o.p2Ids])].filter(id => !tfUnlocked(id)),   // v1.28 Aaron's unlocks
+      startForm: o.isStory || o.isTraining ? null : [o.p1Ids.filter(id => startForm('p1', id)), o.p2Ids.filter(id => startForm('p2', id))],
+      meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),
@@ -5184,6 +5223,7 @@
         if (window.CW3D) window.CW3D.stop();
         const it = o.item || {};
         // v1.28 Mission 00: some fights continue the story whether you win or lose (Adrian saves you if you lose)
+        if (p1Won) for (const id of new Set(o.p1Ids || [])) if (id !== 'adrian' && id !== 'malachai') unlockTf(id, 'STORY');   // v1.28 Aaron: story unlocks transformations
         if (p1Won || it.loseContinues) { state.storyBranch = p1Won ? 'win' : 'lose'; state.storyIndex += 1; openStory(state.storyIndex); }
         else showStoryGameOver();
       }, 1400);

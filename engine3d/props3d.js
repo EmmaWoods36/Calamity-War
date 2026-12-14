@@ -144,6 +144,26 @@ export class PropSet {
       model.scale.set(k, ky, k); model.position.set(-(box.min.x + size.x / 2) * k, -box.min.y * ky, -(box.min.z + size.z / 2) * k);
       model.traverse(o => { if (o.isMesh) { o.castShadow = dist < 13; o.receiveShadow = true; o.material = o.material.clone(); } });   // v1.28 perf: only props near the ring cast shadows
       root.add(model); root.position.set(pl.x, heightAt(pl.x, pl.z), pl.z); root.rotation.y = pl.ry || 0; this.group.add(root);
+      // v1.28 (Amber: "put leaves on the trees"): a tree prop with a crown gets clusters of the leaf-branch prop round the top
+      // of its branches. They are part of the tree, so they fall with it when it breaks.
+      if (def.crown && I.props[def.crown.prop]) {
+        const cd = I.props[def.crown.prop], cg = await loadProp(cd.lo && (pl.fade || dist > 12) ? cd.lo : cd.glb);
+        if (cg) {
+          const cb = new THREE.Box3().setFromObject(cg.scene || cg), cs = cb.getSize(new THREE.Vector3()), H = size.y * ky, W = Math.max(size.x, size.z) * k;
+          const n = def.crown.n || 7, kk = (def.crown.size || 2.4) / Math.max(1e-3, cs.y);
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2 + i * .7, r = W * (.16 + ((i * 37) % 10) / 40), h = H * (.72 + ((i * 53) % 10) / 45);
+            const leaf = (cg.scene || cg).clone(true); leaf.traverse(o => { if (o.isMesh) { o.castShadow = dist < 13; o.receiveShadow = true; o.material = o.material.clone(); } });
+            const s2 = kk * (.85 + ((i * 29) % 10) / 25);
+            leaf.scale.setScalar(s2); leaf.position.set(Math.cos(a) * r - (cb.min.x + cs.x / 2) * s2, h - (cb.min.y + cs.y * .35) * s2, Math.sin(a) * r - (cb.min.z + cs.z / 2) * s2);
+            leaf.rotation.set((i % 3 - 1) * .35, a + Math.PI / 2, (i % 2 ? .25 : -.25));
+            model.add(leaf.parent ? leaf : leaf);
+            // the model is scaled (k, ky): undo it so the crown keeps the leaf prop's own proportions
+            leaf.scale.set(s2 / k, s2 / ky, s2 / k); leaf.position.set(leaf.position.x / k, leaf.position.y / ky, leaf.position.z / k);
+            leaf.position.x -= model.position.x / k; leaf.position.y -= model.position.y / ky; leaf.position.z -= model.position.z / k;
+          }
+        }
+      }
       if (pl.hide) pl.hide.visible = false;   // the generic stand-in it replaces
       if (pl.fade && stage && stage.occluders) { model.traverse(o => { if (o.isMesh) o.material.transparent = true; }); stage.occluders.push({ obj: root, rad: Math.max(.8, (pl.fitW || 0) * .6, (pl.h || 1) * .3), fade: 1 }); }
       root.updateMatrixWorld(true);

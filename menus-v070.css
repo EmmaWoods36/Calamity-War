@@ -162,3 +162,6 @@ canvas.cw3d-preview { position: absolute; inset: 0; width: 100%; height: 100%; d
 
 /* v1.28 outfit picker sits above the colour picker */
 .cw3d-colorpick.cw3d-outfitpick{bottom:44px}
+.cw3d-colorpick.cw3d-formpick{bottom:78px}
+.cw3d-colorpick.cw3d-formpick.locked span{opacity:.78;font-size:10px;letter-spacing:.04em}
+.cw3d-colorpick.cw3d-formpick.locked button{opacity:.3;cursor:default}
