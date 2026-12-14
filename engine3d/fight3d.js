@@ -529,6 +529,20 @@ function stageInfo(cfg, id) {
   const g = cfg.stageInfo && cfg.stageInfo(id);
   return { url: (g && g.url) || `${cfg.base || '../'}assets/${STAGE_FILES[id] || 'bg_forest.jpg'}`, name: (g && g.name) || id.replace(/([A-Z])/g, ' $1').toUpperCase() };
 }
+// v1.28.5 (Amber: "that broke too easily"): a floor doesn't go on the first big hit. Throw slams and spikes put 2 points of
+// damage into it, any other heavy unblocked blow 1; every impact leaves a crack where it landed, and once the floor has
+// taken 6 points the next slam / spike / very heavy blow (pow 2+) breaks it. Resets each round with the one-break limit.
+function floorImpact(e) {
+  const c = ctx; if (!c || c.cfg.training || c.net || c.breakT > 0 || (c.breaksThisRound || 0) >= 1) return;
+  const here = c.stageId || c.cfg.stage?.id; if (!linksFor(here, c.cfg)?.below) return;
+  const slam = (e.eff === 'slam' && e.move === 'throw') || e.eff === 'spike', pow = e.pow || 1;
+  const pts = slam ? 2 : pow >= 1.7 ? 1 : 0; if (!pts) return;
+  if ((c.floorDmg || 0) >= 6 && (slam || pow >= 2)) { tryStageBreak('below', e); return; }
+  c.floorDmg = (c.floorDmg || 0) + pts;
+  if (c.destruction) c.destruction.crack(e.x * .97, e.z * .97, .5 + c.floorDmg * .18);
+  c.fx.dust(new THREE.Vector3(e.x, .05, e.z), .8 + c.floorDmg * .12); c.camShake = Math.max(c.camShake || 0, .08 + c.floorDmg * .015);
+  if (c.floorDmg >= 6 && !c.floorWarned) { c.floorWarned = true; c.hud.say('THE FLOOR IS GIVING WAY!', false, 60); }
+}
 function tryStageBreak(kind, e) {
   const c = ctx; if (!c || c.cfg.training || c.net || c.cfg.stageBreaks === false || c.breakT > 0) return false;
   const here = c.stageId || c.cfg.stage?.id; const to = linksFor(here, c.cfg)?.[kind];
@@ -549,7 +563,7 @@ function tryStageBreak(kind, e) {
   fx.explosion(at.clone(), '#ffe0b0', .85); fx.ring(at.clone(), '#ffffff', 5, .5, kind === 'below' ? new THREE.Vector3(0, 1, 0) : undefined);
   c.camShake = .35; audio.play('heavy', 1, 1); audio.play('land', 1, .6);
   hud.say(kind === 'below' ? 'FLOOR BREAK!' : 'STAGE BREAK!', true, 70);
-  c.breakT = 1.5; c.breakTo = to; c.breakSwapped = false;
+  c.breakT = 1.5; c.breakTo = to; c.breakSwapped = false; c.breakKind = kind;
   // v1.17 (Shun: keep the speed lines and the launch close-up, widen to see the obstacle break, carry the motion into the
   // landing): for the first half-second the fight keeps running in slow motion while the camera pulls wide enough to see
   // the wall / floor go, THEN the flash cut; after the reveal the flying body is still in the air and lands in the new area.
@@ -567,7 +581,9 @@ function tryStageBreak(kind, e) {
 function arenaReady() {
   const c = ctx; if (!c) return; c.stageReady = true; c.holdSim = false;
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
-  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 }; }
+  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
+    // v1.28.5 ...and come down from above into the new area with the rubble; the fight waits until they land
+    if (c.breakKind === 'below') { c.fall = { t: 0, dur: .95, h: 7 }; c.dropY = 7; } }
   const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
@@ -591,6 +607,8 @@ function updateStageBreak(dt) {
     else fade.style.opacity = String(Math.min(1, Math.max(0, (el - .42) / .13)));
     fade.style.backgroundPosition = fade.classList.contains('down') ? `0 ${Math.min(100, el / 1.45 * 100)}%` : `${Math.min(100, el / 1.45 * 100)}% 0`;
   }
+  // v1.28.5 the fall (Amber: "where's the falling?"): both fighters drop through the hole before the flash
+  if (c.breakKind === 'below' && c.breakT > 0 && !c.breakSwapped) { const el = 1.5 - c.breakT, u = Math.max(0, Math.min(1, (el - .16) / .4)); c.dropY = -4.5 * u * u; }
   if (!(c.breakT > 0)) return;
   if (!c.breakSwapped && c.breakT < .95) {   // under the flash: swap the arena
     c.breakSwapped = true;
@@ -609,6 +627,22 @@ function updateStageBreak(dt) {
     c.sprites.flat().forEach(sp => sp && sp.base.copy(c.stage.spriteTint || new THREE.Color('#fff')));
     c.fx.clearAll && c.fx.clearAll();
     console.info(`[CW3D] stage break -> ${c.breakTo}`);
+  }
+}
+
+// v1.28.5 the drop into the area below: free fall from fall.h (y = h * (1 - (t/dur)^2)) with rubble falling alongside,
+// then a landing burst - dust under each fighter, the big shake, the land sound - and the round carries on
+function updateFall(dt) {
+  const c = ctx, F = c.fall; F.t += dt; const u = Math.min(1, F.t / F.dur);
+  c.dropY = F.h * (1 - u * u);
+  if (u < .75 && Math.random() < .7) for (let s = 0; s < 2; s++) { const f = c.sim.f(s);
+    c.fx.norm.spawn(new THREE.Vector3(f.x + (Math.random() - .5) * 3, c.dropY + 1 + Math.random() * 3, f.z + (Math.random() - .5) * 3), new THREE.Vector3((Math.random() - .5) * 1.5, -9 - Math.random() * 5, (Math.random() - .5) * 1.5),
+      c.fx.color(['#6a5a4a', '#8a7a6a', '#4a3a30', '#b0a090'][(Math.random() * 4) | 0]), .1 + Math.random() * .2, 1.2, 14, .2, 0); }
+  if (u >= 1) {
+    c.fall = null; c.dropY = 0;
+    for (let s = 0; s < 2; s++) { const f = c.sim.f(s), p = new THREE.Vector3(f.x, .05, f.z); c.fx.dust(p, 2.2); c.fx.ring(p, '#d8c8b0', 3.2, .35, new THREE.Vector3(0, 1, 0)); }
+    if (c.destruction) { const a = c.sim.f(0), b = c.sim.f(1); c.destruction.crack((a.x + b.x) / 2, (a.z + b.z) / 2, 1.6); }
+    c.camShake = .4; c.audio.play('heavy', 1, .9); c.audio.play('land', 1, 1);
   }
 }
 
@@ -735,7 +769,7 @@ function frameBody(dt) {
     } else {
       ctx.acc += dt * brk;
       let n = 0;
-      checkArenaHold(); if (ctx.holdSim) ctx.acc = 0;
+      checkArenaHold(); if (ctx.holdSim || ctx.fall) ctx.acc = 0;   // v1.28.5 nobody fights mid-fall
       while (ctx.acc >= STEP && n < 15) {
         ctx.acc -= STEP; n++;
         const inputs = [0, 1].map(s => gatherInput(s));
@@ -852,9 +886,7 @@ function handleEvents(evs) {
         if (!e.blocked && (e.pow >= 1.7 || e.counter)) { hud.doFlash(e.counter ? '#fff' : e.color, .22); }
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
         if (e.eff === 'slam' || e.eff === 'spike') fx.dust(pos, 1.4);
-        if (e.eff === 'slam' && e.move === 'throw' && !e.blocked) tryStageBreak('below', e);
-        // v1.28.4 the fortress floor (Versus) also gives way to a big hit: a spike, or a heavy unblocked blow
-        else if (!e.blocked && !ctx.cfg.story && STAGE_LINKS_VERSUS[ctx.stageId || ctx.cfg.stage?.id] && (e.eff === 'spike' || (e.pow || 1) >= 1.7)) tryStageBreak('below', e);
+        if (!e.blocked) floorImpact(e);   // v1.28.5 floors crack over several big impacts before they give way
         if (!e.blocked && ctx.destruction) {   // v1.02: throws, launches and big hits reach the arena
           const df = sim.f(e.d), r = Math.hypot(df.x, df.z);
           if (e.move === 'throw' && df.y < .5) { ctx.destruction.crater(df.x, df.z, 1.1); ctx.destruction.blastAt(df.x, 0, df.z, 1, 2.2); }
@@ -1029,7 +1061,7 @@ function handleEvents(evs) {
         break;
       }
       case 'announce': hud.say(e.text, !!e.big, e.big ? 80 : 90); if (e.sfx) audio.play(e.sfx === 'ko' ? 'ko' : e.sfx, .9); if (cfg.announce && (e.big || e.sfx === 'round')) cfg.announce(e.text.replace('K.O.', 'K O').replace('!', '')); break;
-      case 'round': ctx.breaksThisRound = 0; ctx.firstStrike = false; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
+      case 'round': ctx.breaksThisRound = 0; ctx.floorDmg = 0; ctx.floorWarned = false; ctx.firstStrike = false; ctx.fx.clearAll(true);   // stains and arena damage stay for the whole match
         ctx.camShot = { type: 'intro', t: 0, dur: 99 }; break;   // v1.03: driven by the sim's intro clock (updateCamera), ends on the FIGHT! frame
       case 'victory': { ctx.camShot = { type: 'victory', side: e.s, t: 0, dur: 3 }; audio.play('victory', .8);
         const w = sim.f(e.s), line = tagline(w.id, 'victory'); if (line) { setTimeout(() => ctx && ctx.hud.subtitle(w.name, line, w.aura || w.color, 3.2), 450); } break; }
@@ -1843,6 +1875,7 @@ function updateModels(dt) {
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
+      if (ctx.dropY) m.position.y += ctx.dropY;   // v1.28.5 floor-break fall (presentation only)
       const en = ctx.tagEnter && ctx.tagEnter.find(q => q.s === s && q.i === i);
       if (en) {
         // v1.17 (Shun: the incoming fighter jumps forward into frame and lands facing the opponent). The flight is timed off
@@ -2110,6 +2143,7 @@ function updateCamera(dt) {
       }
     } else if (shot.type === 'breakLand') {   // after the reveal: start wide and ease back into fight framing as the body lands
       k = .05 + u * .1;
+      if (ctx.fall) { look.y += Math.max(0, ctx.dropY) * .6; target.y += Math.max(0, ctx.dropY) * .25; shot.t = 0; k = .2; }   // v1.28.5 follow the drop down
     } else if (shot.type === 'swarm') {   // v1.28 the whole ring in frame: high, a little wider, a slow drift
       const ang = Math.atan2(px, pz) + .35 + u * .35;
       target.set(shot.cx + Math.sin(ang) * 5.8, 5.2, shot.cz + Math.cos(ang) * 5.8); look.set(shot.cx, .5, shot.cz); k = .16;   // high enough that the ring reads as a circle
@@ -2150,6 +2184,7 @@ function render(dt) {
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
   if (ctx.breakT > 0 || ctx.breakRevealT >= 0) updateStageBreak(dt);
+  if (ctx.fall) updateFall(dt);
   if (ctx.tfScene) updateTfScene(dt);
   if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
   updateModels(dt);
@@ -2515,6 +2550,7 @@ function spLoop(now) {
 }
 
 window.CW3D = { debugFrame,
+  debugImpact: (eff = 'spike', pow = 1.5) => { const c = ctx; if (!c) return null; const f = c.sim.f(1); floorImpact({ x: f.x, y: 0, z: f.z, eff, pow, move: eff === 'slam' ? 'throw' : 'x' }); return { dmg: c.floorDmg || 0, broke: c.breakT > 0 }; },   // QA: one floor impact
   debugBreak: (kind = 'below') => { const c = ctx; if (!c) return false; const f = c.sim.f(1); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)
   transformFor: id => { const k = KITS[id]; const t = k && ((k.transformStages && k.transformStages[0]) || k.transform); return t ? { id: t.id, label: t.label || 'Transformed' } : null; },
