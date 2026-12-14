@@ -40,6 +40,13 @@ const BIOMES = {
   // v1.27.22 (Amber): the Badge Trials tournament ring - a raised stone platform the fighters fight on top of, with stairs,
   // corner braziers, banners and a crowd in the stands, set in Terra's tournament plaza
   badgeTrials:   { floor: [.3, .80, .7, .93], kind: 'tile', detail: 'ashlar', props: 'tourney', light: 'day', foot: 'dust', edge: 'tourney' },
+  // v1.28.4 Aaron's manga locations (Amber, painted from his panels). Each reuses the prop kit of the nearest existing
+  // place; the floor patch is the open, unobstructed lower centre of the painting.
+  umoyaRoad:     { floor: [.3, .72, .7, .88], kind: 'earth', detail: 'forestFloor', props: 'clearing', light: 'day', foot: 'leaves' },   // Ch.7-8 daylight road: an open clearing so the painted sunlit forest stays in view
+  prisonerWing:  { floor: [.3, .74, .7, .92], kind: 'wet', detail: 'ashlar', wear: 'hall', props: 'prisonWing', light: 'torch', foot: 'splash' },    // Ch.11-12 chandelier hall
+  hallCollapse:  { floor: [.3, .78, .7, .95], kind: 'wet', detail: 'ashlar', wear: 'ruin', props: 'hall', light: 'purpleTorch', foot: 'dust' }, // Ch.19-20 the hall breaking apart
+  ariesCity:     { floor: [.3, .78, .7, .95], kind: 'wet', detail: 'ashlar', wear: 'yard', props: 'ariesStreet', light: 'torch', foot: 'splash' }, // Ch.20-21 Aries street at night
+  hathorGrounds: { floor: [.3, .72, .7, .92], kind: 'earth', detail: 'dirt', props: 'academy', light: 'day', foot: 'dust' },                  // Ch.23-31 mountain training yard
 };
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
@@ -561,6 +568,12 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     },
     corridor() { wallRing(24, 9); around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); curb(ARENA_R + .35); },
     courtyard() { wallRing(26, 8); around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
+    // v1.28.4 Umoya Road: the painting's sunlit clearing - grass, roots-and-rocks at the edges, no 3D trees in front of the painted ones
+    clearing() { around(12, ARENA_R + 1.5, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .2 + rng() * .45)); around(90, ARENA_R + .4, ARENA_R + 14, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .6])); },
+    // v1.28.4 Fortress Prisoner Wing: the hall's pillars, lit amber like the painting's chandeliers (no purple flames)
+    prisonWing() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.torch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
+    // v1.28.4 Aries City Aftermath: open to the city skyline (no wall ring), warm street lanterns, Aries red banners, rubble
+    ariesStreet() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, LIGHTS.torch.torch, i < 2)); around(4, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, '#8a1a1a')); around(10, ARENA_R + 2, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .3 + rng() * .5)); curb(ARENA_R + .35); },
     hall() { wallRing(22, 12); around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
     arena() {
       // Badge Trials final: gold emblem on the competition floor, a glowing purple barrier ring, banners and spotlights

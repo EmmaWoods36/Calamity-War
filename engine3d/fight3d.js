@@ -511,13 +511,15 @@ const STAGE_LINKS = {
   hall: { side: 'courtyard', below: 'stoneCorridor' }, courtyard: { side: 'hall', below: 'stoneCorridor' }, stoneCorridor: { side: 'hall' },
   experimentLab: { side: 'ruinedLab' }, ruinedLab: { side: 'experimentLab' },
   academy: { side: 'terraPlaza', below: 'terraPlaza' }, terraPlaza: { side: 'academy' },
-  village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }, finalArena: { side: 'terraPlaza' }
+  village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }, finalArena: { side: 'terraPlaza' },
+  umoyaRoad: { side: 'forest' }, prisonerWing: { side: 'hall' }, hallCollapse: { side: 'courtyard' }, ariesCity: { side: 'courtyard' }, hathorGrounds: { side: 'academy' }   // v1.28.4
 };
 const STAGE_FILES = { forest: 'bg_forest.jpg', moonlitRuins: 'bg_moonlit_ruins.jpg', stoneRuins: 'bg_mystical_forest_ruins.jpg', redForest: 'bg_red_forest.jpg',
   southernRidge: 'bg_southern_ridge.jpg', hall: 'bg_fortress_hall.jpg', courtyard: 'bg_fortress_courtyard.jpg', stoneCorridor: 'bg_stone_corridor.jpg',
   experimentLab: 'bg_experiment_lab.jpg', ruinedLab: 'bg_ruined_lab.jpg', academy: 'bg_kemt_academy.jpg', terraPlaza: 'bg_terra_registration_plaza.jpg',
   village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg', finalArena: 'bg_tournament_arena.jpg',
-  badgeTrials: 'bg_terra_registration_plaza.jpg' };
+  badgeTrials: 'bg_terra_registration_plaza.jpg', umoyaRoad: 'bg_umoya_road_forest.webp', prisonerWing: 'bg_fortress_prisoner_wing.webp',
+  hallCollapse: 'bg_fortress_hall_collapse.webp', ariesCity: 'bg_aries_city_aftermath.webp', hathorGrounds: 'bg_hathor_training_grounds.webp' };
 function stageInfo(cfg, id) {
   const g = cfg.stageInfo && cfg.stageInfo(id);
   return { url: (g && g.url) || `${cfg.base || '../'}assets/${STAGE_FILES[id] || 'bg_forest.jpg'}`, name: (g && g.name) || id.replace(/([A-Z])/g, ' $1').toUpperCase() };
