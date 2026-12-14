@@ -406,7 +406,7 @@ function start(cfg) {
   const ready0 = { v: false };
   const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id, { crowd: cfg.crowd !== false });
   // stage breaks: warm the cache for the areas this arena can be smashed into
-  Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
+  Object.values(linksFor(cfg.stage?.id, cfg) || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
   applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
   { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..4
@@ -514,6 +514,11 @@ const STAGE_LINKS = {
   village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }, finalArena: { side: 'terraPlaza' },
   umoyaRoad: { side: 'forest' }, prisonerWing: { side: 'hall' }, hallCollapse: { side: 'courtyard' }, ariesCity: { side: 'courtyard' }, hathorGrounds: { side: 'academy' }   // v1.28.4
 };
+// v1.28.4 (Amber, trying one stage break before more art): in Versus, the floor of Dammo's fortress gives way into the
+// Fortress Prisoner Wing below - a big hit or a throw slam cracks it, both fighters drop, the round carries on with the
+// same health and timer. Not manga canon (the wing being directly below is a pitch), so Story keeps the old links.
+const STAGE_LINKS_VERSUS = { hall: { below: 'prisonerWing' }, hallCollapse: { below: 'prisonerWing' } };
+function linksFor(id, cfg) { const base = STAGE_LINKS[id], vs = cfg && !cfg.story ? STAGE_LINKS_VERSUS[id] : null; return vs ? Object.assign({}, base, vs) : base; }
 const STAGE_FILES = { forest: 'bg_forest.jpg', moonlitRuins: 'bg_moonlit_ruins.jpg', stoneRuins: 'bg_mystical_forest_ruins.jpg', redForest: 'bg_red_forest.jpg',
   southernRidge: 'bg_southern_ridge.jpg', hall: 'bg_fortress_hall.jpg', courtyard: 'bg_fortress_courtyard.jpg', stoneCorridor: 'bg_stone_corridor.jpg',
   experimentLab: 'bg_experiment_lab.jpg', ruinedLab: 'bg_ruined_lab.jpg', academy: 'bg_kemt_academy.jpg', terraPlaza: 'bg_terra_registration_plaza.jpg',
@@ -526,7 +531,7 @@ function stageInfo(cfg, id) {
 }
 function tryStageBreak(kind, e) {
   const c = ctx; if (!c || c.cfg.training || c.net || c.cfg.stageBreaks === false || c.breakT > 0) return false;
-  const here = c.stageId || c.cfg.stage?.id; const to = STAGE_LINKS[here]?.[kind];
+  const here = c.stageId || c.cfg.stage?.id; const to = linksFor(here, c.cfg)?.[kind];
   if (!to || (c.breaksThisRound || 0) >= 1) return false;
   c.breaksThisRound = (c.breaksThisRound || 0) + 1;
   const at = new THREE.Vector3(e.x, kind === 'below' ? 0 : (e.y || 1), e.z);
@@ -572,7 +577,7 @@ function checkArenaHold() {
 }
 // warm the browser cache with the paintings of the areas a stage break can lead to, so the hold is usually invisible
 function prewarmLinked(here) {
-  const L = STAGE_LINKS[here]; if (!L || !ctx) return;
+  if (!ctx) return; const L = linksFor(here, ctx.cfg); if (!L) return;
   for (const to of Object.values(L)) { try { const u = stageInfo(ctx.cfg, to).url; if (u) { const im = new Image(); im.decoding = 'async'; im.src = u; } } catch (e) {} }
 }
 function updateStageBreak(dt) {
@@ -848,6 +853,8 @@ function handleEvents(evs) {
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
         if (e.eff === 'slam' || e.eff === 'spike') fx.dust(pos, 1.4);
         if (e.eff === 'slam' && e.move === 'throw' && !e.blocked) tryStageBreak('below', e);
+        // v1.28.4 the fortress floor (Versus) also gives way to a big hit: a spike, or a heavy unblocked blow
+        else if (!e.blocked && !ctx.cfg.story && STAGE_LINKS_VERSUS[ctx.stageId || ctx.cfg.stage?.id] && (e.eff === 'spike' || (e.pow || 1) >= 1.7)) tryStageBreak('below', e);
         if (!e.blocked && ctx.destruction) {   // v1.02: throws, launches and big hits reach the arena
           const df = sim.f(e.d), r = Math.hypot(df.x, df.z);
           if (e.move === 'throw' && df.y < .5) { ctx.destruction.crater(df.x, df.z, 1.1); ctx.destruction.blastAt(df.x, 0, df.z, 1, 2.2); }
@@ -2508,6 +2515,7 @@ function spLoop(now) {
 }
 
 window.CW3D = { debugFrame,
+  debugBreak: (kind = 'below') => { const c = ctx; if (!c) return false; const f = c.sim.f(1); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)
   transformFor: id => { const k = KITS[id]; const t = k && ((k.transformStages && k.transformStages[0]) || k.transform); return t ? { id: t.id, label: t.label || 'Transformed' } : null; },
   hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
