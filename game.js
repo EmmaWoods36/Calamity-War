@@ -1309,6 +1309,9 @@
   characters.semuda = characters.semuda || { name: 'SEMUDA', role: 'Calamity Witch', age: '??', style: 'Pink Flame / Command', color: '#e92aa4', bio: 'A stylish, dangerous fighter who turns charm and pressure into battlefield control.', stats: [86, 80, 72, 92, 88], hp: 118, speed: 4.1, power: 1.16, special: 'Velvet Calamity' };
   // v1.27 (Aaron): the Kekkushin can be picked as its own teammate in group battles and is the ONLY fighter that may fill
   // more than one slot on a team ("in reality they surround their prey"). Same black body as the Kekkushin training dummy.
+  // v1.28.7 (Amber): the training opponent is called by what it is - the Kekkushin is "KEKKUSHIN" on every card, poster and
+  // label (the ninja and straw-post dummies keep their own names)
+  if (characters.dummy) Object.defineProperty(characters.dummy, 'name', { get: () => trainingDummyDisplayName(), set: () => {}, enumerable: true, configurable: true });
   characters.kekkushin = characters.kekkushin || { name: 'KEKKUSHIN', role: 'Shadow Swarm', age: 'N/A', style: 'Swarm / Shadow', color: '#2ad4ff', bio: 'Shadow creatures that hunt in packs and surround their prey. The only fighter that can fill more than one slot on the same team.', stats: [70, 74, 70, 40, 60], hp: 90, speed: 4.2, power: 0.92, special: 'Surround' };
   const MULTI_PICK = new Set(['kekkushin', 'ambusher', 'guard']);   // v1.28.3 story mooks come in pairs   // fighters allowed in more than one slot of the same team
   characters.danpen_shikake = characters.danpen_shikake || { name: 'DANPEN SHIKAKE', role: 'Shadowbound Duo', age: '???', style: 'Trap / Mechanism', color: '#4a2577', bio: 'Locked. One half of the shadowbound Danpen pair.', stats: [95, 85, 80, 98, 98], hp: 150, speed: 4.2, power: 1.3, special: 'Trap Mechanism' };
@@ -1720,7 +1723,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.7';
+  const CW_BUILD = 'v1.28.8';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2479,7 +2482,7 @@
   function battleSideController(side) {
     const mode = state.battle.mode;
     if (mode === 'cpu-cpu') return 'CPU';
-    if (mode === 'training') return side === 'p1' ? 'PLAYER' : 'DUMMY';
+    if (mode === 'training') return side === 'p1' ? 'PLAYER' : (trainingDummyType() === 'kekkushin' ? 'KEKKUSHIN' : 'DUMMY');   // v1.28.7 Amber: the Kekkushin is named Kekkushin everywhere
     if (mode === 'pvp-ai') return state.battle.cpuSide === side ? 'CPU' : 'PLAYER';
     return side === 'p1' ? 'PLAYER 1' : 'PLAYER 2';
   }
@@ -3180,11 +3183,11 @@
     const button = (kind, value, label, active) => `<button type="button" data-training-${kind}="${value}" class="${active ? 'active' : ''}">${label}</button>`;
     panel.innerHTML = `
       <div class="training-dummy-config-header">
-        <strong>Training Dummy</strong>
+        <strong>Training Opponent</strong>
         <span>${trainingDummyDisplayName()} · ${trainingDummyBehaviorLabel(behavior)}${behavior === 'attack' ? ` · CPU ${difficultyLabel(diff)}` : ''}</span>
       </div>
       <div class="training-dummy-config-row">
-        <span>Dummy</span>
+        <span>Opponent</span>
         <div class="training-dummy-choice-buttons">
           ${button('type','kekkushin','Kekkushin', type === 'kekkushin')}
           ${button('type','ninja','Ninja', type === 'ninja')}
@@ -3259,7 +3262,7 @@
     document.getElementById('battleP2Label').textContent = training ? 'OPPONENT' : 'PLAYER 2 TEAM';
     document.getElementById('battleP2Name').textContent = training ? trainingDummyDisplayName() : teamNames(p2Team);
     document.getElementById('randomP1').textContent = t('randomP1');
-    document.getElementById('randomP2').textContent = training ? t('dummyLocked') : t('randomP2');
+    document.getElementById('randomP2').textContent = training ? (trainingDummyType() === 'kekkushin' ? 'Kekkushin Locked' : t('dummyLocked')) : t('randomP2');
     document.getElementById('randomP2').disabled = training;
     document.getElementById('randomBoth').textContent = training ? t('randomTrainingTeam') : t('randomBoth');
 
@@ -6122,6 +6125,7 @@
     tour: { start: id => { if (id) state.selected = id; startTournamentMode(); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
     // v1.28.3 QA: story missions (open an entry, list them, find an entry by title)
     story: { open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
+    battleSetup: m => beginBattleSetup(m),   // v1.28.7 QA
     registerScreen: (name, el) => { screens[name] = el; },
     playable: () => playableCharacters(),
     isLocked: id => isLockedCharacter(id),
