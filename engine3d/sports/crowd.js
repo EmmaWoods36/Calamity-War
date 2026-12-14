@@ -310,3 +310,59 @@ export function makeBreakInset(root) {
     remove() { frame.remove(); }
   };
 }
+
+// v1.28 (Amber: "the stadium should be filled to the brim"): the far stands. Thousands of flat spectators (one draw call)
+// painted once into an atlas of 32 anime fans - shirts, skin tones, hair from black to purple, teal, pink, white and blonde,
+// afros, spikes, locs, ponytails, buns - facing the ring and bobbing on the GPU (no per-frame work on the CPU at all).
+// seats: [{ x, y, z, yaw }], opts.hair: palette. Returns { mesh, update(dt), count }.
+export function makeFarCrowd(parent, seats, opts = {}) {
+  const COLS = 8, ROWS = 4, CW = 96, CH = 128, cv = document.createElement('canvas'); cv.width = COLS * CW; cv.height = ROWS * CH;
+  const g = cv.getContext('2d'), hairs = opts.hair || HAIR;
+  let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < COLS * ROWS; k++) {
+    const ox = (k % COLS) * CW, oy = Math.floor(k / COLS) * CH, cx = ox + CW / 2;
+    const shirt = SHIRTS[Math.floor(rnd() * SHIRTS.length)], skin = SKIN[Math.floor(rnd() * SKIN.length)], hair = hairs[Math.floor(rnd() * hairs.length)];
+    const style = ['short', 'afro', 'spiky', 'locs', 'long', 'pony', 'bun', 'bald'][k % 8], arms = rnd() < .45 ? 'up' : rnd() < .5 ? 'clap' : 'down';
+    g.lineJoin = g.lineCap = 'round';
+    // arms behind the body when raised
+    g.strokeStyle = shirt; g.lineWidth = 13;
+    if (arms === 'up') { g.beginPath(); g.moveTo(cx - 20, oy + 74); g.lineTo(cx - 30, oy + 30); g.moveTo(cx + 20, oy + 74); g.lineTo(cx + 30, oy + 30); g.stroke();
+      g.fillStyle = skin; for (const s of [-1, 1]) { g.beginPath(); g.arc(cx + s * 31, oy + 26, 7, 0, 7); g.fill(); } }
+    // torso (shoulders to the seat line)
+    g.fillStyle = shirt; g.beginPath(); g.moveTo(cx - 27, oy + 128); g.lineTo(cx - 27, oy + 82); g.quadraticCurveTo(cx - 26, oy + 68, cx, oy + 68); g.quadraticCurveTo(cx + 26, oy + 68, cx + 27, oy + 82); g.lineTo(cx + 27, oy + 128); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(cx - 27, oy + 112, 54, 16);
+    if (arms === 'clap') { g.fillStyle = skin; g.beginPath(); g.arc(cx, oy + 90, 8, 0, 7); g.fill(); }
+    // neck and head
+    g.fillStyle = skin; g.fillRect(cx - 6, oy + 58, 12, 12); g.beginPath(); g.ellipse(cx, oy + 46, 16, 19, 0, 0, 7); g.fill();
+    // hair
+    g.fillStyle = hair; g.strokeStyle = hair;
+    if (style === 'afro') { g.beginPath(); g.arc(cx, oy + 36, 25, 0, 7); g.fill(); g.fillStyle = skin; g.beginPath(); g.ellipse(cx, oy + 50, 13, 14, 0, 0, 7); g.fill(); }
+    else if (style === 'spiky') { g.beginPath(); g.moveTo(cx - 19, oy + 44); for (let s = 0; s <= 6; s++) { const x = cx - 19 + s * 6.3; g.lineTo(x, oy + (s % 2 ? 14 : 30)); } g.lineTo(cx + 19, oy + 44); g.closePath(); g.fill(); }
+    else if (style === 'locs') { g.lineWidth = 5; for (let s = -3; s <= 3; s++) { g.beginPath(); g.moveTo(cx + s * 5, oy + 30); g.lineTo(cx + s * 7.5, oy + 70 + Math.abs(s) * 2); g.stroke(); } g.beginPath(); g.ellipse(cx, oy + 34, 18, 11, 0, Math.PI, 0); g.fill(); }
+    else if (style === 'long') { g.beginPath(); g.ellipse(cx, oy + 36, 19, 13, 0, Math.PI, 0); g.fill(); g.fillRect(cx - 19, oy + 36, 7, 34); g.fillRect(cx + 12, oy + 36, 7, 34); }
+    else if (style === 'pony') { g.beginPath(); g.ellipse(cx, oy + 36, 18, 12, 0, Math.PI, 0); g.fill(); g.lineWidth = 8; g.beginPath(); g.moveTo(cx + 14, oy + 32); g.quadraticCurveTo(cx + 30, oy + 40, cx + 24, oy + 64); g.stroke(); }
+    else if (style === 'bun') { g.beginPath(); g.ellipse(cx, oy + 36, 18, 12, 0, Math.PI, 0); g.fill(); g.beginPath(); g.arc(cx, oy + 20, 9, 0, 7); g.fill(); }
+    else if (style === 'short') { g.beginPath(); g.ellipse(cx, oy + 37, 18, 12, 0, Math.PI, 0); g.fill(); }
+    // a simple anime face: two eyes and a mouth (no named character)
+    g.fillStyle = '#1a1012'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(cx + s * 6.5, oy + 47, 2.6, 3.6, 0, 0, 7); g.fill(); }
+    g.strokeStyle = '#5a1a1e'; g.lineWidth = 2; g.beginPath(); g.arc(cx, oy + 53, 4, .2, Math.PI - .2); g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const n = seats.length, geo = new THREE.PlaneGeometry(.62, .83); geo.translate(0, .41, 0);
+  const cell = new Float32Array(n), ph = new Float32Array(n);
+  seats.forEach((s, i) => { cell[i] = (i * 13 + (i >> 3) * 5) % (COLS * ROWS); ph[i] = Math.random() * 6.283; });
+  geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 1)); geo.setAttribute('aPh', new THREE.InstancedBufferAttribute(ph, 1));
+  const uT = { value: 0 };
+  const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5, side: THREE.DoubleSide });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uT = uT;
+    sh.vertexShader = 'attribute float aCell; attribute float aPh; uniform float uT;\n' + sh.vertexShader
+      .replace('#include <uv_vertex>', `#include <uv_vertex>\n  vMapUv = vMapUv / vec2(${COLS}.0, ${ROWS}.0) + vec2(mod(aCell, ${COLS}.0), ${ROWS - 1}.0 - floor(aCell / ${COLS}.0)) / vec2(${COLS}.0, ${ROWS}.0);`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed.y += abs(sin(uT * (2.6 + fract(aPh) * 2.2) + aPh)) * .09 * step(0.35, fract(aPh * 3.7));');
+  };
+  const mesh = new THREE.InstancedMesh(geo, mat, n); mesh.frustumCulled = false; mesh.name = 'farCrowd';
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  seats.forEach((s, i) => { const k = .9 + ((i * 31) % 23) / 100; m4.compose(v.set(s.x, s.y, s.z), q.setFromAxisAngle(Y, s.yaw), sc.set(k, k, k)); mesh.setMatrixAt(i, m4); });
+  parent.add(mesh);
+  return { mesh, count: n, update(dt) { uT.value += dt; } };
+}

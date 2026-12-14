@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Calamity War — v1.28-uat22</title>
+  <title>Calamity War — v1.28-uat23</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="rhythm-v128.css" />
   <link rel="stylesheet" href="credits-v123.css" />
   <link rel="stylesheet" href="controls-v110.css" />
+  <link rel="stylesheet" href="menu-tiles-v128.css" />
   <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -128,8 +129,8 @@
         <div class="kicker" data-dz="kicker">MINI GAMES</div>
         <h1 data-dz="title">Calamity Dance Studio</h1>
         <div class="cwd-modes">
-          <button type="button" class="cwd-modecard" id="danceFreestyle"><span class="ic">💃</span><strong data-dz="freestyle">Freestyle</strong><em data-dz="freestyleCopy"></em></button>
-          <button type="button" class="cwd-modecard" id="danceRhythm"><span class="ic">🎵</span><strong data-dz="rhythm">Dance Battle</strong><em data-dz="rhythmCopy"></em></button>
+          <button type="button" class="cwd-modecard cw-art" id="danceFreestyle" style="--art:url(./assets/menu-tiles/freestyle.webp)"><span class="ic">💃</span><strong data-dz="freestyle">Freestyle</strong><em data-dz="freestyleCopy"></em></button>
+          <button type="button" class="cwd-modecard cw-art" id="danceRhythm" style="--art:url(./assets/menu-tiles/dance-battle.webp)"><span class="ic">🎵</span><strong data-dz="rhythm">Dance Battle</strong><em data-dz="rhythmCopy"></em></button>
         </div>
       </div>
       <div id="danceSetup" class="cwd-panel hidden">
@@ -442,10 +443,10 @@
         <h1>Gallery</h1>
         <p>Placeholder hub for unlockables and reference screens. We can flesh these out later.</p>
         <div class="gallery-hub-grid">
-          <button type="button" data-action="gallery-characters"><strong>Characters</strong><span>Roster profiles, move notes, and character art.</span></button>
-          <button type="button" data-action="gallery-stages"><strong>Stages</strong><span>Battle backgrounds and arena previews.</span></button>
-          <button type="button" data-action="gallery-cutscenes"><strong>Cut Scenes</strong><span>Story CGs and cinematic moments.</span></button>
-          <button type="button" data-action="gallery-extras"><strong>Extras</strong><span>Bonus art, concepts, credits, and unlockables.</span></button>
+          <button type="button" class="cw-art" data-action="gallery-characters" style="--art:url(./assets/menu-tiles/characters.webp)"><strong>Characters</strong><span>Roster profiles, move notes, and character art.</span></button>
+          <button type="button" class="cw-art" data-action="gallery-stages" style="--art:url(./assets/menu-tiles/stages.webp)"><strong>Stages</strong><span>Battle backgrounds and arena previews.</span></button>
+          <button type="button" class="cw-art" data-action="gallery-cutscenes" style="--art:url(./assets/menu-tiles/cut-scenes.webp)"><strong>Cut Scenes</strong><span>Story CGs and cinematic moments.</span></button>
+          <button type="button" class="cw-art" data-action="gallery-extras" style="--art:url(./assets/menu-tiles/extras-and-credits.webp)"><strong>Extras</strong><span>Bonus art, concepts, credits, and unlockables.</span></button>
         </div>
         <div id="galleryPlaceholderMessage" class="gallery-placeholder-message">Choose a gallery section.</div>
       </section>
@@ -467,6 +468,7 @@
         <h1>Settings</h1>
         <label><input id="toggle3DEngine" type="checkbox" checked /> 3D fight engine (turn off for the classic 2D sprites)</label>
         <label><input id="toggleBlood" type="checkbox" checked /> Blood effects</label>
+        <label><input id="toggleStageCrowd" type="checkbox" checked /> Stadium audience (Badge Trials stages; off = empty stands, lighter)</label>
         <label><input id="toggle3DModels" type="checkbox" /> Experimental 3D models for Rai and Nico (off = detailed character art)</label>
         <label>Graphics quality (stage detail, vegetation, debris) <select id="graphicsQuality"><option value="auto" selected>Auto (adjusts to your computer)</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
         <label>Frame rate <select id="frameRate"><option value="60">60 FPS (desktop)</option><option value="30">30 FPS (performance preset)</option></select></label>

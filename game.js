@@ -1651,7 +1651,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28-uat22';
+  const CW_BUILD = 'v1.28-uat23';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2273,7 +2273,7 @@
         ['VOLUME', [['range', 'gameVolumeSlider', 'Game Volume', 'gameVolumeReadout']]],
         ['SOUND', [['toggle', 'toggleMenuMute', 'Mute Menu Sounds'], ['toggle', 'toggleAnnouncerVoice', 'Announcer Voice']]] ] },
       { key: 'video', label: 'VIDEO', ico: '🖥', groups: [
-        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects']]],
+        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects'], ['toggle', 'toggleStageCrowd', 'Stadium Audience']]],
         ['EXPERIMENTAL', [['toggle', 'toggle3DModels', 'Turnaround Models (Rai, Nico)']]] ] },
       { key: 'access', label: 'ACCESSIBILITY', ico: '♿', groups: [
         ['ASSISTS', [['toggle', 'toggleAssist', 'Story Assist Hints'], ['toggle', 'toggleDebug', 'Show Hitboxes']]] ] }
@@ -3839,7 +3839,9 @@
   const SPORT_LIST = [['basketball', '🏀', 'basketball', 'basketballCopy'], ['tennis', '🎾', 'tennis', 'tennisCopy'], ['soccer', '⚽', 'soccer', 'soccerCopy']];
   function renderSportsHub() {
     const grid = document.querySelector('#calamitySportsScreen .sports-grid'); if (!grid) return;
-    grid.innerHTML = SPORT_LIST.map(([k, icon, nm, copy]) => `<button class="sports-card" data-sport="${k}" type="button"><span class="sports-icon">${icon}</span><strong>${t(nm)}</strong><em>${t(copy)}</em></button>`).join('');
+    // v1.28 illustrated tiles (assets/menu-tiles); a sport without a picture keeps its icon
+    const ART = { basketball: 1, tennis: 1, soccer: 1, kickball: 1 };
+    grid.innerHTML = SPORT_LIST.map(([k, icon, nm, copy]) => `<button class="sports-card${ART[k] ? ' cw-art' : ''}" data-sport="${k}" type="button"${ART[k] ? ` style="--art:url(./assets/menu-tiles/${k}.webp)"` : ''}><span class="sports-icon">${icon}</span><strong>${t(nm)}</strong><em>${t(copy)}</em></button>`).join('');
     grid.querySelectorAll('[data-sport]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm'); openBasketball(b.dataset.sport); }));
   }
   function openBasketball(kind = 'basketball') {
@@ -4070,6 +4072,10 @@
   try { const v = localStorage.getItem('cw.physics'); if (v !== null) state.settings.physics = +v; } catch (err) {}
   if (physicsLevel) { physicsLevel.value = String(state.settings.physics ?? 1); if (!physicsLevel.value) physicsLevel.value = '1'; physicsLevel.addEventListener('change', e => { state.settings.physics = +e.target.value; try { localStorage.setItem('cw.physics', e.target.value); } catch (err) {} }); }
   if (toggleModels3D) { toggleModels3D.checked = state.settings.models3d === true; toggleModels3D.addEventListener('change', e => { state.settings.models3d = e.target.checked; try { localStorage.setItem('cw.models3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
+  // v1.28 (Amber): the stadium audience on or off in fights, like Crowd On/Off in Calamity Sports (presentation only)
+  try { const sc = localStorage.getItem('cw.stageCrowd'); if (sc !== null) state.settings.stageCrowd = sc === '1'; } catch (e) {}
+  const toggleStageCrowd = document.getElementById('toggleStageCrowd');
+  if (toggleStageCrowd) { toggleStageCrowd.checked = state.settings.stageCrowd !== false; toggleStageCrowd.addEventListener('change', e => { state.settings.stageCrowd = e.target.checked; try { localStorage.setItem('cw.stageCrowd', e.target.checked ? '1' : '0'); } catch (er) {} }); }
   const toggleBlood = document.getElementById('toggleBlood');
   if (toggleBlood) { toggleBlood.checked = state.settings.blood !== false; toggleBlood.addEventListener('change', e => { state.settings.blood = e.target.checked; try { localStorage.setItem('cw.blood', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   document.getElementById('toggleAssist').addEventListener('change', e => state.storyAssist = e.target.checked);
@@ -5107,7 +5113,7 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
+      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false, meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

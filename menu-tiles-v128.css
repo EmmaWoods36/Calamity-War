@@ -1,0 +1,15 @@
+/* v1.28 illustrated menu tiles (Amber / ChatGPT art, 800x400, no baked text). The picture sits behind the existing button;
+   its heading, description and accessible name stay HTML. A dark lower gradient keeps the text readable. */
+.cw-art {
+  position: relative; overflow: hidden; aspect-ratio: 2 / 1; min-height: 120px;
+  display: flex !important; flex-direction: column; justify-content: flex-end; align-items: flex-start; text-align: left !important;
+  background-image: linear-gradient(180deg, rgba(8, 6, 16, 0) 38%, rgba(8, 6, 16, .62) 66%, rgba(8, 6, 16, .92) 100%), var(--art) !important;
+  background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important;
+  padding: 14px 18px !important; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.cw-art .sports-icon, .cw-art .ic { display: none !important; }
+.cw-art strong { font-size: clamp(16px, 2.2vw, 22px); text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+.cw-art em, .cw-art span:not(.sports-icon):not(.ic) { text-shadow: 0 1px 6px rgba(0, 0, 0, .85); opacity: .92; }
+.cw-art:hover, .cw-art:focus-visible, .cw-art.selected { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 0 0 2px #e8c25a, 0 10px 26px rgba(0, 0, 0, .5); }
+.cw-art:focus-visible { outline: 3px solid #e8c25a; outline-offset: 2px; }
+@media (max-width: 560px) { .cw-art { min-height: 96px; } }

@@ -404,7 +404,7 @@ function start(cfg) {
 
   // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
   const ready0 = { v: false };
-  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id);
+  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id, { crowd: cfg.crowd !== false });
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(STAGE_LINKS[cfg.stage?.id] || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
@@ -593,7 +593,7 @@ function updateStageBreak(dt) {
     // v1.04: hold the cover (and the fight) until the destination is built, then reveal it; stage name updates with it
     c.stageReady = false; c.holdSim = true; c.holdSince = performance.now();
     const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && !fade.classList.contains('js')) fade.classList.add('hold');   // (v1.17 js flash holds itself)
-    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo);
+    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo, { crowd: c.cfg.crowd !== false });
     c.stageId = c.breakTo;
     // v1.17 (Shun: update HUD and scenery together): the new name goes up on the frame the new arena is revealed
     c.pendingStage = info.name;

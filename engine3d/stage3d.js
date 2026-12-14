@@ -11,7 +11,7 @@
 //  • an unknown stage id gets an explicit, logged generic arena instead of silently recycling one
 import * as THREE from 'three';
 import { buildKit } from './stagekit.js';
-import { makeCrowd } from './sports/crowd.js';   // v1.28 Badge Trials stands: the Sports audience
+import { makeCrowd, makeFarCrowd } from './sports/crowd.js';   // v1.28 Badge Trials stands: the Sports audience + packed far stands
 
 export const ARENA_R = 9;
 const TOURNEY_HALF = ARENA_R + 1.4, TOURNEY_H = 1.7;   // Badge Trials ring: half-width and height of the raised platform
@@ -274,7 +274,8 @@ function cloudCanvas(top, bottom) {
 }
 
 // ---------------------------------------------------------------------------------------------- build
-export function buildStage(scene, bgUrl, onReady, stageId) {
+export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
+  const crowdOn = opts.crowd !== false;   // v1.28 Versus: audience on/off (presentation only)
   const group = new THREE.Group(); group.name = 'stage'; scene.add(group);
   let biome = BIOMES[stageId];
   if (!biome) {
@@ -390,6 +391,18 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   // ---- prop helpers
   const P = new THREE.Vector3();
   const occluder = (obj, rad) => { obj.traverse(o => { if (o.isSprite) o.material = o.material.clone(); if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = Array.isArray(o.material) ? o.material.map(m => { const c = m.clone(); c.transparent = true; return c; }) : Object.assign(o.material.clone(), { transparent: true }); } }); state.occluders.push({ obj, rad, fade: 1 }); group.add(obj); return obj; };
+  // v1.28 a packed stadium bowl: rows rising from (r0, y0) outward, a riser surface behind them, flat fans on every row
+  const ANIME_HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#5a3a1a', '#c8a060', '#e8dcc8', '#7a3ad8', '#2ab0b8', '#c8302c', '#f0f0f4', '#e870b0', '#e8c25a', '#3a64c8', '#1a1a2a', '#8a1a2a'];
+  const stadiumBowl = (r0, y0, rows, dr, dy, color = '#241c32') => {
+    const r1 = r0 + rows * dr, y1 = y0 + rows * dy;
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(r1 + .6, r0 - .4, y1 - y0 + .4, 96, rows, true), new THREE.MeshStandardMaterial({ color, roughness: .8, side: THREE.DoubleSide }));
+    bowl.position.y = (y0 + y1) / 2 - .35; group.add(bowl);
+    if (!crowdOn) return null;
+    const seats = [];
+    for (let k = 0; k < rows; k++) { const r = r0 + k * dr, y = y0 + k * dy, n = Math.round(2 * Math.PI * r / .6);
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + k * .13, x = Math.cos(a) * r, z = Math.sin(a) * r; seats.push({ x, y, z, yaw: Math.atan2(-x, -z) }); } }
+    const far = makeFarCrowd(group, seats, { hair: ANIME_HAIR }); (state.farCrowds || (state.farCrowds = [])).push(far); return far;
+  };
   const around = (n, r0, r1, jitter = .5) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + (rng() - .5) * jitter * (Math.PI * 2 / n); const r = r0 + rng() * (r1 - r0); return [Math.cos(a) * r, Math.sin(a) * r, a]; });
   const rock = (x, z, s) => { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), stoneMat); m.position.set(x, s * .25, z); m.rotation.set(rng() * 3, rng() * 3, rng() * 3); m.scale.y = .5 + rng() * .5; m.castShadow = m.receiveShadow = true; group.add(m); state.autoProps.push({ type: 'rock', x, z, s, obj: m, ry: rng() * 6.28 }); return m; };
   const tree = (x, z, r = .7, h = 18, twisted = false) => {
@@ -573,14 +586,33 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
       {
         const jg = new THREE.Group(); jg.name = 'jumbotron';
         const rt = new THREE.WebGLRenderTarget(512, 256, { samples: 0 });
-        const map = rt.texture; map.repeat.set(-1, 1); map.offset.set(1, 0);   // seen from inside the cylinder
-        const mat = new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false, side: THREE.BackSide, color: new THREE.Color(1.05, 1.05, 1.05) });
-        // the screen in the clean backdrop (2026-12-13): u .367-.637 of each tile (32.4 deg of a 120 deg tile), v .626-.838
-        const R = 61.2, yB = -27 + .626 * 74, yT = -27 + .838 * 74, arc = THREE.MathUtils.degToRad(32.4);
-        for (const c of [1 / 6, 1 / 2, 5 / 6]) {
-          const th = c * Math.PI * 2;
-          const g = new THREE.CylinderGeometry(R, R, yT - yB, 24, 1, true, th - arc / 2, arc);
-          const m = new THREE.Mesh(g, mat); m.position.y = (yT + yB) / 2; m.renderOrder = -1; jg.add(m);
+        const mat = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false, fog: false, side: THREE.DoubleSide, color: new THREE.Color(1.05, 1.05, 1.05) });
+        // v1.28 (Amber: "it should show on all sides, so it looks intentional"): the painted screen is a round drum - a front
+        // face and a tapered face on each side. Each face is a curved patch laid over its painted corners (pixels of the
+        // 1756x896 backdrop, which wraps the arena three times, the middle copy mirrored). The front shows the whole feed,
+        // the side faces its middle, so the picture reads as wrapping round the drum.
+        const IW = 1756, IH = 896, R = 61.2;
+        const FACES = [
+          { c: [[650, 150], [1120, 150], [1120, 347], [650, 347]], u: [0, 1] },     // front
+          { c: [[586, 195], [650, 152], [650, 348], [617, 356]], u: [.3, .7] },     // left drum side
+          { c: [[1120, 152], [1183, 195], [1152, 356], [1120, 348]], u: [.3, .7] }, // right drum side
+        ];
+        const lerp2 = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t];
+        for (let tile = 0; tile < 3; tile++) {
+          const mirrored = tile === 1;   // MirroredRepeatWrapping flips every other copy
+          for (const F of FACES) {
+            const NX = 12, NY = 2, pos = [], uv = [], idx = [];
+            for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) {
+              const a = i / NX, b = j / NY, top = lerp2(F.c[0], F.c[1], a), bot = lerp2(F.c[3], F.c[2], a), [px, py] = lerp2(top, bot, b);
+              const tu = mirrored ? 1 - px / IW : px / IW, th = ((tile + tu) / 3) * Math.PI * 2, y = -27 + (1 - py / IH) * 74;
+              pos.push(Math.sin(th) * R, y, Math.cos(th) * R);
+              const s01 = mirrored ? a : 1 - a;   // screen-left is the larger angle when seen from inside
+              uv.push(F.u[0] + (F.u[1] - F.u[0]) * s01, 1 - b);
+            }
+            for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * (NX + 1) + i; idx.push(k, k + 1, k + NX + 1, k + 1, k + NX + 2, k + NX + 1); }
+            const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+            const m = new THREE.Mesh(g, mat); m.renderOrder = -1; m.frustumCulled = false; jg.add(m);
+          }
         }
         group.add(jg);
         state.jumbo = { group: jg, rt, w: 512, h: 256 };
@@ -597,8 +629,8 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
           const n = Math.round(2 * Math.PI * r / 1.45);
           for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .41, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2); seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
         }
-        const ANIME_HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#5a3a1a', '#c8a060', '#e8dcc8', '#7a3ad8', '#2ab0b8', '#c8302c', '#f0f0f4', '#e870b0', '#e8c25a', '#3a64c8', '#1a1a2a', '#8a1a2a'];
-        state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
+        if (crowdOn) state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
+        stadiumBowl(31.5, base + 4.7, 20, 1.15, .58);   // filled to the brim, up in front of the painted stands
       }
     },
     plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); curb(ARENA_R + .35); },
@@ -676,9 +708,8 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
         for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .37 + (rng() - .5) * .01, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2);
           seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
       }
-      const ANIME_HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#5a3a1a', '#c8a060', '#e8dcc8', '#7a3ad8', '#2ab0b8', '#c8302c', '#f0f0f4', '#e870b0', '#e8c25a', '#3a64c8', '#1a1a2a', '#8a1a2a'];
-      const crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
-      state.crowd = crowd;
+      if (crowdOn) state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
+      stadiumBowl(36, -D + 5.8, 18, 1.05, .62, '#4a4250');   // the packed upper stands
     },
     generic() {
       around(26, ARENA_R + 3, ARENA_R + 25, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
@@ -734,6 +765,7 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
   // per-frame: flames flicker, banners sway, chains swing, rocks float, torch lights breathe
   state.update = (dt, time) => {
     if (state.crowd) state.crowd.update(dt);
+    if (state.farCrowds) for (const fc of state.farCrowds) fc.update(dt);
     state.t += dt; const t = state.t;
     if (state.kit) state.kit.update(dt, time);
     for (const a of state.animated) {
