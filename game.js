@@ -1753,7 +1753,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.13';
+  const CW_BUILD = 'v1.28.14';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1920,6 +1920,30 @@
     if (SCENE_SHADOW[k] || SCENE_SHADOW[id]) return `./assets/cutouts/${SCENE_SHADOW[k] || SCENE_SHADOW[id]}.svg`;
     return `./assets/cutouts/${k}.webp`;
   };
+  // Source-matched expression variants for exact spoken lines. Only opt-in expressions load an additional image.
+  // Keyed to the authored line as well as the character and scene; if the script changes, neutral is the safe default.
+  const SCENE_FACE_CUES = [
+    ['Old Man Adrian', 'adrian', 'I see independent training took an interesting turn.', 'amused'],
+    ['Why Are We Walking?', 'shanti', 'Like hell. Come take them.', 'defiant'],
+    ['The 26th Presence', 'nico', 'I was wondering how some little kid could be on par with me.', 'skeptical'],
+    ['Two Days Later', 'rai', 'Wait!!! Where are we even going?', 'surprised'],
+  ];
+  function sceneFaceSrc(b, id) {
+    if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);
+    const cue = SCENE_FACE_CUES.find(([title, who, line]) => b.title === title && who === id && line === b.text);
+    return cue ? `./assets/cutouts/expressions/${id}_${cue[3]}.webp` : sceneCutout(id);
+  }
+  function sceneLoadFace(img, id, url) {
+    if (img.dataset.faceUrl === url) return;
+    const neutral = sceneCutout(id);
+    img.dataset.faceUrl = url;
+    img.onerror = () => {
+      const pending = './assets/cutouts/pending.svg';
+      if (img.getAttribute('src') === neutral) { img.onerror = null; img.src = pending; }
+      else img.src = neutral;
+    };
+    img.src = url;
+  }
   const sceneName = id => (characters[id] || {}).name || String(id).toUpperCase();
   const sceneColor = id => (characters[id] || {}).color || '#d6ae68';
   // first names as they appear in the story text -> roster ids
@@ -2021,8 +2045,7 @@
       let f = figs[id];
       if (!f) {
         f = document.createElement('figure'); f.className = 'sc-fig'; f.dataset.id = id;
-        const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = sceneCutout(id);
-        img.onerror = () => { img.onerror = null; img.src = './assets/cutouts/pending.svg'; };
+        const img = new Image(); img.alt = ''; img.decoding = 'async';
         f.appendChild(img); cast.appendChild(f); figs[id] = f;
         f.classList.add(side === 'L' ? 'from-l' : 'from-r');
         requestAnimationFrame(() => requestAnimationFrame(() => f.classList.add('in')));
@@ -2042,6 +2065,7 @@
       Object.keys(figs).forEach(id => { if (!ids.includes(id)) { const f = figs[id]; delete figs[id]; f.classList.remove('in'); setTimeout(() => f.remove(), 450); } });
       want.forEach(([id, side, slot, foe]) => {
         const f = figure(id, side, slot, foe);
+        sceneLoadFace(f.firstElementChild, id, sceneFaceSrc(b, id));
         f.classList.toggle('talk', b.kind === 'say' ? b.speaker === id : b.kind !== 'say');
         f.classList.toggle('dim', b.kind === 'say' && b.speaker !== id);
       });
@@ -2129,6 +2153,7 @@
     scenePlayer = api;
     // preload portraits + backgrounds so nothing pops in mid-line
     [...new Set(beats.flatMap(b => [...(b.cast || []).map(c => c[0]), ...(b.t1 || []), ...(b.t2 || [])]))].forEach(id => { const im = new Image(); im.src = sceneCutout(id); });
+    [...new Set(beats.filter(b => b.kind === 'say' && b.speaker).map(b => sceneFaceSrc(b, b.speaker)))].forEach(u => { const im = new Image(); im.src = u; });
     [...new Set(beats.map(b => b.bg))].forEach(u => { const im = new Image(); im.src = u; });
     requestAnimationFrame(() => { root.classList.add('on'); next(); });
     return api;
