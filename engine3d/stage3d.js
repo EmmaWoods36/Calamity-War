@@ -575,8 +575,8 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
         const rt = new THREE.WebGLRenderTarget(512, 256, { samples: 0 });
         const map = rt.texture; map.repeat.set(-1, 1); map.offset.set(1, 0);   // seen from inside the cylinder
         const mat = new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false, side: THREE.BackSide, color: new THREE.Color(1.05, 1.05, 1.05) });
-        // painted picture: u .373-.638 of each tile (31.8 deg of a 120 deg tile), v .609-.844 of the 74 m backdrop (y 18-35.5)
-        const R = 61.2, yB = -27 + .609 * 74, yT = -27 + .844 * 74, arc = THREE.MathUtils.degToRad(31.8);
+        // the screen in the clean backdrop (2026-12-13): u .367-.637 of each tile (32.4 deg of a 120 deg tile), v .626-.838
+        const R = 61.2, yB = -27 + .626 * 74, yT = -27 + .838 * 74, arc = THREE.MathUtils.degToRad(32.4);
         for (const c of [1 / 6, 1 / 2, 5 / 6]) {
           const th = c * Math.PI * 2;
           const g = new THREE.CylinderGeometry(R, R, yT - yB, 24, 1, true, th - arc / 2, arc);
@@ -584,6 +584,21 @@ export function buildStage(scene, bgUrl, onReady, stageId) {
         }
         group.add(jg);
         state.jumbo = { group: jg, rt, w: 512, h: 256 };
+      }
+      // v1.28 the clean backdrop's stands are empty: the Sports audience fills four tiers in front of them (hall floor level),
+      // with natural-to-anime hair, posed every other frame
+      {
+        const base = -(biome.raised || 0), tierMat = new THREE.MeshStandardMaterial({ color: '#2a2238', roughness: .6, metalness: .3 }), seats = [];
+        for (let t = 0; t < 4; t++) {
+          const r = 23.5 + t * 2.3, y = base + .7 + t * 1.15;
+          const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.15, r + 1.15, y - base + .02, 72, 1, true), tierMat); tier.position.y = base + (y - base) / 2; tier.material.side = THREE.DoubleSide; group.add(tier);
+          const step = new THREE.Mesh(new THREE.RingGeometry(r - 1.15, r + 1.15, 72), tierMat); step.rotation.x = -Math.PI / 2; step.position.y = y; group.add(step);
+          const trim = new THREE.Mesh(new THREE.TorusGeometry(r - 1.12, .03, 4, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9a50ff').multiplyScalar(1.3), toneMapped: false })); trim.rotation.x = Math.PI / 2; trim.position.y = y + .01; group.add(trim);
+          const n = Math.round(2 * Math.PI * r / 1.45);
+          for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .41, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2); seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
+        }
+        const ANIME_HAIR = ['#0c0a0a', '#16100c', '#2a1a10', '#5a3a1a', '#c8a060', '#e8dcc8', '#7a3ad8', '#2ab0b8', '#c8302c', '#f0f0f4', '#e870b0', '#e8c25a', '#3a64c8', '#1a1a2a', '#8a1a2a'];
+        state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
       }
     },
     plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); curb(ARENA_R + .35); },
