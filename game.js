@@ -1565,7 +1565,7 @@
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre Valedore. Nico moves like lightning and drops fourteen of them before they can react.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
-    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', boss: { hp: 1.15, dmg: 1.05, aiUp: 1 }, title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Counterstrike', mood: 'ominous', text: 'Rai and Diego take on Diastre together. Diastre realises one of them can copy another person’s Kekku.', line: 'Rai: “My ability is Mimicry. I can copy any Kekku ability.”  Diastre: “Two rats that can wear another’s skin… this just got a hell of a lot more fun.”' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Counterstrike', chapter: 'MISSION 18', intro: 'Rai and Diego against the Fear Monger. Level 2 of Valore makes his enemies see their worst nightmares.' },
@@ -1753,7 +1753,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.12';
+  const CW_BUILD = 'v1.28.13';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -5293,7 +5293,11 @@
     const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme' }[d] || 'normal');
     const aiLevel = [level(o.activeDifficulty), level(o.isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : o.activeDifficulty)];
     // v1.28.11 per-mission boss tuning (Aaron: the group fight against Dammo should be harder - that one specifically)
-    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : null;
+    // v1.28.13 Aaron: "any enemy that we have to double or triple team, make them more aggressive/difficult - don't make it
+    // impossible tho". An outnumbered story enemy gets +30% HP and +10% damage per extra hero and plays one CPU step up,
+    // unless the mission sets its own boss tuning.
+    const outnumbered = o.isStory && o.p2Ids && o.p1Ids && o.p2Ids.length === 1 && o.p1Ids.length > 1 ? o.p1Ids.length - 1 : 0;
+    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
     if (boss && boss.aiUp) { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, ladder.indexOf(aiLevel[1]) + boss.aiUp)]; }
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;

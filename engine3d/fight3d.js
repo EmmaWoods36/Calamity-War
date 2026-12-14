@@ -443,13 +443,20 @@ function start(cfg) {
   // rigged GLB models (Tripo/Meshy/Rodin/artist) are used whenever the index lists one, even with the experiment off
   // v0.98: models prepared during the VS screen (CW3D.prepareFight) attach right here, before the first frame is drawn,
   // so nobody starts as a stand-in. Anything not prepared (dev links, a skipped VS screen) still loads in the background.
+  // v1.28.13 Aaron: team fights lag. Benched teammates and transformation models were hidden at the warm-up, so their
+  // textures went to the GPU (and late-loaded shaders compiled) the first time they appeared - a hitch on every tag-in or
+  // transformation. Upload / compile each body as soon as it is attached instead.
+  const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap'];
+  const warmGPU = root => { try { renderer.compile(root, camera, scene);
+    root.traverse(o => { if (!o.material) return; for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of TEX_KEYS) if (mt[k] && mt[k].image) renderer.initTexture(mt[k]); }); } catch (err) { /* draws it on first use instead */ } };
   const attachBody = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
     attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
       const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null;
-        const FG = (m.userData.glbForms || {})[form]; if (FG && e.wings && e.wings[form]) { const W = new WingRig(FG, e.wings[form]); if (W.ok) FG.wings = W; } } };
+        const FG = (m.userData.glbForms || {})[form]; if (FG && e.wings && e.wings[form]) { const W = new WingRig(FG, e.wings[form]); if (W.ok) FG.wings = W; }
+        if (FG && FG.g) warmGPU(FG.g); } };
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
@@ -457,6 +464,7 @@ function start(cfg) {
     m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
     physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
       console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
+    warmGPU(G.g);
     reportAssets(ctx);
   };
   let attachedNow = 0;

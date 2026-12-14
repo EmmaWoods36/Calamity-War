@@ -158,7 +158,11 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
   if (cache.has(key)) { const w = waiting.get(key); if (w && prio > w.prio) w.prio = prio; return cache.get(key); }
   const url = glbUrl(e);
   const p = new Promise((res, rej) => {
-    const w = { key, prio, res, rej, run: () => gltfLoader().then(L => new Promise((ok, bad) => L.load(url, ok, undefined, bad))) };
+    // v1.28.13 a model that fails to arrive (dropped connection, browser hiccup) is retried twice before the fighter stays on
+    // the stand-in body (Aaron's Daisuke fight stayed a pink mannequin for the whole round)
+    const once = () => gltfLoader().then(L => new Promise((ok, bad) => L.load(url, ok, undefined, bad)));
+    const tries = (n, wait) => once().catch(err => n <= 0 ? Promise.reject(err) : new Promise(r => setTimeout(r, wait)).then(() => { console.warn('[CW3D] retrying model', id, e.glb); return tries(n - 1, wait * 2.5); }));
+    const w = { key, prio, res, rej, run: () => tries(2, 1500) };
     waiting.set(key, w); Q.wait.push(w); pump();
   }).then(g => { mergeSkinnedParts(g.scene); ready.set(key, g); return g; }, err => {
     cache.delete(key);   // so Retry really retries
