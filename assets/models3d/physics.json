@@ -83,7 +83,7 @@
    "hair": { "stiffness": 0.36, "damping": 0.8, "gravity": 0.6, "maxAngle": 45 }
   },
   "mammon:chimeraForm": {
-   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.8, "maxAngle": 22, "inertia": 0.8 }
+   "hair": { "stiffness": 0.72, "damping": 0.7, "gravity": 0.9, "maxAngle": 11, "inertia": 0.45 }
   },
   "adrian": {
    "sex": "m",

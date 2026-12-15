@@ -266,7 +266,7 @@ function fighterMaterial(src) {
     // can lay it on top of them. A material named CW_HairOverWings is therefore depth-tested as if it were `pull` metres closer to the
     // camera: it is drawn exactly where it is, but wins against the wing sheets just in front of it. One-sided, so seen from the front
     // the hair behind his head is still hidden by his head.
-    const pull = /^CW_HairOverWings/.test(src.name || '') ? .3 : 0;   // v1.28.22: a smaller head start now that the wings carry the hair themselves
+    const pull = /^CW_HairOverWings/.test(src.name || '') ? .65 : 0;   // v1.28.23: the wings no longer shove the hair (it thrashed), so the full head start is back
     if (pull) { m.side = THREE.FrontSide; m.customProgramCacheKey = () => 'cw-hair-over-wings'; }
     m.onBeforeCompile = sh => {
       // _cwpull (0..1, stored in the model) is how squarely each hair point faces behind him, and the last factor is whether it faces
