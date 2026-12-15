@@ -88,8 +88,9 @@ export class SecondaryRig {
     this.id = id; this.joints = []; this.caps = []; this.H = H;
     const sc = H / 1.7;
     const D = Object.assign({}, BASE_PARAMS, CFG.defaults || {});
-    const C = (CFG.characters || {})[id] || {};
-    const allowChest = chestPhysicsAllowed(id) && C.chest !== false;
+    // v1.28.19 a transformation's model can carry its own physics ('adrian:elementalBlack'); otherwise it uses the fighter's
+    const CH = CFG.characters || {}, C = CH[id] || CH[String(id).split(':')[0]] || {};
+    const allowChest = chestPhysicsAllowed(String(id).split(':')[0]) && C.chest !== false;
     this.found = { hair: 0, cloth: 0, acc: 0, chest: 0 }; this.blockedChest = 0;
     const bones = []; root.traverse(b => { if (b.isBone) bones.push(b); });
     for (const b of bones) {
@@ -99,9 +100,12 @@ export class SecondaryRig {
       // v1.28 authored hair (Shun's weights + hair pack): SM_Hair_Loc_* joints are hand-weighted strands - start them on the
       // conservative tune from Hair_Integration.md (max 5-8 deg, stiff, light gravity) unless physics.json sets them per bone
       if (/^SM_Hair_Loc_/i.test(b.name) && !(C.bones || {})[b.name] && !(C.hair && C.hair.authored === false)) {
-        Object.assign(p, { maxAngle: 14, stiffness: .6, damping: .74, gravity: .14, inertia: .45 }, (CFG.kinds || {}).hairAuthored || {}, C.hairAuthored || {});
+        // v1.28.19 (Amber: "where's all the people whose hair needs to be moving?"): the first conservative tune (14 deg, stiff,
+        // gravity .14) read as frozen in play. Half again the swing, a softer spring and some weight - capped so long locs can't fold
+        // into a shell over the head when the fighter bends double (tested on Mahje)
+        Object.assign(p, { maxAngle: 22, stiffness: .5, damping: .77, gravity: .26, inertia: .65 }, (CFG.kinds || {}).hairAuthored || {}, C.hairAuthored || {});
         // separated loc tips (SM_Hair_Loc_Free_*): Shun's notes say start at 1-2 degrees a link and never swing every tip fully
-        if (/^SM_Hair_Loc_Free_/i.test(b.name)) Object.assign(p, { maxAngle: 7, stiffness: .7, gravity: .1 });
+        if (/^SM_Hair_Loc_Free_/i.test(b.name)) Object.assign(p, { maxAngle: 12, stiffness: .58, gravity: .2 });
       }
       if (k === 'chest') {   // subtle and natural, never exaggerated - hard caps regardless of config
         p.maxAngle = Math.min(p.maxAngle, 8); p.gravity = Math.min(p.gravity, .1); p.stiffness = Math.max(p.stiffness, .7); p.inertia = Math.min(p.inertia, .4);
@@ -186,7 +190,7 @@ export class SecondaryRig {
   }
   report() {
     const f = this.found;
-    const chest = f.chest ? `chest ${f.chest}` : this.blockedChest ? `chest bones present but OFF (age gate)` : chestPhysicsAllowed(this.id) ? 'chest: no bones in model' : 'chest: off (age gate)';
+    const chest = f.chest ? `chest ${f.chest}` : this.blockedChest ? `chest bones present but OFF (age gate)` : chestPhysicsAllowed(String(this.id).split(':')[0]) ? 'chest: no bones in model' : 'chest: off (age gate)';
     return `${this.id}: hair ${f.hair}, cloth ${f.cloth}, accessories ${f.acc}, ${chest}`;
   }
 }

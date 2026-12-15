@@ -124,6 +124,8 @@ export function stop() {
   ctx = null;
 }
 export const debug = () => ctx;
+// QA / capture: play a dance by clip name (only if this dancer may dance it - same list the picker shows)
+export function debugPlay(clip) { if (!ctx || !ctx.list.find(d => d[0] === clip)) return false; play(clip); return true; }
 export function debugAdvance(n = 1, dt = 1 / 30) { if (!ctx) return; ctx.manual = true; for (let i = 0; i < n; i++) frame(dt, i === n - 1); }
 
 function exit() { const cb = ctx && ctx.opts.onExit; stop(); cb && cb(); }
@@ -165,7 +167,7 @@ function frame(dt, draw) {
         // a take ends: Auto mix moves on to another dance, otherwise the same take loops (crossfading its end into its start)
         if (c.dur && c.el >= c.dur - .2) { if (c.autoMix) playRandom(); else play(c.cur); }
       }
-      if (c.cur) applyClearance(a.model, a.id, c.cur);   // v1.28.5 per-take forearm clearance (Michelle, Hip-Hop 3)
+      if (c.cur) applyClearance(a.model, a.id, c.cur);   // forearm clearance (v1.28.5 Michelle; v1.28.19 every dancer)
       stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
     } else updateGLB(a.model);
   }
@@ -185,6 +187,9 @@ function updateCamera(dt) {
   if (c.cam === 'orbit') { c.orb = (c.orb || 0) + dt * .22; yaw = Math.sin(c.orb) * .9; dist = 4.6 * H / 1.7; pitch = .12; }
   else if (c.cam === 'front') { yaw = 0; dist = 4.3 * H / 1.7; pitch = .1; }
   else if (c.cam === 'close') { yaw = .35; dist = 2.2 * H / 1.7; pitch = .05; lookY = H * .72; }
+  // v1.28.19 phones held upright: the portrait lens is wider (fov 58) so the room keeps its width - bring the camera in
+  // so the dancer fills the tall frame instead of standing small in the middle of the floor
+  if (cam.aspect < 1 && c.cam !== 'free') { dist *= .62; lookY = Math.max(lookY, H * .5); }
   const want = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch) * dist, lookY + Math.sin(pitch) * dist + .15, Math.cos(yaw) * Math.cos(pitch) * dist);
   if (!c.camInit) { cam.position.copy(want); c.camInit = true; } else cam.position.lerp(want, Math.min(1, dt * 3));
   cam.lookAt(0, lookY, 0);

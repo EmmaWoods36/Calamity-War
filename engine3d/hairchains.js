@@ -11,13 +11,22 @@ import * as THREE from 'three';
 
 // arc: degrees around the head, 0 = straight back; len: chain length as a fraction of height; drop: how far below the
 // head centre the hair falls (fraction of height); scalp / full: weight ramp as percentiles of the head vertices' radii
+const LONG  = { chains: 7, arc: 170, segs: 3, len: .22, drop: .10, scalp: .32, full: .78, front: .22 };   // past the shoulders
+const CURLY = { chains: 7, arc: 200, segs: 2, len: .12, drop: .05, scalp: .35, full: .80, front: .22 };   // full curls / volume
+const MANE  = { chains: 9, arc: 220, segs: 2, len: .14, drop: .06, scalp: .34, full: .80, front: .24 };   // a mane round the head
 export const HAIR = {
   nico:   { chains: 7, arc: 150, segs: 3, len: .17, drop: .06, scalp: .35, full: .8, front: .25 },   // shoulder-length locs
   semuda: { chains: 7, arc: 170, segs: 3, len: .30, drop: .14, scalp: .30, full: .75, front: .2 },   // long hair down the back
   // v1.28.17 transformation models are keyed 'fighter:form'. Dark Adrian's mane was weighted to a generic bun template
   // (48 joints, a third of them empty) so it swung in a few big clumps; 'absorb' hands those weights back to the head
   // first, then the mane gets its own chains like any other loose hair. Replaced when Shun's Elemental Black loc pass lands.
-  'adrian:elementalBlack': { chains: 11, arc: 250, segs: 3, len: .16, drop: .05, scalp: .30, full: .80, front: .24, absorb: /^SM_Hair_/i }
+  'adrian:elementalBlack': { chains: 11, arc: 250, segs: 3, len: .20, drop: .06, scalp: .28, full: .78, front: .24, absorb: /^SM_Hair_/i },
+  // v1.28.19 (Amber: "other people's hair needs to move, too") - everyone with long, curly or full hair and no authored
+  // strands. Same contract as above: only Head-weighted vertices behind / beside the face, roots stay on the scalp.
+  // Short cuts (Akira, Rai, Diego, Yuta, Daisuke, Roger, Dammo, Akila's afro, Adrian's bun) keep moving with the head.
+  shinichi:     LONG, pierre: LONG, nox_aries: LONG, seccla_aries: LONG, awar_aries: LONG, tenganisha: LONG,
+  miwa:         CURLY, nikki: CURLY, rose: CURLY, baburu: CURLY, esther: CURLY,
+  mammon:       MANE, dante_aries: MANE
 };
 
 export function autoHair(id, G, H) {

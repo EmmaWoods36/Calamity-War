@@ -287,7 +287,7 @@ function poseDancer(p, dt) {
     if (c && !c.C.loop) { const r0 = c.C.range ? c.C.range[0] : 0, r1 = c.C.range ? Math.min(c.clip.duration, c.C.range[1]) : c.clip.duration;
       if (p.anim.clock >= (r1 - r0) - .25) playRandom(p); } }
   if (p.fold > .02) foldArms(a, p.fold);
-  if (dancing && p.cur) applyClearance(a.model, p.id, p.cur);   // v1.28.5 per-take forearm clearance (Michelle, Hip-Hop 3)
+  if (dancing && p.cur) applyClearance(a.model, p.id, p.cur);   // forearm clearance (v1.28.5 Michelle; v1.28.19 every dancer)
   stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
 }
 // "Stop dancing and fold their arms" - two-bone IK puts each hand on the opposite upper arm, elbows out, over the idle

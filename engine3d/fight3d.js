@@ -462,7 +462,7 @@ function start(cfg) {
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
       const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null;
         const FG = (m.userData.glbForms || {})[form]; if (FG && e.wings && e.wings[form]) { const W = new WingRig(FG, e.wings[form]); if (W.ok) FG.wings = W; }
-        if (FG && FG.g) { autoHair(f.id + ':' + form, FG, f.H); capTextures(FG.g); warmGPU(FG.g); } } };   // v1.28.17 forms can have hair chains too
+        if (FG && FG.g) { FG.physKey = f.id + ':' + form; autoHair(f.id + ':' + form, FG, f.H); capTextures(FG.g); warmGPU(FG.g); } } };   // v1.28.17 forms can have hair chains too
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
@@ -1940,13 +1940,13 @@ function updateModels(dt) {
         // Full Obsidian) gets its own secondary rig, bound to its own joints, reset on every swap (Shun's integration notes)
         anchorSheaths(m, f);   // v1.28 sheathed swords ride the model's own hip
         if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
-          U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
+          U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(U.glb.physKey || f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
         if (U.sec && U.sec.active) { if (ctx.pm) ctx.pm.sec++; driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
         // v1.28.17 facial shape keys (faceRig.js): only models that ship face morphs get a rig, one per body / form
         if (U.glb && U.glb.g) { const fm = U.faceByG || (U.faceByG = new Map()); let FR = fm.get(U.glb); if (FR === undefined) { FR = new FaceRig(U.glb.g); fm.set(U.glb, FR.active ? FR : null); FR = FR.active ? FR : null; }
           if (FR) { const o = sim.f(1 - f.side); FR.update(dt, f, { transforming: !!(ctx.tfScene && ctx.tfScene.s === f.side), win: sim.phase !== 'fight' && !f.dead && o && o.dead }); } }
         if (U.sec && U.clothG !== U.glb) { U.clothG = U.glb; U.cloth = attachAdultClothFollow(f.id, U.glb.g); U.semCloth = U.sec.active ? attachSemudaAdultMotion(f.id, U.glb, U.sec) : null; }   // base model only (forms have no shape keys)
-        if (U.cloth) U.cloth.update();
+        if (U.cloth) U.cloth.update(f, dt);
         if (U.semCloth) updateSemudaAdultMotion(U.semCloth, f, dt);
       }
       const spr = spriteFor(s, i, f, m);
@@ -2189,9 +2189,11 @@ function updateCamera(dt) {
     } else if (shot.type === 'super' || shot.type === 'victory') {
       const f = sim.f(shot.side);
       const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
-      const side = shot.type === 'super' ? .55 : .4, dd = shot.type === 'super' ? 2.4 - u * .6 : 3.2 - u * .5;
-      target.set(f.x + fx * dd + fz * side * dd, f.y + f.H * (shot.type === 'super' ? .55 : .7), f.z + fz * dd - fx * side * dd);
-      look.set(f.x, f.y + f.H * .72, f.z); k = .2;
+      // v1.28.19 (Amber: "the cut in should have her face in it") the super close-up sat at chest height looking up at the
+      // chest, so the face left the top of the frame. Lens at eye level, aimed between the chin and the eyes.
+      const sup = shot.type === 'super', side = sup ? .5 : .4, dd = sup ? (2.5 - u * .5) * Math.max(1, f.H / 1.7) : 3.2 - u * .5;
+      target.set(f.x + fx * dd + fz * side * dd, f.y + f.H * (sup ? .86 : .7), f.z + fz * dd - fx * side * dd);
+      look.set(f.x, f.y + f.H * (sup ? .84 : .72), f.z); k = .2;
       if (shot.type === 'super' && u > .8) k = .1;
     } else if (shot.type === 'transform') { // low, close, slow orbit while powering up; pull back hard on release
       const f = sim.f(shot.side);

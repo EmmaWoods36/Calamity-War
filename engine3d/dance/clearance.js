@@ -17,6 +17,10 @@ import * as THREE from 'three';
 const RULES = {
   michelle: { '*': { radius: .045, margin: .012, maxAng: 1.0 } },
 };
+// v1.28.19 (Amber: "everybody who moves their arms ... their arms go through their boobs"): every dancer gets the same
+// check Michelle has. It measures each body's own torso, so it only acts where a forearm actually sinks into the front of
+// that body; anyone with nothing in the way is untouched.
+const DEFAULT_RULE = { '*': { radius: .045, margin: .012, maxAng: 1.0 } };
 
 const ARM = /arm|elbow|hand|wrist|finger|thumb|index|middle|ring|pinky|clav|shoulder/i;
 const CELL = .02;   // chest units
@@ -26,7 +30,7 @@ const _worst = new THREE.Vector3(), _fwd = new THREE.Vector3(), _arm = new THREE
 
 export const report = { pre: {}, post: {}, ang: {} };   // QA: the last frame's numbers (world metres)
 let enabled = true; export function setClearance(on) { enabled = !!on; }   // QA: before / after comparisons
-export function ruleFor(id, clip) { const r = RULES[id]; return r ? (r[clip] || r['*'] || null) : null; }
+export function ruleFor(id, clip) { const r = RULES[id] || (id ? DEFAULT_RULE : null); return r ? (r[clip] || r['*'] || null) : null; }
 
 // the torso map, built once per model from the skinned mesh in its current pose
 function buildMap(model, B) {

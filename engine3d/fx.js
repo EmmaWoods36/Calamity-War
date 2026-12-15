@@ -5,6 +5,9 @@ const _white = new THREE.Color('#ffffff'), _v2 = new THREE.Vector3();
 const FLASH_VS = `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
 const FLASH_FS = `uniform vec3 color; uniform float opacity; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.3); gl_FragColor = vec4(color, opacity * (.22 + .78 * f)); }`;
 
+// v1.28.19 beam tube: brightest along the line of sight through the middle, fading to nothing at the silhouette. The old
+// solid core read as a flat white bar with hard edges once the bloom was capped ("it looks weird in the after").
+const BEAM_FS = `uniform vec3 color; uniform float opacity; uniform float power; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), power); gl_FragColor = vec4(color * f * opacity, 1.0); }`;
 const _v = new THREE.Vector3();
 
 // ---------------------------------------------------------------------------
@@ -452,14 +455,16 @@ export class FX {
     if (!b) {
       const g = new THREE.Group();
       const geo = new THREE.CylinderGeometry(1, 1, 1, 20, 1, true); geo.translate(0, .5, 0); geo.rotateX(Math.PI / 2);
-      const outer = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.6), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-      const inner = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff').multiplyScalar(3.2), toneMapped: false }));
-      const head = new THREE.Mesh(this.flashGeo, outer.material);
+      const tube = (col, op, pw) => new THREE.ShaderMaterial({ uniforms: { color: { value: col }, opacity: { value: op }, power: { value: pw } }, vertexShader: FLASH_VS, fragmentShader: BEAM_FS,
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      const outer = new THREE.Mesh(geo, tube(this.color(color).clone().multiplyScalar(2.6), .55, .9));   // coloured glow, soft rim
+      const inner = new THREE.Mesh(geo, tube(new THREE.Color('#ffffff').multiplyScalar(3.2), 1, 2.2));    // hot core, fades to the edges
+      const head = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.6), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
       g.add(outer, inner, head); this.scene.add(g); b = { g, outer, inner, head, color: this.color(color) }; this.beams.set(id, b);
     }
     b.g.position.copy(from); b.g.lookAt(_v.copy(from).add(dir));
     const wob = 1 + Math.sin(this.time * 50) * .08;
-    b.w = width; b.from = (b.from || new THREE.Vector3()).copy(from); b.dir = (b.dir || new THREE.Vector3()).copy(dir); b.len = len; b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .42, width * .42, len);
+    b.w = width; b.from = (b.from || new THREE.Vector3()).copy(from); b.dir = (b.dir || new THREE.Vector3()).copy(dir); b.len = len; b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .55, width * .55, len);
     b.head.scale.setScalar(width * 1.15 * wob); b.head.position.set(0, 0, 0);   // v1.28.17 smaller muzzle ball so the caster stays visible
     this.grabLight('b' + id, color, 60 * (.45 + .55 * (this.glareScale ?? 1)), 18, 1.2).l.position.copy(from).addScaledVector(dir, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
@@ -627,7 +632,8 @@ export class FX {
     for (const b of this.beams.values()) {
       // a beam right beside the camera (super close-ups) fills the screen: thin its glow by how close the lens is to it
       let near = 1; if (camera && b.from) { const t = Math.max(0, Math.min(b.len || 0, _v2.copy(camera.position).sub(b.from).dot(b.dir))), d = _v2.copy(b.from).addScaledVector(b.dir, t).distanceTo(camera.position); near = Math.max(.3, Math.min(1, (d - b.w * 1.5) / (b.w * 7))); }
-      b.outer.material.opacity = .5 * (.55 + .45 * this.glareScale) * near; b.inner.material.color.copy(b.color).lerp(_white, .55).multiplyScalar((1.15 + .6 * this.glareScale) * (.55 + .45 * near)); }
+      const op = .62 * (.6 + .4 * this.glareScale) * near; b.outer.material.uniforms.opacity.value = op; b.head.material.opacity = op;
+      b.inner.material.uniforms.color.value.copy(b.color).lerp(_white, .7).multiplyScalar((1.6 + .8 * this.glareScale) * (.6 + .4 * near)); }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
     if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }

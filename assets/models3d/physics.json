@@ -79,6 +79,9 @@
     "accessories": "earrings: SM_Acc_Earring<L|R>_01"
    }
   },
+  "adrian:elementalBlack": {
+   "hair": { "stiffness": 0.36, "damping": 0.8, "gravity": 0.6, "maxAngle": 45 }
+  },
   "adrian": {
    "sex": "m",
    "chest_physics": false,
@@ -626,7 +629,7 @@
   "mahje": {
    "sex": "f",
    "chest_physics": true,
-   "age_status": "confirmed adult (18)",
+   "age_status": "confirmed adult (32)",
    "hair": {
     "stiffness": 0.55,
     "damping": 0.78,
