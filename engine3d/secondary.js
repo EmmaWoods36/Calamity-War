@@ -59,6 +59,7 @@ const KIND_PARAMS = {
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _head = new THREE.Vector3(), _rest = new THREE.Vector3(), _next = new THREE.Vector3(), _vel = new THREE.Vector3();
+const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3();
 const _rd = new THREE.Vector3(), _nd = new THREE.Vector3(), _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _cp = new THREE.Vector3();
 
 class Joint {
@@ -137,6 +138,23 @@ export class SecondaryRig {
     }
     const R = Object.assign({}, C.colliders || {});
     for (const [a, b, r, up] of CAPSULES) if (B[a]) this.caps.push({ a: B[a], b: b && B[b], r: (R[a] ?? r) * sc, up: (up || 0) * sc, pa: new THREE.Vector3(), pb: new THREE.Vector3() });
+    // v1.28.22 (Amber, Mammon's Horned Beast: "his hair is just over the wings ... if his wings move, his hair should also be moving"):
+    // a winged form's wings carry the hair. Each wing is sampled as a sheet of points that ride with its bones; a lock that ends up
+    // under one of them is eased out onto the wing's back, so the hair lies over the wings and moves when they do.
+    this.wingPts = []; this.wingRoots = []; this.backDir = new THREE.Vector3(); this.chestBone = B.chest || B.neck || null; this.wingReach = .26 * sc;   // only a wing that comes this close behind a lock takes it along; a wing further back is just drawn behind the hair
+    { const W = {}; root.traverse(b => { if (b.isBone && /^CW_Wing_[LR]_(Root|Mid)$/.test(b.name)) W[b.name] = b; });
+      this.wingRoots = Object.keys(W).filter(k => /_Root$/.test(k)).map(k => W[k]);
+      if (this.wingRoots.length === 2 && this.chestBone) root.traverse(o => { if (!o.isSkinnedMesh) return;
+        const sk = o.skeleton, si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight, pos = o.geometry.attributes.position;
+        const bindOf = bn => { const k = sk.bones.indexOf(bn); return k < 0 ? null : new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[k]).invert()); };
+        const cb = bindOf(this.chestBone), hb0 = bindOf(B.head), hp0 = bindOf(B.hips); const reach = cb && hb0 && hp0 ? hb0.distanceTo(hp0) * 1.5 : Infinity;
+        for (const nm in W) { const bi = sk.bones.indexOf(W[nm]); if (bi < 0) continue; const pts = [], vb = new THREE.Vector3();
+          for (let i = 0; i < pos.count; i += 3) { let w = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === bi) w += sw.getComponent(i, k); if (w < .5) continue;
+            vb.fromBufferAttribute(pos, i).applyMatrix4(o.bindMatrix); if (cb && vb.distanceTo(cb) > reach) continue;
+            pts.push(vb.clone().applyMatrix4(sk.boneInverses[bi])); }
+          const pick = []; if (pts.length) { pick.push(pts[0]);
+            while (pick.length < 26 && pick.length < pts.length) { let best = null, bd = -1; for (const q of pts) { let d = 1e9; for (const u of pick) d = Math.min(d, q.distanceToSquared(u)); if (d > bd) { bd = d; best = q; } } pick.push(best); } }
+          for (const q of pick) this.wingPts.push({ bone: W[nm], local: q, r: .12 * sc, rl: .15 * sc, pa: new THREE.Vector3() }); } }); }
     this.kickV = new THREE.Vector3();
   }
   get active() { return this.joints.length > 0; }
@@ -149,6 +167,10 @@ export class SecondaryRig {
       c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa);
       if (c.up) { c.pa.y += c.up; c.pb.y += c.up; }
     }
+    if (this.wingPts.length) {   // where the wing sheets are now, and which way is "behind him" (chest -> middle of the two wing roots)
+      for (const w of this.wingPts) w.pa.copy(w.local).applyMatrix4(w.bone.matrixWorld);
+      this.chestBone.getWorldPosition(_w1); this.backDir.set(0, 0, 0); for (const wr of this.wingRoots) this.backDir.add(wr.getWorldPosition(_w2));
+      this.backDir.multiplyScalar(.5).sub(_w1); this.backDir.y = 0; if (this.backDir.lengthSq() > 1e-8) this.backDir.normalize(); }
     const steps = Math.min(4, Math.max(1, Math.round(dt * 120))), h = Math.min(dt, .05) / steps;
     for (let s = 0; s < steps; s++) for (const j of this.joints) if (!this.locMotion || j.kind !== 'hair') this.step(j, h, K, s === 0);
     this.locMotion?.step(dt,K);
@@ -176,9 +198,15 @@ export class SecondaryRig {
       const r = c.r + P.radius; _v.copy(_next).sub(_cp); const dl = _v.length();
       if (dl < r && dl > 1e-6) { _next.copy(_cp).addScaledVector(_v, r / dl); _next.sub(_head).setLength(j.len).add(_head); }
     }
+    // wings carry the hair: a lock that is under a wing sheet is eased out behind it (a third of the way each step, so it glides)
+    let lifted = false;
+    if (j.kind === 'hair' && this.wingPts.length && this.backDir.lengthSq() > .5) { const bd = this.backDir; let need = 0;
+      for (const w of this.wingPts) { _w1.copy(_next).sub(w.pa); const along = _w1.dot(bd); if (along > w.r * .5 || along < -this.wingReach) continue;
+        _w1.addScaledVector(bd, -along); if (_w1.lengthSq() > w.rl * w.rl) continue; need = Math.max(need, w.r * .5 - along); }
+      if (need > 0) { _next.addScaledVector(bd, need * .28); _next.sub(_head).setLength(j.len).add(_head); lifted = true; } }
     // swing limit around rest
     _rd.copy(_rest).sub(_head).normalize(); _nd.copy(_next).sub(_head).normalize();
-    const ang = _rd.angleTo(_nd), maxA = THREE.MathUtils.degToRad(P.maxAngle) * Math.min(1.25, .6 + K * .45);
+    const ang = _rd.angleTo(_nd), maxA = THREE.MathUtils.degToRad(P.maxAngle) * Math.min(1.25, .6 + K * .45) * (lifted ? 1.6 : 1);
     if (ang > maxA) { _nd.copy(_rd).lerp(_nd, maxA / ang).normalize(); _next.copy(_head).addScaledVector(_nd, j.len); }
     j.prev.copy(j.tail); j.tail.copy(_next);
     // turn the bone toward the simulated tail
