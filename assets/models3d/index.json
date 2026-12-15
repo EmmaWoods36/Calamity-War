@@ -121,7 +121,7 @@
  },
  "semuda": {
   "enabled": true,
-  "glb": "semuda/semuda.glb",
+  "glb": "semuda/semuda_loose_connected_arms_adult_cloth_v1.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); 2026-12-10: fix_weights surface pass, locs rebound to head/spine (rebind_hair.py, hue 320-10), hand-to-thigh bridge triangles cut (cut_bridges.py)",
   "glbV2": "semuda/semuda_v2.glb",

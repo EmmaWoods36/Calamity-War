@@ -1,0 +1,188 @@
+import {Vector3 as V,Quaternion as Q} from 'three';
+// Accept only explicitly authored full-length chains, never the legacy tip or fan rigs.
+const PAT=/^SM_Hair_(?:TrueLoc_|SemudaLoose_Loc_)(\d{2,3})_(\d{2})$/i;
+const TIP=/^SM_LocTip_(\d{2,3})$/i;
+const v=()=>new V();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const distSeg=(p,a,b,tmp)=>{tmp.copy(b).sub(a);const l=tmp.lengthSq();const s=l?clamp(((p.x-a.x)*tmp.x+(p.y-a.y)*tmp.y+(p.z-a.z)*tmp.z)/l,0,1):0;return tmp.multiplyScalar(s).add(a);};
+export function createSemudaDanglingLocs(id,B,original,H,model){
+ if(!['semuda','semuda_ponytail'].includes(id)||!B?.head||!model||!Number.isFinite(H)||H<=0)return null;
+ const raw=new Map(), used=new Set();
+ const number=new Map();
+ // Older production assets must keep their existing behavior. This layer
+ // only boots on version-tagged candidates with the weighted chains expected.
+ const tagged=original.filter(j=>j.bone.userData.semudaStageRig&&PAT.test(j.bone.name));
+ const rigId=tagged[0]?.bone.userData.semudaStageRig;
+ if(!rigId||!tagged.every(j=>j.bone.userData.semudaStageRig===rigId))return null;
+ const expected=tagged[0].bone.userData.semudaExpectedChains;
+ if(!Number.isInteger(expected)||expected<14||expected>80)return null;
+ for(const j of original){
+  const m=PAT.exec(j.bone.name);if(!m)continue;
+  const k=+m[1];if(!raw.has(k))raw.set(k,[]);
+  const node=j.bone, end=node.children.find(c=>c.isBone&&+(TIP.exec(c.name)?.[1])===k);
+  const tail=node.userData.trueLocTail??node.userData.locTailLocal??node.userData.locTipLocal;
+  const tailLocal=Array.isArray(tail)&&tail.length===3&&tail.every(Number.isFinite)?new V(...tail):(end?.position||j.tailLocal).clone();
+  const rec={b:node,seg:+m[2],q:j.restQ.clone(),out:j.restQ.clone(),goal:j.restQ.clone(),tail:tailLocal};
+  raw.get(k).push(rec);number.set(node,k);
+ }
+ if(raw.size!==expected)return null;
+ model.traverse(o=>{if(!o.isSkinnedMesh)return;
+  const ids=o.geometry.attributes.skinIndex, ws=o.geometry.attributes.skinWeight, map=o.skeleton.bones.map(b=>number.get(b));
+  if(!ids||!ws||!map.some(i=>i!=null))return;
+  for(let i=0;i<ws.count;i++)for(let c=0;c<4;c++){const k=map[ids.getComponent(i,c)];if(k!=null&&ws.getComponent(i,c)>.001)used.add(k);}
+ });
+ if(used.size!==raw.size)return null;
+ for(const arr of raw.values()){
+  arr.sort((a,b)=>a.seg-b.seg);
+  if(arr.length<2||arr.length>9||arr.at(-1).tail.lengthSq()<1e-10)return null;
+  let p=arr[0].b.parent;for(;p&&p!==B.head;p=p.parent){if(number.has(p))return null;}
+  if(!p)return null;
+  for(let i=1;i<arr.length;i++)if(arr[i].seg!==arr[i-1].seg+1||arr[i].b.parent!==arr[i-1].b||arr[i].b.position.lengthSq()<1e-12)return null;
+ }
+ const s=H/1.57;const limbs=[];
+ for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s,p:v(),q:v()});
+ const roots=[...raw].sort((a,b)=>a[0]-b[0]).map(([id,arr])=>{
+  arr.sort((a,b)=>a.seg-b.seg);const n=arr.length;
+  const front=(arr[0].b.userData.cwLocFront===true||arr[0].b.userData.trueLocFront===true||arr[0].b.userData.frontLoc===true), shape=(Math.sin(id*2.39+.44)+1)*.5, bulk=(Math.cos(id*3.7+.73)+1)*.5;
+  const x=Array.from({length:n+1},()=>({p:v(),old:v(),ref:v(),pre:v(),guide:v(),vel:v(),back:v(),inv:0}));
+  x.forEach((a,k)=>{a.inv=k?(.71+.23*shape)/(1+.35*k/n):0;});
+  return {id,arr,x,n,front,shape,bulk,len:new Float64Array(n),bs:new Float64Array(n-1),rp:new Float64Array((n+1)*limbs.length),radius:(front?.0045:.006+.0035*bulk)*s};
+ });
+ const delta=v(),a=v(),b=v(),dir=v(),near=v(),guideNear=v(),vel=v(),tor=v(),rz=v(),refD=v(),restA=v(),restB=v();
+ const q=new Q(),pQ=new Q(),rot=new Q(),ident=new Q();
+ let ready=false,sw=0,pairs=[];
+ function reset(){ready=false;sw=0;for(const c of roots)for(const r of c.arr){r.b.quaternion.copy(r.q);r.out.copy(r.q);}}
+ function references(){
+  for(const c of roots)for(const r of c.arr)r.b.quaternion.copy(r.q);
+  B.head.updateMatrixWorld(true);
+  for(const c of roots){
+   for(let i=0;i<c.n;i++)c.arr[i].b.getWorldPosition(c.x[i].ref);
+   const z=c.arr[c.n-1];c.x[c.n].ref.copy(z.tail).applyMatrix4(z.b.matrixWorld);
+  }
+  for(const l of limbs){l.a.getWorldPosition(l.p);l.b.getWorldPosition(l.q);}
+ }
+ function distance(u,w,goal,amount){
+  delta.copy(w.p).sub(u.p);const len=delta.length();if(len<1.e-8||u.inv+w.inv===0)return;
+  const factor=(len-goal)/len*amount/(u.inv+w.inv);
+  u.p.addScaledVector(delta,factor*u.inv);w.p.addScaledVector(delta,-factor*w.inv);
+ }
+ function collision(c,i,t){
+  const point=c.x[i],P=point.p;
+  for(let z=0;z<limbs.length;z++){
+   const l=limbs[z];
+   const base=point.guide.distanceTo(distSeg(point.guide,l.p,l.q,guideNear));
+   // A tied or draped loc cannot be forced off its reference just because the
+   // capsule is wider than a tailored contour. It cannot move deeper either.
+   const threshold=Math.min(l.r+c.radius,Math.max(.0,base-.002*s));
+   delta.copy(P).sub(distSeg(P,l.p,l.q,near));
+   const gap=delta.length();
+   if(gap<threshold && gap>1.e-7)P.addScaledVector(delta,(threshold-gap)/gap*.89);
+  }
+ }
+ function step(dt,level){
+  if(!Number.isFinite(dt)||dt<=0||level<=0){reset();return;}
+  references();
+  if(dt>.11||roots.some(c=>ready&&c.x[0].ref.distanceTo(c.x[0].pre)>.39*s))ready=false;
+  if(!ready){
+   for(const c of roots){
+    for(const r of c.arr)r.out.copy(r.q);
+    for(const z of c.x){z.p.copy(z.ref);z.old.copy(z.ref);z.guide.copy(z.ref);z.pre.copy(z.ref);z.vel.set(0,0,0);}
+    for(let i=0;i<c.n;i++)c.len[i]=c.x[i].ref.distanceTo(c.x[i+1].ref);
+    for(let i=0;i<c.n-1;i++)c.bs[i]=c.x[i].ref.distanceTo(c.x[i+2].ref);
+    c.travelLen=c.len.reduce((sum,v)=>sum+v,0);
+   }
+   // Cache neighboring bind guides, not all O(strands²) contacts every substep.
+   pairs=[];
+   for(let i=0;i<roots.length;i++)for(let u=i+1;u<roots.length;u++){
+    const A=roots[i],C=roots[u];
+    for(let ai=1;ai<=A.n;ai++){const bi0=Math.max(1,Math.round(ai/A.n*C.n)-1),bi1=Math.min(C.n,bi0+2);
+     for(let bi=bi0;bi<=bi1;bi++){const x=A.x[ai],y=C.x[bi],gap=x.ref.distanceTo(y.ref);
+      if(gap<.039*s)pairs.push({x,y,r:Math.min((A.radius+C.radius)*.91,gap*.87)});
+     }
+    }
+   }
+   pairs.sort((a,b)=>b.r-a.r);pairs=pairs.slice(0,12*roots.length);
+   ready=true;sw=0;return;
+  }
+  const d=Math.min(dt,.05);const nStep=Math.max(1,Math.min(12,Math.ceil(d*(roots.length>24?120:240)-1.e-7))),h=d/nStep,K=Math.min(level,1.22);
+  sw=Math.min(1,sw+d*7);
+  for(let k=0;k<nStep;k++){
+   const alpha=(k+1)/nStep;
+   for(const c of roots){
+    for(let i=0;i<=c.n;i++){
+     const z=c.x[i],t=i/c.n;
+     z.guide.copy(z.pre).lerp(z.ref,alpha);
+     z.old.copy(z.p);if(i===0){z.p.copy(z.guide);z.vel.set(0,0,0);continue;}
+     // The shaft retains its own world velocity as the scalp accelerates.
+     // Length, taper and local bend stiffness determine each response, not a shared swing.
+     const k0=((1-t)*233+t*69)*(c.front?1.36:(.83+.36*c.shape))/Math.max(.50,K);
+     delta.copy(z.guide).sub(z.p);
+     const sway=clamp(delta.length()/(.07*s),0,1);
+     const drag=(c.front?6.0:4.50+1.10*c.bulk)+1.1*(1-t);
+     z.vel.multiplyScalar(Math.exp(-drag*h)).addScaledVector(delta,k0*h);
+     z.vel.y-=(.46+.38*c.bulk)*s*h*sway;
+     if(z.vel.lengthSq()>15*s*s)z.vel.setLength(3.87*s);
+     z.p.addScaledVector(z.vel,h);
+     // Keep a finite travel envelope relative to each authored centerline,
+     // while leaving the distal links free to lag, overshoot and then settle.
+     refD.copy(z.p).sub(z.guide);
+     const max=Math.min((c.front?.047:.037+.160*t)*s,c.travelLen*(.19+.54*t))*clamp(.72+.32*K,.65,1.12);
+     if(refD.lengthSq()>max*max)z.p.copy(z.guide).add(refD.setLength(max));
+    }
+   }
+   for(let j=0;j<6;j++){
+    for(const c of roots){
+     // Two-hop support carries bends through the length, so the tips do not trail
+     // on rigid broomsticks and original curves do not straighten into strings.
+     for(let i=0;i<c.n-1;i++)distance(c.x[i],c.x[i+2],c.bs[i],c.front?.14:.085);
+     for(let i=0;i<c.n;i++)distance(c.x[i],c.x[i+1],c.len[i],1);
+     if(j%2===1)for(let i=1;i<=c.n;i++)collision(c,i,j);
+    }
+    if(j===2||j===4)for(const {x,y,r} of pairs)if(r>.002*s && x.p.distanceToSquared(y.p)<r*r)distance(x,y,r,.36);
+   }
+   for(const c of roots){
+    // Exact length and fixed root in the emitted FK solution.
+    for(let i=0;i<c.n;i++){
+     const P=c.x[i].p,S=c.x[i+1].p;
+     delta.copy(S).sub(P);if(delta.lengthSq()>1.e-9){
+      dir.copy(delta).normalize();refD.copy(c.x[i+1].guide).sub(c.x[i].guide).normalize();
+      const cap=(i===0?10:Math.min(c.front?23:43,13+(c.front?10:30)*i/(c.n-1)))*Math.PI/180*clamp(K,.55,1.22);
+      const arc=refD.angleTo(dir);if(arc>cap){q.setFromUnitVectors(refD,dir);q.slerp(ident,1-cap/arc);dir.copy(refD).applyQuaternion(q).normalize();}
+      S.copy(P).addScaledVector(dir,c.len[i]);
+     }
+    }
+    for(let i=1;i<=c.n;i++){
+     const z=c.x[i];
+     vel.copy(z.p).sub(z.old).multiplyScalar(1/h);
+     // Positional constraints should not become full-strength next-step kicks.
+     z.vel.lerp(vel,.39);
+     if(z.vel.lengthSq()>13*s*s)z.vel.setLength(3.606*s);
+    }
+   }
+  }
+  for(const c of roots){
+   for(let i=0;i<c.n;i++){
+    const z=c.arr[i],bone=z.b;
+    bone.updateWorldMatrix(true,false);
+    bone.getWorldPosition(a);
+    if(i<c.n-1)c.arr[i+1].b.getWorldPosition(b);
+    else b.copy(z.tail).applyMatrix4(bone.matrixWorld);
+    // Use the simulated segment direction of THIS loc; never animate the crown.
+    const target=tor.copy(c.x[i+1].p).sub(c.x[i].p).normalize();
+    const source=dir.copy(b).sub(a).normalize();
+    if(target.lengthSq()>.1&&source.lengthSq()>.1){
+     q.setFromUnitVectors(source,target);
+     if(sw<1)q.slerp(ident,1-sw);
+     bone.getWorldQuaternion(rot).premultiply(q);
+     bone.parent.getWorldQuaternion(pQ).invert();z.goal.copy(pQ.multiply(rot)).normalize();
+     const arc=z.out.angleTo(z.goal),cap=(i===0?116:i===1?185:248)*Math.PI/180*d;
+     z.out.slerp(z.goal,Math.min(1,cap/Math.max(arc,1.e-8))).normalize();
+     bone.quaternion.copy(z.out);
+     bone.updateWorldMatrix(true,false);
+    }
+   }
+   for(const z of c.x)z.pre.copy(z.ref);
+  }
+ }
+ return {step,reset,count:roots.length};
+}

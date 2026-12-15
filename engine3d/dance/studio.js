@@ -18,6 +18,7 @@ import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
 import { PropSet } from '../props3d.js';
 import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sports/common.js';
+import { fixLooseSemudaDanceCross } from './semudaDanceClearance.js';
 import { applyClearance } from './clearance.js';
 
 // the catalogue: [clip, label, group]. Groups are just for the picker.
@@ -168,6 +169,7 @@ function frame(dt, draw) {
         if (c.dur && c.el >= c.dur - .2) { if (c.autoMix) playRandom(); else play(c.cur); }
       }
       if (c.cur) applyClearance(a.model, a.id, c.cur);   // forearm clearance (v1.28.5 Michelle; v1.28.19 every dancer)
+      if (c.cur) fixLooseSemudaDanceCross(a.model, a.id, c.cur, c.anim);
       stepSecondary(a, dt);   // v1.28 hair / cloth follow-through while dancing
     } else updateGLB(a.model);
   }
