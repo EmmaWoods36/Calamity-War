@@ -82,6 +82,9 @@
   "adrian:elementalBlack": {
    "hair": { "stiffness": 0.36, "damping": 0.8, "gravity": 0.6, "maxAngle": 45 }
   },
+  "mammon:chimeraForm": {
+   "hair": { "stiffness": 0.6, "damping": 0.78, "gravity": 0.35, "maxAngle": 22, "inertia": 0.7 }
+  },
   "adrian": {
    "sex": "m",
    "chest_physics": false,
@@ -172,12 +175,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 12
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -193,12 +191,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.9,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 6
-   },
+   "hair": { "stiffness": 0.6, "damping": 0.8, "gravity": 0.15, "maxAngle": 12, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -215,10 +208,11 @@
    "chest_physics": false,
    "age_status": "minor - never",
    "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
+    "stiffness": 0.45,
+    "damping": 0.8,
     "gravity": 0.1,
-    "maxAngle": 12
+    "maxAngle": 26,
+    "inertia": 0.8
    },
    "cloth": {
     "stiffness": 0.32,
@@ -255,12 +249,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 12
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -276,12 +265,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 12
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -295,14 +279,9 @@
   },
   "miwa": {
    "sex": "f",
-   "chest_physics": true,
-   "age_status": "confirmed adult (21)",
-   "hair": {
-    "stiffness": 0.55,
-    "damping": 0.78,
-    "gravity": 0.45,
-    "maxAngle": 40
-   },
+   "chest_physics": false,
+   "age_status": "locked - 21 per Amber 2026-12-14, waiting for her adult model and height",
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -339,12 +318,7 @@
    "sex": "f",
    "chest_physics": false,
    "age_status": "locked - age unknown",
-   "hair": {
-    "stiffness": 0.55,
-    "damping": 0.78,
-    "gravity": 0.45,
-    "maxAngle": 40
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "expected_bones": {
     "hair": "SM_Hair_<clump>_01..02 - 3-4 curl clumps",
     "cloth": "none",
@@ -355,11 +329,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.26,
     "damping": 0.82,
@@ -373,8 +343,8 @@
   },
   "rose": {
    "sex": "f",
-   "chest_physics": true,
-   "age_status": "confirmed adult (21)",
+   "chest_physics": false,
+   "age_status": "minor (16) - never",
    "hair": {
     "stiffness": 0.55,
     "damping": 0.78,
@@ -397,11 +367,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "minor - never",
-   "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.26,
     "damping": 0.82,
@@ -432,12 +398,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.5,
-    "damping": 0.78,
-    "gravity": 0.6,
-    "maxAngle": 45
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -474,12 +435,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.5,
-    "damping": 0.78,
-    "gravity": 0.6,
-    "maxAngle": 45
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -495,11 +451,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.26,
     "damping": 0.82,
@@ -515,11 +467,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -535,12 +483,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 12
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -581,12 +524,7 @@
    "sex": "f",
    "chest_physics": true,
    "age_status": "confirmed adult (21)",
-   "hair": {
-    "stiffness": 0.55,
-    "damping": 0.78,
-    "gravity": 0.45,
-    "maxAngle": 40
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -686,12 +624,7 @@
    "sex": "f",
    "chest_physics": true,
    "age_status": "confirmed adult (54)",
-   "hair": {
-    "stiffness": 0.55,
-    "damping": 0.78,
-    "gravity": 0.45,
-    "maxAngle": 40
-   },
+   "hair": { "stiffness": 0.62, "damping": 0.8, "gravity": 0.5, "maxAngle": 20, "inertia": 0.75 },
    "cloth": {
     "stiffness": 0.32,
     "damping": 0.82,
@@ -767,12 +700,7 @@
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
-   "hair": {
-    "stiffness": 0.85,
-    "damping": 0.75,
-    "gravity": 0.1,
-    "maxAngle": 12
-   },
+   "hair": { "stiffness": 0.5, "damping": 0.8, "gravity": 0.1, "maxAngle": 22, "inertia": 0.8 },
    "cloth": {
     "stiffness": 0.55,
     "damping": 0.84,
