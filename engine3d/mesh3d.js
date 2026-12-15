@@ -178,13 +178,38 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
 function mergeSkinnedParts(root) {
   const groups = new Map();
   root.traverse(o => {
-    if (!o.isSkinnedMesh || Array.isArray(o.material) || !o.skeleton || o.geometry.morphAttributes.position) return;
-    const k = o.material.uuid + '|' + o.skeleton.bones.length + '|' + o.skeleton.bones[0].uuid + '|' + o.bindMatrix.elements.join(',') + '|' + Object.keys(o.geometry.attributes).sort().join(',');
+    if (!o.isSkinnedMesh || Array.isArray(o.material) || !o.skeleton || Object.keys(o.geometry.morphAttributes).length) return;
+    // Dammo's Overflow body uses byte joint indices, his separate coat tails use shorts.
+    // The byte -> short conversion is lossless. Keep all other incompatible layouts separate.
+    const g = o.geometry;
+    const layout = Object.keys(g.attributes).sort().map(name => {
+      const a = g.attributes[name];
+      const type = name === 'skinIndex' && !a.normalized && a.array instanceof Uint8Array
+        ? 'Uint16Array' : a.array.constructor.name;
+      return [name, type, a.itemSize, a.normalized, a.gpuType].join(':');
+    });
+    const k = [o.material.uuid, o.skeleton.uuid, o.bindMatrix.elements.join(','), !!g.index,
+      g.morphTargetsRelative, layout.join(',')].join('|');
     (groups.get(k) || groups.set(k, []).get(k)).push(o);
   });
   for (const list of groups.values()) {
     if (list.length < 2) continue;
-    const geos = list.map(o => { const g = o.geometry.index ? o.geometry : o.geometry; return g; });
+    const wide = list.some(o => o.geometry.attributes.skinIndex?.array instanceof Uint16Array);
+    const geos = list.map(({ geometry: g }) => {
+      const a = g.attributes.skinIndex;
+      if (!wide || !(a?.array instanceof Uint8Array)) return g;
+      // Only the joint indices need new storage. Do not mutate the loader's shared geometry.
+      const joints = new Uint16Array(a.count * a.itemSize);
+      for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) {
+        joints[i * a.itemSize + j] = a.getComponent(i, j);
+      }
+      const copy = new THREE.BufferGeometry();
+      copy.index = g.index;
+      copy.morphTargetsRelative = g.morphTargetsRelative;
+      copy.attributes = { ...g.attributes, skinIndex: new THREE.BufferAttribute(joints, a.itemSize) };
+      copy.attributes.skinIndex.gpuType = a.gpuType;
+      return copy;
+    });
     let merged = null; try { merged = mergeGeometries(geos, false); } catch (e) { merged = null; }
     if (!merged) continue;
     const keep = list[0]; keep.geometry = merged; merged.computeBoundingSphere();
@@ -267,7 +292,7 @@ function fighterMaterial(src) {
     // camera: it is drawn exactly where it is, but wins against the wing sheets just in front of it. One-sided, so seen from the front
     // the hair behind his head is still hidden by his head.
     const pull = /^CW_HairOverWings/.test(src.name || '') ? .65 : 0;   // v1.28.23: the wings no longer shove the hair (it thrashed), so the full head start is back
-    if (pull) { m.side = THREE.FrontSide; m.customProgramCacheKey = () => 'cw-hair-over-wings'; }
+    if (pull) m.side = THREE.FrontSide;
     m.onBeforeCompile = sh => {
       // _cwpull (0..1, stored in the model) is how squarely each hair point faces behind him, and the last factor is whether it faces
       // the camera right now: only hair that faces back AND is seen from behind gets the head start, so nothing can show through his
@@ -286,7 +311,8 @@ function fighterMaterial(src) {
   totalEmissiveRadiance *= cwFillK;
   { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 4.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
     };
-    m.customProgramCacheKey = () => 'cwFighter2';
+    // The hair shader reads _cwpull. Never reuse a body program compiled without it.
+    m.customProgramCacheKey = () => pull ? 'cwFighter2:hairOverWings:' + pull : 'cwFighter2';
     m.needsUpdate = true;
   }
   return m;
