@@ -40,7 +40,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
   for(let i=1;i<arr.length;i++)if(arr[i].seg!==arr[i-1].seg+1||arr[i].b.parent!==arr[i-1].b||arr[i].b.position.lengthSq()<1e-12)return null;
  }
  const s=H/1.57;const limbs=[];
- for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s,p:v(),q:v()});
+ for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s,p:v(),q:v(),m:v(),h:0});
  const roots=[...raw].sort((a,b)=>a[0]-b[0]).map(([id,arr])=>{
   arr.sort((a,b)=>a.seg-b.seg);const n=arr.length;
   const front=(arr[0].b.userData.cwLocFront===true||arr[0].b.userData.trueLocFront===true||arr[0].b.userData.frontLoc===true), shape=(Math.sin(id*2.39+.44)+1)*.5, bulk=(Math.cos(id*3.7+.73)+1)*.5;
@@ -52,14 +52,20 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  const q=new Q(),pQ=new Q(),rot=new Q(),ident=new Q();
  let ready=false,sw=0,pairs=[];
  function reset(){ready=false;sw=0;for(const c of roots)for(const r of c.arr){r.b.quaternion.copy(r.q);r.out.copy(r.q);}}
+ // v1.28.25 (Claude): same numbers, far less matrix work. The head's parents are brought up to date once, then the head
+ // and every loc joint under it in one pass; after that a joint's world position / rotation is read straight from its
+ // matrix. Before, each read re-walked the whole chain of parents (about 1,700 walks a frame for 332 joints).
+ const _wp=v(),_ws=v();
+ const wpos=(o,out)=>out.setFromMatrixPosition(o.matrixWorld);
+ const wquat=(o,out)=>{o.matrixWorld.decompose(_wp,out,_ws);return out;};
  function references(){
   for(const c of roots)for(const r of c.arr)r.b.quaternion.copy(r.q);
-  B.head.updateMatrixWorld(true);
+  B.head.updateWorldMatrix(true,true);
   for(const c of roots){
-   for(let i=0;i<c.n;i++)c.arr[i].b.getWorldPosition(c.x[i].ref);
+   for(let i=0;i<c.n;i++)wpos(c.arr[i].b,c.x[i].ref);
    const z=c.arr[c.n-1];c.x[c.n].ref.copy(z.tail).applyMatrix4(z.b.matrixWorld);
   }
-  for(const l of limbs){l.a.getWorldPosition(l.p);l.b.getWorldPosition(l.q);}
+  for(const l of limbs){l.a.getWorldPosition(l.p);l.b.getWorldPosition(l.q);l.m.copy(l.p).add(l.q).multiplyScalar(.5);l.h=l.p.distanceTo(l.q)*.5;}
  }
  function distance(u,w,goal,amount){
   delta.copy(w.p).sub(u.p);const len=delta.length();if(len<1.e-8||u.inv+w.inv===0)return;
@@ -70,6 +76,8 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
   const point=c.x[i],P=point.p;
   for(let z=0;z<limbs.length;z++){
    const l=limbs[z];
+   // A point clearly out of this limb's reach cannot be pushed by it: skip the two nearest-point searches (no change to the result).
+   const reach=(l.h+l.r+c.radius)*1.001+1.e-6;if(P.distanceToSquared(l.m)>=reach*reach)continue;
    const base=point.guide.distanceTo(distSeg(point.guide,l.p,l.q,guideNear));
    // A tied or draped loc cannot be forced off its reference just because the
    // capsule is wider than a tailored contour. It cannot move deeper either.
@@ -163,9 +171,9 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
   for(const c of roots){
    for(let i=0;i<c.n;i++){
     const z=c.arr[i],bone=z.b;
-    bone.updateWorldMatrix(true,false);
-    bone.getWorldPosition(a);
-    if(i<c.n-1)c.arr[i+1].b.getWorldPosition(b);
+    bone.updateWorldMatrix(false,false);   // its parent is already up to date (references(), or the previous link of this loc)
+    wpos(bone,a);
+    if(i<c.n-1){const ch=c.arr[i+1].b;ch.updateWorldMatrix(false,false);wpos(ch,b);}
     else b.copy(z.tail).applyMatrix4(bone.matrixWorld);
     // Use the simulated segment direction of THIS loc; never animate the crown.
     const target=tor.copy(c.x[i+1].p).sub(c.x[i].p).normalize();
@@ -173,12 +181,12 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
     if(target.lengthSq()>.1&&source.lengthSq()>.1){
      q.setFromUnitVectors(source,target);
      if(sw<1)q.slerp(ident,1-sw);
-     bone.getWorldQuaternion(rot).premultiply(q);
-     bone.parent.getWorldQuaternion(pQ).invert();z.goal.copy(pQ.multiply(rot)).normalize();
+     wquat(bone,rot).premultiply(q);
+     wquat(bone.parent,pQ).invert();z.goal.copy(pQ.multiply(rot)).normalize();
      const arc=z.out.angleTo(z.goal),cap=(i===0?116:i===1?185:248)*Math.PI/180*d;
      z.out.slerp(z.goal,Math.min(1,cap/Math.max(arc,1.e-8))).normalize();
      bone.quaternion.copy(z.out);
-     bone.updateWorldMatrix(true,false);
+     bone.updateWorldMatrix(false,false);
     }
    }
    for(const z of c.x)z.pre.copy(z.ref);
