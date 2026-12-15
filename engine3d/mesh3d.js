@@ -261,7 +261,19 @@ function fighterMaterial(src) {
     if (m.metalnessMap) m.metalness = 1; else m.metalness = Math.min(m.metalness ?? 0, .35);
     if (m.normalMap && m.normalScale) m.normalScale.multiplyScalar(.7);
     const hueU = m.userData.cwHue = { value: 0 };   // v1.28 alternate colours (0 = canon); setGLBHue sets it per fighter
+    // v1.28.21 (Amber, Mammon's Horned Beast: "his hair should never disappear beneath his wings ... the hair should be over the wings").
+    // His wings ride a third of a metre and more behind his back, further than the loose hair can reach, so no amount of hair physics
+    // can lay it on top of them. A material named CW_HairOverWings is therefore depth-tested as if it were `pull` metres closer to the
+    // camera: it is drawn exactly where it is, but wins against the wing sheets just in front of it. One-sided, so seen from the front
+    // the hair behind his head is still hidden by his head.
+    const pull = /^CW_HairOverWings/.test(src.name || '') ? .65 : 0;
+    if (pull) { m.side = THREE.FrontSide; m.customProgramCacheKey = () => 'cw-hair-over-wings'; }
     m.onBeforeCompile = sh => {
+      // _cwpull (0..1, stored in the model) is how squarely each hair point faces behind him, and the last factor is whether it faces
+      // the camera right now: only hair that faces back AND is seen from behind gets the head start, so nothing can show through his
+      // head or horns from the front or the side
+      if (pull) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float _cwpull;').replace('#include <project_vertex>', `#include <project_vertex>
+  { vec4 cwNear = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${pull.toFixed(2)} * _cwpull * smoothstep(.1, .5, normalize(transformedNormal).z), mvPosition.w); gl_Position.z = cwNear.z / cwNear.w * gl_Position.w; }`);
       sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwHue = hueU;
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwHue;\n' + HUE_GLSL)
