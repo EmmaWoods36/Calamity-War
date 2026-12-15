@@ -1,0 +1,19 @@
+[
+  ["idle", 8, {}],
+  ["walk_forward", 14, { "fwd": true }],
+  ["walk_back", 14, { "back": true }],
+  ["guard", 14, { "guard": true }],
+  ["crouch", 12, { "down": true }],
+  ["stand", 6, {}],
+  ["punch", 1, { "light": true }],
+  ["punch", 22, {}],
+  ["forward_punch", 1, { "fwd": true, "light": true }],
+  ["forward_punch", 26, {}],
+  ["heavy", 1, { "heavy": true }],
+  ["heavy", 34, {}],
+  ["crouch_punch", 1, { "down": true, "light": true }],
+  ["crouch_punch", 20, { "down": true }],
+  ["jump", 2, { "up": true }],
+  ["in_the_air", 36, {}],
+  ["settle", 10, {}]
+]
