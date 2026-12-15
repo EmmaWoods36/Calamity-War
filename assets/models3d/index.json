@@ -126,7 +126,7 @@
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass); 2026-12-10: fix_weights surface pass, locs rebound to head/spine (rebind_hair.py, hue 320-10), hand-to-thigh bridge triangles cut (cut_bridges.py)",
   "glbV2": "semuda/semuda_v2.glb",
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
-  "sports": "semuda/semuda_sports.glb",
+  "sports": "semuda/semuda_sports_36_canon_palette_v1.glb",
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "alts": [

@@ -88,14 +88,15 @@ function rotateWorld(bone, axisWorld, angle) {
 }
 
 export function applyClearance(model, id, clip) {
-  const R = enabled && ruleFor(id, clip); if (!R) return;
-  const B = model.userData.glb && model.userData.glb.B; if (!B || !B.chest) return;
-  const U = model.userData;
-  if (U.torsoMap === undefined) U.torsoMap = buildMap(model, B);
-  const map = U.torsoMap; if (!map) return;
+  const R = enabled && ruleFor(id, clip); if (!R) return false;
+  const B = model.userData.glb && model.userData.glb.B; if (!B || !B.chest) return false;
+  const G = model.userData.glb;   // one torso map per body (a transformation's model gets its own)
+  if (G.torsoMap === undefined) G.torsoMap = buildMap(model, B);
+  const map = G.torsoMap; if (!map) return false;
   model.updateMatrixWorld(true); _inv.copy(B.chest.matrixWorld).invert();
   const scale = B.chest.matrixWorld.getMaxScaleOnAxis();
   _fwd.set(1, 0, 0).transformDirection(B.chest.matrixWorld).normalize();
+  let moved = false;
   for (const s of ['L', 'R']) {
     const ua = B['ua' + s]; if (!ua || !B['fa' + s]) continue;
     let d = deficit(B, s, R, map, scale); report.pre[s] = d * scale; report.post[s] = d * scale; report.ang[s] = 0; if (d <= 0) continue;
@@ -112,7 +113,8 @@ export function applyClearance(model, id, clip) {
       ang += step; d = after;
       if (ang > R.maxAng) break;
     }
-    report.post[s] = d * scale; report.ang[s] = ang;
+    report.post[s] = d * scale; report.ang[s] = ang; if (ang > 0) moved = true;
   }
+  return moved;
 }
 export function hasClearance(id, clip) { return !!ruleFor(id, clip); }

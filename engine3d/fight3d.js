@@ -9,6 +9,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
+import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
 import { profileFor } from './movement.js';
 import { preloadStageProps } from './props3d.js';
@@ -1934,6 +1935,10 @@ function updateModels(dt) {
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
         else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
+        // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
+        // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
+        if (!clipOn && !U.glb.static && !/^(down|ko|thrown|launched|getup)$/.test(f.state) && applyClearance(m, f.id, 'fight')) followWeapons(U.rig, U.glb.B);
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
