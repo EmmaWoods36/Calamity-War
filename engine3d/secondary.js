@@ -11,10 +11,29 @@
 // =====================================================================================================
 import * as THREE from 'three';
 import { attachSemudaLooseAdultCloth, updateSemudaLooseAdultCloth } from './semudaLooseAdultClothMotion.js';
-import { createSemudaDanglingLocs } from './semudaDanglingLocs.js';
+import { createSemudaDanglingLocs, lastLocReject } from './semudaDanglingLocs.js';
 import { createFullLocMotion } from './fullLocMotion.js';
 import { createMichelleLocInertia } from './michelleLocInertia.js';
 const REVIEWED_LOC_IDS = new Set(['rikku', 'shanti', 'nico', 'mani']);
+// v1.28.26 (Amber, on Semuda's locs: "Her hair moves the right way!!! Is it like that for everyone with dreads now??"): these four
+// already have one mesh piece and one full-length joint chain per loc (the *_locs.glb models), built before the cwLocRig tag
+// existed. Their chains get the tag at load, so they run semudaDanglingLocs.js like Semuda. The older controller they used
+// (fullLocMotion.js) is an earlier copy of the same solver: the motion is the same value for value (checked on Nico, Mani and
+// Rikku in a fight, and with per-loc tunes on made-up skeletons); this copy does about half the matrix work.
+// Take a name out of this list to put that fighter back on the older controller; ?locs=old does it for everyone (for comparing).
+const FREE_LOC_IDS = new Set(['nico', 'mani', 'rikku', 'shanti']);
+const OLD_LOCS = typeof location !== 'undefined' && /[?&]locs=old\b/.test(location.search);
+const TRUE_LOC = /^SM_Hair_TrueLoc_(\d{2,3})_(\d{2})$/i;
+function tagFullLengthLocs(joints) {
+  const first = new Map();
+  for (const j of joints) {
+    const m = TRUE_LOC.exec(j.bone.name); if (!m) continue;
+    if (j.bone.userData.cwLocRig || j.bone.userData.semudaStageRig) return 0;   // the file carries its own tags: leave them
+    const k = +m[1], cur = first.get(k); if (!cur || +m[2] < cur.seg) first.set(k, { seg: +m[2], bone: j.bone });
+  }
+  for (const { bone } of first.values()) { bone.userData.cwLocRig = 'free_locs_v1'; bone.userData.cwLocChains = first.size; }
+  return first.size;
+}
 
 // --- age gate ------------------------------------------------------------------------------------
 // Confirmed by Amber 2026-12-11: "Semuda, Baburu, Esther are all adult women"; Mahje is canonically 32. Everyone else waits for Aaron.
@@ -121,8 +140,13 @@ export class SecondaryRig {
     // authored tune stacked their swings (Amber: "her hair is looking a little crazy"). Tunes from his semudaLocMotion.js.
     // v1.28.11 Shun's rebased runtime: Michelle keeps her dedicated solver; the full-strand controller runs only for the four
     // reviewed fighters (Rikku, Shanti, Nico, Mani). Anyone else - or a partly weighted rig - never runs it.
-    this.locMotion = createSemudaDanglingLocs(id,B,this.joints,H,root) || createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
+    // v1.28.26 the free-loc solver (Semuda's) now switches on for ANY fighter whose model carries tagged full-length loc chains
+    // (docs/LOC_SPEC.md). A model that has such joints but breaks the contract is reported, instead of standing stiff in silence.
+    if (!OLD_LOCS && FREE_LOC_IDS.has(String(id).split(':')[0])) tagFullLengthLocs(this.joints);
+    this.locMotion = createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion; this.locReject = this.locMotion ? null : lastLocReject();
+    this.locMotion = this.locMotion || createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
     if (!this.locMotion && REVIEWED_LOC_IDS.has(id)) { this.locMotion = createFullLocMotion(id,B,this.joints,H,root); this.fullReviewedLocs = !!this.locMotion; }
+    if (this.locReject && !this.locMotion) console.warn('[CW3D] free locs are OFF for ' + id + ': ' + this.locReject.why + ' (see docs/LOC_SPEC.md)');
     if(!this.locMotion) { this.joints=this.joints.filter(j=>!/^SM_Hair_TrueLoc_/i.test(j.bone.name)); this.found.hair=this.joints.filter(j=>j.kind==='hair').length; }
     const PONY = /^SM_Hair_Pony_Full_Loc(\d{2})_(\d{2})$/i, FRONT = /^SM_Hair_Pony_Front_(Sweep_Left|Slim_Left|Temple_Right)_(\d{2})$/i;
     if (!this.locMotion && this.joints.some(j => j.kind === 'hair' && PONY.test(j.bone.name))) {

@@ -5,48 +5,67 @@ const TIP=/^SM_LocTip_(\d{2,3})$/i;
 const v=()=>new V();
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const distSeg=(p,a,b,tmp)=>{tmp.copy(b).sub(a);const l=tmp.lengthSq();const s=l?clamp(((p.x-a.x)*tmp.x+(p.y-a.y)*tmp.y+(p.z-a.z)*tmp.z)/l,0,1):0;return tmp.multiplyScalar(s).add(a);};
+// v1.28.26 (Claude, Amber: "is it like that for everyone with dreads now?"): open to ANY fighter. The switch is the model, not
+// the name: the first joint of every loc chain carries a rig tag and the number of chains (cwLocRig / cwLocChains as custom
+// properties; Semuda's own semudaStageRig / semudaExpectedChains still count). No tag, no solver - older files keep their
+// behaviour. A model that has full-length loc joints but breaks the contract says why (lastLocReject, docs/LOC_SPEC.md).
+let lastReject=null;
+export const lastLocReject=()=>lastReject;
+const two=k=>String(k).padStart(2,'0');
+const tagOf=b=>b.userData.cwLocRig??b.userData.semudaStageRig;
+const chainsOf=b=>b.userData.cwLocChains??b.userData.semudaExpectedChains;
 export function createSemudaDanglingLocs(id,B,original,H,model){
- if(!['semuda','semuda_ponytail'].includes(id)||!B?.head||!model||!Number.isFinite(H)||H<=0)return null;
+ lastReject=null;
+ if(!B?.head||!model||!Number.isFinite(H)||H<=0)return null;
+ if(!original.some(j=>PAT.test(j.bone.name)))return null;   // not a full-length loc model: nothing to say
+ const no=why=>{lastReject={id,why};return null;};
  const raw=new Map(), used=new Set();
  const number=new Map();
  // Older production assets must keep their existing behavior. This layer
  // only boots on version-tagged candidates with the weighted chains expected.
- const tagged=original.filter(j=>j.bone.userData.semudaStageRig&&PAT.test(j.bone.name));
- const rigId=tagged[0]?.bone.userData.semudaStageRig;
- if(!rigId||!tagged.every(j=>j.bone.userData.semudaStageRig===rigId))return null;
- const expected=tagged[0].bone.userData.semudaExpectedChains;
- if(!Number.isInteger(expected)||expected<14||expected>80)return null;
+ const tagged=original.filter(j=>tagOf(j.bone)&&PAT.test(j.bone.name));
+ const rigId=tagged[0]?tagOf(tagged[0].bone):null;
+ if(!rigId)return no('the loc joints carry no cwLocRig tag');
+ if(!tagged.every(j=>tagOf(j.bone)===rigId))return no('the loc joints carry different rig tags');
+ const expected=chainsOf(tagged[0].bone), semudaTag=tagged[0].bone.userData.cwLocRig==null;
+ if(!Number.isInteger(expected)||expected<(semudaTag?14:1)||expected>80)return no('cwLocChains must be a whole number from 1 to 80 (got '+expected+')');
  for(const j of original){
   const m=PAT.exec(j.bone.name);if(!m)continue;
   const k=+m[1];if(!raw.has(k))raw.set(k,[]);
   const node=j.bone, end=node.children.find(c=>c.isBone&&+(TIP.exec(c.name)?.[1])===k);
-  const tail=node.userData.trueLocTail??node.userData.locTailLocal??node.userData.locTipLocal;
+  const tail=node.userData.cwLocTail??node.userData.trueLocTail??node.userData.locTailLocal??node.userData.locTipLocal;
   const tailLocal=Array.isArray(tail)&&tail.length===3&&tail.every(Number.isFinite)?new V(...tail):(end?.position||j.tailLocal).clone();
   const rec={b:node,seg:+m[2],q:j.restQ.clone(),out:j.restQ.clone(),goal:j.restQ.clone(),tail:tailLocal};
   raw.get(k).push(rec);number.set(node,k);
  }
- if(raw.size!==expected)return null;
+ if(raw.size!==expected)return no('found '+raw.size+' loc chains, the tag says '+expected);
  model.traverse(o=>{if(!o.isSkinnedMesh)return;
   const ids=o.geometry.attributes.skinIndex, ws=o.geometry.attributes.skinWeight, map=o.skeleton.bones.map(b=>number.get(b));
   if(!ids||!ws||!map.some(i=>i!=null))return;
   for(let i=0;i<ws.count;i++)for(let c=0;c<4;c++){const k=map[ids.getComponent(i,c)];if(k!=null&&ws.getComponent(i,c)>.001)used.add(k);}
  });
- if(used.size!==raw.size)return null;
- for(const arr of raw.values()){
+ if(used.size!==raw.size)return no('no mesh is weighted to loc '+[...raw.keys()].filter(k=>!used.has(k)).sort((a,b)=>a-b).map(two).join(', '));
+ for(const [k,arr] of raw){
   arr.sort((a,b)=>a.seg-b.seg);
-  if(arr.length<2||arr.length>9||arr.at(-1).tail.lengthSq()<1e-10)return null;
-  let p=arr[0].b.parent;for(;p&&p!==B.head;p=p.parent){if(number.has(p))return null;}
-  if(!p)return null;
-  for(let i=1;i<arr.length;i++)if(arr[i].seg!==arr[i-1].seg+1||arr[i].b.parent!==arr[i-1].b||arr[i].b.position.lengthSq()<1e-12)return null;
+  if(arr.length<2||arr.length>9)return no('loc '+two(k)+' has '+arr.length+' joints (2 to 9 allowed)');
+  if(arr.at(-1).tail.lengthSq()<1e-10)return no('loc '+two(k)+' has no tip offset on its last joint');
+  let p=arr[0].b.parent;for(;p&&p!==B.head;p=p.parent){if(number.has(p))return no('loc '+two(k)+' hangs under another loc');}
+  if(!p)return no('loc '+two(k)+' is not under the head joint');
+  for(let i=1;i<arr.length;i++)if(arr[i].seg!==arr[i-1].seg+1||arr[i].b.parent!==arr[i-1].b||arr[i].b.position.lengthSq()<1e-12)return no('loc '+two(k)+': joints must be numbered in order, each the child of the one before, none at zero length');
  }
+ // body colliders are Semuda's proportions scaled to the fighter's height; a model may widen or narrow them (cwLocBodyScale, default 1)
+ const bs0=tagged[0].bone.userData.cwLocBodyScale, body=Number.isFinite(bs0)?clamp(bs0,.6,1.6):1;
  const s=H/1.57;const limbs=[];
- for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s,p:v(),q:v(),m:v(),h:0});
+ for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s*body,p:v(),q:v(),m:v(),h:0});
  const roots=[...raw].sort((a,b)=>a[0]-b[0]).map(([id,arr])=>{
   arr.sort((a,b)=>a.seg-b.seg);const n=arr.length;
   const front=(arr[0].b.userData.cwLocFront===true||arr[0].b.userData.trueLocFront===true||arr[0].b.userData.frontLoc===true), shape=(Math.sin(id*2.39+.44)+1)*.5, bulk=(Math.cos(id*3.7+.73)+1)*.5;
   const x=Array.from({length:n+1},()=>({p:v(),old:v(),ref:v(),pre:v(),guide:v(),vel:v(),back:v(),inv:0}));
   x.forEach((a,k)=>{a.inv=k?(.71+.23*shape)/(1+.35*k/n):0;});
-  return {id,arr,x,n,front,shape,bulk,len:new Float64Array(n),bs:new Float64Array(n-1),rp:new Float64Array((n+1)*limbs.length),radius:(front?.0045:.006+.0035*bulk)*s};
+  // optional per-loc tune, as the older full-loc controller read it (cwLocProfile: {gain, arc}); without one both are exactly 1
+  const profile=arr[0].b.userData?.cwLocProfile;
+  const gain=clamp(Number.isFinite(profile?.gain)?profile.gain:1,.9,1.18),arcGain=clamp(Number.isFinite(profile?.arc)?profile.arc:1,.72,1);
+  return {id,arr,x,n,front,shape,bulk,gain,arcGain,len:new Float64Array(n),bs:new Float64Array(n-1),rp:new Float64Array((n+1)*limbs.length),radius:(front?.0045:.006+.0035*bulk)*s};
  });
  const delta=v(),a=v(),b=v(),dir=v(),near=v(),guideNear=v(),vel=v(),tor=v(),rz=v(),refD=v(),restA=v(),restB=v();
  const q=new Q(),pQ=new Q(),rot=new Q(),ident=new Q();
@@ -123,7 +142,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      z.old.copy(z.p);if(i===0){z.p.copy(z.guide);z.vel.set(0,0,0);continue;}
      // The shaft retains its own world velocity as the scalp accelerates.
      // Length, taper and local bend stiffness determine each response, not a shared swing.
-     const k0=((1-t)*233+t*69)*(c.front?1.36:(.83+.36*c.shape))/Math.max(.50,K);
+     const k0=((1-t)*233+t*69)*(c.front?1.36:(.83+.36*c.shape))/(Math.max(.50,K)*c.gain);
      delta.copy(z.guide).sub(z.p);
      const sway=clamp(delta.length()/(.07*s),0,1);
      const drag=(c.front?6.0:4.50+1.10*c.bulk)+1.1*(1-t);
@@ -134,7 +153,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      // Keep a finite travel envelope relative to each authored centerline,
      // while leaving the distal links free to lag, overshoot and then settle.
      refD.copy(z.p).sub(z.guide);
-     const max=Math.min((c.front?.047:.037+.160*t)*s,c.travelLen*(.19+.54*t))*clamp(.72+.32*K,.65,1.12);
+     const max=Math.min((c.front?.047:.037+.160*t)*s,c.travelLen*(.19+.54*t))*Math.sqrt(c.gain)*clamp(.72+.32*K,.65,1.12);
      if(refD.lengthSq()>max*max)z.p.copy(z.guide).add(refD.setLength(max));
     }
    }
@@ -154,7 +173,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      const P=c.x[i].p,S=c.x[i+1].p;
      delta.copy(S).sub(P);if(delta.lengthSq()>1.e-9){
       dir.copy(delta).normalize();refD.copy(c.x[i+1].guide).sub(c.x[i].guide).normalize();
-      const cap=(i===0?10:Math.min(c.front?23:43,13+(c.front?10:30)*i/(c.n-1)))*Math.PI/180*clamp(K,.55,1.22);
+      const cap=(i===0?10:Math.min(c.front?23:43,13+(c.front?10:30)*i/(c.n-1)))*Math.PI/180*clamp(K,.55,1.22)*c.arcGain;
       const arc=refD.angleTo(dir);if(arc>cap){q.setFromUnitVectors(refD,dir);q.slerp(ident,1-cap/arc);dir.copy(refD).applyQuaternion(q).normalize();}
       S.copy(P).addScaledVector(dir,c.len[i]);
      }
@@ -192,5 +211,6 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
    for(const z of c.x)z.pre.copy(z.ref);
   }
  }
- return {step,reset,count:roots.length};
+ return {step,reset,count:roots.length,rig:rigId};
 }
+export const createFreeLocs=createSemudaDanglingLocs;   // the general name
