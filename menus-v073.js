@@ -125,8 +125,9 @@
   const acts = () => (cfg && Array.isArray(cfg.acts) ? cfg.acts : []);
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+  // opts.item: a retired opening from cfg.drafts, played in the same player (chapter bar, pause, seeking)
   function play(opts = {}) {
-    const gallery = !!opts.gallery;
+    const gallery = !!opts.gallery, item = opts.item || cfg, acts = () => (item && Array.isArray(item.acts) ? item.acts : []);
     if (!found || (!opts.force && !gallery && sessionStorage.getItem('cw.openingPlayed'))) { window.CWOpeningPending = false; return false; }
     if (!gallery) sessionStorage.setItem('cw.openingPlayed', '1');
     document.getElementById('cwOpening')?.remove();
@@ -135,8 +136,8 @@
       <div class="bar"><div class="act"></div><div class="track"><i class="fill"></i>${acts().map((a, i) => `<b class="mark" data-i="${i}" title="${a.name}"></b>`).join('')}</div><div class="time"></div></div>
       <button type="button" class="skip">${gallery ? 'CLOSE ✕' : 'SKIP ▸▸'}</button><button type="button" class="sound" hidden>🔊 TAP FOR SOUND</button><div class="paused">❚❚</div>`;
     document.body.appendChild(wrap);
-    const v = wrap.querySelector('video'); v.src = found;
-    if (cfg.poster) v.poster = base + cfg.poster;
+    const v = wrap.querySelector('video'); v.src = opts.item ? base + item.video : found;
+    if (gallery && item.poster) v.poster = base + item.poster;   // not before the real opening: the cover gives the shot away
     const track = wrap.querySelector('.track'), fill = wrap.querySelector('.fill'), actEl = wrap.querySelector('.act'), timeEl = wrap.querySelector('.time');
     v.addEventListener('loadedmetadata', () => {
       const d = v.duration || 120;
@@ -150,6 +151,7 @@
       const k = actAt(v.currentTime);
       if (k !== lastAct && acts()[k]) { lastAct = k; actEl.textContent = `ACT ${k + 1} · ${acts()[k].name.toUpperCase()}`; wake(); }
     });
+    if (!acts().length) actEl.textContent = String(item.title || '').toUpperCase();
     // controls fade in on mouse move / tap and fade out again
     let hideT = 0; const wake = () => { wrap.classList.add('ui'); clearTimeout(hideT); hideT = setTimeout(() => wrap.classList.remove('ui'), 2600); };
     wrap.addEventListener('mousemove', wake); wake();
@@ -161,7 +163,7 @@
     const end = () => {
       if (done) return; done = true; wrap.classList.add('out');
       document.removeEventListener('keydown', key, true);
-      setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); wrap.remove(); window.CWOpeningPending = false; document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery } })); }, 700);
+      setTimeout(() => { v.pause(); v.removeAttribute('src'); v.load(); wrap.remove(); opts.done && opts.done(); window.CWOpeningPending = false; document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery } })); }, 700);
     };
     const key = ev => {
       if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return;   // the scoreboard name box keeps its keys
@@ -195,18 +197,24 @@
     document.dispatchEvent(new CustomEvent('cwOpeningStart', { detail: { gallery: true } }));
     v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
   }
-  // Gallery > Cut Scenes: a card for each cinematic (only the opening so far), playable from the start or from an act.
+  // Gallery > Theater: the current opening, every retired opening (Opening Draft V1, V2...), other cinematics and story scenes
   function showCutscenes(host) {
     check.then(() => {
       host = host || document.getElementById('galleryScreen'); if (!host) return;
       host.querySelector('.cw-cutscenes')?.remove();
       const p = document.createElement('div'); p.className = 'cw-cutscenes';
-      if (!found) p.innerHTML = `<div class="cw-cs-panel"><h2>Cut Scenes</h2><p>No cinematics yet.</p><button type="button" class="close">CLOSE</button></div>`;
-      else p.innerHTML = `<div class="cw-cs-panel"><div class="kicker">GALLERY · CUT SCENES</div>
+      if (!found) p.innerHTML = `<div class="cw-cs-panel"><h2>Theater</h2><p>No cinematics yet.</p><button type="button" class="close">CLOSE</button></div>`;
+      else p.innerHTML = `<div class="cw-cs-panel"><div class="kicker">GALLERY · THEATER</div>
         <div class="cw-cs-card"><button type="button" class="poster" style="background-image:url('${base}${cfg.poster || ''}')"><i>▶</i></button>
-          <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic · 2:00</span>
+          <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic${cfg.duration ? ' · ' + cfg.duration : ''}</span>
             <div class="acts">${acts().map((a, i) => `<button type="button" class="actbtn" data-t="${a.t}" style="background-image:url('${base}${a.thumb || cfg.poster}')"><b>ACT ${i + 1}</b><em>${a.name}</em></button>`).join('')}</div></div></div>
         <div class="row"><button type="button" class="play">▶ PLAY OPENING</button><button type="button" class="close">CLOSE</button></div></div>`;
+      if (found && Array.isArray(cfg.drafts) && cfg.drafts.length) {
+        const panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row'), sec = document.createElement('div'); sec.className = 'cw-cs-story cw-cs-drafts';
+        sec.innerHTML = `<small>OPENING DRAFTS</small><div class="grid">${cfg.drafts.map((c, i) => `<button type="button" data-draft="${i}" style="background-image:url('${base}${c.poster}')"><span><b>${c.subtitle || ''} · ${c.duration || ''}</b>${c.title}</span></button>`).join('')}</div>`;
+        panel.insertBefore(sec, row);
+        sec.querySelectorAll('[data-draft]').forEach(btn => btn.addEventListener('click', () => play({ gallery: true, item: cfg.drafts[+btn.dataset.draft], done: () => btn.focus() })));
+      }
       // v0.87: extra cinematics (character reveals etc.) listed in opening.json "clips"
       if (found && Array.isArray(cfg.clips) && cfg.clips.length) {
         const panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row');

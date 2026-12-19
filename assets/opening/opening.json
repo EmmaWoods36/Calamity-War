@@ -1,34 +1,97 @@
 {
  "enabled": true,
- "video": "opening.mp4",
- "poster": "poster.jpg",
- "title": "Legacy Demands War",
- "subtitle": "Opening \u00b7 Aaron\u2019s edit \u00b7 music: \u201cWay Up\u201d",
- "acts": [
+ "video": "opening_v4.mp4",
+ "poster": "opening_v4.jpg",
+ "title": "Semuda vs Rai",
+ "subtitle": "Opening · V4 (current)",
+ "duration": "0:05",
+ "acts": [],
+ "drafts": [
   {
-   "t": 0,
-   "name": "Introduction",
-   "thumb": "act1.jpg"
+   "v": 1,
+   "title": "Opening Draft V1",
+   "subtitle": "First draft · no sound",
+   "video": "draft_v1.mp4",
+   "poster": "draft_v1.jpg",
+   "duration": "2:00",
+   "acts": [
+    {
+     "t": 0,
+     "name": "Introduction"
+    },
+    {
+     "t": 30.042,
+     "name": "Badge Trials"
+    },
+    {
+     "t": 60.084,
+     "name": "Coming Calamity"
+    },
+    {
+     "t": 90.126,
+     "name": "Grand Finale"
+    }
+   ]
   },
   {
-   "t": 12.167,
-   "name": "Rai",
-   "thumb": "act2.jpg"
+   "v": 2,
+   "title": "Opening Draft V2",
+   "subtitle": "Review cut · no sound",
+   "video": "draft_v2.mp4",
+   "poster": "draft_v2.jpg",
+   "duration": "1:52",
+   "acts": [
+    {
+     "t": 0,
+     "name": "Introduction"
+    },
+    {
+     "t": 29.75,
+     "name": "Badge Trials"
+    },
+    {
+     "t": 48.0,
+     "name": "Coming Calamity"
+    },
+    {
+     "t": 64.833,
+     "name": "First Clashes"
+    },
+    {
+     "t": 92.583,
+     "name": "Grand Finale"
+    }
+   ]
   },
   {
-   "t": 15.917,
-   "name": "Rai vs Nico",
-   "thumb": "act3.jpg"
-  },
-  {
-   "t": 20.292,
-   "name": "First Clashes",
-   "thumb": "act4.jpg"
-  },
-  {
-   "t": 30.333,
-   "name": "Rai vs Dammo",
-   "thumb": "act5.jpg"
+   "v": 3,
+   "title": "Opening Draft V3",
+   "subtitle": "Aaron’s edit · “Way Up”",
+   "video": "draft_v3.mp4",
+   "poster": "draft_v3.jpg",
+   "duration": "0:34",
+   "acts": [
+    {
+     "t": 0,
+     "name": "Introduction"
+    },
+    {
+     "t": 12.167,
+     "name": "Rai"
+    },
+    {
+     "t": 15.917,
+     "name": "Rai vs Nico"
+    },
+    {
+     "t": 20.292,
+     "name": "First Clashes"
+    },
+    {
+     "t": 30.333,
+     "name": "Rai vs Dammo"
+    }
+   ]
   }
  ],
  "clips": [
@@ -41,10 +104,5 @@
    "duration": "0:08",
    "note": "Creator-approved reveal (Cinematics Batch 01). Opening V2 insert; V1 stays as is."
   }
- ],
- "version": {
-  "cut": "V5 review",
-  "duration": 111.587,
-  "notes": "Adds revised Rai vs Dammo and Semuda vs Shanti (provisional, need Aaron review). Temporary generated soundtrack, not Aaron-approved. Title plate is a placeholder until approved artwork."
- }
+ ]
 }

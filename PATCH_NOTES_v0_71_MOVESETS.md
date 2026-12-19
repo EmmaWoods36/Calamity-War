@@ -1,3 +1,11 @@
+# Calamity War v1.29.1 — New opening, Theater
+
+Date: 2026-12-19
+
+- New opening (Semuda vs Rai, 5 s) plays after the splash.
+- Gallery > Cut Scenes is now **Theater**. The old openings are there as Opening Draft V1, V2 and V3, each with its chapters.
+- V1 and V2 play without sound: their music was a placeholder. V3 keeps Aaron's "Way Up".
+
 # Calamity War v1.29.0 — Aaron's Battle Development Reference (Dec 18, 2026)
 
 Date: 2026-12-19
