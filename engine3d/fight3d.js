@@ -1487,7 +1487,6 @@ function refFX(f, m, mv, fs, s, key, prevMf) {
   }
   if (mv.ward && mv.ward.kind === 'grace') { const k = f.mf < s0 ? u : f.mf <= s0 + a0 ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .6)); if (k > .02) fx.dome('ward' + key, _r2.set(f.x, f.y + f.H * .5, f.z), mv.ward.color, 1.45, k); }
   if (mv.ward && mv.ward.kind === 'void') { const k = f.mf < s0 ? u * u : f.mf <= s0 + a0 ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .6)); if (k > .02) fx.giantGrow('ward' + key, _r2.set(f.x + fwd.x * 1.15, f.y + f.H * .55, f.z + fwd.z * 1.15), 'voidCalamity', .85 * k); }
-  if (mv.vfx === 'naraku' && prevMf !== f.mf && f.mf >= s0 - 2 && f.mf <= s0 + a0) { fx.dust(_r2.set(f.x + fwd.x * .7, 0, f.z + fwd.z * .7), .8); if (f.mf === s0) fx.slashArc(_r2.set(f.x + fwd.x * .6, .18, f.z + fwd.z * .6), f.yaw, '#3a6aff', 1.25, 0, .22); }
   if (mv.hair) {
     const k = f.mf < s0 ? Math.pow(u, 1.6) : on ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .75)), B = m.userData.glb && m.userData.glb.B, look = lookFor(f.id);
     if (k > .03) { const rt = _r2; if (B && B.head) B.head.getWorldPosition(rt); else rt.set(f.x, f.y + f.H * .9, f.z); rt.y += .06; rt.addScaledVector(fwd, -.05);

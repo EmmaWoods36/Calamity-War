@@ -61,7 +61,8 @@ export const KITS = {
     style: 'Balanced Rushdown', identity: 'Learns your techniques',
     throwStyle: 'takedown',   // fights MMA (Amber, 2026-12-11): his throw is a double-leg takedown
     specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry', qcf: 'bakuhatsuConcentrate', charge: 'bakuhatsuConcentrate', qcb: 'voidCalamity' },
-    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', l3: 'narakuBarai', transform: 'darkImpulse', ult: 'overflow2' },
+    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
+    kiBlast: 'bakuhatsuConcentrate',   // Aaron (Dec 19): his ki blast (down-forward + J, Charge + K) IS Bakuhatsu: Concentrate; up + I stays Bakuhatsu: Infinite
     gauge: { kind: 'mimic', label: 'MIMICRY' },
     overflowNotKani: true,   // Aaron: "Overflow Levels 1-2 amplify abilities other than Kani; do not treat Overflow as a Kani boost"
     // v1.28 (Amber / Aaron's pages, Ch.34-37): Rai carries a katana at the hip and fights with it - drawn only for sword
@@ -89,8 +90,6 @@ export const KITS = {
       // Aaron (Dec 19): Void Calamity is a deflect / defensive move. The sphere stands in front of him: shots go back, beams, blows
       // and Light Judgment break on it (sim.js wards, updateOrb)
       voidCalamity: WARD('Void Calamity', 6, 40, 18, { kind: 'void', color: '#8a3aff', push: 6 }, { cost: 25, deflect: { radius: 2, reflect: true } }),
-      // Aaron: his offensive move instead. First version, going by the name only (barai = a sweep): he shoots in low and takes both legs out
-      narakuBarai: S('Naraku Barai', 'sweep', 11, 7, 24, 190, 1.75, { cost: 75, super: 1, h: 'low', hs: 40, bs: 20, push: 2, eff: 'launch', track: true, step: 13, inv: [1, 9], limb: 'ftR', pow: 2.2, vfx: 'naraku' }),
       risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, kani: true, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
       hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),
       awarenessStrike: S('Hyper Awareness', 'power', 2, 5, 16, 95, 1.45, { push: 5, eff: 'blow', track: true, pow: 1.6, vfx: 'explode' }),

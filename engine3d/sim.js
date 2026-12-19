@@ -708,6 +708,7 @@ export class Sim {
 
   // ================================================================ starting a move
   startMove(f, name) {
+    if (name === 'blast' && f.kit?.kiBlast && !f.airborne && f.ki >= (f.moves[f.kit.kiBlast]?.cost ?? 0)) name = f.kit.kiBlast;   // v1.29.4 a fighter's own ki blast on the KANI Blast inputs (Rai: Bakuhatsu: Concentrate)
     const m = f.moves[name]; if (!m) return;
     const o = this.f(1 - f.side);
     if (m.buff === 'transform' && !f.tfNext) return;   // no form, or already at the last stage

@@ -23,7 +23,7 @@
 - Daisuke: the notes say Kung Fu and a splitting sword; the game's kit is mostly lightning (Dec 7). The sword move was added and the lightning kept.
 
 **Aaron, Dec 19 (answered)**
-- Rai: Void Calamity is a deflect / defensive move. Naraku Barai is the offensive one. Its look is a first version from the name alone (a low sweep).
+- Rai: Void Calamity is a deflect / defensive move. Up + I is Bakuhatsu: Infinite, his ki blast is Bakuhatsu: Concentrate. Naraku Barai isn't needed (removed in v1.29.4).
 - Shanti: purple barrier (Durga's Grace), purple blast (Durga's Breath), hair attack if there is room (she has three).
 - AkiRa: Bakuhatsu and Bakuhatsu: Concentrate.
-- Diego: the old Esplanade Rush already looked like Tag Assault to him. Keep the new Tag Assault, or bring the old look back under that name?
+- Diego: the name Tag Assault is fine.

@@ -1,3 +1,10 @@
+# Calamity War v1.29.4 — Open stages, Rai's buttons
+
+- Stages feel open, not like a pit: no wall or round curb circles the fight, the floor no longer fades to black at the edge, and the stands in
+  both tournament arenas sit lower and further back so the crowd, the sky and the big screen show.
+- Rai (Aaron): up + I is Bakuhatsu: Infinite again. His ki blast (down, down-forward, forward + J or L, and Charge + K) is Bakuhatsu: Concentrate.
+  Naraku Barai is out. Void Calamity stays as his defensive move.
+
 # Calamity War v1.29.3 — Aaron's new opening
 
 Date: 2026-12-19

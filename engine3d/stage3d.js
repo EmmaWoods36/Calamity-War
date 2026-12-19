@@ -165,7 +165,7 @@ function ashlarDetail(c, seed = 5, moss = false) {
 function wearOverlay(kind, seed = 9) {
   const S = 512, c = canvas(S), g = c.getContext('2d'); let r = seed * 48271 + 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   const h = S / 2, gr = g.createRadialGradient(h, h, S * .05, h, h, h);
-  gr.addColorStop(0, 'rgba(255,245,230,.07)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(.78, 'rgba(10,8,6,.28)'); gr.addColorStop(1, 'rgba(6,5,4,.55)');
+  gr.addColorStop(0, 'rgba(255,245,230,.07)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(.7, 'rgba(10,8,6,.14)'); gr.addColorStop(1, 'rgba(6,5,4,0)');
   g.fillStyle = gr; g.fillRect(0, 0, S, S);
   g.lineCap = 'round';
   for (let i = 0; i < 90; i++) { const a = rnd() * 6.28, rr = rnd() * S * .32, x = h + Math.cos(a) * rr, y = h + Math.sin(a) * rr; g.strokeStyle = `rgba(255,240,220,${.03 + rnd() * .05})`; g.lineWidth = 1 + rnd() * 2; g.beginPath(); g.arc(x, y, 8 + rnd() * 30, rnd() * 6.28, rnd() * 6.28); g.stroke(); }
@@ -387,7 +387,8 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   ring.visible = false;   // v1.16 (Shun): no visible combat perimeter; collision, camera and stage breaks are unchanged (sim-side)
   state.ring = ringMat;
   if (biome.edge !== 'deck' && biome.edge !== 'void' && biome.edge !== 'tourney') {
-    const fc = canvas(256), fg = fc.getContext('2d'); const gr = fg.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.8)'); fg.fillStyle = gr; fg.fillRect(0, 0, 256, 256);
+    const fc = canvas(256), fg = fc.getContext('2d'); const gr = fg.createRadialGradient(128, 128, 30, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.55, 'rgba(0,0,0,.03)'); gr.addColorStop(1, 'rgba(0,0,0,.3)');   // v1.29.4 was .8: the dark rim read as a hole
+    fg.fillStyle = gr; fg.fillRect(0, 0, 256, 256);
     const shade = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true, depthWrite: false })); shade.rotation.x = -Math.PI / 2; shade.position.y = .01 - (biome.raised || 0); group.add(shade);
   }
 
@@ -457,13 +458,14 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   };
   const crate = (x, z, s = 1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), woodMat); m.position.set(x, s / 2, z); m.rotation.y = rng() * 3; return occluder(m, s); };
   const barrel = (x, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.45, .5, 1.1, 12), woodMat); m.position.set(x, .55, z); return occluder(m, .8); };
-  const wallRing = (r, h, segs = 36) => { // continuous stonework parapet enclosing the arena (beyond the camera's reach); low, so the painting shows above
-    r = Math.max(r, 27); h = Math.min(h, 3.2);
-    const w = 2 * Math.PI * r / segs + .05;
-    for (let i = 0; i < segs; i++) { const a = (i / segs) * Math.PI * 2; const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1.4), brickMat); m.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); m.rotation.y = -a + Math.PI / 2; m.receiveShadow = true; group.add(m); }
-    const cap = new THREE.Mesh(new THREE.TorusGeometry(r, .45, 6, 64), stoneMat); cap.rotation.x = Math.PI / 2; cap.position.y = h; group.add(cap);
-  };
-  const curb = (r) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, .22, 6, 96), stoneMat); m.rotation.x = Math.PI / 2; m.scale.z = .5; m.position.y = .05; m.receiveShadow = true; group.add(m); };
+  // v1.29.4 (Amber: "less like a pit"): no wall or raised curb circles the fight any more. The floor runs out to the painting, and a low
+  // haze in the stage's own colour softens the line where they meet.
+  const haze = (() => {
+    if (biome.edge === 'deck' || biome.edge === 'void') return null;
+    const hc = canvas(4, 64), hg = hc.getContext('2d'), gr = hg.createLinearGradient(0, 64, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(.35, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); hg.fillStyle = gr; hg.fillRect(0, 0, 4, 64);
+    const base = -(biome.raised || (biome.edge === 'tourney' ? TOURNEY_H : 0));
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(58, 58, 4.5, 64, 1, true), new THREE.MeshBasicMaterial({ map: tex(hc), color: '#1a1520', transparent: true, depthWrite: false, side: THREE.BackSide, fog: false })); m.position.y = base + 2.2; m.renderOrder = 1; group.add(m); return m;
+  })();
   const chain = (x, z, top, bottom) => { const g = new THREE.Group(); for (let y = top, k = 0; y > bottom; y -= .55, k++) { const l = new THREE.Mesh(new THREE.TorusGeometry(.28, .08, 6, 12), metalMat); l.position.y = y; l.rotation.y = k % 2 ? Math.PI / 2 : 0; g.add(l); } g.position.set(x, 0, z); state.animated.push({ type: 'swing', obj: g, ph: rng() * 6 }); return occluder(g, .8); };
   const pillar = (x, z, h, r = .6) => { const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.1, h, 12), stoneMat); p.position.y = h / 2; g.add(p); const c = new THREE.Mesh(new THREE.BoxGeometry(r * 2.6, .4, r * 2.6), stoneMat); c.position.y = h; g.add(c); const b = c.clone(); b.position.y = .2; g.add(b); state.autoProps.push({ type: 'pillar', x, z, h, r, obj: g, ry: rng() * 6.28 }); return occluder(g, r + .8); };
   const flameTex = flameCanvas();
@@ -566,15 +568,15 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       around(10, ARENA_R + 15, 32).forEach(([x, z]) => pine(x, z, 9 + rng() * 7));
       around(46, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .45 + rng() * .4]));
     },
-    corridor() { wallRing(24, 9); around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); curb(ARENA_R + .35); },
-    courtyard() { wallRing(26, 8); around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
+    corridor() { around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); },
+    courtyard() { around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
     // v1.28.4 Umoya Road: the painting's sunlit clearing - grass, roots-and-rocks at the edges, no 3D trees in front of the painted ones
     clearing() { around(12, ARENA_R + 1.5, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .2 + rng() * .45)); around(90, ARENA_R + .4, ARENA_R + 14, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .6])); },
     // v1.28.4 Fortress Prisoner Wing: the hall's pillars, lit amber like the painting's chandeliers (no purple flames)
-    prisonWing() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.torch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
+    prisonWing() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.torch.torch, i % 4 === 0); }); },
     // v1.28.4 Aries City Aftermath: open to the city skyline (no wall ring), warm street lanterns, Aries red banners, rubble
-    ariesStreet() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, LIGHTS.torch.torch, i < 2)); around(4, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, '#8a1a1a')); around(10, ARENA_R + 2, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .3 + rng() * .5)); curb(ARENA_R + .35); },
-    hall() { wallRing(22, 12); around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); curb(ARENA_R + .35); },
+    ariesStreet() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, LIGHTS.torch.torch, i < 2)); around(4, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, '#8a1a1a')); around(10, ARENA_R + 2, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .3 + rng() * .5)); },
+    hall() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); },
     arena() {
       // Badge Trials final: gold emblem on the competition floor, a glowing purple barrier ring, banners and spotlights
       const em = new THREE.Mesh(new THREE.CircleGeometry(ARENA_R + .6, 96), new THREE.MeshStandardMaterial({ map: tex(arenaEmblemCanvas()), transparent: true, depthWrite: false, roughness: .3, metalness: .5, emissive: '#6a2ac0', emissiveIntensity: .45 }));   // v1.28 purple glow, as in Aaron's art
@@ -584,11 +586,11 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       const glowMat = new THREE.MeshBasicMaterial({ color: '#b46aff', toneMapped: false });
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R;
-        const ph = 1.15 + (biome.raised || 0);   // on a raised ring the barrier stands on the hall floor, so it's taller
+        const ph = .45 + (biome.raised || 0);   // on a raised ring the barrier stands on the hall floor, so it's taller
         const p = new THREE.Mesh(new THREE.BoxGeometry(2 * Math.PI * R / n - .08, ph, .14), panelMat); p.position.set(x, ph / 2, z); p.rotation.y = -a + Math.PI / 2; p.castShadow = true; p.receiveShadow = true; group.add(p);
         const post = new THREE.Mesh(new THREE.BoxGeometry(.12, ph + .15, .2), metalMat); post.position.set(Math.cos(a + Math.PI / n) * R, (ph + .15) / 2, Math.sin(a + Math.PI / n) * R); group.add(post);
       }
-      for (const y of [.08, 1.12 + (biome.raised || 0)]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R - .09, .035, 6, 160), glowMat); t.rotation.x = Math.PI / 2; t.position.y = y; group.add(t); }
+      for (const y of [.08, .42 + (biome.raised || 0)]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R - .09, .035, 6, 160), glowMat); t.rotation.x = Math.PI / 2; t.position.y = y; group.add(t); }
       const floorGlow = new THREE.Mesh(new THREE.RingGeometry(R - .4, R - .12, 160), new THREE.MeshBasicMaterial({ color: '#8a3aff', transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .015; group.add(floorGlow);
       // v1.28: no pole banners or stone lanterns on the hall floor - the dome's banners hang in the backdrop, and the lanterns
@@ -637,18 +639,18 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       {
         const base = -(biome.raised || 0), tierMat = new THREE.MeshStandardMaterial({ color: '#2a2238', roughness: .6, metalness: .3 }), seats = [];
         for (let t = 0; t < 4; t++) {
-          const r = 23.5 + t * 2.3, y = base + .7 + t * 1.15;
+          const r = 29 + t * 2.3, y = base + .7 + t * .85;   // v1.29.4 stands further out and lower: an arena around the ring, not a hole
           const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.15, r + 1.15, y - base + .02, 72, 1, true), tierMat); tier.position.y = base + (y - base) / 2; tier.material.side = THREE.DoubleSide; group.add(tier);
           const step = new THREE.Mesh(new THREE.RingGeometry(r - 1.15, r + 1.15, 72), tierMat); step.rotation.x = -Math.PI / 2; step.position.y = y; group.add(step);
           const trim = new THREE.Mesh(new THREE.TorusGeometry(r - 1.12, .03, 4, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color('#9a50ff').multiplyScalar(1.3), toneMapped: false })); trim.rotation.x = Math.PI / 2; trim.position.y = y + .01; group.add(trim);
-          const n = Math.round(2 * Math.PI * r / 1.45);
+          const n = Math.round(2 * Math.PI * r / 1.75);
           for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .41, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2); seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
         }
         if (crowdOn) state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
-        stadiumBowl(31.5, base + 4.7, 20, 1.15, .58);   // filled to the brim, up in front of the painted stands
+        stadiumBowl(37.2, base + 3.8, 18, 1.15, .42);   // filled to the brim, up in front of the painted stands
       }
     },
-    plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); curb(ARENA_R + .35); },
+    plaza() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, '#ffd48a', i < 2)); around(6, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, rng() < .5 ? '#2a4ab0' : '#e8d8a8')); },
     academy() {
       const tgt = new THREE.MeshStandardMaterial({ map: targetCanvas(), roughness: .8 });
       around(5, ARENA_R + 4, ARENA_R + 7).forEach(([x, z, a]) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -a - Math.PI / 2; const post = new THREE.Mesh(new THREE.CylinderGeometry(.12, .14, 2.2, 8), woodMat); post.position.y = 1.1; g.add(post); const disc = new THREE.Mesh(new THREE.CylinderGeometry(.75, .75, .14, 24), [woodMat, tgt, tgt]); disc.rotation.x = Math.PI / 2; disc.position.y = 2; g.add(disc); occluder(g, 1); });
@@ -680,7 +682,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       around(4, ARENA_R + 9, ARENA_R + 12).forEach(([x, z], i) => { const g = new THREE.Group(); g.position.set(x, 0, z); const t = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 4.4, 20, 1, true), glass); t.position.y = 2.4; g.add(t); const l = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 3.2, 20), liquid); l.position.y = 1.9; g.add(l); for (const y of [.15, 4.7]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, .3, 20), metalMat); c.position.y = y; g.add(c); } if (i < 2) addPoint(new THREE.Vector3(x, 2.4, z), '#9a3aff', 6, 10); occluder(g, 1.6); });
       const cable = new THREE.MeshStandardMaterial({ color: '#141418', roughness: .6 });
       for (let i = 0; i < 8; i++) { const a = rng() * 6.28, r = ARENA_R + 1 + rng() * 2; const pts = [new THREE.Vector3(Math.cos(a) * r, .06, Math.sin(a) * r)]; for (let k = 0; k < 4; k++) pts.push(new THREE.Vector3(Math.cos(a + k * .12) * (r + k * 2), .06, Math.sin(a + k * .12) * (r + k * 2))); group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, .07, 5, false), cable)); }
-      wallRing(26, 10);
+     
     },
     ruinedLab() {
       dress.lab();
@@ -717,16 +719,16 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       const tierMat = new THREE.MeshStandardMaterial({ color: '#6a6070', roughness: .9 });
       const seats = [];
       for (let t = 0; t < 4; t++) {
-        const r = 28 + t * 2.2, y = -D + .9 + t * 1.25;
-        const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.1, r + 1.1, .9 + t * 1.25 + .9, 72, 1, true), tierMat);
-        tier.position.y = -D + (.9 + t * 1.25 + .9) / 2 - .9; tier.material.side = THREE.DoubleSide; group.add(tier);
+        const r = 33 + t * 2.2, y = -D + .9 + t * .9;
+        const tier = new THREE.Mesh(new THREE.CylinderGeometry(r + 1.1, r + 1.1, .9 + t * .9 + .9, 72, 1, true), tierMat);
+        tier.position.y = -D + (.9 + t * .9 + .9) / 2 - .9; tier.material.side = THREE.DoubleSide; group.add(tier);
         const seat = new THREE.Mesh(new THREE.RingGeometry(r - 1.1, r + 1.1, 72), tierMat); seat.rotation.x = -Math.PI / 2; seat.position.y = y; group.add(seat);
-        const n = Math.round(2 * Math.PI * r / 1.35);
+        const n = Math.round(2 * Math.PI * r / 1.6);
         for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + t * .37 + (rng() - .5) * .01, x = Math.cos(a) * (r - .2), z = Math.sin(a) * (r - .2);
           seats.push({ x, y: y + .45, z, yaw: Math.atan2(-x, -z) }); }
       }
       if (crowdOn) state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
-      stadiumBowl(36, -D + 5.8, 18, 1.05, .62, '#4a4250');   // the packed upper stands
+      stadiumBowl(41, -D + 4.3, 15, 1.1, .45, '#4a4250');   // the packed upper stands
     },
     generic() {
       around(26, ARENA_R + 3, ARENA_R + 25, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
@@ -734,7 +736,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     },
   };
 
-  scene.fog = new THREE.Fog('#1a1520', 18, 58);
+  scene.fog = biome.props === 'arena' || biome.props === 'tourney' ? new THREE.Fog('#1a1520', 34, 120) : new THREE.Fog('#1a1520', 20, 64);   // v1.29.4 the far stands keep their colours
 
   const loader = new THREE.TextureLoader();
   loader.load(bgUrl, tex0 => {
@@ -782,6 +784,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     if (state.cloudSea) { const m = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshBasicMaterial({ map: cloudCanvas(hex(col.mid.clone().lerp(col.accent, .4)), hex(col.sky)), fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = -14; group.add(m); }
     if (state.voidBelow) { const m = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshBasicMaterial({ color: col.mid.clone().lerp(new THREE.Color('#2a0a3a'), .6), fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = -18; group.add(m); }
     scene.fog.color.copy(col.mid).lerp(col.ground, .4).multiplyScalar(.85);
+    if (haze) haze.material.color.copy(scene.fog.color);
     hemi.color.copy(col.sky).lerp(new THREE.Color(L.key), .5); hemi.groundColor.copy(col.ground).multiplyScalar(.6);
     dome.material.color.copy(col.sky).multiplyScalar(.8);
     state.ambientColor = col.accent.clone();
