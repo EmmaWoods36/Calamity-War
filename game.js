@@ -837,13 +837,13 @@
   Object.assign(LOCALIZATION.english, { selectSide: 'SELECT {side}', singleBattle: 'SINGLE BATTLE', teamBattle: 'TEAM BATTLE', battleSetupBack: 'Battle Setup', infoAge: 'AGE', infoStyle: 'STYLE', infoSpecial: 'SPECIAL', statAttack: 'ATTACK', statSpeed: 'SPEED', statDefense: 'DEFENSE', statTechnique: 'TECHNIQUE', statPower: 'POWER', hintConfirm: 'CONFIRM', hintBack: 'BACK', hintRandom: 'RANDOM', hintOptions: 'OPTIONS' });
   Object.assign(LOCALIZATION.spanish, { selectSide: 'ELEGIR {side}', singleBattle: 'COMBATE INDIVIDUAL', teamBattle: 'COMBATE POR EQUIPOS', battleSetupBack: 'Preparar Batalla', infoAge: 'EDAD', infoStyle: 'ESTILO', infoSpecial: 'ESPECIAL', statAttack: 'ATAQUE', statSpeed: 'VELOCIDAD', statDefense: 'DEFENSA', statTechnique: 'TÉCNICA', statPower: 'PODER', hintConfirm: 'CONFIRMAR', hintBack: 'ATRÁS', hintRandom: 'ALEATORIO', hintOptions: 'OPCIONES' });
   Object.assign(LOCALIZATION.japanese, { selectSide: '{side}を選択', singleBattle: 'シングルバトル', teamBattle: 'チームバトル', battleSetupBack: 'バトル設定', infoAge: '年齢', infoStyle: 'スタイル', infoSpecial: '必殺技', statAttack: '攻撃', statSpeed: 'スピード', statDefense: '防御', statTechnique: 'テクニック', statPower: 'パワー', hintConfirm: '決定', hintBack: '戻る', hintRandom: 'ランダム', hintOptions: 'オプション' });
-  Object.assign(LOCALIZATION.english, { finalRound: 'FINAL ROUND', roundN: 'ROUND {n}', winsRound: '{name} WINS THE ROUND', enters: '{name} ENTERS!', stageBreak: 'STAGE BREAK!', floorBreak: 'FLOOR BREAK!', counter: 'COUNTER!', wallSplat: 'WALL SPLAT!', firstStrike: 'FIRST STRIKE!', noTeammate: 'NO TEAMMATE LEFT', cantTagHit: "CAN'T TAG WHILE HIT", cantTagBlock: "CAN'T TAG WHILE BLOCKING", doubleKo: 'DOUBLE K.O.', tagReady: 'TAG READY IN {s}s' });
-  Object.assign(LOCALIZATION.spanish, { finalRound: 'RONDA FINAL', roundN: 'RONDA {n}', winsRound: '{name} GANA LA RONDA', enters: '¡ENTRA {name}!', stageBreak: '¡ESCENARIO ROTO!', floorBreak: '¡SUELO ROTO!', counter: '¡CONTRAATAQUE!', wallSplat: '¡CONTRA EL MURO!', firstStrike: '¡PRIMER GOLPE!', noTeammate: 'NO QUEDAN COMPAÑEROS', cantTagHit: 'NO PUEDES CAMBIAR MIENTRAS RECIBES GOLPES', cantTagBlock: 'NO PUEDES CAMBIAR MIENTRAS BLOQUEAS', doubleKo: 'DOBLE K.O.', tagReady: 'CAMBIO LISTO EN {s} s' });
-  Object.assign(LOCALIZATION.japanese, { finalRound: 'ファイナルラウンド', roundN: 'ラウンド{n}', winsRound: '{name} ラウンド勝利', enters: '{name} 参戦！', stageBreak: 'ステージブレイク！', floorBreak: 'フロアブレイク！', counter: 'カウンター！', wallSplat: 'ウォールスプラット！', firstStrike: 'ファーストストライク！', noTeammate: '交代できる仲間がいません', cantTagHit: '被弾中は交代できません', cantTagBlock: 'ガード中は交代できません', doubleKo: 'ダブルK.O.', tagReady: 'あと{s}秒で交代可能' });
+  Object.assign(LOCALIZATION.english, { finalRound: 'FINAL ROUND', roundN: 'ROUND {n}', winsRound: '{name} WINS THE ROUND', enters: '{name} ENTERS!', stageBreak: 'STAGE BREAK!', floorBreak: 'FLOOR BREAK!', counter: 'COUNTER!', wallSplat: 'WALL SPLAT!', ringOut: 'RING OUT!', firstStrike: 'FIRST STRIKE!', noTeammate: 'NO TEAMMATE LEFT', cantTagHit: "CAN'T TAG WHILE HIT", cantTagBlock: "CAN'T TAG WHILE BLOCKING", doubleKo: 'DOUBLE K.O.', tagReady: 'TAG READY IN {s}s' });
+  Object.assign(LOCALIZATION.spanish, { finalRound: 'RONDA FINAL', roundN: 'RONDA {n}', winsRound: '{name} GANA LA RONDA', enters: '¡ENTRA {name}!', stageBreak: '¡ESCENARIO ROTO!', floorBreak: '¡SUELO ROTO!', counter: '¡CONTRAATAQUE!', wallSplat: '¡CONTRA EL MURO!', ringOut: '¡FUERA DEL RING!', firstStrike: '¡PRIMER GOLPE!', noTeammate: 'NO QUEDAN COMPAÑEROS', cantTagHit: 'NO PUEDES CAMBIAR MIENTRAS RECIBES GOLPES', cantTagBlock: 'NO PUEDES CAMBIAR MIENTRAS BLOQUEAS', doubleKo: 'DOBLE K.O.', tagReady: 'CAMBIO LISTO EN {s} s' });
+  Object.assign(LOCALIZATION.japanese, { finalRound: 'ファイナルラウンド', roundN: 'ラウンド{n}', winsRound: '{name} ラウンド勝利', enters: '{name} 参戦！', stageBreak: 'ステージブレイク！', floorBreak: 'フロアブレイク！', counter: 'カウンター！', wallSplat: 'ウォールスプラット！', ringOut: '場外！', firstStrike: 'ファーストストライク！', noTeammate: '交代できる仲間がいません', cantTagHit: '被弾中は交代できません', cantTagBlock: 'ガード中は交代できません', doubleKo: 'ダブルK.O.', tagReady: 'あと{s}秒で交代可能' });
   // the engine's announcer / HUD / preview strings in the current language (CW3D.setStrings)
   function engineStrings() {
     const L = currentLanguage(), out = { lang: LANG_TAGS[L] || 'en' };
-    ['fight', 'ko', 'time', 'draw', 'finalRound', 'roundN', 'winsRound', 'enters', 'stageBreak', 'floorBreak', 'counter', 'wallSplat', 'firstStrike', 'noTeammate', 'cantTagHit', 'cantTagBlock', 'doubleKo', 'tagReady', 'taglineFallback'].forEach(k => { out[k] = t(k); });
+    ['fight', 'ko', 'time', 'draw', 'finalRound', 'roundN', 'winsRound', 'enters', 'stageBreak', 'floorBreak', 'counter', 'wallSplat', 'ringOut', 'firstStrike', 'noTeammate', 'cantTagHit', 'cantTagBlock', 'doubleKo', 'tagReady', 'taglineFallback'].forEach(k => { out[k] = t(k); });
     out.wins = t('nameWins'); out.loading = t('pvLoading'); out.noRig = t('pvNoRig'); out.failed = t('pvFailed');
     out.fight = String(out.fight).toUpperCase(); out.time = String(out.time).toUpperCase(); out.draw = String(out.draw).toUpperCase();
     return out;
@@ -1753,7 +1753,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.29.4';
+  const CW_BUILD = 'v1.30.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2604,17 +2604,61 @@
   }
 
   // v1.28 (Amber): Tournament mode is the Badge Trials bracket. Sixteen fighters; you play four best-of-3 rounds (Round of
-  // 16, Quarterfinal, Semifinal on the Terra ring; the Final in the dome). The other matches of each round are decided off
+  // 16, Quarterfinal, Semifinal, Final), all on the one tournament stage you pick (v1.30). The other matches of each round are decided off
   // screen (weighted by the fighters' stats) and the bracket screen shows the whole draw between your fights.
   const TOUR_ROUNDS = ['Round of 16', 'Quarterfinal', 'Semifinal', 'Final'];
   const TOUR_DIFF = ['easy', 'normal', 'hard', 'extreme'];
-  function startTournamentMode() {
+  // v1.30 (Aaron: "like Dragon Ball Z, so only use a tournament stage"; Amber: pick your fighter, then pick which tournament):
+  // one stage for the whole bracket, and going over the edge of the ring loses the round
+  const TOUR_STAGES = [
+    { id: 'badgeTrials', name: 'Badge Trials', place: 'Terra Tournament Ring', note: 'The raised stone ring under an open sky, with the whole city watching.' },
+    { id: 'finalArena', name: 'Zenith Tournament', place: 'Badge Trials Final Arena', note: 'The packed dome, the compass ring and the big screen.' }
+  ];
+  const tourStage = id => TOUR_STAGES.find(x => x.id === id) || TOUR_STAGES[0];
+  const isRingStage = id => TOUR_STAGES.some(x => x.id === id);
+  function showTournamentPicker() {
+    let el = document.getElementById('tourPick'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'tourPick'; document.body.appendChild(el);
+    let cur = Math.max(0, TOUR_STAGES.findIndex(x => x.id === state.tourStageId)), padHeld = true;
+    el.innerHTML = `<style>
+      #tourPick{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 15%,#2a1450 0%,#0c0816 72%);color:#f4ecff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:22px 18px;overflow:auto}
+      #tourPick h2{margin:0;letter-spacing:.12em;font-size:clamp(20px,3vw,32px);color:#e8c25a;text-align:center}
+      #tourPick p{margin:0;opacity:.85;font-size:14px;text-align:center}
+      #tourPick .tp-row{display:flex;gap:18px;width:100%;max-width:1060px;justify-content:center}
+      #tourPick .tp-card{flex:1;max-width:510px;min-width:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:12px;overflow:hidden;background:#150d26;border:2px solid rgba(255,255,255,.14)}
+      #tourPick .tp-card.on{border-color:#e8c25a;box-shadow:0 0 34px rgba(232,194,90,.35)}
+      #tourPick .tp-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+      #tourPick .tp-card div{padding:12px 16px 14px}
+      #tourPick .tp-card b{display:block;font-size:20px;letter-spacing:.06em;color:#e8c25a}
+      #tourPick .tp-card i{display:block;font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#c8a0ff;margin:2px 0 6px}
+      #tourPick .tp-card span{font-size:13px;opacity:.85}
+      #tourPick .tp-go{display:flex;gap:12px}
+      #tourPick .tp-go button{font:inherit;font-weight:700;letter-spacing:.08em;min-height:44px;padding:10px 24px;border-radius:8px;border:0;background:linear-gradient(180deg,#e8c25a,#b8902a);color:#1a1028;cursor:pointer}
+      #tourPick .tp-go button.ghost{background:transparent;color:#f4ecff;border:1px solid rgba(255,255,255,.35)}
+      @media (max-width:640px){#tourPick{justify-content:flex-start}#tourPick .tp-row{flex-direction:column;align-items:center}#tourPick .tp-card{width:100%;flex:none}#tourPick .tp-card img{aspect-ratio:2/1}}
+    </style>
+    <h2>CHOOSE YOUR TOURNAMENT</h2>
+    <p>Every round is fought on this stage. Get knocked out of the ring and you lose the round.</p>
+    <div class="tp-row">${TOUR_STAGES.map((x, i) => `<button type="button" class="tp-card" data-tp="${i}"><img src="./assets/tour_${x.id}.jpg" alt=""><div><b>${x.name}</b><i>${x.place}</i><span>${x.note}</span></div></button>`).join('')}</div>
+    <div class="tp-go"><button type="button" data-tp="go">ENTER</button><button type="button" class="ghost" data-tp="back">Back</button></div>`;
+    const cards = [...el.querySelectorAll('.tp-card')], mark = () => cards.forEach((c, i) => { c.classList.toggle('on', i === cur); c.setAttribute('aria-pressed', i === cur); });
+    const move = d => { cur = (cur + d + cards.length) % cards.length; mark(); playMenuTone('move'); };
+    const close = () => { el.remove(); removeEventListener('keydown', key, true); clearInterval(poll); };
+    const go = () => { close(); playMenuTone('confirm'); state.tourStageId = TOUR_STAGES[cur].id; startTournamentMode(state.tourStageId); };
+    const back = () => { close(); };   // the fighter select is still open underneath
+    const key = e => { const k = e.key.toLowerCase(); if (['arrowleft', 'a', 'arrowup', 'w'].includes(k)) move(-1); else if (['arrowright', 'd', 'arrowdown', 's'].includes(k)) move(1); else if (k === 'enter' || k === 'j' || k === ' ') go(); else if (k === 'escape') back(); else return; e.preventDefault(); e.stopImmediatePropagation(); };
+    const poll = setInterval(() => { const g = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null; if (!g) { padHeld = false; return; } const b = i => !!(g.buttons[i] && g.buttons[i].pressed), x = g.axes[0] || 0, L = b(14) || x < -.5, R = b(15) || x > .5, any = L || R || b(0) || b(1); if (any && !padHeld) { if (L) move(-1); else if (R) move(1); else if (b(0)) go(); else back(); } padHeld = any; }, 50);
+    addEventListener('keydown', key, true); mark();
+    cards.forEach((c, i) => c.addEventListener('click', () => { if (cur === i) return go(); cur = i; mark(); playMenuTone('move'); }));
+    el.querySelector('[data-tp="go"]').addEventListener('click', go); el.querySelector('[data-tp="back"]').addEventListener('click', back);
+  }
+  function startTournamentMode(stageId) {
     const player = (state.selected && characters[state.selected] && !isLockedCharacter(state.selected)) ? state.selected : 'rai';
     const others = shuffled(playableCharacters().filter(id => id !== player && id !== 'kekkushin'));
     const field = [player, ...others.slice(0, 15)];
     while (field.length < 16) field.push(others[field.length % Math.max(1, others.length)] || 'kekkushin');
     const draw = shuffled(field.slice(1)); draw.splice(Math.floor(Math.random() * 8) * 2, 0, player);   // the player lands in a random first-round pair
-    state.tournament = { format: 'bracket', player, rounds: [draw], index: 0, total: TOUR_ROUNDS.length, results: [] };
+    state.tournament = { format: 'bracket', stage: tourStage(stageId || state.tourStageId).id, player, rounds: [draw], index: 0, total: TOUR_ROUNDS.length, results: [] };
     showTournamentBracket();
   }
   const tourPower = id => { const c = characters[id] || {}; const st = c.stats || [60, 60, 60, 60, 60]; return st.reduce((a, b) => a + b, 0) + (c.hp || 100) * .3; };
@@ -2657,10 +2701,10 @@
       #tourBracket button.ghost{background:transparent;color:#f4ecff;border:1px solid rgba(255,255,255,.35)}
       @media (max-width:720px){#tourBracket .tb-slot span{display:none}}
     </style>
-    <h2>BADGE TRIALS · TOURNAMENT</h2>
-    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')}`)}</div>
+    <h2>${tourStage(t.stage).name.toUpperCase()}${/tournament/i.test(tourStage(t.stage).name) ? '' : ' · TOURNAMENT'}</h2>
+    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')} · ring out loses the round`)}</div>
     <div class="tb-grid">${cols}</div>
-    <div class="next">${champion ? `<b>${nm(champion)} wins the Badge Trials.</b>` : `<span>Next: <b>${nm(t.player)}</b> vs <b>${nm(opp)}</b> · ${t.index === t.total - 1 ? 'Badge Trials Final Arena' : 'Badge Trials Tournament Stage'}</span>`}
+    <div class="next">${champion ? `<b>${nm(champion)} wins the ${tourStage(t.stage).name}.</b>` : `<span>Next: <b>${nm(t.player)}</b> vs <b>${nm(opp)}</b> · ${tourStage(t.stage).place}</span>`}
       ${champion ? '' : '<button type="button" data-tb="go">FIGHT</button>'}<button type="button" class="ghost" data-tb="quit">${champion ? 'Main Menu' : 'Quit'}</button></div>`;
     const close = () => { el.remove(); removeEventListener('keydown', key); };
     const go = () => { close(); startTournamentFight(); }, quit = () => { close(); state.tournament = null; showScreen('main'); };
@@ -2674,15 +2718,15 @@
     if (!t || t.format !== 'bracket') return startTournamentMode();
     if (t.index >= t.total) return showTournamentBracket();
     const enemy = tourOpponent() || randomCharacter(t.player);
-    const stage = t.index === t.total - 1 ? 'finalArena' : 'badgeTrials';
+    const stage = tourStage(t.stage).id, cup = tourStage(t.stage).name;   // v1.30 the same ring from the first round to the final
     state.cpuDifficulty = TOUR_DIFF[t.index] || 'normal';
     startFight({
       player: t.player,
       enemy,
       stage,
-      title: `Badge Trials ${TOUR_ROUNDS[t.index]}: ${characters[t.player].name} vs ${characters[enemy].name}`,
-      chapter: `BADGE TRIALS · ${TOUR_ROUNDS[t.index].toUpperCase()}`,
-      intro: `Badge Trials tournament. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance.`
+      title: `${cup} ${TOUR_ROUNDS[t.index]}: ${characters[t.player].name} vs ${characters[enemy].name}`,
+      chapter: `${cup.toUpperCase()} · ${TOUR_ROUNDS[t.index].toUpperCase()}`,
+      intro: `${cup}. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance. A ring out loses the round.`
     }, 'tournament');
   }
 
@@ -2727,19 +2771,19 @@
   }
 
   function beginTournamentCharacterSelect() {
-    // Tournament: pick your fighter first, then the 13-stage ladder starts.
+    // Tournament: pick your fighter first, then which tournament (the stage), then the bracket.
     beginStoryCharacterSelect();
     state.battle.mode = 'tournament';
     const title = document.getElementById('battleRosterTitle');
     if (title) title.textContent = 'TOURNAMENT — SELECT YOUR FIGHTER';
     const target = document.getElementById('battleActiveTarget');
-    if (target) target.textContent = '13 stages · best 2 of 3 · difficulty ramps up';
+    if (target) target.textContent = '4 rounds · best 2 of 3 · one tournament ring';
     const p2Controls = document.getElementById('battleP2SlotControls');
-    if (p2Controls) p2Controls.innerHTML = '<div style="text-align:center;padding:1rem;color:#8a7a6a;font-size:.7rem">Random ladder opponents</div>';
+    if (p2Controls) p2Controls.innerHTML = '<div style="text-align:center;padding:1rem;color:#8a7a6a;font-size:.7rem">Opponents are drawn at random</div>';
     const backBtn = document.getElementById('battleCharBackBtn');
     if (backBtn) { backBtn.textContent = '← Main Menu'; }
     const confirm = document.getElementById('confirmBattleCharacters');
-    if (confirm) confirm.textContent = 'Start Tournament';
+    if (confirm) confirm.textContent = 'Choose Tournament';
   }
 
   function beginBattleSetup(mode = state.battle.mode) {
@@ -3695,7 +3739,7 @@
     }
     if (state.battle.mode === 'tournament') {
       state.selected = getBattleTeam('p1')[0] || state.selected || 'rai';
-      startTournamentMode();
+      showTournamentPicker();
       return;
     }
     if (state.battle.mode === 'story') {
@@ -5370,6 +5414,7 @@
         return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
+      ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the round there and in story ring fights
       tutorial: !!(o.isStory && o.item && o.item.tutorial),   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
       roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3, story: !!o.isStory,   // story: no plot-armor auto transform
@@ -5414,7 +5459,7 @@
           if (window.CW3D) window.CW3D.stop();
           tourAdvance(true);
           const T = state.tournament;
-          if (T.index >= T.total) { window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · Badge Trials champion` }); showTournamentBracket(); }
+          if (T.index >= T.total) { window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tourStage(T.stage).name} champion` }); showTournamentBracket(); }
           else showTournamentBracket(`${TOUR_ROUNDS[T.index - 1]} won. On to the ${TOUR_ROUNDS[T.index]}.`);
         }, 1600);
       } else {
@@ -5667,7 +5712,7 @@
       // Story fights are fixed by the mission: go back to the mission list instead of a fighter picker
       renderMissions(); showScreen('mission');
     } else if (state.lastFightMode === 'tournament') {
-      // Pick a (new) fighter and restart the 13-stage ladder
+      // Pick a (new) fighter and choose a tournament again
       beginTournamentCharacterSelect();
     } else {
       if (state.lastFightMode && state.lastFightMode !== 'story') state.battle.mode = state.lastFightMode;
@@ -6207,7 +6252,7 @@
   window.CWGame = {
     showScreen, characters, roster, stageOptions, assets, selectCardSrc, state,
     // v1.28 QA: the Badge Trials bracket (start, the bracket screen, and an off-screen result for the player's match)
-    tour: { start: id => { if (id) state.selected = id; startTournamentMode(); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
+    tour: { pick: () => showTournamentPicker(), start: (id, stage) => { if (id) state.selected = id; startTournamentMode(stage); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
     // v1.28.3 QA: story missions (open an entry, list them, find an entry by title)
     story: { open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
     battleSetup: m => beginBattleSetup(m),   // v1.28.7 QA

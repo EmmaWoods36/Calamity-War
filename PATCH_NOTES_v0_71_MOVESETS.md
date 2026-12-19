@@ -1,3 +1,15 @@
+# Calamity War v1.30.0 — Tournaments, ring outs, real falls
+
+- Tournament mode (Aaron: "like Dragon Ball Z"): pick your fighter, then pick the tournament - Badge Trials (the stone ring in Terra) or the
+  Zenith Tournament (the dome). Every round of the bracket is fought on that stage, and the stage never breaks into another area.
+- Ring out: in a tournament, getting knocked over the edge of the ring loses the round, whatever your health. You can't walk, dash or roll off by
+  accident. Story fights on a tournament stage follow the same rule (there are none yet; the Badge Trials chapters are still being written).
+- Everywhere else on those two stages (Battle mode, Training) you fall off, get up and leap back in. It costs the same as a wall splat. Online
+  matches keep the old edge for now.
+- Floor breaks: both fighters panic on the way down, crash, and get back up before the fight goes on.
+- Wall breaks: the fighter who was hit is carried through the air into the next area and skids to a stop; the other one leaps in after them.
+- Devices set to reduced motion keep the gentle descent. To compare on any device, add ?fall=calm to the address.
+
 # Calamity War v1.29.4 — Open stages, Rai's buttons
 
 - Stages feel open, not like a pit: no wall or round curb circles the fight, the floor no longer fades to black at the edge, and the stands in

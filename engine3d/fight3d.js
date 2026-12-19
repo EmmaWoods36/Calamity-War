@@ -8,6 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { RINGS, cineOf, cinePose, startSequence, updateSequence, sequenceCamera } from './stagefall.js';
 import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
 import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
@@ -24,7 +25,7 @@ const fill = (k, v) => String(STR[k] || '').replace(/\{(\w+)\}/g, (_, n) => v[n]
 function tr(text) {
   if (!STR.lang || STR.lang === 'en' || typeof text !== 'string') return text;
   const map = { 'FIGHT!': 'fight', 'K.O.': 'ko', 'TIME!': 'time', 'FINAL ROUND': 'finalRound', 'STAGE BREAK!': 'stageBreak', 'FLOOR BREAK!': 'floorBreak',
-    'COUNTER!': 'counter', 'WALL SPLAT!': 'wallSplat', 'FIRST STRIKE!': 'firstStrike', 'NO TEAMMATE LEFT': 'noTeammate', "CAN'T TAG WHILE HIT": 'cantTagHit', "CAN'T TAG WHILE BLOCKING": 'cantTagBlock', 'DOUBLE K.O.': 'doubleKo', 'DRAW': 'draw' };
+    'COUNTER!': 'counter', 'WALL SPLAT!': 'wallSplat', 'RING OUT!': 'ringOut', 'FIRST STRIKE!': 'firstStrike', 'NO TEAMMATE LEFT': 'noTeammate', "CAN'T TAG WHILE HIT": 'cantTagHit', "CAN'T TAG WHILE BLOCKING": 'cantTagBlock', 'DOUBLE K.O.': 'doubleKo', 'DRAW': 'draw' };
   if (map[text] && STR[map[text]]) return STR[map[text]];
   let m;
   if ((m = /^ROUND (\d+)$/.exec(text)) && STR.roundN) return fill('roundN', { n: m[1] });
@@ -425,7 +426,9 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing });
+  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing,
+    // v1.30 raised tournament rings: over the edge loses the round in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
+    ring: !cfg.net && RINGS[cfg.stage?.id] ? Object.assign({ mode: cfg.ringOut === 'lose' ? 'lose' : 'return' }, RINGS[cfg.stage.id]) : null });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute; if (!audio.mute) audio.preload();
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
@@ -592,6 +595,8 @@ function tryStageBreak(kind, e) {
   c.camShake = .35; audio.play('heavy', 1, 1); audio.play('land', 1, .6);
   hud.say(kind === 'below' ? 'FLOOR BREAK!' : 'STAGE BREAK!', true, 70);
   c.breakT = 1.5; c.breakTo = to; c.breakSwapped = false; c.breakKind = kind;
+  // v1.30 who went through it, and which way they are travelling (stagefall.js carries them on in the next area)
+  { const d = s => { const f = c.sim.f(s); return Math.hypot(f.x - e.x, f.z - e.z) - (f.state === 'launched' || f.state === 'down' ? 1 : 0); }, l = Math.hypot(e.x, e.z) || 1; c.breakVictim = d(0) < d(1) ? 0 : 1; c.breakDir = { x: e.x / l, z: e.z / l }; }
   // v1.17 (Shun: keep the speed lines and the launch close-up, widen to see the obstacle break, carry the motion into the
   // landing): for the first half-second the fight keeps running in slow motion while the camera pulls wide enough to see
   // the wall / floor go, THEN the flash cut; after the reveal the flying body is still in the air and lands in the new area.
@@ -611,12 +616,16 @@ function arenaReady() {
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
   if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
     // v1.28.5 ...and come down from above into the new area with the rubble; the fight waits until they land
-    if (c.breakKind === 'below') { c.fall = { t: 0, dur: .95, h: 7 }; c.dropY = 7; } }
+    for (const s of [0, 1]) c.sim.f(s).cine = null;
+    if (!calmFalls(c)) startSequence(c, c.breakKind, c.breakDir, c.breakVictim);
+    else if (c.breakKind === 'below') { c.fall = { t: 0, dur: .95, h: 7 }; c.dropY = 7; } }
   const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
 // v1.29.0 Low graphics: the arena's own lamps keep their flames and glow but stop lighting every pixel around them
 function stageLamps() { const G = ctx && ctx.stage && ctx.stage.group; if (!G) return; const on = perfTier() < 3; G.traverse(o => { if (o.isPointLight) o.visible = on; }); }
+// the old gentle descent: for people who ask their device for less motion, and ?fall=calm to compare the two
+const calmFalls = c => REDUCED || /[?&]fall=calm/.test(location.search) || c.cfg.calmFalls === true;
 function checkArenaHold() {
   const c = ctx; if (!c || !c.holdSim) return;
   if (performance.now() - (c.holdSince || 0) > 8000) { console.warn('[CW3D] arena still loading after 8 s - revealing anyway'); arenaReady(); }
@@ -638,7 +647,9 @@ function updateStageBreak(dt) {
     fade.style.backgroundPosition = fade.classList.contains('down') ? `0 ${Math.min(100, el / 1.45 * 100)}%` : `${Math.min(100, el / 1.45 * 100)}% 0`;
   }
   // v1.28.5 the fall (Amber: "where's the falling?"): both fighters drop through the hole before the flash
-  if (c.breakKind === 'below' && c.breakT > 0 && !c.breakSwapped) { const el = 1.5 - c.breakT, u = Math.max(0, Math.min(1, (el - .16) / .4)); c.dropY = -4.5 * u * u; }
+  if (c.breakKind === 'below' && c.breakT > 0 && !c.breakSwapped) { const el = 1.5 - c.breakT, u = Math.max(0, Math.min(1, (el - .16) / .4)); c.dropY = -4.5 * u * u; if (u > 0 && !calmFalls(c)) for (const s of [0, 1]) c.sim.f(s).cine = 'panic'; }
+  // v1.30 through the wall: the body keeps going instead of bouncing off the edge
+  if (c.breakKind === 'side' && c.breakT > 0 && !c.breakSwapped && !calmFalls(c)) { const el = 1.5 - c.breakT; c.breakFly = Math.min(1, el / .55); c.sim.f(c.breakVictim).cine = 'blown'; } else c.breakFly = 0;
   if (!(c.breakT > 0)) return;
   if (!c.breakSwapped && c.breakT < .95) {   // under the flash: swap the arena
     c.breakSwapped = true;
@@ -663,6 +674,7 @@ function updateStageBreak(dt) {
 // v1.28.5 the drop into the area below: free fall from fall.h (y = h * (1 - (t/dur)^2)) with rubble falling alongside,
 // then a landing burst - dust under each fighter, the big shake, the land sound - and the round carries on
 function updateFall(dt) {
+  if (ctx.fall.kind) { updateSequence(ctx, dt); return; }
   const c = ctx, F = c.fall; F.t += dt; const u = Math.min(1, F.t / F.dur);
   c.dropY = F.h * (1 - u * u);
   if (u < .75 && Math.random() < .7) for (let s = 0; s < 2; s++) { const f = c.sim.f(s);
@@ -1021,6 +1033,11 @@ function handleEvents(evs) {
       }
       case 'land': if (e.heavy && ctx.destruction) { ctx.destruction.crack(e.x, e.z, .55); ctx.destruction.blastAt(e.x, 0, e.z, .7, 1.4); } fx.footstep(new THREE.Vector3(e.x, 0, e.z), e.heavy ? 1.3 : .6, ctx.stage.foot); audio.play('land', e.heavy ? 1 : .5); if (e.heavy) ctx.camShake = Math.max(ctx.camShake, .05); break;
       case 'bounce': ctx.destruction && ctx.destruction.crater(e.x, e.z, 1.1); fx.footstep(new THREE.Vector3(e.x, 0, e.z), 1.6, ctx.stage.foot); fx.ring(new THREE.Vector3(e.x, .05, e.z), '#ffffff', 2.4, .3, new THREE.Vector3(0, 1, 0)); ctx.camShake = .12; audio.play('heavy', 1, .7); break;
+      // v1.30 ring outs
+      case 'ringOut': hud.speed.classList.add('on'); setTimeout(() => ctx && !ctx.fall && ctx.hud.speed.classList.remove('on'), 420); audio.play('whoosh', 1, .8); fx.ring(new THREE.Vector3(e.x, Math.max(.4, e.y + .6), e.z), '#ffffff', 2.2, .3); if (e.lose) ctx.camShot = { type: 'ringout', side: e.s, t: 0, dur: 2 }; else hud.say('OUT OF THE RING!', false, 50); break;
+      case 'ringBump': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), '#b48aff', 1); audio.play('heavy', .6, 1.2); break;
+      case 'ringLand': { const q = new THREE.Vector3(e.x, e.y + .05, e.z); fx.dust(q, 2); fx.ring(q.clone(), '#e8d8c0', 2.6, .35, new THREE.Vector3(0, 1, 0)); ctx.camShake = Math.max(ctx.camShake, .22); audio.play('heavy', .9, .85); audio.play('land', 1, .9); break; }
+      case 'ringBack': fx.dust(new THREE.Vector3(e.x, e.y + .05, e.z), 1); audio.play('jump', .8, 1); break;
       case 'wall': if (tryStageBreak('side', e)) break; if (ctx.destruction) { ctx.destruction.knockInto(e.x, e.z, 1.5); ctx.destruction.crack(e.x * .97, e.z * .97, .8); } fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
       case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
@@ -1338,6 +1355,12 @@ function kfs0(f) { const m = f.moves && f.moves[f.move]; return m ? (f.fs || [m.
 const _petrTint = new THREE.Color('#9fb4c0'), _formTint = new THREE.Color(), _formCol = new THREE.Color(), _white = new THREE.Color('#fff');
 
 function poseFor(f, out, time) {
+  const cine = cineOf(f);   // v1.30
+  if (cine === 'panic' || cine === 'blown') return cinePose(cine, f, time, out);
+  if (cine === 'splat') return { p: POSES.lie, alpha: .5, rootRx: 0, rootRz: 0, pivot: false };
+  if (cine === 'rise') return { p: POSES.getup, alpha: .3, rootRx: 0, rootRz: 0, pivot: false };
+  if (cine === 'land') return { p: POSES.crouch, alpha: .45, rootRx: 0, rootRz: 0, pivot: false };
+  if (cine) return { p: f.y > 2.4 ? POSES.jump : POSES.fall, alpha: .3, rootRx: .16, rootRz: 0, pivot: false };
   const base = POSES[(f.prof && f.prof.stance && POSES[f.prof.stance] && f.prof.stance) || STANCE_BY_ARCH[f.arch] || 'stance'];
   let p = base, alpha = .3, rootRx = 0, rootRz = 0, pivot = false;
   switch (f.state) {
@@ -1655,6 +1678,7 @@ function updateGhosts(dt) {
 
 // Facial expression from fight state (expression sheets: neutral, determination, anger, shout, exertion, pain, surprise, worry, smile, confidence)
 function exprFor(f, mv, fs) {
+  { const q = cineOf(f); if (q === 'panic') return 'surprise'; if (q === 'blown' || q === 'splat') return 'pain'; }
   switch (f.state) {
     case 'ko': case 'down': return f.hp <= 0 ? 'ko' : 'pain';
     case 'victory': return 'smile';
@@ -1987,8 +2011,9 @@ function contactShadow(m, f) {
     c = m.userData.contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: _contactTex, transparent: true, depthWrite: false, opacity: .7, polygonOffset: true, polygonOffsetFactor: -4 }));
     c.rotation.x = -Math.PI / 2; c.renderOrder = 2; ctx.scene.add(c);
   }
-  const air = Math.min(1, Math.max(0, f.y) / 2.2), w = (.55 + f.H * .26) * (1 - air * .45);
-  c.visible = m.visible && f.state !== 'out'; c.position.set(f.x, .014, f.z); c.scale.set(w * 1.15, w, 1); c.rotation.z = -f.yaw; c.material.opacity = .62 * (1 - air * .8);
+  const floor = f.ro && ctx.sim.ring && ctx.sim.ringEdge(f) > 0 ? -ctx.sim.ring.drop : 0;   // v1.30 outside the ring the ground is lower
+  const air = Math.min(1, Math.max(0, f.y - floor) / 2.2), w = (.55 + f.H * .26) * (1 - air * .45);
+  c.visible = m.visible && f.state !== 'out'; c.position.set(f.x, floor + .014, f.z); c.scale.set(w * 1.15, w, 1); c.rotation.z = -f.yaw; c.material.opacity = .62 * (1 - air * .8);
 }
 function updateModels(dt) {
   const { sim, models, fx, time } = ctx;
@@ -2036,7 +2061,7 @@ function updateModels(dt) {
         // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
         // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
-        if (!clipOn && !U.glb.static && !/^(down|ko|thrown|launched|getup)$/.test(f.state) && applyClearance(m, f.id, 'fight')) followWeapons(U.rig, U.glb.B);
+        if (!clipOn && !U.glb.static && !cineOf(f) && !/^(down|ko|thrown|launched|getup)$/.test(f.state) && applyClearance(m, f.id, 'fight')) followWeapons(U.rig, U.glb.B);
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
@@ -2055,6 +2080,8 @@ function updateModels(dt) {
       const spr = spriteFor(s, i, f, m);
       if (!visible) { fx.trail(`${s}_${i}`, _a, _b, f.aura, false); if (spr) spr.update({ visible: false }); return; }
       if (ctx.net && ctx.net.role === 'guest' && m.position.distanceToSquared(_c.set(f.x, f.y, f.z)) < 4) m.position.lerp(_c, .45); else m.position.set(f.x, f.y, f.z);
+      if (f.hideCine) m.visible = false;
+      if (ctx.breakFly > 0 && s === ctx.breakVictim) { const q = 13 * ctx.breakFly; m.position.x += ctx.breakDir.x * q; m.position.z += ctx.breakDir.z * q; m.position.y = Math.max(m.position.y, .9) + ctx.breakFly * .8; }
       if (ctx.dropY) m.position.y += ctx.dropY;   // v1.28.5 floor-break fall (presentation only)
       const en = ctx.tagEnter && ctx.tagEnter.find(q => q.s === s && q.i === i);
       if (en) {
@@ -2351,14 +2378,21 @@ function updateCamera(dt) {
       const ang = Math.atan2(px, pz) + (u - .5) * 2.4;
       const r = 3.4 + Math.sin(u * Math.PI) * .8;
       target.set(cx + Math.sin(ang) * r, .7 + cy * .8 + u * .6, cz + Math.cos(ang) * r); look.set(cx, .9 + cy * .7, cz); k = .14;
+    } else if (shot.type === 'ringout') {   // v1.30 beside the edge: the side of the stone, the drop and the body all in one picture
+      const f = sim.f(shot.side), d = Math.hypot(f.x, f.z) || 1, ox = f.x / d, oz = f.z / d, w = camera.aspect < 1 ? 1.5 : 1;
+      let tx = -oz, tz = ox; if (tx * (ctx.camPos.x - mid.x) + tz * (ctx.camPos.z - mid.z) < 0) { tx = -tx; tz = -tz; }
+      const ex = ox * (d - .9), ez = oz * (d - .9);
+      if (sim.ring && sim.ring.far - sim.ring.r < 3) { target.set(ex + tx * 3.9 * w - ox * 1.1, 2.05 + u * .3, ez + tz * 3.9 * w - oz * 1.1); look.set(ex + ox * .5, Math.min(.5, f.y * .75), ez + oz * .5); k = .16; }   // a barrier close behind the ring: look over the edge from above
+      else { target.set(ex + tx * 5.4 * w + ox * 1.6, .75 + u * .3, ez + tz * 5.4 * w + oz * 1.6); look.set(ex, Math.min(.6, f.y * .6 + .25), ez); k = .16; }
     } else if (shot.type === 'ko') {
       const f = sim.f(shot.side);
       const ang = u * 1.6;
       target.set(f.x + Math.cos(ang) * 3.6, 1.0 + u * 1.2, f.z + Math.sin(ang) * 3.6); look.set(f.x, Math.max(.4, f.y + .5), f.z); k = .12;
     }
   }
+  if (ctx.fall && ctx.fall.kind) k = sequenceCamera(ctx, target, look, px, pz);   // v1.30
   // catch up hard when a fighter is about to leave the shot (knockback, launches, dashes), ease otherwise
-  if (!shot) {
+  if (!shot && !(ctx.fall && ctx.fall.kind)) {
     camera.position.copy(ctx.camPos); camera.lookAt(ctx.camLook); camera.updateMatrixWorld();
     let out = 0;
     for (const f of [a, b]) for (const hy of [.05, f.H * .95]) { _q1v.set(f.x, f.y + hy, f.z).project(camera); out = Math.max(out, Math.abs(_q1v.x) - .82, _q1v.y - (f.y > .05 ? 1.08 : .72), -.92 - _q1v.y, _q1v.z > 1 ? 1 : 0); }

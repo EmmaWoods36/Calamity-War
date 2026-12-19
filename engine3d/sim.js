@@ -110,7 +110,7 @@ export class Fighter {
   }
   reset(x, z, yaw) {
     this.x = x; this.y = 0; this.z = z; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = yaw;
-    this.state = 'stand'; this.t = 0; this.move = null; this.mf = 0; this.hitDone = false; this.crouch = false; this.guarding = false;
+    this.state = 'stand'; this.ro = null; this.t = 0; this.move = null; this.mf = 0; this.hitDone = false; this.crouch = false; this.guarding = false;
     this.hitstun = 0; this.juggles = 0; this.bounce = false; this.inv = 0; this.armorHits = 0;
     this.ki = this.god ? 70 : 10; this.earned = 0; this.combo = 0; this.comboDmg = 0; this.comboShow = 0;
     this.prev = BLANK(); this.buf = {}; this.fwdTap = -99; this.backTap = -99; this.frame = 0; this.walk = 0; this.walkPhase = 0; this.sideDir = 0;
@@ -164,6 +164,9 @@ export class Sim {
       const t = cfg.timing[f.id]; if (!t) continue;
       for (const [mv, fs] of Object.entries(t)) { const m = f.moves[mv]; if (m && Array.isArray(fs) && fs.length === 3) { [m.s, m.a, m.r] = fs.map(v => Math.max(1, Math.round(v))); } }
     }
+    // v1.30 (Aaron + Amber: "if you get knocked out of the ring, you lose"): stages with a raised ring. mode 'lose' ends the round
+    // (tournaments), 'return' lets the fighter climb back in (everything else). { shape, r: the stone's edge, drop, far, mode }
+    this.ring = cfg.ring || null;
     this.round = 1; this.events = []; this.projectiles = []; this.beams = [null, null];
     this.zones = []; this.traps = []; this.walls = []; this.orbits = []; this.decoys = [];
     this.hitstop = 0; this.slowmo = 0; this.frame = 0; this.matchFrame = 0;
@@ -508,6 +511,7 @@ export class Sim {
     const fwdX = Math.sin(f.yaw), fwdZ = Math.cos(f.yaw);
     const use = k => { if (f.buf[k] > 0) { f.buf[k] = 0; return true; } return false; };
 
+    if (f.ro) { this.updateRingOut(f, o); return; }
     if (f.state === 'ko' || f.state === 'out' || f.state === 'victory' || f.state === 'intro') { this.physics(f, true); return; }
 
     // ---- hurt states
@@ -1618,7 +1622,55 @@ export class Sim {
     if (f.blown > 0) f.blown--;
     this.clampArena(f);
   }
+  // ================================================================ ring out (v1.30)
+  ringEdge(f) { const R = this.ring; return (R.shape === 'square' ? Math.max(Math.abs(f.x), Math.abs(f.z)) : Math.hypot(f.x, f.z)) - R.r; }   // > 0: past the edge
+  clampRing(f) {
+    const R = this.ring;
+    if (f.ro) { const d = Math.hypot(f.x, f.z); if (d > R.far) { const k = R.far / d; f.x *= k; f.z *= k; if (Math.hypot(f.vx, f.vz) > 2) this.emit({ t: 'ringBump', x: f.x, y: f.y + f.H * .4, z: f.z }); f.vx *= -.12; f.vz *= -.12; } return; }
+    const over = this.ringEdge(f);
+    // only a body that has been knocked off its feet goes over; nobody can walk, dash or roll off by accident
+    if (f.state === 'launched') { if (over > 0) this.startRingOut(f); return; }
+    if (over > -.35) {
+      const lim = R.r - .35;
+      if (R.shape === 'square') { if (Math.abs(f.x) > lim) { f.x = Math.sign(f.x) * lim; f.vx = 0; } if (Math.abs(f.z) > lim) { f.z = Math.sign(f.z) * lim; f.vz = 0; } }
+      else { const d = Math.hypot(f.x, f.z), nx = f.x / d, nz = f.z / d, vn = f.vx * nx + f.vz * nz; f.x = nx * lim; f.z = nz * lim; if (vn > 0) { f.vx -= vn * nx; f.vz -= vn * nz; } }
+    }
+  }
+  startRingOut(f) {
+    const s = f.side, sp = Math.hypot(f.vx, f.vz) || 1, d = Math.hypot(f.x, f.z) || 1, k = Math.max(3.2, Math.min(7, sp));
+    f.ro = { phase: 'fall', t: 0 }; f.vx = f.x / d * k; f.vz = f.z / d * k; f.vy = Math.max(f.vy, 2.2); f.bounce = false;   // carried clear of the stone
+    const lose = this.ring.mode === 'lose' && this.phase === 'fight';
+    this.emit({ t: 'ringOut', s, lose, x: f.x, y: f.y, z: f.z });
+    if (!lose) return;
+    const sd = this.sides[s];
+    if (sd.team.some(m => m !== f && m.hp > 0)) { f.hp = 0; f.dead = true; f.buffs = []; this.phase = 'teamswap'; this.phaseT = 0; this.swapSide = s; }   // a team loses that fighter
+    else { f.dead = true; this.phase = 'roundko'; this.phaseT = 0; this.winner = 1 - s; this.sides[1 - s].wins++; }
+    this.slowmo = 40; this.emit({ t: 'announce', text: 'RING OUT!', sfx: 'ko', big: true });
+  }
+  updateRingOut(f, o) {
+    const q = f.ro, drop = this.ring.drop; q.t++; f.inv = Math.max(f.inv, 2);
+    if (q.phase === 'fall') {
+      f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT; f.z += f.vz * DT; this.clampRing(f);
+      if (f.y <= -drop) {
+        f.y = -drop; f.vx = f.vy = f.vz = 0; q.phase = 'floor'; q.t = 0; f.t = 0; f.juggles = 0; f.state = f.dead ? 'ko' : 'down';
+        this.emit({ t: 'ringLand', s: f.side, x: f.x, y: -drop, z: f.z });
+        if (this.ring.mode !== 'lose' && f.hp > 0) f.hp = Math.max(1, f.hp - 25);   // the same price as a wall splat, never the last point
+      }
+    } else if (q.phase === 'floor') {
+      if (f.dead || this.phase !== 'fight') return;
+      if (q.t === 26) { f.state = 'getup'; f.t = 0; }
+      if (q.t >= 44) {   // "I'm out of the ring. Now I'm back in the ring": one leap over the edge, away from the opponent's feet
+        const d = Math.hypot(f.x, f.z), k = (this.ring.r - 2.2) / d, T = 30;
+        q.phase = 'back'; q.t = 0; f.state = 'air'; f.t = 0; f.jumpKind = 'fwd'; f.vx = (f.x * k - f.x) / (T * DT); f.vz = (f.z * k - f.z) / (T * DT); f.vy = drop / (T * DT) + G * T * DT / 2;
+        this.emit({ t: 'ringBack', s: f.side, x: f.x, y: f.y, z: f.z });
+      }
+    } else {
+      f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT; f.z += f.vz * DT; f.yaw = Math.atan2(o.x - f.x, o.z - f.z);
+      if (f.vy < 0 && f.y <= 0) { f.y = 0; f.vx = f.vy = f.vz = 0; f.ro = null; f.jumpKind = ''; f.state = 'land'; f.landLag = 4; f.t = 0; f.inv = 14; this.emit({ t: 'land', x: f.x, z: f.z, heavy: false }); }
+    }
+  }
   clampArena(f) {
+    if (this.ring) return this.clampRing(f);
     const r = Math.hypot(f.x, f.z);
     if (r > ARENA_R) {
       const k = ARENA_R / r;
@@ -1632,6 +1684,7 @@ export class Sim {
     }
   }
   separate(a, b) {
+    if (a.ro || b.ro) return;
     if (a.state === 'out' || b.state === 'out' || a.state === 'thrown' || b.state === 'thrown' || a.state === 'down' || b.state === 'down') return;
     if (a.state === 'attack' && a.moves[a.move]?.passThrough || b.state === 'attack' && b.moves[b.move]?.passThrough) return;
     if (Math.abs(a.y - b.y) > Math.min(a.H, b.H) * .7) return;
@@ -1669,10 +1722,10 @@ export class Sim {
   }
   handleTeamSwap() {
     const s = this.swapSide, sd = this.sides[s], f = sd.team[sd.active];
-    if (f.state === 'launched' && f.y <= 0) f.state = 'ko';
+    if (f.state === 'launched' && f.y <= 0 && !f.ro) f.state = 'ko';
     if (this.phaseT >= 70) {
       const next = this.nextTeammate(s);
-      const x = f.x, z = f.z; f.state = 'out';
+      const kr = f.ro ? (this.ring.r - 2.5) / Math.max(1, Math.hypot(f.x, f.z)) : 1, x = f.x * kr, z = f.z * kr; f.state = 'out'; f.ro = null;   // v1.30 the next fighter enters inside the ring
       sd.active = next; const nf = sd.team[next]; const hp = nf.hp; const o = this.f(1 - s); nf.reset(x, z, Math.atan2(o.x - x, o.z - z)); nf.hp = hp; nf.y = 5; nf.vy = -8; nf.state = 'air'; nf.jumpKind = 'tagin'; nf.inv = 40;   // v1.17: no attack out of the entrance drop either
       this.emit({ t: 'tag', s, to: nf.id, x, z, color: nf.aura, entrance: true, fromIdx: sd.team.indexOf(f) });   // fromIdx: the KO'd body (render keeps it down)
       this.emit({ t: 'announce', text: `${nf.name} ENTERS!` });
@@ -1681,7 +1734,7 @@ export class Sim {
   }
   handleRoundKO() {
     const loser = this.f(1 - this.winner), win = this.f(this.winner);
-    if (loser.state === 'launched' && loser.y <= 0) loser.state = 'ko';
+    if (loser.state === 'launched' && loser.y <= 0 && !loser.ro) loser.state = 'ko';
     if (loser.state !== 'launched' && loser.state !== 'ko') loser.state = 'ko';
     if (this.phaseT >= 120 && !this.victoryShown) { this.victoryShown = true; win.state = 'victory'; win.t = 0; win.vx = win.vz = 0; this.emit({ t: 'victory', s: this.winner, id: win.id }); this.emit({ t: 'announce', text: this.sides[this.winner].wins >= this.winsNeeded ? `${win.name} WINS` : `${win.name} WINS THE ROUND`, sfx: 'victory' }); }
     if (this.phaseT >= 280) {

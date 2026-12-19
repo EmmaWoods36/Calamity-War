@@ -49,6 +49,7 @@ export class Brain {
     if (this.mode === 'idle') return inp;
     const dx = op.x - me.x, dz = op.z - me.z, dist = Math.hypot(dx, dz);
     const L = this.L;
+    if (op.ro || me.ro) { this.plan = []; return inp; }   // v1.30 somebody is out of the ring: wait for them
     // react window: notice opponent's attack after `react` frames
     const opAttacking = op.state === 'attack' && op.mf <= (op.moves[op.move]?.s || 0) + (op.moves[op.move]?.a || 0);
     if (opAttacking) this.seen++; else this.seen = 0;
