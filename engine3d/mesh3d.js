@@ -137,7 +137,8 @@ export function glbEntry(id) {
   // v1.28: a fighter may have a sports fit only for a transformed form (Dammo #27) - the base keeps the fight outfit then
   if (e && OUTFIT === 'sports' && (e.sports || e.sportsForms)) { const sk = id + (LOCS_REVIEW && e.sportsLocs ? ':locs' : ''); if (!_fit.has(sk)) _fit.set(sk, Object.assign({}, e, { glb: (LOCS_REVIEW && e.sportsLocs) || e.sports || e.glb, team: e.sports ? (e.teamSports || null) : (e.team || null), forms: e.sportsForms || e.forms })); return _fit.get(sk); }   // v1.28.10 ?locs=1 also swaps in reviewed sports loc models
   // v1.28.9 review flag (?locs=1, remembered): the reviewed individually rigged loc models (Michelle; v1.28.10 Rikku, Nico, Mani) + the loc solvers, not yet the default
-  if (e && LOCS_REVIEW && e.glbLocs && OUTFIT !== 'sports') { if (!_locs.has(id)) _locs.set(id, Object.assign({}, e, { glb: e.glbLocs })); return _locs.get(id); }
+  if (e && LOCS_REVIEW && (e.glbLocs || e.formsLocs) && OUTFIT !== 'sports') { if (!_locs.has(id)) _locs.set(id, Object.assign({}, e, { glb: e.glbLocs || e.glb, forms: e.formsLocs ? Object.assign({}, e.forms, e.formsLocs) : e.forms }));   // v1.30.1 transformed models have their own rebuilt hair
+    return _locs.get(id); }
   if (!e || !MODELS_V2 || !e.glbV2) return e;
   if (!_v2.has(id)) _v2.set(id, Object.assign({}, e, { glb: e.glbV2, headScale: e.headScaleV2 ?? e.headScale }));
   return _v2.get(id);

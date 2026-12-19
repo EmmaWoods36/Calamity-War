@@ -18,6 +18,12 @@
   "sportsForms": {
    "darkImpulse": "rai/rai_dark_impulse_sports.glb",
    "overflow1": "rai/rai_overflow1_sports.glb"
+  },
+  "glbLocs": "rai/rai_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "darkImpulse": "rai/rai_dark_impulse_locs.glb",
+   "overflow1": "rai/rai_overflow1_locs.glb"
   }
  },
  "nico": {
@@ -52,7 +58,12 @@
   "sportsForms": {
    "elementalBlack": "adrian/adrian_elemental_black_sports.glb"
   },
-  "formsNote": "v1.28.10: Elemental Black combat coat flap detached from the left arm/pinky (Shun's coat-isolation weights ported onto the live model, 1,581 rows; held loc pilot not installed)"
+  "formsNote": "v1.28.10: Elemental Black combat coat flap detached from the left arm/pinky (Shun's coat-isolation weights ported onto the live model, 1,581 rows; held loc pilot not installed)",
+  "formsLocs": {
+   "elementalBlack": "adrian/adrian_elemental_black_locs.glb"
+  },
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "glbLocs": "adrian/adrian_locs.glb"
  },
  "shanti": {
   "enabled": true,
@@ -67,7 +78,8 @@
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsLocs": "shanti/shanti_sports_locs.glb",
-  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (Sports #02, nine braids; no combat replacement)"
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "glbLocs": "shanti/shanti_locs.glb"
  },
  "akila": {
   "enabled": true,
@@ -82,7 +94,9 @@
   "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s",
   "sports": "akila/akila_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "akila/akila_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "akira": {
   "enabled": true,
@@ -93,7 +107,9 @@
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "akira/akira_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "akira/akira_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "daisuke": {
   "enabled": true,
@@ -106,7 +122,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "daisuke/daisuke_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "daisuke/daisuke_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "baburu": {
   "enabled": true,
@@ -117,7 +135,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "baburu/baburu_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "baburu/baburu_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "semuda": {
   "enabled": true,
@@ -142,7 +162,11 @@
   "sportsForms": {
    "semudaOverflow": "semuda/semuda_obsidian_sports.glb"
   },
-  "formsNote": "v1.28 Full Obsidian (Amber's model, Shun's rig): 59 authored SM_Hair_Loc joints combat, 52 sports"
+  "formsNote": "v1.28 Full Obsidian (Amber's model, Shun's rig): 59 authored SM_Hair_Loc joints combat, 52 sports",
+  "formsLocs": {
+   "semudaOverflow": "semuda/semuda_obsidian_locs.glb"
+  },
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "semuda_ponytail": {
   "enabled": true,
@@ -171,7 +195,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "nikki/nikki_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "nikki/nikki_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "mani": {
   "enabled": true,
@@ -196,7 +222,9 @@
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "machai/machai_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "machai/machai_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "mammon": {
   "enabled": true,
@@ -302,7 +330,9 @@
     }
    }
   },
-  "wingsNote": "v1.28 Horned Beast wing joints (Shun): axis+angle fold / flap poses from his proof clips, driven live by engine3d/wings.js"
+  "wingsNote": "v1.28 Horned Beast wing joints (Shun): axis+angle fold / flap poses from his proof clips, driven live by engine3d/wings.js",
+  "glbLocs": "mammon/mammon_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "goro": {
   "enabled": true,
@@ -321,7 +351,9 @@
   "note": "story/cutscene character only, not playable",
   "sports": "esther/esther_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "esther/esther_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "mahje": {
   "enabled": true,
@@ -332,7 +364,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "mahje/mahje_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "mahje/mahje_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "malachai": {
   "enabled": true,
@@ -348,6 +382,11 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "pitchBlack": "malachai/malachai_pitch_black_sports.glb"
+  },
+  "glbLocs": "malachai/malachai_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "pitchBlack": "malachai/malachai_pitch_black_locs.glb"
   }
  },
  "diego": {
@@ -365,6 +404,11 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "darkEsplanade": "diego/diego_dark_esplanade_sports.glb"
+  },
+  "glbLocs": "diego/diego_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "darkEsplanade": "diego/diego_dark_esplanade_locs.glb"
   }
  },
  "danpen_tokei": {
@@ -403,7 +447,9 @@
   "headScale": 1.22,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "awar_aries/awar_aries_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "glbLocs": "awar_aries/awar_aries_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "rose": {
   "enabled": true,
@@ -414,7 +460,9 @@
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "rose/rose_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "rose/rose_v2_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "roger": {
   "enabled": true,
@@ -429,7 +477,12 @@
   "forms": {
    "rogerOverflow": "roger/roger_artificial_overflow.glb"
   },
-  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's coat/sleeve reweight)"
+  "formsNote": "v1.28 Artificial Overflow (Amber's model, Shun's coat/sleeve reweight)",
+  "glbLocs": "roger/roger_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "rogerOverflow": "roger/roger_artificial_overflow_locs.glb"
+  }
  },
  "rikku": {
   "enabled": true,
@@ -456,14 +509,18 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "raijin/raijin_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "raijin/raijin_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "nox_aries": {
   "enabled": true,
   "glb": "nox_aries/nox_aries.glb",
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "weights": "Shun combat coat weight addendum (v1.28 UAT review)"
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review)",
+  "glbLocs": "nox_aries/nox_aries_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "pierre": {
   "enabled": true,
@@ -475,7 +532,9 @@
   "sports": "pierre/pierre_sports.glb",
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
-  "weights": "Shun combat coat weight addendum (v1.28 UAT review)"
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review)",
+  "glbLocs": "pierre/pierre_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "dammo": {
   "enabled": true,
@@ -491,7 +550,12 @@
   },
   "teamVariants": true,
   "sportsFormsNote": "v1.28 UAT: Shun's #27 sports fits - base (sunglasses) and Artificial Overflow, four team variants each (Blue/Red/Purple/Green).",
-  "sports": "dammo/dammo_sports.glb"
+  "sports": "dammo/dammo_sports.glb",
+  "glbLocs": "dammo/dammo_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "dammoOverflow": "dammo/dammo_artificial_overflow_locs.glb"
+  }
  },
  "yuta": {
   "enabled": true,
@@ -504,7 +568,9 @@
   "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
   "sports": "yuta/yuta_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "yuta/yuta_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "shinichi": {
   "enabled": true,
@@ -517,13 +583,17 @@
   "sports": "shinichi/shinichi_sports.glb",
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
-  "weights": "Shun combat coat weight addendum (v1.28 UAT review); V6 appearance, textures re-encoded 2048"
+  "weights": "Shun combat coat weight addendum (v1.28 UAT review); V6 appearance, textures re-encoded 2048",
+  "glbLocs": "shinichi/shinichi_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "seccla_aries": {
   "enabled": true,
   "glb": "seccla_aries/seccla_aries.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)"
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "glbLocs": "seccla_aries/seccla_aries_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "diastre": {
   "enabled": true,
@@ -540,6 +610,11 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "liberation": "diastre/diastre_liberation_sports.glb"
+  },
+  "glbLocs": "diastre/diastre_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
+  "formsLocs": {
+   "liberation": "diastre/diastre_liberation_locs.glb"
   }
  },
  "training_dummy_shadow": {
@@ -576,7 +651,9 @@
   "glb": "tenganisha/tenganisha.glb",
   "yaw": 0,
   "source": "Shun V7 (face repair + wrist pilot rig, 2026-12-13); Amber's Tripo model, textures re-encoded 2048",
-  "note": "no Sports model yet (#40 pending)"
+  "note": "no Sports model yet (#40 pending)",
+  "glbLocs": "tenganisha/tenganisha_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "training_dummy_kekkushin": {
   "enabled": true,
@@ -595,7 +672,9 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "miwa/miwa_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  },
  "dante_aries": {
   "enabled": true,
@@ -604,6 +683,8 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "dante_aries/dante_aries_locs.glb",
+  "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair"
  }
 }
