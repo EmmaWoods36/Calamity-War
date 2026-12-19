@@ -63,11 +63,11 @@ export class Destruction {
     const arms = 3 + Math.floor(size * 3);
     for (let a = 0; a < arms; a++) {
       let px = cx, pz = cz, dir = ang + a / arms * 6.28 + (Math.random() - .5) * .6; const len = (.6 + Math.random() * .9) * size * k * 1.2;
-      const pts = [[px, pz]]; for (let s = 0; s < 7; s++) { dir += (Math.random() - .5) * .7; px += Math.cos(dir) * len / 7; pz += Math.sin(dir) * len / 7; pts.push([px, pz]); }
-      for (const [w, c] of [[3.2 * size + 1, 'rgba(200,180,150,.18)'], [1.8 * size + .8, 'rgba(12,8,6,.85)']]) {
-        g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([u, v], i) => i ? g.lineTo(u, v) : g.moveTo(u, v)); g.stroke();
-      }
-      if (Math.random() < .6) { const [bu, bv] = pts[3]; g.lineWidth = 1 + size * .6; g.strokeStyle = 'rgba(12,8,6,.7)'; g.beginPath(); g.moveTo(bu, bv); g.lineTo(bu + Math.cos(dir + 1) * len * .3, bv + Math.sin(dir + 1) * len * .3); g.stroke(); }
+      const M = 11, pts = [[px, pz]]; for (let s = 0; s < M; s++) { dir += (Math.random() - .5) * 1.15; px += Math.cos(dir) * len / M * 1.15; pz += Math.sin(dir) * len / M * 1.15; pts.push([px, pz]); }
+      // v1.30.1 jagged, widest at the break and running out to nothing (they used to be even tubes with a pale outline)
+      const W = Math.min(3.4, 1.4 * size + .9); g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let i = 1; i < pts.length; i++) { const u = 1 - (i - 1) / M; for (const [w, c, o] of [[W * u + .6, `rgba(200,180,150,${.1 * u})`, .8], [W * u + .25, 'rgba(12,8,6,.82)', 0]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(pts[i - 1][0] + o, pts[i - 1][1] + o); g.lineTo(pts[i][0] + o, pts[i][1] + o); g.stroke(); } }
+      if (Math.random() < .6) { const [bu, bv] = pts[3]; g.lineWidth = Math.min(1.6, .7 + size * .4); g.strokeStyle = 'rgba(12,8,6,.7)'; g.beginPath(); g.moveTo(bu, bv); g.lineTo(bu + Math.cos(dir + 1) * len * .3, bv + Math.sin(dir + 1) * len * .3); g.stroke(); }
     }
     this.dirty = true; this.add(4 * size);
   }

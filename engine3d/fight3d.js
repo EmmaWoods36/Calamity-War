@@ -378,18 +378,25 @@ const MOVE_LIST = `
 let running = false, renderer = null, composer = null, bloom = null, warp = null;
 // v1.30.1 the throw's shockwave: a ring that bends the picture as it spreads, colours splitting at its edge, a burst of energy at its
 // heart, and a smear towards the edges at top speed. The pass is switched off except during a throw
-const WARP = { uniforms: { tDiffuse: { value: null }, c: { value: new THREE.Vector2(.5, .5) }, r: { value: 0 }, k: { value: 0 }, as: { value: 1.78 }, zoom: { value: 0 }, flash: { value: 0 }, tint: { value: new THREE.Color('#bcd8ff') } },
+const WARP = { uniforms: { tDiffuse: { value: null }, c: { value: new THREE.Vector2(.5, .5) }, sc: { value: new THREE.Vector2(.5, .5) }, r: { value: 0 }, k: { value: 0 }, as: { value: 1.78 }, zoom: { value: 0 }, flash: { value: 0 }, lines: { value: 0 }, clear: { value: .3 }, seed: { value: 0 }, tint: { value: new THREE.Color('#bcd8ff') } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 c; uniform float r, k, as, zoom, flash; uniform vec3 tint; varying vec2 vUv;
-    void main(){ vec2 d = vUv - c; d.x *= as; float L = length(d); vec2 n = d / max(L, 1e-4); n.x /= as;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 c, sc; uniform float r, k, as, zoom, flash, lines, clear, seed; float h1(float n){ return fract(sin(n * 91.345 + seed * 7.13) * 47453.5453); } uniform vec3 tint; varying vec2 vUv;
+    void main(){ vec2 d = vUv - sc; d.x *= as; float L = length(d); vec2 n = d / max(L, 1e-4); n.x /= as;
       float w = (L - r) / (.05 + r * .16), b = exp(-w * w) * k; vec2 uv = vUv - n * b * .085; float s = b * .014;
+      d = vUv - c; d.x *= as; float Ls = L; L = length(d);
       vec3 o = vec3(texture2D(tDiffuse, uv - n * s).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv + n * s).b);
       if (zoom > .002) { float j = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453); vec2 z = (vUv - c) * zoom * smoothstep(.12, .6, L); vec3 a = o; for (int i = 1; i < 8; i++) a += texture2D(tDiffuse, uv - z * (float(i) - j) / 7.).rgb; o = a / 8.; }   /* sharp around the fighter, smeared towards the edges */
-      o += tint * (b * .28 + flash * exp(-L * 3.2)); gl_FragColor = vec4(o, 1.0); }` };
+      // anime focus lines: all of them point at the fighter, thin at the tip and wider towards the edge of the picture, none near the body
+      if (lines > .01) { float a = atan(d.y, d.x) / 6.2831853 + .5, N = 120., id = floor(a * N), f = abs(fract(a * N) - .5) * 2., on = step(.5, h1(id)), st = clear * (1.05 + .9 * h1(id + 40.)), q = clamp((L - st) / (.75 - .25 * h1(id + 80.)), 0., 1.);
+        float w = q * (.22 + .5 * h1(id + 120.)), px = N / 6.2831853 / max(L, .05) * .004; o = mix(o, vec3(1.), on * step(.001, q) * (1. - smoothstep(w - px, w + px, f)) * lines * (.35 + .55 * q)); }
+      o += tint * (b * .28 + flash * exp(-Ls * 3.2)); gl_FragColor = vec4(o, 1.0); }` };
 function updateWarp() {
   const S = ctx.fall && ctx.fall.phase ? ctx.fall : null; warp.enabled = !!S; if (!S) return; const U = warp.uniforms, q = S.shock || 0;
   U.as.value = ctx.camera.aspect; U.r.value = q * 1.25; U.k.value = q > 0 ? (1 - q) * (S.shockK || 1) * (ctx.calm ? .4 : 1) : 0; U.flash.value = q > 0 ? Math.max(0, 1 - q * 5) * .32 * (S.shockK || 1) : 0; if (S.shockC) U.tint.value.set(S.shockC);
-  const p = q > 0 && S.shockP ? _a.copy(S.shockP) : (v => _a.set(v.x, v.y + v.H * .5, v.z))(ctx.sim.f(S.victim)); p.project(ctx.camera); if (p.z < 1) U.c.value.set(Math.max(-.2, Math.min(1.2, p.x * .5 + .5)), Math.max(-.2, Math.min(1.2, p.y * .5 + .5)));
+  const at = (p, u) => { p.project(ctx.camera); if (p.z < 1) u.value.set(Math.max(-.2, Math.min(1.2, p.x * .5 + .5)), Math.max(-.2, Math.min(1.2, p.y * .5 + .5))); };
+  { const v = ctx.sim.f(S.victim); at(_a.set(v.x, v.y + v.H * .5, v.z), U.c); if (S.shockP) at(_a.copy(S.shockP), U.sc); }
+  { const v = ctx.sim.f(S.victim), slow = S.phase === 'arrive' && S.lines < .3; U.lines.value = (S.lines || 0) * (ctx.calm ? .4 : 1); U.seed.value = Math.floor((ctx.time || 0) * (slow ? 5 : 14)) % 97;   // redrawn on twos, like animation
+    const dd = ctx.camera.position.distanceTo(_b.set(v.x, v.y + v.H * .5, v.z)); U.clear.value = Math.max(.2, Math.min(.62, v.H * .62 / (2 * dd * Math.tan(ctx.camera.fov * Math.PI / 360)))); }
   U.zoom.value = ctx.calm ? 0 : S.phase === 'pov' ? .13 * Math.max(0, 1 - S.t * 2.2) + .03 : S.phase === 'arrive' ? (S.t < .2 ? .03 : S.t > .57 && S.t < .77 ? .07 : 0) : 0;
 }
 let ctx = null;

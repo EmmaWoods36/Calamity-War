@@ -250,7 +250,8 @@ function updateThrow(c, S, F, dt = 0) {
     put(v, S.from.v[0] + (tx - S.from.v[0]) * u, S.from.v[1] * (1 - u) + cy - Hv * .48, S.from.v[2] + (tz - S.from.v[2]) * u, ya + Math.PI + Math.sin(t * 13 + .6) * .4 * w, 'held'); v.pitch = pt; v.roll = Math.sin(t * 13 + 1) * .16 * w; o.yaw += Math.sin(t * 13) * .22 * w;
     if (w > .3) { c.camShake = Math.max(c.camShake, .035); if ((S.dust += dt) > .09) { S.dust = 0; c.fx.dust(_a.set(v.x, .05, v.z), .55); } }
     if (bear && t > GT.crack - .2 && t < GT.crack + .05) { v.x += Math.sin(t * 90) * .025; v.z += Math.cos(t * 83) * .025; }   // the crush
-    if (sp > 0 && sp < 1) { v.vx = -wz * S.lr * -12; v.vz = wx * S.lr * -12; S.wind.at(_P.set(v.x, cy, v.z), _W.set(-wz * -S.lr, .05, wx * -S.lr).normalize(), t * 2, sp * .8, c.camPos); } else S.wind.at(_a, UP, 0, 0);
+    if (sp > 0 && sp < 1) { v.vx = -wz * S.lr * -12; v.vz = wx * S.lr * -12; }
+    S.lines = 0; { const r = d + .46 * Hv; c.fx.trail('throwArc', _P.set(ox + wx * (d + .26 * Hv), cy - .05, oz + wz * (d + .26 * Hv)), _Q.set(ox + wx * r, cy, oz + wz * r), '#dfeaff', sp > .12 && sp < 1); }   // the swing leaves one clean arc
     const beat = (n, at, fn) => { if (S.beats < n && t >= at) { S.beats = n; fn(); } };
     beat(1, .01, () => c.audio.play('whoosh', .9, 1.2));
     beat(2, GT.hit, () => { const p = _a.set((o.x + v.x) / 2, Hv * (legs ? .35 : .68), (o.z + v.z) / 2).clone(); c.audio.play('heavy', 1, 1); c.fx.sparkle(p, '#fff2d8', 12, 2); c.fx.ring(p, '#ffffff', 1.3, .18, D.clone()); c.camShake = Math.max(c.camShake, .26); });
@@ -266,6 +267,7 @@ function updateThrow(c, S, F, dt = 0) {
     S.fov = t > GT.go ? 38 + 14 * clamp((t - GT.go) / (GT.end - GT.go), 0, 1) : 38;
     if (t < GT.end) return;
     // let go: from here on we look out of the thrower's eyes
+    { const q = c.fx.trails.get('throwArc'); if (q) { q.hist = []; q.mesh.visible = false; } }
     S.phase = 'pov'; S.t = 0; S.air = 0; S.beats = 0; S.eye = new THREE.Vector3(o.x + D.x * .2, o.H * .95, o.z + D.z * .2); v.pitch = o.pitch = v.roll = 0; c.camShake = Math.max(c.camShake, .12); skyCap(c); S.snd.wind(1);
     headOff(c, 1 - S.victim, true); c.hud.speed.classList.add('on'); clearTimeout(c.speedT); return updateThrow(c, S, F);
   }
@@ -275,7 +277,7 @@ function updateThrow(c, S, F, dt = 0) {
     if (Math.abs(c.camera.fov - S.fov) > .01) { c.camera.fov = S.fov; c.camera.updateProjectionMatrix(); }
     const u = Math.min(t, FLY.pov); S.eye.set(o.x + D.x * .2, o.H * .95, o.z + D.z * .2);
     povPoint(c, S, u + .02, _Q); povPoint(c, S, u, _P); _V.copy(_Q).sub(_P).divideScalar(.02); S.V = (S.V || new THREE.Vector3()).copy(_V);
-    flyTo(v, _P, S.eye); v.roll = S.lr * (-.04 - .14 * S.air); v.vx = _V.x * 1.4; v.vy = 0; v.vz = _V.z * 1.4; rattle(c, S, S.victim, 1); S.wind.at(_P, _W.copy(_V).normalize(), t * 1.5, Math.min(1, .35 + t * 3), S.eye);
+    flyTo(v, _P, S.eye); v.roll = S.lr * (-.04 - .14 * S.air); v.vx = _V.x * 1.4; v.vy = 0; v.vz = _V.z * 1.4; rattle(c, S, S.victim, 1); S.lines = .95 - .35 * smooth(clamp(t / .5, 0, 1));
     o.grabT = GT.end + t; if (t > .42 && !o.hideCine) { o.hideCine = true; headOff(c, 1 - S.victim, false); }   // our own hands, still reaching, then out of the picture
     whoosh(c, S, v, _P, .4);
     if (!S.smashed && t >= FLY.smash) { S.smashed = true; S.smash(); shockwave(c, S, v, 1); c.hud.speed.classList.add('on'); clearTimeout(c.speedT); }
@@ -293,11 +295,11 @@ function updateThrow(c, S, F, dt = 0) {
     const g = v.lead = smooth(clamp((t - hangEnd) / (T.drop * .7), 0, 1)); flyTo(v, _P, c.camPos); v.y += (Math.max(0, _P.y - v.H * .5) - v.y) * g; v.yaw = v.yaw + Math.sin(S.air * 2.6) * .14 * (1 - g);
     v.roll = S.lr * (-.04 - .14 * S.air) * (1 - g); v.vx = D.x * 9; v.vz = D.z * 9; v.vy = t > hangEnd ? -20 : 0; rattle(c, S, S.victim, 1 - g * .5);
     if (!S.lamp) S.lamp = c.fx.grabLight(S, '#fff0d8', 0, 9, 1.4); if (S.lamp) { const l = S.lamp.isLight ? S.lamp : S.lamp.l; l.intensity = 8.5 * smooth(clamp(t / .25, 0, 1)); l.position.copy(_P).addScaledVector(D, -2.8).addScaledVector(S.R, -S.lr * 1.5); l.position.y += .5; }   // their own light, so the pose reads in a dark arena
-    const falling = t > hangEnd, slow = t > T.rise - .03 && !falling; S.wind.at(_P, falling ? _W.set(D.x * .25, -1, D.z * .25).normalize() : _W.copy(S.V).normalize(), falling ? t * 3 : t * 1.4 + 1, slow ? .45 : falling ? 0 : 1, c.camPos);
+    const falling = t > hangEnd, slow = t > T.rise - .03 && !falling; S.lines = falling ? 1 : slow ? .12 : .7;
     beat(1, .05, () => c.audio.play('whoosh', .9, .9)); beat(2, T.rise - .03, () => { S.snd.slow(true); c.hud.speed.classList.remove('on'); litter(c, _P.clone(), S.V1, 26, .6, 2.2, 1); });
     beat(3, hangEnd, () => { S.snd.hush(); S.snd.duck(0, 260); c.hud.speed.classList.add('on'); clearTimeout(c.speedT); jolt(c, S.victim, 0, 9, 0); });   // not a sound on the way down
   } else {
-    S.wind.at(_a, UP, 0, 0); const tl = t - T.air, us = clamp(tl / T.skid, 0, 1), e = 1 - (1 - us) ** 2.4, d = skid * (1 - e), x = sv[0] - D.x * d, z = sv[1] - D.z * d;
+    S.lines = 0; const tl = t - T.air, us = clamp(tl / T.skid, 0, 1), e = 1 - (1 - us) ** 2.4, d = skid * (1 - e), x = sv[0] - D.x * d, z = sv[1] - D.z * d;
     if (!S.landed[S.victim]) { S.landed[S.victim] = true; unrattle(S); if (S.lamp) { c.fx.dropLight(S); S.lamp = null; } brutal(c, S, v, x, z); }
     if (S.ejecta > 0 && us < .85 && (S.dust += dt) > .045) { S.dust = 0; c.fx.dust(_a.set(x - D.x * .8, .05, z - D.z * .8), .55 - us * .3); if (us < .7) { litter(c, _c.set(x, .1, z).clone(), _W.set(D.x * .3, .8, D.z * .3), 4, 5 * (1 - us), .25, .3); if (c.destruction && Math.floor(us * 9) > (S.gouge || 0)) { S.gouge = Math.floor(us * 9); c.destruction.crack(x, z, .55); c.audio.play('land', .5 * (1 - us), .7); } } }
     const ts = tl - T.skid; v.lead = undefined; v.pitch = v.roll = 0; v.crashT = tl;

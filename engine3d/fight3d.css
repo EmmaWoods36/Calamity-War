@@ -496,3 +496,4 @@
 .cw3d-top{transition:opacity .18s}
 .cw3d-thrown .cw3d-top{opacity:0}
 .cw3d-thrown .cw3d-announce{top:78%;bottom:auto}
+.cw3d-thrown .cw3d-speedlines{display:none}

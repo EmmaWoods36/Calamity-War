@@ -8,7 +8,8 @@
 - Hair, coats, headbands and weapons react to the throw. The health bars step aside so the face is never covered.
 - Ring outs: the camera now stays on the falling fighter in both tournament arenas, with a heavier landing.
 - Landings (after a throw and after a ring out): back first, one bounce, a slide, then sprawled, instead of folding up.
-- New hair and bandana models for 37 characters and forms. `?locs=0` shows the previous hair, `?locs=1` goes back.
+- New moving locs and braids for Mahje, Malachai (both forms), Machai, Raijin, Adrian (both forms), Shanti and Semuda's Obsidian form; Rai's bandana tails move in all three forms. Everyone else keeps their own hair. `?locs=0` shows the previous hair.
+- Clean anime focus lines in the throw, all aimed at the fighter; ground cracks are jagged and taper off.
 
 # Calamity War v1.30.0 — Tournaments, ring outs, real falls
 
