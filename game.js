@@ -1260,7 +1260,7 @@
   const characters = {
     rai: { name: 'RAI', role: 'Heir of Two Storms', age: 12, style: 'MMA / Mimicry', color: '#d2202f', bio: 'A reckless young warrior carrying legacy, discipline, and the pressure of a bloodline he barely understands.', stats: [84, 88, 62, 78, 86], hp: 112, speed: 4.45, power: 1.08, special: 'Bakuhatsu Infinite' },
     shanti: { name: 'SHANTI', role: 'Forceful Guardian', age: 15, style: 'Kenpo / Salon', color: '#ff3aa5', bio: 'Sharp-tongued and fiercely protective. Her pink energy excels at pressure, reversals, and crowd control.', stats: [74, 78, 62, 76, 86], hp: 105, speed: 4.0, power: 1.06, special: "Dura's Breath" },
-    nico: { name: 'NICO', role: 'A-Class Mercenary', age: 12, style: 'Capoeira / Cancel', color: '#1689ff', bio: 'Fast, suspicious, and loyal once trust is earned. He does not flinch, even against fear itself.', stats: [82, 94, 56, 86, 72], hp: 106, speed: 4.85, power: 1.04, special: 'Vulcan Strike' },
+    nico: { name: 'NICO', role: 'A-Class Mercenary', age: 12, style: 'Capoeira / Cancel', color: '#1689ff', bio: 'Fast, suspicious, and loyal once trust is earned. He does not flinch, even against fear itself.', stats: [82, 94, 56, 86, 72], hp: 106, speed: 4.85, power: 1.04, special: 'Bathynomous Slice' },
     adrian: { name: 'ADRIAN', role: 'Shadow Warrior', age: 21, style: 'Kenpo / Tortoise', color: '#7e43ff', bio: 'Disciplined master and mission gatekeeper. Calm, surgical, and impossible to read.', stats: [83, 72, 70, 93, 81], hp: 125, speed: 3.8, power: 1.12, special: 'Tortoise' },
     malachai: { name: 'MALACHAI', role: 'Protector', age: 36, style: 'Wing Chun / Sync', color: '#d9bc7b', bio: 'A warrior, protector, and hero whose shadow hangs over Rai’s path.', stats: [92, 65, 86, 80, 90], hp: 140, speed: 3.4, power: 1.25, special: 'Sync' },
     diego: { name: 'DIEGO', role: 'Dragon Knight', age: 12, style: 'Moraingy / Telekinesis', color: '#7c39ff', bio: 'Forged by loss and driven by rage. His darkness is power, prison, and shield all at once.', stats: [86, 78, 72, 76, 92], hp: 120, speed: 4.05, power: 1.18, special: 'Dark Esplanade' },
@@ -1753,7 +1753,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.29.1';
+  const CW_BUILD = 'v1.29.2';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {

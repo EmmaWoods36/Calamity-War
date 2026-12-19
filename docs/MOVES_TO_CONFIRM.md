@@ -21,3 +21,7 @@
 - Diego's Hunting Ground slows the opponent. Does that count as moving a person with telekinesis?
 - Rai's style: the notes say karate / Muay Thai, the game has MMA (Amber, Dec 11). Left as MMA.
 - Daisuke: the notes say Kung Fu and a splitting sword; the game's kit is mostly lightning (Dec 7). The sword move was added and the lightning kept.
+
+**Aaron, Dec 19**
+- Rai's up + I should not be Void Calamity. Removed; waiting for which move he wants there.
+- The story fight "Light and Void" (Mission 16) still says Rai answers with Void Calamity. Keep the text?

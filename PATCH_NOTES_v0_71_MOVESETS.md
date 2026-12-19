@@ -1,3 +1,10 @@
+# Calamity War v1.29.2 — Aaron's corrections
+
+Date: 2026-12-19
+
+- Rai: Void Calamity is off his move list. up + I does Bakuhatsu: Infinite until Aaron picks the move that goes there.
+- Nico: Bathynomous Slice (L) is now the special shown on his profile; it was Vulcan Strike (still on forward + L).
+
 # Calamity War v1.29.1 — New opening, Theater
 
 Date: 2026-12-19
