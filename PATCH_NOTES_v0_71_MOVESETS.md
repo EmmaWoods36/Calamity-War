@@ -1,3 +1,12 @@
+# Calamity War v1.30.1 — Thrown for real, and new hair (test branch)
+
+- Going through a wall is now a throw: a visible grab and release, then the thrower's own point of view.
+- The thrown fighter flies in a seated straddle (legs straight in a wide V, each arm along its own leg), face and chest to the camera. Player 1 goes up and to the right, Player 2 up and to the left, and the same flight carries on into the next arena.
+- The grab follows the fighter's own moves: Rai shoots a double-leg, Goro uses his Bear Hug, Mammon his Chimera Crush, everyone else the standard collar grab.
+- The health bars step aside during the throw so the face is never covered.
+- Landings (after a throw and after a ring out): back first, one bounce, a slide, then sprawled, instead of folding up.
+- New hair and bandana models for 37 characters and forms. `?locs=0` shows the previous hair, `?locs=1` goes back.
+
 # Calamity War v1.30.0 — Tournaments, ring outs, real falls
 
 - Tournament mode (Aaron: "like Dragon Ball Z"): pick your fighter, then pick the tournament - Badge Trials (the stone ring in Terra) or the

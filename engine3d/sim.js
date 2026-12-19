@@ -1638,7 +1638,7 @@ export class Sim {
   }
   startRingOut(f) {
     const s = f.side, sp = Math.hypot(f.vx, f.vz) || 1, d = Math.hypot(f.x, f.z) || 1, k = Math.max(3.2, Math.min(7, sp));
-    f.ro = { phase: 'fall', t: 0 }; f.vx = f.x / d * k; f.vz = f.z / d * k; f.vy = Math.max(f.vy, 2.2); f.bounce = false;   // carried clear of the stone
+    f.ro = { phase: 'fall', t: 0, drop: this.ring.drop }; f.vx = f.x / d * k; f.vz = f.z / d * k; f.vy = Math.max(f.vy, 2.2); f.bounce = false;   // carried clear of the stone
     const lose = this.ring.mode === 'lose' && this.phase === 'fight';
     this.emit({ t: 'ringOut', s, lose, x: f.x, y: f.y, z: f.z });
     if (!lose) return;
@@ -1652,11 +1652,12 @@ export class Sim {
     if (q.phase === 'fall') {
       f.vy -= G * DT; f.x += f.vx * DT; f.y += f.vy * DT; f.z += f.vz * DT; this.clampRing(f);
       if (f.y <= -drop) {
-        f.y = -drop; f.vx = f.vy = f.vz = 0; q.phase = 'floor'; q.t = 0; f.t = 0; f.juggles = 0; f.state = f.dead ? 'ko' : 'down';
+        f.y = -drop; f.vy = 0; f.vx *= .55; f.vz *= .55; q.phase = 'floor'; q.t = 0; f.t = 0; f.juggles = 0; f.state = f.dead ? 'ko' : 'down';
         this.emit({ t: 'ringLand', s: f.side, x: f.x, y: -drop, z: f.z });
         if (this.ring.mode !== 'lose' && f.hp > 0) f.hp = Math.max(1, f.hp - 25);   // the same price as a wall splat, never the last point
       }
     } else if (q.phase === 'floor') {
+      if (q.t < 34) { f.x += f.vx * DT; f.z += f.vz * DT; f.vx *= .92; f.vz *= .92; this.clampRing(f); } else f.vx = f.vz = 0;   // slides to a stop on their back
       if (f.dead || this.phase !== 'fight') return;
       if (q.t === 26) { f.state = 'getup'; f.t = 0; }
       if (q.t >= 44) {   // "I'm out of the ring. Now I'm back in the ring": one leap over the edge, away from the opponent's feet

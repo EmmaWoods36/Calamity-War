@@ -491,3 +491,8 @@
 
 /* v1.29.0 Low graphics: the HUD keeps its look but stops its endless shimmer (each one repaints over the 3D picture) */
 .cw3d-lite .cw3d-hp .shine,.cw3d-lite .cw3d-hp .fill.low,.cw3d-lite .cw3d-ki i.full,.cw3d-lite .cw3d-ki i,.cw3d-lite .cw3d-xform.ready,.cw3d-lite .cw3d-timer.urgent,.cw3d-lite .cw3d-side.danger .cw3d-hpwrap .cw3d-hp,.cw3d-lite .cw3d-side.danger .cw3d-hpwrap .jewel{animation:none}
+
+/* v1.30.1 thrown into the next area: the bars fade out so the thrown fighter's face is never covered; the throw's name sits low */
+.cw3d-top{transition:opacity .18s}
+.cw3d-thrown .cw3d-top{opacity:0}
+.cw3d-thrown .cw3d-announce{top:78%;bottom:auto}

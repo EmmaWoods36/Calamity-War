@@ -313,7 +313,7 @@ const CINE = { splat: 'down', rise: 'getup', leap: 'jump', air: 'jump', land: 'l
 export function animState(f) {
   if (f.cine) return CINE[f.cine] || f.cine;   // v1.30 falls and fly-throughs (stagefall.js) play over the game state
   if (f.ro && f.ro.phase === 'fall') return 'panic';
-  if (f.ro && f.ro.phase === 'floor' && f.dead) return 'down';   // lying where they landed
+  if (f.ro && f.ro.phase === 'floor' && (f.dead || f.ro.t < 26)) return 'crash';   // the landing, then lying where they fell
   switch (f.state) {
     case 'stand': case 'idle': return f.crouch ? 'crouch' : f.guarding ? 'guard' : f.walk ? (Math.sign(f.walk) > 0 ? 'walk_forward' : 'walk_back') : 'idle';
     case 'walk': return 'walk_forward';
@@ -329,7 +329,7 @@ export function animState(f) {
   }
 }
 // crossfade times (seconds) by destination state; hits cut in fast, recoveries ease out
-const FADE = { attack: .05, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, panic: .12, blown: .06, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
+const FADE = { attack: .05, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, panic: .12, blown: .05, crash: .05, grab: .06, held: .06, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
   idle: .16, walk_forward: .14, walk_back: .14, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12,
   roll_fwd: .04, roll_back: .04, roll_side: .04, backflip: .05, glide: .14, teleport_out: .03, teleport_in: .02 };
 // when a set has no clip for a specific state, try the broader one before falling back to the procedural rig
@@ -476,7 +476,7 @@ export class AnimGraph {
     const rg = this.model.userData.rig; if (this.armed && !(rg && rg.grip && rg.grip.drawn && !(rg.bladeExt > .3))) return 'grip';   // retractable blades in: real fists
     if (state === 'attack') { const a = f.moves?.[f.move]?.anim || ''; return /blast|beam|install|charge|parry|lotus/.test(a) ? 'open' : /grab|throw/.test(a) ? 'claw' : 'fist'; }
     if (/guard|crouch_guard|charge/.test(state)) return 'fist';
-    if (/hit|launched|thrown|down|ko|panic|blown/.test(state)) return 'open';
+    if (/hit|launched|thrown|down|ko|panic|blown|held/.test(state)) return 'open'; if (state === 'grab') return 'claw';
     return 'relaxed';
   }
   // per render frame, after the procedural rig has been posed for this frame
@@ -535,7 +535,7 @@ export class AnimGraph {
     if (opts.powerUp > 0) P = powerUpLayer(P === this.blended ? P : copyPose(P, this.blended), Math.min(1, opts.powerUp), (this.puT = (this.puT || 0) + dt));
     // v1.22 (Amber): heads stay level in a fight - many guard / idle takes hold the head cocked to one side. The sideways
     // part of the neck and head directions is mostly taken out (a nod and a turn stay); hit reactions keep theirs.
-    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown)/.test(state)) {
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
     if (layered) copyPose(P, this.cur);
@@ -546,7 +546,7 @@ export class AnimGraph {
         const my = this.model.getWorldPosition(_lh.a).y, low = Math.min(J.ftL.getWorldPosition(_lh.b).y, J.ftR.getWorldPosition(_lh.b).y) - my, sc = this.model.getWorldScale(_lh.a).y || 1;
         if (low < G.sole) { G.holder.position.y += (G.sole - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
-    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown)/.test(state)) levelHeadWorld(this.model);
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) levelHeadWorld(this.model);
     return !!c;
   }
 }
