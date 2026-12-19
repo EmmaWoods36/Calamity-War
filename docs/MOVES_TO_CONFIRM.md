@@ -1,7 +1,7 @@
 # Moves waiting on Aaron (from his Battle Development Reference, Dec 18 2026)
 
 **Not added, because the notes say to check the panels first**
-- Rai: Kuu Bakuhatsu, Naraku Barai / Barack (spelling too)
+- Rai: Kuu Bakuhatsu
 - Nico: Vulcan Vortex
 - Diego: Void Step, Shadow Uppercut
 - Daisuke: Ten'no Lightning Sniper
@@ -22,6 +22,8 @@
 - Rai's style: the notes say karate / Muay Thai, the game has MMA (Amber, Dec 11). Left as MMA.
 - Daisuke: the notes say Kung Fu and a splitting sword; the game's kit is mostly lightning (Dec 7). The sword move was added and the lightning kept.
 
-**Aaron, Dec 19**
-- Rai's up + I should not be Void Calamity. Removed; waiting for which move he wants there.
-- The story fight "Light and Void" (Mission 16) still says Rai answers with Void Calamity. Keep the text?
+**Aaron, Dec 19 (answered)**
+- Rai: Void Calamity is a deflect / defensive move. Naraku Barai is the offensive one. Its look is a first version from the name alone (a low sweep).
+- Shanti: purple barrier (Durga's Grace), purple blast (Durga's Breath), hair attack if there is room (she has three).
+- AkiRa: Bakuhatsu and Bakuhatsu: Concentrate.
+- Diego: the old Esplanade Rush already looked like Tag Assault to him. Keep the new Tag Assault, or bring the old look back under that name?

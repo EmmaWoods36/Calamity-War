@@ -1,11 +1,27 @@
 {
  "enabled": true,
- "video": "opening_v4.mp4",
- "poster": "opening_v4.jpg",
- "title": "Semuda vs Rai",
- "subtitle": "Opening · V4 (current)",
- "duration": "0:05",
- "acts": [],
+ "video": "opening_v5.mp4",
+ "poster": "opening_v5.jpg",
+ "title": "Calamity War",
+ "subtitle": "Opening · V5 (current) · “Way Up” by Aaron Mack",
+ "duration": "0:41",
+ "acts": [
+  {
+   "t": 0,
+   "name": "Forest Ambush",
+   "thumb": "v5_act1.jpg"
+  },
+  {
+   "t": 12.6,
+   "name": "Kekkushin",
+   "thumb": "v5_act2.jpg"
+  },
+  {
+   "t": 25.567,
+   "name": "Rai vs Semuda",
+   "thumb": "v5_act3.jpg"
+  }
+ ],
  "drafts": [
   {
    "v": 1,
@@ -92,6 +108,15 @@
      "name": "Rai vs Dammo"
     }
    ]
+  },
+  {
+   "v": 4,
+   "title": "Opening Draft V4",
+   "subtitle": "Semuda’s kick",
+   "video": "draft_v4.mp4",
+   "poster": "draft_v4.jpg",
+   "duration": "0:05",
+   "acts": []
   }
  ],
  "clips": [
@@ -104,5 +129,6 @@
    "duration": "0:08",
    "note": "Creator-approved reveal (Cinematics Batch 01). Opening V2 insert; V1 stays as is."
   }
- ]
+ ],
+ "comingSoon": "Anime coming to Theater Mode soon"
 }

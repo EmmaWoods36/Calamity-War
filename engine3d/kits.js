@@ -60,8 +60,8 @@ export const KITS = {
     kekku: ['mimicry', 'darkImpulse', 'darkFang', 'overflow2'],
     style: 'Balanced Rushdown', identity: 'Learns your techniques',
     throwStyle: 'takedown',   // fights MMA (Amber, 2026-12-11): his throw is a double-leg takedown
-    specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry', qcf: 'bakuhatsuConcentrate', charge: 'bakuhatsuConcentrate' },
-    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
+    specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry', qcf: 'bakuhatsuConcentrate', charge: 'bakuhatsuConcentrate', qcb: 'voidCalamity' },
+    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', l3: 'narakuBarai', transform: 'darkImpulse', ult: 'overflow2' },
     gauge: { kind: 'mimic', label: 'MIMICRY' },
     overflowNotKani: true,   // Aaron: "Overflow Levels 1-2 amplify abilities other than Kani; do not treat Overflow as a Kani boost"
     // v1.28 (Amber / Aaron's pages, Ch.34-37): Rai carries a katana at the hip and fights with it - drawn only for sword
@@ -86,9 +86,11 @@ export const KITS = {
       bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#3a9aff')], { s: 11, fingertip: '#3a9aff', kani: true }),
       // a focused point at one fingertip, then one big explosion. Charge time and reach are placeholders: Aaron hasn't set them
       bakuhatsuConcentrate: BURST('Bakuhatsu: Concentrate', 'fingertip', 50, 30, 10, 26, 150, { radius: 2.7, ahead: 2.1, overwhelm: true }, { fingertip: '#3a9aff', super: 1 }),
-      // "a large sphere of void energy"; meets Light Judgment head-on (sim.js updateOrb). v1.29.2 not on a button: Aaron wants a
-      // different move in that slot (up + I, supers.l3). Until he names it, up + I is Bakuhatsu: Infinite, like plain I
-      voidCalamity: ORB('Void Calamity', 'blast', 46, 6, 34, { kind: 'voidCalamity', radius: 1.7, speed: 8.5, dmg: 265, hitR: 1.5, color: '#6a2aff' }, { cost: 100, super: 2 }),
+      // Aaron (Dec 19): Void Calamity is a deflect / defensive move. The sphere stands in front of him: shots go back, beams, blows
+      // and Light Judgment break on it (sim.js wards, updateOrb)
+      voidCalamity: WARD('Void Calamity', 6, 40, 18, { kind: 'void', color: '#8a3aff', push: 6 }, { cost: 25, deflect: { radius: 2, reflect: true } }),
+      // Aaron: his offensive move instead. First version, going by the name only (barai = a sweep): he shoots in low and takes both legs out
+      narakuBarai: S('Naraku Barai', 'sweep', 11, 7, 24, 190, 1.75, { cost: 75, super: 1, h: 'low', hs: 40, bs: 20, push: 2, eff: 'launch', track: true, step: 13, inv: [1, 9], limb: 'ftR', pow: 2.2, vfx: 'naraku' }),
       risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, kani: true, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
       hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),
       awarenessStrike: S('Hyper Awareness', 'power', 2, 5, 16, 95, 1.45, { push: 5, eff: 'blow', track: true, pow: 1.6, vfx: 'explode' }),
@@ -146,8 +148,8 @@ export const KITS = {
     supers: { l1: 'durgasJudgment', l2: 'divineGrace', ult: 'durgasFinal' },
     gauge: { kind: 'discipline', label: 'DISCIPLINE', color: '#ff5ab4', onCounter: 34, onPerfect: 15 },
     moves: {
-      // the preparation is hidden inside defensive palm blocks (they really block), then pink-to-purple energy is let go
-      durgasBreath: P("Durga's Breath", 'palms', [K(.46, 13, 98, 'breath', '#ff3aa5')], { s: 19, pow: 1.4, palmBlock: true, gaugeBoost: 'discipline' }),
+      // the preparation is hidden inside defensive palm blocks (they really block), then a purple blast (Aaron, Dec 19)
+      durgasBreath: P("Durga's Breath", 'palms', [K(.46, 13, 98, 'breath', '#9a3aff')], { s: 19, pow: 1.4, palmBlock: true, gaugeBoost: 'discipline' }),
       // a large purple barrier: nothing gets through while it stands, and whoever is pressed against it is pushed off
       durgasGrace: WARD("Durga's Grace", 4, 42, 14, { kind: 'grace', color: '#9a3aff', push: 6 }),
       // Salon: her own hair strikes, holds and hardens. First versions - the exact shapes aren't confirmed yet
@@ -396,7 +398,7 @@ export const KITS = {
       fingerJab: S('Finger Jab', 'jab', 3, 2, 11, 24, 1.3, { h: 'high', hs: 28, push: .4, eff: 'stagger', limb: 'handL', pow: .6 }),
       crossfire: S('Crossfire', 'cross', 4, 6, 10, 32, 1.05, { hs: 18, push: .8, multihit: { every: 4, count: 2 }, pow: .9, chain: { light: 'hook', heavy: 'launcher' } }),
       liverShot: S('Liver Shot', 'hook', 8, 4, 14, 60, 1.0, { hs: 38, push: 1, pow: 1.2 }),
-      bakuhatsuStrike: S('Bakuhatsu Strike', 'cross', 6, 4, 14, 85, 1.25, { cost: 25, push: 4, eff: 'stagger', pow: 1.5, vfx: 'explode' }),
+      bakuhatsuStrike: S('Bakuhatsu', 'cross', 6, 4, 14, 85, 1.25, { cost: 25, push: 4, eff: 'stagger', pow: 1.5, vfx: 'explode' }),
       bakuhatsuRush: R('Bakuhatsu Rush', 'rush', 25, 0, SCRIPT(4, 5, 22, 'explosive', { dmg: 60, anim: 'cross' }, 'explosion'), { s: 6, a: 12, r: 16, step: 10 }),
       bakuhatsuUpper: S('Bakuhatsu Upper', 'uppercut', 5, 8, 24, 95, 1.1, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 7], rise: 6, vfx: 'explode' }),
       bakuhatsuDrop: S('Bakuhatsu Drop', 'overhead', 14, 5, 18, 90, 1.3, { cost: 25, h: 'over', push: 3, eff: 'trip', pow: 1.6, vfx: 'explode' }),

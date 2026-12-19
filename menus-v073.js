@@ -209,6 +209,10 @@
           <div class="meta"><small>${cfg.subtitle || 'Opening'}</small><h2>${cfg.title || 'Opening'}</h2><span>Opening cinematic${cfg.duration ? ' · ' + cfg.duration : ''}</span>
             <div class="acts">${acts().map((a, i) => `<button type="button" class="actbtn" data-t="${a.t}" style="background-image:url('${base}${a.thumb || cfg.poster}')"><b>ACT ${i + 1}</b><em>${a.name}</em></button>`).join('')}</div></div></div>
         <div class="row"><button type="button" class="play">▶ PLAY OPENING</button><button type="button" class="close">CLOSE</button></div></div>`;
+      if (found && cfg.comingSoon) {
+        const panel = p.querySelector('.cw-cs-panel'), n = document.createElement('div'); n.className = 'cw-cs-soon'; n.textContent = cfg.comingSoon;
+        panel.insertBefore(n, panel.querySelector('.row'));
+      }
       if (found && Array.isArray(cfg.drafts) && cfg.drafts.length) {
         const panel = p.querySelector('.cw-cs-panel'), row = panel.querySelector('.row'), sec = document.createElement('div'); sec.className = 'cw-cs-story cw-cs-drafts';
         sec.innerHTML = `<small>OPENING DRAFTS</small><div class="grid">${cfg.drafts.map((c, i) => `<button type="button" data-draft="${i}" style="background-image:url('${base}${c.poster}')"><span><b>${c.subtitle || ''} · ${c.duration || ''}</b>${c.title}</span></button>`).join('')}</div>`;

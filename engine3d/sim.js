@@ -1060,7 +1060,9 @@ export class Sim {
     p.life--;
     const landed = p.overhead ? p.y <= p.size : d < p.hitR;
     if (landed) {
-      if (d < p.hitR + o.radius) this.resolveHit(f, o, { dmg: p.dmg, h: 'mid', eff: 'blow', push: 6, hs: 34, bs: 26, pow: p.pow, ki: 0, cost: 25, anim: 'burst', style: p.style === 'voidCalamity' ? 'void' : 'kani' }, null, true, { x: dx / d, z: dz / d });
+      let res = null;
+      if (d < p.hitR + o.radius) res = this.resolveHit(f, o, { dmg: p.dmg, h: 'mid', eff: 'blow', push: 6, hs: 34, bs: 26, pow: p.pow, ki: 0, cost: 25, anim: 'burst', style: p.style === 'voidCalamity' ? 'void' : 'kani' }, null, true, { x: dx / d, z: dz / d });
+      if (res === 'ward' && o.moves[o.move]?.ward?.kind === 'void') { this.emit({ t: 'orbClash', x: o.x, y: o.y + 1.8, z: o.z, a: p.color, b: '#8a3aff' }); return true; }   // Rai's Void Calamity stops Light Judgment
       this.emit({ t: 'orbLand', x: p.x, y: p.overhead ? .3 : p.y, z: p.z, r: p.size, color: p.color, kind: p.style }); return true;
     }
     return p.life <= 0 || Math.hypot(p.x, p.z) > 26;
@@ -1079,7 +1081,7 @@ export class Sim {
     // ---- v1.29.0 wards and hidden palm blocks: absorbed, no damage, the move carries on
     if (!opts.scripted && o.state === 'attack' && m.h !== 'throw') {
       const om = o.moves[o.move], S0 = o.fs ? o.fs[0] : 0, A0 = o.fs ? o.fs[1] : 0;
-      const ward = om?.ward && o.mf >= S0 && o.mf <= S0 + A0 ? om.ward : om?.palmBlock && o.mf <= S0 ? { kind: 'palms', color: '#ff7ac8', push: 1.5 } : null;
+      const ward = om?.ward && o.mf >= S0 && o.mf <= S0 + A0 ? om.ward : om?.palmBlock && o.mf <= S0 ? { kind: 'palms', color: '#b07aff', push: 1.5 } : null;
       if (ward) {
         this.emit({ t: 'ward', s: o.side, kind: ward.kind, color: ward.color, x: o.x - dirX * .7, y: o.y + o.H * .6, z: o.z - dirZ * .7, dx: dirX, dz: dirZ });
         const gk = o.kit?.gauge; if (gk?.onCounter && ward.kind !== 'palms') this.addGauge(o, gk.onCounter * .5);

@@ -436,9 +436,9 @@ export class FX {
       } else if (kind === 'baku') {   // Bakuhatsu: a hard blue-white point in a tight blue shell
         const core = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color('#dff0ff').multiplyScalar(3), toneMapped: false })); core.scale.setScalar(size * .42); g.add(core);
         const sh = new THREE.Mesh(this.flashGeo, glow('#2a86ff', .6, 2.6)); sh.scale.setScalar(size); g.add(sh); spin = sh;
-      } else if (kind === 'breath') {   // Durga's Breath: pink heart, purple edge
-        const core = new THREE.Mesh(this.flashGeo, glow('#ff6ac0', .8, 2.2)); core.scale.setScalar(size * .62); g.add(core);
-        const sh = new THREE.Mesh(this.flashGeo, this.rimMat('#9a3aff', .95)); sh.scale.set(size, size, size * 1.35); g.add(sh); spin = core;
+      } else if (kind === 'breath') {   // Durga's Breath: a purple blast
+        const core = new THREE.Mesh(this.flashGeo, glow('#c86aff', .8, 2.2)); core.scale.setScalar(size * .62); g.add(core);
+        const sh = new THREE.Mesh(this.flashGeo, this.rimMat('#8a2aff', .95)); sh.scale.set(size, size, size * 1.35); g.add(sh); spin = core;
       } else if (kind === 'arc') {
         const geo = new THREE.TorusGeometry(size * 2.2, size * .32, 4, 24, Math.PI * .9);
         const a = new THREE.Mesh(geo, glow(color, .9, 2.6)); a.rotation.set(Math.PI / 2, 0, Math.PI * .55); const core = new THREE.Mesh(geo, glow('#ffffff', .9, 2.8)); core.scale.set(1, 1, .35); a.add(core); g.add(a);
@@ -471,7 +471,7 @@ export class FX {
     if (o.kind === 'shadow') { if (Math.random() < .35) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .6, .3 + Math.random() * .5, (Math.random() - .5) * .6), new THREE.Color('#1a0828'), o.size * .45, .35, -.4, 1.5, 2); this.add.spawn(p, new THREE.Vector3((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)), o.color, o.size * .6, .25, 0, 3); }
     else if (o.kind === 'fire') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.2, .8 + Math.random() * 1.6, (Math.random() - .5) * 1.2), new THREE.Color(i % 2 ? '#ff6a1a' : '#ffd24a'), o.size * .7, .3, -2, 2); }
     else if (o.kind === 'baku') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.2, (Math.random() - .5) * 1.2, (Math.random() - .5) * 1.2), new THREE.Color(i % 3 ? '#3a9aff' : '#dff0ff'), o.size * .7, .24, 0, 3); }
-    else if (o.kind === 'breath') { for (let i = 0; i < 5; i++) this.add.spawn(_v.set(p.x + (Math.random() - .5) * o.size, p.y + (Math.random() - .5) * o.size, p.z + (Math.random() - .5) * o.size), new THREE.Vector3((Math.random() - .5) * 1.6, (Math.random() - .5) * 1.6, (Math.random() - .5) * 1.6), new THREE.Color(i % 2 ? '#ff4ab0' : '#9a3aff'), o.size * .5, .34, -.3, 2); }
+    else if (o.kind === 'breath') { for (let i = 0; i < 5; i++) this.add.spawn(_v.set(p.x + (Math.random() - .5) * o.size, p.y + (Math.random() - .5) * o.size, p.z + (Math.random() - .5) * o.size), new THREE.Vector3((Math.random() - .5) * 1.6, (Math.random() - .5) * 1.6, (Math.random() - .5) * 1.6), new THREE.Color(i % 2 ? '#c45aff' : '#8a2aff'), o.size * .5, .34, -.3, 2); }
     else if (o.kind === 'rock') { if (Math.random() < .5) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .8, .3, (Math.random() - .5) * .8), new THREE.Color('#8a8074'), o.size * .5, .5, 1, 1, 2); }
     else if (o.kind === 'glass') { if (Math.random() < .6) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 2, (Math.random() - .5) * 2, (Math.random() - .5) * 2), new THREE.Color('#e8fbff'), .05, .35, 2, 1); }
     else if (o.kind === 'shock') { if (Math.random() < .6) this.dust(_v.set(p.x, 0, p.z), .25); }

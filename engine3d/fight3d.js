@@ -739,7 +739,7 @@ function onResize() {
 function onCtrlKey(e) {
   if (!ctx) return;
   const k = e.key.toLowerCase();
-  if ((k === 'escape' || k === 'p') && !ctx.net && !ctx.ended) { e.preventDefault(); e.stopImmediatePropagation(); togglePause(); }
+  if ((k === 'escape' || (k === 'p' && !e.shiftKey)) && !ctx.net && !ctx.ended) { e.preventDefault(); e.stopImmediatePropagation(); togglePause(); }
   if (k === 'r' && ctx.cfg.training && !ctx.paused) { ctx.sim.resetPositions(); ctx.fx.clearAll(); }
   if (k === 'f1') { e.preventDefault(); ctx.hud.help.classList.toggle('on'); }
 }
@@ -895,7 +895,7 @@ function perfMemory() {
 }
 function perfMeter(dt, cpuMs, totalMs = cpuMs) {
   const P = ctx.pm || (ctx.pm = newPerf());
-  if (!ctx.pmKey) { ctx.pmKey = e => { if (e.key === 'F3' || (e.key === 'P' && e.shiftKey)) { P.on = !P.on; e.preventDefault(); if (!P.on && P.el) P.el.style.display = 'none'; } }; addEventListener('keydown', ctx.pmKey); }
+  if (!ctx.pmKey) { ctx.pmKey = e => { if (e.key === 'F3' || (e.key.toLowerCase() === 'p' && e.shiftKey)) { P.on = !P.on; e.preventDefault(); if (!P.on && P.el) P.el.style.display = 'none'; } }; addEventListener('keydown', ctx.pmKey); }
   const ms = dt * 1000; P.frameCount++;
   P.frames.push(ms); P.cpu.push(cpuMs); if (P.frames.length > 240) { P.frames.shift(); P.cpu.shift(); }
   P.all.push(ms); P.allCpu.push(cpuMs); (P.allTot || (P.allTot = [])).push(totalMs); P.animAvg.push(P.anim); P.secAvg.push(P.sec); P.anim = 0; P.sec = 0;
@@ -1486,6 +1486,8 @@ function refFX(f, m, mv, fs, s, key, prevMf) {
     fx.bead('tip' + key, p, mv.fingertip, big); if (Math.random() < .5 + u * .4) fx.converge(p, mv.fingertip, 2, .35 + (1 - u) * .4, .22, .035);
   }
   if (mv.ward && mv.ward.kind === 'grace') { const k = f.mf < s0 ? u : f.mf <= s0 + a0 ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .6)); if (k > .02) fx.dome('ward' + key, _r2.set(f.x, f.y + f.H * .5, f.z), mv.ward.color, 1.45, k); }
+  if (mv.ward && mv.ward.kind === 'void') { const k = f.mf < s0 ? u * u : f.mf <= s0 + a0 ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .6)); if (k > .02) fx.giantGrow('ward' + key, _r2.set(f.x + fwd.x * 1.15, f.y + f.H * .55, f.z + fwd.z * 1.15), 'voidCalamity', .85 * k); }
+  if (mv.vfx === 'naraku' && prevMf !== f.mf && f.mf >= s0 - 2 && f.mf <= s0 + a0) { fx.dust(_r2.set(f.x + fwd.x * .7, 0, f.z + fwd.z * .7), .8); if (f.mf === s0) fx.slashArc(_r2.set(f.x + fwd.x * .6, .18, f.z + fwd.z * .6), f.yaw, '#3a6aff', 1.25, 0, .22); }
   if (mv.hair) {
     const k = f.mf < s0 ? Math.pow(u, 1.6) : on ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .75)), B = m.userData.glb && m.userData.glb.B, look = lookFor(f.id);
     if (k > .03) { const rt = _r2; if (B && B.head) B.head.getWorldPosition(rt); else rt.set(f.x, f.y + f.H * .9, f.z); rt.y += .06; rt.addScaledVector(fwd, -.05);

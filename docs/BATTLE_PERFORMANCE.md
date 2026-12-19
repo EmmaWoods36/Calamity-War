@@ -27,5 +27,5 @@ Medium and Low were re-measured after the last change; High was not.
 - Three CPU 3v3 fights covering all ten fighters, 7,200 steps each: no errors, no bad numbers.
 
 ## Still needs real hardware
-Press **F3** (or Shift+P) in a fight for FPS, frame-time spikes and what caused them. Wanted: 2015 MacBook Pro and iPhone 17, Auto and Low, one normal fight and
+Press **Shift+P** in a fight (F3 also works on Windows; on a Mac F3 opens Mission Control) for FPS, frame-time spikes and what caused them. Wanted: 2015 MacBook Pro and iPhone 17, Auto and Low, one normal fight and
 one with lots of specials; also heat after 10 minutes, two players at once, and the Ryzen mini PC before buying.

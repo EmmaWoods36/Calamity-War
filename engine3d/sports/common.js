@@ -32,7 +32,7 @@ export function loadAthlete(a) {
     .catch(err => { console.error('[sports] rig failed', a.id, err); a.ready = true; a.noRig = true; a.model.visible = true; });
 }
 export function hideWeapons(a) {
-  const rig = a.model.userData.rig; (rig.weapons || []).forEach(w => { w.visible = false; w.traverse(o => o.visible = false); });
+  const rig = a.model.userData.rig; [...(rig.weapons || []), ...(rig.sheathed || [])].forEach(w => { w.visible = false; w.traverse(o => o.visible = false); });
   a.model.traverse(o => { if (/weapon|blade|club|sword|staff|scythe|gun|bo$/i.test(o.name || '')) o.visible = false; });
 }
 export function boneOf(a, key) { const G = a.model.userData.glb; return (G && G.B && G.B[key]) || a.model.userData.rig.all[key]; }

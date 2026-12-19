@@ -7,6 +7,7 @@
 // prototype rules and live in one place (RULES) to change later. Match logic is reusable for a future exhibition.
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
+import { makeSportsCam } from './sportscam.js';
 import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs } from './common.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
@@ -56,15 +57,22 @@ export function start(root, opts = {}) {
     }
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
+    ctx.cam.key(k, true);
+    if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
     if (e.repeat) return; if (!ctx.keys.has(k)) ctx.pressed.add(k); ctx.keys.add(k);
   };
-  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
+  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.cam.key(k, false); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
   // v1.20 crowd on/off (setup): fans now sit in the covered stand (off: empty seats, quiet room)
   ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
+  ctx.cam = makeSportsCam({ sport: 'tennis', root: hud.root, canvas: renderer.domElement, room: [8.6, -19, 24, 44], roof: 9, limit: .9, S: () => S, me: () => ctx.pl[0], ball: () => ctx.ball.p, steer: false, fov: port => port ? 62 : 40,
+    look: () => Math.PI,   // always across the net, so the stick's aim stays left / right / deep / short
+    frame: (view, me, b, port) => view === 'bird'
+      ? { pos: [0, port ? 42 : 37, 1.6], at: [0, 0, -.9], fov: port ? 46 : 44 }
+      : { pos: [me.p.x * .85, 2.5 + me.H * .25, me.p.z + (port ? 5.8 : 4.6)], at: [me.p.x * .35 + b.x * .2, 1, -2], fov: port ? 62 : 46 } });
   resize();
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
   // v1.21 mocap strokes (Tennis-MoCap): loaded with the rigs; an athlete without a rig keeps the procedural swing
@@ -603,10 +611,11 @@ function draw(dt) {
   // player's feet clear the net; it eases a little toward whichever half the ball is in
   const zb = THREE.MathUtils.clamp(bl.p.z, -C.base, C.base); c.camZ = (c.camZ ?? 0) + ((zb * .12) - (c.camZ ?? 0)) * .04;
   c.camera.position.set(c.camX, 8.8 * wide, (20.2 + c.camZ * .5) * wide); c.camera.lookAt(c.camX * .5, 0, 5.3 + c.camZ);
+  c.cam.apply(c.camera, dt);
   venueTick(dt);
   c.pl.forEach(a => placeWhoops(a, c.camera, c.hud.root));   // v1.28 the huff's anger mark rides above the head
-  c.hud.update(dt); c.renderer.render(c.scene, c.camera);
-  const me = c.pl[0], v = tA.set(me.p.x, me.H + .5, me.p.z).project(c.camera); c.hud.place((v.x * .5 + .5) * c.root.clientWidth, (-v.y * .5 + .5) * c.root.clientHeight);
+  c.hud.update(dt); c.cam.render(c.renderer, c.scene, c.camera);
+  const me = c.pl[0], v = c.cam.place(me, tA.set(me.p.x, me.H + .5, me.p.z), c.camera, c.root.clientWidth, c.root.clientHeight); c.hud.place(v[0], v[1]);
 }
 function togglePause() { if (!ctx) return; ctx.paused = !ctx.paused; ctx.hud.pause(ctx.paused, { resume: togglePause, restart: () => { togglePause(); newMatch(); }, exit: () => ctx.opts.onExit && ctx.opts.onExit() }); }
 
@@ -622,7 +631,7 @@ function makeHud(root) {
   // v1.10 How to Play (pause menu): rules, then keyboard / controller / touch controls, in the current language
   const howTo = (host, cb) => {
     host.innerHTML = ''; const p = el('div', 'panel cwb-howto', host); el('h2', '', p, fmt('howToPlay'));
-    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
+    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls + (S.camHelp ? ' · ' + S.camHelp : '')], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
       if (!txt) return; el('h3', '', p, fmt(h)); const ul = el('ul', '', p); String(txt).split(' · ').forEach(line => el('li', '', ul, line));
     });
     const b = el('button', '', p, fmt('back')); b.type = 'button'; b.onclick = () => H.pause(true, cb); b.focus();
@@ -639,7 +648,7 @@ function makeHud(root) {
       if ((bT0 -= dt) <= 0) banner.classList.remove('on'); if ((tT -= dt) <= 0) toast.classList.remove('on'); if ((fT -= dt) <= 0) flash.classList.remove('on'); if ((fbT -= dt) <= 0) fb.classList.remove('on');
       if (ctx && ctx.phase !== 'loading') sides.forEach((x, i) => x.sv.classList.toggle('on', server() === i && ctx.phase !== 'over'));
     },
-    pause(on, cb) { pauseEl.classList.toggle('hidden', !on); if (!on) return; pauseEl.innerHTML = ''; const p = el('div', 'panel', pauseEl); el('h2', '', p, fmt('paused')); [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; b.onclick = f; }); p.querySelector('button').focus(); },
+    pause(on, cb) { pauseEl.classList.toggle('hidden', !on); if (!on) return; pauseEl.innerHTML = ''; const p = el('div', 'panel', pauseEl); el('h2', '', p, fmt('paused')); [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['camera', null], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; if (f) b.onclick = f; else ctx.cam.menuButton(b); }); p.querySelector('button').focus(); },
     results(w, cb) {
       resEl.classList.remove('hidden'); resEl.innerHTML = ''; const p = el('div', 'panel', resEl); el('div', 'kicker', p, fmt('title'));
       el('h1', '', p, fmt('wins', { name: ctx.pl[w].name })); el('p', '', p, `${ctx.pl[0].name} ${fmt('score', { a: ctx.score[0], b: ctx.score[1] })} ${ctx.pl[1].name}`);

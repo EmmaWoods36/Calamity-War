@@ -1,3 +1,18 @@
+# Calamity War v1.29.3 — Aaron's new opening
+
+Date: 2026-12-19
+
+- New opening: Aaron's 41 s cut, with "Way Up" from 0:16 of the song. The video's own audio was replaced by the song.
+- The Semuda kick clip is now Opening Draft V4 in Theater.
+- Theater says "Anime coming to Theater Mode soon".
+- Rai: Naraku Barai (up + I), a low sweep that launches. Void Calamity is back as a defensive move (down, down-back, back + L): it sends shots
+  back and breaks beams, blows and Light Judgment.
+- Sports cameras (basketball, tennis, soccer): Broadcast, Bird's-eye, Close-up and POV. Press C, tap the camera button, or use the pause menu.
+  Drag to pan around, scroll or pinch to zoom, V or a double tap to reset; right stick on a controller. Movement follows the view.
+- Sports: sheathed swords no longer show on the court.
+- Shift+P shows the performance numbers on a Mac (the pause key used to swallow it, and F3 is Mission Control there).
+- Shanti: Durga's Breath is purple. AkiRa: his L move is named Bakuhatsu.
+
 # Calamity War v1.29.2 — Aaron's corrections
 
 Date: 2026-12-19

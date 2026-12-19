@@ -19,6 +19,7 @@ import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
+import { makeSportsCam } from './sportscam.js';
 import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, huff, huffPose, stepCourtLocs } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
@@ -76,11 +77,19 @@ export function start(root, opts = {}) {
     if (ctx.audio) ctx.audio.resume();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'e', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
+    ctx.cam.key(k, true);
+    if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
     if (!ctx.keys.has(k)) ctx.pressed.add(k); ctx.keys.add(k);
   };
-  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
+  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.cam.key(k, false); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
+  ctx.cam = makeSportsCam({ sport: 'basketball', root: hud.root, canvas: renderer.domElement, room: [9.5, -1.4, 16.5, 19], roof: 6.4, S: () => S, me: () => ctx.players[0], ball: () => ctx.ball.p, steer: true, fov: port => port ? 58 : 42,
+    // POV: attacking you face the hoop, defending you face the ball handler
+    look: (me, b, was) => { const own = ctx.ball.state === 'held' && ctx.ball.holder === me.side, tx = (own ? HOOP.x : b.x) - me.p.x, tz = (own ? HOOP.z : b.z) - me.p.z; return Math.hypot(tx, tz) > .9 ? Math.atan2(tx, tz) : was; },
+    frame: (view, me, b, port) => view === 'bird'
+      ? { pos: [b.x * .25, port ? 25 : 20, port ? 8.6 : 6.9], at: [b.x * .25, 0, port ? 6.4 : 4.9], fov: port ? 50 : 42 }
+      : { pos: [me.p.x * .8 + 1.1, 2.5 + me.H * .2, Math.max(me.p.z, b.z) + (port ? 5.6 : 4.3)], at: [me.p.x * .7 + HOOP.x * .3, 1.45, Math.max(me.p.z, b.z) - 3.2], fov: port ? 62 : 46 } });
   resize();
   // load both rigs (labelled loading state, never a silent stand-in)
   hud.banner(fmt('loading', { name: players.map(p => p.name).join(' · ') }), 0);
@@ -384,7 +393,7 @@ function loadRig(pl) {
     .catch(err => { console.error('[CWB] rig failed', pl.id, err); pl.ready = true; pl.noRig = true; pl.model.visible = true; });
 }
 function hideWeapons(pl) {
-  const rig = pl.model.userData.rig; (rig.weapons || []).forEach(w => { w.visible = false; w.traverse(o => o.visible = false); });
+  const rig = pl.model.userData.rig; [...(rig.weapons || []), ...(rig.sheathed || [])].forEach(w => { w.visible = false; w.traverse(o => o.visible = false); });
   pl.model.traverse(o => { if (/weapon|blade|club|sword|staff|scythe|gun/i.test(o.name || '')) o.visible = false; });
 }
 function handWorld(pl, side = 'R', out = new THREE.Vector3()) {
@@ -457,7 +466,7 @@ function outOfBounds(p, pad = 0) { return Math.abs(p.x) > COURT.halfW + pad || p
 function step() {
   const [me, cpu] = ctx.players, b = ctx.ball;
   ctx.t += DT; ctx.phaseT += DT;
-  const inp = ctx.opts.demo ? cpuThink(me, cpu) : readInput(me), aiInp = cpuThink(cpu, me);   // demo: CPU vs CPU
+  const inp = ctx.opts.demo ? cpuThink(me, cpu) : ctx.cam.turn(readInput(me)), aiInp = cpuThink(cpu, me);   // demo: CPU vs CPU
   if (ctx.phase === 'check') {
     // a short check: both stand at the top, then live
     me.v.set(0, 0, 0); cpu.v.set(0, 0, 0);
@@ -794,6 +803,7 @@ function updateCamera() {
   const wide = ctx.camera.aspect < 1 ? 1.3 : 1;
   ctx.camera.position.set(4.2 + ctx.camX * .5, 7.0 * wide, 15.4 * wide);
   ctx.camera.lookAt(ctx.camX * .6 - .4, 1.5, 5.9);
+  ctx.cam.apply(ctx.camera, 1 / 60);
 }
 
 // ------------------------------------------------------------------ loop
@@ -810,13 +820,13 @@ function loop(now) {
   updateCamera(); ctx.chaos.draw(dt, ctx.camera); drawScoreboard(); ctx.hud.update(dt); render();
 }
 function render() {
-  const c = ctx; c.renderer.render(c.scene, c.camera);
+  const c = ctx; c.cam.render(c.renderer, c.scene, c.camera);
   if (c.inset) c.inset.render(c.renderer, c.scene, c.t);
   // meter follows the shooter on screen
   c.players.forEach(p => placeWhoops(p, c.camera, c.root));
-  c.hud.placeCalls(c.players.map(p => { const q = tmp2.set(p.p.x, (p.y || 0) + p.H + .75, p.p.z).project(c.camera); return [(q.x * .5 + .5) * c.root.clientWidth, (-q.y * .5 + .5) * c.root.clientHeight]; }));
-  const me = c.players[0]; const v = tmp.set(me.p.x, me.y + me.H + .45, me.p.z).project(c.camera);
-  c.hud.placeMeter((v.x * .5 + .5) * c.root.clientWidth, (-v.y * .5 + .5) * c.root.clientHeight);
+  c.hud.placeCalls(c.players.map(p => { return c.cam.place(p, tmp2.set(p.p.x, (p.y || 0) + p.H + .75, p.p.z), c.camera, c.root.clientWidth, c.root.clientHeight); }));
+  const me = c.players[0]; 
+  c.hud.placeMeter(...c.cam.place(me, tmp.set(me.p.x, me.y + me.H + .45, me.p.z), c.camera, c.root.clientWidth, c.root.clientHeight));
   c.players.forEach((p, i) => { if (p.noRig) { const q = tmp.set(p.p.x, p.H + .3, p.p.z).project(c.camera); c.hud.tagAt(i, (q.x * .5 + .5) * c.root.clientWidth, (-q.y * .5 + .5) * c.root.clientHeight, '2D / NO RIG'); } });
 }
 function togglePause() {
@@ -844,7 +854,7 @@ function makeHud(root) {
   // v1.10 How to Play (pause menu): rules, then keyboard / controller / touch controls, in the current language
   const howTo = (host, cb) => {
     host.innerHTML = ''; const p = el('div', 'panel cwb-howto', host); el('h2', '', p, fmt('howToPlay'));
-    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
+    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls + (S.camHelp ? ' · ' + S.camHelp : '')], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
       if (!txt) return; el('h3', '', p, fmt(h)); const ul = el('ul', '', p); String(txt).split(' · ').forEach(line => el('li', '', ul, line));
     });
     const b = el('button', '', p, fmt('back')); b.type = 'button'; b.onclick = () => H.pause(true, cb); b.focus();
@@ -869,7 +879,7 @@ function makeHud(root) {
     pause(on, cb) {
       pauseEl.classList.toggle('hidden', !on); if (!on) return; pauseEl.innerHTML = '';
       const p = el('div', 'panel', pauseEl); el('h2', '', p, fmt('paused'));
-      [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; b.onclick = f; });
+      [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['camera', null], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; if (f) b.onclick = f; else ctx.cam.menuButton(b); });
       p.querySelector('button').focus();
     },
     results(w, sc, pl, cb) {

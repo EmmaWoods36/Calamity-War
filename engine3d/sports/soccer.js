@@ -13,6 +13,7 @@
 // recoloured rigs (one rig per character): each player wears a team ring and a shirt number over the head instead.
 //
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
+import { makeSportsCam } from './sportscam.js';
 import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs } from './common.js';
 import { AnimGraph, preloadFor } from '../animlib.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
@@ -81,15 +82,23 @@ export function start(root, opts = {}) {
     }
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'q', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
+    ctx.cam.key(k, true);
+    if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
     if (e.repeat) return; if (!ctx.keys.has(k)) ctx.pressed.add(k); ctx.keys.add(k);
   };
-  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.keys.delete(k); ctx.released.add(k); };
+  ctx.onKeyUp = e => { const k = e.key.toLowerCase(); ctx.cam.key(k, false); ctx.keys.delete(k); ctx.released.add(k); };
   ctx.onResize = () => resize();
   // v1.20 crowd on/off (setup): fans fill the main stand (off: empty seats, quiet room)
   ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
+  ctx.cam = makeSportsCam({ sport: 'soccer', root: hud.root, canvas: renderer.domElement, room: [26, -19, 27, 36], roof: 13, S: () => S, me: () => ctx.user || ctx.pl[0], ball: () => ctx.ball.p, steer: true, fov: port => port ? 60 : 38,
+    // POV: on the ball you face their goal (+x), off it you face the ball
+    look: (me, b, was) => { const own = ctx.ball.owner === me, tx = (own ? F.L : b.x) - me.p.x, tz = (own ? 0 : b.z) - me.p.z; return Math.hypot(tx, tz) > 1 ? Math.atan2(tx, tz) : was; },
+    frame: (view, me, b, port) => { const x = THREE.MathUtils.clamp(b.x, -F.L + 7, F.L - 7);
+      return view === 'bird' ? { pos: [x * .8, port ? 34 : 27, 3], at: [x * .8, 0, .4], fov: port ? 56 : 44 }
+        : { pos: [(b.x + me.p.x) / 2, 4.2, Math.max(b.z, me.p.z) + (port ? 10 : 7.6)], at: [(b.x + me.p.x) / 2, .8, (b.z + me.p.z) / 2], fov: port ? 60 : 42 }; } });
   resize();
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
   // the soccer takes load with the rigs, so the first touch, pass and shot already have their motion
@@ -253,7 +262,7 @@ function finish() {
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 function step() {
   ctx.t += DT; ctx.phaseT += DT;
-  const inp = readKeys(ctx); inp.q = ctx.pressed.has('q') || padBtn(4);
+  const inp = ctx.cam.turn(readKeys(ctx)); inp.q = ctx.pressed.has('q') || padBtn(4);
   if (ctx.phase === 'kickoff') { if (ctx.phaseT > 1.1) ctx.phase = 'live'; else { ballStep(); return; } }
   if (ctx.phase === 'goal') { if (ctx.phaseT > 2.2) kickoff(1 - ctx.goalBy); ballStep(); ctx.pl.forEach(a => moveTo(a, a.p, .2)); return; }
   if (ctx.phase === 'over') {
@@ -534,9 +543,10 @@ function draw(dt) {
   const port = c.camera.aspect < 1, lead = THREE.MathUtils.clamp(bl.p.x + bl.v.x * .25, -F.L + 8, F.L - 8);
   c.camX += (lead - c.camX) * Math.min(1, dt * 2.4);
   c.camera.position.set(c.camX, port ? 21 : 12, port ? 26 : 18.5); c.camera.lookAt(c.camX, 0, bl.p.z * .3 + (port ? 0 : 1.2));
+  c.cam.apply(c.camera, dt);
   venueTick(dt);
-  c.hud.update(dt); c.renderer.render(c.scene, c.camera);
-  c.hud.tags(c.pl.map(a => { const v = _w.set(a.p.x, a.H + .45, a.p.z).project(c.camera); return { x: (v.x * .5 + .5) * c.root.clientWidth, y: (-v.y * .5 + .5) * c.root.clientHeight, me: a === c.user, team: a.team, num: a.num, name: a.name }; }));
+  c.hud.update(dt); c.cam.render(c.renderer, c.scene, c.camera);
+  c.hud.tags(c.pl.map(a => { const [x, y] = c.cam.place(a, _w.set(a.p.x, a.H + .45, a.p.z), c.camera, c.root.clientWidth, c.root.clientHeight); return { x, y, me: a === c.user, team: a.team, num: a.num, name: a.name }; }));
 }
 function togglePause() { if (!ctx) return; ctx.paused = !ctx.paused; ctx.hud.pause(ctx.paused, { resume: togglePause, restart: () => { togglePause(); newMatch(); }, exit: () => ctx.opts.onExit && ctx.opts.onExit() }); }
 
@@ -553,7 +563,7 @@ function makeHud(root, pl) {
   let bT0 = 0, tT = 0, fT = 0;
   const howTo = (host, cb) => {
     host.innerHTML = ''; const p = el('div', 'panel cwb-howto', host); el('h2', '', p, fmt('howToPlay'));
-    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
+    [['htpRules', S.rules || S.proto], ['htpKeyboard', S.controls + (S.camHelp ? ' · ' + S.camHelp : '')], ['htpPad', S.padControls], ['htpTouch', S.touchControls]].forEach(([h, txt]) => {
       if (!txt) return; el('h3', '', p, fmt(h)); const ul = el('ul', '', p); String(txt).split(' · ').forEach(line => el('li', '', ul, line));
     });
     const b = el('button', '', p, fmt('back')); b.type = 'button'; b.onclick = () => H.pause(true, cb); b.focus();
@@ -572,7 +582,7 @@ function makeHud(root, pl) {
       midT.textContent = `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
       const o = ctx.ball.owner; sides.forEach((x, i) => x.box.querySelector('.poss').classList.toggle('on', !!o && o.team === i && ctx.phase === 'live'));
     },
-    pause(on, cb) { pauseEl.classList.toggle('hidden', !on); if (!on) return; pauseEl.innerHTML = ''; const p = el('div', 'panel', pauseEl); el('h2', '', p, fmt('paused')); [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; b.onclick = f; }); p.querySelector('button').focus(); },
+    pause(on, cb) { pauseEl.classList.toggle('hidden', !on); if (!on) return; pauseEl.innerHTML = ''; const p = el('div', 'panel', pauseEl); el('h2', '', p, fmt('paused')); [['resume', cb.resume], ['howToPlay', () => howTo(pauseEl, cb)], ['camera', null], ['restart', cb.restart], ['exit', cb.exit]].forEach(([k, f]) => { const b = el('button', '', p, fmt(k)); b.type = 'button'; if (f) b.onclick = f; else ctx.cam.menuButton(b); }); p.querySelector('button').focus(); },
     results(w, cb) {
       resEl.classList.remove('hidden'); resEl.innerHTML = ''; const p = el('div', 'panel', resEl); el('div', 'kicker', p, fmt('title'));
       el('h1', '', p, w < 0 ? fmt('draw') : fmt('wins', { name: fmt(w ? 'blue' : 'red') })); el('p', '', p, `${fmt('red')} ${fmt('score', { a: ctx.score[0], b: ctx.score[1] })} ${fmt('blue')}`);
