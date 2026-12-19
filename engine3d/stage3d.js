@@ -394,8 +394,8 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
 
   // ---- panoramic backdrop
   const skyMat = new THREE.MeshBasicMaterial({ color: '#888', side: THREE.BackSide, fog: false });
-  const sky = new THREE.Mesh(new THREE.CylinderGeometry(62, 62, 74, 64, 1, true), skyMat); sky.position.y = 10; group.add(sky);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(61, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), new THREE.MeshBasicMaterial({ color: '#111', side: THREE.BackSide, fog: false })); dome.position.y = 20; group.add(dome);
+  const sky = new THREE.Mesh(new THREE.CylinderGeometry(62, 62, 74, 64, 1, true), skyMat); sky.position.y = 10; sky.name = 'sky'; group.add(sky);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(61, 32, 12, 0, Math.PI * 2, 0, Math.PI * .32), new THREE.MeshBasicMaterial({ color: '#111', side: THREE.BackSide, fog: false })); dome.position.y = 20; dome.name = 'dome'; group.add(dome);
 
   // ---- prop helpers
   const P = new THREE.Vector3();

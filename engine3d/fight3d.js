@@ -3,12 +3,14 @@
 // the engine owns the whole match and reports the winner back through config.onResult.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
+import { CineSound } from './cineSound.js';
 import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
 import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
@@ -373,7 +375,23 @@ const MOVE_LIST = `
 // ---------------------------------------------------------------------------
 // Engine
 // ---------------------------------------------------------------------------
-let running = false, renderer = null, composer = null, bloom = null;
+let running = false, renderer = null, composer = null, bloom = null, warp = null;
+// v1.30.1 the throw's shockwave: a ring that bends the picture as it spreads, colours splitting at its edge, a burst of energy at its
+// heart, and a smear towards the edges at top speed. The pass is switched off except during a throw
+const WARP = { uniforms: { tDiffuse: { value: null }, c: { value: new THREE.Vector2(.5, .5) }, r: { value: 0 }, k: { value: 0 }, as: { value: 1.78 }, zoom: { value: 0 }, flash: { value: 0 }, tint: { value: new THREE.Color('#bcd8ff') } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 c; uniform float r, k, as, zoom, flash; uniform vec3 tint; varying vec2 vUv;
+    void main(){ vec2 d = vUv - c; d.x *= as; float L = length(d); vec2 n = d / max(L, 1e-4); n.x /= as;
+      float w = (L - r) / (.05 + r * .16), b = exp(-w * w) * k; vec2 uv = vUv - n * b * .085; float s = b * .014;
+      vec3 o = vec3(texture2D(tDiffuse, uv - n * s).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv + n * s).b);
+      if (zoom > .002) { float j = fract(sin(dot(vUv, vec2(12.9898, 78.233))) * 43758.5453); vec2 z = (vUv - c) * zoom * smoothstep(.12, .6, L); vec3 a = o; for (int i = 1; i < 8; i++) a += texture2D(tDiffuse, uv - z * (float(i) - j) / 7.).rgb; o = a / 8.; }   /* sharp around the fighter, smeared towards the edges */
+      o += tint * (b * .28 + flash * exp(-L * 3.2)); gl_FragColor = vec4(o, 1.0); }` };
+function updateWarp() {
+  const S = ctx.fall && ctx.fall.phase ? ctx.fall : null; warp.enabled = !!S; if (!S) return; const U = warp.uniforms, q = S.shock || 0;
+  U.as.value = ctx.camera.aspect; U.r.value = q * 1.25; U.k.value = q > 0 ? (1 - q) * (S.shockK || 1) * (ctx.calm ? .4 : 1) : 0; U.flash.value = q > 0 ? Math.max(0, 1 - q * 5) * .32 * (S.shockK || 1) : 0; if (S.shockC) U.tint.value.set(S.shockC);
+  const p = q > 0 && S.shockP ? _a.copy(S.shockP) : (v => _a.set(v.x, v.y + v.H * .5, v.z))(ctx.sim.f(S.victim)); p.project(ctx.camera); if (p.z < 1) U.c.value.set(Math.max(-.2, Math.min(1.2, p.x * .5 + .5)), Math.max(-.2, Math.min(1.2, p.y * .5 + .5)));
+  U.zoom.value = ctx.calm ? 0 : S.phase === 'pov' ? .13 * Math.max(0, 1 - S.t * 2.2) + .03 : S.phase === 'arrive' ? (S.t < .2 ? .03 : S.t > .57 && S.t < .77 ? .07 : 0) : 0;
+}
 let ctx = null;
 
 function ensureRenderer(root) {
@@ -405,6 +423,7 @@ function start(cfg) {
   composer.addPass(new RenderPass(scene, camera));
   bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .82);
   composer.addPass(bloom);
+  warp = new ShaderPass(WARP); warp.enabled = false; composer.addPass(warp);
   composer.addPass(new OutputPass());
   // v1.29.0 graphics presets. The pick is remembered on the config: a Restart used to come back with the automatic step-down off
   cfg.qualityPick = cfg.qualityPick ?? (cfg.quality || 'auto'); cfg.autoPerf = !pinPerfTier(cfg.qualityPick);
@@ -1050,7 +1069,7 @@ function handleEvents(evs) {
       // v1.30 ring outs
       case 'ringOut': hud.speed.classList.add('on'); setTimeout(() => ctx && !ctx.fall && ctx.hud.speed.classList.remove('on'), 420); audio.play('whoosh', 1, .8); fx.ring(new THREE.Vector3(e.x, Math.max(.4, e.y + .6), e.z), '#ffffff', 2.2, .3); if (e.lose) ctx.camShot = { type: 'ringout', side: e.s, t: 0, dur: 2 }; else hud.say('OUT OF THE RING!', false, 50); break;
       case 'ringBump': fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), '#b48aff', 1); audio.play('heavy', .6, 1.2); break;
-      case 'ringLand': { const q = new THREE.Vector3(e.x, e.y + .05, e.z); fx.dust(q, 2); fx.ring(q.clone(), '#e8d8c0', 2.6, .35, new THREE.Vector3(0, 1, 0)); ctx.camShake = Math.max(ctx.camShake, .22); audio.play('heavy', .9, .85); audio.play('land', 1, .9); break; }
+      case 'ringLand': { const q = new THREE.Vector3(e.x, e.y + .05, e.z); fx.dust(q, 2); fx.ring(q.clone(), '#e8d8c0', 2.6, .35, new THREE.Vector3(0, 1, 0)); ctx.camShake = Math.max(ctx.camShake, .34); (ctx.cineSnd || (ctx.cineSnd = new CineSound(audio))).hit('slam', .6); audio.play('heavy', .9, .85); audio.play('land', 1, .9); break; }
       case 'ringBack': fx.dust(new THREE.Vector3(e.x, e.y + .05, e.z), 1); audio.play('jump', .8, 1); break;
       case 'wall': if (tryStageBreak('side', e)) break; if (ctx.destruction) { ctx.destruction.knockInto(e.x, e.z, 1.5); ctx.destruction.crack(e.x * .97, e.z * .97, .8); } fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
@@ -1692,7 +1711,7 @@ function updateGhosts(dt) {
 
 // Facial expression from fight state (expression sheets: neutral, determination, anger, shout, exertion, pain, surprise, worry, smile, confidence)
 function exprFor(f, mv, fs) {
-  { const q = cineOf(f); if (q === 'panic') return 'surprise'; if (q === 'blown' || q === 'splat' || q === 'crash' || q === 'held') return 'pain'; if (q === 'grab') return 'exertion'; }
+  { const q = cineOf(f); if (q === 'panic') return 'surprise'; if (q === 'blown' || q === 'splat' || q === 'crash' || q === 'held') return 'pain'; if (q === 'grab') return f.grabT > 1 ? 'shout' : 'anger'; }
   switch (f.state) {
     case 'ko': case 'down': return f.hp <= 0 ? 'ko' : 'pain';
     case 'victory': return 'smile';
@@ -2307,7 +2326,7 @@ function updateCamera(dt) {
   // v1.29.0 Light Judgment is nine times his height: step back and look up while it hangs there, then return
   const huge = sim.projectiles.some(p => p.size > 3) || [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.orb?.overhead && f.mf > 8);
   const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity');
-  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = 38 + 20 * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
+  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : 38 + 20 * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
   if (wideK > .01) { target.x += px * 7.5 * wideK; target.z += pz * 7.5 * wideK; target.y += .8 * wideK; look.y += 3.4 * wideK; }
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); if (ctx.detail && ctx.detail.fit) ctx.detail.fit(); }
   const shot = ctx.camShot;
@@ -2396,9 +2415,9 @@ function updateCamera(dt) {
     } else if (shot.type === 'ringout') {   // v1.30 beside the edge: the side of the stone, the drop and the body all in one picture
       const f = sim.f(shot.side), d = Math.hypot(f.x, f.z) || 1, ox = f.x / d, oz = f.z / d, w = camera.aspect < 1 ? 1.5 : 1;
       let tx = -oz, tz = ox; if (tx * (ctx.camPos.x - mid.x) + tz * (ctx.camPos.z - mid.z) < 0) { tx = -tx; tz = -tz; }
-      const ex = ox * (d - .9), ez = oz * (d - .9);
-      if (sim.ring && sim.ring.far - sim.ring.r < 3) { target.set(ex + tx * 3.9 * w - ox * 1.1, 2.05 + u * .3, ez + tz * 3.9 * w - oz * 1.1); look.set(ex + ox * .5, Math.min(.5, f.y * .75), ez + oz * .5); k = .16; }   // a barrier close behind the ring: look over the edge from above
-      else { target.set(ex + tx * 5.4 * w + ox * 1.6, .75 + u * .3, ez + tz * 5.4 * w + oz * 1.6); look.set(ex, Math.min(.6, f.y * .6 + .25), ez); k = .16; }
+      const ex = ox * (d - .9), ez = oz * (d - .9); ctx.root.classList.toggle('cw3d-thrown', shot.t < shot.dur - .25 && sim.phase !== 'fight');   // nothing over the body while it falls
+      if (sim.ring && sim.ring.far - sim.ring.r < 3) { target.set(ex + tx * 4.5 * w - ox * .8, 1.75 + Math.max(0, f.y) * .35, ez + tz * 4.5 * w - oz * .8); look.set(f.x * .97, f.y * .92 + (f.ro && f.ro.phase === 'fall' ? .75 : .35), f.z * .97); k = .3; }   // a barrier close behind the ring: look over the edge from above
+      else { target.set(ex + tx * 5.4 * w + ox * 1.6, .75 + u * .3, ez + tz * 5.4 * w + oz * 1.6); look.set(ex + (f.x - ex) * .7, f.y * .85 + (f.ro && f.ro.phase === 'fall' ? .7 : .3), ez + (f.z - ez) * .7); k = .3; }
     } else if (shot.type === 'ko') {
       const f = sim.f(shot.side);
       const ang = u * 1.6;
@@ -2423,7 +2442,8 @@ function updateCamera(dt) {
     if (ctx.camNudge && ctx.camNudge.t < .5) { const n = ctx.camNudge; n.t += dt; const k = Math.exp(-n.t * 10) * (1 - Math.exp(-n.t * 80)); camera.position.x += n.x * k; camera.position.z += n.z * k; }
     ctx.camShake = Math.max(0, ctx.camShake - dt * .6);
   }
-  camera.lookAt(ctx.camLook);
+  camera.lookAt(ctx.camLook); if (ctx.camRoll && ctx.fall) camera.rotateZ(ctx.camRoll * (ctx.calm ? .3 : 1)); else ctx.camRoll = 0;
+  if (!(ctx.fall && ctx.fall.phase) && !(ctx.camShot && ctx.camShot.type === 'ringout') && ctx.root.classList.contains('cw3d-thrown')) ctx.root.classList.remove('cw3d-thrown');
   // shadow camera follows action
   const key = ctx.stage.key; key.position.set(mid.x + 6, 12, mid.z + 8); key.target.position.set(mid.x, 0, mid.z);
 }
@@ -2467,7 +2487,7 @@ function render(dt) {
     renderer.toneMappingExposure = 1.05 - .14 * (1 - gs); }
   updateJumbotron(dt);
   renderer.info.autoReset = false; renderer.info.reset();   // v1.28.17 count the whole frame (scene + bloom passes), not just the last pass
-  const gq = gpuTimerBegin(); composer.render(dt); gpuTimerEnd(gq);
+  updateWarp(); const gq = gpuTimerBegin(); composer.render(dt); gpuTimerEnd(gq);
   if (ctx.pm) { const ri = renderer.info.render; (ctx.pm.dr || (ctx.pm.dr = [])).push(ri.calls); (ctx.pm.tr || (ctx.pm.tr = [])).push(ri.triangles); if (ctx.pm.dr.length > 20000) { ctx.pm.dr.splice(0, 10000); ctx.pm.tr.splice(0, 10000); } }
 }
 

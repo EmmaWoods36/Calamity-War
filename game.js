@@ -660,6 +660,14 @@
     } catch (_) {}
   }
 
+  // v1.30.1 the fight engine asks for quiet before a big hit: the music drops to `level`, then comes back after `ms`
+  let duckT = 0, duckBack = 0;
+  window.addEventListener('cw-duck', e => {
+    const a = currentMusic, d = e.detail || {}; if (!a) return; const full = audioVolume(currentMusicKey === 'battle' ? 0.42 : 0.34);
+    clearTimeout(duckT); clearInterval(duckBack); a.volume = Math.max(0, Math.min(1, full * (d.level ?? .3)));
+    duckT = setTimeout(() => { duckBack = setInterval(() => { if (currentMusic !== a || a.volume >= full - .02) { clearInterval(duckBack); if (currentMusic === a) a.volume = full; return; } a.volume = Math.min(1, a.volume + full * .08); }, 40); }, d.ms || 600);
+  });
+
   function refreshAudioVolumes() {
     if (window.CalamityMusicEngine) {
       window.CalamityMusicEngine.setVolume(audioVolume(0.5));

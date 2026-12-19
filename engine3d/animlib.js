@@ -145,7 +145,7 @@ function roll(b, axisChild, p, q, want) {
   if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
   b.quaternion.copy(_q3.invert().multiply(_q2));
 }
-const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.15, 1.35, 1.1, .5, .6], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], claw: [.6, .9, .9, .3, .5] };
+const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.15, 1.35, 1.1, .5, .6], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], spread: [-.06, .04, .02, -.05, 0], claw: [.6, .9, .9, .3, .5] };
 
 // target-side data, computed once per model (palm side, finger chains)
 function prep(model) {
@@ -178,6 +178,10 @@ function curlFingers(T, s, kind) {
       _q1.setFromAxisAngle(axis, ang); b.getWorldQuaternion(_q2).premultiply(_q1);
       if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
       b.quaternion.copy(_q3.invert().multiply(_q2));
+      if (kind === 'spread' && i === 1) {   // v1.30.1 fingers splayed: each one fans away from the middle, in the plane of the palm
+        const fan = { Index: .22, Middle: .04, Ring: -.16, Pinky: -.36, Thumb: .35 }[f] || 0, side = ix.getWorldPosition(V()).sub(pk.getWorldPosition(_v1)).normalize(), ax = V().crossVectors(dir, side).normalize();
+        _q1.setFromAxisAngle(ax, fan); b.getWorldQuaternion(_q2).premultiply(_q1); if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity(); b.quaternion.copy(_q3.invert().multiply(_q2));
+      }
     }
   });
 }
@@ -476,7 +480,8 @@ export class AnimGraph {
     const rg = this.model.userData.rig; if (this.armed && !(rg && rg.grip && rg.grip.drawn && !(rg.bladeExt > .3))) return 'grip';   // retractable blades in: real fists
     if (state === 'attack') { const a = f.moves?.[f.move]?.anim || ''; return /blast|beam|install|charge|parry|lotus/.test(a) ? 'open' : /grab|throw/.test(a) ? 'claw' : 'fist'; }
     if (/guard|crouch_guard|charge/.test(state)) return 'fist';
-    if (/hit|launched|thrown|down|ko|panic|blown|held/.test(state)) return 'open'; if (state === 'grab') return 'claw';
+    if (state === 'blown') return 'spread';
+    if (/hit|launched|thrown|down|ko|panic|blown|held/.test(state)) return 'open'; if (state === 'grab') return f.grabT > 1.62 ? 'spread' : 'claw';
     return 'relaxed';
   }
   // per render frame, after the procedural rig has been posed for this frame

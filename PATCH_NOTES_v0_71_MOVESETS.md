@@ -1,9 +1,12 @@
 # Calamity War v1.30.1 — Thrown for real, and new hair (test branch)
 
-- Going through a wall is now a throw: a visible grab and release, then the thrower's own point of view.
-- The thrown fighter flies in a seated straddle (legs straight in a wide V, each arm along its own leg), face and chest to the camera. Player 1 goes up and to the right, Player 2 up and to the left, and the same flight carries on into the next arena.
-- The grab follows the fighter's own moves: Rai shoots a double-leg, Goro uses his Bear Hug, Mammon his Chimera Crush, everyone else the standard collar grab.
-- The health bars step aside during the throw so the face is never covered.
+- Going through a wall is now the signature throw. They struggle in the clinch, trade blows, and the thrower breaks their guard, rips them off their feet, swings them round and hurls them. The heavies crush, hoist and throw overhand.
+- The grab follows the fighter's own moves: Rai shoots a double-leg, Goro uses his Bear Hug, Mammon his Chimera Crush, everyone else the standard collar grab with a headbutt.
+- The thrower's own eyes: a wide, tilted lens with their hands still reaching. Player 1 flies up and to the right, Player 2 up and to the left. The legs snap open into the airborne straddle and the arms flail.
+- They burst through a shockwave that bends the picture, with leaves, debris and a flash, into the next arena: slow motion at the top, then a violent drop, an impact freeze, a crater and a long skid.
+- New sound: launch boom, rushing wind, silence on the way down, then a bass-heavy slam. The fight music dips around it.
+- Hair, coats, headbands and weapons react to the throw. The health bars step aside so the face is never covered.
+- Ring outs: the camera now stays on the falling fighter in both tournament arenas, with a heavier landing.
 - Landings (after a throw and after a ring out): back first, one bounce, a slide, then sprawled, instead of folding up.
 - New hair and bandana models for 37 characters and forms. `?locs=0` shows the previous hair, `?locs=1` goes back.
 
