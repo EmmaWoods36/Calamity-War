@@ -364,6 +364,8 @@ export class AnimGraph {
   clipFor(state, f) {
     if (!this.set) return null;
     const mv = state === 'attack' ? f.move : null;
+    const as = f.assault;   // v1.29.0 Tag Assault: each hit plays its own strike while he runs round the target
+    if (as && f.state === 'rushing') { let id = this.set['anim:' + as.anim]; if (Array.isArray(id)) id = id[as.n % id.length]; const C = id && LIB.man.clips[id], rec = C && LIB.src.get(C.src), clip = rec && clipOf(rec, C); if (clip) { let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); } return { C, clip, sr, assault: as }; } }
     // styled grabs (knee, coil, slams, air) keep their own hand-keyed motion; the library throw is the standard one
     // styled throws: a set may give the style its own clip (throw_takedown / thrown_takedown); otherwise hand-keyed
     const gst = state === 'throw' ? f.grab && f.grab.style : state === 'thrown' ? f.thrownStyle : null, styled = gst && this.set[state + '_' + gst];
@@ -447,6 +449,7 @@ export class AnimGraph {
   }
   clipTime(state, f, c, dt) {
     const d = c.clip.duration;
+    if (c.assault) { const tc = Math.min(d, (c.C.keys && c.C.keys.contact) ?? d * .42); return Math.max(0, tc - .16 + .2 * c.assault.k); }
     if (state === 'attack' && f.moves) {
       const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
       const [s, a, r] = fs, mf = f.mf || 0, k = c.C.keys || {};
@@ -496,9 +499,9 @@ export class AnimGraph {
       this.rate *= Math.min(1.9, Math.max(.45, this.walkRate)) / (c.C.speed || 1);
     }
     const plant = !NO_STRIDE && this.set && this.set._stride && this.set._stride[state];   // v1.28 planted compact footwork (below)
-    const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : '') + '|' + (c ? c.C.clip : 'rig');
+    const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : f.assault ? 'tag' + f.assault.n : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
-      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = FADE[state] ?? .12; }
+      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = f.assault ? .045 : FADE[state] ?? .12; }
       if (!this.key || state !== this.key.split('|')[0]) this.clock = 0;
       this.key = key;
     }
@@ -513,6 +516,10 @@ export class AnimGraph {
     const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
     if (this.fade < 1 && this.from) { this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
     // the form's body layer eases in and out so a stance change never snaps
+    // v1.29.0 (Amber: "why is Rai sinking into the ground while he's charging?"): the next crossfade starts from the pose
+    // BEFORE the form layer. It used to start from the finished pose, so a form's crouch was added again on every state change;
+    // Rai's stacked up until he was through the floor when the game flipped between charge and stand every frame.
+    const layered = opts.surge > 0 || opts.powerUp > 0; if (!layered) copyPose(P, this.cur);
     const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
     this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);
     if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
@@ -527,8 +534,13 @@ export class AnimGraph {
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
-    copyPose(P, this.cur);
+    if (layered) copyPose(P, this.cur);
     applyDirPose(this.model, P, followWeapons);
+    // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
+    if (state === 'charge') { const G = this.model.userData.glb, J = G && G.T && G.T.J;
+      if (J && J.ftL && J.ftR) { if (G.sole === undefined) { const q = new THREE.Vector3(); for (const [b, r] of G.rest) b.quaternion.copy(r); const y = G.holder.position.y; G.holder.position.y = 0; this.model.updateMatrixWorld(true); const my = this.model.getWorldPosition(q).y; G.sole = Math.min(J.ftL.getWorldPosition(q).y, J.ftR.getWorldPosition(q).y) - my; G.holder.position.y = y; applyDirPose(this.model, P, followWeapons); }
+        const my = this.model.getWorldPosition(_lh.a).y, low = Math.min(J.ftL.getWorldPosition(_lh.b).y, J.ftR.getWorldPosition(_lh.b).y) - my, sc = this.model.getWorldScale(_lh.a).y || 1;
+        if (low < G.sole) { G.holder.position.y += (G.sole - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip)/.test(state)) levelHeadWorld(this.model);
     return !!c;

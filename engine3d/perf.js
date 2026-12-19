@@ -16,7 +16,10 @@ import * as THREE from 'three';
 // (the Dance Studio uses the sports tier)
 const KEY = 'cw.perfTier';
 export const TIERS = ['ultra', 'high', 'medium', 'low', 'potato'];
-const RANGE = { fight: [0, 2], sports: [2, 4] };
+// v1.29.0 (Aaron's battle notes, 2026-12-18): fights may go down to 'low' when a machine can't hold medium (his 2015 MacBook
+// Pro). Settings > Graphics 'Low' was clamped to medium in fights before, and it switched the automatic step-down off.
+const RANGE = { fight: [0, 3], sports: [2, 4] };
+export const PRESET = { low: 3, medium: 2, high: 0 };
 const tiers = {}; let gpu = '', sniffed = null;
 
 function sniffGPU() {
@@ -37,13 +40,26 @@ export function perfTier(mode = 'fight') {
   if (tiers[mode] != null) return tiers[mode];
   let saved = null; try { saved = localStorage.getItem(KEY + '.' + mode); } catch (e) {}
   const g = sniffGPU(); gpu = g.name;
-  const start = mode === 'fight' ? Math.min(g.start, 1) : g.start;
+  const start = mode === 'fight' ? Math.min(g.start, 2) : g.start;   // integrated graphics and phones start at medium instead of high
   return (tiers[mode] = clampTo(mode, saved != null && saved !== '' && !isNaN(+saved) ? +saved : start));
 }
 export function setPerfTier(t, save = true, mode = 'fight') { tiers[mode] = clampTo(mode, t | 0); if (save) try { localStorage.setItem(KEY + '.' + mode, String(tiers[mode])); } catch (e) {} return tiers[mode]; }
+// a picked preset holds for the match and is never saved over the automatic tier; null goes back to automatic
+export function pinPerfTier(quality, mode = 'fight') { if (PRESET[quality] != null) { tiers[mode] = PRESET[quality]; return true; } delete tiers[mode]; perfTier(mode); return false; }
 export function resetPerfTier() { try { Object.keys(RANGE).forEach(m => localStorage.removeItem(KEY + '.' + m)); localStorage.removeItem(KEY); } catch (e) {} Object.keys(tiers).forEach(k => delete tiers[k]); return perfTier(); }
 export function gpuName() { sniffGPU(); return sniffed.name; }
-export function pixelRatioFor(t = perfTier()) { return Math.min(window.devicePixelRatio || 1, [1.75, 1.25, 1, .85, .7][t]); }
+// w, h (CSS pixels) are optional: with them the drawn pixel count is capped too, so a big or 4K window can't quadruple the work,
+// and a phone (few CSS pixels, dense screen) isn't drawn blurrier than it needs to be
+const BUDGET = [3.2e6, 2.1e6, 1.3e6, .8e6, .5e6];
+export function pixelRatioFor(t = perfTier(), w = 0, h = 0) {
+  const area = w * h, small = area > 0 && area < 5e5;
+  let pr = Math.min(window.devicePixelRatio || 1, (small ? [2, 1.6, 1.3, 1, .85] : area > 0 ? [1.75, 1.25, 1, .75, .6] : [1.75, 1.25, 1, .85, .7])[t]);
+  if (area > 0) pr = Math.min(pr, Math.sqrt(BUDGET[t] / area));
+  return pr;
+}
+// effects budget: looks only. density thins loose sparks / dust / motes (never the shot, beam, slash or blast itself);
+// flash / follow are how many moving lights every surface has to be lit by; bloomHalf draws the glow at half size
+export const fxFor = (t = perfTier()) => ({ density: [1, 1, .75, .45, .35][t], flash: [4, 4, 3, 1, 1][t], follow: [4, 4, 2, 1, 1][t], bloomHalf: t >= 2 });
 export function shadowsFor(t = perfTier()) { return { on: t < 4, soft: t < 2, size: [2048, 2048, 1024, 512, 512][t] }; }
 export const bloomFor = (t = perfTier()) => t < 3;
 export const kitQualityFor = (t = perfTier()) => t >= 4 ? 'low' : t >= 3 ? 'medium' : 'high';

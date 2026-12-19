@@ -84,7 +84,7 @@ let UID = 1;
 // ---------------------------------------------------------------------------
 export class Fighter {
   constructor(id, side, slot, stats) {
-    const L = lookFor(id);
+    const L = lookFor(id); this.sex = L.sex;
     this.id = id; this.side = side; this.slot = slot; this.look = L;
     this.arch = L.arch; this.H = L.h / 100; this.aura = L.aura;
     this.name = stats.name || id.toUpperCase();
@@ -326,7 +326,8 @@ export class Sim {
     db.fear = Math.max(0, db.fear - .12); db.gaze = Math.max(0, db.gaze - .2); db.corruption = Math.max(0, db.corruption - .08); db.pressure = Math.max(0, db.pressure - .15);
     for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify']) if (db[k] > 0) db[k]--;
     if (db.poison > 0 && f.hp > 1) f.hp = Math.max(1, f.hp - f.maxHp * .0006);
-    if (db.gaze >= 100 && db.petrify <= 0 && f.state !== 'ko') {
+    if (db.gaze >= 99.5 && db.petrify <= 0 && f.state !== 'ko') {
+      // (v1.29.0: the meter tops out at 100 and loses .2 just above, so waiting for a full 100 meant nobody ever turned to glass)
       db.gaze = 0; db.petrify = 70; f.state = 'hit'; f.hitstun = 70; f.t = 0; f.move = null; f.vx = f.vz = 0;
       this.emit({ t: 'petrify', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z });
     }
@@ -395,6 +396,8 @@ export class Sim {
     if (!apply) return;
     const db = def.db;
     for (const [k, v] of Object.entries(apply)) {
+      // Glass Stare turns men to glass; women are untouched (Aaron: "male targets caught by her gaze")
+      if (k === 'gaze' && def.sex === 'f') { if (this.frame - (this.noGaze || -999) > 240) { this.noGaze = this.frame; this.emit({ t: 'announce', text: 'GLASS STARE ONLY WORKS ON MEN', quiet: true }); } continue; }
       if (k === 'gaze') db.gaze = Math.min(100, db.gaze + v * (att.M?.gazeMul || 1) * (att.transformT ? (att.tf?.gazeMul || 1) : 1) * mul);
       else if (k === 'fear' || k === 'corruption' || k === 'pressure') db[k] = Math.min(100, db[k] + v * mul);
       else if (k === 'slow') { db.slow = Math.max(db.slow, v); db.slowStr = Math.min(db.slowStr, clamp(.55 / (att.M?.slowMul || 1), .25, .8)); }
@@ -619,7 +622,8 @@ export class Sim {
       faceOpp();
       if (f.buf.light > 0 && f.ki >= MOVE_FD.shot.cost) { f.buf.light = 0; f.charging = false; return this.startMove(f, 'kaniShot'); }
       if (f.buf.heavy > 0) { f.buf.heavy = 0; f.charging = false; return this.startMove(f, 'blast'); }
-      if (!inp.charge || f.ki >= f.maxKi || (f.db.suppress > 0 && f.kekku.size)) { f.state = 'stand'; f.t = 0; f.charging = false; }
+      // v1.29.0 holding charge on a full bar keeps the power-up stance (it used to flip charge / stand every frame)
+      if (!inp.charge || (f.db.suppress > 0 && f.kekku.size)) { f.state = 'stand'; f.t = 0; f.charging = false; }
       else { f.ki = Math.min(f.maxKi, f.ki + .75); f.charging = true; if (f.t % 20 === 1) this.emit({ t: 'charge', s: f.side }); }
       this.physics(f, false, 20); return;
     }
@@ -675,7 +679,7 @@ export class Sim {
     if (f.buf.special > 0) { f.buf.special = 0; return this.trySpecial(f, inp); }
     if (use('light')) return this.startMove(f, this.normalFor(f, 'light', inp));
     if (use('heavy')) return this.startMove(f, this.normalFor(f, 'heavy', inp));
-    if (inp.charge && !inp.guard) { f.state = 'charge'; f.t = 0; return; }
+    if (inp.charge && !inp.guard && !(f.db.suppress > 0 && f.kekku.size)) { f.state = 'charge'; f.t = 0; return; }
     if (use('dash')) { f.state = 'dash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (use('backdash')) { f.state = 'backdash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (f.buf.side > 0 && inp.side) { f.buf.side = 0; f.state = 'side'; f.t = 0; f.sideDir = inp.side; this.evaded(f); return; }
@@ -779,6 +783,8 @@ export class Sim {
     if (f.mf === s) this.activate(f, o, m);
     if (f.volley && f.volley.left > 0 && (f.mf - s) % f.volley.every === 0 && f.mf > s) { this.fireProjectile(f, o, m); f.volley.left--; }
     if (m.beam) this.updateBeamMove(f, o, m);
+    if (m.burst && f.mf >= s) this.updateBurst(f, o, m, s, a);
+    if (m.blade && f.mf > s && f.mf <= s + a && f.buffs.some(b => b.def && b.def.cutShots)) this.deflectProjectiles(f, 1.9);   // Spirit-Blade cuts shots
     if (m.gaze && f.mf > s && f.mf <= s + a) {
       const g = this.geom(f, o);
       if (g.along > 0 && g.dist < m.gaze.range && g.lat < 1.2) { this.applyDebuffs(f, o, { gaze: m.gaze.perFrame }); if (f.mf % 6 === 0) this.emit({ t: 'gazeTick', a: f.side, x: o.x, y: o.y + o.H * .8, z: o.z }); }
@@ -833,6 +839,7 @@ export class Sim {
   activate(f, o, m) {
     const M = f.M || this.mods(f);
     const tk = (m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1);
+    if (m.orb) this.spawnOrb(f, o, m);
     if (m.proj) { this.fireProjectile(f, o, m); if (m.volley) f.volley = { left: m.volley.count - 1, every: m.volley.every }; }
     if (m.install === 'mimicry') this.doMimicry(f, o, m);
     if (m.install === 'facsimile') this.doFacsimile(f, o, m);
@@ -850,7 +857,7 @@ export class Sim {
       if (def) this.addBuff(f, def, m.buff === 'transform' || this.isKekkuMove(f, f.move));
       if (nx) this.emit({ t: 'transform', s: f.side, id: nx.id, label: nx.label, overflow: nx.overflow || null });
     }
-    if (m.heal) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * m.heal); f.redHp = Math.max(f.redHp, f.hp); this.emit({ t: 'heal', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z }); }
+    if (m.heal) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * m.heal); f.redHp = Math.max(f.redHp, f.hp); this.emit({ t: 'heal', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z, fx: m.healFx }); }
     if (m.teamHeal) for (const t of this.sides[f.side].team) if (t !== f && t.hp > 0) t.hp = Math.min(t.maxHp, t.hp + t.maxHp * m.teamHeal);
     if (m.revive) for (const t of this.sides[f.side].team) if (t !== f && t.hp <= 0) { t.hp = t.maxHp * m.revive; t.dead = false; this.emit({ t: 'announce', text: `${t.name} RISES AGAIN` }); }
     if (m.cleanse) { f.db = newDb(); this.emit({ t: 'cleanse', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z }); }
@@ -1013,6 +1020,51 @@ export class Sim {
     return { along: dx * fx + dz * fz, lat: Math.abs(dx * fz - dz * fx), fx, fz, dist: Math.hypot(dx, dz) };
   }
   // Returns 'hit' | 'block' | 'armor' | 'counter' | null
+  // ================================================================ v1.29.0 bursts, giant orbs, wards (kits.js BURST / ORB / WARD)
+  updateBurst(f, o, m, s, a) {
+    const B = m.burst, k = f.mf - s;
+    if (k === 0) {
+      f.burstAt = { x: f.x + Math.sin(f.yaw) * B.ahead, y: B.ground ? .3 : f.y + f.H * .6, z: f.z + Math.cos(f.yaw) * B.ahead };
+      this.emit({ t: 'burst', s: f.side, ...f.burstAt, r: B.radius, color: B.color, dur: a, ground: !!B.ground, big: B.radius > 2.4 });
+    }
+    if (k < 1 || k > a || !f.burstAt) return;
+    const c = f.burstAt, r = B.radius * Math.min(1, k / (a * .6));
+    for (const p of this.projectiles) if (p.side !== f.side && !p.orb && Math.hypot(p.x - c.x, p.z - c.z) < r) p.dead = true;
+    if (B.overwhelm && this.beams[o.side]) { this.beams[o.side] = null; this.emit({ t: 'clash', x: c.x, y: c.y, z: c.z, color: B.color }); }
+    const d = Math.hypot(o.x - c.x, o.z - c.z);
+    if (!f.hitDone && d < r + o.radius && o.y < c.y + B.radius) {
+      const ox = o.x - f.x, oz = o.z - f.z, od = Math.hypot(ox, oz) || 1;
+      const res = this.resolveHit(f, o, Object.assign({}, m, { dmg: B.dmg, eff: B.eff, push: 4, h: 'mid', hs: 28, bs: 20, ki: 0, anim: 'burst', style: B.color === '#3a9aff' ? 'explosive' : 'burst' }), null, true, { x: ox / od, z: oz / od });
+      if (res) f.hitDone = true;
+    }
+    if (k === a && m.exhaust) { f.ki = 0; f.db.slow = Math.max(f.db.slow, m.exhaust); f.db.slowStr = .6; this.emit({ t: 'announce', text: 'EXHAUSTED', s: f.side, quiet: true }); }
+  }
+  spawnOrb(f, o, m) {
+    const O = m.orb, R = O.heights ? O.heights * f.H / 2 : O.radius, up = !!O.overhead;
+    const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), y = up ? R + f.H + 1.2 : Math.max(R * .8, f.H * .6);
+    this.projectiles.push({ id: UID++, side: f.side, orb: true, x: f.x + fx * (up ? 0 : R + .5), y, z: f.z + fz * (up ? 0 : R + .5), vx: fx * O.speed, vy: 0, vz: fz * O.speed, size: R, hitR: O.hitR, dmg: O.dmg, color: O.color, style: O.kind, speed: O.speed, overhead: up, life: 170, pow: 2.6 });
+    this.emit({ t: 'orb', s: f.side, kind: O.kind, r: R, x: f.x, y, z: f.z });
+  }
+  // true when the sphere is spent
+  updateOrb(p) {
+    const f = this.f(p.side), o = this.f(1 - p.side);
+    for (const q of this.projectiles) if (q !== p && q.orb && q.side !== p.side && !q.dead && Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < (p.size + q.size) * 1.08) {
+      p.dead = q.dead = true; this.emit({ t: 'orbClash', x: (p.x * q.size + q.x * p.size) / (p.size + q.size), y: Math.min(p.y, q.y) + .4, z: (p.z * q.size + q.z * p.size) / (p.size + q.size), a: p.color, b: q.color }); return true;
+    }
+    const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 1;
+    if (p.overhead) {   // drifts over the target, then comes down on the spot; the spot stops following once it starts to fall
+      if (!p.fall) { const st = Math.min(d, p.speed * DT); p.x += dx / d * st; p.z += dz / d * st; if (d < .4 || p.life < 110) p.fall = true; }
+      else p.y -= 9 * DT;
+      p.vx = p.vz = 0;
+    } else { p.x += p.vx * DT; p.z += p.vz * DT; }
+    p.life--;
+    const landed = p.overhead ? p.y <= p.size : d < p.hitR;
+    if (landed) {
+      if (d < p.hitR + o.radius) this.resolveHit(f, o, { dmg: p.dmg, h: 'mid', eff: 'blow', push: 6, hs: 34, bs: 26, pow: p.pow, ki: 0, cost: 25, anim: 'burst', style: p.style === 'voidCalamity' ? 'void' : 'kani' }, null, true, { x: dx / d, z: dz / d });
+      this.emit({ t: 'orbLand', x: p.x, y: p.overhead ? .3 : p.y, z: p.z, r: p.size, color: p.color, kind: p.style }); return true;
+    }
+    return p.life <= 0 || Math.hypot(p.x, p.z) > 26;
+  }
   resolveHit(f, o, m, g, isProj, projDir, opts = {}) {
     if (o.state === 'ko' || o.state === 'out' || o.state === 'getup' || o.state === 'thrown' || o.state === 'vanishRec') return null;
     if (o.inv > 0) { if (o.kit?.passive?.counterData && !opts.scripted) this.evaded(o); return null; }
@@ -1024,6 +1076,18 @@ export class Sim {
     const dirX = projDir ? projDir.x : gx, dirZ = projDir ? projDir.z : gz;
     if (!isProj) f.hitDone = true;
     const OM = o.M || this.mods(o), FM = f.M || this.mods(f);
+    // ---- v1.29.0 wards and hidden palm blocks: absorbed, no damage, the move carries on
+    if (!opts.scripted && o.state === 'attack' && m.h !== 'throw') {
+      const om = o.moves[o.move], S0 = o.fs ? o.fs[0] : 0, A0 = o.fs ? o.fs[1] : 0;
+      const ward = om?.ward && o.mf >= S0 && o.mf <= S0 + A0 ? om.ward : om?.palmBlock && o.mf <= S0 ? { kind: 'palms', color: '#ff7ac8', push: 1.5 } : null;
+      if (ward) {
+        this.emit({ t: 'ward', s: o.side, kind: ward.kind, color: ward.color, x: o.x - dirX * .7, y: o.y + o.H * .6, z: o.z - dirZ * .7, dx: dirX, dz: dirZ });
+        const gk = o.kit?.gauge; if (gk?.onCounter && ward.kind !== 'palms') this.addGauge(o, gk.onCounter * .5);
+        if (!isProj && !f.airborne) { f.vx = -dirX * ward.push; f.vz = -dirZ * ward.push; if (ward.kind !== 'palms') { f.state = 'hit'; f.hitstun = 16; f.t = 0; f.move = null; f.hitHeight = 'mid'; } }
+        this.hitstop = Math.max(this.hitstop, 4);
+        return 'ward';
+      }
+    }
     // ---- counter stances
     if (!opts.scripted && o.state === 'attack' && !o.counterFired) {
       const om = o.moves[o.move];
@@ -1084,6 +1148,7 @@ export class Sim {
     const scale = m.noScale ? 1 : Math.max(opts.scripted ? .6 : .3, 1 - (opts.scripted ? .05 : .085) * f.combo);
     let dmg = (m.dmg || 0) * f.powr * FM.powr * scale * (counter ? 1.25 : 1) * (o.state === 'down' ? .5 : 1) * (opts.useMul || f.useMul || 1);
     if (m.blade) dmg *= FM.bladeDmg;
+    if (m.kani && f.kit?.overflowNotKani && f.transformT && f.tf) dmg /= Math.max(1.15, f.tf.powr || 1);   // v1.29.0 Rai: Overflow lifts everything except his Kani
     if (isProj || m.push || m.crush) dmg *= FM.kaniDmg * (f.transformT ? (f.tf?.kaniDmg || 1) : 1);
     if (f.kit?.passive?.lowHpTarget && o.hp / o.maxHp < f.kit.passive.lowHpTarget.below) dmg *= f.kit.passive.lowHpTarget.dmg;
     if (m.markBonus && o.db.mark > 0) dmg *= 1.25;
@@ -1180,16 +1245,21 @@ export class Sim {
     }
     const above = f.y > 1.5 && m && m.aboveFirst;
     for (const k of kinds) {
+      if (k.from) {   // v1.29.0 telekinesis: an object already lying around, not something thrown from his hand
+        const M = f.M || this.mods(f), tk = m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1, dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1, up = k.from === 'above';
+        this.projectiles.push({ id: UID++, side: f.side, x: up ? o.x : o.x + dx / d * 2.6, y: up ? o.y + 5.2 : o.y + o.H * .5, z: up ? o.z : o.z + dz / d * 2.6, vx: up ? 0 : -dx / d * k.speed, vy: up ? -k.speed : 0, vz: up ? 0 : -dz / d * k.speed, size: k.size, dmg: Math.round(k.dmg * tk), eff: k.eff, h: k.h, life: up ? 60 : 34, color: k.color, style: k.style, fall: up, pow: 1.3 });
+        continue;
+      }
       const yaw = f.yaw + (k.spread || 0);
       let dx = Math.sin(yaw), dz = Math.cos(yaw), dy = 0;
       if (above) { const tx = o.x - f.x, ty = (o.y + o.H * .5) - f.y, tz = o.z - f.z, d = Math.hypot(tx, ty, tz) || 1; dx = tx / d; dy = ty / d; dz = tz / d; }
       const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
-      this.projectiles.push({ id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
+      this.projectiles.push({ id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
     }
-    if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && m.quiet) });
+    if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && (m.quiet || m.sliceFx || m.fingertip)) });
   }
   deflectProjectiles(f, radius, reflect = false) {
-    for (const p of this.projectiles) if (p.side !== f.side && !p.dead && Math.hypot(p.x - f.x, p.z - f.z) < radius) {
+    for (const p of this.projectiles) if (p.side !== f.side && !p.orb && !p.dead && Math.hypot(p.x - f.x, p.z - f.z) < radius) {
       if (reflect && p.style !== 'meteor') this.reflectProjectile(f, p); else { p.dead = true; this.emit({ t: 'deflect', s: f.side, x: p.x, y: p.y, z: p.z }); }
     }
   }
@@ -1206,16 +1276,18 @@ export class Sim {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
       if (p.delay > 0) { p.delay--; continue; }
+      if (p.orb) { if (p.dead || this.updateOrb(p)) { p.dead = true; this.emit({ t: 'projEnd', id: p.id, orb: true, x: p.x, y: p.y, z: p.z }); this.projectiles.splice(this.projectiles.indexOf(p), 1); i = Math.min(i, this.projectiles.length); } continue; }
       const o = this.f(1 - p.side), f = this.f(p.side);
       if (p.home && o.state !== 'out') {
         const tx = o.x - p.x, tz = o.z - p.z, d = Math.hypot(tx, tz) || 1; const sp = Math.hypot(p.vx, p.vz);
         p.vx += (tx / d * sp - p.vx) * .02 * p.home; p.vz += (tz / d * sp - p.vz) * .02 * p.home;
       }
       p.x += p.vx * DT; p.y += p.vy * DT; p.z += p.vz * DT; p.life--;
-      let dead = p.life <= 0 || Math.hypot(p.x, p.z) > 30 || (p.style === 'meteor' && p.y <= 0);
+      let dead = p.life <= 0 || Math.hypot(p.x, p.z) > 30 || ((p.style === 'meteor' || p.fall) && p.y <= 0)
+        || (p.style === 'fire' && this.zones.some(z => z.effect === 'airless' && z.side !== p.side && Math.hypot(p.x - z.x, p.z - z.z) < z.r));   // Fukai: a flame with no air goes out
       if (o.M?.deflect && Math.hypot(p.x - o.x, p.z - o.z) < 1.4) { dead = true; this.emit({ t: 'deflect', s: o.side, x: p.x, y: p.y, z: p.z }); }
       for (const w of this.walls) if (w.side !== p.side) { const rx = p.x - w.x, rz = p.z - w.z; const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx); if (Math.abs(along) < .3 + p.size && lat < w.w / 2) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } }
-      for (const q of this.projectiles) if (q !== p && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {
+      for (const q of this.projectiles) if (q !== p && !q.orb && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {
         q.dead = true; dead = true; this.emit({ t: 'clash', x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2, color: p.color });
       }
       if (!dead && !p.dead) {
@@ -1225,7 +1297,7 @@ export class Sim {
         if (touching && o.state === 'stand' && o.guarding && o.frame - (o.guardStart ?? -99) <= MOVE_FD.deflect.window && p.style !== 'meteor') { this.reflectProjectile(o, p); continue; }
         if (touching) {
           const sp = Math.hypot(p.vx, p.vz) || 1;
-          const m = { dmg: p.dmg, h: p.h, eff: p.eff, push: 2.5, hs: 22, bs: 14, pow: p.pow, ki: 5, anim: 'blast', apply: p.apply, shadow: p.shadow, style: p.style };
+          const m = { dmg: p.dmg, h: p.h, eff: p.eff, push: 2.5, hs: 22, bs: 14, pow: p.pow, ki: 5, kani: p.kani, anim: 'blast', apply: p.apply, shadow: p.shadow, style: p.style };
           const dir = sp > .5 ? { x: p.vx / sp, z: p.vz / sp } : { x: Math.sin(f.yaw), z: Math.cos(f.yaw) };
           const res = this.resolveHit(f, o, m, null, true, dir);
           if (res) { if (p.pierce) p.hitOnce = true; else dead = true; }
@@ -1260,6 +1332,7 @@ export class Sim {
       if (z.effect === 'heal' && inside(owner) && owner.hp > 0) owner.hp = Math.min(owner.maxHp, owner.hp + owner.maxHp * .0008 * z.strength);
       if (opp.state !== 'out' && inside(opp)) {
         if (z.effect === 'slow') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength / (owner.M?.slowMul || 1)); }
+        if (z.effect === 'airless') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength); if (opp.state === 'charge') { opp.state = 'stand'; opp.t = 0; opp.charging = false; } }
         if (z.effect === 'poison') opp.db.poison = Math.max(opp.db.poison, 30);
         if (z.effect === 'link') opp.db.link = Math.max(opp.db.link, 60);
         if (z.effect === 'pull') { const d = Math.hypot(opp.x - z.x, opp.z - z.z) || 1; opp.x -= (opp.x - z.x) / d * z.strength * DT; opp.z -= (opp.z - z.z) / d * z.strength * DT; }
@@ -1311,11 +1384,14 @@ export class Sim {
     if (!b) return;
     if (f.mf > fs0 && f.mf <= fs0 + fs1) {
       b.len = Math.min(b.maxLen, b.len + 2.2);
-      if (cfg.cancelProj) for (const p of this.projectiles) if (p.side !== s) { const rx = p.x - b.x, rz = p.z - b.z; const al = rx * b.dx + rz * b.dz, lt = Math.abs(rx * b.dz - rz * b.dx); if (al > 0 && al < b.len && lt < b.w + p.size) p.dead = true; }
+      if (cfg.cancelProj) for (const p of this.projectiles) if (p.side !== s && !p.orb) { const rx = p.x - b.x, rz = p.z - b.z; const al = rx * b.dx + rz * b.dz, lt = Math.abs(rx * b.dz - rz * b.dx); if (al > 0 && al < b.len && lt < b.w + p.size) p.dead = true; }
       if ((f.mf - fs0) % (cfg.every || 5) === 0) {
         const dx = o.x - b.x, dz = o.z - b.z; const along = dx * b.dx + dz * b.dz, lat = Math.abs(dx * b.dz - dz * b.dx);
         if (along > 0 && along < b.len + o.radius && lat < b.w + o.radius && o.y < b.y + 1.2) {
           const last = f.mf + (cfg.every || 5) > fs0 + fs1 && cfg.final !== false;
+          // v1.29.0 a Concentrate being charged holds the beam off at the fingertip (AkiRa vs. Awar's Vengeance Cannon)
+          const om = o.state === 'attack' ? o.moves[o.move] : null;
+          if (om?.burst?.overwhelm && o.mf <= (o.fs ? o.fs[0] : om.s)) { b.len = Math.min(b.len, Math.max(.5, along - .6)); return; }
           const mm = { dmg: (cfg.dmg || m.dmg) * (f.god ? 1.15 : 1), h: 'mid', eff: last ? 'blow' : 'none', push: last ? 5 : .8, hs: 24, bs: 18, pow: last ? 2.2 : 1.1, ki: 0, cost: m.cost || 25, anim: 'beam', noScale: true, noStop: !last };
           this.resolveHit(f, o, mm, null, true, { x: b.dx, z: b.dz });
           b.hits++;
@@ -1395,8 +1471,20 @@ export class Sim {
     const sc = f.rushScript || DEFAULT_RUSH;
     if (sc.swarm) return this.updateSwarm(f, o, sc);
     f.rushT++;
+    // v1.29.0 Tag Assault: the target is held where it stands and he runs round it, a real path step by step (no vanishing)
+    const A = sc.assault, hits = sc.hits * sc.every;
+    if (A) {
+      if (f.rushT === 1) { f.hold = { x: o.x, z: o.z }; f.rushA0 = Math.atan2(f.x - o.x, f.z - o.z); f.rushAng = f.rushA0; }
+      const n = Math.min(A.length - 1, Math.floor((f.rushT - 1) / sc.every)), ph = ((f.rushT - 1) % sc.every + 1) / sc.every;
+      const at = i => f.rushA0 + (i < 0 ? 0 : A[i][3]), from = at(n - 1), to = at(n), e = f.rushT > hits ? 1 : Math.min(1, ph / .7);
+      f.rushAng = from + (to - from) * e;
+      const r = f.radius + o.radius + .22 + Math.sin(e * Math.PI) * .5;
+      o.x = f.hold.x; o.z = f.hold.z; o.y = Math.max(0, o.y * .8);
+      f.x = o.x + Math.sin(f.rushAng) * r; f.z = o.z + Math.cos(f.rushAng) * r; f.yaw = Math.atan2(o.x - f.x, o.z - f.z); this.clampArena(f);
+      f.assault = { anim: A[n][0], n, k: f.rushT > hits ? 1 : ph };
+    }
     const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
-    if (!sc.ranged) { // hold victim in front of the attacker
+    if (!sc.ranged && !A) { // hold victim in front of the attacker
       o.x = f.x + fx * (f.radius + o.radius + .25); o.z = f.z + fz * (f.radius + o.radius + .25);
       o.y = sc.aerial ? Math.min(2.4, o.y + .06) : Math.max(0, o.y * .8);
       if (sc.aerial) f.y = Math.max(f.y, o.y - .1);
@@ -1414,6 +1502,7 @@ export class Sim {
       const hitN = f.rushT / sc.every;
       const style = sc.style === 'elements' ? ['fire', 'water', 'earth', 'wind'][(hitN - 1) % 4] : sc.style;
       const m = { dmg: sc.dmg, h: 'mid', eff: 'none', push: 0, hs: 30, bs: 10, pow: 1.0, ki: 3, anim: 'rush', blade: !!sc.blade, limb: sc.kicks && hitN % 3 === 0 ? 'ftR' : (hitN % 2 ? 'handL' : 'handR'), noStop: !!sc.cinematic && hitN % 3 !== 0 };
+      if (A) { const h = A[(hitN - 1) % A.length]; m.limb = h[1]; m.h = h[2]; m.noStop = hitN % 4 !== 0; }
       this.resolveHit(f, o, m, this.geom(f, o), true, { x: Math.sin(f.yaw), z: Math.cos(f.yaw) }, { scripted: true, style, unblockable: true, shadow: sc.style === 'shadow' });
     }
     const finAt = end + (sc.cinematic ? 12 : 8);
@@ -1423,7 +1512,7 @@ export class Sim {
       const m = { dmg: fin.dmg, h: 'mid', eff: fin.eff, push: 5, hs: 30, bs: 10, pow: fin.pow, ki: 4, anim: fin.anim || 'power', blade: !!fin.blade, limb: 'handR', qahr: !!fin.qahr };
       o.state = 'hit';
       this.resolveHit(f, o, m, this.geom(f, o), true, { x: Math.sin(f.yaw), z: Math.cos(f.yaw) }, { scripted: true, unblockable: true, style: sc.style, qahr: !!fin.qahr });
-      f.chaseWin = 40;
+      f.chaseWin = 40; f.assault = null;
       this.emit({ t: 'finisher', s: f.side, style: sc.finisher || 'explosion', x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura });
     }
     if (f.rushT >= finAt + 12) { f.state = f.y > .05 ? 'air' : 'stand'; f.t = 0; f.rushT = 0; f.rushScript = null; f.move = null; }
@@ -1625,7 +1714,7 @@ export class Sim {
     return {
       fr: this.frame, ph: this.phase, pt: this.phaseT, tm: this.timer === Infinity ? -1 : this.timer, rd: this.round, hs: this.hitstop, sm: this.slowmo, sf: this.superFreeze || 0, so: this.superOwner,
       sd: this.sides.map(sd => ({ a: sd.active, w: sd.wins, t: sd.team.map(f => [R(f.x), R(f.y), R(f.z), R(f.yaw), f.state, f.move, f.mf, f.t, Math.round(f.hp), Math.round(f.redHp), R(f.ki), f.combo, f.comboDmg, f.comboShow, f.crouch ? 1 : 0, f.guarding ? 1 : 0, R(f.walkPhase), f.walk, f.charging ? 1 : 0, f.flash, f.hitHeight || '', f.inv, f.rushT, f.throwT, R(f.vy), f.hover || 0,
-        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks, swarm: f.rushScript.swarm } : null, f.injury, f.clones,
+        f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks, swarm: f.rushScript.swarm, assault: f.rushScript.assault, every: f.rushScript.every, hits: f.rushScript.hits } : null, f.injury, f.clones,
         [f.gliding ? 1 : 0, f.jumpKind, f.rollKind, f.vanished ? 1 : 0, f.rollDir ? R(f.rollDir.x) : 0, f.rollDir ? R(f.rollDir.z) : 0, f.glideT]]) })),
       pj: this.projectiles.map(p => [p.id, R(p.x), R(p.y), R(p.z), p.size, p.color, p.style || '', R(p.vx), R(p.vz), p.delay || 0]),
       bm: this.beams.map(b => b && [R(b.x), R(b.y), R(b.z), R(b.dx), R(b.dz), R(b.len), b.w, b.color]),

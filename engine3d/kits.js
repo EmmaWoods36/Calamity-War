@@ -37,6 +37,13 @@ const B = (label, cost, level, def, extra = {}) => ({ label, anim: 'install', s:
 const TF = (label) => ({ label, anim: 'transform', s: 66, a: 1, r: 14, cost: 100, super: 2, buff: 'transform', inv: [1, 72], earn: 40 });
 const C = (label, trigger, strike, extra = {}) => ({ label, anim: 'parry', s: 2, a: 22, r: 14, cost: 10, counter: { from: 2, to: 24, trigger, strike }, ...extra });
 const M = (label, mobility, extra = {}) => ({ label, anim: 'step', s: 2, a: 10, r: 6, cost: 10, mobility, ...extra });
+// v1.29.0 building blocks for Aaron's Battle Development Reference (2026-12-18), run by sim.js:
+// BURST  a Kani blast that swells out from a point (Bakuhatsu: Concentrate, Bakuhatsu: Infinite, Vulcan Strike)
+// ORB    a giant sphere that travels and can collide with another giant sphere (Void Calamity, Light Judgment)
+// WARD   a barrier that absorbs everything while it is up (Durga's Grace, Salon's hair shield)
+const BURST = (label, anim, cost, s, a, r, dmg, burst, extra = {}) => ({ label, anim, s, a, r, cost, pow: 2, kani: true, burst: { dmg, eff: 'blow', color: '#3a9aff', ...burst }, ...extra });
+const ORB = (label, anim, s, a, r, orb, extra = {}) => ({ label, anim, s, a, r, pow: 2.4, orb, ...extra });
+const WARD = (label, s, a, r, ward, extra = {}) => ({ label, anim: 'parry', s, a, r, cost: 15, ward, ...extra });
 const G = (label, dmg, extra = {}) => ({ label, anim:'grab', s:6, a:4, r:30, cost:25, dmg:0, reach:1.2, h:'throw', pow:1.7, ...extra, grab:{ dmg, ...(extra.grab || {}) } });
 
 // Kani profile (1–10). Used for Qahr contests. Lore: Akila has the highest Kani output in the series;
@@ -53,9 +60,10 @@ export const KITS = {
     kekku: ['mimicry', 'darkImpulse', 'darkFang', 'overflow2'],
     style: 'Balanced Rushdown', identity: 'Learns your techniques',
     throwStyle: 'takedown',   // fights MMA (Amber, 2026-12-11): his throw is a double-leg takedown
-    specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry' },
-    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', transform: 'darkImpulse', ult: 'overflow2' },
+    specials: { neutral: 'bakuhatsu', back: 'risingBakuhatsu', down: 'risingBakuhatsu', dp: 'risingBakuhatsu', guard: 'hyperAwareness', fwd: 'mimicry', qcf: 'bakuhatsuConcentrate', charge: 'bakuhatsuConcentrate' },
+    supers: { l1: 'bakuhatsuInfinite', l2: 'darkFang', l3: 'voidCalamity', transform: 'darkImpulse', ult: 'overflow2' },
     gauge: { kind: 'mimic', label: 'MIMICRY' },
+    overflowNotKani: true,   // Aaron: "Overflow Levels 1-2 amplify abilities other than Kani; do not treat Overflow as a Kani boost"
     // v1.28 (Amber / Aaron's pages, Ch.34-37): Rai carries a katana at the hip and fights with it - drawn only for sword
     // moves, back in the sheath for his MMA. Katana Draw (down-forward + K) chains into a return cut on J.
     normals: { qcfHeavy: 'katanaDraw' },
@@ -74,12 +82,19 @@ export const KITS = {
     moves: {
       katanaDraw: S('Katana Draw', 'slash2', 6, 4, 18, 82, 1.45, { hs: 26, push: 3, eff: 'stagger', blade: true, limb: 'blade', pow: 1.35, chain: { light: 'returnCut' } }),
       returnCut: S('Return Cut', 'slash', 4, 4, 16, 60, 1.4, { hs: 24, push: 4, blade: true, limb: 'blade', pow: 1.2 }),
-      bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#ff9a3a')], { s: 11 }),
-      risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
+      // Aaron: blue Kani gathered at the fingertips, then an explosion (it was an orange fireball)
+      bakuhatsu: P('Bakuhatsu', 'blast', [K(.2, 17, 70, 'explosive', '#3a9aff')], { s: 11, fingertip: '#3a9aff', kani: true }),
+      // a focused point at one fingertip, then one big explosion. Charge time and reach are placeholders: Aaron hasn't set them
+      bakuhatsuConcentrate: BURST('Bakuhatsu: Concentrate', 'fingertip', 50, 30, 10, 26, 150, { radius: 2.7, ahead: 2.1, overwhelm: true }, { fingertip: '#3a9aff', super: 1 }),
+      // "a large sphere of void energy"; meets Light Judgment head-on (sim.js updateOrb)
+      voidCalamity: ORB('Void Calamity', 'blast', 46, 6, 34, { kind: 'voidCalamity', radius: 1.7, speed: 8.5, dmg: 265, hitR: 1.5, color: '#6a2aff' }, { cost: 100, super: 2 }),
+      risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, kani: true, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
       hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),
       awarenessStrike: S('Hyper Awareness', 'power', 2, 5, 16, 95, 1.45, { push: 5, eff: 'blow', track: true, pow: 1.6, vfx: 'explode' }),
       mimicry: { label: 'Mimicry', anim: 'install', s: 10, a: 2, r: 14, cost: 25, install: 'mimicry' },
-      bakuhatsuInfinite: R('Bakuhatsu Infinite', 'rush', 50, 1, SCRIPT(5, 6, 26, 'explosive', { dmg: 95, blade: true, anim: 'slash' }, 'explosion')),
+      // a blue eruption in every direction that fills the space around him so it can't miss (it can be blocked), and costs him:
+      // his Kani empties and he is left slow ("leaves Rai severely exhausted")
+      bakuhatsuInfinite: BURST('Bakuhatsu: Infinite', 'install', 50, 24, 16, 44, 200, { radius: 9, ahead: 0 }, { super: 1, fingertip: '#3a9aff', exhaust: 210 }),
       darkFang: R('Dark Fang', 'slash', 75, 2, SCRIPT(8, 4, 22, 'dark', { dmg: 120, blade: true, anim: 'slash2' }, 'void', { blade: true }), { blade: true, limb: 'blade', step: 11 }),
       darkImpulse: TF('Overflow'),   // Level 1 first, Level 2 (Dark Impulse) from inside Level 1
       overflow2: R('Overflow Level 2', 'power', 100, 3, CINE(10, 5, 30, 'void', 170, 'void', { blade: true, teleport: true }), { overflow: true })
@@ -111,8 +126,10 @@ export const KITS = {
     supers: { l1: 'vulcanBarrage', l2: 'predatorsHunt', ult: 'twinFang' },
     gauge: { kind: 'pressure', label: 'PRESSURE', color: '#5aa8ff', onHit: 12, decayAfter: 180, decay: .25 },
     moves: {
-      bathynomus: S('Bathynomus Slice', 'spinSlash', 8, 18, 16, 28, 1.3, { cost: 25, track: true, blade: true, limb: 'blade', multihit: { every: 6, count: 3 }, spin: 1, gaugeBoost: 'pressure' }),
-      vulcanStrike: S('Vulcan Strike', 'slash2', 7, 10, 18, 85, 1.25, { cost: 25, push: 3, eff: 'stagger', step: 12, blade: true, limb: 'blade', pow: 1.4, gaugeBoost: 'pressure' }),
+      // rapid separate slices, each letting go a beam of light (beam colour and count to be confirmed on Aaron's panels)
+      bathynomus: P('Bathynomous Slice', 'slash', [K(.2, 22, 25, 'slash', '#4aa4ff', { eff: 'none' })], { s: 8, a: 20, r: 15, blade: true, limb: 'blade', volley: { every: 6, count: 4 }, sliceFx: true, gaugeBoost: 'pressure' }),
+      // bright green explosive Kani: the blade comes down and the ground around it erupts
+      vulcanStrike: BURST('Vulcan Strike', 'overhead', 25, 12, 8, 20, 92, { radius: 2.0, ahead: 1.0, color: '#14e044', eff: 'stagger', ground: true }, { step: 11, blade: true, limb: 'blade', fingertip: '#14e044', tipAt: 'blade', armor: 1, pow: 1.5, gaugeBoost: 'pressure' }),
       capoeira: S('Capoeira Kick', 'capoeira', 6, 8, 24, 80, 1.15, { cost: 25, hs: 30, eff: 'launch', limb: 'ftR', pow: 1.4, inv: [1, 6] }),
       cancel: { label: 'Cancel', anim: 'install', s: 8, a: 2, r: 16, cost: 25, install: 'cancel', cooldown: 1200, radius: 3.4, dur: 360 },
       vulcanBarrage: R('Vulcan Barrage', 'rush', 50, 1, SCRIPT(7, 4, 20, 'slash', { dmg: 85, blade: true, anim: 'slash' }, 'cross', { blade: true }), { blade: true, limb: 'blade', step: 13 }),
@@ -122,14 +139,20 @@ export const KITS = {
   },
   // =================================================================== SHANTI (hands & feet)
   shanti: {
+    kekku: ['salonStrike', 'salonBind', 'salonShield'],   // Salon (her hair) is her Kekku; Durga's techniques are Kani
     style: 'Control / Counter-Attacker', identity: 'Defends against your techniques',
-    specials: { neutral: 'durgasBreath', guard: 'durgasGrace', down: 'lotusSweep', fwd: 'sacredStep', back: 'sacredStepBack' },
+    specials: { neutral: 'durgasBreath', guard: 'durgasGrace', down: 'lotusSweep', fwd: 'sacredStep', back: 'sacredStepBack', up: 'salonStrike', qcf: 'salonBind', qcb: 'salonShield' },
     supers: { l1: 'durgasJudgment', l2: 'divineGrace', ult: 'durgasFinal' },
     gauge: { kind: 'discipline', label: 'DISCIPLINE', color: '#ff5ab4', onCounter: 34, onPerfect: 15 },
     moves: {
-      durgasBreath: P("Durga's Breath", 'blast', [K(.34, 12, 92, 'kani', '#ff3aa5')], { s: 13, pow: 1.3, gaugeBoost: 'discipline' }),
-      durgasGrace: C("Durga's Grace", 'hit', 'graceStrike', { gaugeOnCounter: 'discipline' }),
-      graceStrike: S("Durga's Grace", 'roundhouse', 2, 5, 18, 95, 1.5, { push: 5, eff: 'blow', track: true, limb: 'ftR', pow: 1.6 }),
+      // the preparation is hidden inside defensive palm blocks (they really block), then pink-to-purple energy is let go
+      durgasBreath: P("Durga's Breath", 'palms', [K(.46, 13, 98, 'breath', '#ff3aa5')], { s: 19, pow: 1.4, palmBlock: true, gaugeBoost: 'discipline' }),
+      // a large purple barrier: nothing gets through while it stands, and whoever is pressed against it is pushed off
+      durgasGrace: WARD("Durga's Grace", 4, 42, 14, { kind: 'grace', color: '#9a3aff', push: 6 }),
+      // Salon: her own hair strikes, holds and hardens. First versions - the exact shapes aren't confirmed yet
+      salonStrike: S('Salon: Hair Strike', 'blast', 10, 6, 20, 74, 2.9, { cost: 25, narrow: true, push: 3, eff: 'stagger', limb: null, hair: 'strike' }),
+      salonBind: S('Salon: Hair Bind', 'blast', 13, 5, 22, 22, 3.1, { cost: 25, narrow: true, push: -1.2, hs: 52, eff: 'none', limb: null, hair: 'bind', apply: { slow: 60 } }),
+      salonShield: WARD('Salon: Hair Shield', 3, 34, 14, { kind: 'hair', color: '#d8dde6', push: 2 }, { hair: 'shield' }),
       lotusSweep: S('Lotus Sweep', 'lotus', 9, 14, 20, 45, 1.5, { cost: 25, push: 4.5, eff: 'stagger', track: true, limb: 'ftR', multihit: { every: 7, count: 2 }, spin: 1 }),
       sacredStep: M('Sacred Step', { speed: 9, dir: 1, inv: [1, 10] }, { gaugeBoost: 'discipline', a: 12 }),
       sacredStepBack: M('Sacred Step', { speed: 9, dir: -1, inv: [1, 10] }, { gaugeBoost: 'discipline', a: 12 }),
@@ -163,7 +186,7 @@ export const KITS = {
     style: 'Rushdown / Telekinetic Brawler', identity: 'More dangerous when cornered',
     specials: { neutral: 'crossFang', fwd: 'tkPull', qcf: 'tkPull', back: 'tkPush', qcb: 'tkPush', down: 'gravitySlam', up: 'bladeOrbit', du: 'bladeOrbit', dp: 'tkCrush', guard: 'huntingGround' },
     normals: { fwdLight: 'twinFangD', dpLight: 'risingPredator' },
-    supers: { l1: 'esplanadeRush', l2: 'darkPredator', transform: 'darkEsplanade', ult: 'esplanadeUlt' },
+    supers: { l1: 'tagAssault', l2: 'darkPredator', transform: 'darkEsplanade', ult: 'esplanadeUlt' },
     gauge: { kind: 'instinct', label: 'PREDATOR INSTINCT' },
     passive: { lowHp: { below: .3, spd: 1.18, startup: -1 } }, dashMul: 1.3,
     transform: { overflow: 'natural', id: 'darkEsplanade', label: 'OVERFLOW LEVEL 2: DARK ESPLANADE', dur: 780, spd: 1.3, tkBoost: 1.6, visual: { skin: '#141018', eyes: '#c070ff', vapor: '#1a0828', aura: '#7c39ff', floatHair: true, field: '#9a5aff' } },
@@ -171,16 +194,22 @@ export const KITS = {
       twinFangD: S('Twin Fang', 'slash', 5, 4, 12, 34, 1.25, { hs: 20, push: 1, blade: true, limb: 'blade', pow: .9, multihit: { every: 5, count: 2 }, chain: { light: 'jab', heavy: 'launcher' } }),
       risingPredator: S('Rising Predator', 'uppercut', 5, 8, 24, 90, 1.2, { hs: 30, eff: 'launch', blade: true, limb: 'blade', pow: 1.4, inv: [1, 8], rise: 6 }),
       crossFang: P('Cross Fang', 'slash2', [K(.36, 15, 85, 'cross', '#9a5aff')], { s: 11, blade: true }),
-      tkPull: { label: 'Telekinetic Pull', anim: 'install', s: 10, a: 4, r: 16, cost: 25, pull: { range: 7, speed: 10 }, tk: true },
-      tkPush: { label: 'Telekinetic Push', anim: 'blast', s: 8, a: 4, r: 18, cost: 25, push: { radius: 2.6, dmg: 60, eff: 'blow' }, pow: 1.3, tk: true },
-      gravitySlam: S('Gravity Slam', 'install', 12, 4, 22, 75, 3.2, { cost: 25, hs: 30, push: .4, eff: 'launch', track: true, pow: 1.3, tk: true, vfx: 'tk', limb: null }),
+      // Aaron: telekinesis moves objects, never people, and may expand, contract or combust them. Same inputs, same jobs:
+      // Pull drags rubble in from behind them (it knocks them toward him), Push hurls it, Slam drops it, Crush swells one and blows it up
+      tkPull: P('Telekinetic Pull', 'install', [K(.34, 17, 48, 'debris', '#9a5aff', { from: 'behind' })], { s: 10, a: 4, r: 16, tk: true }),
+      tkPush: P('Telekinetic Push', 'blast', [K(.4, 19, 66, 'debris', '#9a5aff', { eff: 'blow' })], { s: 9, a: 4, r: 18, pow: 1.3, tk: true }),
+      gravitySlam: P('Gravity Slam', 'install', [K(.55, 15, 78, 'debris', '#9a5aff', { eff: 'launch', h: 'over', from: 'above' })], { s: 10, a: 4, r: 20, pow: 1.4, tk: true }),
       bladeOrbit: { label: 'Blade Orbit', anim: 'install', s: 8, a: 2, r: 12, cost: 25, orbit: { dur: 300, dmg: 26, every: 18, radius: 1.3 } },
-      tkCrush: { label: 'Telekinetic Crush', anim: 'install', s: 28, a: 3, r: 18, cost: 25, crush: { range: 8, dmg: 135, eff: 'stagger' }, pow: 1.7, tk: true, vfx: 'tk' },
+      tkCrush: { label: 'Telekinetic Crush', anim: 'install', s: 28, a: 3, r: 18, cost: 25, crush: { range: 8, dmg: 135, eff: 'stagger' }, pow: 1.7, tk: true, vfx: 'combust' },
       huntingGround: { label: 'Hunting Ground', anim: 'install', s: 10, a: 2, r: 12, cost: 25, zone: { radius: 2.4, dur: 420, effect: 'slow', strength: .55, color: '#9a5aff', at: 'opponent' } },
-      esplanadeRush: R('Esplanade Rush', 'rush', 50, 1, SCRIPT(7, 5, 22, 'dark', { dmg: 95 }, 'tk', { blade: true, teleport: true, vanish: true }), { blade: true, limb: 'blade', step: 14 }),
+      // creator confirmed: so fast it looks like teleporting, but he really runs - face, back, shin, hamstring, from a new side
+      // every time. sim.js updateRush moves him around the target step by step; he never disappears.
+      tagAssault: R('Tag Assault', 'dash', 50, 1, SCRIPT(10, 6, 17, 'assault', { dmg: 95, anim: 'power' }, 'assault', { assault: [
+        ['cross', 'handR', 'high', .1], ['frontkick', 'ftR', 'mid', 2.9], ['sweep', 'ftR', 'low', 1.5], ['hook', 'handL', 'low', 3.5], ['hook', 'handL', 'high', -.9],
+        ['roundhouse', 'ftR', 'mid', -2.4], ['cross', 'handR', 'mid', 1.2], ['sweep', 'ftR', 'low', 2.7], ['uppercut', 'handR', 'high', .4], ['roundhouse', 'ftR', 'high', -1.6]] }), { step: 15 }),
       darkPredator: B('Dark Predator', 75, 2, { id: 'darkPredator', label: 'DARK PREDATOR', dur: 540, spd: 1.2, startup: -1, tkBoost: 1.3, visual: { field: '#7c39ff', debris: true } }),
       darkEsplanade: TF('Overflow: Dark Esplanade'),
-      esplanadeUlt: R('Overflow: Dark Esplanade', 'install', 100, 3, CINE(12, 4, 26, 'dark', 175, 'tk', { blade: true, teleport: true, debris: true }), { overflow: true, pull: { range: 12, speed: 14 }, reach: 2.5, track: true, step: 0 })
+      esplanadeUlt: R('Overflow: Dark Esplanade', 'install', 100, 3, CINE(12, 4, 26, 'dark', 175, 'tk', { blade: true, teleport: true, debris: true }), { overflow: true, reach: 2.5, track: true, step: 15 })
     }
   },
   // =================================================================== ROGER
@@ -227,19 +256,19 @@ export const KITS = {
     style: 'Hybrid Fighter / Energy Controller', identity: 'Turns you to glass',
     specials: { neutral: 'glassGaze', fwd: 'fracturePalm', qcf: 'meteorShower', down: 'meteorShower', charge: 'charmNebula', back: 'charmNebula', guard: 'crystalBurst', up: 'blackDust', dp: 'phantomStep', qcb: 'phantomStep' },
     supers: { l1: 'hallOfGlass', l2: 'oblivion', l3: 'failedExperiment', transform: 'semudaOverflow', ult: 'fallenStar' },
-    gauge: { kind: 'gaze', label: 'GLASS GAZE' },
+    gauge: { kind: 'gaze', label: 'GLASS STARE' },
     passive: { regen: { perSec: .0035, delay: 120 } },
     transform: { overflow: 'artificial', id: 'semudaOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, regenMul: 3, kaniDmg: 1.3, gazeMul: 1.5, visual: { marks: '#16051c', eyes: '#d080ff', vapor: '#140418', aura: '#b03aff', floatHair: true } },
     moves: {
-      glassGaze: { label: 'Glass Gaze', anim: 'install', s: 10, a: 16, r: 14, cost: 25, gaze: { range: 6, perFrame: 2.2 } },
+      glassGaze: { label: 'Glass Stare', anim: 'install', s: 10, a: 16, r: 14, cost: 25, gaze: { range: 6, perFrame: 2.2 } },
       fracturePalm: S('Fracture Palm', 'jab', 4, 3, 12, 45, 1.1, { hs: 18, push: 1, limb: 'handL', pow: 1.0, apply: { gaze: 22 } }),
-      meteorShower: P('Meteor Shower', 'install', [K(.18, 0, 20, 'meteor', '#c070ff', { eff: 'none', h: 'over' })], { s: 14, r: 18, meteor: { count: 9, spread: 2.4 } }),
-      charmNebula: { label: 'Charm Nebula', anim: 'beam', s: 26, a: 34, r: 22, cost: 25, beam: { len: 20, w: .55, dmg: 18, every: 5, color: '#b03aff' } },
-      blackDust: { label: 'Black Dust Regeneration', anim: 'charge', s: 10, a: 40, r: 10, cost: 50, heal: .16 },
+      meteorShower: P('Meteor Shower', 'install', [K(.24, 0, 20, 'meteor', '#b8a898', { eff: 'none', h: 'over' })], { s: 14, r: 18, meteor: { count: 9, spread: 2.4 } }),
+      charmNebula: { label: 'Charm Nebula Blast', anim: 'beam', s: 26, a: 34, r: 22, cost: 25, beam: { len: 20, w: .6, dmg: 18, every: 5, color: '#ff4ab8' } },   // pink (Aaron)
+      blackDust: { label: 'Black Dust Regeneration', anim: 'charge', s: 10, a: 40, r: 10, cost: 50, heal: .16, healFx: 'blackDust' },
       crystalBurst: { label: 'Crystal Burst', anim: 'charge', s: 5, a: 6, r: 20, cost: 25, push: { radius: 2.3, dmg: 55, eff: 'blow' }, inv: [1, 6], pow: 1.3, apply: { gaze: 15 }, vfx: 'glass' },
       phantomStep: M('Phantom Step', { speed: 0, teleport: 3.2, inv: [1, 10] }, { s: 3, a: 8 }),
       hallOfGlass: B('Hall of Glass', 50, 1, { id: 'hallOfGlass', label: 'HALL OF GLASS', dur: 720, gazeMul: 2, meteorBonus: 6, visual: { field: '#c8f0ff', glassFloor: true } }),
-      oblivion: { label: 'Charm Nebula: Oblivion', anim: 'beam', s: 44, a: 46, r: 26, cost: 75, super: 2, beam: { len: 26, w: 1.0, dmg: 34, every: 5, color: '#c040ff', cancelProj: true } },
+      oblivion: { label: 'Charm Nebula: Oblivion', anim: 'beam', s: 44, a: 46, r: 26, cost: 75, super: 2, beam: { len: 26, w: 1.0, dmg: 34, every: 5, color: '#ff4ab8', cancelProj: true } },
       failedExperiment: B('Failed Experiment', 100, 2, { id: 'failedExperiment', label: 'FAILED EXPERIMENT', dur: 720, powr: 1.45, noGuard: true, regenMul: 4, visual: { marks: '#16051c', eyes: '#e0a0ff', floatHair: true, aura: '#b03aff', vapor: '#140418' } }),
       semudaOverflow: TF('Artificial Overflow'),
       fallenStar: R('Overflow: Fallen Star', 'install', 100, 3, CINE(12, 4, 26, 'meteor', 180, 'nebula', { ranged: true }), { overflow: true, reach: 9, track: true, step: 0, crushHit: true })
@@ -328,7 +357,7 @@ export const KITS = {
     style: 'Adaptive Weapon Master', identity: 'Adapts to your techniques',
     specials: { neutral: 'eclipseShot', qcf: 'eclipseBarrage', qcb: 'executionRound', fwd: 'tyrantCutter', down: 'bladeAndBullet', dp: 'uprisingKick', back: 'uprisingKick', up: 'omegaLeap', guard: 'perfectResponse', charge: 'noKing' },
     normals: { fwdHeavy: 'kingsKnee' },
-    supers: { l1: 'rebellionsEdge', l2: 'eclipseRain', ult: 'rejectedProdigy' },
+    supers: { l1: 'rebellionsEdge', l2: 'eclipseRain', l3: 'vengeanceCannon', ult: 'rejectedProdigy' },
     gauge: { kind: 'counterData', label: 'COUNTER DATA', color: '#c41e30' },
     passive: { counterData: true }, dashMul: 1.25,
     moves: {
@@ -344,6 +373,7 @@ export const KITS = {
       responseStrike: S('Perfect Response', 'slash2', 1, 5, 14, 105, 1.6, { push: 5, eff: 'blow', blade: true, limb: 'blade', pow: 1.7, followShot: K(.1, 30, 40, 'bullet', '#ff3a4a') }),
       noKing: R('No King', 'slash', 25, 0, SCRIPT(1, 8, 50, 'slash', { dmg: 70, anim: 'cross' }, 'cross', { endBehind: true, teleport: true }), { s: 7, a: 12, r: 18, blade: true, limb: 'blade', step: 14 }),
       rebellionsEdge: R("Rebellion's Edge", 'slash', 50, 1, SCRIPT(7, 5, 24, 'slash', { dmg: 110, blade: true, anim: 'slash2' }, 'cross', { blade: true }), { blade: true, limb: 'blade' }),
+      vengeanceCannon: { label: 'Vengeance Cannon', anim: 'cross', s: 44, a: 46, r: 28, cost: 75, super: 2, gun: true, pow: 2, beam: { len: 26, w: 1.15, dmg: 27, every: 5, color: '#ff1414', cancelProj: true } },
       eclipseRain: P('Eclipse Rain', 'cross', [-.18, -.06, .06, .18].map(spread => K(.11, 28, 16, 'bullet', '#ff3a4a', { eff: 'none', spread })), { s: 12, a: 40, r: 20, cost: 75, super: 2, volley: { every: 4, count: 10 }, backstep: 6, gun: true }),
       rejectedProdigy: R('The Rejected Prodigy', 'slash', 100, 3, CINE(12, 4, 26, 'slash', 180, 'cross', { blade: true, kicks: true, teleport: true, gunFinish: true }), { blade: true, limb: 'blade', inv: [1, 52] })
     }
@@ -354,7 +384,7 @@ export const KITS = {
     style: 'MMA Prodigy / Pressure Fighter', identity: 'Never lets you use your techniques',
     specials: { neutral: 'bakuhatsuStrike', fwd: 'bakuhatsuRush', back: 'bakuhatsuUpper', dp: 'bakuhatsuUpper', down: 'bakuhatsuDrop', guard: 'interceptA', up: 'replaceStep', qcb: 'replaceStep', qcf: 'phantomPressure', du: 'clinchKnee', charge: 'blindSpot' },
     normals: { fwdLight: 'crossfire', fwdHeavy: 'liverShot', backLight: 'fingerJab' },
-    supers: { l1: 'bakuhatsuCombo', l2: 'replaceBarrage', l3: 'hyperAwarenessA', ult: 'hojukosFinest' },
+    supers: { l1: 'bakuhatsuCombo', l2: 'bakuhatsuConcentrateA', l3: 'hyperAwarenessA', ult: 'hojukosFinest' },
     gauge: { kind: 'clones', label: 'REPLACE CLONES', color: '#9fd4ff' },
     passive: { clones: 30 }, dashMul: 1.2,
     moves: {
@@ -376,6 +406,8 @@ export const KITS = {
       clinchKnee: G('Clinch Knee', 110, { grab: { style: 'knee' } }),
       blindSpot: S('Blind Spot', 'hook', 3, 4, 14, 80, 1.3, { cost: 25, push: 3, eff: 'stagger', flankFirst: true, pow: 1.4, clone: true }),
       bakuhatsuCombo: R('Bakuhatsu Combination', 'rush', 50, 1, SCRIPT(7, 5, 24, 'explosive', { dmg: 105, anim: 'uppercut' }, 'explosion', { kicks: true })),
+      // a tiny blue point at one fingertip that becomes an enormous explosion; it overwhelms Awar's Vengeance Cannon
+      bakuhatsuConcentrateA: BURST('Bakuhatsu: Concentrate', 'fingertip', 75, 34, 12, 28, 235, { radius: 4.2, ahead: 3.2, overwhelm: true }, { fingertip: '#3a9aff', super: 2 }),
       replaceBarrage: R('Replace Barrage', 'rush', 75, 2, SCRIPT(10, 4, 22, 'clone', { dmg: 110 }, 'explosion', { teleport: true, clones: true, kicks: true }), { clone: true }),
       hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),
       hojukosFinest: R("Hojuko's Finest", 'rush', 100, 3, CINE(10, 5, 28, 'clone', 180, 'explosion', { teleport: true, clones: true, kicks: true }), { inv: [1, 52] })
@@ -522,10 +554,10 @@ export const KITS = {
   },
   // =================================================================== MIWA
   miwa: {
-    kekku: ['windBlade', 'airSever', 'windStepM', 'crosswind', 'cycloneGuard', 'featherCutter', 'steelAndWind', 'windAndSteel', 'tempestFang', 'loyaltyWeapon', 'tempestDash'],
+    kekku: ['windBlade', 'airSever', 'windStepM', 'crosswind', 'cycloneGuard', 'featherCutter', 'steelAndWind', 'windAndSteel', 'tempestFang', 'loyaltyWeapon', 'tempestDash', 'fukai'],
     style: 'Technical Duelist / Wind Swordswoman', identity: 'Patiently creates openings',
-    specials: { neutral: 'windBlade', fwd: 'blueFang', back: 'tempestDash', down: 'airSever', dp: 'airSever', up: 'windStepM', guard: 'trueLoyalty', qcf: 'crosswind', qcb: 'cycloneGuard', charge: 'featherCutter', du: 'steelAndWind' },
-    supers: { l1: 'windAndSteel', l2: 'tempestFang', ult: 'loyaltyWeapon' },
+    specials: { neutral: 'windBlade', fwd: 'blueFang', back: 'tempestDash', down: 'airSever', dp: 'airSever', up: 'windStepM', guard: 'trueLoyalty', qcf: 'crosswind', qcb: 'cycloneGuard', charge: 'featherCutter', du: 'spiritBlade' },
+    supers: { l1: 'windAndSteel', l2: 'fukai', l3: 'tempestFang', ult: 'loyaltyWeapon' },
     gauge: { kind: 'focus', label: 'FOCUS', color: '#7ad8ff', onBlock: 12, onCounter: 30 },
     moves: {
       windBlade: P('Wind Blade', 'slash', [K(.3, 17, 78, 'wind', '#9affe0')], { s: 10, blade: true }),
@@ -538,9 +570,12 @@ export const KITS = {
       crosswind: P('Crosswind', 'slash2', [K(.26, 16, 50, 'wind', '#9affe0', { spread: -.22 }), K(.26, 16, 50, 'wind', '#9affe0', { spread: .22 })], { s: 11, blade: true }),
       cycloneGuard: S('Cyclone Guard', 'spinSlash', 6, 22, 14, 20, 1.3, { cost: 25, track: true, blade: true, limb: 'blade', multihit: { every: 7, count: 3 }, spin: 2, deflect: { radius: 2.4 } }),
       featherCutter: P('Feather Cutter', 'slash', [-.2, -.1, 0, .1, .2].map(spread => K(.14, 20, 18, 'wind', '#9affe0', { eff: 'none', spread })), { s: 9, blade: true }),
-      steelAndWind: B('Steel and Wind', 25, 0, { id: 'steelWind', label: 'STEEL AND WIND', dur: 480, windSlashes: true }),
+      // Kani focused into her sword: it bites harder and cuts shots out of the air. Glow colour is a neutral stand-in until confirmed
+      spiritBlade: B('Kani: Spirit-Blade Concealment', 25, 0, { id: 'spiritBlade', label: 'SPIRIT-BLADE', dur: 540, bladeDmg: 1.22, cutShots: true }),
+      // takes the air away around them: flames die out, they can't breathe or gather Kani, and she has time to strike
+      fukai: { label: 'F\u016bkai', anim: 'install', s: 14, a: 4, r: 16, cost: 75, super: 1, crush: { range: 10, dmg: 55, eff: 'none', stun: 46 }, zone: { radius: 3.2, dur: 270, effect: 'airless', strength: .6, color: '#cfeee6', at: 'opponent' }, pow: 1, vfx: 'fukai' },
       windAndSteel: R('Wind and Steel', 'slash', 50, 1, SCRIPT(6, 5, 24, 'wind', { dmg: 100, blade: true }, 'wind', { blade: true }), { blade: true, limb: 'blade' }),
-      tempestFang: R('Fuka: Tempest Fang', 'slash2', 75, 2, SCRIPT(9, 5, 22, 'wind', { dmg: 120, anim: 'cross', blade: true }, 'wind', { blade: true, ranged: true }), { blade: true, limb: 'blade', reach: 3, track: true }),
+      tempestFang: R('Tempest Fang', 'slash2', 75, 2, SCRIPT(9, 5, 22, 'wind', { dmg: 120, anim: 'cross', blade: true }, 'wind', { blade: true, ranged: true }), { blade: true, limb: 'blade', reach: 3, track: true }),
       loyaltyWeapon: { label: 'Loyalty Is A Weapon', anim: 'parry', s: 6, a: 40, r: 26, cost: 100, super: 3, counter: { from: 6, to: 46, trigger: 'any', fallback: true, script: CINE(12, 4, 24, 'wind', 185, 'wind', { blade: true, teleport: true, invisibleCuts: true }) } }
     }
   },
@@ -784,7 +819,7 @@ export const KITS = {
     kekku: ['lightningBolt', 'thunderclapPalm', 'risingThunder', 'groundCurrent', 'skyStrike', 'redirectLightning', 'chainLightning', 'lightningStep', 'overcharge', 'stormKicks', 'thousandVolts', 'lightJudgment', 'heavensWrath'],
     style: 'Lightning Martial Artist', identity: 'Strikes at the speed of lightning',
     specials: { neutral: 'lightningBolt', fwd: 'thunderclapPalm', back: 'risingThunder', dp: 'risingThunder', down: 'groundCurrent', up: 'skyStrike', guard: 'redirectLightning', qcf: 'chainLightning', qcb: 'lightningStep', charge: 'overcharge', du: 'stormKicks' },
-    normals: { fwdLight: 'flashJab' },
+    normals: { fwdLight: 'flashJab', qcfHeavy: 'splitBlade' },
     supers: { l1: 'thousandVolts', l2: 'lightJudgment', ult: 'heavensWrath' },
     gauge: { kind: 'static', label: 'STATIC CHARGE', color: '#9fd8ff', onHit: 9, onHurt: 3, decayAfter: 240, decay: .2 },
     moves: {
@@ -801,7 +836,10 @@ export const KITS = {
       overcharge: B('Overcharge', 25, 0, { id: 'overcharge', label: 'OVERCHARGE', dur: 420, kaniDmg: 1.3, spd: 1.1, visual: { aura: '#bfe6ff' } }),
       stormKicks: S('Storm Kicks', 'roundhouse', 7, 15, 18, 30, 1.25, { cost: 25, limb: 'ftR', multihit: { every: 5, count: 3 }, track: true, apply: { slow: 20 } }),
       thousandVolts: R('Thousand Volts', 'rush', 50, 1, SCRIPT(9, 4, 22, 'kani', { dmg: 100, anim: 'frontkick' }, 'explosion', { kicks: true }), { step: 13 }),
-      lightJudgment: { label: 'Light Judgment', anim: 'beam', s: 20, a: 40, r: 26, cost: 75, super: 2, beam: { len: 22, w: .45, dmg: 28, every: 4, color: '#3a9cff', cancelProj: true }, pow: 2 },
+      // his sword comes apart into several blades and throws them
+      splitBlade: P('Blade Separation', 'slash2', [-.24, -.12, 0, .12, .24].map(spread => K(.15, 23, 22, 'knife', '#e8eef8', { eff: 'none', spread })), { s: 12, r: 18, blade: true, limb: 'blade' }),
+      // an enormous sphere of light, nine times his height across (it was a thin beam)
+      lightJudgment: ORB('Light Judgment', 'overhead', 50, 8, 34, { kind: 'lightJudgment', heights: 9, speed: 11, dmg: 250, hitR: 4.4, color: '#fff2c0', overhead: true }, { cost: 75, super: 2 }),
       heavensWrath: R("Heaven's Wrath", 'rising', 100, 3, CINE(12, 4, 24, 'kani', 210, 'explosion', { teleport: true, kicks: true, aerial: true }), { reach: 9, track: true, step: 0, crushHit: true })
     }
   },

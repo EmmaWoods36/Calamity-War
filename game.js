@@ -1753,7 +1753,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.28.27';
+  const CW_BUILD = 'v1.29.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2435,7 +2435,7 @@
         ['VOLUME', [['range', 'gameVolumeSlider', 'Game Volume', 'gameVolumeReadout']]],
         ['SOUND', [['toggle', 'toggleMenuMute', 'Mute Menu Sounds'], ['toggle', 'toggleAnnouncerVoice', 'Announcer Voice']]] ] },
       { key: 'video', label: 'VIDEO', ico: '🖥', groups: [
-        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleBlood', 'Blood Effects'], ['toggle', 'toggleStageCrowd', 'Stadium Audience'], ['toggle', 'toggleUnlockAll', 'Unlock All Transformations (testing)']]],
+        ['GRAPHICS', [['toggle', 'toggle3DEngine', '3D Fight Engine'], ['select', 'graphicsQuality', 'Graphics Quality'], ['select', 'physicsLevel', 'Character Physics'], ['toggle', 'toggleCalmCamera', 'Gentle Camera (less shake and zoom)'], ['toggle', 'toggleBlood', 'Blood Effects'], ['toggle', 'toggleStageCrowd', 'Stadium Audience'], ['toggle', 'toggleUnlockAll', 'Unlock All Transformations (testing)']]],
         ['EXPERIMENTAL', [['toggle', 'toggle3DModels', 'Turnaround Models (Rai, Nico)']]] ] },
       { key: 'access', label: 'ACCESSIBILITY', ico: '♿', groups: [
         ['ASSISTS', [['toggle', 'toggleAssist', 'Story Assist Hints'], ['toggle', 'toggleDebug', 'Show Hitboxes']]] ] }
@@ -4325,6 +4325,10 @@
   try { const sc = localStorage.getItem('cw.stageCrowd'); if (sc !== null) state.settings.stageCrowd = sc === '1'; } catch (e) {}
   const toggleUnlockAll = document.getElementById('toggleUnlockAll');   // v1.28 testers: every transformation unlocked
   if (toggleUnlockAll) { toggleUnlockAll.checked = !!unlocks().all; toggleUnlockAll.addEventListener('change', e => { unlocks().all = e.target.checked; saveUnlocks(); }); }
+  // v1.29.0 for anyone the camera bothers: much less shake, no punch-in zooms, calmer jumps
+  const toggleCalmCamera = document.getElementById('toggleCalmCamera');
+  try { state.settings.calmCamera = localStorage.getItem('cw.calmCamera') === '1'; } catch (err) {}
+  if (toggleCalmCamera) { toggleCalmCamera.checked = !!state.settings.calmCamera; toggleCalmCamera.addEventListener('change', e => { state.settings.calmCamera = e.target.checked; try { localStorage.setItem('cw.calmCamera', e.target.checked ? '1' : '0'); } catch (err) {} }); }
   const toggleStageCrowd = document.getElementById('toggleStageCrowd');
   if (toggleStageCrowd) { toggleStageCrowd.checked = state.settings.stageCrowd !== false; toggleStageCrowd.addEventListener('change', e => { state.settings.stageCrowd = e.target.checked; try { localStorage.setItem('cw.stageCrowd', e.target.checked ? '1' : '0'); } catch (er) {} }); }
   const toggleBlood = document.getElementById('toggleBlood');
@@ -5377,7 +5381,7 @@
       startForm: o.isTraining ? null : o.isStory ? (o.item && o.item.startForm ? [o.p1Ids.filter(id => o.item.startForm.includes(id)), o.p2Ids.filter(id => o.item.startForm.includes(id))] : null)
         : [o.p1Ids.filter(id => startForm('p1', id)), o.p2Ids.filter(id => startForm('p2', id))],
       startStage: o.isStory && o.item ? (o.item.startStage || null) : null,
-      meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto',
+      meshes: state.settings.models3d === true, physics: state.settings.physics ?? 1, quality: state.settings.quality || 'auto', calmCamera: !!state.settings.calmCamera,
       helpText: help, quickIntro: !o.isTraining, strings: engineStrings(),   // every non-training fight arrives from the VS 3-2-1
       announce: text => speakAnnouncer(text),
       onResult: winner => handle3DResult(winner, o),

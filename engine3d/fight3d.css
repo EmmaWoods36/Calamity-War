@@ -50,7 +50,8 @@
 .cw3d-announce{position:absolute;left:0;right:0;top:38%;text-align:center;font:900 46px/1 Cinzel,Georgia,serif;letter-spacing:.12em;color:#fff4d8;-webkit-text-stroke:2px #2a0606;text-shadow:0 0 24px #ff4a2a,0 5px 0 #000;opacity:0;transform:scale(1.6)}
 .cw3d-announce.big{font-size:96px;color:#ffe9a8}
 .cw3d-announce.on{animation:cw3dSlam 1.2s cubic-bezier(.2,1.6,.4,1) forwards}
-.cw3d-flash{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}
+/* v1.29.0 no blend mode: it made the browser re-mix the whole picture every frame, flash or no flash */
+.cw3d-flash{position:absolute;inset:0;opacity:0;visibility:hidden}
 .cw3d-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 .cw3d-speedlines{position:absolute;inset:-20%;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0) 0deg,rgba(255,255,255,.0) 4deg,rgba(255,255,255,.22) 4.6deg,rgba(255,255,255,0) 5.4deg);-webkit-mask:radial-gradient(circle,transparent 25%,#000 70%);mask:radial-gradient(circle,transparent 25%,#000 70%);transition:opacity .2s}
 .cw3d-speedlines.on{opacity:1;animation:cw3dSpin 1.2s linear infinite}
@@ -487,3 +488,6 @@
 @media (max-width:600px){ .cw3d-kilabel{display:none} .cw3d-glabel{font-size:7px;letter-spacing:.06em} }
 @media (max-width:600px){ .cw3d-bot{width:44vw;bottom:14px} .cw3d-bottom .cw3d-kirow{gap:4px} .cw3d-bottom .cw3d-ki{flex:1 1 auto;min-width:96px;height:8px !important} }
 @media (max-height:480px){ .cw3d-stagename{bottom:calc(98px + env(safe-area-inset-bottom))} }
+
+/* v1.29.0 Low graphics: the HUD keeps its look but stops its endless shimmer (each one repaints over the 3D picture) */
+.cw3d-lite .cw3d-hp .shine,.cw3d-lite .cw3d-hp .fill.low,.cw3d-lite .cw3d-ki i.full,.cw3d-lite .cw3d-ki i,.cw3d-lite .cw3d-xform.ready,.cw3d-lite .cw3d-timer.urgent,.cw3d-lite .cw3d-side.danger .cw3d-hpwrap .cw3d-hp,.cw3d-lite .cw3d-side.danger .cw3d-hpwrap .jewel{animation:none}

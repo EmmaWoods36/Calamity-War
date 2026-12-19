@@ -53,7 +53,7 @@ import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
 import { Sim, FPS, blankInput } from './sim.js';
 import { Brain } from './ai.js';
-import { perfTier, setPerfTier, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, TIERS } from './perf.js';
+import { perfTier, setPerfTier, pinPerfTier, fxFor, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, TIERS } from './perf.js';
 
 const STEP = 1 / FPS;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1v = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -68,11 +68,11 @@ const KEYMAPS = [
   // Player 2: arrows, 1/2/3 attacks, 0 team switch (original), extras on 4–9.
   { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
 ];
-const keys = new Set();
-function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && ctx.tfScene && ['j', 'k', '1', '2', 'enter'].includes(k)) tfSceneSkip(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
+const keys = new Set(), tapped = new Set();   // v1.29.0 tapped: pressed since the last game step, so a quick tap between two slow frames still counts
+function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && ctx.tfScene && ['j', 'k', '1', '2', 'enter'].includes(k)) tfSceneSkip(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (!e.repeat) tapped.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
 function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
 function readKeys(map) {
-  const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k)) ? 1 : 0; return r;
+  const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k) || tapped.has(k)) ? 1 : 0; return r;
 }
 function readPad(idx) {
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
@@ -111,6 +111,7 @@ function toRelative(raw, f, o, camera) {
 const SFX_FILES = { breakWood: 'break_wood', breakLeaves: 'break_leaves', breakStone: 'break_stone', light: 'hit_light', heavy: 'hit_heavy', block: 'guard_block', jump: 'jump', land: 'land', ko: 'ko_impact', charge: 'special_charge', release: 'special_release', round: 'round_start', fight: 'fight_start', victory: 'victory_stinger', whoosh: 'stage_select_whoosh' };
 class Audio {
   constructor(base) { this.base = base; this.cache = {}; this.vol = .8; this.mute = false; this.last = {}; }
+  preload() { for (const n in SFX_FILES) if (!this.cache[n]) { const a = this.cache[n] = new window.Audio(`${this.base}assets/audio/sfx/${SFX_FILES[n]}.wav`); a.preload = 'auto'; } }   // v1.29.0 before the match, not on the first hit
   play(name, vol = 1, rate = 1) {
     if (this.mute || !SFX_FILES[name]) return;
     const now = performance.now(); if (this.last[name] && now - this.last[name] < 35) return; this.last[name] = now;
@@ -315,7 +316,7 @@ class HUD {
     this.announce.textContent = text; this.announce.classList.remove('on'); void this.announce.offsetWidth;
     this.announce.classList.toggle('big', big); this.announce.classList.add('on'); this.annT = frames;
   }
-  doFlash(color = '#fff', strength = .6) { strength = Math.min(strength, .16); this.flash.style.background = color; this.flash.style.transition = 'none'; this.flash.style.opacity = strength; requestAnimationFrame(() => { this.flash.style.transition = 'opacity .35s'; this.flash.style.opacity = 0; }); }   // v1.28.17 capped at .16
+  doFlash(color = '#fff', strength = .6) { strength = Math.min(strength, .16); this.flash.style.background = color; this.flash.style.visibility = 'visible'; clearTimeout(this.flashT); this.flashT = setTimeout(() => { this.flash.style.visibility = 'hidden'; }, 420); this.flash.style.transition = 'none'; this.flash.style.opacity = strength; requestAnimationFrame(() => { this.flash.style.transition = 'opacity .35s'; this.flash.style.opacity = 0; }); }   // v1.28.17 capped at .16
   destroy() { this.root.remove(); }
 }
 
@@ -376,7 +377,9 @@ let ctx = null;
 
 function ensureRenderer(root) {
   if (!renderer) {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    // v1.29.0 antialias off: the fight is drawn into the composer's own buffers and only a flat copy reaches the canvas, so canvas
+    // smoothing cost memory and time on every frame without smoothing anything
     applyShadows(renderer, null);   // v1.27.10 shadows follow the performance tier (engine3d/perf.js)
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -402,7 +405,12 @@ function start(cfg) {
   bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .7, .5, .82);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  bloom.enabled = bloomFor();
+  // v1.29.0 graphics presets. The pick is remembered on the config: a Restart used to come back with the automatic step-down off
+  cfg.qualityPick = cfg.qualityPick ?? (cfg.quality || 'auto'); cfg.autoPerf = !pinPerfTier(cfg.qualityPick);
+  { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..3
+  if (cfg.autoPerf) cfg.quality = kitQualityFor();
+  applyShadows(renderer, null);
+  bloom.enabled = bloomFor(); root.classList.toggle('cw3d-lite', perfTier() >= 3);
 
   // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
   const ready0 = { v: false };
@@ -411,17 +419,15 @@ function start(cfg) {
   Object.values(linksFor(cfg.stage?.id, cfg) || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
   applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
-  { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..4
-  cfg.autoPerf = !cfg.quality || cfg.quality === 'auto'; if (cfg.autoPerf) cfg.quality = kitQualityFor();
   setKitQuality(cfg.quality || (/[?&]q=(low|medium|high)/.exec(location.search) || [])[1] || 'high');
-  const fx = new FX(scene); fx.blood = cfg.blood !== false;
+  const fx = new FX(scene); fx.blood = cfg.blood !== false; fx.setQuality(fxFor());
   const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
   const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing });
   const hud = new HUD(root, cfg, sim);
-  const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute;
+  const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute; if (!audio.mute) audio.preload();
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
 
   // Models
@@ -435,7 +441,7 @@ function start(cfg) {
     destruction, renderer,
     cfg, root, scene, camera, stage, detail, fx, sim, hud, audio, models, brains,
     acc: 0, last: performance.now(), camShake: 0, camShot: null, camSide: 1, camPos: new THREE.Vector3(0, 2.4, 9), camLook: new THREE.Vector3(0, 1, 0),
-    paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: pixelRatioFor() },
+    paused: false, ended: false, net: cfg.net || null, remoteInput: blankInput(), snapQueue: [], perf: { t: 0, n: 0, pr: pixelRatioFor(perfTier(), root.clientWidth || window.innerWidth, root.clientHeight || window.innerHeight) }, calm: !!cfg.calmCamera || REDUCED,
     poseTmp: lerpPose(POSES.stance, POSES.stance, 0), time: 0, ghosts: {}, vignette: 0,
     sprites: sim.sides.map(sd => sd.team.map(() => undefined)), useMeshes: (cfg.meshes === true || /[?&]meshes=1/.test(location.search)) && !/[?&](rig|sprites)=1/.test(location.search), useSprites: cfg.sprites !== false && !/[?&]rig=1/.test(location.search)
   };
@@ -449,7 +455,10 @@ function start(cfg) {
   // textures went to the GPU (and late-loaded shaders compiled) the first time they appeared - a hitch on every tag-in or
   // transformation. Upload / compile each body as soon as it is attached instead.
   const TEX_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap', 'alphaMap'];
-  const warmGPU = root => { try { renderer.compile(root, camera, scene);
+  // v1.29.0 a shader is built for where it is drawn. The warm-up compiled for the canvas, but the fight is drawn into the
+  // composer's buffer, so those shaders were never used and every first hit, shot and slash still froze to build its own.
+  const compileForFight = (what, target) => { const prev = renderer.getRenderTarget(); renderer.setRenderTarget(composer.renderTarget1); try { renderer.compile(what, camera, target || null); } finally { renderer.setRenderTarget(prev); } };
+  const warmGPU = root => { try { compileForFight(root, scene);
     root.traverse(o => { if (!o.material) return; for (const mt of (Array.isArray(o.material) ? o.material : [o.material])) for (const k of TEX_KEYS) if (mt[k] && mt[k].image) renderer.initTexture(mt[k]); }); } catch (err) { /* draws it on first use instead */ } };
   // v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
   // every transformation keeps its 2048 maps resident). In team fights fighter maps are uploaded at 1024 (a quarter of the
@@ -472,13 +481,17 @@ function start(cfg) {
     physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
       console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
     capTextures(G.g); warmGPU(G.g); perfMark('model loaded: ' + gid);
+    if (!_glassMat && sim.sides.some(sd => sd.team.some(x => x.id === 'semuda'))) { setGlass(m, true); try { compileForFight(G.g, scene); } catch (err) {} setGlass(m, false); }
     reportAssets(ctx);
   };
   let attachedNow = 0;
   const eachGLB = fn => sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { const gid = glbId(f); const e = devGLB(gid) || glbEntry(gid); if (e) fn(s, i, f, e, gid); }));
   if (meshReadyFlag) eachGLB((s, i, f, e, gid) => { const g = glbNow(gid, e); if (g) { attachBody(s, i, f, g, e, gid); attachedNow++; } });
-  if (attachedNow) { try { renderer.compile(scene, camera); } catch (err) { /* compiles on first draw instead */ } }   // shaders now, not at FIGHT
-  try { fx.prewarm(renderer, camera); } catch (err) { console.warn('[fx] prewarm', err); }   // v1.27.16 every effect's shader too
+  // shaders now, not at FIGHT (v1.27.16 every effect's too). v1.29.0 it waits for the arena: a stage adds its own lamps when it
+  // finishes loading, and a different number of lights means different shaders, so everything warmed up before that was wasted.
+  // Runs again, still behind the flash, when a stage break swaps the arena.
+  ctx.warmUp = () => { try { compileForFight(scene); fx.prewarm(compileForFight, camera); } catch (err) { console.warn('[fx] prewarm', err); } };
+  if (ready0.v) { stageLamps(); ctx.warmUp(); }
   meshIndexReady.then(() => eachGLB((s, i, f, e, gid) => {
     if (models[s][i].userData.glbBase) return;
     loadGLB(gid, e, i === 0 ? 9 : 6).then(g => { if (ctx === thisCtx) attachBody(s, i, f, g, e, gid); })
@@ -594,7 +607,7 @@ function tryStageBreak(kind, e) {
 // v1.04 arena gating: while the stage is loading the fight does not run (sim held, cover up); a stuck load gives up after
 // 8 s and shows the arena anyway rather than hanging (logged), so a fight can never wait forever
 function arenaReady() {
-  const c = ctx; if (!c) return; c.stageReady = true; c.holdSim = false;
+  const c = ctx; if (!c) return; stageLamps(); if (c.warmUp) c.warmUp(); c.stageReady = true; c.holdSim = false;
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
   if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
     // v1.28.5 ...and come down from above into the new area with the rubble; the fight waits until they land
@@ -602,6 +615,8 @@ function arenaReady() {
   const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && fade.classList.contains('hold')) { fade.classList.remove('hold'); fade.classList.add('reveal'); }
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
+// v1.29.0 Low graphics: the arena's own lamps keep their flames and glow but stop lighting every pixel around them
+function stageLamps() { const G = ctx && ctx.stage && ctx.stage.group; if (!G) return; const on = perfTier() < 3; G.traverse(o => { if (o.isPointLight) o.visible = on; }); }
 function checkArenaHold() {
   const c = ctx; if (!c || !c.holdSim) return;
   if (performance.now() - (c.holdSince || 0) > 8000) { console.warn('[CW3D] arena still loading after 8 s - revealing anyway'); arenaReady(); }
@@ -713,8 +728,10 @@ function stop() {
 function onResize() {
   if (!ctx || !renderer) return;
   const w = ctx.root.clientWidth || window.innerWidth, h = ctx.root.clientHeight || window.innerHeight;
+  ctx.perf.pr = pixelRatioFor(perfTier(), w, h);
   renderer.setPixelRatio(ctx.perf.pr); renderer.setSize(w, h, false);
   composer.setPixelRatio(ctx.perf.pr); composer.setSize(w, h);
+  if (fxFor().bloomHalf) bloom.setSize(w * ctx.perf.pr / 2, h * ctx.perf.pr / 2);   // the glow is a blur: half size looks the same for a quarter of the work
   ctx.camera.aspect = w / h; ctx.camera.updateProjectionMatrix();
   if (ctx.detail && ctx.detail.fit) ctx.detail.fit();
 }
@@ -727,7 +744,7 @@ function onCtrlKey(e) {
   if (k === 'f1') { e.preventDefault(); ctx.hud.help.classList.toggle('on'); }
 }
 function togglePause(force) {
-  ctx.paused = force !== undefined ? force : !ctx.paused;
+  ctx.paused = force !== undefined ? force : !ctx.paused; tapped.clear();
   const p = ctx.hud.pause;
   p.classList.toggle('hidden', !ctx.paused);
   if (ctx.paused) {
@@ -783,7 +800,11 @@ function frameBody(dt) {
     if (ctx.net && ctx.net.role === 'guest') {
       guestStep();
     } else {
-      ctx.acc += dt * brk;
+      // v1.29.0 even motion: a frame that is one, two or three game steps long (give or take the display's jitter) advances
+      // exactly that many. Before, a 60 Hz screen got 0, 1 or 2 steps at random, which showed most on jumps. On any other
+      // refresh rate the fighters are drawn part-way between the last two steps (smoothed() below); the game itself is untouched.
+      const whole = Math.round(dt * FPS); ctx.exact = brk === 1 && whole >= 1 && whole <= 3 && Math.abs(dt - whole * STEP) < .0028;
+      ctx.acc = ctx.exact ? whole * STEP + 1e-9 : ctx.acc + dt * brk;
       let n = 0;
       checkArenaHold(); if (ctx.holdSim || ctx.fall) ctx.acc = 0;   // v1.28.5 nobody fights mid-fall
       while (ctx.acc >= STEP && n < 15) {
@@ -791,7 +812,8 @@ function frameBody(dt) {
         const inputs = [0, 1].map(s => gatherInput(s));
         // v1.06: a pad (or key) attack press during the round-1 hero shots skips to the settle shot (offline only)
         if (sim.phase === 'intro' && !ctx.net) { const pr = [0, 1].some(s => !ctx.brains[s] && (inputs[s].light || inputs[s].heavy)); if (pr && !ctx.skipHeld && sim.skipIntro()) ctx.hud.subtitle('', ''); ctx.skipHeld = pr; }
-        sim.step(inputs);
+        rememberPositions();
+        sim.step(inputs); tapped.clear();
         if (ctx.net && ctx.net.role === 'host') hostBroadcast();
         const evs = sim.events.splice(0);
         handleEvents(evs);
@@ -806,8 +828,25 @@ function frameBody(dt) {
   const rdt = ctx.rdt; ctx.rdt = 0;
   ctx.time += rdt;
   const t0 = performance.now();
-  render(rdt);
+  const undo = smoothed();
+  try { render(rdt); } finally { undo(); }
   perfMeter(rdt, performance.now() - t0, performance.now() - tf0);
+}
+
+// v1.29.0 render interpolation: positions before the latest game step, and a temporary in-between for drawing only
+function rememberPositions() {
+  for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; f._p = f._p || {}; f._p.x = f.x; f._p.y = f.y; f._p.z = f.z; f._p.n = ctx.sim.frame; }
+  for (const p of ctx.sim.projectiles) { p._p = p._p || {}; p._p.x = p.x; p._p.y = p.y; p._p.z = p.z; }
+}
+const NOOP = () => {};
+function smoothed() {
+  if (ctx.exact || ctx.net && ctx.net.role === 'guest' || ctx.paused) return NOOP;
+  const k = Math.max(0, Math.min(1, ctx.acc / STEP)), put = [];
+  const mix = o => { const q = o._p; if (!q) return; const dx = o.x - q.x, dy = o.y - q.y, dz = o.z - q.z; if (dx * dx + dy * dy + dz * dz > .36) return;   // a teleport is a cut, not a slide
+    put.push([o, o.x, o.y, o.z]); o.x = q.x + dx * k; o.y = q.y + dy * k; o.z = q.z + dz * k; };
+  for (const sd of ctx.sim.sides) mix(sd.team[sd.active]);
+  for (const p of ctx.sim.projectiles) mix(p);
+  return () => { for (const [o, x, y, z] of put) { o.x = x; o.y = y; o.z = z; } };
 }
 
 // v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
@@ -909,7 +948,7 @@ function adaptQuality(dt) {
   if (ctx.cfg.autoPerf !== false) ctx.gov(dt);
 }
 function applyTier(t) {
-  if (!ctx) return; ctx.perf.pr = pixelRatioFor(t); onResize(); bloom.enabled = bloomFor(t); applyShadows(renderer, ctx.scene, t);
+  if (!ctx) return; onResize(); bloom.enabled = bloomFor(t); ctx.fx.setQuality(fxFor(t)); stageLamps(); ctx.root.classList.toggle('cw3d-lite', t >= 3); applyShadows(renderer, ctx.scene, t);
   console.info('[perf] tier ->', TIERS[t]);
 }
 
@@ -970,7 +1009,8 @@ function handleEvents(evs) {
         if (!e.blocked && e.style) { // style-specific impact flourish
           const st = e.style;
           if (st === 'shadow' || st === 'dark' || st === 'void' || st === 'flood' || st === 'fear') fx.smoke(pos, '#0a0410', 6);
-          else if (st === 'explosive' || st === 'fire') { fx.embers(pos, .4, '#ff6a1a', 10, 2); fx.flash(pos, '#ffb04a', .5, .12); }
+          else if (st === 'explosive') { fx.flash(pos, '#5ab4ff', .6, .14); fx.ring(pos, '#3a9aff', 1.5, .28); fx.sparkle(pos, '#8fd0ff', 12, 1.6); }   // Bakuhatsu is blue Kani (Aaron), not fire
+          else if (st === 'fire') { fx.embers(pos, .4, '#ff6a1a', 10, 2); fx.flash(pos, '#ffb04a', .5, .12); }
           else if (st === 'glass' || st === 'meteor') fx.sparkle(pos, '#e8fbff', 12, 1.5);
           else if (st === 'wind' || st === 'tornado') fx.ring(pos, '#9affe0', 1.2, .25);
           else if (st === 'slash' || st === 'blade' || st === 'claw') { const f = sim.f(e.a); if (Math.random() < .5) fx.slashArc(pos, Math.atan2(e.dx, e.dz), f.aura, .55, (Math.random() - .5) * 1.6, .16); }
@@ -987,7 +1027,21 @@ function handleEvents(evs) {
       case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
       case 'whiff': fx.whiff(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(e.dx, 0, e.dz), sim.f(e.s).aura, e.blade, e.heavy); break;
       case 'blast': audio.play('release', e.small ? .45 : .7, e.small ? 1.5 : 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, e.small ? .22 : .9, e.small ? .08 : .15); break;
-      case 'projEnd': if (ctx.destruction && (e.pow || 1) >= 1.1 && (e.y || 0) < 4) { ctx.destruction.blastAt(e.x, e.y || 0, e.z, (e.pow || 1) * .8, .8 + (e.pow || 1)); if ((e.y || 0) < 1) ctx.destruction.scorch(e.x, e.z, .5 + (e.pow || 1) * .4, e.color); }
+      // ---- v1.29.0 Aaron's Battle Development Reference
+      case 'burst': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.color, e.r, Math.max(.4, e.dur / FPS * 2.2), e.ground);
+        if (e.big) { hud.doFlash(e.color, .16); ctx.camShake = Math.max(ctx.camShake, .22); if (ctx.destruction) { ctx.destruction.shockwave(e.x, e.z, Math.min(5, e.r)); ctx.destruction.scorch(e.x, e.z, Math.min(2.4, e.r * .5), e.color); } } else { ctx.camShake = Math.max(ctx.camShake, .1); if (ctx.destruction) ctx.destruction.scorch(e.x, e.z, 1, e.color); }
+        if (e.ground) fx.dust(_a.set(e.x, 0, e.z), 1.4);
+        audio.play('release', 1, e.big ? .6 : .9); audio.play('heavy', 1, e.big ? .5 : .8); break; }
+      case 'orb': audio.play('release', 1, .45); ctx.camShake = Math.max(ctx.camShake, .12); break;
+      case 'orbLand': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.color, Math.min(6, e.r * 1.15), .7); fx.dust(_a.set(e.x, 0, e.z), 2.2); hud.doFlash(e.color, .16); ctx.camShake = Math.max(ctx.camShake, .34);
+        if (e.kind === 'voidCalamity') fx.smoke(p, '#0a0414', 30); if (ctx.destruction) { ctx.destruction.crater(e.x, e.z, 1.4); ctx.destruction.shockwave(e.x, e.z, 4.5); }
+        audio.play('heavy', 1, .4); audio.play('release', 1, .5); break; }
+      // Void Calamity meets Light Judgment: the whole place shakes (Aaron: "shaking the labyrinth")
+      case 'orbClash': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.a, 5.5, .9); fx.blast(p, e.b, 4, .7); fx.smoke(p, '#0a0414', 30); hud.doFlash('#ffffff', .16); ctx.camShake = .6;
+        for (let i = 0; i < 8; i++) fx.bolt(p, _c.set(e.x + (Math.random() - .5) * 9, Math.random() * 6, e.z + (Math.random() - .5) * 9), i % 2 ? '#fff2c0' : '#8a3aff', .35, .7);
+        if (ctx.destruction) { ctx.destruction.crater(e.x, e.z, 1.6); ctx.destruction.shockwave(e.x, e.z, 7); } audio.play('heavy', 1, .35); audio.play('ko', 1, .6); break; }
+      case 'ward': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.ring(p, e.color, e.kind === 'palms' ? .8 : 1.6, .28); fx.flash(p, e.color, e.kind === 'palms' ? .25 : .6, .1); if (e.kind === 'hair') fx.sparkle(p, '#eef2ff', 10, 2); audio.play('block', .9, e.kind === 'hair' ? 1.6 : 1.1); break; }
+      case 'projEnd': if (e.orb) { fx.projectile(e.id, null, null, 0, false); break; } if (ctx.destruction && (e.pow || 1) >= 1.1 && (e.y || 0) < 4) { ctx.destruction.blastAt(e.x, e.y || 0, e.z, (e.pow || 1) * .8, .8 + (e.pow || 1)); if ((e.y || 0) < 1) ctx.destruction.scorch(e.x, e.z, .5 + (e.pow || 1) * .4, e.color); }
         fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, (e.pow || 1) * .8, false, false); fx.projectile(e.id, null, null, 0, false); break;
       case 'clash': fx.explosion(new THREE.Vector3(e.x, e.y, e.z), e.color, 1); ctx.camShake = .1; audio.play('heavy', 1, .6); break;
       case 'special': { audio.play('charge', .6, 1.2); const f = sim.f(e.s); if (!e.label || e.label === e.move && !f.moves[e.move]?.label) break; hud.moveName(e.s, e.label, f.aura, 0); break; }
@@ -1059,10 +1113,14 @@ function handleEvents(evs) {
       case 'glide': audio.play('whoosh', .25, .8); break;
       case 'pull': for (let i = 0; i < 16; i++) fx.add.spawn(_a.set(e.x, e.y, e.z), new THREE.Vector3((Math.random() - .5) * 4, (Math.random() - .5) * 4, (Math.random() - .5) * 4), new THREE.Color(e.color), .12, .3, 0, 4); audio.play('whoosh', .7, .6); break;
       case 'shock': if (ctx.destruction) { ctx.destruction.scorch(e.x, e.z, (e.r || 2) * .65, e.color); ctx.destruction.shockwave(e.x, e.z, e.r || 2); } fx.pulse(_a.set(e.x, e.y, e.z), e.color, e.r || 2, .45); if (e.style === 'shadow') fx.smoke(_a.set(e.x, 0, e.z), '#120818', 24); ctx.camShake = Math.max(ctx.camShake, .1); audio.play('heavy', .9, .7); break;
-      case 'crush': { const p = _a.set(e.x, e.y, e.z); if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
+      case 'crush': { const p = _a.set(e.x, e.y, e.z);
+        if (e.style === 'fukai') {   // the air leaves: everything is drawn inward and up, last embers die; nothing explodes
+          fx.converge(p, '#d8f4ec', 34, 3, .7, .07); fx.ring(_b.set(e.x, .05, e.z), '#cfeee6', 2.6, .6, new THREE.Vector3(0, 1, 0)); for (let i = 0; i < 14; i++) fx.add.spawn(_b.set(e.x + (Math.random() - .5) * 2, Math.random() * 1.4, e.z + (Math.random() - .5) * 2), new THREE.Vector3(0, .5, 0), new THREE.Color('#ff7a2a').multiplyScalar(.8), .07, .5, -.4, 1); fx.smoke(_b.set(e.x, 0, e.z), '#6a706e', 8); audio.play('whoosh', 1, .45); break; } if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
       case 'zone': audio.play('release', .6, .8); break;
       case 'trapFire': fx.pulse(_a.set(e.x, .4, e.z), e.style === 'shadow' || e.style === 'cuts' ? '#a040ff' : '#ff5a3a', 1.2, .35); audio.play('heavy', .7, 1.2); break;
-      case 'heal': fx.sparkle(_a.set(e.x, e.y, e.z), '#7affb0', 30, 2); fx.ring(_a.set(e.x, .05, e.z), '#7affb0', 2, .5, new THREE.Vector3(0, 1, 0)); audio.play('charge', .6, 1.5); break;
+      case 'heal': if (e.fx === 'blackDust') {   // Semuda: her body rebuilds inside black dust and steam (Aaron)
+          fx.smoke(_a.set(e.x, 0, e.z), '#08060a', 34); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = .5 + Math.random() * .9; fx.norm.spawn(_b.set(e.x + Math.cos(a) * r, Math.random() * 1.6, e.z + Math.sin(a) * r), _c.set(-Math.cos(a) * r * 1.6, .5, -Math.sin(a) * r * 1.6), new THREE.Color('#0a0810'), .05 + Math.random() * .06, .7, -.2, .6, 0); } fx.smoke(_a.set(e.x, .5, e.z), '#b8bcc4', 10); audio.play('charge', .7, .6); break; }
+        fx.sparkle(_a.set(e.x, e.y, e.z), '#7affb0', 30, 2); fx.ring(_a.set(e.x, .05, e.z), '#7affb0', 2, .5, new THREE.Vector3(0, 1, 0)); audio.play('charge', .6, 1.5); break;
       case 'cleanse': fx.sparkle(_a.set(e.x, e.y, e.z), '#ffffff', 30, 2); break;
       case 'copied': if (!ctx.brains[e.s]) hud.say(`COPIED: ${e.label.toUpperCase()}`, false, 50); else hud.say(`RIKKU COPIED ${e.label.toUpperCase()}`, false, 50); break;
       case 'element': fx.explosion(_a.set(e.x, e.y, e.z), e.color, .7); if (e.id === 'earth') fx.dust(_a.set(e.x, 0, e.z), 1.6); hud.say(e.id.toUpperCase(), false, 25); break;
@@ -1365,7 +1423,7 @@ function moveFX(f, m, mv, fs, s, i) {
   st.move = f.move; st.mf = f.mf;
   const transforming = mv && mv.buff === 'transform' && f.state === 'attack';
   const tfx = transforming && f.fs && f.mf < f.fs[0] ? (f.tfNext || f.tf) : f.tf;
-  const col = (transforming && tfx?.visual?.aura) || (rig.form && rig.form.aura) || f.aura;
+  const col0 = (transforming && tfx?.visual?.aura) || (rig.form && rig.form.aura) || f.aura, col = col0;
   const art = tfx?.overflow === 'artificial';
   // ---- transformation sequence
   if (transforming) {
@@ -1383,11 +1441,12 @@ function moveFX(f, m, mv, fs, s, i) {
       if (Math.random() < .5) fx.auraEmit(m.position, f.H, col, .3 + u * .7);
     }
   } else fx.pillar(key, _c.set(f.x, 0, f.z), col, 1, 1, 0);
+  refFX(f, m, mv, fs, s, key, prevMf);
   // ---- special / super moves
   if (mv && f.state === 'attack' && !transforming) {
-    const s0 = fs[0];
+    const s0 = fs[0], col = mv.fingertip || (mv.beam && mv.beam.color) || col0;
     // charge-up glow gathering at the striking limb (specials) or whole body (supers)
-    if (mv.cost && f.mf < s0) {
+    if (mv.cost && f.mf < s0 && !mv.fingertip) {   // (a fingertip move gathers at the fingertip only, see refFX)
       const hand = limbPos(m, mv.limb === 'ftR' ? 'ftR' : mv.limb === 'handL' ? 'handL' : 'handR', _b);
       if (mv.super) { if (Math.random() < .6) fx.converge(_c.set(f.x, f.y + f.H * .55, f.z), col, 2, 1.8, .3, .07); if (Math.random() < .5) fx.auraEmit(m.position, f.H, col, .6); }
       else fx.converge(hand, col, 2, .8, .2, .07);
@@ -1397,16 +1456,54 @@ function moveFX(f, m, mv, fs, s, i) {
     if (prevMf < s0 && f.mf >= s0 && (mv.cost || mv.super)) {
       const yaw = f.yaw, fwd = _c.set(Math.sin(yaw), 0, Math.cos(yaw));
       const at = _b.set(f.x + fwd.x * .7, f.y + f.H * .6, f.z + fwd.z * .7);
-      if (mv.blade && !mv.proj) { fx.slashArc(at, yaw, col, 1.1 + (mv.reach || 1) * .45, mv.anim === 'slash' ? -.6 : mv.anim === 'slash2' ? .6 : mv.anim === 'spinSlash' ? 0 : .3, .25); if (mv.anim === 'spinSlash' || mv.spin) fx.slashArc(_b.set(f.x, f.y + f.H * .5, f.z), yaw + Math.PI, col, 1.6, 0, .3); }
+      if (mv.blade && !mv.proj && !mv.burst) { fx.slashArc(at, yaw, col, 1.1 + (mv.reach || 1) * .45, mv.anim === 'slash' ? -.6 : mv.anim === 'slash2' ? .6 : mv.anim === 'spinSlash' ? 0 : .3, .25); if (mv.anim === 'spinSlash' || mv.spin) fx.slashArc(_b.set(f.x, f.y + f.H * .5, f.z), yaw + Math.PI, col, 1.6, 0, .3); }
       else if (mv.limb === 'ftR' && mv.dmg && !mv.proj) fx.slashArc(_b.set(f.x + fwd.x * .5, f.y + f.H * .45, f.z + fwd.z * .5), yaw, '#ffffff', 1.0, mv.anim === 'capoeira' ? 1.2 : .9, .18);
-      if (mv.proj || mv.beam) { fx.flash(limbPos(m, 'handR', _l), col, .45, .1); fx.ring(_l, col, .7, .18); }
+      if ((mv.proj || mv.beam) && !mv.fingertip && !mv.sliceFx) { fx.flash(limbPos(m, 'handR', _l), col, .45, .1); fx.ring(_l, col, .7, .18); }
       if (mv.step >= 8 || mv.mobility || mv.flankFirst || mv.leap) afterimage(s, { x: f.x, y: f.y, z: f.z }, true);
     }
     // dash-type specials leave afterimages along the path
     if ((mv.step >= 8 || mv.mobility?.speed) && f.mf >= s0 && f.mf <= s0 + fs[1] && f.mf % 3 === 0 && prevMf !== f.mf) afterimage(s, { x: f.x, y: f.y, z: f.z }, true);
   }
-  if (f.state === 'rushing' && f.rushScript && f.rushT % 4 === 0 && st.rt !== f.rushT) { st.rt = f.rushT; if (f.rushScript.cinematic || f.rushScript.teleport) afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
+  if (f.state === 'rushing' && f.rushScript && f.rushT % 4 === 0 && st.rt !== f.rushT) { st.rt = f.rushT; if (f.rushScript.cinematic || f.rushScript.teleport || f.rushScript.assault) afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
   if (f.state === 'dash' && f.t % 4 === 0 && st.dt !== f.t) { st.dt = f.t; afterimage(s, { x: f.x, y: f.y, z: f.z }, true); }
+}
+// v1.29.0 what a move needs drawn while it lasts (Aaron's Battle Development Reference); all of it reads the game state only
+const _r1 = new THREE.Vector3(), _r2 = new THREE.Vector3(), _r3 = new THREE.Vector3();
+function tipOf(m, s, at, f, out) {
+  if (at === 'blade' && limbWorld(s, 'blade', out)) return out;
+  const G = m.userData.glb, J = G && G.T && G.T.J, b = J && (J.RIndex3 || J.RIndex2 || J.RIndex1 || J.handR);
+  if (b) { b.getWorldPosition(out); const p = b.parent && b.parent.getWorldPosition(_r3); if (p) out.addScaledVector(out.clone().sub(p).normalize(), .045); return out; }
+  limbPos(m, 'handR', out); return out.set(out.x + Math.sin(f.yaw) * .1, out.y, out.z + Math.cos(f.yaw) * .1);
+}
+function refFX(f, m, mv, fs, s, key, prevMf) {
+  const fx = ctx.fx, o = ctx.sim.f(1 - f.side), fwd = _r1.set(Math.sin(f.yaw), 0, Math.cos(f.yaw));
+  // Miwa's Spirit-Blade: the sword itself carries the Kani for as long as it lasts
+  if (f.buffs.some(b => b.def && b.def.cutShots)) { const rig = m.userData.rig, w = rig.weapons && rig.weapons[0]; if (w && w.userData.tip && m.visible) { w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); fx.sheen('sb' + key, _a, _b, '#e4f2ff'); } }
+  if (!mv || f.state !== 'attack' || !fs) return;
+  const [s0, a0, r0] = fs, u = Math.min(1, f.mf / Math.max(1, s0)), on = f.mf >= s0 && f.mf <= s0 + a0;
+  if (mv.fingertip && f.mf < s0) {   // a small hard point that gathers, not a glowing fist
+    const p = tipOf(m, s, mv.tipAt, f, _r2), big = mv.tipAt === 'blade' ? .07 : mv.burst ? .022 + .022 * u * u : .02 + .03 * u;
+    fx.bead('tip' + key, p, mv.fingertip, big); if (Math.random() < .5 + u * .4) fx.converge(p, mv.fingertip, 2, .35 + (1 - u) * .4, .22, .035);
+  }
+  if (mv.ward && mv.ward.kind === 'grace') { const k = f.mf < s0 ? u : f.mf <= s0 + a0 ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .6)); if (k > .02) fx.dome('ward' + key, _r2.set(f.x, f.y + f.H * .5, f.z), mv.ward.color, 1.45, k); }
+  if (mv.hair) {
+    const k = f.mf < s0 ? Math.pow(u, 1.6) : on ? 1 : Math.max(0, 1 - (f.mf - s0 - a0) / Math.max(1, r0 * .75)), B = m.userData.glb && m.userData.glb.B, look = lookFor(f.id);
+    if (k > .03) { const rt = _r2; if (B && B.head) B.head.getWorldPosition(rt); else rt.set(f.x, f.y + f.H * .9, f.z); rt.y += .06; rt.addScaledVector(fwd, -.05);
+      const reach = (mv.reach || 2.9) * 1.0, d = Math.min(reach, Math.hypot(o.x - f.x, o.z - f.z)); const tip = _r3.set(f.x + fwd.x * d, o.y + o.H * .6, f.z + fwd.z * d);
+      const held = mv.hair === 'bind' && f.hitCount > 0; fx.hair('hair' + key, rt, tip, held ? Math.max(k, f.mf < s0 + a0 + 12 ? 1 : k) : k, mv.hair === 'bind' && !held ? 'strike' : mv.hair, (look.hair && look.hair.color) || '#2a1a22', fwd); }
+  }
+  if (mv.vfx === 'combust' && f.mf < s0 && Math.hypot(o.x - f.x, o.z - f.z) <= mv.crush.range) fx.swellRock('swell' + key, _r2.set(o.x - fwd.z * .75, .75 + Math.sin(ctx.time * 5) * .04, o.z + fwd.x * .75), .12 + .5 * u * u, u);
+  if (mv.orb && mv.orb.overhead && f.mf < s0) { const R = mv.orb.heights * f.H / 2; fx.giantGrow('grow' + key, _r2.set(f.x, R + f.H + 1.2, f.z), mv.orb.kind, R * (1 - (1 - u) ** 2)); }
+  if (mv.orb && !mv.orb.overhead && f.mf < s0 && u > .72) { const u2 = (u - .72) / .28; fx.giantGrow('grow' + key, _r2.set(f.x + fwd.x * (mv.orb.radius + .5) * u, Math.max(mv.orb.radius * .8, f.H * .6), f.z + fwd.z * (mv.orb.radius + .5) * u), mv.orb.kind, mv.orb.radius * u2 * (2 - u2)); }
+  if (mv.sliceFx && f.mf >= s0 && prevMf !== f.mf && (f.mf - s0) % mv.volley.every === 0 && (f.mf - s0) / mv.volley.every < mv.volley.count) { const n = (f.mf - s0) / mv.volley.every; fx.slashArc(_r2.set(f.x + fwd.x * .6, f.y + f.H * (.5 + (n % 2) * .14), f.z + fwd.z * .6), f.yaw, '#3a8cff', .85, [-.75, .7, -.15, 1.15][n % 4], .2); }
+}
+// Semuda's Glass Stare: the whole body turns to clear glass and stops where it is (the rigged models never showed it before)
+let _glassMat = null;
+function setGlass(m, on) {
+  const G = m.userData.glb; if (!G || !G.g) return;
+  if (!_glassMat) { _glassMat = new THREE.MeshStandardMaterial({ color: '#d4f1ff', metalness: .25, roughness: .06, transparent: true, opacity: .72, emissive: '#4f8ea8', emissiveIntensity: .28, envMapIntensity: 2.4 }); _glassMat.name = 'CW_Glass'; }
+  if (on) { G.g.traverse(x => { if (x.isMesh && !x.userData.unglass) { x.userData.unglass = x.material; x.material = _glassMat; } }); m.userData.glassOn = G; }
+  else if (m.userData.glassOn) { m.userData.glassOn.g.traverse(x => { if (x.userData.unglass) { x.material = x.userData.unglass; delete x.userData.unglass; } }); m.userData.glassOn = null; }
 }
 // Afterimages: pooled translucent copies of the fighter frozen in its current pose
 // ------------------------------------------------------------------ v1.28 Kekkushin: Malice Swarm (visuals + sound)
@@ -1934,7 +2031,7 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, f.db && f.db.petrify > 0 ? 0 : dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
         // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
@@ -2027,6 +2124,7 @@ function updateModels(dt) {
       if (f.stealth > 0) m.visible = (ctx.frame || 0) % 7 < 2;
       // glass petrify (Semuda's gaze): frozen pale tint
       const petr = f.db && f.db.petrify > 0;
+      if (petr !== !!m.userData.glassOn) setGlass(m, petr);
       if (petr !== !!m.userData.petrified) { m.userData.petrified = petr; rig.mats.all.forEach(mt => { if (mt.emissive) mt.emissive.set(petr ? '#5a7a8a' : (mt.userData.baseEmissive || new THREE.Color(0))); }); }
       statusFX(f, m);
       // cloth & hair secondary motion
@@ -2092,7 +2190,7 @@ function updateModels(dt) {
       }
       const auraCol = (form && form.aura) || f.aura;
       if (f.ki >= 100 && ap === 0 && Math.random() < .25) fx.auraEmit(m.position, f.H, auraCol, .4);
-      if (f.state === 'rushing' || (f.state === 'attack' && f.moves[f.move]?.cost)) ap = Math.max(ap, .4);
+      if (f.state === 'rushing' || (f.state === 'attack' && f.moves[f.move]?.cost)) ap = Math.max(ap, f.state === 'attack' && f.moves[f.move].fingertip ? .12 : .4);
       if (ctx.tfScene && ctx.tfScene.s === s) ap = 0;   // v1.20b the animated sequence draws its own aura (no shell, no white motes at close range)
       if (f.state === 'attack' && f.moves[f.move]?.buff === 'transform') ap = Math.min(ap, .28);   // v1.16 (Shun): the body changes inside a thin aura, not a solid shell
       fx.setAura(`${s}_${i}`, m.position, auraCol, f.H * (rig.formScale || 1), ap);
@@ -2128,7 +2226,13 @@ function updateCamera(dt) {
   const curX = ctx.camPos.x - mid.x, curZ = ctx.camPos.z - mid.z;
   // ...except during the round intro, which orbits round to the canonical side: P1 on the left when FIGHT! is called
   if (!(ctx.camShot && ctx.camShot.type === 'intro') && px * curX + pz * curZ < 0) { px = -px; pz = -pz; }
-  const maxY = Math.max(a.y, b.y);
+  // v1.29.0 (their little brother: "the jumping hurts his eyes"). A jump used to drive the camera directly: it backed off by up
+  // to half its distance, rose and tilted, then rushed back in, about twice a second while hopping - the whole background
+  // pumping. Now an ordinary jump happens inside an almost still frame: the view lifts a little on a soft spring, and only
+  // real height (launches, juggles, glides) pulls it up and back, also on the spring.
+  const rawY = Math.max(a.y, b.y), spring = (key, want, w) => { const s = ctx[key] || (ctx[key] = { x: want, v: 0 }); const h = Math.min(dt, .05), e = Math.exp(-w * h), d = s.x - want, q = (s.v + w * d) * h; s.x = want + (d + q) * e; s.v = (s.v - w * q) * e; return s.x; };
+  const high = spring('airHigh', Math.max(0, rawY - 1.7), 4.5), hop = spring('airHop', Math.max(0, Math.min(1.7, Math.max(a.y + (a.y > 0 ? a.vy || 0 : 0) * .13, b.y + (b.y > 0 ? b.vy || 0 : 0) * .13))), ctx.calm ? 3 : 4) * (ctx.calm ? .7 : 1);
+  const maxY = high;
   // v0.85 framing: tighter, scaled to who is fighting (two 12-year-olds sit closer than Mammon vs Dante), lower and
   // more heroic; specials and big hits push in, then ease back out
   const Hm = Math.max(a.H, b.H);
@@ -2137,7 +2241,7 @@ function updateCamera(dt) {
   const want = Math.max(act[0], act[1]);
   ctx.zoomK = (ctx.zoomK || 0) + (want - (ctx.zoomK || 0)) * Math.min(1, dt * (want > (ctx.zoomK || 0) ? 7 : 2.2));
   ctx.punch = Math.max(0, (ctx.punch || 0) - dt * 2.5);
-  const zoom = 1 - .2 * ctx.zoomK - .1 * ctx.punch;
+  const zoom = 1 - (.2 * ctx.zoomK + .1 * ctx.punch) * (ctx.calm ? .35 : 1);
   // v0.99: closer and lower, like the target art (IMG_0488): the fighters fill about three quarters of the frame height
   // between the HUD bars, camera a little below chest height looking slightly up; feet always in frame. Distance still
   // grows with separation so both fighters (and their weapon tips) stay in shot.
@@ -2145,17 +2249,24 @@ function updateCamera(dt) {
   // v1.03 fit: never lose a fighter. The distance must hold both bodies (plus reach: weapons, a club, a kick) inside the
   // frame's safe area horizontally and the tallest fighter's head-to-feet vertically, whatever the aspect ratio.
   {
-    const vf = THREE.MathUtils.degToRad(camera.fov) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
+    const vf = THREE.MathUtils.degToRad(38) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
     const reach = .9 + Hm * .15, needW = (sep / 2 + reach) / (Math.tan(hf) * .86);
     const needH = (Hm + maxY + .5) / (2 * Math.tan(vf) * .78);
     dist = Math.max(dist, Math.min(24, Math.max(needW, needH) * (ctx.zoomK > .5 ? .92 : 1)));
   }
+  dist += hop * .55;
   // lean the frame toward whoever is doing the special
   const lean = ctx.zoomK * .3 * (act[0] >= act[1] ? -1 : 1);
   mid.x += ax * lean * .5; mid.z += az * lean * .5;
-  const target = _b.set(mid.x + px * dist, .42 + Hm * .3 + sep * .03 + maxY * .45 - ctx.zoomK * .1, mid.z + pz * dist);
-  const look = _c.set(mid.x, Hm * .58 + maxY * .55, mid.z);   // feet sit low in the frame, heads clear of the HUD
+  const target = _b.set(mid.x + px * dist, .42 + Hm * .3 + sep * .03 + maxY * .45 + hop * .42 - ctx.zoomK * .1, mid.z + pz * dist);
+  const look = _c.set(mid.x, Hm * .58 + maxY * .55 + hop * .5, mid.z);   // feet sit low in the frame, heads clear of the HUD
   let k = .08;
+  // v1.29.0 Light Judgment is nine times his height: step back and look up while it hangs there, then return
+  const huge = sim.projectiles.some(p => p.size > 3) || [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.orb?.overhead && f.mf > 8);
+  const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity');
+  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = 38 + 20 * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
+  if (wideK > .01) { target.x += px * 7.5 * wideK; target.z += pz * 7.5 * wideK; target.y += .8 * wideK; look.y += 3.4 * wideK; }
+  if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); if (ctx.detail && ctx.detail.fit) ctx.detail.fit(); }
   const shot = ctx.camShot;
   if (shot) {
     shot.t += dt;
@@ -2249,12 +2360,14 @@ function updateCamera(dt) {
   if (!shot) {
     camera.position.copy(ctx.camPos); camera.lookAt(ctx.camLook); camera.updateMatrixWorld();
     let out = 0;
-    for (const f of [a, b]) for (const hy of [.05, f.H * .95]) { _q1v.set(f.x, f.y + hy, f.z).project(camera); out = Math.max(out, Math.abs(_q1v.x) - .82, _q1v.y - .72, -.92 - _q1v.y, _q1v.z > 1 ? 1 : 0); }
-    if (out > 0) k = Math.min(.45, .12 + out * 1.6);
+    for (const f of [a, b]) for (const hy of [.05, f.H * .95]) { _q1v.set(f.x, f.y + hy, f.z).project(camera); out = Math.max(out, Math.abs(_q1v.x) - .82, _q1v.y - (f.y > .05 ? 1.08 : .72), -.92 - _q1v.y, _q1v.z > 1 ? 1 : 0); }
+    if (out > 0) k = Math.min(ctx.calm ? .3 : .45, .12 + out * 1.6);
+    ctx.camK = (ctx.camK ?? k) + (k - (ctx.camK ?? k)) * Math.min(1, dt * 14); k = ctx.camK;   // speeds up and slows down instead of snapping between the two
   }
   ctx.camPos.lerp(target, Math.min(1, k * dt * 60));
   ctx.camLook.lerp(look, Math.min(1, k * 1.4 * dt * 60));
   camera.position.copy(ctx.camPos);
+  if (ctx.calm) ctx.camShake = Math.min(ctx.camShake, .03);
   if (ctx.camShake > 0) {
     camera.position.x += (Math.random() - .5) * ctx.camShake * 2; camera.position.y += (Math.random() - .5) * ctx.camShake * 2;
     if (ctx.camNudge && ctx.camNudge.t < .5) { const n = ctx.camNudge; n.t += dt; const k = Math.exp(-n.t * 10) * (1 - Math.exp(-n.t * 80)); camera.position.x += n.x * k; camera.position.z += n.z * k; }
@@ -2351,7 +2464,7 @@ function guestStep() {
   const net = ctx.net;
   // send local input every frame (cheap)
   const s = net.localSide, f = ctx.sim.f(s), o = ctx.sim.f(1 - s);
-  net.send({ k: 'in', v: toRelative(rawFor(s), f, o, ctx.camera) });
+  net.send({ k: 'in', v: toRelative(rawFor(s), f, o, ctx.camera) }); tapped.clear();
   // apply newest snapshot, play all queued events
   if (ctx.snapQueue.length) {
     const q = ctx.snapQueue.splice(0);

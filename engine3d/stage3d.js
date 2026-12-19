@@ -810,11 +810,12 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     _ab.subVectors(look, cam); const len2 = _ab.lengthSq() || 1;
     for (const o of state.occluders) {
       o.obj.getWorldPosition(_c); _c.y = Math.min(Math.max(_c.y, 0), 3);
-      _ap.subVectors(_c, cam); const t = Math.max(0, Math.min(1, _ap.dot(_ab) / len2));
-      const d = _ap.sub(_ab.clone().multiplyScalar(t)).length();
-      const want = (t > .02 && t < .98 && d < o.rad + .9) || cam.distanceTo(_c) < o.rad + 1.2 ? .12 : 1;
+      // v1.29.0 measured on the ground plan: from its foot, a tall post right in the line of sight counted as 2 m away and stayed
+      _ap.subVectors(_c, cam); const t = Math.max(0, Math.min(1, (_ap.x * _ab.x + _ap.z * _ab.z) / (_ab.x * _ab.x + _ab.z * _ab.z || 1)));
+      const d = Math.hypot(_ap.x - _ab.x * t, _ap.z - _ab.z * t);
+      const want = (t > .02 && t < .98 && d < o.rad + .9) || Math.hypot(_ap.x, _ap.z) < o.rad + 1.2 ? 0 : 1;   // v1.29.0 fully gone, not a see-through ghost: a huge faint archery target used to hang over the fight
       if (Math.abs(want - o.fade) < .01) continue;
-      o.fade += (want - o.fade) * Math.min(1, dt * 8);
+      o.fade += (want - o.fade) * Math.min(1, dt * 8); if (o.lit === undefined) { o.lit = false; o.obj.traverse(q => { if (q.isLight) o.lit = true; }); } if (!o.lit) o.obj.visible = o.fade > .02;   // (hiding a lamp would change the light count and recompile every material)
       o.obj.traverse(m => { if (m.isMesh || m.isSprite) for (const mm of (Array.isArray(m.material) ? m.material : [m.material])) { mm.opacity = m.isSprite ? Math.max(0, (o.fade - .3) / .7) : o.fade; if (m.isMesh) mm.depthWrite = o.fade > .95; } });
     }
   };

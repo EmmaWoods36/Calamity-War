@@ -1,3 +1,41 @@
+# Calamity War v1.29.0 — Aaron's Battle Development Reference (Dec 18, 2026)
+
+Date: 2026-12-19
+
+**Bugs**
+- Rai no longer sinks into the floor while charging. With a full bar, holding Charge flipped the game between "charge" and
+  "stand" every frame, and his stance's built-in crouch was added again on each flip. Holding Charge on a full bar now keeps the
+  power-up stance, and a stance crouch can't stack for anyone.
+- Semuda's glass meter could never reach its trigger, so nobody ever turned to glass. It works now.
+- "Restart" from the pause menu switched the automatic graphics step-down off.
+
+**Jumping (camera)**
+- An ordinary jump happens inside a nearly still frame. Measured over four jumps against v1.28.27: background pan speed -79%,
+  zoom speed -75%, sudden changes of direction -96%.
+- Settings > Video > Gentle Camera: less shake, weaker punch-in zooms, calmer jumps. On by itself if the device asks for reduced motion.
+- Props between the camera and the fight disappear completely instead of hanging there as a see-through ghost.
+
+**Performance** (numbers and method: docs/BATTLE_PERFORMANCE.md)
+- No shader is built mid-fight any more (it was 6 on the first special, 7-8 a match).
+- Low / Medium / High set resolution, shadows, glow, moving lights and spark density. Same fight on every preset: checked step by step.
+- Auto starts at Medium on integrated graphics and phones and may go down to Low if it can't hold about 50 FPS.
+- Even motion at any refresh rate; a quick tap between two slow frames still counts; sounds load before the match.
+
+**Moves**
+- Rai: Bakuhatsu is blue and gathers at the fingertip. New Bakuhatsu: Concentrate (down, down-forward, forward + L). Bakuhatsu: Infinite is an
+  eruption in every direction that empties his Kani and slows him. New Void Calamity (up + I). Overflow no longer boosts his Kani.
+- Nico: Vulcan Strike is a descending blade and a bright green eruption. Bathynomous Slice (Aaron's spelling) is four slices that throw light.
+- Shanti: Durga's Breath hides its charge in real palm blocks; Durga's Grace is a large purple barrier; Salon added: Hair Strike (up + L),
+  Hair Bind (down, down-forward, forward + L), Hair Shield (down, down-back, back + L).
+- Diego: Tag Assault (I) replaces Esplanade Rush. Telekinesis throws, drops and blows up objects and never moves a person.
+- AkiRa: Bakuhatsu: Concentrate (forward + I) replaces Replace Barrage there and overwhelms the Vengeance Cannon. Longer glide.
+- Awar Aries: Vengeance Cannon (up + I), a massive red discharge.
+- Semuda: Charm Nebula Blast is pink; Meteor Shower is real rubble; Glass Stare works on men only and turns the whole body to glass;
+  regeneration happens in black dust and steam.
+- Miwa: Kani: Spirit-Blade Concealment (down, up + L) replaces Steel and Wind. Fukai (forward + I) takes the air away. Tempest Fang moved to up + I.
+- Daisuke: Light Judgment is a sphere nine times his height. Blade Separation (down, down-forward, forward + K). Light Judgment and Void Calamity collide.
+- Rose: unchanged on purpose. What still needs Aaron: docs/MOVES_TO_CONFIRM.md
+
 # Calamity War v0.99.1 — Fighters stand ready and breathe in Character Select
 
 Date: 2026-12-09

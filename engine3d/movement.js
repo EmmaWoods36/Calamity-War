@@ -34,7 +34,7 @@ export const MOVE_FD = {
 //       teleportFx (flash | shadow | wind | lightning), walkStyle (stalk | bounce | heavy | glide)
 export const STYLES = {
   brawler:    { dash: 1.0,  roll: 1.0,  glide: 1.0,  side: 1.0,  walk: 1.0,  rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'flash',     walkStyle: 'bounce' },
-  kickboxer:  { dash: 1.05, roll: .95,  glide: .95,  side: 1.1,  walk: 1.05, rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'wind',      walkStyle: 'bounce', stance: 'stanceKick' },
+  kickboxer:  { dash: 1.05, roll: .95,  glide: 1.25,  side: 1.1,  walk: 1.05, rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'wind',      walkStyle: 'bounce', stance: 'stanceKick' },
   blade:      { dash: 1.05, roll: 1.0,  glide: 1.0,  side: 1.05, walk: 1.0,  rollKind: 'roll',   glidePose: 'arms_back', teleportFx: 'flash',     walkStyle: 'stalk' },
   iaido:      { dash: 1.15, roll: .9,   glide: .9,   side: 1.0,  walk: .9,   rollKind: 'shadow', glidePose: 'arms_back', teleportFx: 'shadow',    walkStyle: 'stalk',  stance: 'stanceIaido' },
   dual_blade: { dash: 1.15, roll: 1.1,  glide: 1.05, side: 1.15, walk: 1.1,  rollKind: 'flip',   glidePose: 'arms_back', teleportFx: 'shadow',    walkStyle: 'bounce' },

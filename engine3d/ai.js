@@ -26,7 +26,8 @@ function kitInfo(me) {
   const info = { far: [], mid: [], near: [], counter: [], util: [] };
   for (const [slot, name] of Object.entries(me.kit.specials)) {
     const m = me.kit.moves[name]; if (!m || m.needGauge || m.install === 'mirror') continue;
-    if (m.counter) info.counter.push(slot);
+    if (m.counter || m.ward) info.counter.push(slot);
+    else if (m.burst) (m.burst.ahead + m.burst.radius > 3.4 ? info.mid : info.near).push(slot);
     else if (m.proj || m.beam || m.meteor || m.pull || m.crush || m.crushHit || m.trap || m.zone || m.gaze) info.far.push(slot);
     else if (m.buff || m.heal || m.install || m.wall || m.orbit || m.decoy || m.cleanse) info.util.push(slot);
     else if (m.dmg && (m.step > 4 || m.leap || m.flankFirst || m.aboveFirst || m.rush || (m.reach || 0) > 1.8)) info.mid.push(slot);
@@ -123,6 +124,8 @@ export class Brain {
     if (su.transform && me.tfNext && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
     if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };
     if (me.ki >= 75 && su.l2 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l2' };
+    // v1.29.0 long-range supers (Void Calamity, Light Judgment, Vengeance Cannon, Concentrate) are used at range
+    if (dist > 2.6 && r() < L.special * .8) for (const sl of ['l3', 'l2', 'l1']) { const m = su[sl] && me.moves[su[sl]]; if (m && (m.orb || m.beam || m.burst) && me.ki >= m.cost && (!m.burst || dist < m.burst.ahead + m.burst.radius)) return { ult: 1, kslot: sl }; }
     if (me.ki >= 50 && su.l1 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l1' };
     if (me.ki < 25) return null;
     if (K.far.length && dist > 3 && r() < L.special * 2) return { special: 1, kslot: pick(K.far) };
