@@ -27,3 +27,7 @@
 - Shanti: purple barrier (Durga's Grace), purple blast (Durga's Breath), hair attack if there is room (she has three).
 - AkiRa: Bakuhatsu and Bakuhatsu: Concentrate.
 - Diego: the name Tag Assault is fine.
+
+**Aaron, Dec 20 (answered)**
+- A ring out costs the whole match.
+- Diego's telekinesis does not work on Nico (his text said "kick"; read as Nico, who was in the photo). Pull, Push, Gravity Slam and Crush are cancelled. Still to confirm: his Dark Esplanade ultimate and Hunting Ground still work on Nico.

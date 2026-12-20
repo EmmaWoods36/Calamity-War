@@ -56,7 +56,7 @@ import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
 import { Sim, FPS, blankInput } from './sim.js';
 import { Brain } from './ai.js';
-import { perfTier, setPerfTier, pinPerfTier, fxFor, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, TIERS } from './perf.js';
+import { perfTier, setPerfTier, pinPerfTier, fxFor, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, gpuName, TIERS } from './perf.js';
 
 const STEP = 1 / FPS;
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q0 = new THREE.Quaternion(), _q1v = new THREE.Vector3(), _d = new THREE.Vector3();
@@ -397,7 +397,7 @@ function updateWarp() {
   { const v = ctx.sim.f(S.victim); at(_a.set(v.x, v.y + v.H * .5, v.z), U.c); if (S.shockP) at(_a.copy(S.shockP), U.sc); }
   { const v = ctx.sim.f(S.victim), slow = S.phase === 'arrive' && S.lines < .3; U.lines.value = (S.lines || 0) * (ctx.calm ? .4 : 1); U.seed.value = Math.floor((ctx.time || 0) * (slow ? 5 : 14)) % 97;   // redrawn on twos, like animation
     const dd = ctx.camera.position.distanceTo(_b.set(v.x, v.y + v.H * .5, v.z)); U.clear.value = Math.max(.2, Math.min(.62, v.H * .62 / (2 * dd * Math.tan(ctx.camera.fov * Math.PI / 360)))); }
-  U.zoom.value = ctx.calm ? 0 : S.phase === 'pov' ? .13 * Math.max(0, 1 - S.t * 2.2) + .03 : S.phase === 'arrive' ? (S.t < .2 ? .03 : S.t > .57 && S.t < .77 ? .07 : 0) : 0;
+  U.zoom.value = ctx.calm || perfTier() >= 4 ? 0 : S.phase === 'pov' ? .13 * Math.max(0, 1 - S.t * 2.2) + .03 : S.phase === 'arrive' ? (S.t < .2 ? .03 : S.t > .57 && S.t < .77 ? .07 : 0) : 0;
 }
 let ctx = null;
 
@@ -435,7 +435,7 @@ function start(cfg) {
   // v1.29.0 graphics presets. The pick is remembered on the config: a Restart used to come back with the automatic step-down off
   cfg.qualityPick = cfg.qualityPick ?? (cfg.quality || 'auto'); cfg.autoPerf = !pinPerfTier(cfg.qualityPick);
   { const qt = /[?&]tier=(\d)/.exec(location.search); if (qt) setPerfTier(+qt[1], false); }   // QA: ?tier=0..3
-  if (cfg.autoPerf) cfg.quality = kitQualityFor();
+  if (cfg.autoPerf || cfg.quality === 'lowest') cfg.quality = kitQualityFor();
   applyShadows(renderer, null);
   bloom.enabled = bloomFor(); root.classList.toggle('cw3d-lite', perfTier() >= 3);
 
@@ -554,6 +554,7 @@ function stageEnv(scene, st) {
   if (st.rim) FIGHTER_LOOK.rim.copy(st.rim.isLight ? st.rim.color : st.rim).multiplyScalar(.7);   // 3D fighters take the stage's rim colour
   if (ctx && ctx.fx) ctx.fx.wetFloor = !!st.wet;
   setTimeout(() => { if (ctx && ctx.scene === scene && ctx.destruction && (ctx.stage === st || !ctx.destruction.stage)) ctx.destruction.attach(st); }, 0);
+  if (perfTier() >= 4) { scene.environment = null; return; }   // v1.30.3 Lowest: no reflections at all
   try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); scene.environment = rt.texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); scene.userData.envRT = rt; scene.userData.envSrc = t; } } catch (e) {}
 }
 
@@ -964,7 +965,7 @@ function perfMeter(dt, cpuMs, totalMs = cpuMs) {
   const n = Math.min(60, P.animAvg.length), an = P.animAvg.slice(-n).reduce((a, b) => a + b, 0) / n, se = P.secAvg.slice(-n).reduce((a, b) => a + b, 0) / n;
   const sp = P.spikes.slice(-3).map(x => `  ${x.ms.toFixed(0)} ms${x.cause ? ' ← ' + x.cause : ''}`).join('\n');
   P.el.style.display = 'block';
-  P.el.textContent = `${(1000 / avg).toFixed(0)} fps   p95 ${p95.toFixed(1)} ms   worst ${worst.toFixed(0)} ms\ncpu/frame ${cpu.toFixed(1)} ms   gpu ${gpu == null ? 'n/a' : gpu.toFixed(1) + ' ms'}   cap ${ctx.cfg.fpsCap || 'off'}\ndraws ${info.calls}   tris ${(info.triangles / 1000).toFixed(0)}k\nmeshes ${M.visMeshes}/${M.meshes} visible   skinned ${M.skinned}\nrigs animated ${an.toFixed(1)}   hair rigs ${se.toFixed(1)}\ntextures ${M.textures} (~${M.texMB.toFixed(0)} MB)   geometry ${M.geometries} (~${M.geoMB.toFixed(0)} MB)\npixel ratio ${renderer.getPixelRatio().toFixed(2)}   bloom ${bloom.enabled ? 'on' : 'off'}   spikes ${P.spikes.length}` + (sp ? '\n' + sp : '');
+  P.el.textContent = `${(1000 / avg).toFixed(0)} fps   p95 ${p95.toFixed(1)} ms   worst ${worst.toFixed(0)} ms\ncpu/frame ${cpu.toFixed(1)} ms (drawing ${(P.draw || 0).toFixed(1)})   gpu ${gpu == null ? 'n/a' : gpu.toFixed(1) + ' ms'}   cap ${ctx.cfg.fpsCap || 'off'}\ndraws ${info.calls}   tris ${(info.triangles / 1000).toFixed(0)}k\nmeshes ${M.visMeshes}/${M.meshes} visible   skinned ${M.skinned}\nrigs animated ${an.toFixed(1)}   hair rigs ${se.toFixed(1)}\ntextures ${M.textures} (~${M.texMB.toFixed(0)} MB)   geometry ${M.geometries} (~${M.geoMB.toFixed(0)} MB)\ngraphics ${TIERS[perfTier()].toUpperCase()}${ctx.cfg.autoPerf ? ' (auto)' : ''}   ${renderer.domElement.width}x${renderer.domElement.height}   ${gpuName().slice(0, 44)}\npixel ratio ${renderer.getPixelRatio().toFixed(2)}   bloom ${bloom.enabled ? 'on' : 'off'}   spikes ${P.spikes.length}` + (sp ? '\n' + sp : '');
 }
 export function perfReset() { if (!ctx) return; const on = ctx.pm && ctx.pm.on; ctx.pm = newPerf(); ctx.pm.on = !!on; ctx.pm.collect = true; }
 export function perfStats() {
@@ -1000,7 +1001,7 @@ function adaptQuality(dt) {
   if (ctx.cfg.autoPerf !== false) ctx.gov(dt);
 }
 function applyTier(t) {
-  if (!ctx) return; onResize(); bloom.enabled = bloomFor(t); ctx.fx.setQuality(fxFor(t)); stageLamps(); ctx.root.classList.toggle('cw3d-lite', t >= 3); applyShadows(renderer, ctx.scene, t);
+  if (!ctx) return; onResize(); if (t >= 4) ctx.scene.environment = null; bloom.enabled = bloomFor(t); ctx.fx.setQuality(fxFor(t)); stageLamps(); ctx.root.classList.toggle('cw3d-lite', t >= 3); applyShadows(renderer, ctx.scene, t);
   console.info('[perf] tier ->', TIERS[t]);
 }
 
@@ -1153,6 +1154,9 @@ function handleEvents(evs) {
       case 'counter': fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', 1.4, .14); fx.ring(_a.set(e.x, e.y, e.z), e.color, 2.4, .3); hud.doFlash('#fff', .25); audio.play('block', 1, 1.3); hud.say(e.label ? `${e.label.toUpperCase()}!` : 'COUNTER!', false, 45); ctx.camShake = .1; break;
       case 'reflect': fx.ring(_a.set(e.x, e.y, e.z), '#ffffff', 1.4, .25); break;
       case 'perfect': fx.ring(_a.set(e.x, e.y, e.z), '#9fd4ff', 1.6, .3); hud.say('PERFECT GUARD', false, 35); audio.play('block', 1, 1.5); break;
+      case 'tkCancel': {   // v1.30.3 Nico's Cancel eats Diego's telekinesis: a blue pulse, the violet glow goes out, crumbs fall
+        const p = _a.set(e.x, e.y, e.z).clone(); fx.ring(p, '#4aa4ff', e.big ? 2.6 : 1.5, .28); fx.flash(p, '#8ac4ff', .7, .1); fx.dust(p, .5); audio.play('block', .8, .7); hud.say('CANCELLED!', false, 40);
+        for (let i = 0; i < 12; i++) fx.norm.spawn(p, _b.set((Math.random() - .5) * 2.4, Math.random() * 1.6, (Math.random() - .5) * 2.4), fx.color(i % 2 ? '#6a5a4a' : '#8a7a6a'), .04 + Math.random() * .06, .7 + Math.random() * .4, 14, .2, 0); break; }
       case 'deflect':
         fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', e.reflect ? 1 : .6, .1); audio.play('block', e.reflect ? .9 : .6, e.reflect ? 1.9 : 1.6);
         if (e.reflect) { fx.ring(_a.set(e.x, e.y, e.z), e.color || '#ffffff', 1.4, .22); fx.sparkle(_a, e.color || '#ffffff', 14, 3); hud.say('DEFLECT!', false, 30); ctx.camShake = Math.max(ctx.camShake, .05); }
@@ -2494,7 +2498,7 @@ function render(dt) {
     renderer.toneMappingExposure = 1.05 - .14 * (1 - gs); }
   updateJumbotron(dt);
   renderer.info.autoReset = false; renderer.info.reset();   // v1.28.17 count the whole frame (scene + bloom passes), not just the last pass
-  updateWarp(); const gq = gpuTimerBegin(); composer.render(dt); gpuTimerEnd(gq);
+  updateWarp(); const gq = gpuTimerBegin(), td = performance.now(); composer.render(dt); if (ctx.pm) ctx.pm.draw = (ctx.pm.draw || 0) * .95 + (performance.now() - td) * .05; gpuTimerEnd(gq);
   if (ctx.pm) { const ri = renderer.info.render; (ctx.pm.dr || (ctx.pm.dr = [])).push(ri.calls); (ctx.pm.tr || (ctx.pm.tr = [])).push(ri.triangles); if (ctx.pm.dr.length > 20000) { ctx.pm.dr.splice(0, 10000); ctx.pm.tr.splice(0, 10000); } }
 }
 

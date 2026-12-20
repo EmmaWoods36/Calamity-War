@@ -5,7 +5,7 @@
 //   1 high    pixel ratio 1.25, soft shadows 2048, bloom
 //   2 medium  pixel ratio 1, hard shadows 1024, bloom
 //   3 low     pixel ratio .85, hard shadows 512, no bloom, lighter stage kit
-//   4 potato  pixel ratio .7, no shadows, no bloom, lightest stage kit
+//   4 lowest  pixel ratio .7, no shadows, no bloom, lightest stage kit
 // First run: integrated / software GPUs start at medium or low (WebGL renderer string). During play the governor watches
 // real frame times and steps the tier down (never up mid-match, so it can't oscillate). Settings > Graphics can reset it.
 import * as THREE from 'three';
@@ -15,11 +15,13 @@ import * as THREE from 'three';
 //   sports  starts at medium or lower (pixel ratio 1, hard shadows) and may go all the way down
 // (the Dance Studio uses the sports tier)
 const KEY = 'cw.perfTier';
-export const TIERS = ['ultra', 'high', 'medium', 'low', 'potato'];
+export const TIERS = ['ultra', 'high', 'medium', 'low', 'lowest'];
 // v1.29.0 (Aaron's battle notes, 2026-12-18): fights may go down to 'low' when a machine can't hold medium (his 2015 MacBook
 // Pro). Settings > Graphics 'Low' was clamped to medium in fights before, and it switched the automatic step-down off.
-const RANGE = { fight: [0, 3], sports: [2, 4] };
-export const PRESET = { low: 3, medium: 2, high: 0 };
+// v1.30.3 (Aaron's Mac, Dec 20: 11 fps on Low, nearly all of it drawing): fights may go to the last tier, 'Lowest'. Auto only uses it
+// when a machine is under 30 fps on Low, so phones and ordinary laptops never see it
+const RANGE = { fight: [0, 4], sports: [2, 4] };
+export const PRESET = { lowest: 4, low: 3, medium: 2, high: 0 };
 const tiers = {}; let gpu = '', sniffed = null;
 
 function sniffGPU() {
@@ -59,7 +61,7 @@ export function pixelRatioFor(t = perfTier(), w = 0, h = 0) {
 }
 // effects budget: looks only. density thins loose sparks / dust / motes (never the shot, beam, slash or blast itself);
 // flash / follow are how many moving lights every surface has to be lit by; bloomHalf draws the glow at half size
-export const fxFor = (t = perfTier()) => ({ density: [1, 1, .75, .45, .35][t], flash: [4, 4, 3, 1, 1][t], follow: [4, 4, 2, 1, 1][t], bloomHalf: t >= 2 });
+export const fxFor = (t = perfTier()) => ({ density: [1, 1, .75, .45, .35][t], flash: [4, 4, 3, 1, 1][t], follow: [4, 4, 2, 1, 1][t], bloomHalf: t >= 2, dark: t >= 4 });
 export function shadowsFor(t = perfTier()) { return { on: t < 4, soft: t < 2, size: [2048, 2048, 1024, 512, 512][t] }; }
 export const bloomFor = (t = perfTier()) => t < 3;
 export const kitQualityFor = (t = perfTier()) => t >= 4 ? 'low' : t >= 3 ? 'medium' : 'high';
@@ -82,6 +84,6 @@ export function makeGovernor(onChange, o = {}) {
     const fps = n / t; t = 0; n = 0;
     if (fps < target) slow++; else slow = 0;
     // two slow windows in a row (4 s) before stepping down: a single explosion of effects isn't a slow computer
-    if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; const nt = setPerfTier(perfTier(mode) + (fps < target * .6 ? 2 : 1), true, mode); onChange(nt, fps); }
+    if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; let want = perfTier(mode) + (fps < target * .6 ? 2 : 1); if (mode === 'fight' && fps >= 30) want = Math.min(3, want); if (want === perfTier(mode)) return; const nt = setPerfTier(want, true, mode); onChange(nt, fps); }
   };
 }

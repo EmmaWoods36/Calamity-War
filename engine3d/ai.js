@@ -129,7 +129,9 @@ export class Brain {
     if (dist > 2.6 && r() < L.special * .8) for (const sl of ['l3', 'l2', 'l1']) { const m = su[sl] && me.moves[su[sl]]; if (m && (m.orb || m.beam || m.burst) && me.ki >= m.cost && (!m.burst || dist < m.burst.ahead + m.burst.radius)) return { ult: 1, kslot: sl }; }
     if (me.ki >= 50 && su.l1 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l1' };
     if (me.ki < 25) return null;
-    if (K.far.length && dist > 3 && r() < L.special * 2) return { special: 1, kslot: pick(K.far) };
+    // v1.30.3 the CPU knows telekinesis is wasted on Nico
+    const far = op.id === 'nico' ? K.far.filter(s => !(me.kit.moves[me.kit.specials[s]] || {}).tk) : K.far;
+    if (far.length && dist > 3 && r() < L.special * 2) return { special: 1, kslot: pick(far) };
     if (K.mid.length && dist > 1.6 && dist < 4.5 && r() < L.special * 1.3) return { special: 1, kslot: pick(K.mid) };
     if (K.near.length && dist < 1.8 && r() < L.special) return { special: 1, kslot: pick(K.near) };
     if (K.util.length && r() < L.special * .35) return { special: 1, kslot: pick(K.util) };

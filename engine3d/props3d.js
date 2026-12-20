@@ -27,6 +27,7 @@
 // Chunks are cut from the prop's own triangles (seeded clusters), precomputed when the stage is idle, so a break never
 // hitches. A prop with an authored "broken" model swaps to it underneath the debris.
 // =====================================================================================================================
+import { perfTier } from './perf.js';   // v1.30.3 light props everywhere on Low and Lowest
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ARENA_R } from './sim.js';
@@ -51,9 +52,9 @@ function loadProp(path) {
 // load every prop a stage places (called while the versus screen counts down, like fighter models)
 export async function preloadStageProps(stageId) {
   const I = await propIndex(); const list = (I.stages || {})[stageId] || [];
-  const paths = new Set(); for (const p of list) { const d = I.props[p.prop]; if (d) { paths.add(d.glb); if (d.broken) paths.add(d.broken); } }
+  const paths = new Set(); for (const p of list) { const d = I.props[p.prop]; if (d) { if (!(d.lo && perfTier() >= 3)) paths.add(d.glb); if (d.broken) paths.add(d.broken); } }
   for (const rp of Object.values(((I.stageRules || {})[stageId] || {}).replace || {})) { const d = I.props[rp]; if (d) paths.add(d.lo || d.glb); }   // v1.28 in-place replacements (light versions)
-  for (const p of list) { const d = I.props[p.prop]; if (d && d.lo && Math.hypot(p.x, p.z) > 12) paths.add(d.lo); }
+  for (const p of list) { const d = I.props[p.prop]; if (d && d.lo && (perfTier() >= 3 || Math.hypot(p.x, p.z) > 12)) paths.add(d.lo); }
   return Promise.all([...paths].map(loadProp));
 }
 
@@ -130,7 +131,7 @@ export class PropSet {
       list.push({ prop: rp, x: g.x, z: g.z, ry: g.ry || 0, h, fitW, hide: g.obj, fade: true });
     }
     // v1.28 perf: the light version for generic replacements and anything away from the ring; full detail only up close
-    const pick = pl => { const d = I.props[pl.prop]; if (!d) return null; return d.lo && (pl.fade || Math.hypot(pl.x, pl.z) > 12) ? d.lo : d.glb; };
+    const pick = pl => { const d = I.props[pl.prop]; if (!d) return null; return d.lo && (perfTier() >= 3 || pl.fade || Math.hypot(pl.x, pl.z) > 12) ? d.lo : d.glb; };
     await Promise.all([...new Set(list.map(pick).filter(Boolean))].map(loadProp));   // every model at once, not one after another
     for (const pl of list) {
       const def = I.props[pl.prop]; if (!def) { console.warn('[CW3D props] unknown prop', pl.prop); continue; }
@@ -149,7 +150,7 @@ export class PropSet {
       // v1.28 (Amber: "put leaves on the trees"): a tree prop with a crown gets clusters of the leaf-branch prop round the top
       // of its branches. They are part of the tree, so they fall with it when it breaks.
       if (def.crown && I.props[def.crown.prop]) {
-        const cd = I.props[def.crown.prop], cg = await loadProp(cd.lo && (pl.fade || dist > 12) ? cd.lo : cd.glb);
+        const cd = I.props[def.crown.prop], cg = await loadProp(cd.lo && (perfTier() >= 3 || pl.fade || dist > 12) ? cd.lo : cd.glb);
         if (cg) {
           const cb = new THREE.Box3().setFromObject(cg.scene || cg), cs = cb.getSize(new THREE.Vector3()), H = size.y * ky, W = Math.max(size.x, size.z) * k;
           // each leaf cluster is ~13k triangles (separate leaves don't simplify), so crowns stay to a few big clusters, fewer far away

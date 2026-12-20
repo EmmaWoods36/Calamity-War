@@ -197,17 +197,18 @@ export class FX {
   // by every visible light, so this is the biggest saving on an old graphics chip. Set at the start of a fight or on a tier change.
   setQuality(q) {
     this.add.density = this.norm.density = q.density;
-    this.lights.forEach((s, i) => { s.l.visible = i < q.flash; }); this.follow.forEach((s, i) => { s.l.visible = i < q.follow; });
+    // v1.30.3 'dark': the lamps still keep their places, but none of them is worked out on every pixel
+    this.lights.forEach((s, i) => { s.on = i < q.flash; s.l.visible = s.on && !q.dark; }); this.follow.forEach((s, i) => { s.on = i < q.follow; s.l.visible = s.on && !q.dark; });
   }
   grabLight(owner, color, intensity, distance, decay) {
-    const pool = this.follow.filter(x => x.l.visible);
+    const pool = this.follow.filter(x => x.on !== false);
     let s = pool.find(x => x.owner === owner) || pool.find(x => !x.owner) || pool.reduce((a, b) => (a.at < b.at ? a : b));
     s.owner = owner; s.at = performance.now(); s.l.color.set(color); s.l.intensity = intensity; s.l.distance = distance; s.l.decay = decay; return s;
   }
   dropLight(owner) { const s = this.follow.find(x => x.owner === owner); if (s) { s.owner = null; s.l.intensity = 0; } }
   color(c) { return c instanceof THREE.Color ? c : new THREE.Color(c); }
   light(pos, color, intensity = 30, dur = .18) {
-    const slot = this.lights.filter(s => s.l.visible).reduce((a, b) => (a.t < b.t ? a : b));
+    const slot = this.lights.filter(s => s.on !== false).reduce((a, b) => (a.t < b.t ? a : b));
     slot.l.position.copy(pos); slot.l.color.set(color); slot.l.intensity = intensity; slot.max = intensity; slot.t = dur; slot.dur = dur;
   }
   ring(pos, color, size = 1.6, dur = .3, normal = null, thick = false) {

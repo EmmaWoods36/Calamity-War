@@ -889,7 +889,8 @@ export class Sim {
         if (res === 'hit' && m.push.stun) o.hitstun = Math.max(o.hitstun, m.push.stun);
       }
     }
-    if (m.crush) {
+    if (m.crush && m.tk && this.cancelsTk(o)) this.emit({ t: 'tkCancel', s: o.side, x: o.x + (f.x - o.x) * .2, y: o.y + o.H * .6, z: o.z + (f.z - o.z) * .2, big: true });   // v1.30.3 nothing to squeeze: Nico cancels it
+    else if (m.crush) {
       const d = Math.hypot(o.x - f.x, o.z - f.z), c = m.crush;
       const okAir = !c.requireAir || o.airborne;
       const okDebuff = !c.requireDebuff || o.db[c.requireDebuff] > 0;
@@ -1253,15 +1254,15 @@ export class Sim {
     const above = f.y > 1.5 && m && m.aboveFirst;
     for (const k of kinds) {
       if (k.from) {   // v1.29.0 telekinesis: an object already lying around, not something thrown from his hand
-        const M = f.M || this.mods(f), tk = m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1, dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1, up = k.from === 'above';
-        this.projectiles.push({ id: UID++, side: f.side, x: up ? o.x : o.x + dx / d * 2.6, y: up ? o.y + 5.2 : o.y + o.H * .5, z: up ? o.z : o.z + dz / d * 2.6, vx: up ? 0 : -dx / d * k.speed, vy: up ? -k.speed : 0, vz: up ? 0 : -dz / d * k.speed, size: k.size, dmg: Math.round(k.dmg * tk), eff: k.eff, h: k.h, life: up ? 60 : 34, color: k.color, style: k.style, fall: up, pow: 1.3 });
+        const tkShot = !!m.tk, M = f.M || this.mods(f), tk = m.tk ? M.tkBoost * (f.transformT ? (f.tf?.tkBoost || 1) : 1) : 1, dx = o.x - f.x, dz = o.z - f.z, d = Math.hypot(dx, dz) || 1, up = k.from === 'above';
+        this.projectiles.push({ id: UID++, side: f.side, x: up ? o.x : o.x + dx / d * 2.6, y: up ? o.y + 5.2 : o.y + o.H * .5, z: up ? o.z : o.z + dz / d * 2.6, vx: up ? 0 : -dx / d * k.speed, vy: up ? -k.speed : 0, vz: up ? 0 : -dz / d * k.speed, size: k.size, dmg: Math.round(k.dmg * tk), eff: k.eff, h: k.h, life: up ? 60 : 34, color: k.color, style: k.style, fall: up, pow: 1.3, tk: tkShot });
         continue;
       }
       const yaw = f.yaw + (k.spread || 0);
       let dx = Math.sin(yaw), dz = Math.cos(yaw), dy = 0;
       if (above) { const tx = o.x - f.x, ty = (o.y + o.H * .5) - f.y, tz = o.z - f.z, d = Math.hypot(tx, ty, tz) || 1; dx = tx / d; dy = ty / d; dz = tz / d; }
       const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
-      this.projectiles.push({ id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
+      this.projectiles.push({ tk: !!(m && m.tk), id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
     }
     if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && (m.quiet || m.sliceFx || m.fingertip)) });
   }
@@ -1279,6 +1280,7 @@ export class Sim {
     this.addGauge && this.addGauge(f, 6);
     this.emit({ t: 'deflect', s: f.side, x: p.x, y: p.y, z: p.z, reflect: true, color: p.color });
   }
+  cancelsTk(o) { return o.id === 'nico'; }
   updateProjectiles() {
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
@@ -1292,6 +1294,8 @@ export class Sim {
       p.x += p.vx * DT; p.y += p.vy * DT; p.z += p.vz * DT; p.life--;
       let dead = p.life <= 0 || Math.hypot(p.x, p.z) > 30 || ((p.style === 'meteor' || p.fall) && p.y <= 0)
         || (p.style === 'fire' && this.zones.some(z => z.effect === 'airless' && z.side !== p.side && Math.hypot(p.x - z.x, p.z - z.z) < z.r));   // Fukai: a flame with no air goes out
+      // v1.30.3 (Aaron): telekinesis does not work on Nico. His Cancel switches it off: the rubble just drops dead in front of him
+      if (p.tk && this.cancelsTk(o) && Math.hypot(p.x - o.x, p.y - o.y - o.H * .5, p.z - o.z) < o.radius + p.size + .75) { dead = true; p.dead = true; this.emit({ t: 'tkCancel', s: o.side, x: p.x, y: p.y, z: p.z }); }
       if (o.M?.deflect && Math.hypot(p.x - o.x, p.z - o.z) < 1.4) { dead = true; this.emit({ t: 'deflect', s: o.side, x: p.x, y: p.y, z: p.z }); }
       for (const w of this.walls) if (w.side !== p.side) { const rx = p.x - w.x, rz = p.z - w.z; const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx); if (Math.abs(along) < .3 + p.size && lat < w.w / 2) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } }
       for (const q of this.projectiles) if (q !== p && !q.orb && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {

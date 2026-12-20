@@ -3,33 +3,36 @@
  "props": {
   "stone_arch_a": {
    "glb": "assets/props/stone_arch_a.glb",
-   "broken": "assets/props/stone_arch_shattered.glb",
+   "broken": "assets/props/stone_arch_shattered_lo.glb",
    "kind": "wall",
    "material": "stone",
    "height": 4.2,
    "hp": 3,
    "break": "crumble",
-   "pieces": 14
+   "pieces": 14,
+   "lo": "assets/props/stone_arch_a_lo.glb"
   },
   "stone_arch_b": {
    "glb": "assets/props/stone_arch_b.glb",
-   "broken": "assets/props/stone_arch_shattered.glb",
+   "broken": "assets/props/stone_arch_shattered_lo.glb",
    "kind": "wall",
    "material": "stone",
    "height": 4.0,
    "hp": 3,
    "break": "crumble",
-   "pieces": 14
+   "pieces": 14,
+   "lo": "assets/props/stone_arch_b_lo.glb"
   },
   "stone_arch_weathered": {
    "glb": "assets/props/stone_arch_weathered.glb",
-   "broken": "assets/props/stone_arch_shattered.glb",
+   "broken": "assets/props/stone_arch_shattered_lo.glb",
    "kind": "wall",
    "material": "stone",
    "height": 3.9,
    "hp": 2,
    "break": "crumble",
-   "pieces": 12
+   "pieces": 12,
+   "lo": "assets/props/stone_arch_weathered_lo.glb"
   },
   "stone_lantern": {
    "glb": "assets/props/stone_lantern.glb",
@@ -38,7 +41,8 @@
    "height": 1.7,
    "hp": 1,
    "break": "topple",
-   "pieces": 8
+   "pieces": 8,
+   "lo": "assets/props/stone_lantern_lo.glb"
   },
   "stone_pillar": {
    "glb": "assets/props/stone_pillar.glb",

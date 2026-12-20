@@ -29,3 +29,16 @@ Medium and Low were re-measured after the last change; High was not.
 ## Still needs real hardware
 Press **Shift+P** in a fight (F3 also works on Windows; on a Mac F3 opens Mission Control) for FPS, frame-time spikes and what caused them. Wanted: 2015 MacBook Pro and iPhone 17, Auto and Low, one normal fight and
 one with lots of specials; also heat after 10 minutes, two players at once, and the Ryzen mini PC before buying.
+
+
+## v1.30.3 - Aaron's MacBook (first real numbers, Dec 20)
+Safari, already on Low: 11 fps, 94 ms a frame (195 ms as the fight opened), 49 draws. His phone has no lag. Measured here, the game's own code is about
+3 ms of a frame, so nearly all of the 94 ms is drawing. Same test computer as above (no graphics card), 1440x790:
+
+| | Low | Lowest |
+|---|---|---|
+| Mountain Village, Diego vs Nico | 182 ms | 105 ms |
+| Forest, Rai vs AkiRa | 376 ms | 184 ms |
+
+Lowest drops shadows, reflections and moving lights, draws fewer pixels and thinner scenery. Auto picks it only under 30 fps.
+Not known yet: whether Safari on that Mac is using its graphics chip at all. Shift+P now splits out drawing time to help tell.

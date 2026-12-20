@@ -1,3 +1,10 @@
+# Calamity War v1.30.3 — Nico cancels Diego, and a level for older computers
+
+- Aaron's rule: Diego's telekinesis does not work on Nico. Pull, Push, Gravity Slam and Crush are cancelled in front of him. They work on everyone else as before, and the CPU Diego stops trying them on Nico from range.
+- New Graphics choice: Lowest (older computers). Auto moves to it by itself when a fight runs under 30 fps. The fight itself never changes.
+- Light versions of the stone arches and lanterns (they used 30,000 triangles each).
+- Shift+P shows the graphics level and how much of each frame is drawing.
+
 # Calamity War v1.30.2 — Ring out ends it
 
 - Aaron's rule: a ring out in a tournament ends the whole match on the spot, whatever the round score. Story Badge Trials use the same rule. Battle mode is unchanged: you climb back in.
