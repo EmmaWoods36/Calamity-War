@@ -595,7 +595,7 @@
     if (!src) return false;
     try {
       const a = new Audio(src);
-      a.volume = audioVolume(volumeMultiplier);
+      a.volume = audioVolume(volumeMultiplier * .75);   // v1.31.0 the new sounds are mastered louder than the old beeps
       a.preload = 'auto';
       a.play().catch(() => {});
       audioUnlocked = true;
@@ -1521,9 +1521,12 @@
     { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 01', title: 'Living Off the Forest', mood: 'smooth', text: 'Rai has been training on his own in the forest, surviving off scraps. An old man stops him on the path and begs for money or food. Then the bandits step out of the trees.', line: 'Rai: “I’m only gonna ask this once. Are you sure you wanna do this?”' },
     { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', team2: ['ambusher', 'ambusher'], title: 'Baraka’s Sword', chapter: 'MISSION 01', intro: 'The bandits think a kid alone in the woods is easy money. Rai leaps five meters into the air, takes Baraka’s sword and throws it back like a boomerang.' },
     { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 01', title: 'Old Man Adrian', mood: 'cool', text: 'Adrian arrives as the last bandit falls. He came for the bandits and found shadows too, weak ones. He also had someone tailing Rai the whole time: Shanti.', line: 'Adrian: “I see independent training took an interesting turn.”  Rai: “One of your men… or Shan?”' },
-    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 02', title: 'There Were Seven', mood: 'smooth', text: 'Adrian mocks Rai for not handling five bandits. Rai insists there were seven, then asks who is to blame when a student isn’t prepared. Adrian has trained every warrior from Umoya for sixteen years.', line: 'Adrian: “Next time just shut up and say thank you instead of being a brat. Show me what you’ve got, kid.”' },
-    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'adrian', title: 'Show Me What You’ve Got', chapter: 'MISSION 02', intro: 'A sparring match with Adrian the Swift, one of the 13 Shujaa. Nobody expects Rai to win. Show him anyway.' },
-    { type: 'scene', bg: 'umoyaVillage', arc: 'Arc 1', chapter: 'MISSION 03', title: 'The Explosion', mood: 'cool', text: 'Back in Umoya, an explosion of Rai’s Kani shakes the village. He has learned to emit waves of energy straight from his body, and he is already stronger than most of Umoya’s guard.', line: 'Adrian: “I have a mission for him first, before I make my decision.”' },
+    { type: 'scene', bg: 'forest', arc: 'Arc 1', chapter: 'MISSION 02', title: 'There Were Seven', mood: 'smooth', text: 'Adrian mocks Rai for not even handling five bandits. Rai insists there were seven, then asks whose fault it is when a student isn’t prepared: is he a bad pupil, or is Adrian a trash master?', line: 'Adrian: “I’ve trained every warrior to come from Umoya for the last sixteen years!!!”  Rai: “So the whole village is trash?!”' },
+    { type: 'fight', stage: 'forest', arc: 'Arc 1', player: 'rai', enemy: 'adrian', title: 'Trash Master', chapter: 'MISSION 02', intro: 'Adrian the Swift, one of the 13 Shujaa, did not like that answer. Nobody expects Rai to win. Show him anyway.' },
+    // v1.31.0 Aaron: the first fight with Shanti is canon (Ch.4, the day after the bandits). It ends in the Bakuhatsu that shakes the village in the next scene.
+    { type: 'scene', bg: 'umoyaRoad', arc: 'Arc 1', chapter: 'MISSION 02', title: 'Round Two', mood: 'cool', text: 'The next day Rai wakes up sore. Shanti and Adrian both jumped him out in the forest, and Shanti just walked up to his house like nothing happened. Time for some payback.', line: 'Rai: “I couldn’t take one of you on alone, why would you both attack me?!”  Shanti: “Well, at least we saved you first.”' },
+    { type: 'fight', stage: 'umoyaRoad', arc: 'Arc 1', player: 'rai', enemy: 'shanti', title: 'Show Me What You’ve Got', chapter: 'MISSION 02', intro: 'Shanti: “Next time just shut up and say thank you instead of being a brat. Show me what you’ve got, kid.” Rai has been waiting for a chance to show something off.' },
+    { type: 'scene', bg: 'umoyaVillage', arc: 'Arc 1', chapter: 'MISSION 03', title: 'The Explosion', mood: 'cool', text: 'Shanti tells him to wait. Too late: Bakuhatsu! An explosion of Rai’s Kani shakes all of Umoya. He has learned to emit waves of energy straight from his body, and he is already stronger than most of Umoya’s guard.', line: 'Adrian: “I have a mission for him first, before I make my decision.”' },
     { type: 'scene', bg: 'umoyaVillage', arc: 'Arc 1', chapter: 'MISSION 03', title: 'The Recommendation Deal', mood: 'smooth', text: 'Rai needs a recommendation letter to reach the Badge Trials. Malachai won’t train him; that life isn’t the one he wants for his son. So Adrian makes a deal: investigate the disappearances near Honsu Village, a territory under the Aries Kingdom. The Badge Trials are in four months.', line: 'Rai: “So the mission is look into the disappearances and rescue the people who went missing?”  Adrian: “If you can.”' },
     { type: 'scene', bg: 'umoyaRoad', arc: 'Arc 1', chapter: 'MISSION 03', title: 'Why Are We Walking?', mood: 'smooth', text: 'Shanti escorts Rai. She is vice commander of the territory’s police force, but at fifteen she is still too young for a hovercycle, so they walk. On the road, a bandit crew demands their bags.', line: 'Shanti: “That’s not all of you. I sense 26.”  Shanti: “Like hell. Come take them.”' },
     { type: 'fight', stage: 'umoyaRoad', arc: 'Arc 1', player: 'shanti', team2: ['ambusher', 'ambusher'], title: 'Twenty-Six', chapter: 'MISSION 03', intro: 'Twenty-six bandits, two kids and a set of bags. Shanti doesn’t hand anything over.' },
@@ -1648,7 +1651,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.22', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.23', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1664,7 +1667,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.22',   // 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.23',   // 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1694,8 +1697,10 @@
     // v1.28.3 the story was rebuilt from the manga, so an older save's index no longer lines up: find the same title,
     // else the same mission number, else the start
     let at = Math.max(0, Number(data.storyIndex) || 0);
-    if (data.version !== '0.22') { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
-    state.lastStoryIndex = data.version === '0.22' ? Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) : at;
+    const V22 = data.version === '0.22', same = data.version === '0.23' || V22, moved = i => { i = Math.max(0, Number(i) || 0); return V22 && i >= story.findIndex(it => it.title === 'Round Two') ? i + 2 : i; };   // v1.31.0 two new entries in Mission 02 push later saves along
+    if (same) at = moved(at);
+    else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
+    state.lastStoryIndex = same ? moved(data.lastStoryIndex ?? data.storyIndex) : at;
     refreshDifficultyUI();
     openStory(at);
   }
@@ -1761,7 +1766,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.30.3';
+  const CW_BUILD = 'v1.31.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2646,7 +2651,7 @@
       @media (max-width:640px){#tourPick{justify-content:flex-start}#tourPick .tp-row{flex-direction:column;align-items:center}#tourPick .tp-card{width:100%;flex:none}#tourPick .tp-card img{aspect-ratio:2/1}}
     </style>
     <h2>CHOOSE YOUR TOURNAMENT</h2>
-    <p>Every round is fought on this stage. Get knocked out of the ring and you lose the round.</p>
+    <p>Every round is fought on this stage. Get knocked out of the ring and you lose the match.</p>
     <div class="tp-row">${TOUR_STAGES.map((x, i) => `<button type="button" class="tp-card" data-tp="${i}"><img src="./assets/tour_${x.id}.jpg" alt=""><div><b>${x.name}</b><i>${x.place}</i><span>${x.note}</span></div></button>`).join('')}</div>
     <div class="tp-go"><button type="button" data-tp="go">ENTER</button><button type="button" class="ghost" data-tp="back">Back</button></div>`;
     const cards = [...el.querySelectorAll('.tp-card')], mark = () => cards.forEach((c, i) => { c.classList.toggle('on', i === cur); c.setAttribute('aria-pressed', i === cur); });

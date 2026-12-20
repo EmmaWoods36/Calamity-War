@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
 import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
@@ -111,17 +112,7 @@ function toRelative(raw, f, o, camera) {
 // ---------------------------------------------------------------------------
 // Audio
 // ---------------------------------------------------------------------------
-const SFX_FILES = { breakWood: 'break_wood', breakLeaves: 'break_leaves', breakStone: 'break_stone', light: 'hit_light', heavy: 'hit_heavy', block: 'guard_block', jump: 'jump', land: 'land', ko: 'ko_impact', charge: 'special_charge', release: 'special_release', round: 'round_start', fight: 'fight_start', victory: 'victory_stinger', whoosh: 'stage_select_whoosh' };
-class Audio {
-  constructor(base) { this.base = base; this.cache = {}; this.vol = .8; this.mute = false; this.last = {}; }
-  preload() { for (const n in SFX_FILES) if (!this.cache[n]) { const a = this.cache[n] = new window.Audio(`${this.base}assets/audio/sfx/${SFX_FILES[n]}.wav`); a.preload = 'auto'; } }   // v1.29.0 before the match, not on the first hit
-  play(name, vol = 1, rate = 1) {
-    if (this.mute || !SFX_FILES[name]) return;
-    const now = performance.now(); if (this.last[name] && now - this.last[name] < 35) return; this.last[name] = now;
-    let src = this.cache[name]; if (!src) { src = this.cache[name] = new window.Audio(`${this.base}assets/audio/sfx/${SFX_FILES[name]}.wav`); src.preload = 'auto'; }
-    const a = src.cloneNode(); a.volume = Math.max(0, Math.min(1, this.vol * vol)); a.playbackRate = rate; a.play().catch(() => {});
-  }
-}
+// v1.31.0 the sound player lives in sfx.js
 
 // ---------------------------------------------------------------------------
 // HUD
@@ -456,7 +447,7 @@ function start(cfg) {
     // v1.30 raised tournament rings: over the edge loses the whole match in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
     ring: !cfg.net && RINGS[cfg.stage?.id] ? Object.assign({ mode: cfg.ringOut === 'lose' ? 'lose' : 'return' }, RINGS[cfg.stage.id]) : null });
   const hud = new HUD(root, cfg, sim);
-  const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute; if (!audio.mute) audio.preload();
+  const audio = new FightAudio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute; if (!audio.mute) audio.preload();
   { const qp = /[?&]phys=([\d.]+)/.exec(location.search); setPhysicsIntensity(qp ? +qp[1] : cfg.physics ?? 1); }
 
   // Models
@@ -1041,8 +1032,9 @@ function handleEvents(evs) {
           blood: e.blood !== false && !e.blocked && (e.blade ? (e.pow || 1) >= .9 : (e.pow || 1) >= 1.25 || e.counter) });
         if (heavyHit && ctx.destruction) { const df = sim.f(e.d); if (df.y < .4) { if (e.eff === 'slam' || e.eff === 'spike') ctx.destruction.crater(df.x, df.z, 1); else if ((e.pow || 1) >= 1.5) ctx.destruction.crack(df.x, df.z, .6); } }
         if (heavyHit && !cine) { hud.speed.classList.add('on'); clearTimeout(ctx.speedT); ctx.speedT = setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 170); if (!(e.pow >= 1.7 || e.counter)) hud.doFlash('#ffffff', .1); }
-        if (e.blocked) audio.play('block', .9, (e.blade ? 1.3 : .95) + Math.random() * .1);   // blade blocks ring higher (steel), fist blocks thud
-        else audio.play(e.pow > 1.15 ? 'heavy' : 'light', .9, .9 + Math.random() * .2);
+        if (e.blocked) audio.play(e.blade ? 'steel' : 'block', .9, 1);   // blade blocks ring higher (steel), fist blocks thud
+        else if (e.blade) { audio.play('blade', .95, 1); if (e.pow > 1.15) audio.play('heavy', .6, 1); }
+        else audio.play(e.counter || (e.heavyHit && e.pow >= 1.6) ? 'crush' : e.pow > 1.15 ? 'heavy' : 'light', .95, 1);
         ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .08) * (e.pow || 1));
         // v1.09 force (Aaron: "the punches need to have more force"): the struck body is knocked back along the blow and
         // snaps its head and chest away, the striker's weight carries through; the camera nudges along the blow too
@@ -1081,8 +1073,8 @@ function handleEvents(evs) {
       case 'ringBack': fx.dust(new THREE.Vector3(e.x, e.y + .05, e.z), 1); audio.play('jump', .8, 1); break;
       case 'wall': if (tryStageBreak('side', e)) break; if (ctx.destruction) { ctx.destruction.knockInto(e.x, e.z, 1.5); ctx.destruction.crack(e.x * .97, e.z * .97, .8); } fx.hit(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(0, 1, 0), e.color, 1.5, false, false); fx.ring(new THREE.Vector3(e.x, e.y, e.z), e.color, 3, .4); ctx.camShake = .14; audio.play('heavy', 1, .8); hud.say('WALL SPLAT!', false, 45); break;
       case 'jump': audio.play('jump', .5); break;
-      case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('whoosh', .35, 1.4); break;
-      case 'swing': audio.play('whoosh', e.heavy ? .35 : .2, e.blade ? 1.8 : 1.5); break;
+      case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('dash', .55, 1); break;
+      case 'swing': audio.play(e.blade ? 'swingBlade' : e.heavy ? 'swingHeavy' : 'swing', e.heavy ? .5 : .32, 1); break;
       case 'whiff': fx.whiff(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(e.dx, 0, e.dz), sim.f(e.s).aura, e.blade, e.heavy); break;
       case 'blast': audio.play('release', e.small ? .45 : .7, e.small ? 1.5 : 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, e.small ? .22 : .9, e.small ? .08 : .15); break;
       // ---- v1.29.0 Aaron's Battle Development Reference
@@ -1170,7 +1162,7 @@ function handleEvents(evs) {
         fx.sparkle(at, e.color, 10, 1.5); audio.play('whoosh', .6, 2.2);
         break;
       }
-      case 'roll': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .7, ctx.stage.foot); audio.play('whoosh', .3, 1.2); break;
+      case 'roll': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .7, ctx.stage.foot); audio.play('dash', .45, 1); break;
       case 'glide': audio.play('whoosh', .25, .8); break;
       case 'pull': for (let i = 0; i < 16; i++) fx.add.spawn(_a.set(e.x, e.y, e.z), new THREE.Vector3((Math.random() - .5) * 4, (Math.random() - .5) * 4, (Math.random() - .5) * 4), new THREE.Color(e.color), .12, .3, 0, 4); audio.play('whoosh', .7, .6); break;
       case 'shock': if (ctx.destruction) { ctx.destruction.scorch(e.x, e.z, (e.r || 2) * .65, e.color); ctx.destruction.shockwave(e.x, e.z, e.r || 2); } fx.pulse(_a.set(e.x, e.y, e.z), e.color, e.r || 2, .45); if (e.style === 'shadow') fx.smoke(_a.set(e.x, 0, e.z), '#120818', 24); ctx.camShake = Math.max(ctx.camShake, .1); audio.play('heavy', .9, .7); break;
@@ -1199,7 +1191,7 @@ function handleEvents(evs) {
         ctx.camShake = .28; hud.doFlash('#fff', .35); audio.play('heavy', 1, .5);
         break;
       }
-      case 'beamStart': audio.play('release', 1, .7); ctx.camShake = .1; break;
+      case 'beamStart': audio.play('beam', 1, 1); ctx.camShake = .1; break;
       case 'beamEnd': break;
       case 'rush': if (!(sim.f(e.s).rushScript && sim.f(e.s).rushScript.swarm)) hud.say('RUSH!', false, 30); break;
       // v1.28 Kekkushin: Malice Swarm (render + sound only; the sim owns every hit)

@@ -77,6 +77,28 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  const _wp=v(),_ws=v();
  const wpos=(o,out)=>out.setFromMatrixPosition(o.matrixWorld);
  const wquat=(o,out)=>{o.matrixWorld.decompose(_wp,out,_ws);return out;};
+ // v1.31.0 (Claude): hair HANGS. The reference shape is the model's bind pose carried by the head, so a fighter who looks down (Pierre's
+ // stance) used to hold his long hair out behind him like a board. For the fighters listed here the head's tilt is taken back out of the
+ // strands, more towards the tips, so they fall to the ground instead; hair that stands up or sweeps back at rest stays with the head.
+ // Faded out past 50 degrees: lying down or thrown, the strands follow the body as before
+ const HANG=new Set(['miwa']).has(id);let skin=null,bindQ=null;
+ if(HANG)model.traverse(o=>{if(skin||!o.isSkinnedMesh)return;const i=o.skeleton.bones.indexOf(B.head);if(i>=0){skin=o;bindQ=new Q();o.skeleton.boneInverses[i].clone().invert().decompose(v(),bindQ,v());}});
+ const UP=new V(0,1,0),tilt=new Q(),part=new Q(),hp=v(),hq=v(),hd=v(),hd2=v();
+ function hang(){
+  if(!skin)return;
+  wquat(skin,q).multiply(bindQ).invert();wquat(B.head,rot).multiply(q);          // how far the head has turned from its bind pose
+  hd.copy(UP).applyQuaternion(rot);const ang=hd.angleTo(UP),fade=1-clamp((ang-.87)/.5,0,1);if(ang<.02||fade<=0)return;
+  tilt.setFromUnitVectors(hd.normalize(),UP);
+  for(const c of roots){
+   hp.copy(c.x[0].ref);let run=0,total=0;for(let i=0;i<c.n;i++)total+=c.x[i].ref.distanceTo(c.x[i+1].ref);
+   hq.copy(hp);                                                                   // hp walks the old strand, hq the new one
+   for(let i=0;i<c.n;i++){
+    hd.copy(c.x[i+1].ref).sub(hp);hp.copy(c.x[i+1].ref);const L=hd.length();run+=L;if(L<1e-8){c.x[i+1].ref.copy(hq);continue;}
+    const down=clamp(-hd2.copy(hd).applyQuaternion(tilt).y/L*2-.5,0,1),t=clamp(run/(.16*s),0,1);
+    part.identity().slerp(tilt,.92*fade*down*t*t*(3-2*t));hq.add(hd.applyQuaternion(part));c.x[i+1].ref.copy(hq);
+   }
+  }
+ }
  function references(){
   for(const c of roots)for(const r of c.arr)r.b.quaternion.copy(r.q);
   B.head.updateWorldMatrix(true,true);
@@ -84,6 +106,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
    for(let i=0;i<c.n;i++)wpos(c.arr[i].b,c.x[i].ref);
    const z=c.arr[c.n-1];c.x[c.n].ref.copy(z.tail).applyMatrix4(z.b.matrixWorld);
   }
+  hang();
   for(const l of limbs){l.a.getWorldPosition(l.p);l.b.getWorldPosition(l.q);l.m.copy(l.p).add(l.q).multiplyScalar(.5);l.h=l.p.distanceTo(l.q)*.5;}
  }
  function distance(u,w,goal,amount){

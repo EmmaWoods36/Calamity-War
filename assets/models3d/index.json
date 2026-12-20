@@ -622,7 +622,9 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "glbLocs": "miwa/miwa_locs.glb",
+  "glbLocsNote": "v1.31.0 'Crown Motion' pack (Amber, 2026-12-20): long hair in free strands plus three crown sections; ?locs=0 shows the previous hair"
  },
  "dante_aries": {
   "enabled": true,

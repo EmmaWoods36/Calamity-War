@@ -310,10 +310,11 @@ function fighterMaterial(src) {
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (cwHue > .001) totalEmissiveRadiance = cwShift(totalEmissiveRadiance);
   totalEmissiveRadiance *= cwFillK;
-  { float fr = pow(1. - clamp(dot(normalize(vViewPosition), -normal) * -1., 0., 1.), 4.); totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
+  { float fd = dot(normalize(vViewPosition), normal), fr = pow(1. - clamp(fd, 0., 1.), 4.) * smoothstep(-.3, .02, fd);   // v1.30.4 a surface whose shading points away from us is not an edge: it used to glow flat and pale (Pierre's back)
+    totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
     };
     // The hair shader reads _cwpull. Never reuse a body program compiled without it.
-    m.customProgramCacheKey = () => pull ? 'cwFighter2:hairOverWings:' + pull : 'cwFighter2';
+    m.customProgramCacheKey = () => pull ? 'cwFighter3:hairOverWings:' + pull : 'cwFighter3';
     m.needsUpdate = true;
   }
   return m;

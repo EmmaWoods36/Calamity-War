@@ -1,3 +1,13 @@
+# Calamity War v1.31.0 — New sound effects, the first Shanti fight, and offline play
+
+- Every sound effect is new. The old ones were short computer tones. Hits are now layered: a skin slap, a recorded thud, a body thump and bone cracks on the heavy ones. 25 fight sounds, most with three or four takes that never repeat back to back.
+- Fists, blades, forearm blocks and steel blocks each have their own sound; so do light swings, heavy swings and blade swings. Big blasts, beams and transformations have their own sounds instead of a slowed-down punch.
+- The sounds load before the match and play through a limiter, so busy moments stay clear (`engine3d/sfx.js`). Menus, countdown, KO, victory and breaking scenery are new too.
+- Story, Mission 02 (Aaron: the early Shanti fight is canon): after the Adrian spar, the next day Rai goes for payback and fights Shanti. It ends in the Bakuhatsu that shakes Umoya. "Show me what you've got, kid" is Shanti's line in Ch. 4, so it moved to her. Adrian's fight stays. Older saves land on the same mission as before.
+- Play offline: a button on the main menu installs the game and saves it for playing without internet (`offline/README.md`).
+- Miwa's long hair moves in separate strands and hangs straight down when she looks down. `?locs=0` shows the previous hair.
+- Fighters: flat pale patches on badly lit folds are gone.
+
 # Calamity War v1.30.3 — Nico cancels Diego, and a level for older computers
 
 - Aaron's rule: Diego's telekinesis does not work on Nico. Pull, Push, Gravity Slam and Crush are cancelled in front of him. They work on everyone else as before, and the CPU Diego stops trying them on Nico from range.
