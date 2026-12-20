@@ -15,6 +15,9 @@
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
 import { makeSportsCam } from './sportscam.js';
 import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs } from './common.js';
+import { makeChaos } from './chaos.js';
+import { makePowers, powerFor } from './powers.js';
+import { makeForms, makeCaller, superKeys } from './forms.js';
 import { AnimGraph, preloadFor } from '../animlib.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, pennant, bottle, towel, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
@@ -80,7 +83,7 @@ export function start(root, opts = {}) {
       if ((k === 'enter' || k === ' ') && !e.repeat && document.activeElement && document.activeElement.closest('.cwb-pause, .cwb-results')) { e.preventDefault(); document.activeElement.click(); }
       return;
     }
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'q', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'q', 'e', 'r', 'shift', 'escape', 'enter'].includes(k) && !e.ctrlKey && !e.metaKey) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
     ctx.cam.key(k, true);
     if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
@@ -92,6 +95,13 @@ export function start(root, opts = {}) {
   ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
+  // v1.32.0 powers and transformations for all six players, yours and the CPU's
+  const powersOn = opts.powers !== false, ooh = a => { ctx.crowd.react('ooh', a.p); if (ctx.audio) ctx.audio.ooh(); };
+  ctx.chaos = makeChaos(scene, { root: hud.root, crowd: ctx.crowd, field: { x0: -F.L, x1: F.L, z0: -F.W, z1: F.W }, athletes: pl, demo: !!opts.demo, rate: powersOn ? (opts.demo === 'qa' ? 2.4 : .8) : 0, volume: opts.volume, mute: opts.mute, ground: '#3a4a26', user: () => ctx.user });
+  if (!powersOn) hud.root.classList.add('cw-no-powers');
+  ctx.call = makeCaller(hud.root, a => ctx.cam.place(a, _w.set(a.p.x, a.H + .9, a.p.z), ctx.camera, root.clientWidth, root.clientHeight));
+  ctx.powers = makePowers(scene, ctx.chaos, powerAdapter(), { on: powersOn, onUse: ooh });
+  ctx.forms = makeForms(scene, ctx.chaos, pl, { on: powersOn, colourOf: a => a.teamColor || (a.team ? 'blue' : 'red'), onUse: ooh });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   ctx.cam = makeSportsCam({ sport: 'soccer', root: hud.root, canvas: renderer.domElement, room: [26, -19, 27, 36], roof: 13, S: () => S, me: () => ctx.user || ctx.pl[0], ball: () => ctx.ball.p, steer: true, fov: port => port ? 60 : 38,
     // POV: on the ball you face their goal (+x), off it you face the ball
@@ -106,7 +116,7 @@ export function start(root, opts = {}) {
     if (!ctx) return;
     pl.forEach(a => { if (a.noRig) a.standin = true; a.sg = a.noRig ? null : new AnimGraph(a.model, 'sports_soccer', {}); });
     const si = pl.filter(a => a.standin); if (si.length) setTimeout(() => ctx && ctx.hud.toast(si.map(a => fmt('standin', { name: a.name })).join(' · '), 5), 5200);
-    newMatch();
+    newMatch(); ctx.forms.load();
   });
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
@@ -115,7 +125,7 @@ export function stop() {
   setOutfit(null);
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
-  if (ctx.audio) ctx.audio.stop();
+  if (ctx.audio) ctx.audio.stop(); ctx.forms.stop();
   ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
@@ -229,11 +239,12 @@ function makeBall(scene) {
 
 // ------------------------------------------------------------------ match flow
 function newMatch() {
-  ctx.pl.forEach(p => { p.celebrating = false; p.cele = null; }); ctx.score = [0, 0]; ctx.clock = 0; ctx.over = false; ctx.hud.hideResults();
+  ctx.pl.forEach(p => { p.celebrating = false; p.cele = null; }); ctx.score = [0, 0]; ctx.clock = 0; ctx.over = false; ctx.hud.hideResults(); ctx.forms.reset(); ctx.chaos.reset(); ctx.powers.reset();
   ctx.hud.banner(fmt('title'), 2.2, fmt('sub')); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 5), 1400);
   kickoff(0);
 }
 function kickoff(team) {
+  ctx.chaos.endPower();
   ctx.kickoffTeam = team;
   const spots = [[-3.5, 0], [-7, 3.5], [-F.L + .9, 0]];          // fwd, mid, gk (for the side attacking +x)
   ctx.pl.forEach(a => { const dir = a.team === 0 ? 1 : -1, [x, z] = spots[a.slot]; a.p.set(x * dir, 0, z * (a.slot === 1 ? dir : 1)); a.v.set(0, 0, 0); a.yaw = dir > 0 ? Math.PI / 2 : -Math.PI / 2; a.act = null; a.stun = 0; a.cool = 0; });
@@ -249,7 +260,7 @@ function goal(team) {
   if (ctx.crowd) ctx.crowd.react('cheer', ctx.ball.p);
   if (ctx.audio) ctx.audio.cheer(1);   // v1.17 crowd on: the goal roar (crowd off: the room stays quiet)
   ctx.hud.setScore(); ctx.hud.flash(`${fmt('goal')}  ·  ${by && by.team === team ? fmt('scorer', { name: by.name }) : fmt(team ? 'blue' : 'red')}`, team);
-  ctx.phase = 'goal'; ctx.phaseT = 0; ctx.goalBy = team;
+  ctx.phase = 'goal'; ctx.phaseT = 0; ctx.goalBy = team; ctx.chaos.endPower(); ctx.pl.forEach(a => ctx.chaos.gain(a, a.team === team ? 6 : 22));   // being scored on fires a team up
   if (ctx.score[team] >= RULES.goals) finish();
 }
 function finish() {
@@ -281,6 +292,8 @@ function step() {
   if (inp.q && !(bl.owner && bl.owner.team === 0)) switchUser();
   if (bl.intended && bl.intended.team === 0 && !bl.owner && ctx.user !== bl.intended) ctx.user = bl.intended;   // pass receiver
   for (const a of ctx.pl) { if (a === ctx.user && !ctx.opts.demo) userControl(a, inp); else think(a); }   // demo: the CPU plays both sides (watch mode / QA videos)
+  supers(inp.q ? { power: false, form: false } : superKeys(ctx));
+  ctx.chaos.step(DT); ctx.powers.step(DT); ctx.forms.step(DT);
   for (const a of ctx.pl) integrate(a);
   separate();
   ballStep();
@@ -293,7 +306,7 @@ function switchUser() {
 }
 // desired velocity in; acceleration-limited; facing follows movement (or the ball when standing)
 function drive(a, dx, dz, sprint) {
-  if (a.stun > 0) { dx = dz = 0; }
+  if (a.stun > 0 || a.snapT > 0 || ctx.chaos.isDown(a)) { dx = dz = 0; } else if (a.slowT > 0) { dx *= .4; dz *= .4; }
   const m = Math.hypot(dx, dz), top = a.speed * (sprint ? 1.3 : 1) * (ctx.ball.owner === a ? .86 : 1);
   const tx = m > .05 ? dx / Math.max(1, m) * top : 0, tz = m > .05 ? dz / Math.max(1, m) * top : 0;
   const acc = (a.act && a.act.kind === 'slide') ? 0 : 26 * DT;
@@ -335,16 +348,47 @@ function userControl(a, inp) {
     if (inp.bDown) slide(a, inp.x, inp.z);
   }
 }
+// ------------------------------------------------------------------ powers and transformations (v1.32.0)
+// E on the ball: a power strike at goal. E off the ball: the fighter's power goes off around them and rocks the carrier. R: transform.
+function supers(k) {
+  const u = ctx.user, demo = ctx.opts.demo;
+  if (!demo && u && !ctx.chaos.isDown(u)) { if (k.form) ctx.forms.go(u); if (k.power) useSuper(u); }
+  for (const a of ctx.pl) {
+    if ((a === u && !demo) || a.stun > 0 || ctx.chaos.isDown(a) || ctx.forms.cpu(a, DT) || ctx.forms.plan(a) !== 'power') continue;
+    const o = ctx.ball.owner, goalX = (a.team === 0 ? 1 : -1) * F.L;
+    if (o === a) { if (!a.pending && Math.abs(goalX - a.p.x) < 17 && Math.abs(a.p.z) < 8 && Math.random() < 1.6 * DT) powerShot(a); }
+    else if (o && o.team !== a.team && o.p.distanceTo(a.p) < 1.9 && Math.random() < 2.2 * DT) useSuper(a);
+  }
+}
+function useSuper(a) {
+  if (!ctx.chaos.ready(a) || a.stun > 0 || a.pending) return;
+  if (ctx.ball.owner === a && powerFor(a.id).kind === 'burst') return powerShot(a);
+  const foes = ctx.pl.filter(o => o.team !== a.team).sort((x, y) => x.p.distanceTo(a.p) - y.p.distanceTo(a.p)); ctx.powers.use(a, ctx.ball.owner && ctx.ball.owner.team !== a.team ? ctx.ball.owner : foes[0]);
+}
+function powerShot(a) {
+  const gx = (a.team === 0 ? 1 : -1) * F.L, gk = ctx.pl.find(o => o.team !== a.team && o.role === 'gk'), tz = (gk && gk.p.z > 0 ? -1 : 1) * F.goalW * (.35 + Math.random() * .35), name = powerFor(a.id).name;
+  const sp = 36 * Math.min(1.25, a.kickPow), dx = gx - a.p.x, dz = tz - a.p.z, L = Math.hypot(dx, dz) || 1, T = L / sp, vy = (.55 + Math.random() * .7 - R + .5 * G * T * T) / T;
+  ctx.chaos.spend(a); ctx.call(name, a, a.auraCol); kickBall(a, dx / L * sp, vy, dz / L * sp, null, true, () => ctx.chaos.powerBall(ctx.ball, a, { label: name + '!', hits: 3, life: 1.5, power: .9 }));
+}
+function powerAdapter() {
+  const loose = (f, by, sp) => { if (ctx.ball.owner === f) { if (f.pending) f.pending = null; looseBall(by, sp); } };
+  return {
+    all: () => ctx.pl, opponentsOf: a => ctx.pl.filter(o => o.team !== a.team), floorY: 0, canDodge: f => !!(f.act && f.act.kind === 'slide'),   // a slide goes under a burst
+    onSnare: (f, c) => loose(f, c, 1), onTrap: (f, c) => { f.stun = Math.max(f.stun, .9); loose(f, c, 3); },
+    onBurst: (f, c, at) => { const dx = f.p.x - at.x, dz = f.p.z - at.z, L = Math.hypot(dx, dz) || 1; loose(f, c, 5); ctx.chaos.knock(f, new THREE.Vector3(dx / L, 0, dz / L), .35); },
+    call: (text, a, col, warn) => ctx.call(text, a, col, warn)
+  };
+}
 // ------------------------------------------------------------------ actions
 // a pass or shot winds up first: the ball leaves the foot on the take's contact frame (pass 0.4 s at 1.4x = 0.29 s,
 // strike 0.37 s), so the kick you see is the kick that moves the ball. A tackle during the windup still wins it.
 const WINDUP = { pass: .4 / 1.4, shoot: .37 };
-function kickBall(a, vx, vy, vz, intended = null, shot = false) {
+function kickBall(a, vx, vy, vz, intended = null, shot = false, then = null) {
   const kind = shot ? 'shoot' : 'pass';
   a.act = { kind, t: 0, len: WINDUP[kind] + .4, face: Math.atan2(vx, vz) };
   a.pending = { t: WINDUP[kind], go: () => {
     const bl = ctx.ball; if (bl.owner !== a) return;
-    bl.owner = null; bl.v.set(vx, vy, vz); bl.lastKick = a; bl.kickT = ctx.t; bl.intended = intended; bl.shot = shot; a.cool = .3;
+    bl.owner = null; bl.v.set(vx, vy, vz); bl.lastKick = a; bl.kickT = ctx.t; bl.intended = intended; bl.shot = shot; a.cool = .3; ctx.chaos.endPower(); ctx.chaos.gain(a, shot ? 10 : 5); if (then) then();
   } };
 }
 function passFrom(a, ix, iz) {
@@ -369,11 +413,12 @@ function shoot(a, pow, iz) {
   kickBall(a, dx / L * sp, vy, dz / L * sp, null, true);
 }
 function tackle(a) {
-  if (a.act || a.stun) return;
+  if (a.act || a.stun || ctx.chaos.isDown(a)) return;
   const bl = ctx.ball, o = bl.owner; a.act = { kind: 'tackle', t: 0, len: .35, face: Math.atan2(bl.p.x - a.p.x, bl.p.z - a.p.z) };
   if (!o || o.team === a.team || a.p.distanceTo(bl.p) > 1.15) return;
   const front = Math.cos(Math.atan2(a.p.x - o.p.x, a.p.z - o.p.z) - o.yaw);   // 1 = from in front
-  if (Math.random() < .5 + front * .2) { looseBall(a, 3.5); ctx.hud.flash(fmt('tackle'), a.team); }
+  if (o.untouchT > 0) { a.stun = .3; return; }   // Akira's untouchable aura
+  if (Math.random() < .5 + front * .2) { ctx.chaos.gain(a, 12); looseBall(a, 3.5); ctx.hud.flash(fmt('tackle'), a.team); }
   else a.stun = .4;
 }
 function slide(a, ix, iz) {
@@ -382,6 +427,7 @@ function slide(a, ix, iz) {
   a.act = { kind: 'slide', t: 0, len: .55, face: dir }; a.v.set(Math.sin(dir) * 8, 0, Math.cos(dir) * 8);
 }
 function looseBall(by, sp) {
+  ctx.chaos.endPower();
   const bl = ctx.ball, ang = Math.atan2(bl.p.x - by.p.x, bl.p.z - by.p.z) + (Math.random() - .5) * .8;
   bl.owner = null; bl.v.set(Math.sin(ang) * sp, 1.2, Math.cos(ang) * sp); bl.lastKick = by; bl.intended = null; bl.shot = false; by.cool = .05;
 }
@@ -473,12 +519,13 @@ function ballStep() {
   if (ctx.phase !== 'live') return;
   // keeper saves: a shot reaching the keeper inside his reach is caught (slow) or parried (fast)
   for (const a of ctx.pl) {
-    if (a.role !== 'gk' || bl.shot !== true || bl.lastKick === a) continue;
+    if (a.role !== 'gk' || bl.shot !== true || bl.lastKick === a || ctx.chaos.isDown(a)) continue;
     const reach = .8 + a.H * .25, dx = bl.p.x - a.p.x, dz = bl.p.z - a.p.z, dy = bl.p.y - a.H * .5;
     if (Math.hypot(dx, dz) < reach && Math.abs(dy) < a.H * .75) {
-      const sp = bl.v.length(), chance = THREE.MathUtils.clamp(1.15 - sp / 32 - Math.hypot(dx, dz) / reach * .35, .15, .92);
+      const sp = bl.v.length(), chance = bl.powered ? (a.form ? .5 : .3) : THREE.MathUtils.clamp(1.15 - sp / 32 - Math.hypot(dx, dz) / reach * .35 + (a.form ? .1 : 0), .15, .95);
       a.act = { kind: 'save', t: 0, len: .6, face: a.yaw };
-      if (Math.random() < chance) {
+      if (ctx.chaos.isDown(a)) continue;
+      if (Math.random() < chance) { ctx.chaos.endPower(); ctx.chaos.gain(a, 16);
         if (sp < 21) { bl.owner = a; bl.shot = false; a.holdT = 0; ctx.hud.flash(fmt('saved'), a.team); }
         else { bl.v.set(-bl.v.x * .35, 2.5, bl.v.z * .4 + (Math.random() - .5) * 4); bl.shot = false; bl.lastKick = a; ctx.hud.flash(fmt('saved'), a.team); }
         return;
@@ -489,7 +536,7 @@ function ballStep() {
   // pick-ups: a loose ball at foot height is controlled by whoever reaches it (not the kicker for a moment)
   if (!bl.owner && bl.p.y < .55) {
     let best = null, bd = .62;
-    for (const a of ctx.pl) { if (a.cool > 0 || a.stun > 0) continue; const d = Math.hypot(bl.p.x - a.p.x, bl.p.z - a.p.z); const rel = Math.hypot(bl.v.x - a.v.x, bl.v.z - a.v.z);
+    for (const a of ctx.pl) { if (a.cool > 0 || a.stun > 0 || bl.powered || ctx.chaos.isDown(a)) continue; const d = Math.hypot(bl.p.x - a.p.x, bl.p.z - a.p.z); const rel = Math.hypot(bl.v.x - a.v.x, bl.v.z - a.v.z);
       if (d < bd && (rel < 13 || bl.intended === a)) { bd = d; best = a; } }
     // a slide that reaches the ball knocks it away instead
     const sl = ctx.pl.find(a => a.act && a.act.kind === 'slide' && Math.hypot(bl.p.x - a.p.x, bl.p.z - a.p.z) < .85);
@@ -526,7 +573,8 @@ function loop(now) {
   const dt = Math.min(.1, (now - ctx.last) / 1000); ctx.last = now;
   if (ctx.phase === 'loading') { draw(dt); return; }
   if (ctx.manual) return;
-  if (!ctx.paused) { ctx.acc += dt; let n = 0; while (ctx.acc >= DT && n < 6) { ctx.acc -= DT; step(); n++; } }
+  if (!ctx.paused) { ctx.acc += dt; let n = 0; while (ctx.acc >= DT && n < 6) { ctx.acc -= DT; step(); ctx.pressed.clear(); ctx.released.clear(); n++; }   // v1.32.0 a key press counts once: one J used to pass the ball again every time you got it back
+   }
   draw(dt);
 }
 function draw(dt) {
@@ -544,6 +592,7 @@ function draw(dt) {
   c.camX += (lead - c.camX) * Math.min(1, dt * 2.4);
   c.camera.position.set(c.camX, port ? 21 : 12, port ? 26 : 18.5); c.camera.lookAt(c.camX, 0, bl.p.z * .3 + (port ? 0 : 1.2));
   c.cam.apply(c.camera, dt);
+  if (c.phase !== 'loading') { c.powers.draw(); c.chaos.draw(c.paused ? 0 : dt, c.camera); }
   venueTick(dt);
   c.hud.update(dt); c.cam.render(c.renderer, c.scene, c.camera);
   c.hud.tags(c.pl.map(a => { const [x, y] = c.cam.place(a, _w.set(a.p.x, a.H + .45, a.p.z), c.camera, c.root.clientWidth, c.root.clientHeight); return { x, y, me: a === c.user, team: a.team, num: a.num, name: a.name }; }));

@@ -1,3 +1,12 @@
+# Calamity War v1.32.0 — Powers and transformations in sports, and Miwa's sword
+
+- Basketball, tennis and soccer: every player has a Kani meter, yours and the CPU's. Full meter: E (pad Y, POWER on a phone) uses the fighter's power, R (pad B, TRANSFORM) transforms them for 15 seconds: faster, stronger, and in their transformed body. Powers Off on the setup screen still gives a straight match.
+- Soccer: E on the ball is a power strike that can flatten people on its way to goal; E off the ball rocks whoever has it. All six players can do it. Tennis: E loads your next shot. Basketball: as before.
+- Transformations: the fighters who transform in fights (Rai, Adrian, Diego, Semuda, Dammo, Diastre, Malachai, Mammon, Roger). Nobody got a new one. Powers carry each fighter's own move name; the "KANI BURST - DEV" label is gone.
+- Soccer fix: one press of pass used to keep passing every time you got the ball back.
+- Miwa holds one sword, by the handle. The model file had two side by side with her fist in the gap (`tools/mesh3d/keep_one_sword.py`).
+- Miwa's arms bend and swing properly: her upper arms were attached to her spine and thigh bones (`tools/mesh3d/rebuild_arm_weights.py`). Fixed in her fight and sports outfits.
+
 # Calamity War v1.31.0 — New sound effects, the first Shanti fight, and offline play
 
 - Every sound effect is new. The old ones were short computer tones. Hits are now layered: a skin slap, a recorded thud, a body thump and bone cracks on the heavy ones. 25 fight sounds, most with three or four takes that never repeat back to back.

@@ -27,7 +27,7 @@
   const coarse = () => matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const LAYOUTS = {
     fight: [['J', 'j', 'PUNCH'], ['K', 'k', 'KICK'], ['L', 'l', 'KANI'], ['U', 'u', 'THROW'], ['G', ' ', 'GUARD'], ['O', 'o', 'CHARGE'], ['I', 'i', 'ULT'], ['E', 'e', 'TAG']],
-    sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT'], ['Q', 'q', 'SWITCH']]   // v1.16 SWITCH: soccer's change-player (unused elsewhere)
+    sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT'], ['Q', 'q', 'SWITCH'], ['E', 'e', 'POWER'], ['R', 'r', 'TRANSFORM']]   // v1.16 SWITCH: soccer's change-player (unused elsewhere)
   };
   let root = null, mode = null, held = new Set();
   const key = (type, k) => { const ev = new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }); window.dispatchEvent(ev); };

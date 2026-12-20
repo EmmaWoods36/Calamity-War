@@ -17,16 +17,20 @@ export function hasTeamMask(id) { const e = glbEntry(id); return !!(e && ((e.tea
 // v1.28 (Shun's four-team pack): sports models carry Blue / Red / Purple / Green as glTF material variants
 // (KHR_materials_variants) that differ only in the base-colour atlas, so a team colour is a texture swap on the same rig.
 function applyVariant(model, id, e, colour) {
-  const g = glbNow(id, e), json = g && g.parser && g.parser.json; if (!json) return false;
+  const root = (model.userData.glbBase && model.userData.glbBase.g) || model, done = paintVariant(root, glbNow(id, e), colour); if (done) model.userData.teamVariant = done; return !!done;
+}
+// v1.32.0 any body with colour variants (a transformed sports model too), given the scene to paint and its loaded file
+export function paintVariant(root, g, colour) {
+  const json = g && g.parser && g.parser.json; if (!json) return false;
   const names = (json.extensions?.KHR_materials_variants?.variants || []).map(v => v.name.toLowerCase());
   const vi = names.indexOf(String(colour).toLowerCase()); if (vi < 0) return false;
   const prim = json.meshes?.[0]?.primitives?.[0], map = prim?.extensions?.KHR_materials_variants?.mappings?.find(m => m.variants.includes(vi));
   const ti = map && json.materials[map.material]?.pbrMetallicRoughness?.baseColorTexture?.index; if (ti == null) return false;
-  model.userData.teamVariant = names[vi];
+  root.userData.teamVariant = names[vi];
   g.parser.getDependency('texture', ti).then(tex => {
-    if (model.userData.teamVariant !== names[vi]) return;   // a later call won
+    if (root.userData.teamVariant !== names[vi]) return;   // a later call won
     tex.colorSpace = THREE.SRGBColorSpace;
-    model.traverse(o => {
+    root.traverse(o => {
       if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.map) return;
       if (!o.userData.teamVarMat) {   // per athlete (a mirror match can wear two colours); keep mesh3d's fighter look
         const prev = o.material, m = prev.clone(); m.onBeforeCompile = prev.onBeforeCompile; m.customProgramCacheKey = prev.customProgramCacheKey;
@@ -36,7 +40,7 @@ function applyVariant(model, id, e, colour) {
       m.map = tex; if (wasEm || m.emissiveMap) m.emissiveMap = tex; m.needsUpdate = true;
     });
   });
-  return true;
+  return names[vi];
 }
 // recolour a loaded athlete model; colour: a TEAM_COLORS key or a css colour. Returns true when a mask was applied.
 export function applyTeamColor(model, id, colour) {

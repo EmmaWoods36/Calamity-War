@@ -27,6 +27,7 @@ import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 import { blockTex, textTex, pennant, bottle, towel, wallClock, exitSign, door, bench, sign } from './venue.js';
 import { makeChaos } from './chaos.js';
 import { makePowers, powerFor } from './powers.js';
+import { makeForms, superKeys } from './forms.js';
 import { applyTeamColor, TEAM_COLORS } from '../teamcolor.js';
 
 // ------------------------------------------------------------------ court (meters; baseline at z = 0, court runs to +z)
@@ -75,7 +76,7 @@ export function start(root, opts = {}) {
     }
     if (e.repeat && k !== 'shift') return;
     if (ctx.audio) ctx.audio.resume();
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'e', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'e', 'r', 'shift', 'escape', 'enter'].includes(k) && !e.ctrlKey && !e.metaKey) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
     ctx.cam.key(k, true);
     if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
@@ -93,7 +94,7 @@ export function start(root, opts = {}) {
   resize();
   // load both rigs (labelled loading state, never a silent stand-in)
   hud.banner(fmt('loading', { name: players.map(p => p.name).join(' · ') }), 0);
-  meshIndexReady.then(() => Promise.all(players.map(loadRig))).then(() => { if (!ctx) return; newGame(); });
+  meshIndexReady.then(() => Promise.all(players.map(loadRig))).then(() => { if (!ctx) return; newGame(); ctx.forms.load(); });
   // whoever last touched the ball owns whatever it breaks
   // v1.17 (Shun): the stray ball -> break -> "!!" is told in three beats: the hit lands in a framed inset of the thing that
   // broke (the main camera stays on play), the crowd gasps and turns, and the !! rises over whoever touched it last.
@@ -118,6 +119,7 @@ export function start(root, opts = {}) {
     rate: powersOn ? (opts.demo === 'qa' ? 2.4 : 1) : 0, volume: opts.volume, mute: opts.mute, ground: '#7a5530', user: () => players[0], onFan: n => fanGag(n) });
   if (!powersOn) hud.root.classList.add('cw-no-powers');
   ctx.powers = makePowers(scene, ctx.chaos, powerAdapter(), { on: powersOn, onUse: a => { stat('powers'); ctx.crowd.react('ooh', a.p); if (ctx.audio) ctx.audio.ooh(); } });
+  ctx.forms = makeForms(scene, ctx.chaos, players, { on: powersOn, colourOf: a => ctx.colors[a.side], onUse: a => { stat('forms'); ctx.crowd.react('ooh', a.p); if (ctx.audio) ctx.audio.ooh(); } });   // v1.32.0
   sideProps(scene);
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
@@ -406,7 +408,7 @@ function newGame() {
   ctx.players.forEach(p => { p.celebrating = false; });
   ctx.score = [0, 0]; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(ctx.score, ctx.players);
   // rematch = a fresh venue: glass, lights, furniture, floor, backboard, props, meters, powers, ball
-  ctx.scene.userData.env.reset(); ctx.chaos.reset(); ctx.powers.reset(); restoreBoard(true); ctx.players.forEach(p => { p.slowT = p.snapT = p.untouchT = 0; });
+  ctx.scene.userData.env.reset(); ctx.forms.reset(); ctx.chaos.reset(); ctx.powers.reset(); restoreBoard(true); ctx.players.forEach(p => { p.slowT = p.snapT = p.untouchT = 0; });
   ctx.hud.refresh(); ctx.hud.banner(fmt('title'), 1.6, fmt('firstTo', { n: ctx.win }));
   setTimeout(() => ctx && ctx.hud.toast(fmt('rules'), 3.5), 900);
   checkBall(Math.random() < .5 ? 0 : 1, true);
@@ -443,19 +445,18 @@ function readInput(pl) {
   let x = (K.has('d') || K.has('arrowright') ? 1 : 0) - (K.has('a') || K.has('arrowleft') ? 1 : 0);
   let z = (K.has('s') || K.has('arrowdown') ? 1 : 0) - (K.has('w') || K.has('arrowup') ? 1 : 0);
   let shoot = K.has('j') || K.has(' '), shootDown = P.has('j') || P.has(' '), shootUp = R.has('j') || R.has(' ');
-  let act = P.has('k'), drive = K.has('shift'), power = P.has('e');
+  const sup = superKeys(ctx); let act = P.has('k'), drive = K.has('shift'), power = sup.power;
   const pad = navigator.getGamepads ? [...navigator.getGamepads()].find(Boolean) : null;
   if (pad) {
     const ax = pad.axes[0] || 0, az = pad.axes[1] || 0; if (Math.hypot(ax, az) > .25) { x = ax; z = az; }
     const b = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
     const was = ctx.padPrev || {}; const now = { a: b(0) || b(7), x: b(2), rb: b(5) || b(6), start: b(9), y: b(3) };
-    if (now.y && !was.y) power = true;
     if (now.a) shoot = true; if (now.a && !was.a) shootDown = true; if (!now.a && was.a) shootUp = true;
     if (now.x && !was.x) act = true; if (now.rb) drive = true; if (now.start && !was.start) togglePause();
     ctx.padPrev = now;
   }
   const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; }
-  return { x, z, shoot, shootDown, shootUp, act, drive, power };
+  return { x, z, shoot, shootDown, shootUp, act, drive, power, form: sup.form };
 }
 
 // ------------------------------------------------------------------ simulation
@@ -475,7 +476,8 @@ function step() {
     movePlayer(me, inp); movePlayer(cpu, aiInp);
     actions(me, inp, cpu); actions(cpu, aiInp, me);
     if (inp.power) ctx.powers.use(me, cpu); if (aiInp.power) ctx.powers.use(cpu, me);
-    ctx.chaos.step(DT);
+    if (inp.form) ctx.forms.go(me); ctx.forms.cpu(cpu, DT); if (ctx.opts.demo) ctx.forms.cpu(me, DT);
+    ctx.chaos.step(DT); ctx.forms.step(DT);
   } else if (ctx.phase === 'repair') {
     // a break that makes play impossible: the whistle went, the damage is shown, the fixture is put back, same score
     movePlayer(me, { x: 0, z: 0 }); movePlayer(cpu, { x: 0, z: 0 });
@@ -935,7 +937,7 @@ function powerAI(c, opp, out) {
     if (c.dodgeOK) { const dx = c.p.x - th.at.x, dz = c.p.z - th.at.z, L = Math.hypot(dx, dz) || 1; out.x = dx / L; out.z = dz / L; out.drive = true;
       if (mine && th.def && th.def.kind === 'burst' && c.crossT <= 0) out.act = true; }
   }
-  if (!P.canUse(c)) return;
+  if (!P.canUse(c) || ctx.forms.plan(c) === 'form') return;
   const d = Math.hypot(opp.p.x - c.p.x, opp.p.z - c.p.z), kind = powerFor(c.id).kind, roll = Math.random() < (ctx.opts.demo === 'qa' ? .05 : .02);
   if (!roll) return;
   if (kind === 'untouchable') { if (mine && d < 1.6) out.power = true; return; }

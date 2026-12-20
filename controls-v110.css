@@ -4,10 +4,11 @@
   background: radial-gradient(circle, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 70%); border: 2px solid rgba(242, 212, 138, .45); pointer-events: auto; touch-action: none; }
 .cw-touch .cw-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(242, 212, 138, .55); box-shadow: 0 0 14px rgba(242, 212, 138, .4); }
 .cw-touch .cw-btns { position: absolute; right: max(14px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 58px); gap: 8px; pointer-events: auto; direction: rtl; }
-.cw-touch.sport .cw-btns { grid-template-columns: repeat(2, 72px); }
+.cw-touch.sport .cw-btns { grid-template-columns: repeat(3, 64px); }
 .cw-touch .cw-tbtn { direction: ltr; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); background: rgba(10, 8, 14, .55); color: #fff; padding: 0; touch-action: none;
   display: grid; place-content: center; line-height: 1; }
-.cw-touch.sport .cw-tbtn { width: 72px; height: 72px; }
+.cw-touch.sport .cw-tbtn { width: 64px; height: 64px; }
+.cw-touch.sport .cw-tbtn.k-e { border-color: #f2d48a; } .cw-touch.sport .cw-tbtn.k-r { border-color: #c08aff; } .cw-touch.sport .cw-tbtn small { font-size: 7px; letter-spacing: .02em; }
 .cw-touch .cw-tbtn b { font: 800 18px system-ui, sans-serif; } .cw-touch .cw-tbtn small { font: 700 8px system-ui, sans-serif; letter-spacing: .08em; opacity: .75; margin-top: 2px; }
 .cw-touch .cw-tbtn.on { background: rgba(200, 40, 40, .75); border-color: #ffb0a0; }
 .cw-touch .cw-tbtn.k-j { border-color: #ff6a5a; } .cw-touch .cw-tbtn.k-k { border-color: #5a9aff; } .cw-touch .cw-tbtn.k-space { border-color: #f2d48a; }

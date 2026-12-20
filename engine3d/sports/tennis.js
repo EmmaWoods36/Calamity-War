@@ -11,6 +11,9 @@ import { makeSportsCam } from './sportscam.js';
 import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs } from './common.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
+import { makeChaos } from './chaos.js';
+import { powerFor } from './powers.js';
+import { makeForms, makeCaller, superKeys } from './forms.js';
 import { makeBallMesh } from './balls.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
 
@@ -55,7 +58,7 @@ export function start(root, opts = {}) {
       if ((k === 'enter' || k === ' ') && !e.repeat && document.activeElement && document.activeElement.closest('.cwb-pause, .cwb-results')) { e.preventDefault(); document.activeElement.click(); }
       return;
     }
-    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'shift', 'escape', 'enter'].includes(k)) e.preventDefault();
+    if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j', 'k', 'e', 'r', 'shift', 'escape', 'enter'].includes(k) && !e.ctrlKey && !e.metaKey) e.preventDefault();
     if (k === 'escape') { if (!ctx.over) togglePause(); return; }
     ctx.cam.key(k, true);
     if (k === 'c' && !e.repeat && !e.ctrlKey && !e.metaKey && !ctx.paused && !ctx.over) { ctx.cam.next(); return; }   // camera view
@@ -67,6 +70,12 @@ export function start(root, opts = {}) {
   ctx.crowd = makeCrowd(scene, standSeats(), { on: opts.crowd !== false });
   ctx.audio = makeVenueAudio({ crowd: opts.crowd !== false, volume: opts.volume, mute: opts.mute });
   const resumeAudio = () => ctx && ctx.audio && ctx.audio.resume(); addEventListener('keydown', resumeAudio, { once: true });
+  // v1.32.0 powers and transformations: E arms the next shot with the fighter's power, R transforms
+  const powersOn = opts.powers !== false, ooh = a => { ctx.crowd.react('ooh', a.p); if (ctx.audio) ctx.audio.ooh(); };
+  ctx.chaos = makeChaos(scene, { root: hud.root, crowd: ctx.crowd, field: { x0: -C.dblW - 3, x1: C.dblW + 3, z0: -C.base - 5, z1: C.base + 5 }, athletes: pl, demo: !!opts.demo, rate: powersOn ? (opts.demo === 'qa' ? 2.4 : 1) : 0, volume: opts.volume, mute: opts.mute, ground: '#3a5a78', user: () => ctx.pl[0] });
+  if (!powersOn) hud.root.classList.add('cw-no-powers');
+  ctx.call = makeCaller(hud.root, a => ctx.cam.place(a, tB.set(a.p.x, a.H + .8, a.p.z), ctx.camera, root.clientWidth, root.clientHeight));
+  ctx.forms = makeForms(scene, ctx.chaos, pl, { on: powersOn, colourOf: a => a.teamColor, onUse: ooh }); ctx.ooh = ooh;
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   ctx.cam = makeSportsCam({ sport: 'tennis', root: hud.root, canvas: renderer.domElement, room: [8.6, -19, 24, 44], roof: 9, limit: .9, S: () => S, me: () => ctx.pl[0], ball: () => ctx.ball.p, steer: false, fov: port => port ? 62 : 40,
     look: () => Math.PI,   // always across the net, so the stick's aim stays left / right / deep / short
@@ -77,7 +86,7 @@ export function start(root, opts = {}) {
   hud.banner(fmt('loading', { name: pl.map(a => a.name).join(' · ') }), 99);
   // v1.21 mocap strokes (Tennis-MoCap): loaded with the rigs; an athlete without a rig keeps the procedural swing
   meshIndexReady.then(() => Promise.all([...pl.map(loadAthlete), preloadFor('sports_tennis').catch(() => {})])).then(() => {
-    if (!ctx) return; pl.forEach(a => { a.tg = a.model.userData.glb && !a.noRig ? new AnimGraph(a.model, 'sports_tennis', {}) : null; }); newMatch(); });
+    if (!ctx) return; pl.forEach(a => { a.tg = a.model.userData.glb && !a.noRig ? new AnimGraph(a.model, 'sports_tennis', {}) : null; }); newMatch(); ctx.forms.load(); });
   ctx.raf = requestAnimationFrame(loop);
   return ctx;
 }
@@ -85,7 +94,7 @@ export function stop() {
   setOutfit(null);
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
-  if (ctx.audio) ctx.audio.stop();
+  if (ctx.audio) ctx.audio.stop(); ctx.forms.stop();
   ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
@@ -244,7 +253,7 @@ function makeBall(scene) {
 }
 
 // ------------------------------------------------------------------ match flow
-function newMatch() { ctx.pl.forEach(p => { p.celebrating = false; }); ctx.score = [0, 0]; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 0; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
+function newMatch() { ctx.forms.reset(); ctx.chaos.reset(); ctx.pl.forEach(p => { p.celebrating = false; p.superT = 0; }); ctx.score = [0, 0]; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 0; ctx.n = 0; ctx.over = false; ctx.hud.hideResults(); ctx.hud.setScore(); ctx.hud.banner(fmt('title'), 2, fmt('sub', { a: ctx.pl[0].name, b: ctx.pl[1].name })); setTimeout(() => ctx && ctx.hud.toast(fmt('proto'), 4), 1200); setupPoint(); }
 function server() { return ctx.gsv; }                         // one player serves a whole game, then the serve changes
 function setupPoint() {
   const sv = server(), deuce = ctx.pn % 2 === 0, [a, b] = ctx.pl;   // first point of a game from the deuce (right) court, then alternate
@@ -252,7 +261,7 @@ function setupPoint() {
   const sx = (s) => (deuce ? 1 : -1) * (s === 0 ? 1 : -1);
   a.p.set(sv === 0 ? sx(0) * .9 : -sx(1) * 2.6, 0, C.base + (sv === 0 ? .25 : 1)); b.p.set(sv === 1 ? sx(1) * .9 : -sx(0) * 2.6, 0, -C.base - (sv === 1 ? .25 : 1));
   [a, b].forEach(x => { x.v.set(0, 0, 0); x.swing = null; x.yaw = x.side ? 0 : Math.PI; });
-  const bl = ctx.ball; bl.state = 'held'; bl.holder = sv; bl.serve = true; bl.bounces = 0; bl.lastHit = -1; bl.v.set(0, 0, 0); bl.hist.length = 0;
+  ctx.chaos.endPower(); const bl = ctx.ball; bl.state = 'held'; bl.holder = sv; bl.serve = true; bl.bounces = 0; bl.lastHit = -1; bl.v.set(0, 0, 0); bl.hist.length = 0;
   ctx.serveBox = { side: 1 - sv, x0: sv === 0 ? (deuce ? -C.halfW : 0) : (deuce ? 0 : -C.halfW), x1: sv === 0 ? (deuce ? 0 : C.halfW) : (deuce ? C.halfW : 0) };
   ctx.phase = 'serve'; ctx.phaseT = 0; ctx.faults = ctx.faults || 0; ctx.tossT = -1;
   ctx.hud.setScore(); ctx.hud.banner(fmt('serve', { name: ctx.pl[sv].name }), 1, isMatchPoint() ? fmt('matchPoint') : isGamePoint() >= 0 ? fmt('gamePoint') : callText());
@@ -268,6 +277,7 @@ function isMatchPoint() { const g = isGamePoint(); return g >= 0 && ctx.score[g]
 function pointTo(side, why) {
   if (ctx.phase === 'dead' || ctx.phase === 'over') return;
   ctx.pts[side]++; ctx.pn++; ctx.faults = 0; ctx.n++;
+  ctx.chaos.gain(ctx.pl[side], 5); ctx.chaos.gain(ctx.pl[1 - side], 14);
   if (why === 'double' || why === 'out' || why === 'net') huff(ctx.pl[1 - side], ctx.hud.root || ctx.root, ctx.t);   // v1.28 lost the point on an error: arms folded, foot stamped
   const [px, py] = ctx.pts, won = Math.max(px, py) >= 4 && Math.abs(px - py) >= 2;
   if (won) { ctx.score[side]++; ctx.pts = [0, 0]; ctx.pn = 0; ctx.gsv = 1 - ctx.gsv; }
@@ -295,14 +305,20 @@ function step() {
   const [me, cpu] = ctx.pl, inp = ctx.opts.demo ? demoThink(me) : readKeys(ctx), ai = cpuThink(cpu);   // demo: a CPU plays your side too
   if (ctx.phase === 'serve') { serving(me, inp, cpu, ai); }
   else if (ctx.phase === 'contact') { serveContact(); }
-  else if (ctx.phase === 'live') { move(me, inp); move(cpu, ai); swing(me, inp); swing(cpu, ai); }
+  else if (ctx.phase === 'live') { supers(me, cpu); const still = { x: 0, z: 0 }, d0 = ctx.chaos.isDown(me), d1 = ctx.chaos.isDown(cpu); move(me, d0 ? still : inp); move(cpu, d1 ? still : ai); if (!d0) swing(me, inp); if (!d1) swing(cpu, ai); }
   else if (ctx.phase === 'dead') { move(me, { x: 0, z: 0 }); move(cpu, { x: 0, z: 0 }); if (ctx.phaseT > 2.2) setupPoint(); }
   if (ctx.pendingCall && ctx.t >= ctx.pendingCall.at) { const pc = ctx.pendingCall; ctx.pendingCall = null; ctx.hud.flash(pc.call, pc.side); ctx.hud.setScore(); }
   else if (ctx.phase === 'refault') { if (ctx.phaseT > 1.1) { const f = ctx.faults; setupPoint(); ctx.faults = f; } }
   else if (ctx.phase === 'over') { if (ctx.phaseT > 1.6 && !ctx.over) { ctx.over = true; ctx.hud.results(ctx.winner, { rematch: newMatch, exit: () => ctx.opts.onExit && ctx.opts.onExit() }); ctx.opts.onResult && ctx.opts.onResult({ score: ctx.score.slice(), names: ctx.pl.map(p => p.name), winner: ctx.winner }); } }
-  ballStep();
+  ballStep(); ctx.chaos.step(ctx.phase === 'live' ? DT : DT * .25); ctx.forms.step(ctx.phase === 'live' ? DT : DT * .4);   // timers ease off between points
   ctx.pressed.clear(); ctx.released.clear();
 }
+function supers(me, cpu) {
+  const k = superKeys(ctx), demo = ctx.opts.demo; for (const a of ctx.pl) if (a.superT > 0) { a.superT -= DT; a.flareT = Math.max(a.flareT || 0, .35); }
+  if (!demo && !ctx.chaos.isDown(me)) { if (k.form) ctx.forms.go(me); if (k.power) arm(me); }
+  for (const a of demo ? ctx.pl : [cpu]) { if (ctx.chaos.isDown(a) || ctx.forms.cpu(a, DT)) continue; if (ctx.forms.plan(a) === 'power' && ctx.ball.state === 'flight' && ctx.ball.lastHit !== a.side && Math.random() < 1.5 * DT) arm(a); }
+}
+function arm(a) { if (a.superT > 0 || !ctx.chaos.spend(a)) return; a.superT = 5; ctx.call(powerFor(a.id).name, a, a.auraCol); ctx.ooh(a); }
 function serving(me, inp, cpu, ai) {
   const sv = server(), s = ctx.pl[sv], bl = ctx.ball, i = sv === 0 ? inp : ai;
   // toss on the first press, hit on the second; the ball's height at contact decides pace and accuracy
@@ -381,7 +397,9 @@ function swing(a, inp) {
     const reachY = bl.p.y < a.H * 1.35 + .2;
     if (d < a.reach && reachY) {
       s.hit = true;
-      const q = 1 - Math.min(1, Math.abs(s.t - .4) / .22), fb = q > .8 ? 'perfect' : q > .45 ? 'good' : s.t < .4 ? 'early' : 'late';
+      const inPower = !!bl.powered; ctx.chaos.endPower(); let q = 1 - Math.min(1, Math.abs(s.t - .4) / .22); if (inPower && !a.form) q *= .6;   // getting a racket on a power shot is hard enough
+      const sup = a.superT > 0 && !s.lob; if (sup) q = Math.max(q, .9); ctx.chaos.gain(a, 8 + (q > .8 ? 6 : 0));
+      const fb = q > .8 ? 'perfect' : q > .45 ? 'good' : s.t < .4 ? 'early' : 'late';
       if (a.side === 0) ctx.hud.feedback(fmt(fb), fb);
       // aim: stick left / right steers cross-court or down the line; timing sets depth and error
       const dir = a.side ? 1 : -1, early = s.t < .4;
@@ -391,9 +409,10 @@ function swing(a, inp) {
       const err = (1 - q) * 1.4 / a.control + .15;
       tx += (Math.random() - .5) * err; let tz = dir * (depth + (Math.random() - .5) * err * 1.2);
       if (!early && q < .35) tz += dir * 1.2;                     // late and wild: long
-      const pace = s.lob ? 12 : (15 + q * 10) * a.power;
+      const pace = s.lob ? 12 : (15 + q * 10) * a.power * (sup ? 1.35 : 1);
       s.metAt = s.t; strings(a, bl.p);   // off the strings, on the frame they meet
       launch(bl, a, tx, tz, pace, s.lob ? 3.2 : .35 + (1 - q) * .3);
+      if (sup) { a.superT = 0; ctx.chaos.powerBall(bl, a, { label: powerFor(a.id).name + '!', hits: 2, life: 2, power: .7 }); }
       bl.serve = false; splitStep(1 - a.side);
     }
   }
@@ -612,6 +631,7 @@ function draw(dt) {
   const zb = THREE.MathUtils.clamp(bl.p.z, -C.base, C.base); c.camZ = (c.camZ ?? 0) + ((zb * .12) - (c.camZ ?? 0)) * .04;
   c.camera.position.set(c.camX, 8.8 * wide, (20.2 + c.camZ * .5) * wide); c.camera.lookAt(c.camX * .5, 0, 5.3 + c.camZ);
   c.cam.apply(c.camera, dt);
+  if (c.phase !== 'loading') c.chaos.draw(c.paused ? 0 : dt, c.camera);
   venueTick(dt);
   c.pl.forEach(a => placeWhoops(a, c.camera, c.hud.root));   // v1.28 the huff's anger mark rides above the head
   c.hud.update(dt); c.cam.render(c.renderer, c.scene, c.camera);

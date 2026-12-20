@@ -25,7 +25,7 @@ function css() {
 .cwc-kani.s0{left:14px}.cwc-kani.s1{right:14px;text-align:right}
 .cwc-kani .bar{height:9px;margin-top:4px;border-radius:5px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);overflow:hidden}
 .cwc-kani .bar i{display:block;height:100%;width:0;background:var(--c,#3fa9ff);box-shadow:0 0 10px var(--c,#3fa9ff)}
-.cwc-kani.ready .bar{animation:cwcPulse .6s infinite alternate}.cwc-kani .rd{opacity:0;margin-left:6px;color:var(--c)}.cwc-kani.ready .rd{opacity:1}
+.cwc-kani.ready .bar{animation:cwcPulse .6s infinite alternate}.cwc-kani .rd{opacity:0;display:block;margin-top:2px;color:var(--c);filter:brightness(1.35)}.cwc-kani.ready .rd,.cwc-kani.form .rd{opacity:1}
 @keyframes cwcPulse{to{box-shadow:0 0 16px var(--c,#3fa9ff);border-color:#fff}}
 .cwc-dmg{position:absolute;top:64px;left:50%;transform:translateX(-50%);font:800 11px/1 system-ui,sans-serif;letter-spacing:.16em;color:#ffd7a8;text-shadow:0 1px 3px #000;pointer-events:none;text-align:center;z-index:6;opacity:0;transition:opacity .3s}
 .cwc-dmg.on{opacity:1}.cwc-dmg .bar{width:170px;height:6px;margin:4px auto 0;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}.cwc-dmg .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb347,#ff3a2a)}
@@ -38,8 +38,8 @@ function css() {
 @keyframes cwcCall{0%{opacity:0;margin-top:8px}12%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-14px}}
 .cwc-ann{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);max-width:80vw;padding:7px 14px;border-radius:6px;background:rgba(8,8,14,.78);border:1px solid rgba(255,210,90,.5);color:#ffe7a8;font:700 14px/1.3 system-ui,sans-serif;opacity:0;pointer-events:none;z-index:7;text-align:center}
 .cwc-ann.on{animation:cwcAnn 4s ease-out forwards}@keyframes cwcAnn{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
-.cw-no-powers .cwc-kani{display:none}
-@media (max-width:600px){.cwc-kani{width:38vw;bottom:auto;top:58px}.cwc-dmg{top:104px}}`;
+.cws-hud .cwc-kani{bottom:62px}.cw-no-powers .cwc-kani{display:none}
+@media (max-width:600px),(max-height:480px){.cwc-kani,.cws-hud .cwc-kani{width:38vw;bottom:auto;top:58px;font-size:10px;letter-spacing:.06em}.cwc-dmg{top:104px}}`;
   document.head.appendChild(s);
 }
 
@@ -120,8 +120,8 @@ export function makeChaos(scene, opts = {}) {
   if (root) {
     const side = [A.find(a => (a.team ?? a.side) === 0), A.find(a => (a.team ?? a.side) === 1)];
     side.forEach((a, i) => { if (!a) return; const e = el('div', 'cwc-kani s' + i, root); e.style.setProperty('--c', a.auraCol);
-      const t = el('div', '', e); el('span', 'nm', t, 'KANI'); el('span', 'rd', t, i === 0 && !opts.demo ? 'READY · E / Y' : 'READY');
-      const b = el('div', 'bar', e), f = el('i', '', b); hud.k.push({ e, f, side: i }); });
+      const t = el('div', '', e); el('span', 'nm', t, 'KANI'); const rd = el('span', 'rd', t, 'READY');
+      const b = el('div', 'bar', e), f = el('i', '', b); hud.k.push({ e, f, side: i, rd }); });
     hud.dmg = el('div', 'cwc-dmg', root); hud.dmgT = el('span', '', hud.dmg, 'ARENA DAMAGE 0%'); const bb = el('div', 'bar', hud.dmg); hud.dmgF = el('i', '', bb); hud.fans = el('small', '', hud.dmg, '');
     hud.pop = el('div', 'cwc-pop', root);
   }
@@ -232,7 +232,7 @@ export function makeChaos(scene, opts = {}) {
     // auras + knockdown poses (after the sport has posed the rig: the whole body tips back from the feet)
     for (const a of A) {
       const k = a.kani / FULL, full = a.kani >= FULL, fl = a.flareT || 0, spr = a.auraSpr;
-      if (spr) { spr.position.set(a.p.x, (a.y || 0) + a.H * .55, a.p.z); spr.scale.set(a.H * (.9 + (full ? .35 : 0) + fl), a.H * (1.4 + fl), 1); spr.material.opacity = full ? .38 + Math.sin(performance.now() / 90) * .1 : fl ? fl * .6 : k > .5 ? (k - .5) * .2 : 0; }
+      if (spr) { spr.material.color.set(a.auraCol); spr.position.set(a.p.x, (a.y || 0) + a.H * .55, a.p.z); spr.scale.set(a.H * (.9 + (full ? .35 : 0) + fl), a.H * (1.4 + fl), 1); spr.material.opacity = a.form ? .3 + Math.sin(performance.now() / 120) * .06 : full ? .38 + Math.sin(performance.now() / 90) * .1 : fl ? fl * .6 : k > .5 ? (k - .5) * .2 : 0; }
       if (full && Math.random() < .35) spark(_v.set(a.p.x + (Math.random() - .5) * .5, (a.y || 0) + Math.random() * a.H, a.p.z + (Math.random() - .5) * .5), a.auraCol, new THREE.Vector3(0, 1.6 + Math.random(), 0), .5, .18);
       if (a.model) { a.model.rotation.order = 'YXZ';
         if (a.down) { const u = a.down.t, L = a.down.len, fall = Math.min(1, u / .22), up = Math.min(1, Math.max(0, (L - u) / .35)), tilt = 1.45 * Math.min(fall, up);
@@ -240,7 +240,8 @@ export function makeChaos(scene, opts = {}) {
         else if (a.model.rotation.x) { a.model.rotation.x = 0; } }
     }
     if (S.shake > .001 && camera) { S.shake *= Math.max(0, 1 - dt * 5); shakeV.set((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)).multiplyScalar(S.shake); camera.position.add(shakeV); }
-    for (const h of hud.k) { const a = A.find(x => (x.team ?? x.side) === h.side && (h.side !== 0 || !opts.user || x === opts.user())) || A.find(x => (x.team ?? x.side) === h.side); if (!a) continue; h.f.style.width = (a.kani / FULL * 100) + '%'; h.e.classList.toggle('ready', a.kani >= FULL); h.e.style.setProperty('--c', a.auraCol); h.e.firstChild.firstChild.textContent = 'KANI · ' + (a.name || '').split(' ')[0]; }
+    for (const h of hud.k) { const mine = A.filter(x => (x.team ?? x.side) === h.side), a = (h.side === 0 && opts.user && mine.find(x => x === opts.user())) || mine.reduce((m, x) => !m || (x.form ? 101 : x.kani) > (m.form ? 101 : m.kani) ? x : m, null); if (!a) continue;
+      const you = h.side === 0 && !opts.demo, say = a.form ? a.formDef.label : you ? 'READY · E POWER' + (a.formDef ? ' · R TRANSFORM' : '') : 'READY'; if (h.say !== say) { h.say = say; h.rd.textContent = say; } h.e.classList.toggle('form', !!a.form); h.f.style.width = (a.kani / FULL * 100) + '%'; h.e.classList.toggle('ready', a.kani >= FULL); h.e.style.setProperty('--c', a.auraCol); h.e.firstChild.firstChild.textContent = 'KANI · ' + (a.name || '').split(' ')[0]; }
   }
   function reset() {   // a new match is a fresh venue
     deb.forEach(d => scene.remove(d.m)); deb.length = 0; sparks.forEach(s => scene.remove(s.s)); sparks.length = 0;

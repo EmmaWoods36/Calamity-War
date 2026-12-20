@@ -6,14 +6,21 @@
 // Canon: only abilities on the roster sheet or in Aaron's notes are adapted. Everyone else gets the labelled dev placeholder
 // (KANI BURST · DEV) until their sports power is confirmed - nothing here is new canon.
 import * as THREE from 'three';
+import { KITS } from '../kits.js';
 
 export const POWERS = {
   danpen_tokei: { name: 'TIME SNARE', kind: 'snare', src: 'roster sheet: Danpen Tokei - Clock / Time Snare' },
   danpen_shikake: { name: 'TRAP', kind: 'trap', src: 'roster sheet: Danpen Shikake - Trap / Mechanism' },
   akira: { name: 'UNTOUCHABLE', kind: 'untouchable', src: "Aaron's notes: Akira's untouchable aura" },
-  _dev: { name: 'KANI BURST', kind: 'burst', dev: true, src: 'dev placeholder - sports power not confirmed yet' }
+  _burst: { name: 'KANI BURST', kind: 'burst', src: 'shared effect' }
 };
-export const powerFor = id => POWERS[id] || POWERS._dev;
+// v1.32.0 everyone else's power carries the name of their own signature move from the fight game (kits.js); the court effect is shared: a burst
+const SIGN = { diego: 'tkPush', mahje: 'qahr' }, named = {};
+export function powerFor(id) {
+  if (POWERS[id]) return POWERS[id]; if (named[id]) return named[id];
+  const k = KITS[id], mv = k && k.moves && k.moves[SIGN[id] || (k.specials && k.specials.neutral)], label = mv && mv.label;
+  return named[id] = label ? { name: String(label).toUpperCase(), kind: 'burst', src: 'kits.js' } : POWERS._burst;
+}
 const WIND = { snare: .6, trap: .5, burst: .5, untouchable: .2 }, RAD = { snare: 2.1, trap: .75, burst: 2.2 };
 
 function glyphTex(kind, col) {
@@ -39,7 +46,7 @@ export function makePowers(scene, chaos, adapter, opts = {}) {
     const r = RAD[def.kind] || 1.5, glyph = def.kind === 'untouchable' ? null : mk(def.kind, a.auraCol, r);
     if (glyph) glyph.position.set(at.x, (adapter.floorY || 0) + .03, at.z);
     casts.push({ a, def, t: 0, at, r, glyph, target });
-    adapter.call && adapter.call(def.name + (def.dev ? ' · DEV' : ''), a, a.auraCol);
+    adapter.call && adapter.call(def.name, a, a.auraCol);
     if (target && def.kind !== 'trap' && def.kind !== 'untouchable') adapter.call && adapter.call(def.kind === 'snare' ? 'GET OUT!' : 'DODGE!', target, '#ffffff', true);
     opts.onUse && opts.onUse(a, def);
     return true;

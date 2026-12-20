@@ -887,9 +887,9 @@
     dzRhythm: 'ダンスバトル', dzRhythmKicker: 'ダンスバトル', dzRhythmCopy: 'Aaronの曲に合わせて矢印キーを押そう。1人プレイか2人対戦、難易度は4段階。', dzStep1: '1・ダンサー', dzStep2: '2・ステージ', dzStep3: '3・音楽', dzOwnSong: '自分の曲ファイルを使う', dzStart: 'ダンス開始',
     dzNoMusic: '音楽なし', dzSongsSoon: 'ここにAaronの曲リストが入ります。それまでは音楽なし、または端末の曲ファイルを使えます。', dzBackHub: '← ダンススタジオ', dzBackMain: '← メインメニュー', dzMiniGames: 'ミニゲーム' });
   // v1.17 crowd on/off (sports setup): presentation only
-  Object.assign(LOCALIZATION.english, { spTeamCols: 'TEAM COLOURS', teamCol_red: 'Red', teamCol_blue: 'Blue', teamCol_green: 'Green', teamCol_purple: 'Purple', spPowers: 'POWERS', spPowersOn: 'Kani meter fills as you play; E / pad Y uses your power. Every power has a tell and a counter.', spPowersOff: 'Straight sports: no meters, no powers.' });
-  Object.assign(LOCALIZATION.spanish, { spTeamCols: 'COLORES DE EQUIPO', teamCol_red: 'Rojo', teamCol_blue: 'Azul', teamCol_green: 'Verde', teamCol_purple: 'Morado', spPowers: 'PODERES', spPowersOn: 'El medidor de Kani se llena jugando; E / Y del mando usa tu poder. Cada poder se anuncia y se puede esquivar.', spPowersOff: 'Deporte puro: sin medidores ni poderes.' });
-  Object.assign(LOCALIZATION.japanese, { spTeamCols: 'チームカラー', teamCol_red: '赤', teamCol_blue: '青', teamCol_green: '緑', teamCol_purple: '紫', spPowers: 'パワー', spPowersOn: 'プレイでカニメーターがたまり、E／パッドYでパワー発動。どのパワーにも予兆と対処法あり。', spPowersOff: '純粋なスポーツ：メーターもパワーもなし。' });
+  Object.assign(LOCALIZATION.english, { spTeamCols: 'TEAM COLOURS', teamCol_red: 'Red', teamCol_blue: 'Blue', teamCol_green: 'Green', teamCol_purple: 'Purple', spPowers: 'POWERS', spPowersOn: 'Play to fill your Kani meter. Full: E / pad Y uses your power, R / pad B transforms (fighters who have a transformation). The CPU does both too.', spSuperKey: 'With a full Kani meter: E use your power · R transform', spSuperPad: 'With a full Kani meter: {y} use your power · {b} transform', spSuperTouch: 'With a full Kani meter: E use your power · R transform', spPowersOff: 'Straight sports: no meters, no powers.' });
+  Object.assign(LOCALIZATION.spanish, { spTeamCols: 'COLORES DE EQUIPO', teamCol_red: 'Rojo', teamCol_blue: 'Azul', teamCol_green: 'Verde', teamCol_purple: 'Morado', spPowers: 'PODERES', spPowersOn: 'Juega para llenar el medidor de Kani. Lleno: E / Y del mando usa tu poder, R / B del mando te transforma (si tu luchador tiene transformación). La CPU también hace ambas cosas.', spSuperKey: 'Con el medidor de Kani lleno: E usar tu poder · R transformarte', spSuperPad: 'Con el medidor de Kani lleno: {y} usar tu poder · {b} transformarte', spSuperTouch: 'Con el medidor de Kani lleno: E usar tu poder · R transformarte', spPowersOff: 'Deporte puro: sin medidores ni poderes.' });
+  Object.assign(LOCALIZATION.japanese, { spTeamCols: 'チームカラー', teamCol_red: '赤', teamCol_blue: '青', teamCol_green: '緑', teamCol_purple: '紫', spPowers: 'パワー', spPowersOn: 'プレイでカニメーターがたまる。満タンでE／パッドYはパワー、R／パッドBは変身（変身できるキャラのみ）。CPUも両方使います。', spSuperKey: 'カニメーター満タン時：E パワー · R 変身', spSuperPad: 'カニメーター満タン時：{y} パワー · {b} 変身', spSuperTouch: 'カニメーター満タン時：E パワー · R 変身', spPowersOff: '純粋なスポーツ：メーターもパワーもなし。' });
   Object.assign(LOCALIZATION.english, { spCrowd: 'CROWD', bbTooHard: 'TOO HARD!', spCrowdOn: 'On', spCrowdOff: 'Off', spCrowdNoteOn: 'Spectators, cheers and a gasp when something breaks.', spCrowdNoteOff: 'A quiet gym: just the ball, the sneakers and the room.' });
   Object.assign(LOCALIZATION.spanish, { spCrowd: 'PÚBLICO', bbTooHard: '¡DEMASIADO FUERTE!', spCrowdOn: 'Sí', spCrowdOff: 'No', spCrowdNoteOn: 'Espectadores, ovaciones y un grito ahogado cuando algo se rompe.', spCrowdNoteOff: 'Un gimnasio en silencio: solo el balón, las zapatillas y el eco.' });
   Object.assign(LOCALIZATION.japanese, { spCrowd: '観客', bbTooHard: '強すぎ！', spCrowdOn: 'あり', spCrowdOff: 'なし', spCrowdNoteOn: '観客席、歓声、何かが壊れたときのどよめき。', spCrowdNoteOff: '静かな体育館：ボールとシューズの音、響く館内だけ。' });
@@ -1766,7 +1766,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.31.0';
+  const CW_BUILD = 'v1.32.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -4111,7 +4111,7 @@
   // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
   const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake', 'miwa', 'dante_aries', 'machai'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
   // v1.29.3 camera views: names for the button and the pause menu, and one line in each How to Play list
-  function camStrings(o) { ['cam', 'cam_broadcast', 'cam_bird', 'cam_close', 'cam_pov'].forEach(k => o[k] = t(k)); o.camHelp = t('camKey'); o.padControls += ' · ' + t('camPad'); o.touchControls += ' · ' + t('camTouch'); return o; }
+  function camStrings(o) { ['cam', 'cam_broadcast', 'cam_bird', 'cam_close', 'cam_pov'].forEach(k => o[k] = t(k)); o.camHelp = t('spSuperKey') + ' · ' + t('camKey'); o.padControls += ' · ' + tf('spSuperPad', padGlyphs()); o.touchControls += ' · ' + t('spSuperTouch'); o.padControls += ' · ' + t('camPad'); o.touchControls += ' · ' + t('camTouch'); return o; }
   function basketballStrings() {
     const o = {}; ['bbTitle', 'bbFirstTo', 'bbRules', 'bbControls', 'bbCheck', 'bbMake', 'bbMakeTwo', 'bbMiss', 'bbSteal', 'bbBlock', 'bbOut', 'bbTakeBack', 'bbPerfect', 'bbGood', 'bbEarly', 'bbLate', 'bbTooHard', 'bbContested', 'bbOpen', 'bbRebound', 'bbYouBall', 'bbCpuBall', 'bbWins', 'bbScore', 'rematch', 'bbExit', 'paused', 'resume', 'bbRestart', 'bbLoading', 'bbCleared', 'bbYou', 'bbCpu']
       .forEach(k => { const key = k === 'rematch' || k === 'paused' || k === 'resume' ? k : k.replace(/^bb/, '').replace(/^./, c => c.toLowerCase()); o[key] = t(k); });
