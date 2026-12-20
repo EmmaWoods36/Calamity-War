@@ -1,3 +1,7 @@
+# Calamity War v1.30.2 — Ring out ends it
+
+- Aaron's rule: a ring out in a tournament ends the whole match on the spot, whatever the round score. Story Badge Trials use the same rule. Battle mode is unchanged: you climb back in.
+
 # Calamity War v1.30.1 — Thrown for real, and new hair (test branch)
 
 - Going through a wall is now the signature throw. They struggle in the clinch, trade blows, and the thrower breaks their guard, rips them off their feet, swings them round and hurls them. The heavies crush, hoist and throw overhand.

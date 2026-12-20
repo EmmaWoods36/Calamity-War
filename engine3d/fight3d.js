@@ -453,7 +453,7 @@ function start(cfg) {
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
   const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing,
-    // v1.30 raised tournament rings: over the edge loses the round in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
+    // v1.30 raised tournament rings: over the edge loses the whole match in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
     ring: !cfg.net && RINGS[cfg.stage?.id] ? Object.assign({ mode: cfg.ringOut === 'lose' ? 'lose' : 'return' }, RINGS[cfg.stage.id]) : null });
   const hud = new HUD(root, cfg, sim);
   const audio = new Audio(base); audio.vol = cfg.volume ?? .8; audio.mute = !!cfg.mute; if (!audio.mute) audio.preload();

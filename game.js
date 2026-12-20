@@ -1761,7 +1761,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.30.1';
+  const CW_BUILD = 'v1.30.2';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2710,7 +2710,7 @@
       @media (max-width:720px){#tourBracket .tb-slot span{display:none}}
     </style>
     <h2>${tourStage(t.stage).name.toUpperCase()}${/tournament/i.test(tourStage(t.stage).name) ? '' : ' · TOURNAMENT'}</h2>
-    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')} · ring out loses the round`)}</div>
+    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')} · ring out loses the match`)}</div>
     <div class="tb-grid">${cols}</div>
     <div class="next">${champion ? `<b>${nm(champion)} wins the ${tourStage(t.stage).name}.</b>` : `<span>Next: <b>${nm(t.player)}</b> vs <b>${nm(opp)}</b> · ${tourStage(t.stage).place}</span>`}
       ${champion ? '' : '<button type="button" data-tb="go">FIGHT</button>'}<button type="button" class="ghost" data-tb="quit">${champion ? 'Main Menu' : 'Quit'}</button></div>`;
@@ -2734,7 +2734,7 @@
       stage,
       title: `${cup} ${TOUR_ROUNDS[t.index]}: ${characters[t.player].name} vs ${characters[enemy].name}`,
       chapter: `${cup.toUpperCase()} · ${TOUR_ROUNDS[t.index].toUpperCase()}`,
-      intro: `${cup}. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance. A ring out loses the round.`
+      intro: `${cup}. Difficulty: ${difficultyLabel(state.cpuDifficulty)}. Win best 2 out of 3 to advance. A ring out loses the whole match.`
     }, 'tournament');
   }
 
@@ -5422,7 +5422,7 @@
         return { src: `./assets/cutouts/${k}.webp`, face: Math.max(.05, Math.min(.6, (fy - .035) / .765 - .12)) }; },
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
-      ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the round there and in story ring fights
+      ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the whole match there and in story ring fights
       tutorial: !!(o.isStory && o.item && o.item.tutorial),   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
       roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3, story: !!o.isStory,   // story: no plot-armor auto transform

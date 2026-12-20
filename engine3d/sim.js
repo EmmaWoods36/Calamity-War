@@ -1644,7 +1644,7 @@ export class Sim {
     if (!lose) return;
     const sd = this.sides[s];
     if (sd.team.some(m => m !== f && m.hp > 0)) { f.hp = 0; f.dead = true; f.buffs = []; this.phase = 'teamswap'; this.phaseT = 0; this.swapSide = s; }   // a team loses that fighter
-    else { f.dead = true; this.phase = 'roundko'; this.phaseT = 0; this.winner = 1 - s; this.sides[1 - s].wins++; }
+    else { f.dead = true; this.phase = 'roundko'; this.phaseT = 0; this.winner = 1 - s; this.sides[1 - s].wins = this.winsNeeded; }   // v1.30.2 (Aaron): "Ring out costs the whole match no more rounds"
     this.slowmo = 40; this.emit({ t: 'announce', text: 'RING OUT!', sfx: 'ko', big: true });
   }
   updateRingOut(f, o) {
