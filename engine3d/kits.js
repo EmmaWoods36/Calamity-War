@@ -241,7 +241,7 @@ export const KITS = {
     supers: { l1: 'unnaturalAssault', l2: 'secondTornado', transform: 'tengOverflow', ult: 'tornadoUlt' },
     transform: { overflow: 'artificial', id: 'tengOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, spd: 1.12, startup: -2, reachMul: 1.3, visual: { skin: '#0c0a10', eyes: '#ff1a1a', vapor: '#100410', aura: '#6a3ad0', jitter: true } },
     moves: {
-      phantomArm: S('Phantom Arm', 'cross', 10, 5, 18, 70, 3.2, { cost: 25, eff: 'stagger', pow: 1.2, stretch: 'R' }),
+      phantomArm: S('Phantom Arm', 'cross', 10, 5, 18, 70, 3.2, { cost: 25, eff: 'stagger', pow: 1.2 }),
       twistedKick: S('Twisted Kick', 'roundhouse', 12, 5, 18, 78, 1.4, { cost: 25, h: 'over', eff: 'stagger', behind: true, track: true, limb: 'ftR', pow: 1.3, spin: 1, hop: 4 }),
       detachedRush: S('Detached Rush', 'dash', 6, 14, 18, 80, 1.25, { cost: 25, push: 2.5, eff: 'stagger', step: 11, curve: 1, pow: 1.3 }),
       falseOpening: { ...C('False Opening', 'hit', 'falseStrike'), anim: 'hurtMid', a: 24 },

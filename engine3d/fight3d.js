@@ -9,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { PIECES_FOR, applyPieces, piecesFor } from './pieces.js';
 import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
@@ -2098,6 +2099,7 @@ function updateModels(dt) {
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
         // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
         if (!clipOn && !U.glb.static && !cineOf(f) && !/^(down|ko|thrown|launched|getup)$/.test(f.state) && applyClearance(m, f.id, 'fight')) followWeapons(U.rig, U.glb.B);
+        if (PIECES_FOR.has(glbId(f))) { const o = ctx.sim.f(1 - s); applyPieces(U.glb, piecesFor(U.glb, f, o, f.move ? f.moves[f.move] : null, time)); }   // v1.33.0 Tenganisha comes apart
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's

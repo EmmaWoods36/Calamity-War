@@ -1,3 +1,8 @@
+# Calamity War v1.33.0 — Tenganisha comes apart
+
+- Aaron: everything on Tenganisha comes apart, like Buggy. His body now splits at every joint (head, chest, waist, upper arms, forearms, thighs, shins) during his Kekku moves (`engine3d/pieces.js`). Looks only: hits and damage are unchanged.
+- Phantom Arm: his forearm and fist fly across to punch, then return. Twisted Kick: his leg comes off and kicks from behind. Detached Rush: his top half charges ahead of his legs. False Opening: head and arms float apart so the hit goes through. Second Tornado and the Overflow version: every part spins around him. Unnatural Assault: arms, legs and head attack from all sides.
+
 # Calamity War v1.32.0 — Powers and transformations in sports, and Miwa's sword
 
 - Basketball, tennis and soccer: every player has a Kani meter, yours and the CPU's. Full meter: E (pad Y, POWER on a phone) uses the fighter's power, R (pad B, TRANSFORM) transforms them for 15 seconds: faster, stronger, and in their transformed body. Powers Off on the setup screen still gives a straight match.
