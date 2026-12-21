@@ -1,3 +1,12 @@
+# Calamity War v1.33.4 — Aaron's Story notes
+
+- Whoever is talking is always on screen (Rai's "We're going to see Gramps?" showed Nico instead of Rai).
+- "We're flying!" is Akila's line, not Diego's.
+- Training arc: Rai and Nico now also fight Machai and Adrian (Mission 13), as in the manga.
+- Rai fights Diego twice before he fights Diastre (Mission 18).
+- The second Diastre fight (Clash of Wills): Diastre starts transformed, has more health, hits harder, attacks more relentlessly and blocks far more. No easy K.O. this time.
+- Saved games keep their place: a save made before this update opens on the same fight it was on.
+
 # Calamity War v1.33.3 — Tenganisha blocks in pieces
 
 - Aaron: he should move and separate his body to block too, so he fights both whole and in pieces. Light blows he guards normally. A heavier blow goes through a gap he opens where it lands, then the gap closes: high, his head and arms jump apart; mid, his top half lifts off his waist; low, his legs hop off the ground and the sweep passes under. Visual only: blocking works exactly as before.

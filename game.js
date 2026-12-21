@@ -1561,6 +1561,11 @@
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Adrian’s Lesson', mood: 'inspirational', text: 'Mahje, Malachai’s twin sister, seals the boys in barriers to meditate and find their Kekku. Nico’s is Nullification: no Kekku works within 36 centimetres of him. Rai’s is Mimicry, but it can’t copy everything.', line: 'Adrian: “Power without understanding is dangerous. But understanding without discipline is useless.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Mahje', mood: 'smooth', text: 'Not everyone takes the small teacher seriously at first.', line: 'Mahje: “Who are you calling little girl?!”' },
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
+    // v1.33.4 (Aaron: "They should fight Machai and Adrian in the training arc too. That canonically happened")
+    { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Machai', mood: 'cool', v: 24, text: 'Machai takes his turn with the boys on the training grounds.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Hathor has taught you so far.' },
+    { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Adrian', mood: 'inspirational', v: 24, text: 'Adrian steps in to see how far the boys have come.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'Day 20', mood: 'touching', text: 'Shanti tutors them in place of school and catches Nico writing song lyrics instead of notes. On day 20 they catch Granny in under five minutes, and breakfast finally beats the punishment juice.', line: 'Rai: “We’re gonna get those badges, get stronger than the 13 Shujaa, find your sister, and eradicate the Kekkushin.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'The Final Test', mood: 'cool', text: 'After 105 days, Shanti steps toward the boys herself.', line: 'Shanti: “Let’s go Rai, show me what you’ve got.”' },
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', enemy: 'shanti', title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
@@ -1569,7 +1574,7 @@
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Nico: “You shouldn’t ever hit a woman; especially not around me.”' },   // v1.28.11 Aaron: Nico says it, not Diego (Diego is the one who hit her)
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'The White Storm', mood: 'cool', text: 'Akira, the White Storm: number one in the Hojuko Rumble, world youth champion, undefeated at 300-0. And Diastre, the Fear Monger, Zenith Tournament champion.', line: 'Rai: “Hey, Akira right? My name is Rai.”  Akira: “Nice to meet ya, kid.”' },
     { type: 'scene', bg: 'examHall', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Written Examination', mood: 'smooth', text: 'The first challenge isn’t a fight. Strategy, leadership, ethics, combat analysis, territory politics, fifteen minutes. Then the floor disappears.', line: 'Akira: “This isn’t just about strength. It never was.”' },
-    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Diego: “We’re flying!”' },
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Akila: “We’re flying!”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', team2: ['shinichi', 'yuta'], title: 'Rai vs Shinichi Ten’no', chapter: 'MISSION 15', intro: 'Shinichi Ten’no strikes; Yuta attacks from the side with both swords. The Ten’no grudge is older than Rai understands.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'ominous', text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
@@ -1578,12 +1583,17 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre Valedore. Nico moves like lightning and drops fourteen of them before they can react.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', boss: { hp: 1.15, dmg: 1.05, aiUp: 1 }, title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
+    // v1.33.4 (Aaron: "Rai fights Diego twice before he fights Diastre")
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Diego', mood: 'ominous', v: 24, text: 'In the red forest Rai runs into Diego: serious, broody, and in no mood to talk.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego', chapter: 'MISSION 18', intro: 'Rai against Diego. Neither one is here to make friends.' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Not Finished', mood: 'cool', v: 24, text: 'Diego gets back up. It isn’t settled yet.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego II', chapter: 'MISSION 18', intro: 'Round two with Diego. Then the forest goes quiet, and something bigger is coming.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Counterstrike', mood: 'ominous', text: 'Rai and Diego take on Diastre together. Diastre realises one of them can copy another person’s Kekku.', line: 'Rai: “My ability is Mimicry. I can copy any Kekku ability.”  Diastre: “Two rats that can wear another’s skin… this just got a hell of a lot more fun.”' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Counterstrike', chapter: 'MISSION 18', intro: 'Rai and Diego against the Fear Monger. Level 2 of Valore makes his enemies see their worst nightmares.' },
     { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Memory of Blood', mood: 'emotional', text: 'The nightmare shows Diego his past. His own mother ran the Kekku experiments that turn humans into Kekkushin. Diego, six, born a Kekkushin hybrid, was the key; Mani, five, was drained of almost all his Kani.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
     { type: 'scene', bg: 'village', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Akila’s Village', mood: 'touching', text: 'Diego and Mani escaped together and found refuge in a village hidden in the mountains, where Akila’s Uncle Kael took them in. That is how they met Akila, a boy with no parents either.', line: 'Kael: “No one hunts children in my village. Not on my watch.”' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Clash of Wills', mood: 'ominous', text: 'The hallucinations bring out new forms. Rai becomes Dark Impulse. Diego becomes Dark Esplanade.', line: 'Diastre: “Rai Ten’no and Diego Fernandez! I guess the hallucinations brought you to these forms I see in front of me.”' },
-    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego'], startStage: { rai: 1 }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego', 'diastre'], startStage: { rai: 1 }, boss: { hp: 1.45, dmg: 1.3, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Level 3', mood: 'ominous', text: 'Diastre walks away, still standing.', line: 'Diastre: “You’d have never lived past level 3. Have fun in your nightmares. I’ll see you all later.”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'The Storm', mood: 'cool', text: 'Elsewhere in the labyrinth, three shots ring out. Awar Aries, the rejected prodigy, came to the trials to disrupt his father’s plans, and to kill Akira.', line: 'Akira: “Three shots. Nope.”  Akira: “Then I’ll cut you down.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'akira', enemy: 'awar_aries', title: 'The Storm', chapter: 'MISSION 20', intro: 'The White Storm against the rejected prodigy. Awar fights with darkness and guns; Akira doesn’t show emotions. He doesn’t need to.' },
@@ -1651,7 +1661,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.23', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.24', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1667,7 +1677,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.23',   // 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.24',   // 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1698,9 +1708,12 @@
     // else the same mission number, else the start
     let at = Math.max(0, Number(data.storyIndex) || 0);
     const V22 = data.version === '0.22', same = data.version === '0.23' || V22, moved = i => { i = Math.max(0, Number(i) || 0); return V22 && i >= story.findIndex(it => it.title === 'Round Two') ? i + 2 : i; };   // v1.31.0 two new entries in Mission 02 push later saves along
-    if (same) at = moved(at);
+    const pre24 = story.filter(it => !(it.v >= 24)), up24 = i => { const it = pre24[i]; return it ? story.indexOf(it) : story.length - 1; };   // v1.33.4 new training-arc and Diego fights move older saves along
+    if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
-    state.lastStoryIndex = same ? moved(data.lastStoryIndex ?? data.storyIndex) : at;
+    const V24 = data.version === '0.24';
+    if (V24) at = Math.max(0, Number(data.storyIndex) || 0);
+    state.lastStoryIndex = V24 ? Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
     openStory(at);
   }
@@ -1766,7 +1779,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.33.3';
+  const CW_BUILD = 'v1.33.4';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1997,7 +2010,7 @@
     block.forEach((it, i) => {
       const lines = sceneLines(it.line);
       const speakers = lines.map(l => sceneSpeakerId(l.who)).filter(Boolean);
-      const cast = sceneSides([...new Set([...sceneMentions(it.text), ...speakers])].slice(0, 4), fight);
+      const cast = sceneSides([...new Set([...speakers, ...sceneMentions(it.text)])].slice(0, 4), fight);   // v1.33.4 (Aaron: "it says Rai but has Nico on the screen") whoever talks is always on screen
       const head = { chapter: it.chapter, title: it.title, bg: assets[it.bg || 'forest'] || assets.forest, mood: it.mood };
       if (it.text) beats.push({ ...head, kind: 'narr', cast, text: it.text, first: true });
       lines.forEach((l, k) => {
@@ -5420,7 +5433,7 @@
       teams: [o.p1Ids.slice(), o.p2Ids.slice()],
       palettes: o.isStory ? null : [o.p1Ids.map(id => costumePalette('p1', id)), o.p2Ids.map(id => costumePalette('p2', id))], // story keeps canon colors
       outfits: o.isStory ? null : [o.p1Ids.map(id => costumeOutfit('p1', id)), o.p2Ids.map(id => costumeOutfit('p2', id))],   // v1.28 alternate outfits; story keeps canon
-      ai, aiLevel,
+      ai, aiLevel, aiTune: boss && boss.tune ? [null, boss.tune] : null,
       training: o.isTraining, dummyType: trainingDummyType(), trainingBehavior: trainingBehavior === 'attack' ? 'fight' : trainingBehavior,
       stage: { id: o.item.stage || 'forest', url: stageUrlFor(o.item.stage || 'forest') },
       portraitFor: id => { const k = isTrainingDummyId(id) ? trainingDummyVariantKey() : (SELECT_CARD_OVERRIDES[id] || id); const fy = window.CWFaceY ? window.CWFaceY(k) : .45;   // HUD busts (v1.16: the chosen dummy's own bust)
@@ -6267,7 +6280,7 @@
     // v1.28 QA: the Badge Trials bracket (start, the bracket screen, and an off-screen result for the player's match)
     tour: { pick: () => showTournamentPicker(), start: (id, stage) => { if (id) state.selected = id; startTournamentMode(stage); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
     // v1.28.3 QA: story missions (open an entry, list them, find an entry by title)
-    story: { open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
+    story: { load: slot => loadSaveSlot(slot), open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
     battleSetup: m => beginBattleSetup(m),   // v1.28.7 QA
     registerScreen: (name, el) => { screens[name] = el; },
     playable: () => playableCharacters(),
