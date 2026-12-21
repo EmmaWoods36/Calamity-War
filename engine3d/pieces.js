@@ -78,6 +78,18 @@ const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; 
 // f, o: sim fighters; mv: the move; time: seconds
 export function piecesFor(G, f, o, mv, time, fin = false) {
   const st = f.state, name = f.move;
+  if (st === 'block' && (f.t || 0) <= 2 && o && o.move && o.moves && o.moves[o.move]) { G.blockBy = o.moves[o.move]; G.blockF = 0; }
+  if (G.blockBy && (G.blockF = (G.blockF || 0) + 1) > 24) G.blockBy = null;   // the gap plays out over 24 frames, past the short block itself
+  if (G.blockBy && (st === 'block' || st === 'stand' || st === 'walk' || st === 'idle')) {   // v1.33.3 (Aaron: he moves and separates his body to block too) a heavy blow
+    // goes through a gap he opens where it lands, then the gap closes; light blows he guards normally, so he fights both whole and in pieces
+    const om = G.blockBy; if ((om.pow || 1) < 1) return null;
+    const e = Math.sin(Math.min(1, G.blockF / 24) * Math.PI) ** .6; if (e < .02) return null;
+    const W = {}, fx = o ? o.x - f.x : Math.sin(f.yaw), fz = o ? o.z - f.z : Math.cos(f.yaw), L = Math.hypot(fx, fz) || 1, fw = new THREE.Vector3(fx / L, 0, fz / L), sd = new THREE.Vector3(fw.z, 0, -fw.x);
+    if (om.h === 'low') { W.thL = { off: sd.clone().multiplyScalar(-.3 * e).add(new THREE.Vector3(0, .4 * e, 0)), spin: twitch(31, time, .5 * e) }; W.thR = { off: sd.clone().multiplyScalar(.3 * e).add(new THREE.Vector3(0, .4 * e, 0)), spin: twitch(32, time, .5 * e) }; }
+    else if (om.h === 'high' || om.h === 'over') { W.head = { off: new THREE.Vector3(0, .42 * e, 0).addScaledVector(fw, -.18 * e), spin: twitch(33, time, .7 * e) }; W.uaL = { off: sd.clone().multiplyScalar(-.3 * e), spin: twitch(34, time, .5 * e) }; W.uaR = { off: sd.clone().multiplyScalar(.3 * e), spin: twitch(35, time, .5 * e) }; }
+    else { W.upper = { off: new THREE.Vector3(0, .38 * e, 0).addScaledVector(fw, -.12 * e), spin: twitch(36, time, .4 * e) }; W.uaL = { off: sd.clone().multiplyScalar(-.22 * e), spin: twitch(37, time, .5 * e) }; W.uaR = { off: sd.clone().multiplyScalar(.22 * e), spin: twitch(38, time, .5 * e) }; }
+    return W;
+  }
   if (!mv || !name || !(st === 'attack' || st === 'rushing' || st === 'counter' || st === 'parry')) return null;
   const fs = f.fs || [mv.s, mv.a, mv.r], mf = f.mf || 0, W = {}, H = f.H || 1.75;
   const dx = o ? o.x - f.x : Math.sin(f.yaw), dz = o ? o.z - f.z : Math.cos(f.yaw), L = Math.hypot(dx, dz) || 1, fwd = new THREE.Vector3(dx / L, 0, dz / L), side = new THREE.Vector3(fwd.z, 0, -fwd.x);

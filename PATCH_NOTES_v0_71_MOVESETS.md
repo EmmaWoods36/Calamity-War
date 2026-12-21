@@ -1,3 +1,7 @@
+# Calamity War v1.33.3 — Tenganisha blocks in pieces
+
+- Aaron: he should move and separate his body to block too, so he fights both whole and in pieces. Light blows he guards normally. A heavier blow goes through a gap he opens where it lands, then the gap closes: high, his head and arms jump apart; mid, his top half lifts off his waist; low, his legs hop off the ground and the sweep passes under. Visual only: blocking works exactly as before.
+
 # Calamity War v1.33.2 — Tenganisha: one part for specials, the whole body for finishers and supers
 
 - Aaron: one limb flying off looks right; the whole body only comes apart on big moves. Detached Rush now sends his top half in one piece, and False Opening only pops his head off.
