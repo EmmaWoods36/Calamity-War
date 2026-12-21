@@ -1,3 +1,11 @@
+# Calamity War v1.33.2 — Tenganisha: one part for specials, the whole body for finishers and supers
+
+- Aaron: one limb flying off looks right; the whole body only comes apart on big moves. Detached Rush now sends his top half in one piece, and False Opening only pops his head off.
+- Aaron: "whole body can come apart for combo finisher". The last hit of a combo chain blows him apart: every piece bursts out, the striking hand or foot flies into the opponent, then he snaps back together.
+- Second Tornado / Overflow tornado redone to look like the manga: a funnel of body parts all whipping round the same way (about four turns a second, shins at the bottom, head on top), a swish streak behind each piece and dark wind round the column.
+- His hair no longer whips out of shape while he's in pieces; it rides still on his head and goes back to moving when he's whole.
+- Fixed the pieces drifting off over a long move: each frame now measures his whole body before moving the parts.
+
 # Calamity War v1.33.1 — Nastier Tenganisha, Hyper Awareness
 
 - Aaron: Tenganisha detaches "like Buggy but more malicious". His pieces now lunge out fast, twitch and twist at wrong angles, snake in before they strike, and black steam pours off the cut ends.

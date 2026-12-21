@@ -9,8 +9,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
-import { PIECES_FOR, applyPieces, piecesFor, pieceWorld } from './pieces.js';
-const TG_SMOKE = new THREE.Color('#140a1c');
+import { PIECES_FOR, applyPieces, piecesFor, pieceWorld, ALL as PIECE_KEYS } from './pieces.js';
+const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff');
 import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
@@ -2100,8 +2100,17 @@ function updateModels(dt) {
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
         // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
         if (!clipOn && !U.glb.static && !cineOf(f) && !/^(down|ko|thrown|launched|getup)$/.test(f.state) && applyClearance(m, f.id, 'fight')) followWeapons(U.rig, U.glb.B);
-        if (PIECES_FOR.has(glbId(f))) { const o = ctx.sim.f(1 - s), pw = piecesFor(U.glb, f, o, f.move ? f.moves[f.move] : null, time); applyPieces(U.glb, pw);
-          if (pw) for (const k in pw) if (Math.random() < .45 && pieceWorld(U.glb, k, _b)) fx.add.spawn(_b, _c.set((Math.random() - .5) * .3, .35 + Math.random() * .3, (Math.random() - .5) * .3), TG_SMOKE, .09, .55); }   // black steam off the cut ends   // v1.33.0 Tenganisha comes apart
+        if (PIECES_FOR.has(glbId(f))) { const o = ctx.sim.f(1 - s), fin = (() => { const n = f.state === 'attack' ? f.move : null;   // v1.33.2 a combo finisher: a move with nothing after it, reached through another move's chain
+            if (n !== U.tgMove) { const pm = U.tgMove && f.moves[U.tgMove], m = n && f.moves[n]; U.tgFin = !!(m && pm && pm.chain && Object.values(pm.chain).includes(n) && !m.chain); U.tgMove = n; } return U.tgFin; })(),
+            pw = (applyPieces(U.glb, null), piecesFor(U.glb, f, o, f.move ? f.moves[f.move] : null, time, fin)); applyPieces(U.glb, pw);   // measured on the whole body, not last frame's pieces
+          if (pw) for (const k in pw) if (Math.random() < (pw.swirl ? .2 : .45) && pieceWorld(U.glb, k, _b)) fx.add.spawn(_b, _c.set((Math.random() - .5) * .3, .35 + Math.random() * .3, (Math.random() - .5) * .3), TG_SMOKE, .09, .55);
+          // v1.33.2 the tornado: a swish streak behind every piece (each a short ribbon from just inside its path to just outside it)
+          for (const k of PIECE_KEYS) { const on = !!(pw && pw.swirl && pw[k] && pieceWorld(U.glb, k, _b)), key = `tg${s}_${k}`;
+            if (on) { const sw = pw.swirl, dx = _b.x - sw.c.x, dz = _b.z - sw.c.z, L = Math.hypot(dx, dz) || 1, wd = (sw.big ? .34 : .26) * sw.e; _a.set(_b.x - dx / L * wd, _b.y - .05, _b.z - dz / L * wd); _b.set(_b.x + dx / L * wd, _b.y + .05, _b.z + dz / L * wd); }
+            if (on || fx.trails.has(key)) fx.trail(key, _a, _b, TG_SWISH, on); }
+          if (pw && pw.swirl) for (let n = 0; n < 5; n++) { const sw = pw.swirl, a = Math.random() * 6.283, y = Math.random() * f.H * 1.1, r = (.25 + .5 * y / f.H) * (sw.big ? 1.45 : 1) * sw.e;   // dark wind whipping round the funnel
+            fx.add.spawn(_b.set(sw.c.x + Math.cos(a) * r, sw.c.y + y, sw.c.z + Math.sin(a) * r), _c.set(-Math.sin(a) * 4.5, .8, Math.cos(a) * 4.5), TG_SMOKE, .07, .3); }
+          U.piecesOn = !!pw; }   // black steam off the cut ends   // v1.33.0 Tenganisha comes apart
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's
@@ -2109,7 +2118,9 @@ function updateModels(dt) {
         anchorSheaths(m, f);   // v1.28 sheathed swords ride the model's own hip
         if (U.sec && U.glb !== (U.secG || U.glbBase)) { const sg = U.secByG || (U.secByG = new Map()); if (!U.secG) sg.set(U.glbBase, U.sec);
           U.sec = sg.get(U.glb) || (sg.set(U.glb, new SecondaryRig(U.glb.physKey || f.id, U.glb.g, U.glb.B, f.H)), sg.get(U.glb)); U.secG = U.glb; U.secPrev = {}; if (U.sec.reset) U.sec.reset(); }
-        if (U.sec && U.sec.active) { if (ctx.pm) ctx.pm.sec++; driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
+        // v1.33.2 while Tenganisha is in pieces his hair rides still on his head: the springs saw the head fly off and whipped it out of shape
+        if (U.sec && U.sec.active && U.piecesOn && U.sec.joints) { for (const j of U.sec.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; } U.secPrev = {}; }
+        else if (U.sec && U.sec.active) { if (ctx.pm) ctx.pm.sec++; driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
         // v1.28.17 facial shape keys (faceRig.js): only models that ship face morphs get a rig, one per body / form
         if (U.glb && U.glb.g) { const fm = U.faceByG || (U.faceByG = new Map()); let FR = fm.get(U.glb); if (FR === undefined) { FR = new FaceRig(U.glb.g); fm.set(U.glb, FR.active ? FR : null); FR = FR.active ? FR : null; }
           if (FR) { const o = sim.f(1 - f.side); FR.update(dt, f, { transforming: !!(ctx.tfScene && ctx.tfScene.s === f.side), win: sim.phase !== 'fight' && !f.dead && o && o.dead }); } }

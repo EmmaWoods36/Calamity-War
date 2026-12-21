@@ -76,7 +76,7 @@ const env = (mf, s, a, r, lead = 2) => { if (mf < s - lead) { const u = Math.max
 const twitch = (i, time, amp) => { const k = Math.floor(time * 11 + i * 3.1); return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(rnd(k, i) - .5, rnd(k, i + 7) - .5, rnd(k, i + 13) - .5).normalize(), (rnd(k, i + 21) - .5) * amp); };
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 // f, o: sim fighters; mv: the move; time: seconds
-export function piecesFor(G, f, o, mv, time) {
+export function piecesFor(G, f, o, mv, time, fin = false) {
   const st = f.state, name = f.move;
   if (!mv || !name || !(st === 'attack' || st === 'rushing' || st === 'counter' || st === 'parry')) return null;
   const fs = f.fs || [mv.s, mv.a, mv.r], mf = f.mf || 0, W = {}, H = f.H || 1.75;
@@ -84,6 +84,18 @@ export function piecesFor(G, f, o, mv, time) {
   const at = (k, v) => pieceWorld(G, k, v), here = new THREE.Vector3();
   const target = o ? new THREE.Vector3(o.x, (o.y || 0) + (o.H || 1.7) * .62, o.z) : new THREE.Vector3(f.x, H * .6, f.z).addScaledVector(fwd, 2.5);
   const spinOf = (k, ang, i) => new THREE.Quaternion().setFromAxisAngle(_ax.set(rnd(i, 1) - .5, rnd(i, 2) - .5, rnd(i, 3) - .5).normalize(), ang);
+  if (fin) {   // v1.33.2 (Aaron: "whole body can come apart for combo finisher"): the last hit of a chain blows him apart - every piece
+    // bursts out from the body and twitches, the hand or foot that strikes flies into the opponent, then it all snaps back together
+    const e = env(mf, fs[0], fs[1], fs[2], 1); if (e < .01) return null;
+    const hit = { handL: 'faL', handR: 'faR', ftL: 'shL', ftR: 'shR' }[mv.limb] || 'faR', c = new THREE.Vector3(f.x, (f.y || 0) + H * .55, f.z);
+    ALL.forEach((k, i) => {
+      if (!at(k, here)) return;
+      if (k === hit) { const p = target.clone().addScaledVector(fwd, -.3).sub(here).multiplyScalar(e); W[k] = { off: p, spin: spinOf(k, e * Math.PI * 2, i).multiply(twitch(i, time, .5 * e)) }; return; }
+      const out = here.clone().sub(c); out.y *= .6; if (out.lengthSq() < 1e-4) out.set(0, 1, 0); out.normalize();
+      W[k] = { off: out.multiplyScalar((.22 + rnd(i, 8) * .2) * e).addScaledVector(fwd, .25 * e), spin: twitch(i + 3, time, .8 * e) };
+    });
+    return W;
+  }
   if (name === 'phantomArm') {   // the right forearm and fist fly out to punch, then zip back
     const e = env(mf, fs[0], fs[1], fs[2]); if (e < .01 || !at('faR', here)) return null;
     const want = target.clone().addScaledVector(fwd, -.35).sub(here).multiplyScalar(e); want.y += Math.sin(e * Math.PI) * .15;
@@ -99,24 +111,30 @@ export function piecesFor(G, f, o, mv, time) {
   if (name === 'detachedRush') {   // splits at the waist: the top half charges in ahead of his legs
     const e = env(mf, fs[0], fs[1], fs[2], 0); if (e < .01) return null;
     W.upper = { off: fwd.clone().multiplyScalar(e * Math.min(1.5, L * .5)).addScaledVector(side, Math.sin(mf * .9) * .14 * e).add(new THREE.Vector3(0, .1 * e, 0)), spin: twitch(3, time, .5 * e) };
-    W.head = { off: new THREE.Vector3(0, .12 * e, 0).addScaledVector(fwd, .2 * e), spin: twitch(4, time, .9 * e) }; W.uaL = { off: side.clone().multiplyScalar(-.15 * e), spin: twitch(5, time, .8 * e) }; W.uaR = { off: side.clone().multiplyScalar(.15 * e), spin: twitch(6, time, .8 * e) }; return W;
+    return W;   // v1.33.2 (Aaron: only his big moves take the whole body apart) the top half goes in one piece, head and arms still on it
   }
   if (name === 'falseOpening') {   // the blow goes through a gap: head and arms jump apart, then snap back
     const e = Math.sin(Math.min(1, mf / Math.max(8, fs[0] + fs[1])) * Math.PI); if (e < .02) return null;
-    W.upper = { off: new THREE.Vector3(0, .3 * e, 0).addScaledVector(side, .12 * e) }; W.head = { off: new THREE.Vector3(0, .5 * e, 0).addScaledVector(fwd, .15 * e), spin: new THREE.Quaternion().setFromAxisAngle(fwd, e * 2.6).multiply(twitch(7, time, .5 * e)) };   // the head tips right over
-    W.uaL = { off: side.clone().multiplyScalar(-.45 * e).add(new THREE.Vector3(0, .3 * e, 0)) }; W.uaR = { off: side.clone().multiplyScalar(.45 * e).add(new THREE.Vector3(0, .3 * e, 0)) }; return W;
+    // v1.33.2 (Aaron: one part at a time outside his big moves) only the head comes off: it hops up and tips right over
+    W.head = { off: new THREE.Vector3(0, .5 * e, 0).addScaledVector(fwd, .15 * e), spin: new THREE.Quaternion().setFromAxisAngle(fwd, e * 2.6).multiply(twitch(7, time, .5 * e)) }; return W;
   }
   if (name === 'secondTornado' || name === 'tornadoUlt' || (st === 'rushing' && name === 'tengOverflow')) {   // every part goes spinning
-    const big = name === 'tornadoUlt', len = st === 'rushing' ? 60 : fs[0] + fs[1] + fs[2], t = st === 'rushing' ? (f.rushT || 0) : mf;
-    const e = st === 'rushing' ? Math.min(1, t / 8) : env(t, fs[0], fs[1], fs[2], 4); if (e < .01) return null;
-    const c = new THREE.Vector3(f.x, (f.y || 0) + H * .5, f.z);
+    // v1.33.2 (Aaron, manga: "a tornado of body parts ... swish, swish, swish"): one funnel, not a scatter. Every piece circles the same
+    // upright axis in the same direction, stacked by height (shins at the bottom, head at the top), wider at the top like a twister,
+    // and each one is turned to face along its path, so they read as a ring of parts whipping round. The trails are added in fight3d.
+    const big = name === 'tornadoUlt', t = st === 'rushing' ? (f.rushT || 0) : mf;
+    const e = st === 'rushing' ? Math.min(1, t / 6) : env(t, fs[0], fs[1], fs[2], 4); if (e < .01) return null;
+    const c = new THREE.Vector3(f.x, f.y || 0, f.z), w = big ? .48 : .42, up = _ax.set(0, 1, 0);   // turn per game frame (about four turns a second: swish, swish, swish)
+    const lift = { shL: .28, shR: .34, thL: .62, thR: .70, upper: 1.0, uaL: 1.22, uaR: 1.30, faL: 1.46, faR: 1.54, head: 1.80 };
     ALL.forEach((k, i) => {
-      if (!at(k, here)) return; const rel = here.clone().sub(c), a = time * (big ? 9 : 12) * (i % 2 ? 1 : -1) * .35, R = (big ? 1.1 : .65) * e * (.6 + rnd(i, 4) * .8);
-      const out = new THREE.Vector3(rel.x, 0, rel.z); if (out.lengthSq() < 1e-4) out.set(Math.cos(i * 2.4), 0, Math.sin(i * 2.4)); out.normalize();
-      const p = rel.clone().applyAxisAngle(_ax.set(0, 1, 0), a * e).addScaledVector(out.applyAxisAngle(_ax, a * e), R); p.y += Math.sin(time * 6 + i) * .22 * e + (k === 'head' ? .25 * e : 0);
-      W[k] = { off: p.add(c).sub(here), spin: spinOf(k, time * 11 * e * (.5 + rnd(i, 5)), i).multiply(twitch(i, time, .7 * e)) };
+      if (!at(k, here)) return; const hgt = lift[k] * H / 1.8, ph = t * w + i * 2.39996;   // golden-angle spacing: no two pieces side by side
+      const r = (k === 'upper' ? .18 : (.28 + .42 * hgt / H)) * (big ? 1.45 : 1) * e, y = hgt * (1 + .12 * e) + Math.sin(time * 9 + i * 1.7) * .05 * e;
+      const p = new THREE.Vector3(c.x + Math.cos(ph) * r, c.y + y, c.z + Math.sin(ph) * r);
+      const face = new THREE.Quaternion().setFromAxisAngle(up, -(ph - i * 2.39996) - Math.PI / 2 * e);   // turned along the path
+      const tilt = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(ph), 0, Math.sin(ph)), -.5 * e);   // leaning into the spin
+      W[k] = { off: here.clone().lerp(p, e).sub(here), spin: tilt.multiply(face).multiply(twitch(i, time, .25 * e)) };
     });
-    return W;
+    W.swirl = { c: c.clone(), e, big }; return W;
   }
   if (st === 'rushing' && (name === 'unnaturalAssault' || name === 'tornadoUlt')) {   // arms and legs come at the opponent from every side
     const t = f.rushT || 0, e = Math.min(1, t / 6); if (!o) return null;
