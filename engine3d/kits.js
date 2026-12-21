@@ -167,11 +167,13 @@ export const KITS = {
   adrian: {
     kekku: ['elementalStrike', 'fourSeasons', 'elementalBlack', 'fourRealms'],
     style: 'Master Swordsman / All-Rounder', identity: 'Few weaknesses',
-    specials: { neutral: 'durgaCutter', fwd: 'swiftDraw', back: 'windStep', guard: 'windStep', down: 'elementalStrike', qcf: 'elementalStrike' },
+    specials: { neutral: 'durgaCutter', fwd: 'swiftDraw', back: 'windStep', guard: 'hyperAwareness', down: 'elementalStrike', qcf: 'elementalStrike' },
     supers: { l1: 'fourSeasons', l2: 'mastersLesson', transform: 'elementalBlack', ult: 'fourRealms' },
     gauge: { kind: 'element', label: 'ELEMENT' },
     transform: { overflow: 'attained', id: 'elementalBlack', label: 'ELEMENTAL BLACK', dur: 720, spd: 1.18, kaniDmg: 1.3, elementBoost: 1.5, visual: { skin: '#08070a', hairGlow: '#b46aff', orbit: true, aura: '#7e43ff' } },
     moves: {
+      hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),   // v1.33.0 Aaron: Adrian is a Hyper Awareness user (his guard slot was a spare Wind Step)
+      awarenessStrike: S('Hyper Awareness', 'power', 2, 5, 16, 95, 1.45, { push: 5, eff: 'blow', track: true, pow: 1.6 }),
       durgaCutter: P('Durga Cutter', 'slash', [K(.32, 18, 82, 'blade', '#b07aff')], { s: 10, blade: true, pow: 1.2 }),
       swiftDraw: S('Swift Draw', 'slash2', 5, 9, 18, 88, 1.45, { cost: 25, push: 3, eff: 'stagger', step: 15, blade: true, limb: 'blade', pow: 1.4 }),
       windStep: M('Wind Step', { speed: 10, dir: -1, inv: [1, 9], behindIfClose: 2.2 }),
@@ -300,10 +302,11 @@ export const KITS = {
     style: 'Pressure Fighter / Footsies Master', identity: 'Overpowers your techniques',
     specials: { neutral: 'kaniBurst', guard: 'intercept', down: 'monkeySweep', back: 'skybreaker', dp: 'skybreaker', fwd: 'flowStep', up: 'vault', qcf: 'fiveOpenings', qcb: 'whirlwindStaff', du: 'crushingPole', charge: 'stopHit' },
     normals: { fwdLight: 'straightLead', qcfHeavy: 'sideKick' },
-    supers: { l1: 'eightWinds', l2: 'masterFundamentals', l3: 'infiniteLesson', ult: 'durgasPole' },
+    supers: { l1: 'eightWinds', l2: 'masterFundamentals', l3: 'infiniteLesson', ult: 'durgasPole', transform: 'hyperAwarenessA' },
     passive: { recovery: .72, spd: 1.06 },
     poleReach: 1.6, poleHold: 2.6,   // v1.28.6 Power Pole (25 s after Crushing Pole): staff strikes reach 1.6x, the pole stays out (extend 2.6 = ~1.7 m)
     moves: {
+      hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       straightLead: S('Straight Lead', 'jab', 3, 3, 8, 40, 1.15, { hs: 16, push: .8, limb: 'handL', pow: .8, chain: { light: 'cross', heavy: 'roundhouse' } }),
       sideKick: S('Side Kick', 'frontkick', 8, 4, 16, 80, 1.65, { push: 4, eff: 'stagger', limb: 'ftR', pow: 1.3 }),
       kaniBurst: { label: 'Kani Burst', anim: 'blast', s: 7, a: 4, r: 14, cost: 25, push: { radius: 2.2, dmg: 70, eff: 'blow' }, pow: 1.4 },
@@ -475,11 +478,12 @@ export const KITS = {
     style: 'Master Martial Artist / Boss', identity: 'Fighting someone far above your level',
     specials: { neutral: 'kaniBurstM', fwd: 'dragonPalm', back: 'skyDragon', dp: 'skyDragon', down: 'slowField', guard: 'dragonsLesson', up: 'temporalPalm', qcf: 'blackImpact', qcb: 'dragonsDomain', du: 'timeLock', charge: 'qahrM' },
     normals: { fwdLight: 'chainPunch' },
-    supers: { l1: 'dragonKing', l2: 'slowCollapse', transform: 'pitchBlack', ult: 'pitchBlackUlt' },   // v1.28 Amber: Malachai DOES transform in fights (Pitch Black)
+    supers: { l1: 'dragonKing', l2: 'slowCollapse', transform: 'pitchBlack', ult: 'pitchBlackUlt', l3: 'hyperAwarenessA' },   // v1.28 Amber: Malachai DOES transform in fights (Pitch Black)
     gauge: { kind: 'presence', label: "DRAGON'S PRESENCE" },
     passive: { onHitDebuff: { debuff: 'pressure', n: 6 } },
     transform: { overflow: 'attained', id: 'pitchBlack', label: 'OVERFLOW LEVEL 3: PITCH BLACK', dur: 780, spd: 1.3, kaniDmg: 1.3, powr: 1.15, slowMul: 1.5, counterMul: 1.5, visual: { skin: '#050405', hair: '#f4f4f8', hairGlow: '#ffffff', aura: '#202028', vapor: '#050505', avatar: true } },
     moves: {
+      hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       chainPunch: S('Chain Punch', 'jab', 3, 10, 10, 18, 1.1, { hs: 16, push: .5, multihit: { every: 3, count: 4 }, limb: 'handL', pow: .7, chain: { light: 'cross', heavy: 'roundhouse' } }),
       kaniBurstM: { label: 'Kani Burst', anim: 'blast', s: 8, a: 4, r: 14, cost: 25, push: { radius: 2.2, dmg: 75, eff: 'blow' }, pow: 1.4 },
       dragonPalm: S('Dragon Palm', 'blast', 8, 4, 16, 90, 1.2, { cost: 25, push: 6, eff: 'blow', pow: 1.6 }),
@@ -666,11 +670,12 @@ export const KITS = {
     style: 'Defensive Specialist / Counter / Zone Control', identity: 'Barriers and Qahr',
     specials: { neutral: 'barrierWall', fwd: 'purpleFlash', down: 'barrierPrison', up: 'barrierDome', guard: 'silentJudgment', qcf: 'qahrMahje', qcb: 'rejectionField', dp: 'qahrChain', charge: 'boundaryCollapse', du: 'calmMind' },
     normals: { fwdLight: 'barrierPalm' },
-    supers: { l1: 'purpleJudgment', l2: 'fortressQahri', ult: 'domainOfMahje' },
+    supers: { l1: 'purpleJudgment', l2: 'fortressQahri', ult: 'domainOfMahje', l3: 'hyperAwarenessA' },
     gauge: { kind: 'boundary', label: 'ABSOLUTE BOUNDARY', color: '#b56cff' },
     passive: { stationaryDR: { max: .3, frames: 90 } },
     kekku: ['barrierWall', 'barrierPrison', 'barrierDome', 'silentJudgment', 'rejectionField', 'boundaryCollapse', 'purpleJudgment', 'fortressQahri', 'domainOfMahje'], kekkuPassive: true,
     moves: {
+      hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       barrierPalm: S('Barrier Palm', 'blast', 5, 3, 12, 42, 1.1, { push: 1.2, pow: .9, chain: { light: 'cross', heavy: 'roundhouse' } }),
       barrierWall: { label: 'Barrier Wall', anim: 'blast', s: 8, a: 2, r: 14, cost: 25, wall: { dur: 300, dist: 1.4, width: 1.6 } },
       purpleFlash: S('Purple Flash', 'blast', 5, 8, 16, 75, 1.2, { cost: 25, push: 3, eff: 'stagger', step: 13, pow: 1.3 }),
@@ -692,11 +697,12 @@ export const KITS = {
   machai: {
     style: 'Juggernaut / Brawler-Swordsman', identity: 'Walks through your offense',
     specials: { neutral: 'heavyDraw', fwd: 'ironRush', back: 'ironUppercut', dp: 'ironUppercut', down: 'ironPulse', guard: 'dragonsStudent', up: 'ironSkin', qcf: 'impactBurst', qcb: 'steelbreaker', charge: 'executionLineM', du: 'unbreakable' },
-    supers: { l1: 'ironhideRampage', l2: 'unyieldingWarrior', ult: 'temperedByWar' },
+    supers: { l1: 'ironhideRampage', l2: 'unyieldingWarrior', ult: 'temperedByWar', l3: 'hyperAwarenessA' },
     gauge: { kind: 'ironhide', label: 'IRONHIDE', color: '#b8bcc8' },
     passive: { ironhide: { base: .88, low: .7 } },
     kekku: ['ironSkin', 'unbreakable', 'dragonsStudent', 'unyieldingWarrior'], kekkuPassive: true,
     moves: {
+      hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       heavyDraw: S('Heavy Draw', 'slash2', 6, 4, 16, 80, 1.5, { cost: 15, push: 3, eff: 'stagger', blade: true, limb: 'blade', pow: 1.4 }),
       ironRush: S('Iron Rush', 'dash', 9, 14, 20, 100, 1.4, { cost: 25, push: 5, eff: 'blow', step: 10, armor: 3, blade: true, limb: 'blade', pow: 1.6 }),
       ironUppercut: S('Iron Uppercut', 'uppercut', 6, 8, 24, 90, 1.1, { cost: 25, hs: 30, eff: 'launch', pow: 1.5, inv: [1, 6], rise: 5 }),
@@ -718,10 +724,11 @@ export const KITS = {
     style: 'Grandmaster / All-Rounder Boss', identity: 'Experience is undefeated',
     specials: { neutral: 'kingsFistR', fwd: 'predatorRushR', back: 'thunderKnee', dp: 'thunderKnee', down: 'veteranSweep', guard: 'veteransLesson', up: 'oneStepAhead', qcf: 'hundredBattleFist', qcb: 'warlordCrusher', charge: 'perfectTimingR', du: 'ironSpirit' },
     normals: { fwdLight: 'warlordJab' },
-    supers: { l1: 'lionOfKemet', l2: 'veteranSupreme', ult: 'endedWarlords' },
+    supers: { l1: 'lionOfKemet', l2: 'veteranSupreme', ult: 'endedWarlords', l3: 'hyperAwarenessA' },
     gauge: { kind: 'veteran', label: 'VETERAN' },
     passive: { veteran: { every: 600, step: .03, max: .2 } },
     moves: {
+      hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       warlordJab: S('Warlord Jab', 'jab', 3, 3, 8, 38, 1.1, { push: .8, limb: 'handL', pow: .8, chain: { light: 'cross', heavy: 'roundhouse' } }),
       kingsFistR: S("King's Fist", 'cross', 9, 4, 16, 105, 1.3, { cost: 25, push: 5, eff: 'blow', pow: 1.6 }),
       predatorRushR: R('Predator Rush', 'rush', 25, 0, SCRIPT(4, 6, 24, 'kani', { dmg: 65, anim: 'frontkick' }, 'explosion', { kicks: true }), { s: 7, a: 12, r: 18, step: 10 }),

@@ -1,3 +1,8 @@
+# Calamity War v1.33.1 — Nastier Tenganisha, Hyper Awareness
+
+- Aaron: Tenganisha detaches "like Buggy but more malicious". His pieces now lunge out fast, twitch and twist at wrong angles, snake in before they strike, and black steam pours off the cut ends.
+- Hyper Awareness (Aaron's list: Rai, Malachai, Raijin, Mahje, Machai, Adrian, AkiRa, Akila). Everyone keeps their own counter move. Malachai, Raijin, Mahje and Machai get it as a super on ↑ + I, Akila on ↓ + I (her ↑ + I is Infinite Lesson): faster, quicker recovery, stronger counters for 8 seconds, like AkiRa's. Adrian gets Rai's version, the counter stance, on his guard special (it was a spare Wind Step; Wind Step is still on ←).
+
 # Calamity War v1.33.0 — Tenganisha comes apart
 
 - Aaron: everything on Tenganisha comes apart, like Buggy. His body now splits at every joint (head, chest, waist, upper arms, forearms, thighs, shins) during his Kekku moves (`engine3d/pieces.js`). Looks only: hits and damage are unchanged.
