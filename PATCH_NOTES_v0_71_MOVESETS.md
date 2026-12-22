@@ -1,3 +1,10 @@
+# Calamity War v1.34.0 — Dance Battle keys & scroll speed (Aiden's feedback)
+
+- **Keys & speed menu** in Dance Battle, on the Music step and in the pause menu: arrows, WASD, DFJK or any keys, saved
+  separately for 1 and 2 players. Scroll speed 0.5x-3x. Note timing, controllers and touch are unchanged.
+- **Esc pauses Dance Battle.** The menus' own Esc also ran and sent the player to the main menu mid-song.
+- New file: `engine3d/dance/rhythmOptions.js`.
+
 # Calamity War v1.33.4 — Aaron's Story notes
 
 - Whoever is talking is always on screen (Rai's "We're going to see Gramps?" showed Nico instead of Rai).
