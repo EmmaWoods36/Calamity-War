@@ -886,7 +886,7 @@ function frameBody(dt) {
 
 // v1.29.0 render interpolation: positions before the latest game step, and a temporary in-between for drawing only
 function rememberPositions() {
-  for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; f._p = f._p || {}; f._p.x = f.x; f._p.y = f.y; f._p.z = f.z; f._p.n = ctx.sim.frame; }
+  for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; f._p = f._p || {}; f._p.x = f.x; f._p.y = f.y; f._p.z = f.z; f._p.n = ctx.sim.frame; f._p.mf = f.mf; f._p.mv = f.move; }
   for (const p of ctx.sim.projectiles) { p._p = p._p || {}; p._p.x = p.x; p._p.y = p.y; p._p.z = p.z; }
 }
 const NOOP = () => {};
@@ -895,9 +895,9 @@ function smoothed() {
   const k = Math.max(0, Math.min(1, ctx.acc / STEP)), put = [];
   const mix = o => { const q = o._p; if (!q) return; const dx = o.x - q.x, dy = o.y - q.y, dz = o.z - q.z; if (dx * dx + dy * dy + dz * dz > .36) return;   // a teleport is a cut, not a slide
     put.push([o, o.x, o.y, o.z]); o.x = q.x + dx * k; o.y = q.y + dy * k; o.z = q.z + dz * k; };
-  for (const sd of ctx.sim.sides) mix(sd.team[sd.active]);
+  for (const sd of ctx.sim.sides) { const f = sd.team[sd.active], q = f._p; mix(f); f._mf = q && f.state === 'attack' && q.mv === f.move && f.mf > q.mf && f.mf - q.mf < 2 ? q.mf + (f.mf - q.mf) * k : undefined; }
   for (const p of ctx.sim.projectiles) mix(p);
-  return () => { for (const [o, x, y, z] of put) { o.x = x; o.y = y; o.z = z; } };
+  return () => { for (const sd of ctx.sim.sides) sd.team[sd.active]._mf = undefined; for (const [o, x, y, z] of put) { o.x = x; o.y = y; o.z = z; } };
 }
 
 // v1.28.17 (baseline: estimated texture memory 405 MB in a 1v1, 597 MB in 2v2, 725 MB in 3v3 - every benched teammate and
@@ -1015,6 +1015,11 @@ function limbWorld(side, limb, out) {
 }
 function activeModel(s) { const sd = ctx.sim.sides[s]; return ctx.models[s][sd.active]; }
 
+const _ckL = new THREE.Vector3(), ease60 = (k, dt) => 1 - Math.pow(1 - k, Math.min(6, dt * 60));   // the same easing at any frame rate
+function camKick(dx, dz, pow) {
+  const c = ctx.camKick || (ctx.camKick = { x: 0, z: 0, vx: 0, vz: 0 }), v = 3.4 * Math.min(2, pow) * (ctx.calm ? .3 : 1);
+  c.vx = Math.max(-7, Math.min(7, c.vx + dx * v)); c.vz = Math.max(-7, Math.min(7, c.vz + dz * v));
+}
 function handleEvents(evs) {
   const { fx, hud, audio, sim, cfg } = ctx;
   for (const e of evs) {
@@ -1042,12 +1047,12 @@ function handleEvents(evs) {
         if (e.blocked) audio.play(e.blade ? 'steel' : 'block', .9, 1);   // blade blocks ring higher (steel), fist blocks thud
         else if (e.blade) { audio.play('blade', .95, 1); if (e.pow > 1.15) audio.play('heavy', .6, 1); }
         else audio.play(e.counter || (e.heavyHit && e.pow >= 1.6) ? 'crush' : e.pow > 1.15 ? 'heavy' : 'light', .95, 1);
-        ctx.camShake = Math.max(ctx.camShake, (e.blocked ? .04 : .08) * (e.pow || 1));
+        // v1.39.0: a hit pushes the camera the way the blow went and it springs back, instead of random jitter (kinder on the eyes too)
+        camKick(e.dx || 0, e.dz || 0, (e.blocked ? .35 : 1) * (e.pow || 1) * (cine ? .5 : 1));
         // v1.09 force (Aaron: "the punches need to have more force"): the struck body is knocked back along the blow and
         // snaps its head and chest away, the striker's weight carries through; the camera nudges along the blow too
-        (ctx.knock || (ctx.knock = []))[e.d] = { t: 0, pow: (e.pow || 1) * (e.blocked ? .35 : 1), dx: e.dx || 0, dz: e.dz || 0 };
+        (ctx.knock || (ctx.knock = []))[e.d] = { t: 0, st: sim.hitstop, pow: (e.pow || 1) * (e.blocked ? .35 : 1), dx: e.dx || 0, dz: e.dz || 0 };
         (ctx.drive || (ctx.drive = []))[e.a] = { t: 0, pow: (e.pow || 1) * (e.blocked ? .5 : 1) };
-        if (!e.blocked) ctx.camNudge = { t: 0, x: (e.dx || 0) * .12 * (e.pow || 1), z: (e.dz || 0) * .12 * (e.pow || 1) };
         if (!e.blocked && (e.pow || 1) >= 1.4) ctx.punch = Math.min(1, (ctx.punch || 0) + .6 * (e.pow || 1) - .5);
         if (!e.blocked && (e.pow >= 1.7 || e.counter)) { hud.doFlash(e.counter ? '#fff' : e.color, .22); }
         if (e.counter && !e.blocked) hud.say('COUNTER!', false, 40);
@@ -2156,9 +2161,13 @@ function updateModels(dt) {
       let knockTilt = 0;
       if (f === sim.f(s)) {
         const kn = ctx.knock && ctx.knock[s];
-        if (kn && kn.t < .6) { kn.t += dt; const e1 = Math.exp(-kn.t * 9) * (1 - Math.exp(-kn.t * 60)), d = .13 * kn.pow * f.H * e1; m.position.x += kn.dx * d; m.position.z += kn.dz * d; knockTilt = -.32 * kn.pow * e1; }
+        if (kn && kn.t < .6) {
+          // v1.39.0 the freeze on contact: the struck body is caught mid-recoil and shudders along the blow; the push itself
+          // plays when time starts again (it used to run out during the freeze, which is why hits felt light)
+          if (sim.hitstop > 0) { const j = Math.sin(ctx.time * 145) * .03 * Math.min(1.8, kn.pow) * Math.min(1, sim.hitstop / Math.max(1, kn.st || 1) + .2) * (ctx.calm ? .4 : 1); m.position.x += kn.dx * j; m.position.z += kn.dz * j; } else kn.t += dt;
+          const e1 = Math.exp(-kn.t * 8) * (1 - .65 * Math.exp(-kn.t * 60)), d = .13 * kn.pow * f.H * e1; m.position.x += kn.dx * d; m.position.z += kn.dz * d; knockTilt = -.32 * kn.pow * e1; }
         const dr = ctx.drive && ctx.drive[s];
-        if (dr && dr.t < .4 && f.state === 'attack') { dr.t += dt; const e2 = Math.exp(-dr.t * 7), d = .06 * dr.pow * f.H * e2; m.position.x += Math.sin(f.yaw) * d; m.position.z += Math.cos(f.yaw) * d; }
+        if (dr && dr.t < .4 && f.state === 'attack') { if (!(sim.hitstop > 0)) dr.t += dt; const e2 = Math.exp(-dr.t * 7), d = .06 * dr.pow * f.H * e2; m.position.x += Math.sin(f.yaw) * d; m.position.z += Math.cos(f.yaw) * d; }
         // anticipation and carry-through on every strike: sit back on the wind-up, drive the hips through on the hit
         if (f.state === 'attack' && kfs0(f)) { const [S0, A0, R0] = kfs0(f), t0 = f.mf, pw = (f.moves[f.move] && f.moves[f.move].pow) || 1;
           const w = t0 < S0 ? -.035 * (t0 / Math.max(1, S0)) : t0 <= S0 + A0 ? .07 : .07 * (1 - Math.min(1, (t0 - S0 - A0) / Math.max(1, R0)));
@@ -2166,7 +2175,7 @@ function updateModels(dt) {
       }
       // shortest-path yaw smoothing
       let dy = f.yaw - m.rotation.y; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2;
-      m.rotation.y += dy * (f.state === 'attack' ? .6 : .35);
+      m.rotation.y += dy * ease60(f.state === 'attack' ? .6 : .35, dt);
       const kmv = f.state === 'attack' ? f.moves[f.move] : null, kfs = f.fs || (kmv ? [kmv.s, kmv.a, kmv.r] : null);
       // spinning moves (Bathynomus, Tornado, Cyclone…): full-body rotation through the active frames
       if (kmv && kmv.spin && f.mf >= kfs[0] - 2 && f.mf <= kfs[0] + kfs[1]) m.rotation.y = f.yaw + Math.max(0, (f.mf - kfs[0] + 2) / (kfs[1] + 2)) * Math.PI * 2 * kmv.spin;
@@ -2182,7 +2191,7 @@ function updateModels(dt) {
       else {
         const wrap = v => { v %= Math.PI * 2; return v > Math.PI ? v - Math.PI * 2 : v < -Math.PI ? v + Math.PI * 2 : v; };
         m.rotation.x = wrap(m.rotation.x); m.rotation.z = wrap(m.rotation.z);
-        const k = pivot ? .35 : .25; m.rotation.x += (rootRx - m.rotation.x) * k; m.rotation.z += (rootRz - m.rotation.z) * k;
+        const k = ease60(pivot ? .35 : .25, dt); m.rotation.x += (rootRx - m.rotation.x) * k; m.rotation.z += (rootRz - m.rotation.z) * k;
       }
       if (pivot || Math.abs(m.rotation.z) > .01) {   // rotate about the body centre, not the feet
         const c = f.H * .48; _q0.setFromEuler(m.rotation); _a.set(0, c, 0).applyQuaternion(_q0); m.position.x -= _a.x; m.position.y += c - _a.y; m.position.z -= _a.z;
@@ -2461,11 +2470,14 @@ function updateCamera(dt) {
   camera.position.copy(ctx.camPos);
   if (ctx.calm) ctx.camShake = Math.min(ctx.camShake, .03);
   if (ctx.camShake > 0) {
-    camera.position.x += (Math.random() - .5) * ctx.camShake * 2; camera.position.y += (Math.random() - .5) * ctx.camShake * 2;
-    if (ctx.camNudge && ctx.camNudge.t < .5) { const n = ctx.camNudge; n.t += dt; const k = Math.exp(-n.t * 10) * (1 - Math.exp(-n.t * 80)); camera.position.x += n.x * k; camera.position.z += n.z * k; }
+    const q = ctx.time, a = ctx.camShake * .8; camera.position.x += (Math.sin(q * 61) + Math.sin(q * 83 + 1.7)) * .5 * a; camera.position.y += (Math.sin(q * 71 + .6) + Math.sin(q * 53 + 2.9)) * .5 * a;   // a rumble, not a new random spot every frame
     ctx.camShake = Math.max(0, ctx.camShake - dt * .6);
   }
-  camera.lookAt(ctx.camLook); if (ctx.camRoll && ctx.fall) camera.rotateZ(ctx.camRoll * (ctx.calm ? .3 : 1)); else ctx.camRoll = 0;
+  const ck = ctx.camKick; if (ck) {   // the spring: one push, one small swing back
+    for (let left = Math.min(.05, dt); left > 1e-6; left -= .008) { const h = Math.min(.008, left); for (const x of ['x', 'z']) { ck['v' + x] += (-900 * ck[x] - 34 * ck['v' + x]) * h; ck[x] += ck['v' + x] * h; } }
+    camera.position.x += ck.x; camera.position.z += ck.z; _ckL.set(ctx.camLook.x + ck.x * .6, ctx.camLook.y, ctx.camLook.z + ck.z * .6);
+    if (Math.abs(ck.x) + Math.abs(ck.z) + (Math.abs(ck.vx) + Math.abs(ck.vz)) * .02 < .0008) ctx.camKick = null; }
+  camera.lookAt(ck ? _ckL : ctx.camLook); if (ctx.camRoll && ctx.fall) camera.rotateZ(ctx.camRoll * (ctx.calm ? .3 : 1)); else ctx.camRoll = 0;
   if (!(ctx.fall && ctx.fall.phase) && !(ctx.camShot && ctx.camShot.type === 'ringout') && ctx.root.classList.contains('cw3d-thrown')) ctx.root.classList.remove('cw3d-thrown');
   // shadow camera follows action
   const key = ctx.stage.key; key.position.set(mid.x + 6, 12, mid.z + 8); key.target.position.set(mid.x, 0, mid.z);

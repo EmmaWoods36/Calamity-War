@@ -25,7 +25,7 @@ import { applyClearance } from './clearance.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
 import { loadCharts } from './charter.js';
-import { lanesFor, labelsFor, speedFor, keysText, openRhythmOptions, closeRhythmOptions } from './rhythmOptions.js';
+import { lanesFor, labelsFor, speedFor, keysText, touchFirst, openRhythmOptions, closeRhythmOptions } from './rhythmOptions.js';
 
 const LANES = ['left', 'down', 'up', 'right'], ARROW = ['←', '↓', '↑', '→'];
 const LANE_COL = ['#c86bff', '#3ab4ff', '#3cff9a', '#ff4f8a'];
@@ -84,6 +84,7 @@ export function start(root, opts = {}) {
   ctx.keysEl = keysEl; readOptions();
   ctx.onKey = e => onKey(e, true); ctx.onKeyUp = e => onKey(e, false); ctx.onResize = () => resize();
   addEventListener('keydown', ctx.onKey, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
+  if (touchFirst()) { const pb = el('button', 'cwr-tpause', root, 'Ⅱ'); pb.type = 'button'; pb.setAttribute('aria-label', 'Pause'); pb.onclick = () => { const c = ctx; if (!c) return; if (c.phase === 'play') pause(!c.paused); else if (c.phase !== 'results') exit(); }; }
   overlay.addEventListener('pointerdown', onTouch); overlay.addEventListener('pointerup', onTouchUp); overlay.addEventListener('pointercancel', onTouchUp);
   resize();
   const callP = fetch('./assets/dance/callouts.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));

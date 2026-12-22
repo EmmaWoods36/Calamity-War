@@ -1215,7 +1215,7 @@ export class Sim {
     if (o.state !== 'attack') o.move = null;
     o.mf = 0;
     const big = (m.pow || 1);
-    if (!m.noStop) this.hitstop = Math.max(this.hitstop, Math.round(3 + big * 4 + (counter ? 3 : 0)));
+    if (!m.noStop) this.hitstop = Math.max(this.hitstop, Math.round(3 + big * 4 + (big >= 1.4 ? 2 : 0) + (counter ? 4 : 0)));
     this.emit({ t: 'hit', a: f.side, d: o.side, blocked: false, counter, pow: big * (counter ? 1.2 : 1), dmg, combo: f.combo, limb: isProj ? null : m.limb, blood: big >= .9 || f.combo > 3, x: o.x - dirX * o.radius * .8, y: o.y + o.H * (m.h === 'low' ? .2 : m.h === 'high' ? .82 : .62), z: o.z - dirZ * o.radius * .8, dx: dirX, dz: dirZ, color: f.aura, eff, move: m.anim, style: opts.style || m.style || (m.vfx) || null, vfx: m.vfx || null, blade: !isProj && !!m.blade, heavyHit: big >= 1.3 || dmg >= 110 });
     if (o.hp <= 0) this.lethal(o);
     return 'hit';

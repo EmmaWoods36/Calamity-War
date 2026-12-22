@@ -44,7 +44,9 @@ export function lanesFor(battle) {
 }
 export function labelsFor(battle, i) { const k = mode(battle).keys[i]; return !k || same(k, ARROWS) ? null : k.map(keyLabel); }
 export const speedFor = (battle, i) => mode(battle).speed[i] ?? 1;
+export const touchFirst = () => typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches;
 export function keysText(battle) {
+  if (touchFirst()) return 'Tap the arrows, or use a controller';
   const one = k => { const p = k && PRESETS.find(([, set]) => same(set, k)); return !k ? 'Arrow keys or WASD' : p ? (p[0] === 'Arrows' ? 'Arrow keys' : p[0]) : k.map(keyLabel).join(' '); };
   const M = mode(battle);
   return battle ? `P1 ${one(M.keys[0])} or pad 1 · P2 ${one(M.keys[1])} or pad 2 · Esc pause` : `${one(M.keys[0])} or a controller · Esc pause`;

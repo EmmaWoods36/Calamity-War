@@ -501,6 +501,15 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.39.0 - Phones, song previews, hit impact (2026-12-21)
+- Phones, upright and sideways: new layouts for Battle Mode, Character Select, Battle Stage, dance setup, Freestyle and the fight screen. Start Dancing is always in reach. Touch buttons say what they do; keyboard hints are hidden on touch.
+- The game never drops to the old 2D fighter by itself. If a 3D file fails to download it retries once, then shows Try Again / Back.
+- Every script and stylesheet carries the version, and an open page updates itself from version.json, so old and new files can't mix. Stamp each release with `python3 tools/stamp_version.py vX.Y.Z`.
+- Song previews: tap a song to hear 25 seconds from a third of the way in, tap again to stop.
+- Dance Battle on touch: tap hint and a pause button.
+- Hit impact: heavier freeze on heavy hits, the victim reacts along the blow, a firm camera push instead of random shake. Moves blend with their momentum.
+- Credits: Shun (Dot) removed; that work was ChatGPT, already credited.
+
 ## Rai and Nico are real 3D models now
 - Rebuilt from their four-view turnarounds (3D Assets pack): a full 3D body for each, painted with the turnaround art from
   every side (front, profile, back), lit by the stage's real lights and casting real shadows.

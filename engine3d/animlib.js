@@ -333,13 +333,29 @@ export function animState(f) {
   }
 }
 // crossfade times (seconds) by destination state; hits cut in fast, recoveries ease out
-const FADE = { attack: .05, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, panic: .12, blown: .05, crash: .05, grab: .06, held: .06, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
-  idle: .16, walk_forward: .14, walk_back: .14, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12,
+const FADE = { attack: .075, hit_high: .03, hit_mid: .03, launched: .05, thrown: .05, panic: .12, blown: .05, crash: .05, grab: .06, held: .06, guard: .07, crouch_guard: .07, land: .05, jump: .08, fall: .12,
+  idle: .2, walk_forward: .16, walk_back: .16, dash: .08, backdash: .08, getup: .12, down: .1, ko: .1, victory: .25, charge: .12,
   roll_fwd: .04, roll_back: .04, roll_side: .04, backflip: .05, glide: .14, teleport_out: .03, teleport_in: .02 };
 // when a set has no clip for a specific state, try the broader one before falling back to the procedural rig
 const BROADER = { hit_high: 'hit', hit_mid: 'hit', hit_low: 'hit', crouch_guard: 'crouch', jump: 'air', fall: 'air', backdash: 'dash', jump_start: 'land', select_idle: 'idle',
   roll_fwd: 'roll', roll_back: 'roll', roll_side: 'roll', backflip: 'jump', glide: 'fall', teleport_out: 'teleport', teleport_in: 'teleport' };
 const ARMED = /blade|sword|katana|odachi|scythe|spear|staff|bow|dual/i;
+
+// v1.39.0 smoother moves (Aiden): a crossfade used to hold the old pose perfectly still while the new one faded in, so every
+// change of move had a tiny stop in it. The old pose now coasts on with the speed it had, dying away as the new one takes over.
+// Paired throws keep their exact hand contact.
+const NO_COAST = /^(throw|thrown|held|grab|teleport|panic|crash|blown|hit)/, _cq = new THREE.Quaternion(), _cq2 = new THREE.Quaternion(), _ci = new THREE.Quaternion();
+function poseVelocity(prev, cur, dt, out) {
+  out = out || { dirs: {}, off: new THREE.Vector3(), q: new THREE.Quaternion() }; const cap = 14;
+  for (const k in cur.dirs) out.dirs[k] = (out.dirs[k] || new THREE.Vector3()).subVectors(cur.dirs[k], prev.dirs[k]).divideScalar(dt).clampLength(0, cap);
+  out.off.subVectors(cur.hipsOff, prev.hipsOff).divideScalar(dt).clampLength(0, 3);
+  out.q.copy(prev.hipsQ).invert().premultiply(cur.hipsQ); out.dt = dt; out.t = 0; return out;
+}
+function coast(pose, v, dt) {
+  const k = Math.exp(-v.t * 16) * dt; v.t += dt; if (k < 1e-5) return;
+  for (const n in v.dirs) if (pose.dirs[n]) pose.dirs[n].addScaledVector(v.dirs[n], k).normalize();
+  pose.hipsOff.addScaledVector(v.off, k); pose.hipsQ.premultiply(_cq.copy(_ci).slerp(_cq2.copy(v.q), Math.min(1, k / v.dt)));
+}
 
 export class AnimGraph {
   constructor(model, id, look = {}) {
@@ -460,18 +476,18 @@ export class AnimGraph {
     if (c.assault) { const tc = Math.min(d, (c.C.keys && c.C.keys.contact) ?? d * .42); return Math.max(0, tc - .16 + .2 * c.assault.k); }
     if (state === 'attack' && f.moves) {
       const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
-      const [s, a, r] = fs, mf = f.mf || 0, k = c.C.keys || {};
+      const [s, a, r] = fs, mf = f._mf ?? f.mf ?? 0, k = c.C.keys || {};   // _mf: between two game steps on screens that are not 60 Hz
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
       // _recoverHold > 1: the follow-through is held and then settles late (a deliberate recovery); same frame data
       const ru = Math.min(1, (mf - s - a) / Math.max(1, r)), hold = this.set._recoverHold || 1;
-      return mf < s ? (mf / Math.max(1, s)) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (d - tr);
+      return mf < s ? Math.pow(mf / Math.max(1, s), 1.2) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (d - tr);
     }
     // v1.06 clip options: "hold": seconds (a held pose, e.g. guard), "range": [a, b] (play only that slice),
     // "fit": "hitstun" (spread the slice over this hit's actual stun) or a frame count (spread it over that many frames)
     if (this.forceT != null) return Math.max(0, Math.min(d, this.forceT));   // v1.21 the caller scrubs the clip (tennis strokes)
     const C = c.C, r0 = C.range ? C.range[0] : 0, r1 = C.range ? Math.min(d, C.range[1]) : d;
     if (C.hold !== undefined) return Math.min(d, C.hold);
-    if (C.fit === 'hitstun') { const u = (f.t || 0) / Math.max(1, (f.t || 0) + (f.hitstun || 0)); return r0 + Math.min(1, u) * (r1 - r0); }
+    if (C.fit === 'hitstun') { const u = Math.min(1, (f.t || 0) / Math.max(1, (f.t || 0) + (f.hitstun || 0))); return r0 + (.1 + .9 * (1 - Math.pow(1 - u, 1.5))) * (r1 - r0); }   // already recoiling on the frame of contact, then a slow settle
     if (typeof C.fit === 'number') return r0 + Math.min(1, (f.t || 0) / C.fit) * (r1 - r0);
     this.clock += dt * (C.speed || 1) * this.rate;
     return C.loop ? r0 + this.clock % (r1 - r0) : Math.min(r0 + this.clock, r1);
@@ -510,7 +526,7 @@ export class AnimGraph {
     const plant = !NO_STRIDE && this.set && this.set._stride && this.set._stride[state];   // v1.28 planted compact footwork (below)
     const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : f.assault ? 'tag' + f.assault.n : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
-      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.fade = 0; this.fadeDur = f.assault ? .045 : FADE[state] ?? .12; }
+      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.vel = this.prev && this.pdt > .001 && this.pdt < .06 && !NO_COAST.test(state) && !NO_COAST.test(this.key) ? poseVelocity(this.prev, this.cur, this.pdt, this.vel || undefined) : null; this.fade = 0; this.fadeDur = f.assault ? .045 : FADE[state] ?? .12; }
       if (!this.key || state !== this.key.split('|')[0]) this.clock = 0;
       this.key = key;
     }
@@ -523,11 +539,12 @@ export class AnimGraph {
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
     const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
-    if (this.fade < 1 && this.from) { this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
+    if (this.fade < 1 && this.from) { if (this.vel) coast(this.from, this.vel, dt); this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
     // the form's body layer eases in and out so a stance change never snaps
     // v1.29.0 (Amber: "why is Rai sinking into the ground while he's charging?"): the next crossfade starts from the pose
     // BEFORE the form layer. It used to start from the finished pose, so a form's crouch was added again on every state change;
     // Rai's stacked up until he was through the floor when the game flipped between charge and stand every frame.
+    this.prev = copyPose(this.cur, this.prev || newPose()); this.pdt = dt;
     const layered = opts.surge > 0 || opts.powerUp > 0; if (!layered) copyPose(P, this.cur);
     const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
     this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);

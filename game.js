@@ -1781,7 +1781,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.38.0';
+  const CW_BUILD = 'v1.39.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1789,6 +1789,7 @@
     document.body.classList.toggle('cw-show-build', name === 'main' || name === 'options');
     if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
     if (name !== 'dance' && document.querySelector('.cwc')) import('./engine3d/dance/charter.js').then(m => m.closeCharter());
+    if (name !== 'dance') dzPreviewStop(false);
     if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
     clearReadyCountdown();
     if (name !== 'fight') hideMatchOverPopup();
@@ -3570,7 +3571,7 @@
     ring.slots = SS_SLOTS.map(([k, q]) => {
       const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
       const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys), w = x1 - x0, h = y1 - y0;
-      const el = document.createElement('div'); el.className = 'cw-ss-slot' + (k === 0 ? ' c0' : '');
+      const el = document.createElement('div'); el.className = 'cw-ss-slot' + (k === 0 ? ' c0' : k === -1 ? ' near l' : k === 1 ? ' near r' : '');
       Object.assign(el.style, { left: pct(x0, SS_W), top: pct(y0, SS_H), width: pct(w, SS_W), height: pct(h, SS_H),
         clipPath: `polygon(${q.map(p => `${pct(p[0] - x0, w)} ${pct(p[1] - y0, h)}`).join(',')})` });
       const lay = () => k === 0 ? `<div class="lay"><div class="img"></div><div class="veil"></div><div class="info"><small></small><strong></strong><em></em><i class="sig"></i></div></div>`
@@ -3946,6 +3947,7 @@
   // transformation forms included), so the arena never opens on stand-ins. A warm (cached) match shows nothing extra;
   // a slow one shows LOADING FIGHTERS n / m; a failure says which fighter and why, with Retry and Back.
   function prepareThenCount(p1, p2, back) {
+    if (state.settings.engine3d !== false && !window.CW3D && window.CWEngine) return window.CWEngine.need(() => prepareThenCount(p1, p2, back), back);
     if (!(use3DEngine() && window.CW3D && window.CW3D.prepareFight)) return startReadyCountdown();
     const v = document.querySelector('#readyScreen .vs4');
     let box = v && v.querySelector('.vs4-load');
@@ -4208,11 +4210,34 @@
       step1: 'dzStep1', step2: 'dzStep2', step3: 'dzStep3', ownSong: 'dzOwnSong', start: 'dzStart', backHub: 'dzBackHub', backMain: 'dzBackMain', clean: 'dzClean' }; if (map[k]) e.textContent = t(map[k]); });
   }
   function showDanceHub() {
+    dzPreviewStop(false);
     dzText(); showScreen('dance');
     document.getElementById('danceHub').classList.remove('hidden'); document.getElementById('danceSetup').classList.add('hidden'); document.getElementById('danceRoot').innerHTML = '';
     document.getElementById('danceFreestyle').focus();
   }
+  // v1.39 (Amber) hear a song before picking it: tap = pick + play from the first third for 25 s, tap again = stop
+  let dzPv = null;
+  function dzPreviewStop(resume) {
+    if (!dzPv) return; const a = dzPv.a; clearInterval(dzPv.t); dzPv = null; a.onended = a.onerror = a.onplaying = null; a.pause(); a.removeAttribute('src'); a.load();
+    dzPreviewMark(); if (resume) updateMusicForScreen(state.screen);
+  }
+  function dzPreviewMark() {
+    document.querySelectorAll('#danceSongs button[data-u]').forEach(b => { const on = !!dzPv && dzPv.url === b.dataset.u; b.classList.toggle('playing', on); b.setAttribute('aria-pressed', on); });
+  }
+  function dzPreview(song) {
+    const again = dzPv && song && dzPv.url === song.url; dzPreviewStop(again || !song); if (again || !song || state.settings.mute) return;
+    stopMusic();
+    const a = new Audio(song.url), vol = Math.min(1, state.settings.volume ?? .7), pv = dzPv = { a, url: song.url, t: 0 }; let from = 0;
+    a.volume = vol;
+    a.addEventListener('loadedmetadata', () => { if (isFinite(a.duration) && a.duration > 40) a.currentTime = a.duration * .33; }, { once: true });
+    a.onplaying = () => { if (!from) from = performance.now(); };
+    a.onended = a.onerror = () => { if (dzPv === pv) dzPreviewStop(true); };
+    pv.t = setInterval(() => { if (!from) return; const left = 25 - (performance.now() - from) / 1000; if (left <= 0) a.onended && a.onended(); else a.volume = vol * Math.min(1, left / 2); }, 100);   // counted in listening time: the jump into the song doesn't end it
+    a.play().catch(() => { if (dzPv === pv) dzPreviewStop(true); });
+    dzPreviewMark();
+  }
   function dzStep(n) {
+    if (n !== 2) dzPreviewStop(true);
     document.querySelectorAll('#danceSetup .cwd-steps button').forEach(b => b.classList.toggle('on', +b.dataset.step === n));
     document.querySelectorAll('#danceSetup .cwd-step').forEach(b => b.classList.toggle('hidden', +b.dataset.step !== n));
     dzSummary();
@@ -4249,16 +4274,16 @@
     stages.querySelectorAll('.cwd-card').forEach(b => b.onclick = () => { playMenuTone('move'); dz.stage = b.dataset.id; stages.querySelectorAll('.cwd-card').forEach(x => x.classList.toggle('on', x === b)); dzStep(2); });
     const songs = document.getElementById('danceSongs');
     const drawSongs = () => {
-      const list = (dz.songs || []).map((sg, i) => `<button type="button" data-i="${i}" class="${dz.song && dz.song.url === './assets/dance/' + sg.file ? 'on' : ''}">♪ ${sg.title}${sg.artist ? ' — ' + sg.artist : ''}</button>`).join('');
-      songs.innerHTML = (rh ? '' : `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>`) + `${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own && !rh ? `<button type="button" data-i="own" class="${dz.song === dz.own ? 'on' : ''}">♪ ${dz.own.title}</button>` : ''}`;
-      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i, sg = dz.songs && dz.songs[+i]; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset, file: sg.file, chart: sg.chart }; drawSongs(); dzSummary(); });
+      const list = (dz.songs || []).map((sg, i) => `<button type="button" data-i="${i}" data-u="./assets/dance/${sg.file}" class="${dz.song && dz.song.url === './assets/dance/' + sg.file ? 'on' : ''}"><i aria-hidden="true"></i><span>${sg.title}${sg.artist ? ' — ' + sg.artist : ''}</span></button>`).join('');
+      songs.innerHTML = (rh ? '' : `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>`) + `${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own && !rh ? `<button type="button" data-i="own" data-u="${dz.own.url}" class="${dz.song === dz.own ? 'on' : ''}"><i aria-hidden="true"></i><span>${dz.own.title}</span></button>` : ''}`;
+      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i, sg = dz.songs && dz.songs[+i]; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset, file: sg.file, chart: sg.chart }; drawSongs(); dzPreview(dz.song); dzPreviewMark(); dzSummary(); });
     };
     if (rh && dz.song && (dz.song === dz.own || !dz.song.url.startsWith('./assets/dance/'))) dz.song = null;   // rhythm plays Aaron's music only
     const autoSong = () => { if (rh && !dz.song && dz.songs && dz.songs.length) { const sg = dz.songs[0]; dz.song = { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset, file: sg.file, chart: sg.chart }; } };
     if (!dz.songs) fetch('./assets/dance/songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { songs: [] }).catch(() => ({ songs: [] })).then(j => { dz.songs = (j.songs || []).filter(x => x && x.file && x.title); autoSong(); drawSongs(); dzSummary(); });
     autoSong();
     drawSongs();
-    document.getElementById('danceOwnSong').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (dz.own && dz.own.url) URL.revokeObjectURL(dz.own.url); dz.own = { title: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }; dz.song = dz.own; drawSongs(); dzSummary(); };
+    document.getElementById('danceOwnSong').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f) return; if (dz.own && dz.own.url) URL.revokeObjectURL(dz.own.url); dz.own = { title: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(f) }; dz.song = dz.own; drawSongs(); dzPreview(dz.song); dzSummary(); };
     dzStep(rh ? 0 : dz.dancer ? (dz.stage ? 2 : 1) : 0);
   }
   function startRhythm() {
@@ -4271,9 +4296,10 @@
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); },
         onResult: r => { if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
       state.dance = m;
-    }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); });
+    }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); window.CWEngine && window.CWEngine.trouble(); });
   }
   function startDance() {
+    dzPreviewStop(false);
     if (dz.mode === 'rhythm') { if (dz.p.slice(0, dz.n).every(Boolean) && dz.stage && dz.song) startRhythm(); return; }
     if (!dz.dancer || !dz.stage) return;
     document.getElementById('danceSetup').classList.add('hidden');
@@ -4283,7 +4309,7 @@
       m.start(root, { dancer: dz.dancer, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); } });
       state.dance = m;
-    }).catch(err => { console.error('[dance]', err); openDanceSetup(); });
+    }).catch(err => { console.error('[dance]', err); openDanceSetup(); window.CWEngine && window.CWEngine.trouble(); });
   }
   document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'freestyle'; openDanceSetup(); });
   document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
@@ -4293,7 +4319,7 @@
   document.querySelectorAll('[data-dance-keys]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm');
     import('./engine3d/dance/rhythmOptions.js').then(m => m.openRhythmOptions(document.getElementById('optionsScreen'), { players: +b.dataset.danceKeys })).catch(err => console.error('[rhythm options]', err)); }));
   document.getElementById('danceChart')?.addEventListener('click', () => { if (!dz.song || !dz.song.file) return; playMenuTone('confirm');   // Aiden: chart the notes to the vocals
-    import('./engine3d/dance/charter.js').then(m => { if (state.screen !== 'dance') return; stopMusic(); m.openCharter(document.getElementById('danceScreen'), { song: dz.song, volume: state.settings.mute ? .15 : state.settings.volume ?? .7 }); }).catch(err => console.error('[charter]', err)); });
+    import('./engine3d/dance/charter.js').then(m => { if (state.screen !== 'dance') return; dzPreviewStop(false); stopMusic(); m.openCharter(document.getElementById('danceScreen'), { song: dz.song, volume: state.settings.mute ? .15 : state.settings.volume ?? .7 }); }).catch(err => console.error('[charter]', err)); });
   document.getElementById('danceKeys')?.addEventListener('click', () => { playMenuTone('confirm');   // Aiden: change your keys and scroll speed
     import('./engine3d/dance/rhythmOptions.js').then(m => { if (state.screen === 'dance' && dz.mode === 'rhythm') m.openRhythmOptions(document.getElementById('danceScreen'), { players: dz.n }); }).catch(err => console.error('[rhythm options]', err)); });
   document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });
@@ -4368,11 +4394,11 @@
   document.getElementById('skipToFight').addEventListener('click', skipToFight);
   document.getElementById('toggleDebug').addEventListener('change', e => state.debug = e.target.checked);
   try {
-    const saved3d = localStorage.getItem('cw.engine3d'); if (saved3d !== null) state.settings.engine3d = saved3d === '1';
+    localStorage.removeItem('cw.engine3d');   // v1.39 every visit starts in 3D; the 2D switch lasts for this visit only
     const savedBlood = localStorage.getItem('cw.blood'); if (savedBlood !== null) state.settings.blood = savedBlood === '1';
   } catch (e) {}
   const toggle3D = document.getElementById('toggle3DEngine');
-  if (toggle3D) { toggle3D.checked = state.settings.engine3d !== false; toggle3D.addEventListener('change', e => { state.settings.engine3d = e.target.checked; try { localStorage.setItem('cw.engine3d', e.target.checked ? '1' : '0'); } catch (err) {} }); }
+  if (toggle3D) { toggle3D.checked = state.settings.engine3d !== false; toggle3D.addEventListener('change', e => { state.settings.engine3d = e.target.checked; }); }
   const toggleModels3D = document.getElementById('toggle3DModels');
   try { const v = localStorage.getItem('cw.models3d'); if (v !== null) state.settings.models3d = v === '1'; } catch (err) {}
   const graphicsQuality = document.getElementById('graphicsQuality');
@@ -5518,6 +5544,8 @@
     const diff = difficultySettings[activeDifficulty] || difficultySettings.normal;
     const pvpCpuSide = isPvPAI ? (item.cpuSide || state.battle.cpuSide || 'p2') : null;
 
+    // v1.39 the engine isn't in yet: wait for it (or offer a retry) instead of dropping to the old 2D fighter
+    if (state.settings.engine3d !== false && !window.CW3D && window.CWEngine) return window.CWEngine.need(() => startFight(item, mode), () => showScreen('main'));
     if (use3DEngine()) {
       return start3DFight({ item, fightMode, p1Ids, p2Ids, activeDifficulty, diff, pvpCpuSide, isTraining, isStory, isTournament, isCpuCpu, isPvPAI, isPvPLocal });
     }
