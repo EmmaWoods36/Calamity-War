@@ -118,17 +118,18 @@
 // it from the start or from any act, with a chapter bar, pause and seeking.
 (function () {
   'use strict';
+  const invited = new URLSearchParams(location.search).has('room');   // an online invite goes straight to the lobby, not the opening
   let cfg = null, found = null, checked = false;
   const base = 'assets/opening/';
   const check = fetch(base + 'opening.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-    .then(c => { cfg = c; found = c && c.enabled && c.video ? base + c.video : null; checked = true; if (found && !sessionStorage.getItem('cw.openingPlayed')) window.CWOpeningPending = true; });
+    .then(c => { cfg = c; found = c && c.enabled && c.video ? base + c.video : null; checked = true; if (found && !invited && !sessionStorage.getItem('cw.openingPlayed')) window.CWOpeningPending = true; });
   const acts = () => (cfg && Array.isArray(cfg.acts) ? cfg.acts : []);
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
   // opts.item: a retired opening from cfg.drafts, played in the same player (chapter bar, pause, seeking)
   function play(opts = {}) {
     const gallery = !!opts.gallery, item = opts.item || cfg, acts = () => (item && Array.isArray(item.acts) ? item.acts : []);
-    if (!found || (!opts.force && !gallery && sessionStorage.getItem('cw.openingPlayed'))) { window.CWOpeningPending = false; return false; }
+    if (!found || (!opts.force && !gallery && (invited || sessionStorage.getItem('cw.openingPlayed')))) { window.CWOpeningPending = false; return false; }
     if (!gallery) sessionStorage.setItem('cw.openingPlayed', '1');
     document.getElementById('cwOpening')?.remove();
     const wrap = document.createElement('div'); wrap.id = 'cwOpening'; if (gallery) wrap.classList.add('gallery');

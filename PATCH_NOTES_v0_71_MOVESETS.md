@@ -1,3 +1,11 @@
+# Calamity War v1.36.0 — Online rooms and invite links that hold up (Aaron's feedback)
+
+- Invite links open the lobby, not the opening video. "Send invite" opens the phone's share sheet.
+- The host keeps the same room code after switching apps or losing signal; a friend who is early waits for the room; a dropped
+  friend rejoins by themselves. Every wait now ends in a clear message, and a third person is told the room is taken.
+- Relay servers are back in the connection list (our own list had replaced PeerJS's). Not tested on real phone networks.
+- A guest's quick button press can no longer be lost between two host frames.
+
 # Calamity War v1.35.0 — Fight keys, Chart Maker, richer shading (Aiden's feedback)
 
 - **Fight keys:** Settings > Controls and the pause menu. Two one-player layouts or any key per move; separate keys for two

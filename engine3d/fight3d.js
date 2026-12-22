@@ -976,7 +976,7 @@ function gatherInput(s) {
   const { sim, cfg, brains, camera } = ctx;
   const f = sim.f(s), o = sim.f(1 - s);
   if (brains[s]) return brains[s].think(sim, s);
-  if (ctx.net && ctx.net.role === 'host' && s === ctx.net.remoteSide) return ctx.remoteInput;
+  if (ctx.net && ctx.net.role === 'host' && s === ctx.net.remoteSide) { const v = Object.assign({}, ctx.remoteInput, ctx.remoteTap); ctx.remoteTap = null; return v; }
   return toRelative(rawFor(s), f, o, camera);
 }
 function rawFor(s) {
@@ -2541,7 +2541,7 @@ function setupNet(c) {
   net.pendingEvents = [];
   net.onMessage = msg => {
     if (!ctx) return;
-    if (msg.k === 'in' && net.role === 'host') ctx.remoteInput = msg.v;
+    if (msg.k === 'in' && net.role === 'host') { ctx.remoteInput = msg.v; const L = ctx.remoteTap ||= {}; for (const k of ['light', 'heavy', 'special', 'throw', 'ult', 'tag', 'up', 'side']) if (msg.v && msg.v[k]) L[k] = msg.v[k]; }   // a press and its release can land together: never lose the press
     if (msg.k === 'st' && net.role === 'guest') ctx.snapQueue.push(msg);
     if (msg.k === 'bye') { ctx.hud.say('OPPONENT LEFT', true, 200); }
   };

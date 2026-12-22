@@ -9,12 +9,14 @@ const S = {
   peer: null, conn: null, role: null, code: '', status: '', connected: false,
   me: { team: ['rai'], size: 1, ready: false, name: 'Player' },
   them: { team: [], size: 1, ready: false, name: 'Opponent' },
-  stage: 'forest', roundSeconds: 99, rtt: 0, inFight: false, lastResult: null, pingTimer: 0
+  stage: 'forest', roundSeconds: 99, rtt: 0, seen: 0, guest: null, inFight: false, lastResult: null, pingTimer: 0
 };
 
 function peerOptions() {
   const q = new URLSearchParams(location.search);
-  const o = { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } };
+  const o = { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
+    // Relays for networks that block direct connections (many phone carriers). PeerJS ships these; our own list used to replace them.
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] } };
   if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +(q.get('peerport') || 9000); o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; }
   return o;
 }
@@ -34,7 +36,7 @@ function build() {
         <p class="ol-help">Play against a friend anywhere. One of you creates a room and sends the 5-letter code; the other joins with it. Teams can be any size: 1v1, 2v2, 3v3, or uneven like 1v3.</p>
         <div class="ol-row"><button id="olHost" class="primary">Create Room</button><span style="opacity:.6">or</span><input id="olCode" maxlength="5" placeholder="CODE" autocomplete="off"><button id="olJoin">Join Room</button></div>
       </div>
-      <div class="ol-row" id="olCodeRow" style="display:none"><span>Room code:</span><span class="ol-code" id="olCodeShow"></span><button id="olCopy">Copy invite link</button></div>
+      <div class="ol-row" id="olCodeRow" style="display:none"><span>Room code:</span><span class="ol-code" id="olCodeShow"></span><button id="olShare" class="primary">Send invite</button><button id="olCopy">Copy link</button><button id="olClose">Close room</button></div>
       <div class="ol-status" id="olStatus"></div>
       <div id="olLobby" style="display:none">
         <div class="ol-cols">
@@ -54,17 +56,20 @@ function build() {
           </div>
         </div>
         <div class="ol-row" style="margin-top:1rem;justify-content:center"><button id="olReady" class="primary">Ready</button><button id="olStart" class="primary" style="display:none">Start Fight</button><button id="olLeave">Leave Room</button></div>
-        <p class="ol-help">Controls: A/D move · W jump · S guard · J light · K heavy · L KANI · Q/E team switch · U throw · I ultimate · O charge · Z/X sidestep. Gamepads work too.</p>
+        <p class="ol-help" id="olKeys"></p>
       </div>
     </section>`;
   document.getElementById('app').appendChild(root);
   G().registerScreen('online', root);
   const $ = id => root.querySelector('#' + id);
   $('olBack').onclick = () => { leave(); G().showScreen('pvp'); };
-  $('olHost').onclick = host;
+  $('olHost').onclick = () => host();
+  $('olClose').onclick = () => { leave(); renderConnect(); setStatus(''); };
+  if (!navigator.share) $('olShare').style.display = 'none';
+  $('olShare').onclick = () => navigator.share({ title: 'Calamity War', text: 'Fight me in Calamity War!', url: inviteUrl() }).catch(() => {});
   $('olJoin').onclick = () => join($('olCode').value);
   $('olCode').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') join($('olCode').value); });
-  $('olCopy').onclick = () => { const url = `${location.origin}${location.pathname}?room=${S.code}`; navigator.clipboard?.writeText(url).then(() => setStatus('Invite link copied — send it to your opponent.'), () => setStatus(url)); };
+  $('olCopy').onclick = () => { const url = inviteUrl(); navigator.clipboard?.writeText(url).then(() => setStatus('Invite link copied. Send it, then come back to this page.'), () => setStatus(url)); };
   root.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { S.me.size = +b.dataset.size; S.me.team = S.me.team.slice(0, S.me.size); S.me.ready = false; syncLobby(); });
   $('olReady').onclick = () => { if (S.me.team.length < S.me.size) return setStatus(`Pick ${S.me.size} fighter${S.me.size > 1 ? 's' : ''} first.`); S.me.ready = !S.me.ready; syncLobby(); };
   $('olStart').onclick = startMatch;
@@ -83,6 +88,7 @@ function build() {
   });
   return root;
 }
+const inviteUrl = () => `${location.origin}${location.pathname}?room=${S.code}`;
 function setStatus(t) { S.status = t; if (root) root.querySelector('#olStatus').textContent = t; }
 function teamHTML(team, size, removable) {
   let h = '';
@@ -97,7 +103,8 @@ function renderLobby() {
   $('olConnect').style.display = S.connected ? 'none' : '';
   $('olLobby').style.display = S.connected ? '' : 'none';
   $('olCodeRow').style.display = S.code && S.role === 'host' ? '' : 'none';
-  $('olCodeShow').textContent = S.code;
+  $('olCodeShow').textContent = S.code; $('olKeys').textContent = 'Change your keys in Settings > Controls. Gamepads work too.';
+  $('olConnect').style.display = S.connected || S.role === 'host' ? 'none' : '';
   $('olMeTeam').innerHTML = teamHTML(S.me.team, S.me.size, true);
   $('olMeTeam').querySelectorAll('[data-i]').forEach(d => d.onclick = () => { S.me.team.splice(+d.dataset.i, 1); S.me.ready = false; syncLobby(); });
   $('olThemTeam').innerHTML = teamHTML(S.them.team, S.them.size);
@@ -123,44 +130,99 @@ function syncLobby() {
   renderLobby();
 }
 function makeCode() { let c = ''; for (let i = 0; i < 5; i++) c += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return c; }
-function host() {
-  if (!window.Peer) return setStatus('Online library failed to load. Check your connection and refresh.');
-  leave();
-  S.role = 'host'; S.code = makeCode();
-  setStatus('Creating room…');
-  S.peer = new window.Peer(PREFIX + S.code, peerOptions());
-  S.peer.on('open', () => { setStatus('Room ready. Waiting for your opponent to join…'); renderLobby(); root.querySelector('#olCodeRow').style.display = ''; });
-  S.peer.on('connection', c => { if (S.conn && S.conn.open) { c.close(); return; } attach(c); });
-  S.peer.on('error', e => { if (e.type === 'unavailable-id') { S.peer.destroy(); host(); return; } setStatus('Connection error: ' + (e.type || e.message)); });
+// v1.36.0 (Aaron: online "isn't giving"). Rooms used to die quietly: a phone that switched to Messages to send the link lost its place
+// at the matchmaking server and never got it back, and a friend who was early, or whose network blocked them, waited forever.
+// Now the host takes the same code back, the friend keeps trying, every wait has an end, and a dropped friend rejoins by themselves.
+const uid = (() => { try { let v = sessionStorage.getItem('cw.uid'); if (!v) sessionStorage.setItem('cw.uid', v = Math.random().toString(36).slice(2)); return v; } catch (e) { return Math.random().toString(36).slice(2); } })();
+let timers = [], hiddenAt = 0, tries = 0, waits = 0;
+const later = (fn, ms) => { const p = S.peer, t = setTimeout(() => { if (S.role && S.peer === p) fn(); }, ms); timers.push(t); return t; };
+const lib = () => window.Peer || (setStatus('Online library failed to load. Check your connection and refresh.'), null);
+function backToServer(p) {   // keep our place (and our room code) at the matchmaking server
+  if (S.peer !== p || p.destroyed || !p.disconnected) return;
+  if (document.hidden) return;   // visibilitychange picks it up
+  try { p.reconnect(); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const p = S.peer; if (!p || p.destroyed) return;
+  // after a real absence the old line can look open and be dead, so take a fresh one
+  if (!p.disconnected && !S.connected && Date.now() - hiddenAt > 8000) { try { p.disconnect(); } catch (e) {} }
+  backToServer(p);
+});
+function host(keep) {
+  if (!lib()) return;
+  const code = typeof keep === 'string' ? keep : makeCode(); leave();
+  S.role = 'host'; S.code = code; setStatus('Creating room…');
+  const p = S.peer = new window.Peer(PREFIX + code, peerOptions()); let opened = false;
+  p.on('open', () => { opened = true; if (!S.connected) setStatus('Room ready. Send the invite and keep this page open.'); renderLobby(); });
+  p.on('connection', c => {
+    const old = S.conn, mine = c.metadata && c.metadata.uid;
+    if (old && old.open && mine !== S.guest && performance.now() - S.seen < 6000) { c.on('open', () => { c.send({ k: 'full' }); setTimeout(() => c.close(), 600); }); return; }
+    S.conn = null; if (old) try { old.close(); } catch (e) {}   // the same friend coming back, or a line that went quiet
+    S.guest = mine; attach(c);
+  });
+  p.on('disconnected', () => { if (S.peer === p) later(() => backToServer(p), 1500); });
+  p.on('error', e => {
+    if (S.peer !== p || opened) return;   // once open, 'disconnected' does the retrying
+    if (e.type === 'unavailable-id' && typeof keep !== 'string') return host();
+    setStatus('Can\'t reach the matchmaking server. Trying again…'); later(() => host(code), 3000);
+  });
 }
 function join(code) {
-  if (!window.Peer) return setStatus('Online library failed to load. Check your connection and refresh.');
+  if (!lib()) return;
   code = String(code || '').trim().toUpperCase();
   if (code.length !== 5) return setStatus('Enter the 5-letter room code.');
-  leave();
-  S.role = 'guest'; S.code = code;
-  setStatus(`Joining room ${code}…`);
-  S.peer = new window.Peer(peerOptions());
-  S.peer.on('open', () => { attach(S.peer.connect(PREFIX + code, { reliable: true, serialization: 'json' })); });
-  S.peer.on('error', e => setStatus(e.type === 'peer-unavailable' ? `Room ${code} not found. Check the code (the host must keep the room open).` : 'Connection error: ' + (e.type || e.message)));
+  leave(); tries = waits = 0; S.role = 'guest'; S.code = code; setStatus(`Joining room ${code}…`); guestPeer();
+}
+function guestPeer() {
+  const p = S.peer = new window.Peer(peerOptions()); let opened = false;
+  p.on('open', () => { if (!opened) { opened = true; dial(); } });
+  p.on('disconnected', () => { if (S.peer === p) later(() => backToServer(p), 1500); });
+  p.on('error', e => {
+    if (S.peer !== p) return;
+    if (e.type === 'peer-unavailable') {
+      S.conn = null; if (++waits > 40) return giveUp(`Room ${S.code} isn't open. Ask your friend to make a new one.`);
+      setStatus(`Looking for room ${S.code}… your friend needs the game open on their screen.`); later(dial, 3000);
+    } else if (!opened) { if (++waits > 10) return giveUp('Can\'t reach the matchmaking server. Check your internet and try again.'); setStatus('Can\'t reach the matchmaking server. Trying again…'); later(guestPeer, 3000); }
+  });
+}
+function giveUp(text) { leave(); renderConnect(); setStatus(text); }
+function dial() {
+  const p = S.peer; if (S.role !== 'guest' || S.connected || !p || p.destroyed) return;
+  if (p.disconnected) { backToServer(p); later(dial, 2500); return; }
+  const c = p.connect(PREFIX + S.code, { reliable: true, serialization: 'json', metadata: { uid } }); if (!c) { later(dial, 2500); return; }
+  attach(c);
+  later(() => {
+    if (S.conn !== c || c.open) return; S.conn = null; try { c.close(); } catch (e) {}
+    if (++tries >= 3) return giveUp('Found the room, but the two networks won\'t connect. Try home Wi-Fi or a different phone connection on either side.');
+    setStatus('Found the room. Still connecting…'); dial();
+  }, 15000);
 }
 function attach(c) {
   S.conn = c;
   c.on('open', () => {
-    S.connected = true; S.me.ready = false; S.them = { team: [], size: 1, ready: false };
+    if (S.conn !== c) return;
+    S.connected = true; S.me.ready = false; S.them = { team: [], size: 1, ready: false }; tries = waits = 0; S.seen = performance.now();
     setStatus(S.role === 'host' ? 'Opponent connected! Pick your team and press Ready.' : 'Connected! Pick your team and press Ready.');
     syncLobby();
-    clearInterval(S.pingTimer); S.pingTimer = setInterval(() => send({ k: 'ping', t: performance.now() }), 1000);
+    clearInterval(S.pingTimer); let last = performance.now();
+    S.pingTimer = setInterval(() => {
+      const now = performance.now(), slept = now - last > 4000; last = now; if (slept) S.seen = now;   // our own page was asleep: give them a moment
+      send({ k: 'ping', t: now }); if (now - S.seen > 10000) lost(c);
+    }, 1000);
   });
-  c.on('data', onData);
-  c.on('close', () => {
-    const wasFighting = S.inFight;
-    S.connected = false; S.conn = null; clearInterval(S.pingTimer);
-    if (wasFighting) { const ctx = window.CW3D?.ctx; ctx && ctx.hud.say('OPPONENT DISCONNECTED', true, 240); setTimeout(() => { endFight(); }, 2500); }
-    setStatus('Opponent disconnected.'); if (S.role === 'host') setStatus('Opponent left. The room is still open — they can rejoin with the same code.');
-    renderLobby();
-  });
-  c.on('error', e => setStatus('Connection error: ' + (e.message || e)));
+  c.on('data', m => { if (S.conn === c) { S.seen = performance.now(); onData(m); } });
+  c.on('close', () => lost(c));
+  c.on('error', e => console.warn('[online]', e));
+}
+function lost(c) {
+  if (S.conn !== c || !S.role) return; const was = S.connected, wasFighting = S.inFight;
+  S.conn = null; S.connected = false; clearInterval(S.pingTimer); try { c.close(); } catch (e) {}
+  if (!was) return;   // never opened: dial() is already timing it
+  if (wasFighting) { const ctx = window.CW3D?.ctx; ctx && ctx.hud.say('OPPONENT DISCONNECTED', true, 240); setTimeout(() => { if (S.inFight) endFight(); }, 2500); }
+  setStatus(S.role === 'host' ? 'Your friend dropped out. The room is still open, and the same link still works.' : 'Lost the connection. Rejoining…');
+  if (S.role === 'guest') later(dial, 1500);
+  renderLobby();
 }
 let net = null;
 function onData(m) {
@@ -174,6 +236,7 @@ function onData(m) {
   }
   if (m.k === 'start' && S.role === 'guest') { launch(m.teams, m.stage, m.time); return; }
   if (m.k === 'end') { return; }
+  if (m.k === 'full') { giveUp('Someone else is already in that room. Ask your friend to make a new one.'); return; }
   if (net && net.onMessage) net.onMessage(m);
 }
 function startMatch() {
@@ -204,13 +267,13 @@ function endFight() {
   if (window.CW3D?.running) window.CW3D.stop();
   S.me.ready = false; S.them.ready = false;
   open();
-  syncLobby();
+  if (S.connected) syncLobby();
 }
 function leave() {
-  clearInterval(S.pingTimer);
-  try { S.conn && S.conn.close(); } catch (e) {}
-  try { S.peer && S.peer.destroy(); } catch (e) {}
-  S.peer = null; S.conn = null; S.connected = false; S.role = null;
+  clearInterval(S.pingTimer); timers.forEach(clearTimeout); timers = [];
+  const c = S.conn, p = S.peer; S.peer = null; S.conn = null; S.connected = false; S.role = null; S.guest = null;   // first, so the closing events below are ignored
+  try { c && c.close(); } catch (e) {}
+  try { p && p.destroy(); } catch (e) {}
 }
 function open() { build(); G().showScreen('online'); renderLobby(); }
 
