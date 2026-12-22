@@ -118,7 +118,7 @@
 // it from the start or from any act, with a chapter bar, pause and seeking.
 (function () {
   'use strict';
-  const invited = new URLSearchParams(location.search).has('room');   // an online invite goes straight to the lobby, not the opening
+  const invited = new URLSearchParams(location.search).has('room') || new URLSearchParams(location.search).has('online');   // an online invite goes straight to the lobby, not the opening
   let cfg = null, found = null, checked = false;
   const base = 'assets/opening/';
   const check = fetch(base + 'opening.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)

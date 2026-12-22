@@ -1781,7 +1781,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.41.0';
+  const CW_BUILD = 'v1.41.1';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2516,8 +2516,17 @@
     const combos = []; for (let a = 1; a <= 3; a++) for (let b = 1; b <= 3; b++) combos.push(`<span class="${a === n1 && b === n2 ? 'on' : ''}">${a}v${b}</span>`);
     document.getElementById('cwBmCombos').innerHTML = combos.join('');
   }
+  // v1.41.1 (Aaron couldn't get to the party link): ONLINE opens the room screen itself. It used to only light up, and Continue
+  // then started a same-screen fight; nothing in the menus had led to the lobby since the v0.99 Battle Mode redesign
+  function openOnline(create) {
+    const go = () => { window.CWOnline.open(); if (create && !window.CWOnline.state.connected && window.CWOnline.state.role !== 'host') window.CWOnline.host(); };
+    if (state.battle.mode === 'online') state.battle.mode = 'pvp-local';
+    if (window.CWOnline) return go();
+    let n = 0; const wait = setInterval(() => { if (window.CWOnline) { clearInterval(wait); go(); } else if (++n > 40) { clearInterval(wait); window.CWEngine && window.CWEngine.trouble(); } }, 250);
+  }
   function cwBattleModeClick(b) {
     const k = b.dataset.bm, v = b.dataset.v;
+    if (k === 'friend' || v === 'online') return openOnline(false);
     const n1 = getBattleTeam('p1').length || 1, n2 = getBattleTeam('p2').length || 1;
     const sizes = (a, c) => { if (a === c) applyBattleFormat(a === 1 ? '1v1' : `${a}v${c}`, false); else { applyBattleFormat('custom', false); setTeamSize('p1', a, false); setTeamSize('p2', c, false); } };
     if (k === 'type') { if (v === 'single') applyBattleFormat('1v1', false); else if ((state.battle.format || '1v1') === '1v1') applyBattleFormat('3v3', false); }
@@ -2525,8 +2534,7 @@
     else if (k === 'c1' || k === 'c2') {
       const other = document.querySelector('#pvpScreen .cw-bm [data-bm="' + (k === 'c1' ? 'c2' : 'c1') + '"].active');
       const c1 = k === 'c1' ? v : (other ? other.dataset.v : 'player'), c2 = k === 'c2' ? v : (other ? other.dataset.v : 'cpu');
-      if (c2 === 'online') state.battle.mode = 'online';
-      else if (c1 === 'cpu' && c2 === 'cpu') state.battle.mode = 'cpu-cpu';
+      if (c1 === 'cpu' && c2 === 'cpu') state.battle.mode = 'cpu-cpu';
       else if (c1 === 'player' && c2 === 'player') state.battle.mode = 'pvp-local';
       else { state.battle.mode = 'pvp-ai'; state.battle.cpuSide = c1 === 'cpu' ? 'p1' : 'p2'; }
     }

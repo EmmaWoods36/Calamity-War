@@ -501,6 +501,11 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.41.1 - The party link works again
+- Battle Mode > Player 2 > ONLINE now opens the room screen. Since the v0.99 Battle Mode redesign it only lit up, and Continue started a same-screen fight, so nobody could reach Create Room from the menus.
+- New "PLAY A FRIEND ONLINE" button at the top of Battle Mode, on phones and computers.
+- New shortcut link: add ?online to the game's address to open a fresh room straight away.
+
 ## v1.41.0 - Nico's katanas, Awar's lasers (2026-12-22)
 - Nico (Aaron: he looked like Wolverine): two full-length katanas in his hands the whole fight, handle and guard showing, held as on docs/reference_pack_2026-12-07/nico/combat_poses. Low and forward when ready, trailing when he moves, crossed on block. His light attacks, launcher and heavy are sword moves; kicks and capoeira stay. This replaces the v1.22 pop-out blades (kits.js / characters3d.js say how to bring them back).
 - Awar (Amber: "make Awar's gun go pew pew"): the pistol shoots red laser bolts with a muzzle flash, recoil and its own sounds (laser, laser_heavy; tools/audio/build_laser.py). He aims with the hand that holds the gun; he used to throw a right punch while the left hand fired. Damage and timing are unchanged.

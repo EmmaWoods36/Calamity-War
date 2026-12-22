@@ -290,6 +290,7 @@ function init() {
   // Invite link support: ?room=CODE opens the lobby and joins
   const room = new URLSearchParams(location.search).get('room');
   if (room) { setTimeout(() => { open(); join(room); }, 600); }
+  else if (new URLSearchParams(location.search).has('online')) setTimeout(() => { open(); host(); }, 600);   // v1.41.1 ?online: a link that goes straight to a new room
   window.CWOnline = { open, host, join, state: S };
 }
 init();
