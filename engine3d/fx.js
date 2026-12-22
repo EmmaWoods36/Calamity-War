@@ -253,7 +253,7 @@ export class FX {
   // ---- v0.92 readable impacts: what hit, and how it landed, is visible at a glance under the fight camera
   // blade: a cut line + metal sparks along it; fist: a radial burst + compression ring; guard: shield flash and sparks
   // thrown back at the attacker (never blood); heavy: ground shockwave, debris, big light. Blood only backs up a solid hit.
-  impact(pos, dir, color, o = {}) {
+  impact(pos, dir, color, o = {}) {   // v1.39 lights turned down to a third: they stay lit through the hit freeze and washed the strike itself out to white
     const P = o.power || 1, c = this.color(color);
     if (o.blocked) return this.guard(pos, dir, c, P, o.blade);
     const yaw = Math.atan2(dir.x, dir.z);
@@ -268,7 +268,7 @@ export class FX {
         this.add.spawn(pos, v, i % 3 ? hot : warm, .035 + Math.random() * .03, .16 + Math.random() * .2, 14, 1.5);
       }
       this.flash(pos, '#ffffff', .14 + .08 * P, .06);
-      this.light(pos, '#fff0d8', 10 + 10 * P, .1);
+      this.light(pos, '#fff0d8', 3.5 + 3 * P, .08);
       if (o.blood && this.blood) this.bleed(pos, side.clone().multiplyScalar(Math.random() < .5 ? -1 : 1).addScaledVector(dir, .6).normalize(), P * .7);
     } else {
       const white = new THREE.Color('#fff6e0');
@@ -279,7 +279,7 @@ export class FX {
       this.ring(pos, c, .55 + .45 * P, .22);
       this.flash(pos, c, .18 + .1 * P, .07);
       for (let i = 0; i < Math.round(8 * P); i++) { const v = new THREE.Vector3(Math.random() - .5, Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(1.5 + Math.random() * 3); this.add.spawn(pos, v, c, .1 + Math.random() * .12, .3 + Math.random() * .3, -1.5, 2.5); }
-      this.light(pos, c, 10 + 12 * P, .12);
+      this.light(pos, c, 3.5 + 3 * P, .1);
       if (o.blood && this.blood && P >= 1.25) this.bleed(pos, dir, P * .55);
     }
     if (o.heavy) {   // heavy damage: the floor answers too
@@ -289,7 +289,7 @@ export class FX {
       const rockC = new THREE.Color('#6a5a4a');
       for (let i = 0; i < 10 * P; i++) { const a = Math.random() * 6.28; this.norm.spawn(ground, new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 3), 2 + Math.random() * 4, Math.sin(a) * (1 + Math.random() * 3)), rockC, .05 + Math.random() * .06, .9, 14, .3); }
       this.dust(ground, .8 * P);
-      this.light(pos, '#fff4e0', 14 + 8 * P, .14);
+      this.light(pos, '#fff4e0', 4 + 2.5 * P, .1);
     }
   }
   guard(pos, dir, c, P = 1, blade = false) {
@@ -624,10 +624,10 @@ export class FX {
     }
   }
   // Crescent slash arc in front of a fighter (blade specials, kicks)
-  slashArc(pos, yaw, color, size = 1.4, tilt = 0, dur = .22, alpha = 1) {
+  slashArc(pos, yaw, color, size = 1.4, tilt = 0, dur = .22, alpha = 1) {   // v1.39 dimmer: during the hit freeze the full-strength arc hid the sword and both fighters
     if (!this._arcGeo) { this._arcGeo = new THREE.TorusGeometry(1, .055, 4, 32, Math.PI * .95); }
-    const m = new THREE.Mesh(this._arcGeo, this.glowMat(color, .95 * alpha, 2.6));
-    const core = new THREE.Mesh(this._arcGeo, this.glowMat('#ffffff', .9 * alpha, 2.8)); core.scale.set(1, 1, .4); m.add(core);
+    const m = new THREE.Mesh(this._arcGeo, this.glowMat(color, .5 * alpha, 1.25));
+    const core = new THREE.Mesh(this._arcGeo, this.glowMat('#ffffff', .38 * alpha, 1.3)); core.scale.set(1, 1, .4); m.add(core);
     m.position.copy(pos); m.rotation.set(Math.PI / 2 + tilt, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = yaw; m.rotation.z = Math.PI * .02;
     m.scale.setScalar(size); this.scene.add(m);
     (this._arcs || (this._arcs = [])).push({ m, t: 0, dur, size, alpha });
@@ -749,7 +749,7 @@ export class FX {
       const op = .62 * (.6 + .4 * this.glareScale) * near; b.outer.material.uniforms.opacity.value = op; b.head.material.opacity = op;
       b.inner.material.uniforms.color.value.copy(b.color).lerp(_white, .7).multiplyScalar((1.6 + .8 * this.glareScale) * (.6 + .4 * near)); }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
-    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .95 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .9 * (a.alpha ?? 1) * (1 - k * 1.4)); }
+    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .5 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .35 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (!d.dry && d.t > 14) { d.dry = true; d.m.material = this.decalDry[d.m.userData.k]; } }   // stains dry and stay for the match

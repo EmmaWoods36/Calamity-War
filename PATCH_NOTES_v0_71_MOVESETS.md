@@ -508,6 +508,8 @@ Date: 2026-12-08
 - Song previews: tap a song to hear 25 seconds from a third of the way in, tap again to stop.
 - Dance Battle on touch: tap hint and a pause button.
 - Hit impact: heavier freeze on heavy hits, the victim reacts along the blow, a firm camera push instead of random shake. Moves blend with their momentum.
+- Body movement, every fighter (Amber: "like a 5 year old playing with action figures"): the capture transfer dropped the shoulder twist, collarbones, head turn and weight shift; all four are back (engine3d/animlib.js applyDirPose). Shared strikes play the strike itself instead of a whole take squeezed into the frame data. strikeLayer adds the load, drive, full extension and settle; plantFeet keeps the feet down. Looks only: hit frames, reach and damage are unchanged. Dances, sports and paired throws keep their old transfer. Compare with ?notwist.
+- Straight punches aim at the opponent's real height. The contact light and slash arcs are dimmer, so the strike is visible through the hit freeze.
 - Credits: Shun (Dot) removed; that work was ChatGPT, already credited.
 
 ## Rai and Nico are real 3D models now

@@ -26,6 +26,7 @@ import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 const MX = {
   hips: 'Hips', spine: 'Spine', chest: 'Spine2', neck: 'Neck', head: 'Head', headTop: 'HeadTop_End',
   uaL: 'LeftArm', faL: 'LeftForeArm', handL: 'LeftHand', uaR: 'RightArm', faR: 'RightForeArm', handR: 'RightHand',
+  clL: 'LeftShoulder', clR: 'RightShoulder',
   thL: 'LeftUpLeg', shL: 'LeftLeg', ftL: 'LeftFoot', toeL: 'LeftToeBase', thR: 'RightUpLeg', shR: 'RightLeg', ftR: 'RightFoot', toeR: 'RightToeBase'
 };
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
@@ -45,7 +46,8 @@ export function boneMap(root) {
 export function newPose() {
   const d = {}; for (const [a] of SEGS) d[a] = new THREE.Vector3(0, 1, 0);
   return { hipsOff: new THREE.Vector3(), hipsQ: new THREE.Quaternion(), dirs: d, headQ: null, headDir: null,
-    toe: { L: null, R: null }, hand: { L: null, R: null }, across: { L: null, R: null }, fingers: null, curl: { L: 'relaxed', R: 'relaxed' } };
+    toe: { L: null, R: null }, hand: { L: null, R: null }, across: { L: null, R: null }, fingers: null, curl: { L: 'relaxed', R: 'relaxed' },
+    look: null, sh: null, cl: { L: null, R: null } };   // v1.39 sh: the shoulder line (right to left), cl: collarbones - see applyDirPose
 }
 const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const _v1 = V(), _v2 = V(), _v3 = V(), _q1 = Q(), _q2 = Q(), _q3 = Q(), _m1 = new THREE.Matrix4();
@@ -56,6 +58,7 @@ export function copyPose(src, out = newPose()) {
   for (const k in src.dirs) out.dirs[k].copy(src.dirs[k]);
   out.headQ = src.headQ ? (out.headQ || Q()).copy(src.headQ) : null; out.headDir = cp(out.headDir, src.headDir);
   for (const s of ['L', 'R']) { out.toe[s] = cp(out.toe[s], src.toe[s]); out.hand[s] = cp(out.hand[s], src.hand[s]); out.across[s] = cp(out.across[s], src.across[s]); out.curl[s] = src.curl[s]; }
+  out.look = cp(out.look, src.look); out.sh = cp(out.sh, src.sh); for (const s of ['L', 'R']) out.cl[s] = cp(out.cl[s], src.cl[s]);
   if (src.fingers) { out.fingers = out.fingers || {}; for (const k in src.fingers) out.fingers[k] = cp(out.fingers[k], src.fingers[k]); } else out.fingers = null;
   return out;
 }
@@ -68,6 +71,7 @@ export function blendPose(a, b, w, out = newPose()) {
   out.headQ = a.headQ && b.headQ ? (out.headQ || Q()).slerpQuaternions(a.headQ, b.headQ, w) : (w < .5 ? a.headQ : b.headQ);
   if (out.headDir && w > .5 && !b.headDir) out.headDir = null;
   for (const s of ['L', 'R']) { out.toe[s] = mix(a.toe[s], b.toe[s], out.toe[s]); out.hand[s] = mix(a.hand[s], b.hand[s], out.hand[s]); out.across[s] = mix(a.across[s], b.across[s], out.across[s]); out.curl[s] = w < .5 ? a.curl[s] : b.curl[s]; }
+  out.look = mix(a.look, b.look, out.look); out.sh = mix(a.sh, b.sh, out.sh); for (const s of ['L', 'R']) out.cl[s] = mix(a.cl[s], b.cl[s], out.cl[s]);
   if (a.fingers && b.fingers) { out.fingers = out.fingers || {}; for (const k in a.fingers) if (b.fingers[k]) out.fingers[k] = (out.fingers[k] || V()).lerpVectors(a.fingers[k], b.fingers[k], w).normalize(); }
   else out.fingers = w < .5 ? a.fingers : b.fingers;
   return out;
@@ -92,6 +96,9 @@ export function poseFromSkeleton(J, space, rest, out = newPose()) {
     out.hand[s] = h && mid ? (out.hand[s] || V()).copy(posOf(mid, inv, _v1)).sub(posOf(h, inv, _v2)).normalize() : null;
     out.across[s] = ix && pk ? (out.across[s] || V()).copy(posOf(pk, inv, _v1)).sub(posOf(ix, inv, _v2)).normalize() : null;
   }
+  out.look = J.head && rest.headQinv ? (out.look || V()).set(0, 0, 1).applyQuaternion(J.head.getWorldQuaternion(_q1).premultiply(sq).multiply(rest.headQinv)) : null;   // where the face points
+  out.sh = J.uaL && J.uaR ? (out.sh || V()).copy(posOf(J.uaL, inv, _v1)).sub(posOf(J.uaR, inv, _v2)).normalize() : null;
+  for (const s of ['L', 'R']) out.cl[s] = J['cl' + s] && J['ua' + s] ? (out.cl[s] || V()).copy(posOf(J['ua' + s], inv, _v1)).sub(posOf(J['cl' + s], inv, _v2)).normalize() : null;
   let any = false; out.fingers = out.fingers || {};
   for (const s of ['L', 'R']) for (const f of FINGERS) for (let i = 1; i <= 2; i++) {
     const a = J[s + f + i], b = J[s + f + (i + 1)];
@@ -104,7 +111,7 @@ export function captureRest(J, space) {
   space.updateMatrixWorld(true); const inv = _m1.copy(space.matrixWorld).invert(), sq = space.getWorldQuaternion(Q()).invert();
   const hipsPos = J.hips ? posOf(J.hips, inv, V()) : V();
   const foot = Math.min(...['ftL', 'ftR', 'toeL', 'toeR'].filter(k => J[k]).map(k => posOf(J[k], inv, V()).y));
-  return { hipsPos, hipH: Math.max(.05, hipsPos.y - (Number.isFinite(foot) ? foot : 0)), hipsQinv: J.hips ? J.hips.getWorldQuaternion(Q()).premultiply(sq).invert() : Q() };
+  return { hipsPos, hipH: Math.max(.05, hipsPos.y - (Number.isFinite(foot) ? foot : 0)), hipsQinv: J.hips ? J.hips.getWorldQuaternion(Q()).premultiply(sq).invert() : Q(), headQinv: J.head ? J.head.getWorldQuaternion(Q()).premultiply(sq).invert() : null };
 }
 
 // read a DirPose from the engine's procedural rig (rig.all.*), in the model's frame
@@ -117,7 +124,9 @@ export function poseFromRig(model, out = newPose()) {
   for (const [a, b] of SEGS) if (rig.all[a] && rig.all[b]) out.dirs[a].copy(posOf(rig.all[b], inv, _v1)).sub(posOf(rig.all[a], inv, _v2)).normalize();
   rig.neck.getWorldQuaternion(_q1); rig.head.getWorldQuaternion(_q2); out.headQ = (out.headQ || Q()).copy(_q1.invert().multiply(_q2)); out.headDir = null;
   for (const s of ['L', 'R']) { out.toe[s] = null; out.hand[s] = null; out.across[s] = null; }
-  out.fingers = null;
+  out.fingers = null; out.cl.L = out.cl.R = null;
+  out.look = (out.look || V()).set(0, 0, 1).applyQuaternion(rig.head.getWorldQuaternion(_q1).premultiply(model.getWorldQuaternion(_q2).invert()));
+  out.sh = rig.all.uaL && rig.all.uaR ? (out.sh || V()).copy(posOf(rig.all.uaL, inv, _v1)).sub(posOf(rig.all.uaR, inv, _v2)).normalize() : null;
   return out;
 }
 
@@ -209,6 +218,7 @@ export function applyDirPose(model, P, followWeapons) {
   G.holder.position.set(P.hipsOff.x * G.hipH, P.hipsOff.y * G.hipH, P.hipsOff.z * G.hipH);
   model.updateWorldMatrix(true, false);
   const mq = model.getWorldQuaternion(Q());
+  if (T.headQinv === undefined) { model.updateMatrixWorld(true); T.headQinv = J.head ? J.head.getWorldQuaternion(Q()).premultiply(mq.clone().invert()).invert() : null; }
   if (J.hips) {
     J.hips.getWorldQuaternion(_q2);                                   // rest world orientation
     const want = mq.clone().multiply(P.hipsQ).multiply(mq.clone().invert()).multiply(_q2);
@@ -216,9 +226,33 @@ export function applyDirPose(model, P, followWeapons) {
     J.hips.quaternion.copy(_q3.invert().multiply(want));
   }
   const W = d => _v3.copy(d).transformDirection(model.matrixWorld);
-  for (const [a, b] of SEGS) aim(J[a], J[b], W(P.dirs[a]).clone());
+  // v1.39 torso twist (Amber: "why does Rai move like a dead cat"). Aiming a bone only sets where it points, not how it
+  // turns, so every take lost the shoulder turn that gives a punch its reach. The shoulder line is now copied too: half the
+  // turn in the lower spine, the rest in the chest, then the collarbones push the punching shoulder forward.
+  const tw = P.sh && P.twist > 0 && J.chest && J.uaL && J.uaR ? P.twist : 0;
+  for (const [a, b] of SEGS) {
+    aim(J[a], J[b], W(P.dirs[a]).clone());
+    if (tw && (a === 'spine' || a === 'chest')) {
+      const cur = J.uaL.getWorldPosition(V()).sub(J.uaR.getWorldPosition(_v1)).normalize();
+      roll(J[a], J[b], J.uaR, J.uaL, cur.lerp(W(P.sh).clone(), a === 'spine' ? tw * .5 : tw).normalize());
+    }
+    if (tw && a === 'neck') for (const s of ['L', 'R']) if (P.cl[s] && J['cl' + s]) {
+      const now = J['ua' + s].getWorldPosition(V()).sub(J['cl' + s].getWorldPosition(_v1)).normalize();
+      aim(J['cl' + s], J['ua' + s], now.lerp(W(P.cl[s]).clone(), .75 * tw));
+    }
+  }
   if (P.headDir && J.head && J.headTop) aim(J.head, J.headTop, W(P.headDir).clone());
   else if (P.headQ && J.head) J.head.quaternion.multiply(P.headQ);
+  if (tw && P.look && T.headQinv && J.head && J.neck) {   // the face turns where the performer looked, not wherever the shoulders went
+    const want = W(P.look).clone();
+    for (const [b, k] of [[J.neck, .5], [J.head, 1]]) {
+      // face direction = (head's turn since rest) applied to the model's forward
+      const now = V().set(0, 0, 1).applyQuaternion(mq.clone().multiply(mq.clone().invert().multiply(J.head.getWorldQuaternion(Q())).multiply(T.headQinv)));
+      if (Math.hypot(now.x, now.z) < .2 || Math.hypot(want.x, want.z) < .2) break;
+      let a = Math.atan2(want.x, want.z) - Math.atan2(now.x, now.z); a = Math.atan2(Math.sin(a), Math.cos(a)) * k * tw;
+      _q1.setFromAxisAngle(_v3.set(0, 1, 0), a); b.getWorldQuaternion(_q2).premultiply(_q1); b.parent.getWorldQuaternion(_q3); b.quaternion.copy(_q3.invert().multiply(_q2));
+    }
+  }
   for (const s of ['L', 'R']) {
     if (P.toe[s]) aim(J['ft' + s], J['toe' + s], W(P.toe[s]).clone());
     if (P.hand[s]) aim(J['hand' + s], J[s + 'Middle1'], W(P.hand[s]).clone());
@@ -344,6 +378,7 @@ const ARMED = /blade|sword|katana|odachi|scythe|spear|staff|bow|dual/i;
 // v1.39.0 smoother moves (Aiden): a crossfade used to hold the old pose perfectly still while the new one faded in, so every
 // change of move had a tiny stop in it. The old pose now coasts on with the speed it had, dying away as the new one takes over.
 // Paired throws keep their exact hand contact.
+const TWIST_OFF = typeof location !== 'undefined' && /[?&]notwist/.test(location.search);   // for comparing
 const NO_COAST = /^(throw|thrown|held|grab|teleport|panic|crash|blown|hit)/, _cq = new THREE.Quaternion(), _cq2 = new THREE.Quaternion(), _ci = new THREE.Quaternion();
 function poseVelocity(prev, cur, dt, out) {
   out = out || { dirs: {}, off: new THREE.Vector3(), q: new THREE.Quaternion() }; const cap = 14;
@@ -405,7 +440,7 @@ export class AnimGraph {
     const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); this.pendingSrc = true; return null; }
     const clip = clipOf(rec, C); if (!clip) return null;
     let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
-    return { C, clip, sr };
+    return { C, clip, sr, shared: !!mv && !this.set['move:' + mv] };
   }
   // clip time for this frame; attacks are warped onto the move's frame data (startup -> contact, active -> recover)
   // v1.28 planted footwork (Shun's combat-walking brief): during a walk the clip keeps the upper body, but the feet are
@@ -478,9 +513,12 @@ export class AnimGraph {
       const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
       const [s, a, r] = fs, mf = f._mf ?? f.mf ?? 0, k = c.C.keys || {};   // _mf: between two game steps on screens that are not 60 Hz
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
+      // v1.39 the shared strikes play at up to 2.4x the speed they were performed: a jab used to squeeze a second of shuffling
+      // into its five start-up frames, so the wind-up was a twitch. Only the part around the strike plays now; same frame data.
+      const cut = c.shared && !C.whole, t0 = cut ? Math.max(0, tc - s / 60 * 2.4) : 0, t1 = cut ? Math.min(d, tr + r / 60 * 1.9) : d;
       // _recoverHold > 1: the follow-through is held and then settles late (a deliberate recovery); same frame data
       const ru = Math.min(1, (mf - s - a) / Math.max(1, r)), hold = this.set._recoverHold || 1;
-      return mf < s ? Math.pow(mf / Math.max(1, s), 1.2) * tc : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (d - tr);
+      return mf < s ? t0 + Math.pow(mf / Math.max(1, s), 1.2) * (tc - t0) : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (t1 - tr);
     }
     // v1.06 clip options: "hold": seconds (a held pose, e.g. guard), "range": [a, b] (play only that slice),
     // "fit": "hitstun" (spread the slice over this hit's actual stun) or a frame count (spread it over that many frames)
@@ -534,7 +572,15 @@ export class AnimGraph {
     if (c) {
       P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose);
       // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
-      if (c.C.root !== 'keep') { P.hipsOff.x = 0; P.hipsOff.z = 0; }
+      if (c.C.root !== 'keep') {
+        // v1.39 a strike keeps its weight shift: the hips start behind where they are at contact and drive through it (at
+        // contact the body is exactly where the sim says, so reach and hit boxes don't change)
+        if (c.shared && c.C.keys && this.levelHead) {
+          let h = c.sr.hipsAt && c.sr.hipsAt.get(c.clip);
+          if (!h) { (c.sr.hipsAt = c.sr.hipsAt || new Map()).set(c.clip, h = c.sr.sample(c.clip, c.C.keys.contact, this.tmp).hipsOff.clone()); }
+          P.hipsOff.x = Math.max(-.18, Math.min(.18, (P.hipsOff.x - h.x) * .7)); P.hipsOff.z = Math.max(-.28, Math.min(.28, (P.hipsOff.z - h.z) * .7));
+        } else { P.hipsOff.x = 0; P.hipsOff.z = 0; }
+      }
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
@@ -561,7 +607,11 @@ export class AnimGraph {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
     if (layered) copyPose(P, this.cur);
+    const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, this.strike || (this.strike = { w: 0, d: new THREE.Vector3(), low: 0 }), dt) : null;
+    // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
+    const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
     applyDirPose(this.model, P, followWeapons);
+    if (drive) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
     if (state === 'charge') { const G = this.model.userData.glb, J = G && G.T && G.T.J;
       if (J && J.ftL && J.ftR) { if (G.sole === undefined) { const q = new THREE.Vector3(); for (const [b, r] of G.rest) b.quaternion.copy(r); const y = G.holder.position.y; G.holder.position.y = 0; this.model.updateMatrixWorld(true); const my = this.model.getWorldPosition(q).y; G.sole = Math.min(J.ftL.getWorldPosition(q).y, J.ftR.getWorldPosition(q).y) - my; G.holder.position.y = y; applyDirPose(this.model, P, followWeapons); }
@@ -603,6 +653,60 @@ function formWeight(state, f) {
   // untouched (5% through the hit, 15% either side) and the form posture comes back only as the recovery finishes
   if (state === 'attack') { const m = f.moves?.[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]); const mf = f.mf || 0; return mf < fs[0] ? .15 : mf < fs[0] + fs[1] ? .05 : .15 + .85 * Math.max(0, (mf - fs[0] - fs[1]) / Math.max(1, fs[2]) - .5) * 2; }
   return 0;
+}
+// v1.39 (Amber: "should feel like they're fighting, not like a 5 year old playing with action figures"): what an animator adds
+// on top of a capture. Every hand or foot strike, for every fighter: load away from the target, drive hips and shoulders
+// through it, reach full extension on the frame of contact, hold it through the hit freeze, then settle. The feet stay
+// planted (plantFeet), so the hips can drop and lunge without the body sliding. Looks only: reach and frame data are the sim's.
+// how far up or down a straight punch points: at the other fighter's chin, whatever the height difference
+const aimY = f => f._foeH ? Math.max(-.8, Math.min(.5, (f._foeH * .84 - (f.H || 1.6) * .8) / Math.max(.45, (f._foeD || 1) * .8))) : 0;
+const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
+const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;
+function strikeLayer(P, f, state, S, dt) {
+  const D = P.dirs, m = state === 'attack' ? f.moves?.[f.move] : null, anim = (m && m.anim) || '', limb = (m && m.limb) || '';
+  S.d.set(0, 0, 0); S.kick = null; let e = 0;
+  if (m && !m.air && !f.y && !NO_DRIVE.test(anim)) {
+    const fs = f.fs || [m.s, m.a, m.r], mf = f._mf ?? f.mf ?? 0, u = mf / Math.max(1, fs[0]);
+    if (u < 1) e = u < .55 ? -Math.sin(u / .55 * Math.PI / 2) * Math.min(1, fs[0] / 9) : -Math.min(1, fs[0] / 9) + (1 + Math.min(1, fs[0] / 9)) * Math.pow((u - .55) / .45, 1.6);
+    else { const v = Math.max(0, mf - fs[0] - fs[1]) / Math.max(1, fs[2]); e = Math.max(0, 1 - v * 1.7); e = e * e * (3 - 2 * e); }
+  }
+  // ready to fight: a little lower and forward at all times, lower still in the strike
+  const low = /^(idle|guard|attack|hit_high|hit_mid|hit_low)$/.test(state) && !f.y ? .045 : 0; S.low += (low - S.low) * Math.min(1, dt * 10);
+  S.d.y = -S.low;
+  if (e) {
+    const k = Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);
+    let yaw = side * (foot ? .16 : .2) * e * k;   // the striking side goes back, then through
+    if (on && P.sh) { const turned = side * Math.atan2(-P.sh.z, P.sh.x); yaw *= Math.max(0, Math.min(1, (1.15 - turned) / .6)); }   // a take that already turns this far needs no more
+    if (P.look) P.look.lerp(_sl.v.set(0, 0, 1), .75 * Math.abs(e)).normalize();   // eyes on the target
+    P.hipsQ.premultiply(_sl.q.setFromAxisAngle(_sl.up, yaw * .8));
+    if (P.sh) P.sh.applyAxisAngle(_sl.up, yaw * 1.9);
+    const lean = foot ? -.24 * on + .1 * back : (.26 + Math.max(0, -aimY(f)) * .35) * on - .1 * back;   // bends down to a shorter opponent
+    for (const [n, a] of [['spine', .8], ['chest', 1]]) if (D[n]) { D[n].z += lean * a * k; if (foot) D[n].x += side * .16 * on; D[n].normalize(); }
+    if (D.neck) { D.neck.z += (foot ? .1 : .05) * on; D.neck.normalize(); }
+    S.d.z = foot ? .03 * on : (.13 * on - .09 * back) * k; S.d.y -= (foot ? .02 : .05) * Math.abs(e) * k;
+    const hs = /R$/.test(limb) ? 'R' : 'L', sx = hs === 'L' ? 1 : -1;
+    if (!foot && /^(hand|fa|ua)/.test(limb)) {
+      const ua = D['ua' + hs], fa = D['fa' + hs], ot = hs === 'L' ? 'R' : 'L';
+      if (back) { ua.z -= .55 * back; ua.x += sx * .15 * back; ua.normalize(); }
+      if (on && !NO_REACH.test(anim)) { const w = on * .8; _sl.v.set(-sx * .12, aimY(f), 1).normalize(); ua.lerp(_sl.v, w).normalize(); fa.lerp(_sl.v, w).normalize(); }
+      const fo = D['fa' + ot]; if (on && !NO_REACH.test(anim) && fo) { fo.lerp(_sl.v.set(sx * .35, .75, .55).normalize(), on * .45).normalize(); }   // the other hand snaps back to guard
+    } else if (foot) {
+      S.kick = hs; const th = D['th' + hs], sh = D['sh' + hs];
+      if (back) { sh.z -= .4 * back; sh.normalize(); }
+      if (on && !/knee/.test(anim)) sh.lerp(_sl.v.copy(th).normalize(), on * .7).normalize();   // the leg snaps straight
+      for (const q of ['L', 'R']) { const ua = D['ua' + q]; if (ua && !sweep) { ua.x += (q === 'L' ? 1 : -1) * .3 * on; ua.z -= .25 * on; ua.normalize(); } }   // arms swing out for balance
+    }
+  }
+  P.hipsOff.add(S.d); return S;
+}
+// the hips moved by the strike layer: put the standing foot (or feet) back where it was, bending the knees for it
+function plantFeet(model, S, followWeapons) {
+  if (S.d.lengthSq() < 1e-6) return; const G = model.userData.glb, J = G && G.T && G.T.J; if (!J || !J.thL || !J.shL || !J.ftL || !J.thR || !J.shR || !J.ftR) return;
+  const sc = model.getWorldScale(new THREE.Vector3()).y || 1, dw = S.d.clone().multiplyScalar(G.hipH).applyQuaternion(model.getWorldQuaternion(new THREE.Quaternion())).multiplyScalar(sc), fwd = new THREE.Vector3(0, 0, 1).applyQuaternion(model.getWorldQuaternion(new THREE.Quaternion())), base = model.getWorldPosition(new THREE.Vector3()).y;
+  for (const s of ['L', 'R']) { if (S.kick === s) continue; const T = J['ft' + s].getWorldPosition(new THREE.Vector3()); if (T.y - base > .45 * G.hipH * sc) continue;
+    const knee = J['sh' + s].getWorldPosition(new THREE.Vector3()).sub(J['th' + s].getWorldPosition(new THREE.Vector3())), a = J['ft' + s].getWorldPosition(new THREE.Vector3()).sub(J['th' + s].getWorldPosition(new THREE.Vector3())).normalize(); knee.addScaledVector(a, -knee.dot(a)); knee.normalize().addScaledVector(fwd, .6);   // keep the knee bending the way it already does
+    legIK(J['th' + s], J['sh' + s], J['ft' + s], T.sub(dw), knee); }
+  G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons();
 }
 const _fu = new THREE.Vector3();
 function formLayer(P, F, w, t) {

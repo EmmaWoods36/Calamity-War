@@ -2104,6 +2104,7 @@ function updateModels(dt) {
         }
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
+        { const foe = ctx.sim && ctx.sim.f && ctx.sim.f(1 - f.side); f._foeH = foe ? (foe.H || 1.6) * (foe.crouch ? .7 : 1) : 0; f._foeD = foe ? Math.hypot(foe.x - f.x, foe.z - f.z) : 1; }   // v1.39 punches aim at the real height of the other fighter
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
         else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, f.db && f.db.petrify > 0 ? 0 : dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
