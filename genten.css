@@ -11,10 +11,14 @@
 @media (min-aspect-ratio: 5/4) and (max-height: 600px) { #screen.main-menu { --s: .84; } }
 @media (min-aspect-ratio: 5/4) and (max-height: 480px) { #screen.main-menu { --s: .68; } #screen.main-menu .main-buttons .menu-label { font-size: 18px !important; } #screen.main-menu .press-start { display: none; } }
 @media (max-aspect-ratio: 5/4) {
-  /* a phone held upright: the whole logo and Rai on top, buttons underneath */
-  #screen.main-menu { --art: min(84.4vw, 48vh); --y: 48px; --row: min(44px, (98vh - var(--y) - var(--art)) / 9); background: #050308; }
-  #screen.main-menu .bg-main { top: var(--y) !important; bottom: auto !important; height: var(--art) !important; background-size: auto 100% !important; background-position: 0 0 !important; background-repeat: no-repeat !important; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
-  #screen.main-menu .main-buttons { top: calc(var(--y) + var(--art)) !important; left: 9vw !important; width: 80vw !important; }
-  #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible, #screen.main-menu .main-buttons button:hover { width: min(260px, 66vw) !important; }
-  #screen.main-menu .press-start { display: none; }
+  /* a phone held upright has its own art (logo on top, the cast large) and small plain buttons at the bottom, within thumb reach */
+  #screen.main-menu { background: #050308; }
+  #screen.main-menu .bg-main { top: 46px !important; left: 50% !important; right: auto !important; bottom: auto !important; transform: translateX(-50%); width: min(100vw, 60vh) !important; height: auto !important; aspect-ratio: 1080 / 1720; background-image: url('./assets/main_menu_genten_upright.webp') !important; background-size: 100% 100% !important; background-position: 0 0 !important; }
+  #screen.main-menu .shade, #screen.main-menu .press-start { display: none; }
+  #screen.main-menu .main-buttons { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; top: auto !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: 560px !important; margin: 0 auto !important; }
+  #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:hover, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible { display: flex !important; align-items: center; justify-content: center; width: 100% !important; height: 44px !important; padding: 0 6px !important; transform: none !important; border: 1px solid rgba(233, 201, 138, .55) !important; background: rgba(10, 6, 12, .9) !important; }
+  #screen.main-menu .main-buttons button[data-action="story"] { grid-column: 1 / -1; height: 50px !important; border-color: #e0423a !important; background: linear-gradient(180deg, #7a0f16, #35060b) !important; }
+  #screen.main-menu .main-buttons button:active { background: #4a0d14 !important; }
+  #screen.main-menu .menu-selector-frame { display: none !important; }
+  #screen.main-menu .main-buttons .menu-label { position: static !important; flex: 1 1 auto; width: auto !important; max-width: none !important; justify-content: center !important; margin: 0 !important; padding: 0 !important; transform: none !important; font-size: 14px !important; letter-spacing: .06em !important; text-align: center !important; white-space: nowrap; }
 }
