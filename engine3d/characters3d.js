@@ -20,7 +20,7 @@ const SK = {
 // hair styles: short, headband, dreads, braids, braidbun, afro, spiky, long, curly, mohawk, sweep, bald, mane, hood, none
 export const LOOKS = {
   rai:       { hNote2:'v1.19 Amber chose option C: 4\'10" (147 cm), was 155 estimate', sex:'m', h:147, age:12, est:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'hip', color:'#c9d3e0'}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
-  nico:      { hNote2:'v1.19 Amber chose option C: 4\'11" (149 cm), was 157 estimate', sex:'m', h:149, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true, soft:.45, grip:{mode:'grip', drawn:true}, glb:'nico_blade', glbLen:.75, glbUp:'blade', glbGuard:.13}, aura:'#1689ff', arch:'assassin', element:'blade' },
+  nico:      { hNote2:'v1.19 Amber chose option C: 4\'11" (149 cm), was 157 estimate', sex:'m', h:149, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true, soft:.45, grip:{mode:'grip', off:.62}, glb:'nico_blade', glbLen:1.05, glbUp:'blade', glbGuard:.17}, aura:'#1689ff', arch:'assassin', element:'blade' },
   shanti:    { sex:'f', h:165, age:15, est:true, build:'slim', skin:SK.deep, hair:{style:'braids', color:'#d4237f', len:1.1}, top:{color:'#141016', type:'bodysuit'}, pants:{color:'#141016', baggy:.85}, skirt:{color:'#cdb6e6', len:.95, open:true}, boots:'#121014', bootsHigh:true, earrings:'#e6b84a', aura:'#ff3aa5', arch:'mystic', element:'force' },
   adrian:    { sex:'m', h:183, age:21, est:true, build:'athletic', skin:SK.dark, hair:{style:'braidbun', color:'#5a2a9a'}, top:{color:'#18161c', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.9}, pants:{color:'#e9e7ee', baggy:1.2}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#cfd6e2', glb:'adrian_blade', glbLen:1.0, glbUp:'blade', glbGuard:.11}, aura:'#7e43ff', arch:'blade', element:'shadow' },
   malachai:  { sex:'m', h:193, age:36, est:true, build:'athletic', skin:SK.deep, hair:{style:'dreads', color:'#121212', len:1.0}, beard:'#121212', shades:true, top:{color:'#141414', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:1.0}, pants:{color:'#e6e4ea', baggy:1.35}, boots:'#141414', aura:'#e8c66a', arch:'striker', element:'light', note:'v1.27.19 Aaron: Malachai gave his sword to Rai, so he fights unarmed (martial arts)' },
@@ -686,10 +686,13 @@ function buildWeapon(rig, L, H, chest, hips, torsoL) {
   // v1.28 (Aaron): Awar fights with a sword AND a gun - he can pull out either one or both. The pistol sits in the left
   // hand only for the moves that shoot (move.gun), the sword only for blade moves; a move with both shows both.
   if (w.gun) {
-    const g = new THREE.Group(), gm = metal('#2a2a30');
-    part(g, box(.035, .13 * s, .045), toon('#1a1412'), [0, .04, 0]);                                   // grip
-    part(g, box(.03, .05, .2 * s), gm, [0, -.05, -.08 * s]);                                          // slide + barrel (points out of the fist)
-    g.userData.tip = new THREE.Vector3(0, -.05, -.2 * s); g.userData.len = .2 * s;
+    const g = new THREE.Group(), gm = metal('#2a2a30'), hot = new THREE.MeshBasicMaterial({ color: '#ff3a4a' });   // v1.41 a laser pistol: glowing coils and emitter
+    part(g, box(.035, .13 * s, .05), toon('#1a1412'), [0, .04, 0]);                                    // grip
+    part(g, box(.045, .065, .2 * s), gm, [0, -.05, -.06 * s]);                                         // body
+    part(g, box(.026, .034, .14 * s), gm, [0, -.05, -.2 * s]);                                         // barrel
+    for (let i = 0; i < 3; i++) part(g, box(.04, .048, .012 * s), hot, [0, -.05, (-.165 - i * .035) * s]);   // coils
+    part(g, box(.049, .014, .15 * s), hot, [0, -.05, -.06 * s]); part(g, box(.02, .024, .012), hot, [0, -.05, -.275 * s]);
+    g.userData.tip = new THREE.Vector3(0, -.05, -.28 * s); g.userData.len = .28 * s;
     g.rotation.set(0, 0, 0); g.position.y = -.03; g.visible = false; rig.handL.add(g); rig.gun = g; rig.weapons.push(g);
   }
   if (w.dual) rig.dual = true;   // v1.28 Aaron: Awar dual-wields - sword in the right hand and pistol in the left, always out in a fight

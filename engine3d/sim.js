@@ -807,7 +807,7 @@ export class Sim {
       if (res === 'hit' || res === 'block') f.hitCount++;
       if (m.rush && res === 'hit' && o.lastHitBy === f.side) return this.enterRush(f, o, m.rush === true ? DEFAULT_RUSH : m.rush);
       if (m.rush && res === 'block') { f.vx *= .2; f.vz *= .2; }
-      if (res === 'hit' && m.followShot) this.fireProjectile(f, o, { projKinds: [m.followShot] }, true);
+      if (res === 'hit' && m.followShot) this.fireProjectile(f, o, { projKinds: [m.followShot], gun: m.gun || m.followShot.style === 'bullet' }, true);
       if (res === 'hit' && m.delayedCuts) this.spawnTrap(f, o, { delay: m.delayedCuts.delay, radius: 1.2, dmg: m.delayedCuts.dmg, eff: 'none', style: 'cuts', count: m.delayedCuts.hits, at: { x: o.x, z: o.z }, spreadT: 6 });
       if (res === 'hit' && m.elemental) this.elementBonus(f, o, m);
     }
@@ -1264,7 +1264,7 @@ export class Sim {
       const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
       this.projectiles.push({ tk: !!(m && m.tk), id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
     }
-    if (!extra) this.emit({ t: 'blast', s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && (m.quiet || m.sliceFx || m.fingertip)) });
+    if (!extra || m.gun) this.emit({ t: 'blast', big: (m && m.pow || 1) >= 1.4, s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && (m.quiet || m.sliceFx || m.fingertip)) });
   }
   deflectProjectiles(f, radius, reflect = false) {
     for (const p of this.projectiles) if (p.side !== f.side && !p.orb && !p.dead && Math.hypot(p.x - f.x, p.z - f.z) < radius) {

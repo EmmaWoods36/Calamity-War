@@ -1088,7 +1088,13 @@ function handleEvents(evs) {
       case 'dash': fx.footstep(new THREE.Vector3(e.x, 0, e.z), .6, ctx.stage.foot); audio.play('dash', .55, 1); break;
       case 'swing': audio.play(e.blade ? 'swingBlade' : e.heavy ? 'swingHeavy' : 'swing', e.heavy ? .5 : .32, 1); break;
       case 'whiff': fx.whiff(new THREE.Vector3(e.x, e.y, e.z), new THREE.Vector3(e.dx, 0, e.dz), sim.f(e.s).aura, e.blade, e.heavy); break;
-      case 'blast': audio.play('release', e.small ? .45 : .7, e.small ? 1.5 : 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, e.small ? .22 : .9, e.small ? .08 : .15); break;
+      case 'blast': if (e.gun) {   // v1.41 (Amber: "make Awar's gun go pew pew, it shoots lasers")
+          audio.play(e.big ? 'pewBig' : 'pew', e.big ? 1 : .8, 1);
+          const sd = sim.sides[e.s], gm = ctx.models[e.s] && ctx.models[e.s][sd.active], g = gm && gm.userData.rig && gm.userData.rig.gun;
+          if (g) { gm.userData.rig.gunKick = e.big ? 1.6 : 1; g.updateWorldMatrix(true, false); const mz = g.localToWorld(g.userData.tip.clone()); fx.flash(mz, new THREE.Color(e.color).multiplyScalar(.6), e.big ? .22 : .09, .05); if (e.big) fx.ring(mz, e.color, .5, .18); }
+          break;
+        }
+        audio.play('release', e.small ? .45 : .7, e.small ? 1.5 : 1.1); fx.flash(new THREE.Vector3(e.x, e.y, e.z), e.color, e.small ? .22 : .9, e.small ? .08 : .15); break;
       // ---- v1.29.0 Aaron's Battle Development Reference
       case 'burst': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.color, e.r, Math.max(.4, e.dur / FPS * 2.2), e.ground);
         if (e.big) { hud.doFlash(e.color, .16); ctx.camShake = Math.max(ctx.camShake, .22); if (ctx.destruction) { ctx.destruction.shockwave(e.x, e.z, Math.min(5, e.r)); ctx.destruction.scorch(e.x, e.z, Math.min(2.4, e.r * .5), e.color); } } else { ctx.camShake = Math.max(ctx.camShake, .1); if (ctx.destruction) ctx.destruction.scorch(e.x, e.z, 1, e.color); }
@@ -2248,7 +2254,9 @@ function updateModels(dt) {
         rig.drawnBlade.visible = out; if (rig.drawnBlade2) rig.drawnBlade2.visible = out;
         if (rig.sheathed) for (const o of rig.sheathed) o.visible = !out;   // v1.28 the sword leaves the sheath while drawn
       }
-      if (rig.gun) { const gm = mv || (f.state === 'rushing' ? f.moves[f.move] : null); rig.gun.visible = !!(gm && gm.gun); }
+      if (rig.gun) { const gm = mv || (f.state === 'rushing' ? f.moves[f.move] : null); rig.gun.visible = !!(gm && gm.gun);
+        rig.gunAim = f.state === 'attack' && gm && gm.gun && !gm.blade ? 1 : 0; rig.gunKick = Math.max(0, (rig.gunKick || 0) - dt * 9);
+        if (rig.gunAim) { const q = (rig.gunDir || (rig.gunDir = new THREE.Vector3())), up = rig.gunKick * .45; q.set(Math.sin(f.yaw) * Math.cos(up), Math.sin(up), Math.cos(f.yaw) * Math.cos(up)); } }
       if (rig.dual && f.state !== 'intro' && f.state !== 'ko') { if (rig.drawnBlade) rig.drawnBlade.visible = true; if (rig.sheathed) for (const o of rig.sheathed) o.visible = false; if (rig.gun) rig.gun.visible = true; }   // Awar: both weapons out
       // v1.17 option for hand-held blades (Nico, Amber's choice pending): unarmed stance, blades out only for the moves that use them
       // v1.22 (Amber): Nico's blades are retractable - he punches and kicks bare-handed and the blades snap out of the grip

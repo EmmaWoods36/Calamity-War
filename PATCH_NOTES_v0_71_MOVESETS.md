@@ -501,6 +501,10 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.41.0 - Nico's katanas, Awar's lasers (2026-12-22)
+- Nico (Aaron: he looked like Wolverine): two full-length katanas in his hands the whole fight, handle and guard showing, held as on docs/reference_pack_2026-12-07/nico/combat_poses. Low and forward when ready, trailing when he moves, crossed on block. His light attacks, launcher and heavy are sword moves; kicks and capoeira stay. This replaces the v1.22 pop-out blades (kits.js / characters3d.js say how to bring them back).
+- Awar (Amber: "make Awar's gun go pew pew"): the pistol shoots red laser bolts with a muzzle flash, recoil and its own sounds (laser, laser_heavy; tools/audio/build_laser.py). He aims with the hand that holds the gun; he used to throw a right punch while the left hand fired. Damage and timing are unchanged.
+
 ## v1.40.0 - Sword fighting (2026-12-22)
 - Sword fighters use captured cuts instead of hand-posed slashes: forehand, full-body backhand, two-handed heavy swing, plus a lunging stab (straight-right capture) and a rising slash (uppercut capture, the launcher). Library ids sword_forehand / backhand / heavy / thrust / rise; the "cut" key tells swordCut (animlib.js) how to lay the blade into the swing.
 - The blade points where the cut goes. It used to copy the hidden procedural hand and stood upright through every slash.

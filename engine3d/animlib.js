@@ -612,7 +612,8 @@ export class AnimGraph {
     const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
-    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut && state === 'attack' ? swordCut(c.C, f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null;
+    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut && state === 'attack' ? swordCut(c.C, f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
+    if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
     applyDirPose(this.model, P, followWeapons);
     if (drive) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
@@ -672,9 +673,17 @@ function swordCut(C, f, fwd, out) {
   if (C.cut === 'stab') { out.over = true; out.a = u < 1 ? 1.15 + .4 * u * u : 1.55; return out; }      // levelled the whole way in
   if (C.cut === 'rise') { out.over = true; out.a = u < 1 ? 2.75 - 1.5 * Math.pow(u, 1.8) : 1.25 - 1.2 * q; return out; }   // from the ground up past the chin
   if (out.over) { out.a = u < 1 ? -.9 + 2.5 * Math.pow(u, 2.4) : 1.6 + .75 * q; out.tilt = 0; out.face = 0; return out; }
-  const sg = C.cut === 'back' ? -1 : 1;
+  const sg = C.cut === 'back' ? -1 : 1; out.sg = sg;
   out.a = sg * (u < 1 ? -1.5 + 1.4 * Math.pow(u, 2) : -.1 + .95 * q); out.face = .55 * u * (1 - q);
   out.tilt = u < 1 ? .75 * (1 - u) + .06 : .06 - .2 * q; return out;
+}
+// v1.41 Nico's combat sheet: ready = both katanas low and forward; moving = trailing behind; kicking = swept back and out
+const CARRY = { ready: [.3, -.42, .86], move: [.38, .1, -.92], kick: [.75, -.1, -.65], up: [.42, .86, .3], guard: [-.5, .84, .22] };
+function twinCarry(rg, state, model, dt) {
+  const k = rg.carry || (rg.carry = { L: new THREE.Vector3(0, 0, 1), R: new THREE.Vector3(0, 0, 1), w: 0, d: new THREE.Vector3(...CARRY.ready) });
+  const c = rg.cut ? null : /^(idle|crouch$|stand|select_idle|sidestep|land)/.test(state) ? CARRY.ready : /^(walk|run|dash|jump|fall|air|rushing)/.test(state) ? CARRY.move : state === 'attack' ? CARRY.kick : /^(victory|taunt)/.test(state) ? CARRY.up : /guard/.test(state) ? CARRY.guard : null;
+  const e = Math.min(1, dt * 14); if (c) k.d.lerp(_sl.v.set(...c), e).normalize(); k.w += ((c || rg.cut ? 1 : 0) - k.w) * e;
+  const q = model.getWorldQuaternion(_sl.q); k.L.copy(k.d).applyQuaternion(q); k.R.set(-k.d.x, k.d.y, k.d.z).applyQuaternion(q);
 }
 const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
 const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;
@@ -691,6 +700,7 @@ function strikeLayer(P, f, state, S, dt) {
   S.d.y = -S.low;
   // kicks are left exactly as performed (Amber, 2026-12-22: "no one kicks like that in a real fight"): the hip turn, the lean and
   // the follow-through are already in the MMA takes, and anything added on top makes them stiff
+  if (m && m.gun && !m.blade) e = 0;   // aiming, not punching
   if (/^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim)) e = 0;
   if (e) {
     const k = (S.cap ? .75 : 1) * Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);

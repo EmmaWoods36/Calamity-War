@@ -2432,6 +2432,16 @@
    "strike": true,
    "cut": "rise",
    "note": "v1.40 rising slash: the uppercut take, blade coming up from low"
+  },
+  "gun_shot": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "note": "v1.41 Awar's laser pistol: the straight left with the gun in it"
   }
  },
  "sets": {
@@ -2726,10 +2736,7 @@
    "anim:sweep": "nico_rasteira_1",
    "anim:frontkick": "nico_pontera",
    "select_idle": "nico_ginga_variation_1",
-   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2.",
-   "move:power": null,
-   "move:hook": null,
-   "move:launcher": null
+   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2."
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
@@ -3370,7 +3377,12 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:eclipseShot": "gun_shot",
+   "move:eclipseBarrage": "gun_shot",
+   "move:executionRound": "gun_shot",
+   "move:eclipseRain": "gun_shot",
+   "move:vengeanceCannon": "gun_shot"
   },
   "dammo": {
    "idle": "offensive_idle",

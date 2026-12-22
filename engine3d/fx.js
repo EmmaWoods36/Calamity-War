@@ -444,9 +444,12 @@ export class FX {
         const geo = new THREE.TorusGeometry(size * 2.2, size * .32, 4, 24, Math.PI * .9);
         const a = new THREE.Mesh(geo, glow(color, .9, 2.6)); a.rotation.set(Math.PI / 2, 0, Math.PI * .55); const core = new THREE.Mesh(geo, glow('#ffffff', .9, 2.8)); core.scale.set(1, 1, .35); a.add(core); g.add(a);
         if (style === 'cross') { const b = a.clone(); b.rotation.z += Math.PI / 2; b.rotation.x += .9; g.add(b); }
-      } else if (kind === 'spike' || kind === 'bullet') {
-        const len = kind === 'bullet' ? size * 3 : size * 5;
-        const sp = new THREE.Mesh(new THREE.ConeGeometry(size * .45, len, 6), kind === 'bullet' ? glow('#fff2c0', 1, 3) : new THREE.MeshToonMaterial({ color: new THREE.Color(style === 'spike' ? '#1a1012' : '#d8dde6') }));
+      } else if (kind === 'bullet') {   // v1.41 a laser bolt: long white-hot core in a coloured sheath
+        const L = .5 + size * 2, r = .006 + size * .05, bar = (rad, len, mat) => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(rad, len, 3, 8), mat); b.rotation.x = Math.PI / 2; b.position.y = .24; g.add(b); };   // raised to the barrel
+        bar(r, L, glow('#ff8a8a', .8, .9)); bar(r * 2.6, L * 1.06, glow(color, .55, .95));
+      } else if (kind === 'spike') {
+        const len = size * 5;
+        const sp = new THREE.Mesh(new THREE.ConeGeometry(size * .45, len, 6), new THREE.MeshToonMaterial({ color: new THREE.Color(style === 'spike' ? '#1a1012' : '#d8dde6') }));
         sp.rotation.x = Math.PI / 2; g.add(sp);
         const sh = new THREE.Mesh(this.flashGeo, glow(color, .5, 2.2)); sh.scale.set(size * .7, size * .7, len * .6); g.add(sh);
       } else if (kind === 'shadow') {
@@ -476,6 +479,7 @@ export class FX {
     else if (o.kind === 'rock') { if (Math.random() < .5) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .8, .3, (Math.random() - .5) * .8), new THREE.Color('#8a8074'), o.size * .5, .5, 1, 1, 2); }
     else if (o.kind === 'glass') { if (Math.random() < .6) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 2, (Math.random() - .5) * 2, (Math.random() - .5) * 2), new THREE.Color('#e8fbff'), .05, .35, 2, 1); }
     else if (o.kind === 'shock') { if (Math.random() < .6) this.dust(_v.set(p.x, 0, p.z), .25); }
+    else if (o.kind === 'bullet') { if (Math.random() < .5) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .8, (Math.random() - .5) * .8), o.color, .035, .16, 0, 3); }
     else if (o.kind === 'arc') { this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .5, .18, 0, 4); }
     else if (o.kind === 'orb') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5, (Math.random() - .5) * 1.5), o.color, o.size * .9, .25, 0, 3); }
   }

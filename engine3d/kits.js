@@ -121,7 +121,8 @@ export const KITS = {
   },
   // =================================================================== NICO
   nico: {
-    retractable: true,   // v1.22 blades slide out of his grips only for blade moves (fight3d.js)
+    // v1.41 (Aaron: he looked like Wolverine): both katanas stay in his hands the whole fight, as on his combat sheet. The
+    // v1.22 pop-out blades are off; bring them back with retractable: true here and grip.drawn: true in characters3d.js
     kekku: ['cancel', 'predatorsHunt'],
     style: 'Rushdown / Duelist', identity: 'Shuts down your techniques',
     specials: { neutral: 'bathynomus', fwd: 'vulcanStrike', back: 'capoeira', down: 'capoeira', dp: 'capoeira', guard: 'cancel' },
