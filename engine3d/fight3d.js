@@ -2497,7 +2497,7 @@ function render(dt) {
   updateGhosts(dt);
   updateCamera(dt);
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
-  fx.update(dt * slow, camera);
+  fx.update(dt * slow, camera, dt);
   if (stage.colors) fx.ambient(_a.set(ctx.camLook.x, 0, ctx.camLook.z), stage);
   if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') { const gk = (ctx.grassKick && ctx.grassKick[sd === ctx.sim.sides[0] ? 0 : 1]) || 0; acts.push({ x: f.x, z: f.z, r: (.9 + f.H * .25) * (1 + gk * .6), k: 1 + gk }); } } stage.kit.setView(camera.position, ctx.camLook, acts); }
   if (stage.update) stage.update(dt, performance.now() / 1000);

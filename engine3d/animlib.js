@@ -409,6 +409,8 @@ export class AnimGraph {
       for (const k of ['idle', 'down', 'getup', 'ko', 'hit_high', 'hit_mid', 'hit_low', 'thrown', 'throw', 'guard', 'walk_forward', 'walk_back', 'dash', 'backdash', 'sidestep', 'victory', 'land']) {
         const v = this.base && this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); }
       }
+      // v1.39 and so are his strikes: until its take arrived, the first jab or kick of a match fell back to a stiff stand-in pose
+      for (const k in this.base || {}) if (/^(anim|move):/.test(k)) { const v = this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); } }
     });
   }
   // v1.16 staged forms fight differently (Shun's UAT: Rai's base, Overflow Level 1 and Dark Impulse must read as three
@@ -515,7 +517,7 @@ export class AnimGraph {
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
       // v1.39 the shared strikes play at up to 2.4x the speed they were performed: a jab used to squeeze a second of shuffling
       // into its five start-up frames, so the wind-up was a twitch. Only the part around the strike plays now; same frame data.
-      const cut = c.shared && !C.whole, t0 = cut ? Math.max(0, tc - s / 60 * 2.4) : 0, t1 = cut ? Math.min(d, tr + r / 60 * 1.9) : d;
+      const cut = c.shared && !c.C.whole, t0 = cut ? Math.max(0, tc - s / 60 * 2.4) : 0, t1 = cut ? Math.min(d, tr + r / 60 * 1.9) : d;
       // _recoverHold > 1: the follow-through is held and then settles late (a deliberate recovery); same frame data
       const ru = Math.min(1, (mf - s - a) / Math.max(1, r)), hold = this.set._recoverHold || 1;
       return mf < s ? t0 + Math.pow(mf / Math.max(1, s), 1.2) * (tc - t0) : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (t1 - tr);
@@ -607,7 +609,7 @@ export class AnimGraph {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
     if (layered) copyPose(P, this.cur);
-    const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, this.strike || (this.strike = { w: 0, d: new THREE.Vector3(), low: 0 }), dt) : null;
+    const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
     applyDirPose(this.model, P, followWeapons);
@@ -673,8 +675,11 @@ function strikeLayer(P, f, state, S, dt) {
   // ready to fight: a little lower and forward at all times, lower still in the strike
   const low = /^(idle|guard|attack|hit_high|hit_mid|hit_low)$/.test(state) && !f.y ? .045 : 0; S.low += (low - S.low) * Math.min(1, dt * 10);
   S.d.y = -S.low;
+  // kicks are left exactly as performed (Amber, 2026-12-22: "no one kicks like that in a real fight"): the hip turn, the lean and
+  // the follow-through are already in the MMA takes, and anything added on top makes them stiff
+  if (/^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim)) e = 0;
   if (e) {
-    const k = Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);
+    const k = (S.cap ? .75 : 1) * Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);
     let yaw = side * (foot ? .16 : .2) * e * k;   // the striking side goes back, then through
     if (on && P.sh) { const turned = side * Math.atan2(-P.sh.z, P.sh.x); yaw *= Math.max(0, Math.min(1, (1.15 - turned) / .6)); }   // a take that already turns this far needs no more
     if (P.look) P.look.lerp(_sl.v.set(0, 0, 1), .75 * Math.abs(e)).normalize();   // eyes on the target

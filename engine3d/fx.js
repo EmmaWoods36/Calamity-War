@@ -275,17 +275,17 @@ export class FX {
       // impact star: very fast, very short streaks in the plane facing the blow
       const up = new THREE.Vector3(0, 1, 0);
       for (let i = 0; i < 12 + 8 * P; i++) { const a = Math.random() * 6.28; const v = side.clone().multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).multiplyScalar(9 + Math.random() * 8 * P).addScaledVector(dir, 3); this.add.spawn(pos, v, i % 4 ? white : c, .05 + Math.random() * .04, .07 + Math.random() * .07, 0, 6); }
-      this.ring(pos, '#ffffff', .4 + .32 * P, .14);
-      this.ring(pos, c, .55 + .45 * P, .22);
-      this.flash(pos, c, .18 + .1 * P, .07);
+      this.ring(pos, new THREE.Color(.4, .4, .4), .4 + .32 * P, .1);
+      this.ring(pos, c.clone().multiplyScalar(.5), .55 + .45 * P, .16);
+      this.flash(pos, c.clone().multiplyScalar(.6), .16 + .06 * P, .05);
       for (let i = 0; i < Math.round(8 * P); i++) { const v = new THREE.Vector3(Math.random() - .5, Math.random() * .8, Math.random() - .5).normalize().multiplyScalar(1.5 + Math.random() * 3); this.add.spawn(pos, v, c, .1 + Math.random() * .12, .3 + Math.random() * .3, -1.5, 2.5); }
       this.light(pos, c, 3.5 + 3 * P, .1);
       if (o.blood && this.blood && P >= 1.25) this.bleed(pos, dir, P * .55);
     }
     if (o.heavy) {   // heavy damage: the floor answers too
       const ground = new THREE.Vector3(pos.x, .05, pos.z);
-      this.ring(ground, c, 1.6 + P * .7, .32, new THREE.Vector3(0, 1, 0), true);   // flat ground ring only (the upright 'pulse' read as a dome over everything)
-      this.ring(pos, '#ffffff', .55 + P * .3, .16);
+      this.ring(ground, c.clone().multiplyScalar(.45), 1.4 + P * .5, .26, new THREE.Vector3(0, 1, 0), true);   // flat ground ring only (the upright 'pulse' read as a dome over everything)
+      
       const rockC = new THREE.Color('#6a5a4a');
       for (let i = 0; i < 10 * P; i++) { const a = Math.random() * 6.28; this.norm.spawn(ground, new THREE.Vector3(Math.cos(a) * (1 + Math.random() * 3), 2 + Math.random() * 4, Math.sin(a) * (1 + Math.random() * 3)), rockC, .05 + Math.random() * .06, .9, 14, .3); }
       this.dust(ground, .8 * P);
@@ -722,17 +722,18 @@ export class FX {
     this.dust(pos, power * 1.4);
     this.light(pos, color, 80 * power, .4);
   }
-  update(dt, camera) {
+  update(dt, camera, real = dt) {   // real: v1.39 the bright parts of a hit fade in real time, so they are gone while the pose is still frozen
+    const lit = Math.max(dt, real);
     this.time += dt;
     this.add.update(dt); this.norm.update(dt); this.sweepKept();
     for (let i = this.rings.length - 1; i >= 0; i--) {
-      const r = this.rings[i]; r.t += dt; const k = r.t / r.dur;
+      const r = this.rings[i]; r.t += lit; const k = r.t / r.dur;
       if (k >= 1) { this.scene.remove(r.m); this.rings.splice(i, 1); continue; }
       r.m.scale.setScalar(r.size); r.m.material.uniforms.k.value = k;
       if (r.m.userData.billboard) r.m.quaternion.copy(camera.quaternion);
     }
     for (let i = this.flashes.length - 1; i >= 0; i--) {
-      const f = this.flashes[i]; f.t += dt; const k = f.t / f.dur;
+      const f = this.flashes[i]; f.t += lit; const k = f.t / f.dur;
       if (k >= 1) { this.scene.remove(f.m); this.flashes.splice(i, 1); continue; }
       f.m.scale.setScalar(f.out ? f.size * Math.min(1, .12 + 1 - (1 - k) ** 3) : f.size * (.3 + k * .7)); f.m.material.uniforms.opacity.value = f.op * (f.out ? Math.min(1, (1 - k) * 2) : 1 - k); if (f.out) f.m.material.uniforms.k.value = k;
     }
@@ -749,7 +750,7 @@ export class FX {
       const op = .62 * (.6 + .4 * this.glareScale) * near; b.outer.material.uniforms.opacity.value = op; b.head.material.opacity = op;
       b.inner.material.uniforms.color.value.copy(b.color).lerp(_white, .7).multiplyScalar((1.6 + .8 * this.glareScale) * (.6 + .4 * near)); }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
-    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .5 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .35 * (a.alpha ?? 1) * (1 - k * 1.4)); }
+    if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += lit; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .5 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .35 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
     for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (!d.dry && d.t > 14) { d.dry = true; d.m.material = this.decalDry[d.m.userData.k]; } }   // stains dry and stay for the match

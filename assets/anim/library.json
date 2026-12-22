@@ -2419,7 +2419,7 @@
     "mma_kick",
     "mma_kick_1"
    ],
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "anim:sweep": "leg_sweep_2",
    "anim:power": "mutant_punch",
    "anim:headbutt": "illegal_headbutt",
@@ -2504,55 +2504,56 @@
    "crouch_guard": null,
    "_note": "weapon styles keep their hand-keyed weapon guards",
    "idle": null,
-   "anim:jab": null,
-   "anim:cross": null,
-   "anim:hook": null,
-   "anim:roundhouse": null,
-   "anim:sweep": null
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:roundhouse": "mma_kick_1",
+   "anim:sweep": "leg_sweep_2",
+   "anim:frontkick": "mma_kick"
   },
   "iaido": {
    "guard": null,
    "crouch_guard": null,
    "_note": "weapon styles keep their hand-keyed weapon guards",
    "idle": null,
-   "anim:jab": null,
-   "anim:cross": null,
-   "anim:hook": null,
-   "anim:roundhouse": null,
-   "anim:sweep": null
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:roundhouse": "mma_kick_1",
+   "anim:sweep": "leg_sweep_2"
   },
   "dual_blade": {
    "guard": null,
    "crouch_guard": null,
    "_note": "weapon styles keep their hand-keyed weapon guards",
    "idle": null,
-   "anim:jab": null,
-   "anim:cross": null,
-   "anim:hook": null,
-   "anim:roundhouse": null,
-   "anim:sweep": null
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:roundhouse": "mma_kick_1",
+   "anim:sweep": "leg_sweep_2"
   },
   "staff": {
    "guard": null,
    "crouch_guard": null,
    "_note": "weapon styles keep their hand-keyed weapon guards",
    "idle": null,
-   "anim:jab": null,
-   "anim:cross": null,
-   "anim:hook": null,
-   "anim:roundhouse": null,
-   "anim:sweep": null
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:roundhouse": "mma_kick_1",
+   "anim:sweep": "leg_sweep_2"
   },
   "saber": {
    "guard": null,
    "crouch_guard": null,
    "_note": "weapon styles keep their hand-keyed weapon guards",
    "idle": null,
-   "anim:jab": null,
-   "anim:cross": null,
-   "anim:hook": null,
-   "anim:roundhouse": null,
-   "anim:sweep": null
+   "anim:jab": "punching_1",
+   "anim:cross": "hook_punch",
+   "anim:hook": "hook",
+   "anim:roundhouse": "mma_kick_1",
+   "anim:sweep": "leg_sweep_2"
   },
   "brawler": {
    "intro": [
@@ -2594,7 +2595,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "victory": [
     "warrior_idle"
@@ -2710,7 +2711,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "throw_takedown": "double_leg_takedown_attacker",
    "_form": {
@@ -2741,7 +2742,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "victory": [
     "warrior_idle"
@@ -2774,7 +2775,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "victory": [
     "warrior_idle"
@@ -2804,7 +2805,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "victory": "joyful_jump",
    "_stride": {
@@ -2829,7 +2830,7 @@
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "anim:frontkick": "side_kick",
+   "anim:frontkick": "mma_kick",
    "guard": "center_block_2",
    "victory": [
     "warrior_idle"
