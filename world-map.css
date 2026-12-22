@@ -1,0 +1,27 @@
+/* World Map (world-map.js) */
+.world-map-screen .cwm { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: minmax(0, 1fr) min(340px, 32vw); gap: 14px; box-sizing: border-box; padding: 72px 20px 20px; color: #f2ebe0; }
+.cwm-view { position: relative; overflow: auto; border: 1px solid rgba(233, 201, 138, .5); background: #050810; cursor: grab; scrollbar-width: thin; scrollbar-color: #6d5630 #050810; }
+.cwm-view:active { cursor: grabbing; }
+.cwm-sheet { --z: 1; position: relative; aspect-ratio: 3 / 2; width: calc(max(100%, (100vh - 94px) * 1.5) * var(--z)); }
+.cwm-sheet img, .cwm-sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; }
+.cwm-sheet polygon { fill: var(--c); fill-opacity: 0; stroke: var(--c); stroke-opacity: 0; stroke-width: 4; stroke-linejoin: round; cursor: pointer; outline: none; transition: fill-opacity .15s, stroke-opacity .15s; }
+.cwm-sheet polygon:hover, .cwm-sheet polygon:focus-visible { fill-opacity: .16; stroke-opacity: .7; }
+.cwm-sheet polygon.on { fill-opacity: .22; stroke-opacity: 1; }
+.cwm-sheet polygon.here:not(.on) { stroke-opacity: .85; stroke-dasharray: 12 9; }
+.cwm-panel { --c: #ffe3b0; overflow: auto; padding: 16px; border: 1px solid rgba(233, 201, 138, .5); background: rgba(10, 8, 14, .94); font: 15px/1.5 system-ui, sans-serif; }
+.cwm-panel h2 { margin: 0 0 8px; font: 700 24px/1.2 Cinzel, Georgia, serif; color: var(--c); text-wrap: balance; }
+.cwm-panel h3 { margin: 18px 0 8px; font: 700 15px Cinzel, Georgia, serif; color: #e9c98a; }
+.cwm-panel p { margin: 0 0 10px; } .cwm-here { color: var(--c); font-weight: 700; } .cwm-none { color: #b9ad9c; }
+.cwm-panel button { color: #f2ebe0; font: 600 14px/1.3 system-ui, sans-serif; cursor: pointer; }
+.cwm-back { margin: 0 0 12px; padding: 8px 12px; border: 1px solid rgba(233, 201, 138, .45); background: transparent; }
+.cwm-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; margin: 0 0 6px; padding: 8px 10px; border: 1px solid rgba(233, 201, 138, .28); background: #17101c; text-align: left; }
+.cwm-row b { color: var(--c); font-variant-numeric: tabular-nums; } .cwm-row span { flex: 1; } .cwm-row em { color: var(--c); font-style: normal; font-size: 13px; }
+.cwm-stages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cwm-stages button { padding: 0; border: 1px solid rgba(233, 201, 138, .35); background: #17101c; text-align: left; } .cwm-stages img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; } .cwm-stages span { display: block; padding: 6px 8px; font-size: 13px; }
+.cwm-panel button:hover, .cwm-panel button:focus-visible { border-color: var(--c); outline: none; background-color: #2a1a30; }
+.cwm-tools { position: absolute; left: 34px; bottom: 34px; display: flex; gap: 8px; } .cwm-tools button { width: 44px; height: 44px; border: 1px solid rgba(233, 201, 138, .6); background: rgba(10, 8, 14, .9); color: #ffe3b0; font: 700 22px/1 system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 760px) and (orientation: portrait) {
+  .world-map-screen .cwm { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46vh minmax(0, 1fr); gap: 10px; padding: 72px 10px 10px; }
+  .cwm-sheet { width: calc(max(100%, 46vh * 1.5) * var(--z)); } .cwm-tools { left: 20px; bottom: auto; top: calc(72px + 46vh - 54px); }
+}
+@media (max-height: 500px) { .world-map-screen .cwm { padding: 56px 10px 10px; gap: 8px; } .cwm-sheet { width: calc(max(100%, (100vh - 68px) * 1.5) * var(--z)); } }

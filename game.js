@@ -2344,30 +2344,14 @@
     document.getElementById('stageGallery').innerHTML = stageOptions.map(stage => `<div class="stage-card" style="background-image:url('${assets[stage.id]}')"><span>${stage.name}</span></div>`).join('');
   }
 
+  // v1.37.0 Aaron's world map (world-map.js): regions with their missions and stages
   function renderWorldMap() {
-    const grid = document.getElementById('worldMapRegions');
-    if (!grid) return;
-    const featuredIds = ['dojo', 'forest', 'terraPlaza', 'academy', 'southernRidge', 'experimentLab', 'darkEsplanade', 'village'];
-    const featured = featuredIds.map(id => stageOptions.find(stage => stage.id === id)).filter(Boolean);
-    grid.innerHTML = featured.map(stage => `
-      <button type="button" class="world-region-card ${stage.id === state.battle.stage ? 'active' : ''}" data-world-stage="${stage.id}">
-        <img src="${assets[stage.id]}" alt="${stage.name}" loading="lazy">
-        <span>${stage.tag}</span>
-        <strong>${stage.name}</strong>
-        <em>${stage.desc}</em>
-      </button>
-    `).join('');
-    grid.querySelectorAll('[data-world-stage]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const stageId = btn.dataset.worldStage;
-        const stage = stageOptions.find(s => s.id === stageId);
-        if (!stage) return;
-        setStageByIndex(getStageIndex(stageId));
-        grid.querySelectorAll('.world-region-card').forEach(card => card.classList.toggle('active', card === btn));
-        const readout = document.getElementById('worldMapReadout');
-        if (readout) readout.textContent = `${t('selected')}: ${stage.name} — ${stage.desc}`;
-        playMenuTone('move');
-      });
+    const host = document.getElementById('worldMapHost'); if (!host || !window.CWWorldMap) return;
+    window.CWWorldMap.render(host, {
+      missions: missions.filter(m => m.fight).map(m => ({ index: m.index, title: m.title, chapter: story[m.index] && story[m.index].chapter })), stages: stageOptions, img: id => assets[id], tone: playMenuTone,
+      here: state.storyIndex > 0 && story[state.storyIndex] ? story[state.storyIndex].chapter : '',
+      playMission: i => { playMenuTone('confirm'); state.storyPlayer = null; openStory(i); },
+      fightAt: id => { setStageByIndex(getStageIndex(id)); playMenuTone('confirm'); document.querySelector('#mainScreen [data-action="pvp"], [data-action="pvp"]').click(); }
     });
   }
 

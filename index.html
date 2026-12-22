@@ -6,6 +6,7 @@
   <title>Calamity War — v1.36.0</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="stage-select-v062.css" />
+  <link rel="stylesheet" href="world-map.css" />
   <link rel="stylesheet" href="patches/splash_screen/emma_woods_splash.css" />
   <link rel="stylesheet" href="engine3d/fight3d.css" />
   <link rel="stylesheet" href="menus-v070.css" />
@@ -72,22 +73,7 @@
       <div class="shade stronger"></div>
       <button class="back-btn" data-action="back">← Main Menu</button>
       <button class="settings-shortcut" data-action="options">⚙ Settings</button>
-      <section class="world-map-wrap">
-        <div class="kicker" id="worldMapKicker">STORY ROUTE</div>
-        <h1 id="worldMapTitle">World Map</h1>
-        <p id="worldMapCopy" class="world-map-copy">Choose a region to preview Calamity War locations. This is the story world hub placeholder and will later connect to missions, routes, and unlocked areas.</p>
-        <div class="world-map-layout">
-          <div class="world-map-orb" aria-hidden="true">
-            <div class="world-map-ring"></div>
-            <div class="world-map-core">CW</div>
-            <div class="world-map-pin pin-red"></div>
-            <div class="world-map-pin pin-blue"></div>
-            <div class="world-map-pin pin-gold"></div>
-          </div>
-          <div id="worldMapRegions" class="world-map-regions"></div>
-        </div>
-        <div id="worldMapReadout" class="world-map-readout">Select a region. The chosen region will be remembered as the current stage preview.</div>
-      </section>
+      <section class="cwm" id="worldMapHost" aria-label="World Map"></section>
     </div>
 
 
@@ -708,6 +694,7 @@
   <script src="menus-v073.js?v=1334"></script>
   <script src="boards.js"></script>
   <script src="touch-controls.js"></script>
+  <script src="world-map.js"></script>
   <script src="game.js"></script>
   <script src="vendor/peerjs.min.js"></script>
   <script type="module" src="engine3d/fight3d.js"></script>
