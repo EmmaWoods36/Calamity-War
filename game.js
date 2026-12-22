@@ -2457,6 +2457,8 @@
       { key: 'gameplay', label: 'GAMEPLAY', ico: '⚔', groups: [
         ['ROUNDS', [['block', '.round-time-setting', 'Round Time'], ['block', '.health-layer-setting', 'Health Bars']]],
         ['MATCH', [['select', 'handicapSelect', 'Handicap'], ['select', 'languageSelect', 'Language']]] ] },
+      { key: 'controls', label: 'CONTROLS', ico: '⌨', groups: [
+        ['KEYBOARD', [['block', '.fight-keys-setting', 'Fights'], ['block', '.dance-keys-setting', 'Dance Battle']]] ] },
       { key: 'audio', label: 'AUDIO', ico: '🔊', groups: [
         ['VOLUME', [['range', 'gameVolumeSlider', 'Game Volume', 'gameVolumeReadout']]],
         ['SOUND', [['toggle', 'toggleMenuMute', 'Mute Menu Sounds'], ['toggle', 'toggleAnnouncerVoice', 'Announcer Voice']]] ] },
@@ -4298,6 +4300,9 @@
   document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
   document.getElementById('danceBack')?.addEventListener('click', () => showScreen('main'));
   document.getElementById('danceSetupBack')?.addEventListener('click', () => showDanceHub());
+  document.getElementById('openFightKeys')?.addEventListener('click', () => { playMenuTone('confirm'); import('./engine3d/fightKeys.js').then(m => m.open()).catch(err => console.error('[fight keys]', err)); });
+  document.querySelectorAll('[data-dance-keys]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm');
+    import('./engine3d/dance/rhythmOptions.js').then(m => m.openRhythmOptions(document.getElementById('optionsScreen'), { players: +b.dataset.danceKeys })).catch(err => console.error('[rhythm options]', err)); }));
   document.getElementById('danceKeys')?.addEventListener('click', () => { playMenuTone('confirm');   // Aiden: change your keys and scroll speed
     import('./engine3d/dance/rhythmOptions.js').then(m => { if (state.screen === 'dance' && dz.mode === 'rhythm') m.openRhythmOptions(document.getElementById('danceScreen'), { players: dz.n }); }).catch(err => console.error('[rhythm options]', err)); });
   document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });
@@ -5420,12 +5425,7 @@
     const names = {}, specialNames = {};
     // v1.16 the training dummy fights under its chosen name (KEKKUSHIN / TRAINING DUMMY NINJA / STATIONARY DUMMY)
     [...o.p1Ids, ...o.p2Ids].forEach(id => { const c = characters[id]; if (c) { names[id] = isTrainingDummyId(id) ? trainingDummyDisplayName() : c.name; specialNames[id] = c.special; } });
-    const p2Human = o.isPvPLocal || (o.isPvPAI && o.pvpCpuSide === 'p1');
-    const help = o.isTraining
-      ? `TRAINING · Dummy: ${trainingDummyBehaviorLabel()} · R reset · Esc pause / move list`
-      : p2Human
-        ? 'P1: WASD · J K L · Q/E team · U throw · I ultimate · O charge · Z/X sidestep  |  P2: Arrows · 1 2 3 · 0 team · 4-9 extras  |  Esc pause'
-        : 'A/D move · W jump (again in air: glide) · S duck · Space guard · J punch · K kick · L KANI · U throw · I ultimate · O charge (+J shot, +K blast) · Z/X sidestep · Guard+dir roll · Guard+W teleport · Guard+K deflect · Q/E team · Esc pause';
+    const help = () => window.CWFightKeys ? window.CWFightKeys.helpText(o.isTraining ? { training: true, dummy: trainingDummyBehaviorLabel() } : {}) : '';   // follows the player's own keys (engine3d/fightKeys.js)
     state.fight = null;
     state.fight3d = { mode: o.fightMode };
     if (!o.isStory && !o.isTournament) state.lastMatchTeams = { p1: o.p1Ids.slice(), p2: o.p2Ids.slice() };

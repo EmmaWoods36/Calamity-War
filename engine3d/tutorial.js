@@ -4,17 +4,18 @@
 // before that, so nobody loses (or wins) the first fight by accident halfway through a lesson.
 // Used by fight3d.js when cfg.tutorial is set: createTutorial(ctx) once, then tut.step(dt, input, events) every sim step.
 
+import { label } from './fightKeys.js';
 const LESSONS = [
-  { id: 'move',    title: 'Move',            how: 'Walk toward and away from the Kekkushin.', keys: 'A / D', pad: 'Left stick', hold: .6, test: i => i.fwd || i.back },
-  { id: 'jump',    title: 'Jump',            how: 'Jump. Press it again in the air to glide.', keys: 'W', pad: 'A', presses: 1, test: i => i.up },
-  { id: 'duck',    title: 'Duck',            how: 'Crouch under high attacks.', keys: 'S', pad: 'Stick down', hold: .4, test: i => i.down },
-  { id: 'side',    title: 'Sidestep',        how: 'Step around your opponent. The fight is 3D.', keys: 'Z / X', pad: 'Right stick up / down', presses: 2, test: i => i.side },
-  { id: 'light',   title: 'Punch',           how: 'Fast, short attacks. Land a few hits.', keys: 'J', pad: 'X', hits: 3, test: i => i.light },
-  { id: 'heavy',   title: 'Kick',            how: 'Slower and stronger. Land a couple.', keys: 'K', pad: 'Y', hits: 2, test: i => i.heavy },
-  { id: 'guard',   title: 'Guard',           how: 'The Kekkushin attacks now. Hold guard to block it.', keys: 'Space', pad: 'LB', blocks: 2, enemy: 'fight' },
-  { id: 'throw',   title: 'Throw',           how: 'Get up close and grab.', keys: 'U', pad: 'RB', presses: 1, test: i => i.throw },
-  { id: 'charge',  title: 'Charge Kani',     how: 'Hold to build your Kani meter.', keys: 'O (hold)', pad: 'LT (hold)', hold: 1.2, test: i => i.charge },
-  { id: 'special', title: 'Kani attack',     how: 'Spend Kani on your special.', keys: 'L', pad: 'B', presses: 1, test: i => i.special },
+  { id: 'move',    title: 'Move',            how: 'Walk toward and away from the Kekkushin.', keys: () => `${label('left')} / ${label('right')}`, pad: 'Left stick', hold: .6, test: i => i.fwd || i.back },
+  { id: 'jump',    title: 'Jump',            how: 'Jump. Press it again in the air to glide.', keys: () => label('up'), pad: 'A', presses: 1, test: i => i.up },
+  { id: 'duck',    title: 'Duck',            how: 'Crouch under high attacks.', keys: () => label('down'), pad: 'Stick down', hold: .4, test: i => i.down },
+  { id: 'side',    title: 'Sidestep',        how: 'Step around your opponent. The fight is 3D.', keys: () => `${label('sideIn')} / ${label('sideOut')}`, pad: 'Right stick up / down', presses: 2, test: i => i.side },
+  { id: 'light',   title: 'Punch',           how: 'Fast, short attacks. Land a few hits.', keys: () => label('light'), pad: 'X', hits: 3, test: i => i.light },
+  { id: 'heavy',   title: 'Kick',            how: 'Slower and stronger. Land a couple.', keys: () => label('heavy'), pad: 'Y', hits: 2, test: i => i.heavy },
+  { id: 'guard',   title: 'Guard',           how: 'The Kekkushin attacks now. Hold guard to block it.', keys: () => label('guard'), pad: 'LB', blocks: 2, enemy: 'fight' },
+  { id: 'throw',   title: 'Throw',           how: 'Get up close and grab.', keys: () => label('throw'), pad: 'RB', presses: 1, test: i => i.throw },
+  { id: 'charge',  title: 'Charge Kani',     how: 'Hold to build your Kani meter.', keys: () => label('charge') + ' (hold)', pad: 'LT (hold)', hold: 1.2, test: i => i.charge },
+  { id: 'special', title: 'Kani attack',     how: 'Spend Kani on your special.', keys: () => label('special'), pad: 'B', presses: 1, test: i => i.special },
   { id: 'fight',   title: 'Finish it',       how: 'Lessons done. Defeat the Kekkushin.', keys: '', pad: '', final: true, enemy: 'fight' },
 ];
 
@@ -45,11 +46,12 @@ export function createTutorial(ctx) {
     const L = LESSONS[n];
     $('.k').textContent = L.final ? 'Mission 00 · Final lesson' : `Mission 00 · Lesson ${n + 1} of ${LESSONS.length - 1}`;
     $('h3').textContent = L.title; $('p').textContent = L.how;
-    $('.b').innerHTML = L.keys ? `<kbd>${L.keys}</kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : '';
+    hint();
     $('.bar').style.display = L.final ? 'none' : '';
     if (brain) brain.mode = L.enemy || 'idle';
     if (L.final) setTimeout(() => { if (n === LESSONS.length - 1) el.style.opacity = '0'; }, 3500);
   }
+  function hint() { const L = LESSONS[n]; $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
   function progress() {
     const L = LESSONS[n];
     if (L.hold) return held / L.hold;
@@ -88,6 +90,7 @@ export function createTutorial(ctx) {
       if ((L.hold && held >= L.hold) || (L.presses && count >= L.presses) || (L.blocks && count >= L.blocks) ||
           (L.hits && (count >= L.hits || pressed >= L.hits * 3))) done();
     },
+    refresh: hint,
     dispose() { el.remove(); }
   };
 }

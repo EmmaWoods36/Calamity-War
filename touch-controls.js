@@ -30,7 +30,7 @@
     sport: [['J', 'j', 'ACTION'], ['K', 'k', 'SKILL'], ['⇧', 'Shift', 'SPRINT'], ['Q', 'q', 'SWITCH'], ['E', 'e', 'POWER'], ['R', 'r', 'TRANSFORM']]   // v1.16 SWITCH: soccer's change-player (unused elsewhere)
   };
   let root = null, mode = null, held = new Set();
-  const key = (type, k) => { const ev = new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }); window.dispatchEvent(ev); };
+  const key = (type, k) => { const ev = new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }); ev.cwTouch = true; window.dispatchEvent(ev); };   // cwTouch: the buttons keep working when the player changes their keyboard keys
   const down = k => { if (held.has(k)) return; held.add(k); key('keydown', k); };
   const up = k => { if (!held.has(k)) return; held.delete(k); key('keyup', k); };
   function releaseAll() { [...held].forEach(up); }

@@ -194,7 +194,7 @@ function launch(teams, stage, time) {
     roundSeconds: time || 0, bestOf3: true,
     stats: id => g.characters[id] || {}, names, specialNames,
     labels: localSide === 0 ? ['YOU', 'OPPONENT'] : ['OPPONENT', 'YOU'],
-    helpText: `ONLINE · You are ${localSide === 0 ? 'on the LEFT (Player 1)' : 'on the RIGHT (Player 2)'} · A/D W S · J K L · Q/E team · U I O · Z/X sidestep`,
+    helpText: () => `ONLINE · You are ${localSide === 0 ? 'on the LEFT (Player 1)' : 'on the RIGHT (Player 2)'} · ${window.CWFightKeys.helpText()}`,
     onResult: w => { S.lastResult = w === localSide ? 'Last match: YOU WON! 🏆' : 'Last match: you lost — run it back.'; setTimeout(endFight, 2400); },
     onExit: () => endFight()
   });

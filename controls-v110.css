@@ -45,3 +45,13 @@
 .cw-board-tabs button.on { background: rgba(132, 7, 14, .85); color: #fff; }
 .sports-scoreboards { display: block; margin: 1rem auto 0; min-height: 44px; padding: 0 1.4rem; border: 1px solid rgba(218, 184, 104, .6); background: rgba(0, 0, 0, .55); color: #f2d48a; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
 body.cw-touch-on .cwb-help, body.cw-touch-on .cw3d-help { display: none !important; }
+
+/* Fight controls panel (engine3d/fightKeys.js); shares the Dance Battle panel's look (rhythm-v128.css) */
+.cwo-panel.cwo-fixed { position: fixed; z-index: 100000; } #optionsScreen > .cwo-panel { position: fixed; z-index: 100000; }
+.cwo-card.wide { width: min(760px, 100%); }
+.cwo-acts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
+.cwo-act { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; border: 1px solid rgba(233, 201, 138, .35); background: #17101c; color: #e8dcc6; font: 14px system-ui, sans-serif; text-align: left; cursor: pointer; }
+.cwo-act b { font: 800 14px system-ui, sans-serif; color: #ffd56a; white-space: nowrap; } .cwo-act.wait { background: #4a1230; border-color: #ff6ac8; }
+.fight-keys-setting button, .dance-keys-setting button { padding: 9px 16px; border: 1px solid rgba(233, 201, 138, .5); background: rgba(10, 8, 12, .85); color: #f2ebe0; font: 700 14px Cinzel, Georgia, serif; cursor: pointer; }
+.cw3d-help { max-width: 96vw; }
+@media (max-width: 480px) { .cwo-acts-grid { grid-template-columns: 1fr 1fr; } .cwo-act { flex-direction: column; align-items: flex-start; gap: 2px; } }

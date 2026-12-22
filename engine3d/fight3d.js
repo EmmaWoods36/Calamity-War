@@ -58,6 +58,7 @@ import { POSES, JOINTS, sampleAnim, walkPose, sidePose, applyPose, lerpPose } fr
 import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
 import { Sim, FPS, blankInput } from './sim.js';
+import * as FK from './fightKeys.js';
 import { Brain } from './ai.js';
 import { perfTier, setPerfTier, pinPerfTier, fxFor, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, gpuName, TIERS } from './perf.js';
 
@@ -68,17 +69,22 @@ const _e = new THREE.Vector3();   // v1.16 intro head lookup
 // ---------------------------------------------------------------------------
 // Input
 // ---------------------------------------------------------------------------
-const KEYMAPS = [
-  // Original foundation kept: A/D move, W jump, S guard/crouch, J/K/L attacks, Q/E team switch.
-  { left: ['a'], right: ['d'], up: ['w'], down: ['s'], light: ['j'], heavy: ['k'], special: ['l'], throw: ['u'], ult: ['i'], charge: ['o'], guard: [' ', 'shift'], sideIn: ['z'], sideOut: ['x'], tagPrev: ['q'], tag: ['e', 'f'] },
-  // Player 2: arrows, 1/2/3 attacks, 0 team switch (original), extras on 4–9.
-  { left: ['arrowleft'], right: ['arrowright'], up: ['arrowup'], down: ['arrowdown'], light: ['1'], heavy: ['2'], special: ['3'], guard: ['4'], throw: ['5'], ult: ['6'], charge: ['9'], sideIn: ['7'], sideOut: ['8'], tagPrev: [], tag: ['0'] }
-];
-const keys = new Set(), tapped = new Set();   // v1.29.0 tapped: pressed since the last game step, so a quick tap between two slow frames still counts
-function onKeyDown(e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (!e.repeat && ctx && ctx.tfScene && ['j', 'k', '1', '2', 'enter'].includes(k)) tfSceneSkip(); if (!e.repeat && ctx && !ctx.net && ['j', 'k', 'l', 'enter', ' ', 'u', 'i'].includes(k) && ctx.sim.skipIntro()) ctx.hud.subtitle('', ''); keys.add(k); if (!e.repeat) tapped.add(k); if (running && [' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault(); }
-function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
-function readKeys(map) {
-  const r = {}; for (const a in map) r[a] = map[a].some(k => keys.has(k) || tapped.has(k)) ? 1 : 0; return r;
+// The keys themselves live in fightKeys.js (layouts and custom keys). Touch buttons are marked (cwTouch) and always mean the original keys.
+const keys = new Set(), tapped = new Set(), heldBy = new Map();   // v1.29.0 tapped: pressed since the last game step, so a quick tap between two slow frames still counts
+function onKeyDown(e) {
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const k = FK.token(e), id = e.cwTouch ? 'touch:' + k : k, acts = e.cwTouch ? ['light', 'heavy', 'special', 'throw', 'ult', 'guard'].filter(a => FK.touchMap[a].includes(k)) : null;
+  const is = list => k === 'enter' || (acts ? acts.some(a => list.includes(a)) : FK.isAction(k, list));
+  if (!e.repeat && ctx && ctx.tfScene && is(['light', 'heavy'])) tfSceneSkip();
+  if (!e.repeat && ctx && !ctx.net && is(['light', 'heavy', 'special', 'throw', 'ult', 'guard']) && ctx.sim.skipIntro()) ctx.hud.subtitle('', '');
+  heldBy.set(e.cwTouch ? id : e.code || k, id); keys.add(id); if (!e.repeat) tapped.add(id);
+  if (running && !e.ctrlKey && !e.metaKey && !e.altKey && (k === 'tab' || k === ' ' || k.startsWith('arrow') || (FK.isBound(k) && !ctx?.paused))) e.preventDefault();
+}
+// released by the physical key: letting go of Shift first can change a key's name while it is still down
+function onKeyUp(e) { const c = e.cwTouch ? 'touch:' + FK.token(e) : e.code || FK.token(e), id = heldBy.get(c); heldBy.delete(c); keys.delete(id ?? FK.token(e)); }
+function readKeys(side) {
+  const r = {}, map = FK.maps()[side], down = k => keys.has(k) || tapped.has(k);
+  for (const [a] of FK.ACTIONS) r[a] = map[a].some(down) || (side === 0 && FK.touchMap[a].some(k => down('touch:' + k))) ? 1 : 0; return r;
 }
 function readPad(idx) {
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
@@ -167,7 +173,7 @@ class HUD {
     this.flash = el('div', 'cw3d-flash', this.root);
     this.vignette = el('div', 'cw3d-vignette', this.root);
     this.speed = el('div', 'cw3d-speedlines', this.root);
-    this.help = el('div', 'cw3d-help', this.root, cfg.helpText || '');
+    this.help = el('div', 'cw3d-help', this.root, typeof cfg.helpText === 'function' ? cfg.helpText() : cfg.helpText || '');
     this.netLine = el('div', 'cw3d-net', this.root);
     this.pause = el('div', 'cw3d-pause hidden', this.root);
     this.annT = 0;
@@ -218,7 +224,7 @@ class HUD {
       { const nx = f.tfNext, tn = f.kit?.supers?.transform, tm = tn && f.moves[tn];   // nx: next stage (Rai has two)
         const human = !(this.cfg.ai && this.cfg.ai[s]);
         const ready = human && tm && nx && f.ki >= (tm.cost || 50) && this.sim.phase === 'fight' && !(f.db && f.db.suppress > 0);
-        const keys = s === 0 ? (window.CWPad && window.CWPad.connected && window.CWPad.connected() ? '↓ + ULT' : '↓ + I') : '↓ + ULT';
+        const keys = s === 0 ? (window.CWPad && window.CWPad.connected && window.CWPad.connected() ? '↓ + ULT' : '↓ + ' + FK.label('ult')) : '↓ + ULT';
         const cur = f.transformT && f.tf ? f.tf.label : '';
         const key = ready ? keys + '|' + nx.label + '|' + cur : f.transformT ? 'on|' + cur : '';
         if (key !== h.xKey) { h.xKey = key;
@@ -257,7 +263,7 @@ class HUD {
             return t;
           });
           const human = s === 0 || !(ctx && ctx.brains && ctx.brains[1]);
-          if (human) { const k = el('div', 'cw3d-swap', h.team); k.textContent = s === 0 ? 'Q / E  SWITCH' : '0  SWITCH'; }
+          if (human) { const k = el('div', 'cw3d-swap', h.team); k.textContent = s === 0 ? `${FK.label('tagPrev')} / ${FK.label('tag')}  SWITCH` : `${FK.label('tag', FK.duo() ? 1 : 0)}  SWITCH`; }
         }
         sd.team.forEach((m, i) => {
           const t = h.teamEls[i], pct = Math.max(0, m.hp) / m.maxHp;
@@ -320,10 +326,10 @@ const STATUS_LABEL = { fear: 'FEAR', gaze: 'GAZE', corruption: 'CORRUPTION', pre
 function charMoveList(id, name) {
   const k = KITS[id]; if (!k) return '';
   const L = kitMoveList(id);
-  const row = ([inp, label, cost]) => `<tr><td>${inp}</td><td>${label}</td><td>${cost ? cost + ' KANI' : ''}</td></tr>`;
+  const row = ([inp, label, cost]) => `<tr><td>${FK.loc(inp)}</td><td>${label}</td><td>${cost ? cost + ' KANI' : ''}</td></tr>`;
   return `<h3>${name} — ${L.style}</h3><p class="cw3d-ident">${L.identity}${L.gauge ? ` · Gauge: <b>${L.gauge}</b>` : ''}</p>
-  <table><tr><th>Input</th><th>Special (L)</th><th></th></tr>${L.specials.map(row).join('')}</table>
-  <table><tr><th>Input</th><th>Super (I)</th><th>Cost</th></tr>${L.supers.map(row).join('')}</table>
+  <table><tr><th>Input</th><th>Special (${FK.loc('L')})</th><th></th></tr>${L.specials.map(row).join('')}</table>
+  <table><tr><th>Input</th><th>Super (${FK.loc('I')})</th><th>Cost</th></tr>${L.supers.map(row).join('')}</table>
   ${L.transformMoves && L.transformMoves.length ? `<table><tr><th>While transformed</th><th></th><th></th></tr>${L.transformMoves.map(row).join('')}</table>` : ''}
   ${L.normals && L.normals.length ? `<table><tr><th>Command normals</th><th></th><th></th></tr>${L.normals.map(row).join('')}</table>` : ''}`;
 }
@@ -334,23 +340,13 @@ function basicsList(id) {
   const rows = [['J', 'Jab'], ['J J J', 'Jab · right hook · left hook'], ['→ + J', n.fwdLight ? lab(n.fwdLight) : 'Right hook'], ['← + J', 'Headbutt'], ['↓ + J', 'Low jab'],
     ['K', 'Roundhouse kick'], ['← + K', 'Uppercut (launcher)'], ['→ + K', n.fwdHeavy ? lab(n.fwdHeavy) : 'Power strike'], ['↓ + K', 'Sweep'], ['U (or J+K)', 'Throw'],
     ['↓ ↘ → + J', '<b>KANI Blast</b> — fireball (25 KANI)'], ['hold O + K', '<b>KANI Blast</b> — fireball (25 KANI)'], ['hold O + J', 'KANI Shot — quick small shot (8 KANI)']];
-  return `<table><tr><th>Input</th><th>Basics (everyone)</th><th></th></tr>${rows.map(([i, l]) => `<tr><td>${i}</td><td>${l}</td><td></td></tr>`).join('')}</table>`;
+  return `<table><tr><th>Input</th><th>Basics (everyone)</th><th></th></tr>${rows.map(([i, l]) => `<tr><td>${FK.loc(i)}</td><td>${l}</td><td></td></tr>`).join('')}</table>`;
 }
-const MOVE_LIST = `
+const moveListHtml = () => `
 <h3>Controls</h3>
-<table>
-<tr><th></th><th>Player 1</th><th>Player 2 (local)</th><th>Gamepad</th></tr>
-<tr><td>Move / Jump / Crouch</td><td>A D / W / S</td><td>← → / ↑ / ↓</td><td>Stick / D-pad, A jump</td></tr>
-<tr><td>Light (punch / slash)</td><td>J</td><td>1</td><td>X / □</td></tr>
-<tr><td>Heavy (kick / strike)</td><td>K</td><td>2</td><td>Y / △</td></tr>
-<tr><td>KANI Special</td><td>L</td><td>3</td><td>B / ○</td></tr>
-<tr><td>Throw</td><td>U (or J+K)</td><td>5</td><td>RB / R1</td></tr>
-<tr><td>Ultimate (full KANI)</td><td>I</td><td>6</td><td>RT / R2</td></tr>
-<tr><td>Charge KANI (hold)</td><td>O</td><td>9</td><td>LT / L2</td></tr>
-<tr><td>Guard — hold back or S (crouch guard), or Space</td><td>Space / S</td><td>4 / ↓</td><td>LB / L1</td></tr>
-<tr><td>Sidestep in / out</td><td>Z / X</td><td>7 / 8</td><td>Right stick ↓ / ↑</td></tr>
-<tr><td>Team switch</td><td>Q / E</td><td>0</td><td>Back / Select</td></tr>
-</table>
+${FK.controlsTable()}
+${FK.loc(MOVES_HTML).replace('<b>W</b>', `<b>${FK.label('up')}</b>`)}`;
+const MOVES_HTML = `
 <h3>Moves</h3>
 <ul>
 <li><b>KANI Blast (fireball):</b> ↓ ↘ → + J, or hold O + K — every fighter has it (25 KANI)</li>
@@ -455,6 +451,7 @@ function start(cfg) {
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
   const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { f.outfitPal = (cfg.outfits && cfg.outfits[s] && cfg.outfits[s][i]) || +((/[?&]outfit=([\d,]+)/.exec(location.search) || [, ''])[1].split(',')[s] || 0); f.colorPal = palettes[s][i] || 0; const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
+  FK.setPlayers(!cfg.net && !cfg.ai?.[0] && !cfg.ai?.[1] ? 2 : 1); keys.clear(); tapped.clear(); heldBy.clear();
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
   // v1.33.4 (Aaron: Diastre the second time "even more relentless in attacking, better at defense"): a story boss can push its
   // brain past its difficulty level - more pressure and more blocks, quicker reactions
@@ -533,7 +530,7 @@ function start(cfg) {
   Promise.all([spriteManifest, meshIndexReady]).then(() => reportAssets(ctx));
   if (ctx.net) setupNet(ctx);
   window.addEventListener('keydown', onKeyDown); window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('keydown', onCtrlKey);
+  window.addEventListener('keydown', onCtrlKey); document.addEventListener('cwFightKeys', onKeysChanged);
   window.addEventListener('resize', onResize); onResize();
   running = true;
   // v1.04 arena gate: a dark cover (and a held sim) until the stage reports ready; no bare floor on a cold start
@@ -757,7 +754,7 @@ function stop() {
   if (!ctx) return;
   cancelAnimationFrame(ctx.raf);
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
-  window.removeEventListener('keydown', onCtrlKey); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
+  window.removeEventListener('keydown', onCtrlKey); document.removeEventListener('cwFightKeys', onKeysChanged); FK.closePanel(); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
   ctx.hud.destroy();
   if (ctx.tut) { ctx.tut.dispose(); ctx.tut = null; }
   // v1.28 perf (Aaron's lag): free every GPU buffer this match made. The old pass only freed some geometry; textures and
@@ -789,8 +786,12 @@ function onCtrlKey(e) {
   if (!ctx) return;
   const k = e.key.toLowerCase();
   if ((k === 'escape' || (k === 'p' && !e.shiftKey)) && !ctx.net && !ctx.ended) { e.preventDefault(); e.stopImmediatePropagation(); togglePause(); }
-  if (k === 'r' && ctx.cfg.training && !ctx.paused) { ctx.sim.resetPositions(); ctx.fx.clearAll(); }
+  if (k === 'r' && !FK.isBound('r') && ctx.cfg.training && !ctx.paused) { ctx.sim.resetPositions(); ctx.fx.clearAll(); }
   if (k === 'f1') { e.preventDefault(); ctx.hud.help.classList.toggle('on'); }
+}
+function onKeysChanged() {   // the hints on screen follow the player's keys straight away
+  if (!ctx) return; const H = ctx.hud; if (typeof ctx.cfg.helpText === 'function') H.help.innerHTML = ctx.cfg.helpText();
+  H.sides?.forEach(h => { h.xKey = null; h.teamEls = []; }); ctx.tut && ctx.tut.refresh && ctx.tut.refresh();
 }
 function togglePause(force) {
   ctx.paused = force !== undefined ? force : !ctx.paused; tapped.clear();
@@ -798,7 +799,7 @@ function togglePause(force) {
   p.classList.toggle('hidden', !ctx.paused);
   if (ctx.paused) {
     p.innerHTML = `<div class="cw3d-pause-panel"><div class="kicker">PAUSED</div><h2>Fight Paused</h2>
-      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button><button data-p="quit">Quit to Menu</button></div>
+      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button><button data-p="quit">Quit to Menu</button></div>
       <div class="cw3d-moves hidden"></div></div>`;
     // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
     // picker for any other character; your active fighter opens first
@@ -808,7 +809,7 @@ function togglePause(force) {
     const box = p.querySelector('.cw3d-moves');
     const show = id => {
       box.querySelectorAll('.cw3d-who button').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
-      box.querySelector('.cw3d-ml').innerHTML = charMoveList(id, nm(id)) + basicsList(id) + MOVE_LIST;
+      box.querySelector('.cw3d-ml').innerHTML = charMoveList(id, nm(id)) + basicsList(id) + moveListHtml();
     };
     box.innerHTML = `<div class="cw3d-who">${inMatch.map(x => `<button type="button" data-id="${x.id}" class="s${x.s}">${x.s ? 'P2' : 'P1'} · ${x.name}</button>`).join('')}
       <label>Any character <select>${['<option value="">—</option>', ...others.map(id => `<option value="${id}">${nm(id)}</option>`)].join('')}</select></label></div><div class="cw3d-ml"></div>`;
@@ -818,6 +819,7 @@ function togglePause(force) {
     p.querySelectorAll('button').forEach(b => b.onclick = () => {
       const a = b.dataset.p;
       if (a === 'resume') togglePause(false);
+      if (a === 'keys') FK.open({ onClose: () => { if (ctx && ctx.paused) { keys.clear(); heldBy.clear(); togglePause(true); } } });
       if (a === 'moves') p.querySelector('.cw3d-moves').classList.toggle('hidden');
       if (a === 'restart') { const cfg = ctx.cfg; start(cfg); }
       if (a === 'quit') { const cb = ctx.cfg.onExit; stop(); cb && cb(); }
@@ -982,13 +984,13 @@ function rawFor(s) {
   // Which device drives this side?
   const humans = [0, 1].filter(i => !ctx.brains[i] && !(ctx.net && i === ctx.net.remoteSide));
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean).length : 0;
-  if (ctx.net) return mergeRaw(readKeys(KEYMAPS[0]), readPad(0));
+  if (ctx.net) return mergeRaw(readKeys(0), readPad(0));
   if (humans.length === 2) {
-    if (s === 0) return mergeRaw(readKeys(KEYMAPS[0]), pads >= 2 ? readPad(0) : null);
-    return mergeRaw(readKeys(KEYMAPS[1]), pads >= 2 ? readPad(1) : readPad(0));
+    if (s === 0) return mergeRaw(readKeys(0), pads >= 2 ? readPad(0) : null);
+    return mergeRaw(readKeys(1), pads >= 2 ? readPad(1) : readPad(0));
   }
   // single human: both keymaps + first pad
-  return mergeRaw(mergeRaw(readKeys(KEYMAPS[0]), readKeys(KEYMAPS[1])), readPad(0));
+  return mergeRaw(mergeRaw(readKeys(0), readKeys(1)), readPad(0));
 }
 
 // v1.27.10 (Aaron: lag): the tier steps down when real frame rate stays low, and is remembered for the next match
