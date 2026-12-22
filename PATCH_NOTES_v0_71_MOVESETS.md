@@ -1,3 +1,13 @@
+# Calamity War v1.35.0 — Fight keys, Chart Maker, richer shading (Aiden's feedback)
+
+- **Fight keys:** Settings > Controls and the pause menu. Two one-player layouts or any key per move; separate keys for two
+  players on one keyboard. Hints, move list and Mission 00 follow the player's keys. Controllers and touch are unchanged.
+  The old 2D fight mode and Calamity Sports still use fixed keys. New file: `engine3d/fightKeys.js`.
+- **Chart Maker:** Dance Battle > Music > Chart this song. Tap along to make a chart per difficulty; songs without one keep the
+  automatic notes. New file: `engine3d/dance/charter.js` (its header says how to ship a chart to everyone).
+- **Fighter shading:** the fill light now follows the body's shape and surface detail is at full strength. To go back, set
+  `formK` to 0 and `detail` to .7 in FIGHTER_LOOK (`engine3d/mesh3d.js`).
+
 # Calamity War v1.34.0 — Dance Battle keys & scroll speed (Aiden's feedback)
 
 - **Keys & speed menu** in Dance Battle, on the Music step and in the pause menu: arrows, WASD, DFJK or any keys, saved

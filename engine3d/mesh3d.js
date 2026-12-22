@@ -255,7 +255,7 @@ function aim(b, child, d) {
 // v0.95 fighter look for rigged models: the painted 2.5D art had its own rim light and fill; real 3D materials under a
 // moonlit stage go nearly black. This adds the same treatment: a soft fill from the model's own colours (so dark
 // outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
-export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 }, formK: { value: 0 }, detail: .7 };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
+export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 }, formK: { value: 1 }, detail: 1 };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
 const _rimU = { value: FIGHTER_LOOK.rim };
 // v1.28 (Amber): alternate colours for the 3D fighters. The texture's hue turns by cwHue, except skin and skin-like
 // browns (hue ~5-50 degrees at moderate saturation) and anything near grey - so outfits, hair and trim take the new colour
