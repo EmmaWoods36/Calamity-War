@@ -405,6 +405,7 @@ function ensureRenderer(root) {
 }
 
 function start(cfg) {
+  FK.setPlayers(!cfg.net && !cfg.ai?.[0] && !cfg.ai?.[1] ? 2 : 1); keys.clear(); tapped.clear(); heldBy.clear();
   if (cfg.strings) setStrings(cfg.strings);
   stop();
   try { preloadTfScenes(cfg.teams || []); } catch (e) {}   // v1.20 transformation panels ready before they're needed
@@ -451,7 +452,6 @@ function start(cfg) {
   // Models
   const palettes = resolvePalettes(cfg.teams, cfg.palettes);
   const models = sim.sides.map((sd, s) => sd.team.map((f, i) => { f.outfitPal = (cfg.outfits && cfg.outfits[s] && cfg.outfits[s][i]) || +((/[?&]outfit=([\d,]+)/.exec(location.search) || [, ''])[1].split(',')[s] || 0); f.colorPal = palettes[s][i] || 0; const m = buildFighterModel(modelLookId(f.id, cfg.dummyType), palettes[s][i]); scene.add(m); m.visible = false; return m; }));
-  FK.setPlayers(!cfg.net && !cfg.ai?.[0] && !cfg.ai?.[1] ? 2 : 1); keys.clear(); tapped.clear(); heldBy.clear();
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
   // v1.33.4 (Aaron: Diastre the second time "even more relentless in attacking, better at defense"): a story boss can push its
   // brain past its difficulty level - more pressure and more blocks, quicker reactions
