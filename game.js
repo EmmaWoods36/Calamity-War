@@ -4504,7 +4504,7 @@
     if (state.screen === 'gameOver' && (key === 'arrowup' || key === 'w')) gameOverSelect(gameOverIndex() - 1);
     if (key === 'enter' && state.screen === 'gameOver') { const b = gameOverButtons()[gameOverIndex()]; if (b) b.click(); else retryStoryBattle(); }
     if ((key === ' ' || key === 'enter') && state.screen === 'story') continueStory();
-    if (key === 'escape' && state.screen !== 'basketball' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) { if (state.screen === 'dance') showCalamitySports(); else showScreen(state.screen === 'gallery' ? 'extras' : 'main'); }
+    if (key === 'escape' && state.screen !== 'basketball' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) { if (state.screen === 'dance') showCalamitySports(); else showScreen(state.screen === 'gallery' || state.screen === 'worldMap' ? 'extras' : 'main'); }
     // ===== Character Select keyboard navigation (v0.55) =====
     if (state.screen === 'select' && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown' || key === 'a' || key === 'd' || key === 'w' || key === 's' || key === 'enter')) {
       e.preventDefault();

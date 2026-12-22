@@ -5,7 +5,7 @@
 #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible { width: 315px !important; height: var(--row) !important; min-height: 0 !important; margin: 0 !important; flex: none !important; }
 @media (min-aspect-ratio: 5/4) {
   /* the art covers the screen: --h is its drawn height, and the buttons start just under the name */
-  #screen.main-menu { --h: max(100vh, 56.25vw); --top: calc((100vh - var(--h)) / 2 + var(--h) * .375); --s: 1; --row: min(46px, (94vh - var(--top)) / 9 / var(--s)); }
+  #screen.main-menu { --h: max(100vh, 56.25vw); --top: calc((100vh - var(--h)) / 2 + var(--h) * .375); --s: 1; --row: min(46px, (94vh - var(--top)) / 8 / var(--s)); }
   #screen.main-menu .main-buttons { top: var(--top) !important; left: 3.2vw !important; width: 400px !important; transform: scale(var(--s)); }
 }
 @media (min-aspect-ratio: 5/4) and (max-height: 600px) { #screen.main-menu { --s: .84; } }
@@ -17,7 +17,7 @@
   #screen.main-menu .shade, #screen.main-menu .press-start { display: none; }
   #screen.main-menu .main-buttons { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; top: auto !important; bottom: calc(14px + env(safe-area-inset-bottom)) !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: 560px !important; margin: 0 auto !important; }
   #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:hover, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible { display: flex !important; align-items: center; justify-content: center; width: 100% !important; height: 44px !important; padding: 0 6px !important; transform: none !important; border: 1px solid rgba(233, 201, 138, .55) !important; background: rgba(10, 6, 12, .9) !important; }
-  #screen.main-menu .main-buttons button[data-action="story"] { grid-column: 1 / -1; height: 50px !important; border-color: #e0423a !important; background: linear-gradient(180deg, #7a0f16, #35060b) !important; }
+  #screen.main-menu .main-buttons button[data-action="story"] { border-color: #e0423a !important; background: linear-gradient(180deg, #7a0f16, #35060b) !important; }
   #screen.main-menu .main-buttons button:active { background: #4a0d14 !important; }
   #screen.main-menu .menu-selector-frame { display: none !important; }
   #screen.main-menu .main-buttons .menu-label { position: static !important; flex: 1 1 auto; width: auto !important; max-width: none !important; justify-content: center !important; margin: 0 !important; padding: 0 !important; transform: none !important; font-size: 14px !important; letter-spacing: .06em !important; text-align: center !important; white-space: nowrap; }
