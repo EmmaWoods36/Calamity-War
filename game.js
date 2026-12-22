@@ -4298,6 +4298,8 @@
   document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
   document.getElementById('danceBack')?.addEventListener('click', () => showScreen('main'));
   document.getElementById('danceSetupBack')?.addEventListener('click', () => showDanceHub());
+  document.getElementById('danceKeys')?.addEventListener('click', () => { playMenuTone('confirm');   // Aiden: change your keys and scroll speed
+    import('./engine3d/dance/rhythmOptions.js').then(m => { if (state.screen === 'dance' && dz.mode === 'rhythm') m.openRhythmOptions(document.getElementById('danceScreen'), { players: dz.n }); }).catch(err => console.error('[rhythm options]', err)); });
   document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });
   document.querySelectorAll('#danceSetup .cwd-steps button').forEach(b => b.addEventListener('click', () => dzStep(+b.dataset.step)));
 

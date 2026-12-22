@@ -35,3 +35,22 @@
 .cwd-card { position: relative; }
 .cwd-clean { display: flex; gap: 8px; align-items: center; font: 14px system-ui, sans-serif; margin: 10px 0; }
 .cwd-rhythm-only { display: none; } .dance-screen.rhythm .cwd-rhythm-only { display: flex; } .dance-screen.rhythm .cwd-own { display: none; }
+
+/* Dance Battle: keys and scroll speed (engine3d/dance/rhythmOptions.js) */
+.cwo-open button, .cwo-presets button, .cwo-acts button { padding: 9px 14px; border: 1px solid rgba(233, 201, 138, .45); background: rgba(10, 8, 12, .85); color: #f2ebe0; font: 700 14px Cinzel, Georgia, serif; cursor: pointer; }
+.cwo-open { margin: 10px 0; }
+.cwo-panel { position: absolute; inset: 0; z-index: 12; display: flex; overflow: auto; padding: 16px; background: rgba(5, 3, 8, .82); color: #f2ebe0; }
+.cwo-card { margin: auto; width: min(560px, 100%); box-sizing: border-box; padding: 18px 20px; border: 1px solid rgba(233, 201, 138, .5); background: #0d0910; }
+.cwo-card h2 { margin: 0 0 12px; font: 700 26px Cinzel, Georgia, serif; color: #ffe3b0; text-align: center; }
+.cwo-card h3 { margin: 0 0 8px; font: 700 15px Cinzel, Georgia, serif; color: #ff8fd6; }
+.cwo-card section + section { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(233, 201, 138, .25); }
+.cwo-lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cwo-key { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border: 2px solid var(--lane); background: #17101c; color: #fff; cursor: pointer; }
+.cwo-key i { font: 700 22px/1 system-ui, sans-serif; color: var(--lane); } .cwo-key b { font: 800 16px/1.2 system-ui, sans-serif; white-space: nowrap; }
+.cwo-key.wait { background: #4a1230; }
+.cwo-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.cwo-presets button.on, .cwo-acts .primary { border-color: #ff6ac8; background: linear-gradient(180deg, #5b0f2f, #2a0718); }
+.cwo-panel button:focus-visible, .cwo-panel input:focus-visible { outline: 2px solid #ffd56a; outline-offset: 2px; }
+.cwo-speed { display: flex; align-items: center; gap: 12px; font: 700 14px system-ui, sans-serif; } .cwo-speed input { flex: 1; min-width: 0; accent-color: #ff6ac8; } .cwo-speed output { min-width: 40px; text-align: right; color: #ffd56a; }
+.cwo-note { min-height: 2.8em; margin: 12px 0; font: 14px/1.4 system-ui, sans-serif; color: #d8ccba; }
+.cwo-acts { display: flex; justify-content: flex-end; gap: 10px; } .cwo-acts button { min-width: 100px; }

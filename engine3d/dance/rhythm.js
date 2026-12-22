@@ -11,7 +11,7 @@
 //                 mute, onExit, onChange })                  1 or 2 players; diff = easy | normal | hard | expert
 //   stop(), debug(), debugAdvance(n, dt)
 //
-// Keys: 1 player - arrow keys or WASD. 2 players - P1 WASD, P2 arrow keys. Game pads: pad 1 -> P1, pad 2 -> P2 (d-pad, left stick or face buttons). Touch: the
+// Keys: 1 player - arrow keys or WASD. 2 players - P1 WASD, P2 arrow keys. Both can be changed, with the scroll speed, in rhythmOptions.js. Game pads: pad 1 -> P1, pad 2 -> P2 (d-pad, left stick or face buttons). Touch: the
 // four pads under each lane. Esc pauses.
 import * as THREE from 'three';
 import { meshIndexReady } from '../mesh3d.js';
@@ -24,11 +24,10 @@ import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sport
 import { applyClearance } from './clearance.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
+import { lanesFor, labelsFor, speedFor, keysText, openRhythmOptions, closeRhythmOptions } from './rhythmOptions.js';
 
 const LANES = ['left', 'down', 'up', 'right'], ARROW = ['←', '↓', '↑', '→'];
 const LANE_COL = ['#c86bff', '#3ab4ff', '#3cff9a', '#ff4f8a'];
-const KEYS1 = { arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3, a: 0, s: 1, w: 2, d: 3 };
-const KEYS2 = [{ a: 0, s: 1, w: 2, d: 3 }, { arrowleft: 0, arrowdown: 1, arrowup: 2, arrowright: 3 }];
 // timing windows (seconds, +-): Easy forgives, Expert does not
 const WIN = { easy: [.075, .13, .19], normal: [.055, .105, .15], hard: [.045, .085, .125], expert: [.035, .07, .1] };
 const SPEED = { easy: 300, normal: 400, hard: 520, expert: 680 };      // scroll px / s at 1080p height
@@ -36,8 +35,8 @@ const JUDGE = ['PERFECT', 'GREAT', 'GOOD'], JCOL = ['#ffe36a', '#6affb4', '#6ad0
 // Aaron's miss ladder
 const Q_AT = 3, BANG_AT = 7, FOLD_AT = 12, RESUME_HITS = 3;
 const STR = { listening: 'Listening to the song…', loading: 'LOADING {name}', ready: 'GET READY', go: 'GO!', miss: 'MISS', combo: 'COMBO',
-  paused: 'PAUSED', resume: 'Resume', restart: 'Restart', change: 'Change setup', exit: 'Exit', results: 'RESULTS', score: 'Score', acc: 'Accuracy',
-  maxCombo: 'Max combo', wins: '{name} WINS', draw: 'DRAW', fc: 'FULL COMBO', p: 'P{n}', keys1: 'Arrow keys, WASD or a controller · Esc pause', keys2: 'P1 WASD or pad 1 · P2 arrow keys or pad 2 · Esc pause',
+  paused: 'PAUSED', resume: 'Resume', restart: 'Restart', options: 'Keys & speed', change: 'Change setup', exit: 'Exit', results: 'RESULTS', score: 'Score', acc: 'Accuracy',
+  maxCombo: 'Max combo', wins: '{name} WINS', draw: 'DRAW', fc: 'FULL COMBO', p: 'P{n}',
   noSong: 'This song could not be loaded.', diff: { easy: 'EASY', normal: 'NORMAL', hard: 'HARD', expert: 'EXPERT' } };
 let S = STR;
 const fmt = (k, v = {}) => String(S[k] ?? STR[k] ?? k).replace(/\{(\w+)\}/g, (_, n) => v[n] ?? '');
@@ -77,10 +76,11 @@ export function start(root, opts = {}) {
   el('div', 'cwr-song', top, '♪ ' + (opts.song ? opts.song.title : '—') + (opts.song?.artist ? ' — ' + opts.song.artist : ''));
   const status = el('div', 'cwr-status', ui, fmt('loading', { name: players.map(p => p.id.toUpperCase()).join(' · ') }));
   const prog = el('div', 'cwr-prog', ui); const progBar = el('i', '', prog);
-  el('div', 'cwr-keys', ui, fmt(battle ? 'keys2' : 'keys1'));
+  const keysEl = el('div', 'cwr-keys', ui);
   P.forEach(p => { p.bubble = el('div', 'cwr-bubble', root); p.call = el('div', 'cwr-call cwr-call' + p.i, root); });
   ctx = { root, renderer, scene, camera, stage, overlay, g: overlay.getContext('2d'), ui, status, progBar, opts, P, battle, t: 0, last: performance.now(), raf: 0,
     phase: 'loading', ac: null, buf: null, src: null, t0: 0, songT: -9, A: null, manual: false, paused: false, endT: 0, lights: true, pads: [] };
+  ctx.keysEl = keysEl; readOptions();
   ctx.onKey = e => onKey(e, true); ctx.onKeyUp = e => onKey(e, false); ctx.onResize = () => resize();
   addEventListener('keydown', ctx.onKey, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
   overlay.addEventListener('pointerdown', onTouch); overlay.addEventListener('pointerup', onTouchUp); overlay.addEventListener('pointercancel', onTouchUp);
@@ -147,6 +147,7 @@ function begin() {
 }
 export function stop() {
   if (!ctx) return;
+  ctx.optsOpen = false; closeRhythmOptions();
   cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKey, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   try { ctx.src && ctx.src.stop(); } catch (e) {}
@@ -168,14 +169,22 @@ function resize() {
   c.overlay.width = Math.round(w * dpr); c.overlay.height = Math.round(h * dpr); c.W = w; c.H = h; c.dpr = dpr;
 }
 // ------------------------------------------------------------------ input
+function readOptions() {
+  const c = ctx; c.keymaps = lanesFor(c.battle); c.keysEl.textContent = keysText(c.battle);
+  c.P.forEach(p => { p.speed = speedFor(c.battle, p.i); p.labels = labelsFor(c.battle, p.i); p.held.fill(false); });
+}
+function options() {   // from the pause menu; the song stays paused underneath
+  const c = ctx; c.optsOpen = true;
+  openRhythmOptions(c.root, { players: c.P.length, onClose: () => { if (ctx !== c || !c.optsOpen) return; c.optsOpen = false; readOptions(); } });
+}
 function onKey(e, down) {
-  const c = ctx; if (!c) return;
+  const c = ctx; if (!c || c.optsOpen) return;
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
-  if (down && k === 'escape') { e.preventDefault(); if (c.phase === 'play') pause(!c.paused); else if (c.phase !== 'results') exit(); return; }
+  if (down && k === 'escape') { e.preventDefault(); e.stopImmediatePropagation();   // the menus' own Esc used to run too and throw the player out to the main menu
+    if (c.phase === 'play') pause(!c.paused); else if (c.phase !== 'results') exit(); return; }
   let p = null, lane;
-  if (!c.battle) { lane = KEYS1[k]; p = c.P[0]; }
-  else for (let i = 0; i < 2; i++) if (KEYS2[i][k] != null) { lane = KEYS2[i][k]; p = c.P[i]; }
+  c.keymaps.forEach((m, i) => { if (Object.hasOwn(m, k)) { lane = m[k]; p = c.P[i]; } });
   if (lane == null || !p) return;
   e.preventDefault(); if (e.repeat) return;
   press(p, lane, down);
@@ -246,7 +255,7 @@ function setMood(p, m) {
 }
 function pause(on) {
   const c = ctx; c.paused = on;
-  if (on) { c.ac && c.ac.suspend(); showMenu([['resume', () => pause(false)], ['restart', restart], ['change', change], ['exit', exit]], fmt('paused')); }
+  if (on) { c.ac && c.ac.suspend(); showMenu([['resume', () => pause(false)], ['options', options], ['restart', restart], ['change', change], ['exit', exit]], fmt('paused')); }
   else { c.ac && c.ac.resume(); hideMenu(); }
 }
 function showMenu(items, title, extra) {
@@ -383,13 +392,14 @@ function drawHighway() {
   if (c.phase === 'loading' || c.phase === 'error') return;
   const t = songTime(); c.pads = [];
   for (const p of c.P) {
-    const R = lanesRect(p), sp = SPEED[p.diff] * c.H / 1080, rec = R.top + R.lw * .55, s = R.lw * .82;
+    const R = lanesRect(p), sp = SPEED[p.diff] * p.speed * c.H / 1080, rec = R.top + R.lw * .55, s = R.lw * .82;
     g.fillStyle = 'rgba(6,4,12,.55)'; g.fillRect(R.x - 6, R.top - R.lw * .1, R.w + 12, R.bottom - R.top + R.lw * .2);
     // receptors
     for (let l = 0; l < 4; l++) {
       const cx = R.x + R.lw * (l + .5);
       drawArrow(g, cx, rec, s * (1 + p.flash[l] * .12), l, p.held[l] ? '#fff' : 'rgba(255,255,255,.55)', .9, true);
       if (p.flash[l] > 0) { g.globalAlpha = p.flash[l] * .5; g.fillStyle = LANE_COL[l]; g.beginPath(); g.arc(cx, rec, s * .62, 0, 7); g.fill(); g.globalAlpha = 1; }
+      if (p.labels) { const tx = p.labels[l]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${Math.round(s * (tx.length > 2 ? .2 : .34))}px system-ui, sans-serif`; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(tx, cx, rec); g.fillStyle = '#fff'; g.fillText(tx, cx, rec); g.textBaseline = 'alphabetic'; }
       c.pads.push({ p: p.i, lane: l, x: R.x + R.lw * l, y: rec - R.lw * .6, w: R.lw, h: R.bottom - rec + R.lw * .6 });
     }
     // arrows on their way up
