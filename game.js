@@ -1031,6 +1031,8 @@
     // Keep keyboard prompt buttons intact - don't overwrite their kbd elements
     document.querySelectorAll('.back-btn[data-action="stage-back"]').forEach(btn => btn.textContent = `← ${t('battleStage')}`);
     document.querySelectorAll('.back-btn[data-action="story"]').forEach(btn => btn.textContent = `← ${t('storySetup')}`);
+    document.querySelectorAll('.back-btn[data-action="extras"]').forEach(btn => btn.textContent = `← ${t('extras')}`);
+    setText('#danceBack', `← ${t('calamitySports')}`);
     document.querySelectorAll('.back-btn[data-action="gallery"]').forEach(btn => btn.textContent = `← ${t('gallery')}`);
 
     setText('.press-start', t('pressEnter'));
@@ -4148,7 +4150,9 @@
     const grid = document.querySelector('#calamitySportsScreen .sports-grid'); if (!grid) return;
     // v1.28 illustrated tiles (assets/menu-tiles); a sport without a picture keeps its icon
     const ART = { basketball: 1, tennis: 1, soccer: 1, kickball: 1 };
-    grid.innerHTML = SPORT_LIST.map(([k, icon, nm, copy]) => `<button class="sports-card${ART[k] ? ' cw-art' : ''}" data-sport="${k}" type="button"${ART[k] ? ` style="--art:url(./assets/menu-tiles/${k}.webp)"` : ''}><span class="sports-icon">${icon}</span><strong>${t(nm)}</strong><em>${t(copy)}</em></button>`).join('');
+    grid.innerHTML = SPORT_LIST.map(([k, icon, nm, copy]) => `<button class="sports-card${ART[k] ? ' cw-art' : ''}" data-sport="${k}" type="button"${ART[k] ? ` style="--art:url(./assets/menu-tiles/${k}.webp)"` : ''}><span class="sports-icon">${icon}</span><strong>${t(nm)}</strong><em>${t(copy)}</em></button>`).join('')
+      + `<button class="sports-card cw-art" data-dance type="button" style="--art:url(./assets/menu-tiles/freestyle.webp)"><span class="sports-icon">💃</span><strong>${t('danceStudio')}</strong><em>${t('dzFreestyle')} · ${t('dzRhythm')}</em></button>`;
+    grid.querySelector('[data-dance]').addEventListener('click', () => { playMenuTone('confirm'); showDanceHub(); });
     grid.querySelectorAll('[data-sport]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm'); openBasketball(b.dataset.sport); }));
   }
   function openBasketball(kind = 'basketball') {
@@ -4283,7 +4287,7 @@
   }
   document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'freestyle'; openDanceSetup(); });
   document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
-  document.getElementById('danceBack')?.addEventListener('click', () => showScreen('main'));
+  document.getElementById('danceBack')?.addEventListener('click', showCalamitySports);   // the Dance Studio lives inside Calamity Sports
   document.getElementById('danceSetupBack')?.addEventListener('click', () => showDanceHub());
   document.getElementById('openFightKeys')?.addEventListener('click', () => { playMenuTone('confirm'); import('./engine3d/fightKeys.js').then(m => m.open()).catch(err => console.error('[fight keys]', err)); });
   document.querySelectorAll('[data-dance-keys]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm');
@@ -4500,7 +4504,7 @@
     if (state.screen === 'gameOver' && (key === 'arrowup' || key === 'w')) gameOverSelect(gameOverIndex() - 1);
     if (key === 'enter' && state.screen === 'gameOver') { const b = gameOverButtons()[gameOverIndex()]; if (b) b.click(); else retryStoryBattle(); }
     if ((key === ' ' || key === 'enter') && state.screen === 'story') continueStory();
-    if (key === 'escape' && state.screen !== 'basketball' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) showScreen('main');
+    if (key === 'escape' && state.screen !== 'basketball' && !(state.screen === 'fight' && window.CW3D && window.CW3D.running)) { if (state.screen === 'dance') showCalamitySports(); else showScreen(state.screen === 'gallery' ? 'extras' : 'main'); }
     // ===== Character Select keyboard navigation (v0.55) =====
     if (state.screen === 'select' && (key === 'arrowleft' || key === 'arrowright' || key === 'arrowup' || key === 'arrowdown' || key === 'a' || key === 'd' || key === 'w' || key === 's' || key === 'enter')) {
       e.preventDefault();

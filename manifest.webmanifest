@@ -1,7 +1,7 @@
 {
   "name": "Calamity War: Genten",
   "short_name": "Calamity War",
-  "description": "Calamity War: Genten (原点), the 3D fighting game.",
+  "description": "Calamity War: Genten (原点), the 3D fighting game. Legacy Demands War.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

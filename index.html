@@ -40,9 +40,8 @@
       <header class="game-title">
         <div class="kicker">CALAMITY WAR V1.15 · 3D</div>
         <h1>CALAMITY WAR: GENTEN</h1>
-        <p>原点 · Origin</p>
+        <p>Legacy Demands War · 原点 · Origin</p>
       </header>
-      <img class="genten-tag" src="assets/genten_lockup.svg" alt="" />
       <nav class="main-buttons" aria-label="Main Menu">
         <button data-action="story" class="selected"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Story Mode</span></button>
         <button data-action="world-map"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">World Map</span></button>
@@ -51,8 +50,6 @@
         <button data-action="pvp"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Battle Mode</span></button>
         <button data-action="training"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Training Mode</span></button>
         <button data-action="calamity-sports"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Sports</span></button>
-        <button data-action="dance-studio"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Calamity Dance Studio</span></button>
-        <button data-action="gallery"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Gallery</span></button>
         <button data-action="extras"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Extras &amp; Credits</span></button>
         <button data-action="options"><span class="menu-selector-frame" aria-hidden="true"><span class="selector-left"></span><span class="selector-center"></span><span class="selector-right"></span></span><span class="menu-label">Settings</span></button>
       </nav>
@@ -84,8 +81,7 @@
       <div class="extras-wrap">
         <h1 data-i18n="extras">Extras &amp; Credits</h1>
         <div class="extras-tabs">
-          <button data-action="gallery">Character Gallery</button>
-          <button data-action="gallery-stages">Stage Gallery</button>
+          <button data-action="gallery">Gallery</button>
         </div>
         <div class="credits" id="creditsBody" tabindex="0" aria-label="Credits">
           <section><h2 data-i18n="crCore">Core Team</h2>
@@ -119,7 +115,7 @@
     <div id="danceScreen" class="screen dance-screen">
       <div id="danceRoot" class="cwd-stage"></div>
       <div id="danceHub" class="cwd-panel">
-        <button class="back-btn" id="danceBack" type="button" data-dz="backMain">← Main Menu</button>
+        <button class="back-btn" id="danceBack" type="button" >← Calamity Sports</button>
         <div class="kicker" data-dz="kicker">MINI GAMES</div>
         <h1 data-dz="title">Calamity Dance Studio</h1>
         <div class="cwd-modes">
@@ -432,7 +428,7 @@
     <div id="galleryScreen" class="screen gallery-screen gallery-hub-screen">
       <div class="bg bg-main"></div>
       <div class="shade stronger"></div>
-      <button class="back-btn" data-action="back">← Main Menu</button>
+      <button class="back-btn" data-action="extras">← Extras &amp; Credits</button>
       <section class="gallery-hub-wrap">
         <div class="kicker">GALLERY</div>
         <h1>Gallery</h1>

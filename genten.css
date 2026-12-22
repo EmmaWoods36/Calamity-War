@@ -1,16 +1,20 @@
-/* Calamity War: Genten (origin). The name is painted into assets/main_menu_genten.webp under the logo, so it lines up at any size. */
+/* Calamity War: Genten (origin). The name is painted into assets/main_menu_genten.webp under "Legacy Demands War", so it always lines up.
+   Rule for this menu (Amber): one column on the side, never over the characters. */
 #screen.main-menu .bg-main { background-image: url('./assets/main_menu_genten.webp') !important; }
-.genten-tag { display: none; }
+#screen.main-menu .main-buttons { display: flex !important; flex-direction: column; gap: 0 !important; transform-origin: 0 0; height: auto !important; max-height: none !important; bottom: auto !important; overflow: visible !important; }
+#screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible { width: 315px !important; height: var(--row) !important; min-height: 0 !important; margin: 0 !important; flex: none !important; }
 @media (min-aspect-ratio: 5/4) {
   /* the art covers the screen: --h is its drawn height, and the buttons start just under the name */
-  #screen.main-menu { --h: max(100vh, 56.25vw); --top: calc((100vh - var(--h)) / 2 + var(--h) * .315); --row: min(40px, (94vh - var(--top)) / 11); }
-  #screen.main-menu .main-buttons { top: var(--top) !important; gap: 0 !important; }
-  #screen.main-menu .main-buttons button { height: var(--row) !important; min-height: 0 !important; margin: 0 !important; }
+  #screen.main-menu { --h: max(100vh, 56.25vw); --top: calc((100vh - var(--h)) / 2 + var(--h) * .375); --s: 1; --row: min(46px, (94vh - var(--top)) / 9 / var(--s)); }
+  #screen.main-menu .main-buttons { top: var(--top) !important; left: 3.2vw !important; width: 400px !important; transform: scale(var(--s)); }
 }
-@media (max-aspect-ratio: 5/4) { .genten-tag { display: block; position: absolute; z-index: 6; left: 14px; top: 10px; height: 46px; } }
-@media (min-aspect-ratio: 5/4) and (max-height: 620px) {   /* a phone held sideways: two columns, so no button is squashed */
-  #screen.main-menu .main-buttons { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(6, var(--row)); align-items: center; column-gap: 7vw !important; left: 4vw !important; width: 86vw !important; }
-  #screen.main-menu { --row: min(44px, (92vh - var(--top)) / 6); }
-  #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:hover { width: 36vw !important; transform: none !important; }
-  #screen.main-menu .press-start, #screen.main-menu .main-hint, #screen.main-menu .main-foot { display: none; }
+@media (min-aspect-ratio: 5/4) and (max-height: 600px) { #screen.main-menu { --s: .84; } }
+@media (min-aspect-ratio: 5/4) and (max-height: 480px) { #screen.main-menu { --s: .68; } #screen.main-menu .main-buttons .menu-label { font-size: 18px !important; } #screen.main-menu .press-start { display: none; } }
+@media (max-aspect-ratio: 5/4) {
+  /* a phone held upright: the whole logo and Rai on top, buttons underneath */
+  #screen.main-menu { --art: min(84.4vw, 48vh); --y: 48px; --row: min(44px, (98vh - var(--y) - var(--art)) / 9); background: #050308; }
+  #screen.main-menu .bg-main { top: var(--y) !important; bottom: auto !important; height: var(--art) !important; background-size: auto 100% !important; background-position: 0 0 !important; background-repeat: no-repeat !important; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+  #screen.main-menu .main-buttons { top: calc(var(--y) + var(--art)) !important; left: 9vw !important; width: 80vw !important; }
+  #screen.main-menu .main-buttons button, #screen.main-menu .main-buttons button.selected, #screen.main-menu .main-buttons button:focus, #screen.main-menu .main-buttons button:focus-visible, #screen.main-menu .main-buttons button:hover { width: min(260px, 66vw) !important; }
+  #screen.main-menu .press-start { display: none; }
 }
