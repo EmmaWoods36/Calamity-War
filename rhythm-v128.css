@@ -54,3 +54,12 @@
 .cwo-speed { display: flex; align-items: center; gap: 12px; font: 700 14px system-ui, sans-serif; } .cwo-speed input { flex: 1; min-width: 0; accent-color: #ff6ac8; } .cwo-speed output { min-width: 40px; text-align: right; color: #ffd56a; }
 .cwo-note { min-height: 2.8em; margin: 12px 0; font: 14px/1.4 system-ui, sans-serif; color: #d8ccba; }
 .cwo-acts { display: flex; justify-content: flex-end; gap: 10px; } .cwo-acts button { min-width: 100px; }
+
+/* Chart Maker (engine3d/dance/charter.js) */
+.cwc { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)); background: #08050b; color: #f2ebe0; }
+.cwc-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .cwc-head b { font: 700 20px Cinzel, Georgia, serif; color: #ffe3b0; }
+.cwc-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.cwc button { min-height: 38px; padding: 7px 13px; border: 1px solid rgba(233, 201, 138, .45); background: #17101c; color: #f2ebe0; font: 700 14px system-ui, sans-serif; cursor: pointer; } .cwc button:disabled { opacity: .4; cursor: default; }
+.cwc button.on { border-color: #ff6ac8; background: #5b0f2f; } .cwc button.rec { border-color: #ff5a5a; } .cwc button:focus-visible { outline: 2px solid #ffd56a; outline-offset: 2px; }
+.cwc-hw { flex: 1; min-height: 160px; width: 100%; touch-action: none; } .cwc-seek { width: min(720px, 100%); margin: 0 auto; accent-color: #ff6ac8; }
+.cwc-note { margin: 0; text-align: center; font: 14px/1.4 system-ui, sans-serif; color: #d8ccba; }

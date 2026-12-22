@@ -24,6 +24,7 @@ import { makeAthlete, loadAthlete, updateGLB, el, stepSecondary } from '../sport
 import { applyClearance } from './clearance.js';
 import { danceListFor } from './studio.js';
 import { analyze, buildChart } from './beat.js';
+import { loadCharts } from './charter.js';
 import { lanesFor, labelsFor, speedFor, keysText, openRhythmOptions, closeRhythmOptions } from './rhythmOptions.js';
 
 const LANES = ['left', 'down', 'up', 'right'], ARROW = ['←', '↓', '↑', '→'];
@@ -110,7 +111,8 @@ export function start(root, opts = {}) {
     const mono = mixdown(ctx.buf);
     ctx.A = analyze(mono, ctx.buf.sampleRate, { bpm: opts.song.bpm, offset: opts.song.offset });
     const seed = [...(opts.song.title || 'song')].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7);
-    P.forEach(p => { p.chart = buildChart(ctx.A, p.diff, seed); p.chart.forEach(n => n.res = n.lanes.map(() => -1)); p.total = p.chart.reduce((s, n) => s + n.lanes.length, 0); });
+    const made = await loadCharts(opts.song); if (!ctx) return;   // hand-made charts (charter.js) win over the automatic one
+    P.forEach(p => { p.chart = made[p.diff] ? made[p.diff].filter(n => n.t < ctx.buf.duration).map(n => ({ t: n.t, lanes: n.lanes.slice() })) : buildChart(ctx.A, p.diff, seed); p.made = !!made[p.diff]; p.chart.forEach(n => n.res = n.lanes.map(() => -1)); p.total = p.chart.reduce((s, n) => s + n.lanes.length, 0); });
     ctx.endT = ctx.buf.duration;
     await idleP; await firstP; if (!ctx) return;
     P.forEach(p => { p.a.model.visible = true; });

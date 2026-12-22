@@ -1786,6 +1786,7 @@
     if (name === 'main' && state.storyDirty && !state._savePromptOpen && ['story', 'fight', 'gameOver', 'basketball', 'mission', 'storySetup'].includes(state.screen)) { askSaveBeforeMenu(); return; }
     document.body.classList.toggle('cw-show-build', name === 'main' || name === 'options');
     if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
+    if (name !== 'dance' && document.querySelector('.cwc')) import('./engine3d/dance/charter.js').then(m => m.closeCharter());
     if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
     clearReadyCountdown();
     if (name !== 'fight') hideMatchOverPopup();
@@ -4262,10 +4263,10 @@
     const drawSongs = () => {
       const list = (dz.songs || []).map((sg, i) => `<button type="button" data-i="${i}" class="${dz.song && dz.song.url === './assets/dance/' + sg.file ? 'on' : ''}">♪ ${sg.title}${sg.artist ? ' — ' + sg.artist : ''}</button>`).join('');
       songs.innerHTML = (rh ? '' : `<button type="button" data-i="-1" class="${dz.song ? '' : 'on'}">${t('dzNoMusic')}</button>`) + `${list}${(dz.songs || []).length ? '' : `<p>${t('dzSongsSoon')}</p>`}${dz.own && !rh ? `<button type="button" data-i="own" class="${dz.song === dz.own ? 'on' : ''}">♪ ${dz.own.title}</button>` : ''}`;
-      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i, sg = dz.songs && dz.songs[+i]; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset }; drawSongs(); dzSummary(); });
+      songs.querySelectorAll('button').forEach(b => b.onclick = () => { const i = b.dataset.i, sg = dz.songs && dz.songs[+i]; dz.song = i === '-1' ? null : i === 'own' ? dz.own : { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset, file: sg.file, chart: sg.chart }; drawSongs(); dzSummary(); });
     };
     if (rh && dz.song && (dz.song === dz.own || !dz.song.url.startsWith('./assets/dance/'))) dz.song = null;   // rhythm plays Aaron's music only
-    const autoSong = () => { if (rh && !dz.song && dz.songs && dz.songs.length) { const sg = dz.songs[0]; dz.song = { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset }; } };
+    const autoSong = () => { if (rh && !dz.song && dz.songs && dz.songs.length) { const sg = dz.songs[0]; dz.song = { title: sg.title, artist: sg.artist, url: './assets/dance/' + sg.file, bpm: sg.bpm, offset: sg.offset, file: sg.file, chart: sg.chart }; } };
     if (!dz.songs) fetch('./assets/dance/songs.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : { songs: [] }).catch(() => ({ songs: [] })).then(j => { dz.songs = (j.songs || []).filter(x => x && x.file && x.title); autoSong(); drawSongs(); dzSummary(); });
     autoSong();
     drawSongs();
@@ -4303,6 +4304,8 @@
   document.getElementById('openFightKeys')?.addEventListener('click', () => { playMenuTone('confirm'); import('./engine3d/fightKeys.js').then(m => m.open()).catch(err => console.error('[fight keys]', err)); });
   document.querySelectorAll('[data-dance-keys]').forEach(b => b.addEventListener('click', () => { playMenuTone('confirm');
     import('./engine3d/dance/rhythmOptions.js').then(m => m.openRhythmOptions(document.getElementById('optionsScreen'), { players: +b.dataset.danceKeys })).catch(err => console.error('[rhythm options]', err)); }));
+  document.getElementById('danceChart')?.addEventListener('click', () => { if (!dz.song || !dz.song.file) return; playMenuTone('confirm');   // Aiden: chart the notes to the vocals
+    import('./engine3d/dance/charter.js').then(m => { if (state.screen !== 'dance') return; stopMusic(); m.openCharter(document.getElementById('danceScreen'), { song: dz.song, volume: state.settings.mute ? .15 : state.settings.volume ?? .7 }); }).catch(err => console.error('[charter]', err)); });
   document.getElementById('danceKeys')?.addEventListener('click', () => { playMenuTone('confirm');   // Aiden: change your keys and scroll speed
     import('./engine3d/dance/rhythmOptions.js').then(m => { if (state.screen === 'dance' && dz.mode === 'rhythm') m.openRhythmOptions(document.getElementById('danceScreen'), { players: dz.n }); }).catch(err => console.error('[rhythm options]', err)); });
   document.getElementById('danceStart')?.addEventListener('click', () => { playMenuTone('confirm'); startDance(); });
