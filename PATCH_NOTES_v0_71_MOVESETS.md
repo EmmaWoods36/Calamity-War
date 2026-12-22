@@ -1,3 +1,10 @@
+# Calamity War v1.37.0 — Aaron's World Map
+
+- The World Map menu is now Aaron's map. Tap a region for his description, its story missions and its fight stages; both start
+  from the map. Drag and zoom, and a phone layout. Replaces the placeholder screen.
+- New files: `world-map.js` (regions, missions and stages are one table at the top), `world-map.css`, `assets/world_map.webp`.
+- Waiting on Aaron: the numbered gates (two are #2), where the Aries Kingdom sits, Lem City, Neo City, Akila's village.
+
 # Calamity War v1.36.0 — Online rooms and invite links that hold up (Aaron's feedback)
 
 - Invite links open the lobby, not the opening video. "Send invite" opens the phone's share sheet.
