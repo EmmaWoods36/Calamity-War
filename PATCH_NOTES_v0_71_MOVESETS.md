@@ -1,3 +1,10 @@
+# Calamity War: Genten v1.38.0 — New name and main menu
+
+- The game is now **Calamity War: Genten** (原点, origin). The name sits under "Legacy Demands War", which the buttons used to hide.
+- The main menu is eight buttons. Gallery and World Map are inside Extras & Credits; Calamity Dance Studio is inside Calamity Sports.
+- One side column on computers and sideways phones, so the cast is never covered. Upright phones have their own art and layout.
+- New files: `genten.css`, `assets/main_menu_genten.webp`, `assets/main_menu_genten_upright.webp`, `assets/genten_lockup.svg`.
+
 # Calamity War v1.37.0 — Aaron's World Map
 
 - The World Map menu is now Aaron's map. Tap a region for his description, its story missions and its fight stages; both start
