@@ -25,7 +25,7 @@
   };
 
   const assets = {
-    main: './assets/main_menu_shell.png',
+    main: './assets/main_menu_genten.webp',
     select: './assets/character_select.jpg',
     select1v1Template: './assets/character_select_1v1_template.png',
     selectTeamTemplate: './assets/character_select_team_template.png',
