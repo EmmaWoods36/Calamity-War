@@ -260,15 +260,15 @@ export class FX {
     const side = _v.set(Math.cos(yaw), 0, -Math.sin(yaw)).clone();   // across the body, perpendicular to the blow
     if (o.blade) {
       const tilt = (Math.random() - .5) * 1.5;
-      this.slashArc(pos, yaw + Math.PI / 2, c, .6 + .28 * P, tilt, .2);
-      this.slashArc(pos, yaw + Math.PI / 2, '#ffffff', .48 + .22 * P, tilt, .12);
+      this.slashArc(pos, yaw + Math.PI / 2, c, .6 + .28 * P, tilt, .14, .7);
+      this.slashArc(pos, yaw + Math.PI / 2, '#ffffff', .48 + .22 * P, tilt, .07, .6);
       const hot = new THREE.Color('#fff2c8'), warm = new THREE.Color('#ffb04a');
       for (let i = 0; i < 12 + 10 * P; i++) {   // metal sparks along the cut
         const sg = Math.random() < .5 ? -1 : 1, v = side.clone().multiplyScalar(sg * (5 + Math.random() * 8)).add(new THREE.Vector3((Math.random() - .5) * 3, Math.random() * 4, (Math.random() - .5) * 3)).addScaledVector(dir, 2);
         this.add.spawn(pos, v, i % 3 ? hot : warm, .035 + Math.random() * .03, .16 + Math.random() * .2, 14, 1.5);
       }
-      this.flash(pos, '#ffffff', .14 + .08 * P, .06);
-      this.light(pos, '#fff0d8', 3.5 + 3 * P, .08);
+      this.flash(pos, new THREE.Color(.5, .5, .5), .12 + .05 * P, .05);
+      this.light(pos, '#fff0d8', 1.6 + 1.4 * P, .07);
       if (o.blood && this.blood) this.bleed(pos, side.clone().multiplyScalar(Math.random() < .5 ? -1 : 1).addScaledVector(dir, .6).normalize(), P * .7);
     } else {
       const white = new THREE.Color('#fff6e0');
@@ -752,7 +752,7 @@ export class FX {
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
     if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += lit; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .5 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .35 * (a.alpha ?? 1) * (1 - k * 1.4)); }
     if (this._shields) for (let i = this._shields.length - 1; i >= 0; i--) { const a = this._shields[i]; a.t += dt; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._shields.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (1 + k * .35)); if (camera) { a.m.quaternion.copy(camera.quaternion); a.m.rotateZ(Math.PI / 6); } a.m.material.opacity = .85 * (1 - k * k); a.m.children[0].material.opacity = .25 * (1 - k); }
-    for (const s of this.lights) { if (s.t > 0) { s.t -= dt; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
+    for (const s of this.lights) { if (s.t > 0) { s.t -= lit; s.l.intensity = Math.max(0, (s.t / s.dur)) * s.max; } else s.l.intensity = 0; }
     for (let i = this.decals.length - 1; i >= 0; i--) { const d = this.decals[i]; d.t += dt; if (!d.dry && d.t > 14) { d.dry = true; d.m.material = this.decalDry[d.m.userData.k]; } }   // stains dry and stay for the match
   }
   // v1.27.16 (Aaron: lag) - compile every effect's shader during the VS intro instead of on the first hit / first

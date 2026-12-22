@@ -455,14 +455,31 @@ export function updateGLB(model, o = {}) {
 const _wq = new THREE.Quaternion(), _wq2 = new THREE.Quaternion(), _gv = new THREE.Vector3(), _down = new THREE.Vector3(0, -1, 0);
 export const GRIP = { axis: { L: [0, .35, 1], R: [0, .35, 1] }, mode: 'legacy' };   // hand-local blade direction; mode 'grip' | 'legacy'
 // piloted on Nico first (Shun: finish a small set before rolling across the roster); others keep 'legacy' for now
+// v1.40 captured sword cuts: the blade used to copy its angle from the hidden procedural hand, so it stood upright through
+// every cut. rig.cut (set by animlib.js swordCut) lays it into the swing: it trails the arm on the wind-up, lines up with it
+// on contact and sweeps past after. w fades it in and out of the normal hold.
+const _cf = new THREE.Vector3(), _cd = new THREE.Vector3(), _ct = new THREE.Vector3(), _cq = new THREE.Quaternion(), _cp = new THREE.Quaternion(), _cy = new THREE.Vector3(0, 1, 0);
+function layBlade(w, cut, s, B) {
+  const tip = w.userData.tip; if (!tip || !B['fa' + s]) return;
+  if (cut.over) _cd.copy(cut.fwd).multiplyScalar(Math.sin(cut.a)).addScaledVector(_cy, Math.cos(cut.a));
+  else {
+    B['hand' + s].getWorldPosition(_cd).sub(B['fa' + s].getWorldPosition(_cf)); _cd.y = 0;
+    if (_cd.lengthSq() < 1e-6) return; _cd.normalize().lerp(cut.fwd, cut.face).normalize();
+    _cd.applyAxisAngle(_cy, cut.a * (s === 'L' && B.handR ? .8 : 1)); _cd.y = cut.tilt; _cd.normalize();
+  }
+  w.updateWorldMatrix(true, false); w.getWorldQuaternion(_cq);
+  _ct.copy(tip).normalize().applyQuaternion(_cq); _cp.setFromUnitVectors(_ct, _cd); _cp.multiply(_cq);
+  w.parent.getWorldQuaternion(_cq).invert(); w.quaternion.slerp(_cq.multiply(_cp), cut.w);
+}
 export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
-    hb.getWorldPosition(_c); rh.updateMatrixWorld(true); const local = rh.worldToLocal(_c.clone());
+    hb.getWorldPosition(_c); rh.updateWorldMatrix(true, false);   // v1.40 parents too: on a fast swing the sword was a frame out of step with the hand
+    const local = rh.worldToLocal(_c.clone());
     for (const w of rh.children) if (rig.weapons && rig.weapons.includes(w)) {
       if (!w.userData.basePos) { w.userData.basePos = w.position.clone(); w.userData.baseQ = w.quaternion.clone(); }
       const mode = (rig.grip && rig.grip.mode) || GRIP.mode;
-      if (mode === 'legacy') { w.position.copy(w.userData.basePos).add(local); w.quaternion.copy(w.userData.baseQ); continue; }
+      if (mode === 'legacy') { w.position.copy(w.userData.basePos).add(local); w.quaternion.copy(w.userData.baseQ); if (rig.cut) layBlade(w, rig.cut, s, B); continue; }
       // world target: the GLB hand's rotation, then the grip axis; expressed in the procedural hand's frame
       // grip axis: given, or measured from this rig's own knuckles - from the little-finger knuckle to the index knuckle
       // (a fist around a hilt points the blade that way), leaning a little toward the fingers
@@ -473,7 +490,7 @@ export function followWeapons(rig, B) {
       hb.getWorldQuaternion(_wq); _gv.set(ax[0], ax[1], ax[2]).normalize();
       _wq2.setFromUnitVectors(_down, _gv); _wq.multiply(_wq2);
       rh.getWorldQuaternion(_wq2).invert(); w.quaternion.copy(_wq2.multiply(_wq));
-      w.position.copy(local);
+      w.position.copy(local); if (rig.cut) layBlade(w, rig.cut, s, B);
     }
   }
 }

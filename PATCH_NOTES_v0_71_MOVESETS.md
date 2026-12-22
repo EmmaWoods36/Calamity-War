@@ -501,6 +501,13 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.40.0 - Sword fighting (2026-12-22)
+- Sword fighters use captured cuts instead of hand-posed slashes: forehand, full-body backhand, two-handed heavy swing, plus a lunging stab (straight-right capture) and a rising slash (uppercut capture, the launcher). Library ids sword_forehand / backhand / heavy / thrust / rise; the "cut" key tells swordCut (animlib.js) how to lay the blade into the swing.
+- The blade points where the cut goes. It used to copy the hidden procedural hand and stood upright through every slash.
+- Weapons stay in the hand: they are re-seated after everything that moves the arm (the hilt drifted up to 75 cm on a fast swing, now a constant 5 cm).
+- Overhead smashes (Goro, Diastre, Dante, Machai) use the two-handed swing. Nico keeps his own moves with his blades in.
+- Sword hit flashes are shorter and dimmer. Frame data, reach and damage are unchanged.
+
 ## v1.39.0 - Phones, song previews, hit impact (2026-12-21)
 - Phones, upright and sideways: new layouts for Battle Mode, Character Select, Battle Stage, dance setup, Freestyle and the fight screen. Start Dancing is always in reach. Touch buttons say what they do; keyboard hints are hidden on touch.
 - The game never drops to the old 2D fighter by itself. If a 3D file fails to download it retries once, then shows Try Again / Back.

@@ -2377,6 +2377,61 @@
    "clip": "mixamo.com",
    "loop": true,
    "note": "v1.26 adventure pack crouched look-around idle, used as a controlled low crouch"
+  },
+  "sword_forehand": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "note": "v1.40 first cut of the take: right to left",
+   "cut": "fore"
+  },
+  "sword_backhand": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "note": "v1.40 second cut: full-body backhand, left to right",
+   "cut": "back"
+  },
+  "sword_heavy": {
+   "src": "mx_heavy_weapon_swing",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.6,
+    "recover": 2.8
+   },
+   "strike": true,
+   "note": "v1.40 two-handed downward swing",
+   "cut": "over"
+  },
+  "sword_thrust": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "note": "v1.40 lunging stab: the straight right with the blade levelled at the target"
+  },
+  "sword_rise": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "note": "v1.40 rising slash: the uppercut take, blade coming up from low"
   }
  },
  "sets": {
@@ -2430,7 +2485,10 @@
    "anim:chainpunch": "punching_bag",
    "dash": "adv_running",
    "_victoryNote": "v1.27.18 Amber/Aaron: winners don't jump for joy - the tone is brooding and menacing. Default = taunts / warrior stance; joyful_jump only for Akila, Shanti and Michelle. Semuda keeps her moe pose, Nico his capoeira, Mammon his laugh.",
-   "_tauntNote": "v1.28 Amber: the wrist-tap taunt is a taunt, not a transformation - it stays in pre-fight intros only. Power-ups channel in a planted warrior stance, then the reveal bursts; victories brood."
+   "_tauntNote": "v1.28 Amber: the wrist-tap taunt is a taunt, not a transformation - it stays in pre-fight intros only. Power-ups channel in a planted warrior stance, then the reveal bursts; victories brood.",
+   "anim:slash": "sword_forehand",
+   "anim:slash2": "sword_backhand",
+   "anim:overhead": "sword_heavy"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2509,7 +2567,13 @@
    "anim:hook": "hook",
    "anim:roundhouse": "mma_kick_1",
    "anim:sweep": "leg_sweep_2",
-   "anim:frontkick": "mma_kick"
+   "anim:frontkick": "mma_kick",
+   "move:power": "sword_heavy",
+   "move:launcher": "sword_rise",
+   "move:hook": [
+    "sword_thrust",
+    "sword_forehand"
+   ]
   },
   "iaido": {
    "guard": null,
@@ -2520,7 +2584,10 @@
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
    "anim:roundhouse": "mma_kick_1",
-   "anim:sweep": "leg_sweep_2"
+   "anim:sweep": "leg_sweep_2",
+   "move:power": "sword_heavy",
+   "move:launcher": "sword_rise",
+   "move:hook": "sword_thrust"
   },
   "dual_blade": {
    "guard": null,
@@ -2531,7 +2598,10 @@
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
    "anim:roundhouse": "mma_kick_1",
-   "anim:sweep": "leg_sweep_2"
+   "anim:sweep": "leg_sweep_2",
+   "move:power": "sword_heavy",
+   "move:launcher": "sword_rise",
+   "move:hook": "sword_thrust"
   },
   "staff": {
    "guard": null,
@@ -2553,7 +2623,10 @@
    "anim:cross": "hook_punch",
    "anim:hook": "hook",
    "anim:roundhouse": "mma_kick_1",
-   "anim:sweep": "leg_sweep_2"
+   "anim:sweep": "leg_sweep_2",
+   "move:power": "sword_heavy",
+   "move:launcher": "sword_rise",
+   "move:hook": "sword_thrust"
   },
   "brawler": {
    "intro": [
@@ -2653,7 +2726,10 @@
    "anim:sweep": "nico_rasteira_1",
    "anim:frontkick": "nico_pontera",
    "select_idle": "nico_ginga_variation_1",
-   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2."
+   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2.",
+   "move:power": null,
+   "move:hook": null,
+   "move:launcher": null
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",

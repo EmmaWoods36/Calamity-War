@@ -442,7 +442,7 @@ export class AnimGraph {
     const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); this.pendingSrc = true; return null; }
     const clip = clipOf(rec, C); if (!clip) return null;
     let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
-    return { C, clip, sr, shared: !!mv && !this.set['move:' + mv] };
+    return { C, clip, sr, shared: !!mv && (!this.set['move:' + mv] || !!C.strike) };
   }
   // clip time for this frame; attacks are warped onto the move's frame data (startup -> contact, active -> recover)
   // v1.28 planted footwork (Shun's combat-walking brief): during a walk the clip keeps the upper body, but the feet are
@@ -612,6 +612,7 @@ export class AnimGraph {
     const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
+    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut && state === 'attack' ? swordCut(c.C, f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null;
     applyDirPose(this.model, P, followWeapons);
     if (drive) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
@@ -662,6 +663,19 @@ function formWeight(state, f) {
 // planted (plantFeet), so the hips can drop and lunge without the body sliding. Looks only: reach and frame data are the sim's.
 // how far up or down a straight punch points: at the other fighter's chin, whatever the height difference
 const aimY = f => f._foeH ? Math.max(-.8, Math.min(.5, (f._foeH * .84 - (f.H || 1.6) * .8) / Math.max(.45, (f._foeD || 1) * .8))) : 0;
+// v1.40 where the blade points during a captured cut (mesh3d.js layBlade). a: angle around the body from the forearm (or, for the
+// two-handed swing, from straight up); negative = still behind the swing
+function swordCut(C, f, fwd, out) {
+  const m = f.moves?.[f.move], fs = f.fs || (m ? [m.s, m.a, m.r] : null); if (!fs) return null;
+  const mf = f._mf ?? f.mf ?? 0, u = Math.min(1, mf / Math.max(1, fs[0])), v = Math.max(0, mf - fs[0]) / Math.max(1, fs[1] + fs[2] * .45), k = Math.min(1, v), q = 1 - (1 - k) * (1 - k);
+  out.fwd = (out.fwd || new THREE.Vector3()).copy(fwd); out.over = C.cut === 'over'; out.w = Math.min(1, mf / 3) * (v <= 1 ? 1 : Math.max(0, 1 - (v - 1) * 2.2));
+  if (C.cut === 'stab') { out.over = true; out.a = u < 1 ? 1.15 + .4 * u * u : 1.55; return out; }      // levelled the whole way in
+  if (C.cut === 'rise') { out.over = true; out.a = u < 1 ? 2.75 - 1.5 * Math.pow(u, 1.8) : 1.25 - 1.2 * q; return out; }   // from the ground up past the chin
+  if (out.over) { out.a = u < 1 ? -.9 + 2.5 * Math.pow(u, 2.4) : 1.6 + .75 * q; out.tilt = 0; out.face = 0; return out; }
+  const sg = C.cut === 'back' ? -1 : 1;
+  out.a = sg * (u < 1 ? -1.5 + 1.4 * Math.pow(u, 2) : -.1 + .95 * q); out.face = .55 * u * (1 - q);
+  out.tilt = u < 1 ? .75 * (1 - u) + .06 : .06 - .2 * q; return out;
+}
 const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
 const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;
 function strikeLayer(P, f, state, S, dt) {
@@ -680,7 +694,7 @@ function strikeLayer(P, f, state, S, dt) {
   if (/^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim)) e = 0;
   if (e) {
     const k = (S.cap ? .75 : 1) * Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);
-    let yaw = side * (foot ? .16 : .2) * e * k;   // the striking side goes back, then through
+    let yaw = S.cap && /slash|overhead/.test(anim) ? 0 : side * (foot ? .16 : .2) * e * k;   // the striking side goes back, then through
     if (on && P.sh) { const turned = side * Math.atan2(-P.sh.z, P.sh.x); yaw *= Math.max(0, Math.min(1, (1.15 - turned) / .6)); }   // a take that already turns this far needs no more
     if (P.look) P.look.lerp(_sl.v.set(0, 0, 1), .75 * Math.abs(e)).normalize();   // eyes on the target
     P.hipsQ.premultiply(_sl.q.setFromAxisAngle(_sl.up, yaw * .8));

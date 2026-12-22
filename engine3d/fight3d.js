@@ -2259,6 +2259,7 @@ function updateModels(dt) {
         for (const w of rig.weapons) { w.visible = rig.bladeExt > .02; w.scale.y = Math.max(.02, rig.bladeExt); }
       }
       // trails
+      if (rig.weapons && rig.weapons.length && m.userData.glb && !m.userData.glb.static) followWeapons(rig, m.userData.glb.B);   // v1.40 last word: anything that moved the arm since (hit drive, secondary motion) takes the sword with it
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
         if (mv.blade && rig.weapons.length) { const w = rig.drawnBlade || rig.weapons[0]; w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); trailOn = true; }
