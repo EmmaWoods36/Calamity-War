@@ -410,7 +410,7 @@ export class AnimGraph {
         const v = this.base && this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); }
       }
       // v1.39 and so are his strikes: until its take arrived, the first jab or kick of a match fell back to a stiff stand-in pose
-      for (const k in this.base || {}) if (/^(anim|move):/.test(k)) { const v = this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); } }
+      for (const k in this.base || {}) if (/^(anim|move):|^_rush/.test(k)) { const v = this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); } }
     });
   }
   // v1.16 staged forms fight differently (Shun's UAT: Rai's base, Overflow Level 1 and Dark Impulse must read as three
@@ -427,6 +427,9 @@ export class AnimGraph {
     const mv = state === 'attack' ? f.move : null;
     const as = f.assault;   // v1.29.0 Tag Assault: each hit plays its own strike while he runs round the target
     if (as && f.state === 'rushing') { let id = this.set['anim:' + as.anim]; if (Array.isArray(id)) id = id[as.n % id.length]; const C = id && LIB.man.clips[id], rec = C && LIB.src.get(C.src), clip = rec && clipOf(rec, C); if (clip) { let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); } return { C, clip, sr, assault: as }; } }
+    const rs = state === 'dash' && f.state === 'rushing' && f.rushScript && !f.rushScript.swarm && !as ? rushStrike(this.set, f, this.rushS || (this.rushS = {})) : null;
+    if (rs) { const C = LIB.man.clips[rs.id], rec = C && LIB.src.get(C.src), clip = rec && clipOf(rec, C); if (C && !rec) loadSource(C.src);
+      if (clip) { let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); } this.lastId = rs.id; return { C, clip, sr, shared: !!C.keys, rush: rs }; } }
     // styled grabs (knee, coil, slams, air) keep their own hand-keyed motion; the library throw is the standard one
     // styled throws: a set may give the style its own clip (throw_takedown / thrown_takedown); otherwise hand-keyed
     const gst = state === 'throw' ? f.grab && f.grab.style : state === 'thrown' ? f.thrownStyle : null, styled = gst && this.set[state + '_' + gst];
@@ -510,6 +513,7 @@ export class AnimGraph {
   }
   clipTime(state, f, c, dt) {
     const d = c.clip.duration;
+    if (c.rush) { const r = c.rush, tc = Math.min(d, (c.C.keys && c.C.keys.contact) ?? d * .42), x = r.t - r.at; return Math.max(0, Math.min(d, tc + (x < 0 ? x * Math.min(2.4, Math.max(1, 26 / r.lead)) : x * (r.fin ? 1 : 1.5)) / 60)); }
     if (c.assault) { const tc = Math.min(d, (c.C.keys && c.C.keys.contact) ?? d * .42); return Math.max(0, tc - .16 + .2 * c.assault.k); }
     if (state === 'attack' && f.moves) {
       const m = f.moves[f.move]; const fs = f.fs || (m ? [m.s, m.a, m.r] : [10, 4, 12]);
@@ -564,9 +568,9 @@ export class AnimGraph {
       this.rate *= Math.min(1.9, Math.max(.45, this.walkRate)) / (c.C.speed || 1);
     }
     const plant = !NO_STRIDE && this.set && this.set._stride && this.set._stride[state];   // v1.28 planted compact footwork (below)
-    const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : f.assault ? 'tag' + f.assault.n : '') + '|' + (c ? c.C.clip : 'rig');
+    const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : f.assault ? 'tag' + f.assault.n : c && c.rush ? 'rush' + c.rush.n : '') + '|' + (c ? c.C.clip : 'rig');
     if (key !== this.key) {
-      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.vel = this.prev && this.pdt > .001 && this.pdt < .06 && !NO_COAST.test(state) && !NO_COAST.test(this.key) ? poseVelocity(this.prev, this.cur, this.pdt, this.vel || undefined) : null; this.fade = 0; this.fadeDur = f.assault ? .045 : FADE[state] ?? .12; }
+      if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.vel = this.prev && this.pdt > .001 && this.pdt < .06 && !NO_COAST.test(state) && !NO_COAST.test(this.key) ? poseVelocity(this.prev, this.cur, this.pdt, this.vel || undefined) : null; this.fade = 0; this.fadeDur = f.assault ? .045 : c && c.rush ? .07 : FADE[state] ?? .12; }
       if (!this.key || state !== this.key.split('|')[0]) this.clock = 0;
       this.key = key;
     }
@@ -583,6 +587,7 @@ export class AnimGraph {
           P.hipsOff.x = Math.max(-.18, Math.min(.18, (P.hipsOff.x - h.x) * .7)); P.hipsOff.z = Math.max(-.28, Math.min(.28, (P.hipsOff.z - h.z) * .7));
         } else { P.hipsOff.x = 0; P.hipsOff.z = 0; }
       }
+      if (c.C.lift && P.hipsOff.y > 0) P.hipsOff.y *= c.C.lift;   // v1.42 a big leap squeezed into a fighting game's start-up: lower, so it reads as a leap and not a blink
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
@@ -612,7 +617,7 @@ export class AnimGraph {
     const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
-    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut && state === 'attack' ? swordCut(c.C, f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
+    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {})) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
     if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
     applyDirPose(this.model, P, followWeapons);
     if (drive) plantFeet(this.model, drive, followWeapons);
@@ -684,6 +689,30 @@ function twinCarry(rg, state, model, dt) {
   const c = rg.cut ? null : /^(idle|crouch$|stand|select_idle|sidestep|land)/.test(state) ? CARRY.ready : /^(walk|run|dash|jump|fall|air|rushing)/.test(state) ? CARRY.move : state === 'attack' ? CARRY.kick : /^(victory|taunt)/.test(state) ? CARRY.up : /guard/.test(state) ? CARRY.guard : null;
   const e = Math.min(1, dt * 14); if (c) k.d.lerp(_sl.v.set(...c), e).normalize(); k.w += ((c || rg.cut ? 1 : 0) - k.w) * e;
   const q = model.getWorldQuaternion(_sl.q); k.L.copy(k.d).applyQuaternion(q); k.R.set(-k.d.x, k.d.y, k.d.z).applyQuaternion(q);
+}
+// v1.42 multi-hit supers used to jog on the spot while the hits landed. Now the fighter throws a string of his own strikes, each
+// one arriving exactly on a hit, and the finisher arrives on the finisher. Looks only: the script's timing is the sim's.
+const RUSH = { blade: ['anim:slash', 'anim:slash2', 'move:hook', 'anim:slash2'], kicks: ['anim:cross', 'anim:roundhouse', 'anim:hook', 'anim:roundhouse'], fists: ['anim:cross', 'anim:hook', 'anim:uppercut', 'anim:jab', 'anim:cross', 'anim:roundhouse'], ranged: ['anim:blast'] };
+function rushStrike(set, f, out) {
+  const sc = f.rushScript, ev = sc.every || 6, end = (sc.hits || 1) * ev, fin = end + (sc.cinematic ? 12 : 8), t = f.rushT || 0;
+  const per = Math.max(1, Math.round(13 / ev)) * ev, N = Math.max(1, Math.floor(end / per)), last = Math.min(end, N * per);
+  let n = Math.max(0, Math.floor((t - per * .4) / per)), isFin = t > last + Math.min(5, (fin - last) * .4); if (n > N - 1) n = N - 1;
+  const mv = f.moves && f.moves[f.move], blade = sc.blade || (mv && mv.blade && !mv.gun), ranged = sc.ranged && !blade;
+  const own = set['move:' + f.move], list = ranged ? RUSH.ranged : blade ? RUSH.blade : sc.kicks ? RUSH.kicks : RUSH.fists;
+  let id = isFin ? (sc.fin && sc.fin.anim && set['anim:' + sc.fin.anim]) || (sc.fin && sc.fin.blade || blade ? set['move:power'] || set['anim:power'] : set['anim:power']) : (ranged && own) || set[list[n % list.length]];
+  if (!ranged && set._rush) id = isFin && set._rushEnd ? set._rushEnd : set._rush[n % set._rush.length];   // a fighter's own string (greatswords, clubs, beasts)
+  if (Array.isArray(id)) id = id[(isFin ? 0 : Math.floor(n / 2)) % id.length]; if (!id) return null;
+  out.id = id; out.n = isFin ? 'F' : n; out.fin = isFin; out.t = t; out.at = isFin ? fin : (n + 1) * per; out.lead = Math.max(3, isFin ? fin - last - 4 : n ? per * .6 : per);
+  const p = out.f || (out.f = { moves: {}, fs: [1, 4, 10], mf: 0 }); p.fs[0] = Math.round(out.lead); p.mf = Math.max(0, t - out.at + p.fs[0]); return out;
+}
+// v1.42 the new sword takes were performed with a sword in hand, so the blade goes where the performer's knuckles pointed it:
+// little finger to index finger, leaning a little toward the fingertips
+function realCut(P, f, state, model, out) {
+  const attack = state === 'attack', m = attack && f.moves?.[f.move], fs = attack ? f.fs || (m ? [m.s, m.a, m.r] : null) : null, mf = f._mf ?? f.mf ?? 0;
+  out.real = out.real || { L: new THREE.Vector3(), R: new THREE.Vector3() }; const q = model.getWorldQuaternion(_sl.q); let ok = false;
+  for (const s of ['L', 'R']) { if (!P.across[s] || !P.hand[s]) { out.real[s].set(0, 0, 0); continue; } out.real[s].copy(P.across[s]).multiplyScalar(-1).addScaledVector(P.hand[s], .25).normalize().applyQuaternion(q); ok = true; }
+  out.w = !attack ? 1 : fs ? Math.min(1, mf / 3) * Math.max(0, Math.min(1, 1 - (mf - fs[0] - fs[1] - fs[2] * .7) / Math.max(1, fs[2] * .3))) : 1;
+  return ok ? out : null;
 }
 const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
 const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;

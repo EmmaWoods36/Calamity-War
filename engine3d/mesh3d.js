@@ -462,7 +462,8 @@ const _cf = new THREE.Vector3(), _cd = new THREE.Vector3(), _ct = new THREE.Vect
 function layBlade(w, cut, s, B) {
   const tip = w.userData.tip; if (!tip || !B['fa' + s]) return;
   if (s === 'L' && cut.off && cut.over) return;   // twin blades: the off hand keeps its own hold on a one-handed stab or rise
-  if (cut.over) _cd.copy(cut.fwd).multiplyScalar(Math.sin(cut.a)).addScaledVector(_cy, Math.cos(cut.a));
+  if (cut.real) { _cd.copy(cut.real[s]); if (_cd.lengthSq() < 1e-6) return; }
+  else if (cut.over) _cd.copy(cut.fwd).multiplyScalar(Math.sin(cut.a)).addScaledVector(_cy, Math.cos(cut.a));
   else {
     B['hand' + s].getWorldPosition(_cd).sub(B['fa' + s].getWorldPosition(_cf)); _cd.y = 0;
     if (_cd.lengthSq() < 1e-6) return; _cd.normalize().lerp(cut.fwd, cut.face).normalize();

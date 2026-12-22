@@ -853,6 +853,96 @@
   "ar_dribble_stand": {
    "file": "clips/basketball_mocap/ar_dribble_stand.glb",
    "from": "Anderson Rohr Free Mocap Pack 09: Basketball, Rokoko_Default/01_Stationary_Dribble.fbx 4.1-5.86s"
+  },
+  "mx_gs_down": {
+   "file": "clips/mixamo/sword/gs_down.fbx"
+  },
+  "mx_gs_flat": {
+   "file": "clips/mixamo/sword/gs_flat.fbx"
+  },
+  "mx_gs_low": {
+   "file": "clips/mixamo/sword/gs_low.fbx"
+  },
+  "mx_gs_pommel": {
+   "file": "clips/mixamo/sword/gs_pommel.fbx"
+  },
+  "mx_gs_spin": {
+   "file": "clips/mixamo/sword/gs_spin.fbx"
+  },
+  "mx_gs_leap": {
+   "file": "clips/mixamo/sword/gs_leap.fbx"
+  },
+  "mx_gs_slide": {
+   "file": "clips/mixamo/sword/gs_slide.fbx"
+  },
+  "mx_gs_cross": {
+   "file": "clips/mixamo/sword/gs_cross.fbx"
+  },
+  "mx_ss_run": {
+   "file": "clips/mixamo/sword/ss_run.fbx"
+  },
+  "mx_ss_lowrun": {
+   "file": "clips/mixamo/sword/ss_lowrun.fbx"
+  },
+  "mx_ss_hilt": {
+   "file": "clips/mixamo/sword/ss_hilt.fbx"
+  },
+  "mx_ss_drop": {
+   "file": "clips/mixamo/sword/ss_drop.fbx"
+  },
+  "mx_ss_turn": {
+   "file": "clips/mixamo/sword/ss_turn.fbx"
+  },
+  "mx_ss_combo": {
+   "file": "clips/mixamo/sword/ss_combo.fbx"
+  },
+  "mx_ss_leap": {
+   "file": "clips/mixamo/sword/ss_leap.fbx"
+  },
+  "mx_ss_crouch": {
+   "file": "clips/mixamo/sword/ss_crouch.fbx"
+  },
+  "mx_ss_over": {
+   "file": "clips/mixamo/sword/ss_over.fbx"
+  },
+  "mx_sword_outward": {
+   "file": "clips/mixamo/sword/sword_outward.fbx"
+  },
+  "mx_gs_kick": {
+   "file": "clips/mixamo/sword/gs_kick.fbx"
+  },
+  "mx_ss_kick": {
+   "file": "clips/mixamo/sword/ss_kick.fbx"
+  },
+  "mx_mutant_swipe": {
+   "file": "clips/mixamo/sword/mutant_swipe.fbx"
+  },
+  "mx_mutant_leap": {
+   "file": "clips/mixamo/sword/mutant_leap.fbx"
+  },
+  "mx_gs_power": {
+   "file": "clips/mixamo/sword/gs_power.fbx"
+  },
+  "mx_ss_power": {
+   "file": "clips/mixamo/sword/ss_power.fbx"
+  },
+  "mx_gs_idle": {
+   "file": "clips/mixamo/sword/gs_idle.fbx"
+  },
+  "mx_ss_idle": {
+   "file": "clips/mixamo/sword/ss_idle.fbx"
+  },
+  "mx_gs_guard": {
+   "file": "clips/mixamo/sword/gs_guard.fbx"
+  },
+  "mx_mutant_idle": {
+   "file": "clips/mixamo/sword/mutant_idle.fbx"
+  },
+  "mx_mutant_roar": {
+   "file": "clips/mixamo/sword/mutant_roar.fbx"
+  },
+  "mx_gs_block_in": {
+   "file": "clips/mixamo/sword/gs_block_in.fbx"
   }
  },
  "clips": {
@@ -2442,6 +2532,359 @@
    },
    "strike": true,
    "note": "v1.41 Awar's laser pistol: the straight left with the gun in it"
+  },
+  "gs_down": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.65,
+    "recover": 0.78
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 two hands, down from the shoulder"
+  },
+  "gs_flat": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.9
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 two hands, level cut"
+  },
+  "gs_low": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 two hands, low sweep out of a dip"
+  },
+  "gs_pommel": {
+   "src": "mx_gs_pommel",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.65
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 hilt strike"
+  },
+  "gs_spin": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 full turn into a downward cut"
+  },
+  "gs_leap": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.3
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 leaping overhead",
+   "lift": 0.7
+  },
+  "gs_slide": {
+   "src": "mx_gs_slide",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 slides in on the knees, rises with the cut"
+  },
+  "gs_cross": {
+   "src": "mx_gs_cross",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.88,
+    "recover": 1.02
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 long two-handed combination, first cut"
+  },
+  "ss_run": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 running cut"
+  },
+  "ss_lowrun": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 running low cut"
+  },
+  "ss_hilt": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 short rising hilt cut"
+  },
+  "ss_drop": {
+   "src": "mx_ss_drop",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 high jump, falls with the blade",
+   "lift": 0.45
+  },
+  "ss_turn": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 spins and cuts backhand at the shoulder"
+  },
+  "ss_combo": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 spinning combination, level cut"
+  },
+  "ss_leap": {
+   "src": "mx_ss_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.52
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 leaping spin, lands low",
+   "lift": 0.5
+  },
+  "ss_crouch": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 lunging cut from a crouch"
+  },
+  "ss_over": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 big one-handed downward cut"
+  },
+  "sword_outward": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 one hand, outward cut"
+  },
+  "gs_kick": {
+   "src": "mx_gs_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.8
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 front kick, sword held back"
+  },
+  "ss_kick": {
+   "src": "mx_ss_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.68
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 front kick, sword held back"
+  },
+  "mutant_swipe": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "note": "v1.42 claw swipe"
+  },
+  "mutant_leap": {
+   "src": "mx_mutant_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.62,
+    "recover": 1.8
+   },
+   "strike": true,
+   "note": "v1.42 huge leap, both fists down",
+   "lift": 0.35
+  },
+  "gs_power": {
+   "src": "mx_gs_power",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.9,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 gathers, then stands tall with the blade up"
+  },
+  "ss_power": {
+   "src": "mx_ss_power",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.62,
+    "recover": 1.6
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 arms thrown wide"
+  },
+  "gs_idle": {
+   "src": "mx_gs_idle",
+   "clip": "mixamo.com",
+   "loop": true,
+   "cut": "real",
+   "note": "v1.42 stance / guard"
+  },
+  "ss_idle": {
+   "src": "mx_ss_idle",
+   "clip": "mixamo.com",
+   "loop": true,
+   "cut": "real",
+   "note": "v1.42 stance / guard"
+  },
+  "gs_guard": {
+   "src": "mx_gs_guard",
+   "clip": "mixamo.com",
+   "loop": true,
+   "cut": "real",
+   "note": "v1.42 stance / guard"
+  },
+  "mutant_idle": {
+   "src": "mx_mutant_idle",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "v1.42 stance / guard"
+  },
+  "mutant_roar": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "range": [
+    0,
+    4.4
+   ],
+   "note": "v1.42 stance / guard"
+  },
+  "parry_high": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "note": "v1.42 parry: right arm up"
+  },
+  "palm_blast": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "note": "v1.42 blast: the straight right, open palm",
+   "strike": true
+  },
+  "palm_blast_l": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.72
+   },
+   "note": "v1.42 blast: the straight left, open palm",
+   "strike": true
+  },
+  "gs_parry": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.42 parry with the blade"
+  },
+  "mutant_bellow": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.45,
+    "recover": 2.6
+   },
+   "strike": true,
+   "note": "v1.42 roar: rears back, chest out"
   }
  },
  "sets": {
@@ -2498,7 +2941,16 @@
    "_tauntNote": "v1.28 Amber: the wrist-tap taunt is a taunt, not a transformation - it stays in pre-fight intros only. Power-ups channel in a planted warrior stance, then the reveal bursts; victories brood.",
    "anim:slash": "sword_forehand",
    "anim:slash2": "sword_backhand",
-   "anim:overhead": "sword_heavy"
+   "anim:overhead": "sword_heavy",
+   "anim:parry": "parry_high",
+   "anim:blast": [
+    "palm_blast",
+    "palm_blast_l"
+   ],
+   "anim:install": "ss_power",
+   "anim:spinSlash": "gs_spin",
+   "anim:rush": "hook_punch",
+   "anim:rising": "surprise_uppercut"
   },
   "sports_celebrate": {
    "walkout": [
@@ -2583,7 +3035,8 @@
    "move:hook": [
     "sword_thrust",
     "sword_forehand"
-   ]
+   ],
+   "anim:rising": "sword_rise"
   },
   "iaido": {
    "guard": null,
@@ -2686,24 +3139,37 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:charge": "mutant_bellow"
   },
   "mammon": {
    "victory": "sitting_laughing",
    "move:chimeraCrush": "grab_and_slam",
-   "idle": "warrior_idle",
+   "idle": "gs_idle",
    "select_idle": "adv_idle_2",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "guard": "center_block_2",
+   "guard": "gs_guard",
    "dash": "adv_running",
    "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:overhead": "gs_leap",
+   "anim:slash": [
+    "mutant_swipe",
+    "gs_flat"
+   ],
+   "anim:charge": "mutant_bellow",
+   "_rush": [
+    "mutant_swipe",
+    "mutant_punch",
+    "gs_flat"
+   ],
+   "_rushEnd": "gs_leap"
   },
   "nico": {
    "inherit": "dual_blade",
@@ -2736,7 +3202,14 @@
    "anim:sweep": "nico_rasteira_1",
    "anim:frontkick": "nico_pontera",
    "select_idle": "nico_ginga_variation_1",
-   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2."
+   "_stance": "v1.17 stance pilot: combat = one stable ginga (variation 3, capoeira rhythm); select = ginga variation 1; intro = capoeira flourish. Fallback: nico_ginga_variation_2.",
+   "move:power": "ss_leap",
+   "move:hook": "ss_run",
+   "anim:slash": [
+    "ss_run",
+    "ss_lowrun"
+   ],
+   "anim:overhead": "ss_drop"
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
@@ -2806,7 +3279,12 @@
     ]
    },
    "intro": "taunt",
-   "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1."
+   "_stance": "v1.17 stance pilot (Shun): select = shadowbox flourish (boxing); combat = one stable loop, compact guard with active feet (bouncing_fight_idle); intro = taunt. Fallback: idle_1.",
+   "anim:slash2": "gs_low",
+   "anim:slash": [
+    "sword_outward",
+    "sword_forehand"
+   ]
   },
   "akira": {
    "idle": "boxing",
@@ -2866,7 +3344,9 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:slash2": "gs_low",
+   "anim:overhead": "gs_leap"
   },
   "michelle": {
    "idle": [
@@ -2935,7 +3415,16 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "_idleNote": "v1.27.18 Aaron: a more evil, menacing idle for D'Astre - the heavy warrior stance"
+   "_idleNote": "v1.27.18 Aaron: a more evil, menacing idle for D'Astre - the heavy warrior stance",
+   "anim:slash": "mutant_swipe",
+   "anim:overhead": "mutant_leap",
+   "anim:charge": "mutant_bellow",
+   "_rush": [
+    "mutant_swipe",
+    "mutant_punch",
+    "hook_punch"
+   ],
+   "_rushEnd": "mutant_leap"
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -2997,7 +3486,19 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:overhead": [
+    "gs_down",
+    "gs_leap"
+   ],
+   "anim:spinSlash": "gs_spin",
+   "anim:charge": "mutant_bellow",
+   "_rush": [
+    "gs_down",
+    "gs_spin",
+    "gs_leap"
+   ],
+   "_rushEnd": "gs_leap"
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed. v1.28 (Amber: transformed Roger 'looks like a zombie'): no clip for idle / walk / guard left the procedural stance on the form model - arms out in front, standing still. Forms now idle in a tall warrior stance and walk / guard with their own takes.",
@@ -3197,7 +3698,19 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "gs_down",
+   "move:hook": [
+    "gs_flat",
+    "gs_low"
+   ],
+   "anim:slash": [
+    "gs_flat",
+    "gs_low"
+   ],
+   "anim:slash2": "gs_spin",
+   "anim:parry": "gs_parry",
+   "anim:install": "gs_power"
   },
   "malachai": {
    "idle": "warrior_idle",
@@ -3227,7 +3740,15 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "gs_slide",
+   "move:hook": "ss_lowrun",
+   "anim:slash": [
+    "ss_lowrun",
+    "ss_crouch"
+   ],
+   "anim:slash2": "ss_run",
+   "move:risingPredator": "sword_rise"
   },
   "shinichi": {
    "idle": "offensive_idle",
@@ -3242,7 +3763,19 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "gs_low",
+   "move:hook": "sword_backhand",
+   "anim:slash": [
+    "sword_forehand",
+    "ss_turn"
+   ],
+   "anim:slash2": "sword_backhand",
+   "anim:overhead": "ss_over",
+   "anim:cross": "sword_thrust",
+   "anim:parry": "gs_parry",
+   "anim:install": "gs_power",
+   "anim:capoeira": "ss_kick"
   },
   "yuta": {
    "idle": "bouncing_fight_idle",
@@ -3257,7 +3790,14 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_lowrun",
+   "move:hook": "ss_crouch",
+   "anim:slash": [
+    "ss_crouch",
+    "ss_run"
+   ],
+   "anim:slash2": "ss_turn"
   },
   "machai": {
    "idle": "offensive_idle",
@@ -3302,7 +3842,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:capoeira": "mma_kick"
   },
   "rikku": {
    "idle": "offensive_idle",
@@ -3317,7 +3858,17 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_turn",
+   "move:hook": "ss_crouch",
+   "anim:slash": [
+    "ss_crouch",
+    "sword_forehand"
+   ],
+   "anim:slash2": "ss_turn",
+   "move:crescentSlice": "sword_rise",
+   "move:tantoThrust": "sword_thrust",
+   "move:predatorStrike": "sword_thrust"
   },
   "pierre": {
    "idle": "offensive_idle",
@@ -3332,7 +3883,17 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_turn",
+   "move:hook": "ss_crouch",
+   "anim:slash": [
+    "sword_outward",
+    "ss_crouch"
+   ],
+   "anim:slash2": "ss_run",
+   "anim:overhead": "ss_drop",
+   "anim:spinSlash": "ss_combo",
+   "anim:cross": "sword_thrust"
   },
   "nox_aries": {
    "idle": "warrior_idle",
@@ -3382,7 +3943,16 @@
    "move:eclipseBarrage": "gun_shot",
    "move:executionRound": "gun_shot",
    "move:eclipseRain": "gun_shot",
-   "move:vengeanceCannon": "gun_shot"
+   "move:vengeanceCannon": "gun_shot",
+   "move:power": "ss_over",
+   "move:hook": "sword_outward",
+   "anim:slash": [
+    "ss_over",
+    "sword_outward"
+   ],
+   "anim:slash2": "ss_crouch",
+   "anim:parry": "gs_parry",
+   "anim:capoeira": "ss_kick"
   },
   "dammo": {
    "idle": "offensive_idle",
@@ -3400,19 +3970,31 @@
    }
   },
   "baburu": {
-   "idle": "idle_2",
+   "idle": "gs_idle",
    "select_idle": "adv_idle",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "guard": "center_block_2",
+   "guard": "gs_guard",
    "dash": "adv_running",
    "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_over",
+   "move:hook": "gs_cross",
+   "anim:slash": [
+    "gs_cross",
+    "ss_over"
+   ],
+   "anim:slash2": "ss_lowrun",
+   "anim:overhead": "gs_leap",
+   "anim:cross": "sword_thrust",
+   "anim:parry": "gs_parry",
+   "anim:install": "gs_power",
+   "anim:frontkick": "ss_kick"
   },
   "mani": {
    "idle": "bouncing_fight_idle",
@@ -3427,7 +4009,17 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_lowrun",
+   "move:hook": "ss_run",
+   "anim:slash": [
+    "ss_run",
+    "ss_turn"
+   ],
+   "anim:slash2": "ss_combo",
+   "anim:spinSlash": "ss_leap",
+   "anim:cross": "sword_thrust",
+   "anim:dash": "ss_run"
   },
   "akila": {
    "idle": "bouncing_fight_idle",
@@ -3443,7 +4035,9 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "victory": "joyful_jump"
+   "victory": "joyful_jump",
+   "anim:spinSlash": "gs_spin",
+   "anim:overhead": "gs_down"
   },
   "nikki": {
    "idle": "idle_2",
@@ -3458,22 +4052,38 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "ss_hilt",
+   "move:hook": "sword_outward",
+   "anim:slash": [
+    "sword_outward",
+    "ss_hilt"
+   ],
+   "anim:slash2": "ss_crouch"
   },
   "rose": {
-   "idle": "idle_2",
+   "idle": "ss_idle",
    "select_idle": "idle",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
-   "guard": "center_block_2",
+   "guard": "gs_guard",
    "dash": "adv_running",
    "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:power": "sword_thrust",
+   "move:hook": "ss_hilt",
+   "anim:slash": [
+    "ss_hilt",
+    "sword_forehand"
+   ],
+   "anim:slash2": "ss_turn",
+   "anim:cross": "sword_thrust",
+   "anim:parry": "gs_parry"
   },
   "kekkushin": {
    "idle": "adv_idle_4",
@@ -3481,7 +4091,39 @@
    "_rate": {
     "idle": 0.75
    },
-   "_note": "v1.28 Shun: its own eerie, non-human weight shift - a crouched, head-searching idle at 0.75x (a creature, not a boxer; not Nico's ginga). Punches and hit reactions use the shared clips so they still read."
+   "_note": "v1.28 Shun: its own eerie, non-human weight shift - a crouched, head-searching idle at 0.75x (a creature, not a boxer; not Nico's ginga). Punches and hit reactions use the shared clips so they still read.",
+   "anim:charge": "mutant_bellow"
+  },
+  "miwa": {
+   "move:power": "ss_turn",
+   "move:hook": "sword_outward",
+   "anim:slash": [
+    "sword_outward",
+    "ss_turn"
+   ],
+   "anim:slash2": "ss_combo",
+   "anim:spinSlash": "gs_spin",
+   "anim:cross": "sword_thrust",
+   "anim:parry": "gs_parry",
+   "idle": "ss_idle",
+   "guard": "gs_guard",
+   "move:airSever": "sword_rise"
+  },
+  "dante_aries": {
+   "anim:overhead": "gs_down",
+   "anim:power": "gs_spin",
+   "idle": "gs_idle",
+   "guard": "gs_guard",
+   "anim:charge": "mutant_bellow",
+   "_rush": [
+    "gs_flat",
+    "gs_down",
+    "gs_spin"
+   ],
+   "_rushEnd": "gs_spin"
+  },
+  "assassin": {
+   "anim:rising": "sword_rise"
   }
  },
  "_rules": {

@@ -501,6 +501,15 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.42.0 - Real swordplay, real supers
+- 30 new motion captures (Amber's Great Sword, Sword and Shield and Creature packs, plus the outward slash). The blade now follows the performer's own grip.
+- Every sword fighter has their own mix: Adrian two-handed, Shinichi draw cuts, Mani spins and leaps, Diego low running cuts, Miwa turning cuts, Awar big one-handed cuts, Rose fencing thrusts, Pierre spinning combinations, Baburu knightly great-sword cuts, Nico leaping twin cuts, Yuta and Rikku crouching lunges.
+- Goro, Dante, Mammon and Diastre have their own heavy strings; the beasts swipe, leap and roar.
+- Multi-hit supers no longer jog in place: every fighter throws a string of their own strikes, each landing on a hit.
+- Blasts, parries, power-ups and rising attacks use captures instead of hand-set poses.
+- Miwa, Rose, Baburu, Mammon and Dante stand ready with the sword up, and guard with it (except where noted in library.json).
+- Looks only: damage, reach and frame data are unchanged.
+
 ## v1.41.1 - The party link works again
 - Battle Mode > Player 2 > ONLINE now opens the room screen. Since the v0.99 Battle Mode redesign it only lit up, and Continue started a same-screen fight, so nobody could reach Create Room from the menus.
 - New "PLAY A FRIEND ONLINE" button at the top of Battle Mode, on phones and computers.
