@@ -622,6 +622,7 @@
   }
 
   function startMusic(key) {
+    if (document.querySelector('.cw-clip')) return;   // v1.43 a video is on and has its own song: never two at once
     if (state.settings?.mute) {
       stopMusic();
       return;

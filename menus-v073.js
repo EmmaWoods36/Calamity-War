@@ -187,6 +187,7 @@
 
   // a single cinematic clip, full screen; tap, Enter, Esc or the end closes it
   function playClip(c, done, label) {
+    if (document.querySelector('.cw-clip')) return;   // one video at a time
     const w = document.createElement('div'); w.className = 'cw-clip';
     w.innerHTML = `<video playsinline preload="auto" src="${base}${c.file}" poster="${base}${c.poster || ''}"></video><button type="button" class="x">${label || 'CLOSE ✕'}</button>`;
     document.body.appendChild(w);
