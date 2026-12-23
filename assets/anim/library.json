@@ -3722,7 +3722,19 @@
     "recover": 2.3
    },
    "strike": true,
-   "cut": "real"
+   "cut": "real",
+   "sig": {
+    "b": [
+     0.15,
+     -0.9,
+     0.4
+    ],
+    "bw": [
+     0.2,
+     1.0,
+     -0.1
+    ]
+   }
   },
   "sg_nico_cancel": {
    "src": "mx_right_block",
@@ -4398,11 +4410,11 @@
    "strike": true
   },
   "sg_malachai_slowCollapse": {
-   "src": "mx_flex",
+   "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 2.4,
-    "recover": 3.0
+    "contact": 0.5,
+    "recover": 0.9
    },
    "strike": true,
    "sig": {
@@ -4414,8 +4426,7 @@
      "C",
      "C"
     ],
-    "l": 0.3,
-    "c": 0.08
+    "l": 0.14
    }
   },
   "sg_malachai_pitchBlackUlt": {
@@ -5731,10 +5742,11 @@
    "src": "mx_punching_bag",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 2.03,
-    "recover": 2.16
+    "contact": 0.87,
+    "recover": 1.0
    },
-   "strike": true
+   "strike": true,
+   "mirror": true
   },
   "sg_akira_hyperAwarenessA": {
    "src": "mx_offensive_idle",
@@ -5758,25 +5770,14 @@
    }
   },
   "sg_akira_hojukosFinest": {
-   "src": "mx_offensive_idle",
+   "src": "mx_punching_bag",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.5,
-    "recover": 0.9
+    "contact": 2.03,
+    "recover": 2.16
    },
    "strike": true,
-   "sig": {
-    "w": [
-     "E",
-     "E"
-    ],
-    "h": [
-     "H",
-     "H"
-    ],
-    "l": 0.12,
-    "c": 0.07
-   }
+   "whole": true
   },
   "t_b1": {
    "src": "mx_punching_bag",
@@ -8156,19 +8157,27 @@
    }
   },
   "sg_goro_earthquakeSlam": {
-   "src": "mx_gs_leap",
+   "src": "mx_gs_down",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 1.15,
-    "recover": 1.3
+    "contact": 0.68,
+    "recover": 0.83
    },
    "strike": true,
    "cut": "real",
-   "lift": 0.7,
-   "mirror": true,
    "sig": {
-    "l": 0.12,
-    "c": 0.05
+    "l": 0.14,
+    "c": 0.04,
+    "b": [
+     0.0,
+     -0.45,
+     1.0
+    ],
+    "bw": [
+     0.0,
+     1.0,
+     -0.35
+    ]
    }
   },
   "sg_goro_bearHug": {
@@ -8626,7 +8635,17 @@
      "H",
      "H"
     ],
-    "l": -0.15
+    "l": -0.12,
+    "b": [
+     -0.35,
+     -0.55,
+     -0.75
+    ],
+    "bw": [
+     -0.9,
+     0.45,
+     0.1
+    ]
    }
   },
   "sg_dante_aries_judgmentD": {
@@ -9030,24 +9049,24 @@
    }
   },
   "sg_roger_spikeBurst": {
-   "src": "mx_flex",
+   "src": "mx_medium_step_forward",
    "clip": "mixamo.com",
+   "mps": 1.17,
    "keys": {
-    "contact": 2.4,
-    "recover": 3.0
+    "contact": 0.55,
+    "recover": 0.8
    },
    "strike": true,
    "sig": {
     "w": [
-     "C",
-     "C"
+     "X",
+     "X"
     ],
     "h": [
      "O",
      "O"
     ],
-    "l": 0.12,
-    "c": 0.08
+    "l": 0.08
    }
   },
   "sg_roger_savageLeap": {
@@ -10044,24 +10063,24 @@
    }
   },
   "sg_mahje_hyperAwarenessA": {
-   "src": "mx_warrior_idle",
+   "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.6,
-    "recover": 1.0
+    "contact": 0.5,
+    "recover": 0.9
    },
    "strike": true,
    "mirror": true,
    "sig": {
     "w": [
-     "A",
-     "A"
+     "C",
+     "C"
     ],
     "h": [
-     "K",
-     "A"
+     "S",
+     "K"
     ],
-    "l": -0.04
+    "c": 0.02
    }
   },
   "sg_mahje_barrierPalm": {
@@ -10078,55 +10097,13 @@
      "H"
     ],
     "h": [
-     "A",
+     "H",
      "F"
     ],
-    "l": 0.05,
-    "c": 0.03
+    "l": 0.06
    }
   },
   "sg_mahje_barrierWall": {
-   "src": "mx_medium_step_forward",
-   "clip": "mixamo.com",
-   "mps": 1.17,
-   "keys": {
-    "contact": 0.55,
-    "recover": 0.8
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "C",
-     "C"
-    ],
-    "h": [
-     "V",
-     "F"
-    ],
-    "t": 0.1
-   }
-  },
-  "sg_mahje_purpleFlash": {
-   "src": "mx_punching_1",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.57,
-    "recover": 0.7
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "K",
-     "C"
-    ],
-    "h": [
-     "Q",
-     "S"
-    ],
-    "l": -0.1
-   }
-  },
-  "sg_mahje_barrierPrison": {
    "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
@@ -10136,104 +10113,74 @@
    "strike": true,
    "sig": {
     "w": [
-     "J",
-     "J"
-    ],
-    "h": [
-     "C",
-     "C"
-    ],
-    "l": 0.05,
-    "c": 0.03
-   }
-  },
-  "sg_mahje_barrierDome": {
-   "src": "mx_warrior_idle",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.6,
-    "recover": 1.0
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "C",
+     "H",
      "C"
     ],
     "h": [
-     "T",
-     "T"
+     "F",
+     "K"
     ],
-    "c": 0.06
+    "l": 0.06,
+    "c": 0.04
    }
   },
-  "sg_mahje_silentJudgment": {
-   "src": "mx_warrior_idle",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.6,
-    "recover": 1.0
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "N",
-     "N"
-    ],
-    "h": [
-     "V",
-     "N"
-    ],
-    "l": -0.03
-   }
-  },
-  "sg_mahje_judgmentPalm": {
+  "sg_mahje_purpleFlash": {
    "src": "mx_punching_bag",
    "clip": "mixamo.com",
    "keys": {
     "contact": 2.03,
     "recover": 2.16
    },
-   "strike": true,
-   "sig": {
-    "w": [
-     "V",
-     "H"
-    ],
-    "h": [
-     "H",
-     "F"
-    ],
-    "t": 0.2
-   }
+   "strike": true
   },
-  "sg_mahje_qahrMahje": {
-   "src": "mx_warrior_idle",
+  "sg_mahje_barrierPrison": {
+   "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.6,
-    "recover": 1.0
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "A",
+     "F"
+    ],
+    "h": [
+     "A",
+     "K"
+    ],
+    "t": 0.2,
+    "c": 0.03
+   }
+  },
+  "sg_mahje_barrierDome": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
    },
    "strike": true,
    "sig": {
     "w": [
-     "A",
-     "A"
+     "X",
+     "X"
     ],
     "h": [
-     "F",
-     "A"
+     "Q",
+     "Q"
     ],
-    "t": -0.2,
-    "l": -0.05
+    "c": 0.05
    }
   },
-  "sg_mahje_qahrChain": {
-   "src": "mx_punching",
+  "sg_mahje_silentJudgment": {
+   "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.6,
-    "recover": 0.74
+    "contact": 0.5,
+    "recover": 0.9
    },
    "strike": true,
    "sig": {
@@ -10242,10 +10189,68 @@
      "C"
     ],
     "h": [
-     "F",
-     "O"
+     "K",
+     "C"
     ],
-    "t": -0.2
+    "c": 0.05
+   }
+  },
+  "sg_mahje_judgmentPalm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "C"
+    ],
+    "h": [
+     "K",
+     "F"
+    ],
+    "l": 0.1,
+    "c": 0.04
+   }
+  },
+  "sg_mahje_qahrMahje": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "A",
+     "F"
+    ],
+    "t": -0.2,
+    "l": 0.03
+   }
+  },
+  "sg_mahje_qahrChain": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "C",
+     "."
+    ]
    }
   },
   "sg_mahje_rejectionField": {
@@ -10262,13 +10267,73 @@
      "X"
     ],
     "h": [
-     "O",
+     "Q",
      "O"
     ],
     "c": 0.02
    }
   },
   "sg_mahje_boundaryCollapse": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4
+  },
+  "sg_mahje_calmMind": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "c": 0.03,
+    "l": -0.03
+   }
+  },
+  "sg_mahje_purpleJudgment": {
+   "src": "mx_mma_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.85
+   },
+   "strike": true
+  },
+  "sg_mahje_fortressQahri": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "K",
+     "K"
+    ],
+    "c": 0.07
+   }
+  },
+  "sg_mahje_domainOfMahje": {
    "src": "mx_offensive_idle",
    "clip": "mixamo.com",
    "keys": {
@@ -10279,100 +10344,15 @@
    "mirror": true,
    "sig": {
     "w": [
-     "T",
-     "T"
-    ],
-    "h": [
-     "X",
-     "X"
-    ],
-    "l": 0.2,
-    "c": 0.08
-   }
-  },
-  "sg_mahje_calmMind": {
-   "src": "mx_warrior_idle",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.6,
-    "recover": 1.0
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "M",
-     "M"
-    ],
-    "h": [
-     "C",
-     "C"
-    ],
-    "c": 0.02,
-    "l": -0.02
-   }
-  },
-  "sg_mahje_purpleJudgment": {
-   "src": "mx_medium_step_forward",
-   "clip": "mixamo.com",
-   "mps": 1.17,
-   "keys": {
-    "contact": 0.55,
-    "recover": 0.8
-   },
-   "strike": true,
-   "mirror": true,
-   "sig": {
-    "w": [
      "U",
      "U"
     ],
     "h": [
-     "F",
-     "D"
-    ],
-    "l": 0.1
-   }
-  },
-  "sg_mahje_fortressQahri": {
-   "src": "mx_warrior_idle",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.6,
-    "recover": 1.0
-   },
-   "strike": true,
-   "mirror": true,
-   "sig": {
-    "w": [
      "D",
      "D"
     ],
-    "h": [
-     "Q",
-     "Q"
-    ],
-    "c": 0.1
-   }
-  },
-  "sg_mahje_domainOfMahje": {
-   "src": "mx_warrior_idle",
-   "clip": "mixamo.com",
-   "keys": {
-    "contact": 0.6,
-    "recover": 1.0
-   },
-   "strike": true,
-   "sig": {
-    "w": [
-     "O",
-     "O"
-    ],
-    "h": [
-     "U",
-     "V"
-    ],
-    "l": -0.15,
-    "t": 0.2
+    "l": 0.08,
+    "c": 0.06
    }
   },
   "sg_raijin_hyperAwarenessA": {
@@ -10445,8 +10425,8 @@
    "src": "mx_flying_knee_punch_combo",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.8,
-    "recover": 1.0
+    "contact": 0.97,
+    "recover": 1.17
    },
    "strike": true,
    "sig": {
@@ -13278,18 +13258,18 @@
     "t_rx"
    ],
    "_rush:purpleJudgment": [
-    "t_rx",
-    "t_lx",
     "t_b3",
-    "t_sk"
+    "mma_kick",
+    "t_rx",
+    "t_bk"
    ],
    "_rush:domainOfMahje": [
     "t_lx",
     "t_rx",
+    "mma_kick",
+    "t_b3",
     "t_bk",
-    "t_b1",
-    "t_m1",
-    "t_bf"
+    "t_js"
    ]
   },
   "raijin": {

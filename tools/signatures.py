@@ -42,7 +42,7 @@ darkFang =        so sf gs_low sb ss_turn gs_cross | ss_leap
 overflow2 =       mw hk rx mw~ up el | js
 [nico]
 bathynomus        ss_turn     B . > F .
-vulcanStrike      ss_plunge
+vulcanStrike      ss_plunge   . . > . .   b=.15,-.9,.4 bw=.2,1,-.1
 cancel            pr~         X X > O O   c.06 l-.1
 vulcanBarrage     ss_lowrun
 predatorsHunt     ss_crouch   B B > B .   c.06 l.15
@@ -88,7 +88,7 @@ dragonsDomain     wi          C C > M M   c.12 l-.05
 timeLock          oi~         U N > C N   t.25
 qahrM             wi          B B > F B   l.05
 dragonKing        f1
-slowCollapse      fx          T T > C C   l.3 c.08
+slowCollapse      oi          T T > C C   l.14
 pitchBlackUlt     mp          B H > O F   l.2 c.06
 dragonKing =      jb rx b2 p1 hk | up
 pitchBlackUlt =   mp hk f2 el rx~ p2 | js
@@ -175,9 +175,9 @@ phantomPressure   er          . . > . .
 clinchKnee        gr          V V > R R   c.03 l.1
 blindSpot         hk~         . . > . .
 bakuhatsuCombo    p1
-replaceBarrage    b3
+replaceBarrage    b1~
 hyperAwarenessA   oi~         N N > E L   c.05
-hojukosFinest     oi          E E > H H   l.12 c.07
+hojukosFinest     b3          whole
 bakuhatsuRush =   rx hk p1 | rx
 bakuhatsuCombo =  jb rx hk mk | up
 replaceBarrage =  b1 b2 el mk hk~ f1 | m1
@@ -329,7 +329,7 @@ groundPound       gs_down~
 bellyFlop         js          . . > O O   l.3
 notEvenHurt       wi          O O > A A   l-.22
 clubBonk          gs_down@.62 A . > A .
-earthquakeSlam    gs_leap~     . . > . .   l.12 c.05
+earthquakeSlam    gs_down@.68 . . > . .   l.14 c.04 b=0,-.45,1 bw=0,1,-.35
 bearHug           gr          O O > J J   l.05
 spinToWin         gs_spin~
 rageRoar          mb          . . > T T
@@ -366,7 +366,7 @@ lionCrusher       gr          O N > F A   l.15
 floatD            wi          S A > U A   l-.08
 sovereignWill     mb          . . > A A
 ironThrone        wi~         A A > M A   c.08 l-.1
-planetPull        oi          O O > H H   l-.15
+planetPull        oi          O O > H H   l-.12 b=-.35,-.55,-.75 bw=-.9,.45,.1
 judgmentD         gs_leap     A . > . .
 kneel             wi          V N > G N   l.1 c.04
 royalAura         wi          C C > J J   l-.18
@@ -398,7 +398,7 @@ apexPredatorD =   mw~ hk mw fk el rx mw~ | js
 [roger]
 spikeShot         b2          H H > R F   l.12
 spikeCharge       rm          . . > X X   l.25
-spikeBurst        fx          C C > O O   l.12 c.08
+spikeBurst        st          X X > O O   l.08
 savageLeap        js          . . > Y Y
 thousandSpikes    mb          C C > V V   l-.15
 predatorsRampage  f4          . . > B B   l.15
@@ -460,31 +460,31 @@ steelbreaker =    gs_flat | gs_down
 ironhideRampage = b1 f5 hk p1 | gs_low
 temperedByWar =   gs_flat f5 el mp | gs_leap
 [mahje]
-hyperAwarenessA   wi~         A A > K A   l-.04
-barrierPalm       rx          H H > A F   l.05 c.03
-barrierWall       st          C C > V F   t.1
-purpleFlash       jb          K C > Q S   l-.1
-barrierPrison     oi          J J > C C   l.05 c.03
-barrierDome       wi          C C > T T   c.06
-silentJudgment    wi          N N > V N   l-.03
-judgmentPalm      b3          V H > H F   t.2
-qahrMahje         wi          A A > F A   t-.2 l-.05
-qahrChain         lx          C C > F O   t-.2
-rejectionField    sn          X X > O O   c.02
-boundaryCollapse  oi~         T T > X X   l.2 c.08
-calmMind          wi          M M > C C   c.02 l-.02
-purpleJudgment    st~         U U > F D   l.1
-fortressQahri     wi~         D D > Q Q   c.1
-domainOfMahje     wi          O O > U V   l-.15 t.2
+hyperAwarenessA   oi~         C C > S K   c.02
+barrierPalm       rx          H H > H F   l.06
+barrierWall       oi          H C > F K   l.06 c.04
+purpleFlash       b3
+barrierPrison     oi~         A F > A K   t.2 c.03
+barrierDome       oi          X X > Q Q   c.05
+silentJudgment    oi          C C > K C   c.05
+judgmentPalm      rx          H C > K F   l.1 c.04
+qahrMahje         oi~         C C > A F   t-.2 l.03
+qahrChain         f2          . . > C .
+rejectionField    sn          X X > Q O   c.02
+boundaryCollapse  js
+calmMind          oi          C C > C C   c.03 l-.03
+purpleJudgment    mk
+fortressQahri     oi          X X > K K   c.07
+domainOfMahje     oi~         U U > D D   l.08 c.06
 qahrChain =       lx | rx
-purpleJudgment =  rx lx b3 | sk
-domainOfMahje =   lx rx bk b1 m1 | bf
+purpleJudgment =  b3 mk rx | bk
+domainOfMahje =   lx rx mk b3 bk | js
 [raijin]
 hyperAwarenessA   wi          B B > C B   l-.08
 warlordJab        lx          . . > . A
 kingsFistR        f5          . . > A .   l.12
 predatorRushR     f2          . . > A .
-thunderKnee       fk          . . > . O
+thunderKnee       fk@.97      . . > . O
 veteranSweep      ls          . . > A A
 veteransLesson    oi          B B > F B   t-.3
 lessonPalm        b3          B B > B F   l.08
@@ -612,6 +612,7 @@ def main():
                 m=re.match(r'([ltc])(-?[\d.]+)$',t); q=re.match(r'(bw?)=([-\d.,]+)$',t)
                 if m: g[m[1]]=float(m[2])
                 elif q: g[q[1]]=[float(x) for x in q[2].split(',')]
+                elif t=='whole': b['whole']=True   # plays the capture from its first frame (a flurry before the hit)
                 elif t not in arms: sys.exit('? '+t+' in '+ln)
             if g: b['sig']=g
             # an arm given to a cast is not a sword cut
