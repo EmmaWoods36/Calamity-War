@@ -2925,11 +2925,12 @@
    "src": "mx_mutant_roar",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 1.45,
-    "recover": 2.6
+    "contact": 1.3,
+    "recover": 1.5,
+    "end": 1.62
    },
    "strike": true,
-   "note": "v1.42 roar: rears back, chest out"
+   "note": "v1.43 roar: rears back, chest out, and stays tall (the slump after it squashed Mammon to half height)"
   },
   "burst_fwd": {
    "src": "mx_burst_fwd",
@@ -2986,7 +2987,8 @@
     "recover": 1.45
    },
    "strike": true,
-   "note": "v1.43 shoulder and forearm charge"
+   "note": "v1.43 shoulder and forearm charge",
+   "legs": "burst_fwd"
   },
   "shoot_in": {
    "src": "mx_double_leg_takedown_attacker",
@@ -3026,7 +3028,8 @@
     "recover": 0.8
    },
    "strike": true,
-   "note": "v1.43 driving elbow"
+   "note": "v1.43 driving elbow",
+   "legs": "burst_fwd"
   },
   "dance_footwork_1": {
    "src": "mx_dance_footwork_1",
@@ -3083,6 +3086,64 @@
    "clip": "mixamo.com",
    "cut": "real",
    "note": "v1.43 victory: puts the sword away"
+  },
+  "horn_charge": {
+   "src": "mx_illegal_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.93,
+    "recover": 1.05
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "note": "v1.43 head down, running"
+  },
+  "claw_rush": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.3
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "note": "v1.43 running claw"
+  },
+  "vault_slash": {
+   "src": "mx_ss_drop",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.42
+   },
+   "strike": true,
+   "cut": "real",
+   "rootY": "none",
+   "note": "v1.43 cuts down on the way over"
+  },
+  "club_charge": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.63,
+    "recover": 0.8
+   },
+   "strike": true,
+   "cut": "real",
+   "legs": "burst_fwd",
+   "note": "v1.43 runs in and brings the club down through them"
+  },
+  "club_air": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.4
+   },
+   "strike": true,
+   "cut": "real",
+   "rootY": "none",
+   "note": "v1.43 club smash from the air"
   }
  },
  "sets": {
@@ -3376,8 +3437,8 @@
     "gs_flat"
    ],
    "_rushEnd": "gs_leap",
-   "move:hornBreaker": "illegal_headbutt",
-   "move:wingRush": "illegal_headbutt",
+   "move:hornBreaker": "horn_charge",
+   "move:wingRush": "horn_charge",
    "move:apexOfViolence": "mutant_leap",
    "intro": "mutant_roar"
   },
@@ -3639,8 +3700,8 @@
     "hook_punch"
    ],
    "_rushEnd": "mutant_leap",
-   "move:predatorRush": "shoot_in",
-   "move:fearIncarnate": "mutant_swipe"
+   "move:predatorRush": "claw_rush",
+   "move:fearIncarnate": "claw_rush"
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -3710,12 +3771,31 @@
    "anim:spinSlash": "gs_spin",
    "anim:charge": "mutant_bellow",
    "_rush": [
+    "gs_flat",
     "gs_down",
-    "gs_spin",
-    "gs_leap"
+    "gs_low",
+    "gs_spin"
    ],
    "_rushEnd": "gs_leap",
-   "move:bellyFlop": "mutant_leap"
+   "move:bellyFlop": "mutant_leap",
+   "move:jab": "gs_pommel",
+   "move:cross": "sword_outward",
+   "move:hook": "gs_flat",
+   "move:power": "gs_down",
+   "move:roundhouse": [
+    "gs_flat",
+    "gs_spin"
+   ],
+   "move:sweep": "gs_low",
+   "move:launcher": "sword_rise",
+   "move:upperSmash": "sword_rise",
+   "move:rising": "sword_rise",
+   "move:rush": "gs_flat",
+   "move:airH": "club_air",
+   "move:clubSwing": "gs_flat",
+   "move:clubBonk": "gs_down",
+   "move:bullCharge": "club_charge",
+   "_clubNote": "v1.43 Amber: Goro should be swinging the club - every normal and special is a club hit now"
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed. v1.28 (Amber: transformed Roger 'looks like a zombie'): no clip for idle / walk / guard left the procedural stance on the form model - arms out in front, standing still. Forms now idle in a tall warrior stance and walk / guard with their own takes.",
@@ -4023,7 +4103,8 @@
    ],
    "anim:slash2": "ss_turn",
    "move:afterimageStep": "burst_back",
-   "intro": "being_cocky"
+   "intro": "being_cocky",
+   "move:vaultStrike": "vault_slash"
   },
   "machai": {
    "idle": "offensive_idle",

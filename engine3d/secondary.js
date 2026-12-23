@@ -78,6 +78,8 @@ const KIND_PARAMS = {
   chest: { stiffness: .82, damping: .78, gravity: .05, radius: 0, maxAngle: 6, inertia: .35 }
 };
 
+const EASE = .22;
+const _free = new THREE.Vector3(), _corr = new THREE.Vector3();
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _head = new THREE.Vector3(), _rest = new THREE.Vector3(), _next = new THREE.Vector3(), _vel = new THREE.Vector3();
 const _rd = new THREE.Vector3(), _nd = new THREE.Vector3(), _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _cp = new THREE.Vector3();
@@ -173,7 +175,7 @@ export class SecondaryRig {
   kick(v, mult = 1) { this.kickV.addScaledVector(v, mult); }
   update(dt) {
     const K = settings.intensity; if (!this.joints.length) return;
-    if (K <= 0 || dt <= 0) { this.locMotion?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; } this.updateLooseCloth(0); return; }
+    if (K <= 0 || dt <= 0) { this.locMotion?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; j.lq = null; } this.updateLooseCloth(0); return; }
     for (const c of this.caps) {
       c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa);
       if (c.up) { c.pa.y += c.up; c.pb.y += c.up; }
@@ -205,22 +207,31 @@ export class SecondaryRig {
     _next.y -= 9.8 * P.gravity * h * h * 6 * K;
     // keep bone length, stay outside the body
     _next.sub(_head).setLength(j.len).add(_head);
+    _free.copy(_next);
     if (P.radius > 0) for (const c of this.caps) {
       if (c.a === b) continue;
       closestOnSeg(_next, c.pa, c.pb, _cp);
       const r = c.r + P.radius; _v.copy(_next).sub(_cp); const dl = _v.length();
-      if (dl < r && dl > 1e-6) { _next.copy(_cp).addScaledVector(_v, r / dl); _next.sub(_head).setLength(j.len).add(_head); }
+      // v1.43 (Amber: "Diastre's hair moves like a glitch"): eased out of the body over a few steps instead of thrown out in one
+      if (dl < r && dl > 1e-6) { _next.addScaledVector(_v, Math.min((r - dl) * .3, j.len * .12) / dl); _next.sub(_head).setLength(j.len).add(_head); }
     }
     // swing limit around rest
     _rd.copy(_rest).sub(_head).normalize(); _nd.copy(_next).sub(_head).normalize();
     const ang = _rd.angleTo(_nd), maxA = THREE.MathUtils.degToRad(P.maxAngle) * Math.min(1.25, .6 + K * .45);
     if (ang > maxA) { _nd.copy(_rd).lerp(_nd, maxA / ang).normalize(); _next.copy(_head).addScaledVector(_nd, j.len); }
-    j.prev.copy(j.tail); j.tail.copy(_next);
+    // v1.43 being pushed out of the body, or stopped at the swing limit, is a correction, not speed. It used to count as speed, so
+    // the two rules threw the strand back and forth forever (up to 70 cm a frame on a fighter standing still)
+    _corr.copy(_next).sub(_free); _vel.copy(_free).sub(j.tail); const cl = _corr.lengthSq();
+    if (cl > 1e-12) { const into = _vel.dot(_corr); if (into < 0) _vel.addScaledVector(_corr, -into / cl); _vel.multiplyScalar(.9); }
+    j.tail.copy(_next); j.prev.copy(_next).sub(_vel);
     // turn the bone toward the simulated tail
     _q.setFromUnitVectors(_rd, _nd);
     b.getWorldQuaternion(_q2); _q2.premultiply(_q);
     _pq.identity(); if (b.parent) b.parent.getWorldQuaternion(_pq);
-    b.quaternion.copy(_pq.invert().multiply(_q2)); b.updateMatrixWorld(true);
+    b.quaternion.copy(_pq.invert().multiply(_q2));
+    // v1.43 hair has weight: a strand eases to where the springs want it instead of snapping there
+    if (j.kind === 'hair' || j.kind === 'cloth') { if (!j.lq) j.lq = b.quaternion.clone(); else b.quaternion.copy(j.lq.slerp(b.quaternion, 1 - Math.pow(1 - EASE, h * 120))); }
+    b.updateMatrixWorld(true);
   }
   report() {
     const f = this.found;

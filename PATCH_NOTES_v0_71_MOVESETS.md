@@ -505,6 +505,10 @@ Date: 2026-12-08
 - Quick steps, charges, grabs, leaps, flying strikes and roars now use motion captures (Amber's Magic Locomotion, Great Sword, Creature and Free Test packs plus takes already in the game).
 - Sword winners (Adrian, Shinichi, Mani, Diego, Pierre, Rikku) sheathe the sword after the fight.
 - New entrances: Raijin, Dammo, Seccla, Kekkushin and Malachai wave the opponent off; Rikku, Michelle, Nox and Yuta show off; Mammon roars.
+- Goro swings the club on every punch, kick button and special (Amber).
+- Charges run: the legs drive while the shoulder, claw or horns go in. Diastre's rush is a running claw, Yuta cuts down as he vaults.
+- Hair physics: long hair no longer shakes or snaps. Being pushed out of the body used to count as speed, so strands on Diastre, Mammon, Shinichi, Pierre, Dante, Nikki, Tenganisha, Baburu and Rai's headband never settled.
+- Roars stay tall (Mammon used to squash down to half his height).
 - Dance Studio: eight new breaking moves (Footwork, Swipes, Freezes, Throwdown).
 - Online: the host now sees when a friend is trying to get in, both players are told what to do if a network blocks the match, and the relay is also tried over TCP.
 

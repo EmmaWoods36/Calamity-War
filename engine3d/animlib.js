@@ -521,7 +521,7 @@ export class AnimGraph {
       const tc = Math.min(d, k.contact ?? d * .42), tr = Math.min(d, Math.max(tc, k.recover ?? d * .62));
       // v1.39 the shared strikes play at up to 2.4x the speed they were performed: a jab used to squeeze a second of shuffling
       // into its five start-up frames, so the wind-up was a twitch. Only the part around the strike plays now; same frame data.
-      const cut = c.shared && !c.C.whole, t0 = cut ? Math.max(0, tc - s / 60 * 2.4) : 0, t1 = cut ? Math.min(d, tr + r / 60 * 1.9) : d;
+      const cut = c.shared && !c.C.whole, t0 = cut ? Math.max(0, tc - s / 60 * 2.4) : 0, t1 = cut ? Math.min(d, k.end ?? d, tr + r / 60 * 1.9) : d;   // keys.end: stop there and ease home
       // _recoverHold > 1: the follow-through is held and then settles late (a deliberate recovery); same frame data
       const ru = Math.min(1, (mf - s - a) / Math.max(1, r)), hold = this.set._recoverHold || 1;
       return mf < s ? t0 + Math.pow(mf / Math.max(1, s), 1.2) * (tc - t0) : mf < s + a ? tc + ((mf - s) / Math.max(1, a)) * (tr - tc) : tr + Math.pow(ru, hold) * (t1 - tr);
@@ -543,6 +543,20 @@ export class AnimGraph {
     if (state === 'blown') return 'spread';
     if (/hit|launched|thrown|down|ko|panic|blown|held/.test(state)) return 'open'; if (state === 'grab') return f.grabT > 1.62 ? 'spread' : 'claw';
     return 'relaxed';
+  }
+  // v1.43 (Amber + Aaron: the charges "seem kinda off"): a charge used to strike one pose and slide along the ground in it. A clip
+  // with "legs" keeps its own arms and shoulders and runs on another clip's legs for as long as the game is moving the fighter.
+  runLegs(P, f, c, state) {
+    if (!c.C.legs || state !== 'attack') return 0; const m = f.moves && f.moves[f.move]; if (!m || !(m.step > 0)) return 0;
+    const C = LIB.man.clips[c.C.legs], rec = C && LIB.src.get(C.src); if (!rec) { if (C) loadSource(C.src); return 0; }
+    const clip = clipOf(rec, C); if (!clip) return 0; let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
+    const [s, a, r] = f.fs || [m.s, m.a, m.r], mf = f._mf ?? f.mf ?? 0, u = (mf - s - a) / Math.max(1, r * .45);
+    const w = Math.max(0, Math.min(1, (mf - Math.max(0, s - 12)) / 3)) * (u <= 0 ? 1 : Math.max(0, 1 - u)); if (w <= 0) return 0;
+    const slow = u > 0 ? 1 - .4 * Math.min(1, u) : 1, R = sr.sample(clip, (mf / 60 * 1.25 * slow) % clip.duration, this.legPose || (this.legPose = newPose()));
+    for (const k of ['thL', 'shL', 'thR', 'shR']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w).normalize();
+    for (const k of ['L', 'R']) if (P.toe[k] && R.toe[k]) P.toe[k].lerp(R.toe[k], w).normalize();
+    for (const k of ['spine', 'chest']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w * .45).normalize();   // lean into it
+    P.hipsQ.slerp(R.hipsQ, w * .7); P.hipsOff.y += (R.hipsOff.y - P.hipsOff.y) * w; return w;
   }
   // per render frame, after the procedural rig has been posed for this frame
   // v1.28 duration of the clip a state plays (callers that scrub a loop, e.g. the sports side shuffle)
@@ -588,6 +602,7 @@ export class AnimGraph {
         } else { P.hipsOff.x = 0; P.hipsOff.z = 0; }
       }
       if (c.C.lift && P.hipsOff.y > 0) P.hipsOff.y *= c.C.lift;   // v1.42 a big leap squeezed into a fighting game's start-up: lower, so it reads as a leap and not a blink
+      this.legW = this.runLegs(P, f, c, state);
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
@@ -620,7 +635,7 @@ export class AnimGraph {
     const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {})) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
     if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
     applyDirPose(this.model, P, followWeapons);
-    if (drive) plantFeet(this.model, drive, followWeapons);
+    if (drive && !(c && this.legW > .05)) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
     // v1.43 the same for strikes thrown from the ground (Pierre's and Machai's back foot sank), with room for a rolled ankle
     const onFeet = state === 'charge' ? 1 : this.levelHead && !(f.y > .02) && (state === 'attack' || (c && c.rush)) ? .5 : 0;
