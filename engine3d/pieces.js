@@ -74,6 +74,7 @@ export function pieceWorld(G, k, v) { const P = prepare(G), b = P.root[k]; retur
 const env = (mf, s, a, r, lead = 2) => { if (mf < s - lead) { const u = Math.max(0, mf / Math.max(1, s - lead)); return u < .55 ? (u / .55) ** 2.2 * .15 : .15 + .97 * (1 - (1 - (u - .55) / .45) ** 3); } return mf <= s + a ? 1 : Math.max(0, 1 - (mf - s - a) / Math.max(1, r * .8)) ** 1.8; };
 // jerky twitches: the angle jumps a few times a second instead of turning smoothly
 const twitch = (i, time, amp) => { const k = Math.floor(time * 11 + i * 3.1); return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(rnd(k, i) - .5, rnd(k, i + 7) - .5, rnd(k, i + 13) - .5).normalize(), (rnd(k, i + 21) - .5) * amp); };
+const clampU = x => Math.max(0, Math.min(1, x));
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 // f, o: sim fighters; mv: the move; time: seconds
 export function piecesFor(G, f, o, mv, time, fin = false) {
@@ -114,6 +115,20 @@ export function piecesFor(G, f, o, mv, time, fin = false) {
     want.addScaledVector(side, Math.sin(e * Math.PI) * .45 * (1 - e)).y += Math.sin(time * 14) * .05 * e;   // snakes in, then straight at the face
     W.faR = { off: want, spin: new THREE.Quaternion().setFromAxisAngle(fwd, e * Math.PI * 3).multiply(twitch(1, time, .6 * e)) }; return W;
   }
+  if (name === 'creepingHand') {   // v1.43 Aaron's video: the hand drops off, scuttles along the floor and takes hold of an ankle
+    const e = env(mf, fs[0], fs[1], fs[2], 1); if (e < .01 || !at('faL', here)) return null;
+    const gy = (o ? Math.min(o.y || 0, .02) : 0) + .1, foot = new THREE.Vector3(target.x, gy + .06, target.z).addScaledVector(fwd, -.12), drop = clampU(mf / Math.max(1, fs[0] * .35)), run = clampU((mf - fs[0] * .3) / Math.max(1, fs[0] * .7));
+    const p = here.clone().lerp(new THREE.Vector3(here.x, gy, here.z), drop); if (run > 0) p.lerp(foot, Math.pow(run, 1.5)); p.y += run > 0 && run < 1 ? Math.abs(Math.sin(mf * 1.5)) * .06 : 0; p.addScaledVector(side, Math.sin(mf * 1.1) * .07 * (1 - run));
+    const back = mf > fs[0] + fs[1] ? e : 1;
+    W.faL = { off: p.sub(here).multiplyScalar(back), spin: twitch(11, time, .7 * drop * back) }; return W;
+  }
+  if (name === 'unnaturalAssault' && st === 'attack') {   // v1.43 Aaron's video: he claps his hands and bursts into a ring of limbs, all tied to him by smoke
+    const u = mf / Math.max(1, fs[0]), e = u < .28 ? 0 : 1 - (1 - clampU((u - .28) / .24)) ** 3; if (e < .01) return null;
+    const c = new THREE.Vector3(f.x, (f.y || 0) + H * .62, f.z), RING = { faR: [35, 1.05], faL: [145, 1.05], uaR: [8, .78], uaL: [172, .78], thR: [-30, .72], thL: [-150, .72], shR: [-48, 1.12], shL: [-132, 1.12], head: [90, .78] };
+    for (const k in RING) { if (!at(k, here)) continue; const a = (RING[k][0] + Math.sin(time * 5 + RING[k][0]) * 7) * Math.PI / 180, r = RING[k][1] * H * .62, p = c.clone().addScaledVector(fwd, Math.cos(a) * r); p.y += Math.sin(a) * r;
+      W[k] = { off: p.sub(here).multiplyScalar(e), spin: twitch(RING[k][0], time, .35 * e) }; }
+    return W;
+  }
   if (name === 'twistedKick' || name === 'falseStrike') {   // the right leg comes off, swings round the opponent and kicks from behind
     const e = env(mf, fs[0], fs[1], fs[2]); if (e < .01 || !at('thR', here)) return null;
     const behind = target.clone().addScaledVector(fwd, .55); behind.y = (o ? o.y || 0 : 0) + H * .62;
@@ -128,7 +143,7 @@ export function piecesFor(G, f, o, mv, time, fin = false) {
   if (name === 'falseOpening') {   // the blow goes through a gap: head and arms jump apart, then snap back
     const e = Math.sin(Math.min(1, mf / Math.max(8, fs[0] + fs[1])) * Math.PI); if (e < .02) return null;
     // v1.33.2 (Aaron: one part at a time outside his big moves) only the head comes off: it hops up and tips right over
-    W.head = { off: new THREE.Vector3(0, .5 * e, 0).addScaledVector(fwd, .15 * e), spin: new THREE.Quaternion().setFromAxisAngle(fwd, e * 2.6).multiply(twitch(7, time, .5 * e)) }; return W;
+    W.head = { off: new THREE.Vector3(0, .72 * e, 0).addScaledVector(fwd, .3 * e).addScaledVector(side, Math.sin(time * 5) * .16 * e), spin: new THREE.Quaternion().setFromAxisAngle(fwd, e * .7).multiply(twitch(7, time, .5 * e)) }; return W;
   }
   if (name === 'secondTornado' || name === 'tornadoUlt' || (st === 'rushing' && name === 'tengOverflow')) {   // every part goes spinning
     // v1.33.2 (Aaron, manga: "a tornado of body parts ... swish, swish, swish"): one funnel, not a scatter. Every piece circles the same

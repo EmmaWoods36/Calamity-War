@@ -566,3 +566,10 @@
 .vs4-fig.lead.mirror { scale: -1 1; }
 /* v1.29.3 notice line in Theater */
 .cw-cs-soon { margin-top: 22px; padding: 14px 16px; text-align: center; font: 700 clamp(14px, 2vh, 20px)/1.3 Cinzel, Georgia, serif; letter-spacing: .12em; color: #ffe2a8; border: 1px solid rgba(214, 174, 104, .55); background: linear-gradient(90deg, rgba(122, 31, 208, .12), rgba(122, 31, 208, .42), rgba(122, 31, 208, .12)); }
+/* v1.43 flashbacks (Aaron): a memory looks like one - faded gold, soft edges, a slow breath */
+.cw-scene.flash .sc-bg { filter: sepia(.75) saturate(.7) brightness(.72) contrast(1.05); transition: filter .8s; }
+.cw-scene.flash .sc-fig img { filter: sepia(.6) brightness(.85); }
+.cw-scene.flash .sc-shade::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 24vh 6vh rgba(28,16,4,.92); animation: cwMem 5s ease-in-out infinite alternate; }
+.cw-scene[data-kind="film"] .sc-box, .cw-scene[data-kind="film"] .sc-ui { visibility: hidden; }
+@keyframes cwMem { from { opacity: .75; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cw-scene.flash .sc-shade::after { animation: none; } }

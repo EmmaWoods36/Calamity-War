@@ -396,11 +396,12 @@ dreadDominion =   hk el fk mw rx~ | up
 hallOfFear =      mw p1 hk~ mw~ hb | mp
 apexPredatorD =   mw~ hk mw fk el rx mw~ | js
 [roger]
-spikeShot         b2          H H > R F   l.12
+spikeShot         oi          N N > M M   l-.12
+spikeRain         oi          U U > D D   l.16 c.03
 spikeCharge       rm          . . > X X   l.25
 spikeBurst        st          X X > O O   l.08
 savageLeap        js          . . > Y Y
-thousandSpikes    mb          C C > V V   l-.15
+thousandSpikes    oi~         C C > M F   l.08
 predatorsRampage  f4          . . > B B   l.15
 impalerKing       rm          . . > O O   l.1
 predatorsRampage = f5 hd hk f4 | rm
@@ -417,9 +418,10 @@ endlessDarkness = st sn wi oi | fx
 [tenganisha]
 phantomArm        rx          Z . > Z F   l.3 t.35
 twistedKick       m1          . . > W W
+creepingHand      oi~         C A > G A   l.2 c.05
 detachedRush      er          O O > N Z   l.3
 falseStrike       bk~         . . > N N
-unnaturalAssault  si          N N > Z Z   l.35
+unnaturalAssault  oi          C C > C C   l.02
 secondTornado     hurricane_kick@.67 O O > O O
 tornadoUlt        hurricane_kick@.33 U U > T M
 unnaturalAssault = m1 el~ bk~ hd | hu
@@ -463,7 +465,7 @@ temperedByWar =   gs_flat f5 el mp | gs_leap
 hyperAwarenessA   oi~         C C > S K   c.02
 barrierPalm       rx          H H > H F   l.06
 barrierWall       oi          H C > F K   l.06 c.04
-purpleFlash       b3
+purpleFlash       b3          . . > H .
 barrierPrison     oi~         A F > A K   t.2 c.03
 barrierDome       oi          X X > Q Q   c.05
 silentJudgment    oi          C C > K C   c.05
@@ -472,7 +474,7 @@ qahrMahje         oi~         C C > A F   t-.2 l.03
 qahrChain         f2          . . > C .
 rejectionField    sn          X X > Q O   c.02
 boundaryCollapse  js
-calmMind          oi          C C > C C   c.03 l-.03
+calmMind          oi          C C > C C   c.03 l-.05 t.12
 purpleJudgment    mk
 fortressQahri     oi          X X > K K   c.07
 domainOfMahje     oi~         U U > D D   l.08 c.06

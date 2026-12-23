@@ -186,12 +186,12 @@
   document.addEventListener('emmaWoodsSplashComplete', () => { if (checked) play(); else check.then(() => play()); });
 
   // a single cinematic clip, full screen; tap, Enter, Esc or the end closes it
-  function playClip(c, done) {
+  function playClip(c, done, label) {
     const w = document.createElement('div'); w.className = 'cw-clip';
-    w.innerHTML = `<video playsinline preload="auto" src="${base}${c.file}" poster="${base}${c.poster || ''}"></video><button type="button" class="x">CLOSE ✕</button>`;
+    w.innerHTML = `<video playsinline preload="auto" src="${base}${c.file}" poster="${base}${c.poster || ''}"></video><button type="button" class="x">${label || 'CLOSE ✕'}</button>`;
     document.body.appendChild(w);
-    const v = w.querySelector('video');
-    const end = () => { document.removeEventListener('keydown', key, true); v.pause(); w.remove(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
+    const v = w.querySelector('video'); let over = false; v.addEventListener('error', () => end());   // a video that can't load never blocks the story
+    const end = () => { if (over) return; over = true; document.removeEventListener('keydown', key, true); v.pause(); w.remove(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
     const key = ev => { if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return; if (['Escape', 'Enter', ' ', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); end(); } };
     document.addEventListener('keydown', key, true);
     w.querySelector('.x').addEventListener('click', end); v.addEventListener('ended', end); v.addEventListener('click', end);
@@ -248,7 +248,8 @@
       p.querySelectorAll('.actbtn').forEach(b => b.addEventListener('click', () => play({ gallery: true, at: Number(b.dataset.t) })));
     });
   }
-  window.CWOpening = { play: (at) => play({ gallery: true, at }), available: () => !!found };
+  const clip = (id, done, label) => check.then(() => { const c = found && (cfg.clips || []).find(x => x.id === id); if (c) playClip(c, done, label); else done && done(); });
+  window.CWOpening = { clip, play: (at) => play({ gallery: true, at }), available: () => !!found };
   window.CWCutscenes = { show: showCutscenes };
 })();
 

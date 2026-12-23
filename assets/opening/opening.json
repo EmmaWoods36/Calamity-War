@@ -121,6 +121,78 @@
  ],
  "clips": [
   {
+   "id": "rai_vs_nico_full",
+   "title": "Rai vs Nico (Extended)",
+   "subtitle": "Mission 04",
+   "file": "rai_vs_nico_full.mp4",
+   "poster": "rai_vs_nico_full.jpg",
+   "duration": "0:45",
+   "note": "Aaron, Dec 22 2026"
+  },
+  {
+   "id": "rai_vs_nico",
+   "title": "Rai vs Nico",
+   "subtitle": "Mission 04",
+   "file": "rai_vs_nico.mp4",
+   "poster": "rai_vs_nico.jpg",
+   "duration": "0:38",
+   "note": "Aaron, Dec 2026"
+  },
+  {
+   "id": "nico_vs_roger",
+   "title": "Nico vs Roger",
+   "subtitle": "Mission 06",
+   "file": "nico_vs_roger.mp4",
+   "poster": "nico_vs_roger.jpg",
+   "duration": "1:21",
+   "note": "Aaron, Dec 2026"
+  },
+  {
+   "id": "rai_vs_tenganisha",
+   "title": "Rai vs Tenganisha",
+   "subtitle": "Mission 07",
+   "file": "rai_vs_tenganisha.mp4",
+   "poster": "rai_vs_tenganisha.jpg",
+   "duration": "1:29",
+   "note": "Aaron, Dec 2026. The red-haired girl is Kuromaku"
+  },
+  {
+   "id": "rai_vs_dammo_1",
+   "title": "Rai and Kuromaku vs Dammo",
+   "subtitle": "Mission 09",
+   "file": "rai_vs_dammo_1.mp4",
+   "poster": "rai_vs_dammo_1.jpg",
+   "duration": "0:36",
+   "note": "Aaron, Dec 2026"
+  },
+  {
+   "id": "rai_vs_dammo_2",
+   "title": "Dammo Transforms",
+   "subtitle": "Mission 10",
+   "file": "rai_vs_dammo_2.mp4",
+   "poster": "rai_vs_dammo_2.jpg",
+   "duration": "0:34",
+   "note": "Aaron, Dec 2026"
+  },
+  {
+   "id": "dark_impulse_dream",
+   "title": "The Voice in the Dream",
+   "subtitle": "Rai · Dark Impulse",
+   "file": "dark_impulse_dream.mp4",
+   "poster": "dark_impulse_dream.jpg",
+   "duration": "0:38",
+   "note": "Aaron, Dec 2026"
+  },
+  {
+   "id": "dammo_long_cut",
+   "title": "Fortress to Dream",
+   "subtitle": "Long cut",
+   "file": "dammo_long_cut.mp4",
+   "poster": "dammo_long_cut.jpg",
+   "duration": "1:49",
+   "note": "Aaron, Dec 2026, cropped from a phone recording"
+  },
+  {
    "id": "dammo_reveal",
    "title": "Dammo",
    "subtitle": "Antagonist reveal",
@@ -130,5 +202,5 @@
    "note": "Creator-approved reveal (Cinematics Batch 01). Opening V2 insert; V1 stays as is."
   }
  ],
- "comingSoon": "Anime coming to Theater Mode soon"
+ "comingSoon": "Now showing: Aaron’s anime scenes"
 }

@@ -9,8 +9,9 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { SPIKES_FOR, SpikeRig } from './spikes.js';
 import { PIECES_FOR, applyPieces, piecesFor, pieceWorld, ALL as PIECE_KEYS } from './pieces.js';
-const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff');
+const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff'), TG_MIST = [new THREE.Color('#2b1150'), new THREE.Color('#170a2e'), new THREE.Color('#4a2390')];
 import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
@@ -1188,7 +1189,8 @@ function handleEvents(evs) {
         if (e.style === 'fukai') {   // the air leaves: everything is drawn inward and up, last embers die; nothing explodes
           fx.converge(p, '#d8f4ec', 34, 3, .7, .07); fx.ring(_b.set(e.x, .05, e.z), '#cfeee6', 2.6, .6, new THREE.Vector3(0, 1, 0)); for (let i = 0; i < 14; i++) fx.add.spawn(_b.set(e.x + (Math.random() - .5) * 2, Math.random() * 1.4, e.z + (Math.random() - .5) * 2), new THREE.Vector3(0, .5, 0), new THREE.Color('#ff7a2a').multiplyScalar(.8), .07, .5, -.4, 1); fx.smoke(_b.set(e.x, 0, e.z), '#6a706e', 8); audio.play('whoosh', 1, .45); break; } if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
       case 'zone': audio.play('release', .6, .8); break;
-      case 'trapFire': fx.pulse(_a.set(e.x, .4, e.z), e.style === 'shadow' || e.style === 'cuts' ? '#a040ff' : '#ff5a3a', 1.2, .35); audio.play('heavy', .7, 1.2); break;
+      case 'trapFire': if (e.style === 'spikes') { for (const m of ctx.models[e.s]) if (m.userData.spikeRig) m.userData.spikeRig.drop(e.x, e.z); fx.dust(_a.set(e.x, .1, e.z), 1.5); audio.play('heavy', .9, .8); break; }
+        fx.pulse(_a.set(e.x, .4, e.z), e.style === 'shadow' || e.style === 'cuts' ? '#a040ff' : '#ff5a3a', 1.2, .35); audio.play('heavy', .7, 1.2); break;
       case 'heal': if (e.fx === 'blackDust') {   // Semuda: her body rebuilds inside black dust and steam (Aaron)
           fx.smoke(_a.set(e.x, 0, e.z), '#08060a', 34); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = .5 + Math.random() * .9; fx.norm.spawn(_b.set(e.x + Math.cos(a) * r, Math.random() * 1.6, e.z + Math.sin(a) * r), _c.set(-Math.cos(a) * r * 1.6, .5, -Math.sin(a) * r * 1.6), new THREE.Color('#0a0810'), .05 + Math.random() * .06, .7, -.2, .6, 0); } fx.smoke(_a.set(e.x, .5, e.z), '#b8bcc4', 10); audio.play('charge', .7, .6); break; }
         fx.sparkle(_a.set(e.x, e.y, e.z), '#7affb0', 30, 2); fx.ring(_a.set(e.x, .05, e.z), '#7affb0', 2, .5, new THREE.Vector3(0, 1, 0)); audio.play('charge', .6, 1.5); break;
@@ -2095,7 +2097,7 @@ function updateModels(dt) {
         fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0); return;
       }
       const visible = i === sd.active && f.state !== 'out';
-      m.visible = visible;
+      m.visible = visible; if (!visible && m.userData.spikeRig) m.userData.spikeRig.hide();
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
       if (m.userData.glb && visible) {
         m.updateMatrixWorld(true);
@@ -2121,6 +2123,10 @@ function updateModels(dt) {
             if (n !== U.tgMove) { const pm = U.tgMove && f.moves[U.tgMove], m = n && f.moves[n]; U.tgFin = !!(m && pm && pm.chain && Object.values(pm.chain).includes(n) && !m.chain); U.tgMove = n; } return U.tgFin; })(),
             pw = (applyPieces(U.glb, null), piecesFor(U.glb, f, o, f.move ? f.moves[f.move] : null, time, fin)); applyPieces(U.glb, pw);   // measured on the whole body, not last frame's pieces
           if (pw) for (const k in pw) if (Math.random() < (pw.swirl ? .2 : .45) && pieceWorld(U.glb, k, _b)) fx.add.spawn(_b, _c.set((Math.random() - .5) * .3, .35 + Math.random() * .3, (Math.random() - .5) * .3), TG_SMOKE, .09, .55);
+          // v1.43 Aaron's video: every loose piece is still tied to him by a thick rope of purple smoke
+          if (pw) for (const k in pw) { const w = pw[k]; if (k === 'swirl' || !w.off || !pieceWorld(U.glb, k, _b)) continue; const L = w.off.length(); if (L < .22) continue;
+            for (let n = Math.min(pw.swirl ? 2 : 16, 4 + Math.ceil(L * 6)); n > 0; n--) { const u = Math.random(), sag = Math.sin(u * Math.PI) * .12 * L; _a.copy(_b).addScaledVector(w.off, -u); _a.y -= sag * .4; _a.x += (Math.random() - .5) * .1; _a.z += (Math.random() - .5) * .1; if (_a.y < .05) _a.y = .05;
+              fx.norm.spawn(_a, _c.set((Math.random() - .5) * .35, .1 + Math.random() * .25, (Math.random() - .5) * .35), TG_MIST[n % 3], .62 - .26 * u, .3, 0, 0, 2); } }
           // v1.33.2 the tornado: a swish streak behind every piece (each a short ribbon from just inside its path to just outside it)
           for (const k of PIECE_KEYS) { const on = !!(pw && pw.swirl && pw[k] && pieceWorld(U.glb, k, _b)), key = `tg${s}_${k}`;
             if (on) { const sw = pw.swirl, dx = _b.x - sw.c.x, dz = _b.z - sw.c.z, L = Math.hypot(dx, dz) || 1, wd = (sw.big ? .34 : .26) * sw.e; _a.set(_b.x - dx / L * wd, _b.y - .05, _b.z - dz / L * wd); _b.set(_b.x + dx / L * wd, _b.y + .05, _b.z + dz / L * wd); }
@@ -2128,6 +2134,7 @@ function updateModels(dt) {
           if (pw && pw.swirl) for (let n = 0; n < 5; n++) { const sw = pw.swirl, a = Math.random() * 6.283, y = Math.random() * f.H * 1.1, r = (.25 + .5 * y / f.H) * (sw.big ? 1.45 : 1) * sw.e;   // dark wind whipping round the funnel
             fx.add.spawn(_b.set(sw.c.x + Math.cos(a) * r, sw.c.y + y, sw.c.z + Math.sin(a) * r), _c.set(-Math.sin(a) * 4.5, .8, Math.cos(a) * 4.5), TG_SMOKE, .07, .3); }
           U.piecesOn = !!pw; }   // black steam off the cut ends   // v1.33.0 Tenganisha comes apart
+        if (SPIKES_FOR.has(glbId(f))) { const R = U.spikeRig || (U.spikeRig = new SpikeRig(ctx.scene)), ch = U.glb.B && (U.glb.B.chest || U.glb.B.spine); if (ch) ch.getWorldPosition(_b); else _b.set(f.x, f.y + f.H * .72, f.z); R.update(f, _b, ctx.sim.f(1 - s), ctx.sim.traps, dt); }
         // v1.28 wings ride on top of the body pose (the active model's own wing joints, never the hidden base's)
         if (U.glb.wings) { const q = ctx.tfScene && ctx.tfScene.s === f.side ? ctx.tfScene : null; U.glb.wings.update(f, q ? (q.state === 'tf_reveal' ? 'idle' : q.state) : animState(f), dt, q ? (q.beat === 2 ? 'reveal' : 'build') : null); }
         // v1.28 hair / cloth physics follow the model that is showing: a transformation with its own authored locs (Semuda's

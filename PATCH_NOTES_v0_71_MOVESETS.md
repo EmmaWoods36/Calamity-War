@@ -515,6 +515,13 @@ Date: 2026-12-08
   arms wind up and where they end, the lean, the turn, where the blade points. Before, 81 moves shared one power-up and 39 one palm blast.
   Each super throws its own string and finisher. Still shared: the transformation build-up, and dodge or teleport steps.
 - New captures: `gs_plunge`, `ss_plunge`, `flex`, `toss`, `jump_slam`. After editing the table run `python3 tools/signatures.py`.
+- **Roger's spikes (Aaron's video):** spikes grow from his back, burst out of him, run through the opponent and rain from above; tendrils in Overflow.
+  New special **Spike Rain** (up + L). New file `engine3d/spikes.js`.
+- **Tenganisha (Aaron's video):** purple smoke ties every loose piece to him, Unnatural Assault bursts into a ring of limbs, and a new special
+  **Creeping Hand** (down + L, block it low). Twisted Kick moves from down to up + L. In Story he now has his real moves (he had generic ones).
+- **Theater:** eight of Aaron's videos under Cinematics. **Story:** six of them play after their fights (skippable). Flashback look, Nico's backstory
+  as a flashback; Kigen's and Diego's memories use it too. Scene fields: `film`, `back` / `backOf`, `flash` (game.js). Story saves are unaffected.
+- **Mahje** rebuilt from her art sheet: low planted stance, open palms, high kick, leaping slam.
 - **Real button strings (everyone):** J J J J is left, right, hook, uppercut; K K K is three heavy hits. Each hit gets a beat to land
   before the next. The first and second K now stagger; the third K is the one that knocks away.
 - **Goro** swings left, right, then down. **Mammon** idles with the sword low, slashes left and right and chops down; Savage Roar

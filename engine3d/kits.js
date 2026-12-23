@@ -219,18 +219,20 @@ export const KITS = {
   },
   // =================================================================== ROGER
   roger: {
-    kekku: ['spikeShot', 'spikeCharge', 'spikeBurst', 'thousandSpikes', 'predatorsRampage', 'rogerOverflow', 'impalerKing'],
+    kekku: ['spikeShot', 'spikeRain', 'spikeCharge', 'spikeBurst', 'thousandSpikes', 'predatorsRampage', 'rogerOverflow', 'impalerKing'],
     style: 'Berserker / Aggression', identity: 'Predictable — but brutal',
-    specials: { neutral: 'spikeShot', fwd: 'spikeCharge', down: 'spikeBurst', guard: 'spikeBurst', back: 'savageLeap', up: 'savageLeap' },
+    specials: { neutral: 'spikeShot', fwd: 'spikeCharge', down: 'spikeBurst', guard: 'spikeBurst', back: 'savageLeap', up: 'spikeRain', qcf: 'spikeRain' },
     supers: { l1: 'thousandSpikes', l2: 'predatorsRampage', transform: 'rogerOverflow', ult: 'impalerKing' },
     gauge: { kind: 'bloodlust', label: 'BLOODLUST', color: '#e0202a', onHit: 8, onHurt: 6, decayAfter: 240, decay: .2 },
     transform: { overflow: 'artificial', id: 'rogerOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, powr: 1.2, spd: 1.12, gaugeMul: 2, visual: { skin: '#0c0a0a', eyes: '#ff1a1a', vapor: '#140404', aura: '#a01010', spikes: 1.6 } },
     moves: {
-      spikeShot: P('Spike Shot', 'blast', [-.14, -.05, .05, .14].map(spread => K(.12, 19, 26, 'spike', '#cfc8c0', { eff: 'none', spread })), { spikes: true }),
+      spikeShot: P('Spike Shot', 'blast', [-.14, -.05, .05, .14].map(spread => K(.12, 19, 26, 'spike', '#6a35b8', { eff: 'none', spread })), { spikes: true }),
       spikeCharge: S('Spike Charge', 'dash', 9, 14, 20, 100, 1.25, { cost: 25, push: 5, eff: 'blow', step: 11, armor: 1, pow: 1.6, spikes: true }),
+      // v1.43 Aaron's video: spikes stab down out of the air where the opponent stands; the dust gives it away, so step off the spot
+      spikeRain: { label: 'Spike Rain', anim: 'install', s: 12, a: 2, r: 20, cost: 25, spikes: true, trap: { delay: 22, radius: .95, dmg: 90, eff: 'launch', style: 'spikes' } },
       spikeBurst: { label: 'Spike Burst', anim: 'charge', s: 7, a: 6, r: 22, cost: 25, push: { radius: 2.3, dmg: 75, eff: 'blow' }, inv: [1, 7], pow: 1.4, spikes: true },
       savageLeap: S('Savage Leap', 'overhead', 6, 22, 18, 110, 1.4, { cost: 25, leap: { vy: 8.5, speed: 7 }, h: 'over', eff: 'trip', track: true, pow: 1.7, spikes: true }),
-      thousandSpikes: P('Thousand Spikes', 'charge', [-.2, -.07, .07, .2].map(spread => K(.13, 20, 14, 'spike', '#cfc8c0', { eff: 'none', spread })), { s: 14, a: 30, r: 20, cost: 50, super: 1, volley: { every: 3, count: 10 }, spikes: true }),
+      thousandSpikes: P('Thousand Spikes', 'charge', [-.2, -.07, .07, .2].map(spread => K(.13, 20, 14, 'spike', '#6a35b8', { eff: 'none', spread })), { s: 14, a: 30, r: 20, cost: 50, super: 1, volley: { every: 3, count: 10 }, spikes: true }),
       predatorsRampage: R("Predator's Rampage", 'dash', 75, 2, SCRIPT(7, 6, 30, 'spikes', { dmg: 130 }, 'spikes'), { armor: 2, spikes: true }),
       rogerOverflow: TF('Artificial Overflow'),
       impalerKing: R('Overflow: Impaler King', 'dash', 100, 3, CINE(10, 5, 30, 'spikes', 180, 'spikes'), { overflow: true, spikes: true })
@@ -238,18 +240,20 @@ export const KITS = {
   },
   // =================================================================== TENGANISHA
   tenganisha: {
-    kekku: ['phantomArm', 'twistedKick', 'detachedRush', 'unnaturalAssault', 'secondTornado', 'tengOverflow', 'tornadoUlt'],
+    kekku: ['phantomArm', 'creepingHand', 'twistedKick', 'detachedRush', 'unnaturalAssault', 'secondTornado', 'tengOverflow', 'tornadoUlt'],
     style: 'Trickster / Mix-Up', identity: 'Nothing he does is safe to read',
-    specials: { neutral: 'phantomArm', down: 'twistedKick', back: 'twistedKick', fwd: 'detachedRush', guard: 'falseOpening' },
+    specials: { neutral: 'phantomArm', down: 'creepingHand', qcf: 'creepingHand', back: 'twistedKick', up: 'twistedKick', fwd: 'detachedRush', guard: 'falseOpening' },
     supers: { l1: 'unnaturalAssault', l2: 'secondTornado', transform: 'tengOverflow', ult: 'tornadoUlt' },
     transform: { overflow: 'artificial', id: 'tengOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, spd: 1.12, startup: -2, reachMul: 1.3, visual: { skin: '#0c0a10', eyes: '#ff1a1a', vapor: '#100410', aura: '#6a3ad0', jitter: true } },
     moves: {
       phantomArm: S('Phantom Arm', 'cross', 10, 5, 18, 70, 3.2, { cost: 25, eff: 'stagger', pow: 1.2 }),
+      // v1.43 Aaron's video: a loose hand crawls across the floor and pulls the opponent's feet away (blocked low)
+      creepingHand: S('Creeping Hand', 'blast', 18, 5, 22, 65, 4.2, { cost: 25, h: 'low', hs: 30, push: -.6, eff: 'trip', track: true, limb: 'handL', pow: 1.2 }),
       twistedKick: S('Twisted Kick', 'roundhouse', 12, 5, 18, 78, 1.4, { cost: 25, h: 'over', eff: 'stagger', behind: true, track: true, limb: 'ftR', pow: 1.3, spin: 1, hop: 4 }),
       detachedRush: S('Detached Rush', 'dash', 6, 14, 18, 80, 1.25, { cost: 25, push: 2.5, eff: 'stagger', step: 11, curve: 1, pow: 1.3 }),
       falseOpening: { ...C('False Opening', 'hit', 'falseStrike'), anim: 'hurtMid', a: 24 },
       falseStrike: S('False Opening', 'roundhouse', 2, 5, 16, 92, 1.6, { push: 5, eff: 'blow', track: true, behind: true, limb: 'ftR', pow: 1.6, spin: 1 }),
-      unnaturalAssault: R('Unnatural Assault', 'dash', 50, 1, SCRIPT(7, 6, 24, 'dark', { dmg: 90 }, 'void', { teleport: true, kicks: true })),
+      unnaturalAssault: R('Unnatural Assault', 'dash', 50, 1, SCRIPT(7, 6, 24, 'dark', { dmg: 90 }, 'void', { teleport: true, kicks: true }), { s: 22 }),
       secondTornado: S('Second Tornado', 'spinSlash', 10, 30, 22, 22, 1.7, { cost: 75, super: 2, hs: 24, push: .6, track: true, limb: 'ftR', multihit: { every: 4, count: 7 }, spin: 3, suck: 3.5, finisherHit: { dmg: 110, eff: 'blow', pow: 2.4 } }),
       tengOverflow: TF('Artificial Overflow'),
       tornadoUlt: R('Overflow: Second Tornado', 'spinSlash', 100, 3, CINE(12, 4, 26, 'tornado', 175, 'tornado', { teleport: true, kicks: true, spin: true }), { overflow: true, reach: 1.8, track: true, spin: 2, step: 6 })
@@ -905,6 +909,7 @@ export const KITS = {
   }
 };
 KITS.danpen_shikake = KITS.danpen_tokei;
+KITS.handler = KITS.tenganisha;   // v1.43 the story calls him 'handler'; he had been fighting there without any of his own moves
 
 // ---------------------------------------------------------------- pause-menu move list
 export function kitMoveList(id) {

@@ -299,7 +299,7 @@ export function loadLibrary(url) {
 export function setFor(id, arch, style) {
   const S = LIB.man.sets || {}, out = {};
   const chain = []; const add = k => { if (!k || chain.includes(k) || !S[k]) return; chain.push(k); add(S[k].inherit); };
-  add(id); add(style); add(arch); add('default');
+  add(id === 'handler' ? 'tenganisha' : id); add(style); add(arch); add('default');
   for (const k of chain.reverse()) Object.assign(out, S[k]);
   delete out.inherit; return out;
 }
