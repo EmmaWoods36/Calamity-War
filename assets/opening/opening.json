@@ -123,74 +123,82 @@
   {
    "id": "rai_vs_nico_full",
    "title": "Rai vs Nico (Extended)",
-   "subtitle": "Mission 04",
+   "subtitle": "Mission 04 · ♪ Whooohoowhooooh",
    "file": "rai_vs_nico_full.mp4",
    "poster": "rai_vs_nico_full.jpg",
    "duration": "0:45",
-   "note": "Aaron, Dec 22 2026"
+   "note": "Aaron, Dec 22 2026",
+   "song": "Whooohoowhooooh"
   },
   {
    "id": "rai_vs_nico",
    "title": "Rai vs Nico",
-   "subtitle": "Mission 04",
+   "subtitle": "Mission 04 · ♪ Whooohoowhooooh",
    "file": "rai_vs_nico.mp4",
    "poster": "rai_vs_nico.jpg",
    "duration": "0:38",
-   "note": "Aaron, Dec 2026"
+   "note": "Aaron, Dec 2026",
+   "song": "Whooohoowhooooh"
   },
   {
    "id": "nico_vs_roger",
    "title": "Nico vs Roger",
-   "subtitle": "Mission 06",
+   "subtitle": "Mission 06 · ♪ Hood Rat Bass",
    "file": "nico_vs_roger.mp4",
    "poster": "nico_vs_roger.jpg",
    "duration": "1:21",
-   "note": "Aaron, Dec 2026"
+   "note": "Aaron, Dec 2026",
+   "song": "Hood Rat Bass"
   },
   {
    "id": "rai_vs_tenganisha",
    "title": "Rai vs Tenganisha",
-   "subtitle": "Mission 07",
+   "subtitle": "Mission 07 · ♪ Hit",
    "file": "rai_vs_tenganisha.mp4",
    "poster": "rai_vs_tenganisha.jpg",
    "duration": "1:29",
-   "note": "Aaron, Dec 2026. The red-haired girl is Kuromaku"
+   "note": "Aaron, Dec 2026. The red-haired girl is Kuromaku",
+   "song": "Hit"
   },
   {
    "id": "rai_vs_dammo_1",
    "title": "Rai and Kuromaku vs Dammo",
-   "subtitle": "Mission 09",
+   "subtitle": "Mission 09 · ♪ Storm",
    "file": "rai_vs_dammo_1.mp4",
    "poster": "rai_vs_dammo_1.jpg",
    "duration": "0:36",
-   "note": "Aaron, Dec 2026"
+   "note": "Aaron, Dec 2026",
+   "song": "Storm"
   },
   {
    "id": "rai_vs_dammo_2",
    "title": "Dammo Transforms",
-   "subtitle": "Mission 10",
+   "subtitle": "Mission 10 · ♪ Choir",
    "file": "rai_vs_dammo_2.mp4",
    "poster": "rai_vs_dammo_2.jpg",
    "duration": "0:34",
-   "note": "Aaron, Dec 2026"
+   "note": "Aaron, Dec 2026",
+   "song": "Choir"
   },
   {
    "id": "dark_impulse_dream",
    "title": "The Voice in the Dream",
-   "subtitle": "Rai · Dark Impulse",
+   "subtitle": "Rai · Dark Impulse · ♪ Misunderstood",
    "file": "dark_impulse_dream.mp4",
    "poster": "dark_impulse_dream.jpg",
    "duration": "0:38",
-   "note": "Aaron, Dec 2026"
+   "note": "Aaron, Dec 2026",
+   "song": "Misunderstood"
   },
   {
    "id": "dammo_long_cut",
    "title": "Fortress to Dream",
-   "subtitle": "Long cut",
+   "subtitle": "Long cut · ♪ Tell Kinn",
    "file": "dammo_long_cut.mp4",
    "poster": "dammo_long_cut.jpg",
    "duration": "1:49",
-   "note": "Aaron, Dec 2026, cropped from a phone recording"
+   "note": "Aaron, Dec 2026, cropped from a phone recording",
+   "song": "Tell Kinn"
   },
   {
    "id": "dammo_reveal",

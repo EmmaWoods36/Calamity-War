@@ -520,7 +520,8 @@ Date: 2026-12-08
   New special **Spike Rain** (up + L). New file `engine3d/spikes.js`.
 - **Tenganisha (Aaron's video):** purple smoke ties every loose piece to him, Unnatural Assault bursts into a ring of limbs, and a new special
   **Creeping Hand** (down + L, block it low). Twisted Kick moves from down to up + L. In Story he now has his real moves (he had generic ones).
-- **Theater:** eight of Aaron's videos under Cinematics. **Story:** six of them play after their fights (skippable). Flashback look, Nico's backstory
+- **Theater:** eight of Aaron's videos under Cinematics. Each has a song from the Calamity War soundtrack (Aaron): Whooohoowhooooh, Hood
+  Rat Bass, Hit, Storm, Choir, Misunderstood, Tell Kinn. **Story:** six of them play after their fights (skippable). Flashback look, Nico's backstory
   as a flashback; Kigen's and Diego's memories use it too. Scene fields: `film`, `back` / `backOf`, `flash` (game.js). Story saves are unaffected.
 - **Mahje** rebuilt from her art sheet: low planted stance, open palms, high kick, leaping slam.
 - **Real button strings (everyone):** J J J J is left, right, hook, uppercut; K K K is three heavy hits. Each hit gets a beat to land
