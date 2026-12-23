@@ -943,6 +943,51 @@
   },
   "mx_gs_block_in": {
    "file": "clips/mixamo/sword/gs_block_in.fbx"
+  },
+  "mx_burst_fwd": {
+   "file": "clips/mixamo/move/burst_fwd.fbx"
+  },
+  "mx_burst_back": {
+   "file": "clips/mixamo/move/burst_back.fbx"
+  },
+  "mx_burst_side": {
+   "file": "clips/mixamo/move/burst_side.fbx"
+  },
+  "mx_vault_jump": {
+   "file": "clips/mixamo/move/vault_jump.fbx"
+  },
+  "mx_dance_footwork_1": {
+   "file": "clips/mixamo/dance/dance_footwork_1.fbx"
+  },
+  "mx_dance_footwork_3": {
+   "file": "clips/mixamo/dance/dance_footwork_3.fbx"
+  },
+  "mx_dance_freeze_1": {
+   "file": "clips/mixamo/dance/dance_freeze_1.fbx"
+  },
+  "mx_dance_freeze_4": {
+   "file": "clips/mixamo/dance/dance_freeze_4.fbx"
+  },
+  "mx_dance_swipes": {
+   "file": "clips/mixamo/dance/dance_swipes.fbx"
+  },
+  "mx_dance_freezes": {
+   "file": "clips/mixamo/dance/dance_freezes.fbx"
+  },
+  "mx_dance_throwdown_2": {
+   "file": "clips/mixamo/dance/dance_throwdown_2.fbx"
+  },
+  "mx_dance_throwdown_3": {
+   "file": "clips/mixamo/dance/dance_throwdown_3.fbx"
+  },
+  "mx_being_cocky": {
+   "file": "clips/mixamo/move/being_cocky.fbx"
+  },
+  "mx_dismissing": {
+   "file": "clips/mixamo/move/dismissing.fbx"
+  },
+  "mx_sheathing": {
+   "file": "clips/mixamo/sword/sheathing.fbx"
   }
  },
  "clips": {
@@ -2885,6 +2930,159 @@
    },
    "strike": true,
    "note": "v1.42 roar: rears back, chest out"
+  },
+  "burst_fwd": {
+   "src": "mx_burst_fwd",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.2,
+    "recover": 0.42
+   },
+   "note": "v1.43 quick step in"
+  },
+  "burst_back": {
+   "src": "mx_burst_back",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.2,
+    "recover": 0.45
+   },
+   "note": "v1.43 quick step out"
+  },
+  "burst_side": {
+   "src": "mx_burst_side",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.25,
+    "recover": 0.5
+   },
+   "note": "v1.43 slip round the side"
+  },
+  "vault_jump": {
+   "src": "mx_vault_jump",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.85,
+    "recover": 1.2
+   },
+   "rootY": "none",
+   "note": "v1.43 leap; the sim supplies the height"
+  },
+  "grab_reach": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "note": "v1.43 both arms shoot in for the hold"
+  },
+  "ram": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "note": "v1.43 shoulder and forearm charge"
+  },
+  "shoot_in": {
+   "src": "mx_double_leg_takedown_attacker",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.3
+   },
+   "strike": true,
+   "note": "v1.43 drives in low"
+  },
+  "leap_knee": {
+   "src": "mx_flying_knee_punch_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 1.15
+   },
+   "strike": true,
+   "rootY": "none",
+   "note": "v1.43 flying knee"
+  },
+  "fake_hurt": {
+   "src": "mx_taking_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 1.05
+   },
+   "note": "v1.43 plays hurt"
+  },
+  "elbow_ram": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "strike": true,
+   "note": "v1.43 driving elbow"
+  },
+  "dance_footwork_1": {
+   "src": "mx_dance_footwork_1",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_footwork_3": {
+   "src": "mx_dance_footwork_3",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_freeze_1": {
+   "src": "mx_dance_freeze_1",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_freeze_4": {
+   "src": "mx_dance_freeze_4",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_swipes": {
+   "src": "mx_dance_swipes",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_freezes": {
+   "src": "mx_dance_freezes",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_throwdown_2": {
+   "src": "mx_dance_throwdown_2",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "dance_throwdown_3": {
+   "src": "mx_dance_throwdown_3",
+   "clip": "mixamo.com",
+   "note": "v1.43 Dance Studio"
+  },
+  "being_cocky": {
+   "src": "mx_being_cocky",
+   "clip": "mixamo.com",
+   "note": "v1.43 intro"
+  },
+  "dismissing": {
+   "src": "mx_dismissing",
+   "clip": "mixamo.com",
+   "note": "v1.43 intro: waves you off"
+  },
+  "sheathing": {
+   "src": "mx_sheathing",
+   "clip": "mixamo.com",
+   "cut": "real",
+   "note": "v1.43 victory: puts the sword away"
   }
  },
  "sets": {
@@ -2950,7 +3148,15 @@
    "anim:install": "ss_power",
    "anim:spinSlash": "gs_spin",
    "anim:rush": "hook_punch",
-   "anim:rising": "surprise_uppercut"
+   "anim:rising": "surprise_uppercut",
+   "anim:step": "burst_side",
+   "anim:side": "burst_side",
+   "anim:dash": "ram",
+   "anim:grab": "grab_reach",
+   "anim:jump": "vault_jump",
+   "anim:airkick": "leap_knee",
+   "anim:charge": "ss_power",
+   "anim:hurtMid": "fake_hurt"
   },
   "sports_celebrate": {
    "walkout": [
@@ -3169,7 +3375,11 @@
     "mutant_punch",
     "gs_flat"
    ],
-   "_rushEnd": "gs_leap"
+   "_rushEnd": "gs_leap",
+   "move:hornBreaker": "illegal_headbutt",
+   "move:wingRush": "illegal_headbutt",
+   "move:apexOfViolence": "mutant_leap",
+   "intro": "mutant_roar"
   },
   "nico": {
    "inherit": "dual_blade",
@@ -3236,7 +3446,8 @@
    "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
    "victory": "female_standing_pose",
    "_walkNote": "v1.28: her own walk clip (adv_walking, arms swing) already plants well (measured 0.41 m/s slide vs 1.4 for the boxer step) - no planted-footwork layer",
-   "_selectNote": "v1.27.2 Aaron (the boss): he likes her moe standing pose on the character select - Semuda and her alternate outfit share this set, so both use it. Supersedes the v1.27 removal."
+   "_selectNote": "v1.27.2 Aaron (the boss): he likes her moe standing pose on the character select - Semuda and her alternate outfit share this set, so both use it. Supersedes the v1.27 removal.",
+   "move:phantomStep": "burst_fwd"
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
@@ -3314,7 +3525,8 @@
     "walk_forward": 0.42,
     "walk_back": 0.4
    },
-   "_strideNote": "v1.28 Shun: planted footwork - _stride is the step length as a fraction of height; the game places the feet (no skating), cadence follows the real travel speed. Akira compact (.42), Shanti short and measured (.36), Semuda deliberate (.46), the rest .45; Rai and Nico untouched."
+   "_strideNote": "v1.28 Shun: planted footwork - _stride is the step length as a fraction of height; the game places the feet (no skating), cadence follows the real travel speed. Akira compact (.42), Shanti short and measured (.36), Semuda deliberate (.46), the rest .45; Rai and Nico untouched.",
+   "move:phantomPressure": "elbow_ram"
   },
   "daisuke": {
    "idle": [
@@ -3346,7 +3558,8 @@
     "walk_back": 0.42
    },
    "anim:slash2": "gs_low",
-   "anim:overhead": "gs_leap"
+   "anim:overhead": "gs_leap",
+   "move:lightningStep": "burst_fwd"
   },
   "michelle": {
    "idle": [
@@ -3374,7 +3587,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "intro": "being_cocky"
   },
   "diastre": {
    "idle": "warrior_idle",
@@ -3424,7 +3638,9 @@
     "mutant_punch",
     "hook_punch"
    ],
-   "_rushEnd": "mutant_leap"
+   "_rushEnd": "mutant_leap",
+   "move:predatorRush": "shoot_in",
+   "move:fearIncarnate": "mutant_swipe"
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -3498,7 +3714,8 @@
     "gs_spin",
     "gs_leap"
    ],
-   "_rushEnd": "gs_leap"
+   "_rushEnd": "gs_leap",
+   "move:bellyFlop": "mutant_leap"
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed. v1.28 (Amber: transformed Roger 'looks like a zombie'): no clip for idle / walk / guard left the procedural stance on the form model - arms out in front, standing still. Forms now idle in a tall warrior stance and walk / guard with their own takes.",
@@ -3625,7 +3842,9 @@
     "walk_forward": 0.36,
     "walk_back": 0.34
    },
-   "victory": "joyful_jump"
+   "victory": "joyful_jump",
+   "move:sacredStep": "burst_fwd",
+   "move:sacredStepBack": "burst_back"
   },
   "sports_tennis": {
    "_note": "v1.21 Calamity Sports tennis: Tennis-MoCap strokes (two players a/b, picked in turn). Swing timing is driven by the game: the clip is scrubbed so keys.contact lands on the hit window.",
@@ -3710,7 +3929,9 @@
    ],
    "anim:slash2": "gs_spin",
    "anim:parry": "gs_parry",
-   "anim:install": "gs_power"
+   "anim:install": "gs_power",
+   "move:windStep": "burst_back",
+   "victory": "sheathing"
   },
   "malachai": {
    "idle": "warrior_idle",
@@ -3725,7 +3946,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "intro": "dismissing"
   },
   "diego": {
    "idle": "offensive_idle",
@@ -3748,7 +3970,8 @@
     "ss_crouch"
    ],
    "anim:slash2": "ss_run",
-   "move:risingPredator": "sword_rise"
+   "move:risingPredator": "sword_rise",
+   "victory": "sheathing"
   },
   "shinichi": {
    "idle": "offensive_idle",
@@ -3775,7 +3998,8 @@
    "anim:cross": "sword_thrust",
    "anim:parry": "gs_parry",
    "anim:install": "gs_power",
-   "anim:capoeira": "ss_kick"
+   "anim:capoeira": "ss_kick",
+   "victory": "sheathing"
   },
   "yuta": {
    "idle": "bouncing_fight_idle",
@@ -3797,7 +4021,9 @@
     "ss_crouch",
     "ss_run"
    ],
-   "anim:slash2": "ss_turn"
+   "anim:slash2": "ss_turn",
+   "move:afterimageStep": "burst_back",
+   "intro": "being_cocky"
   },
   "machai": {
    "idle": "offensive_idle",
@@ -3812,7 +4038,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "anim:dash": "elbow_ram"
   },
   "mahje": {
    "idle": "idle_2",
@@ -3843,7 +4070,8 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "anim:capoeira": "mma_kick"
+   "anim:capoeira": "mma_kick",
+   "intro": "dismissing"
   },
   "rikku": {
    "idle": "offensive_idle",
@@ -3868,7 +4096,9 @@
    "anim:slash2": "ss_turn",
    "move:crescentSlice": "sword_rise",
    "move:tantoThrust": "sword_thrust",
-   "move:predatorStrike": "sword_thrust"
+   "move:predatorStrike": "sword_thrust",
+   "intro": "being_cocky",
+   "victory": "sheathing"
   },
   "pierre": {
    "idle": "offensive_idle",
@@ -3893,7 +4123,10 @@
    "anim:slash2": "ss_run",
    "anim:overhead": "ss_drop",
    "anim:spinSlash": "ss_combo",
-   "anim:cross": "sword_thrust"
+   "anim:cross": "sword_thrust",
+   "move:withdrawal": "burst_back",
+   "move:blink": "burst_fwd",
+   "victory": "sheathing"
   },
   "nox_aries": {
    "idle": "warrior_idle",
@@ -3908,7 +4141,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "intro": "being_cocky"
   },
   "seccla_aries": {
    "idle": "offensive_idle",
@@ -3923,7 +4157,8 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "intro": "dismissing"
   },
   "awar_aries": {
    "idle": "offensive_idle",
@@ -3967,7 +4202,10 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:shadowForm": "burst_back",
+   "move:shadowRush": "elbow_ram",
+   "intro": "dismissing"
   },
   "baburu": {
    "idle": "gs_idle",
@@ -3994,7 +4232,8 @@
    "anim:cross": "sword_thrust",
    "anim:parry": "gs_parry",
    "anim:install": "gs_power",
-   "anim:frontkick": "ss_kick"
+   "anim:frontkick": "ss_kick",
+   "anim:charge": "gs_power"
   },
   "mani": {
    "idle": "bouncing_fight_idle",
@@ -4019,7 +4258,8 @@
    "anim:slash2": "ss_combo",
    "anim:spinSlash": "ss_leap",
    "anim:cross": "sword_thrust",
-   "anim:dash": "ss_run"
+   "anim:dash": "ss_run",
+   "victory": "sheathing"
   },
   "akila": {
    "idle": "bouncing_fight_idle",
@@ -4037,7 +4277,8 @@
    },
    "victory": "joyful_jump",
    "anim:spinSlash": "gs_spin",
-   "anim:overhead": "gs_down"
+   "anim:overhead": "gs_down",
+   "move:flowStep": "burst_fwd"
   },
   "nikki": {
    "idle": "idle_2",
@@ -4083,7 +4324,8 @@
    ],
    "anim:slash2": "ss_turn",
    "anim:cross": "sword_thrust",
-   "anim:parry": "gs_parry"
+   "anim:parry": "gs_parry",
+   "move:roseThrustBack": "burst_back"
   },
   "kekkushin": {
    "idle": "adv_idle_4",
@@ -4092,7 +4334,8 @@
     "idle": 0.75
    },
    "_note": "v1.28 Shun: its own eerie, non-human weight shift - a crouched, head-searching idle at 0.75x (a creature, not a boxer; not Nico's ginga). Punches and hit reactions use the shared clips so they still read.",
-   "anim:charge": "mutant_bellow"
+   "anim:charge": "mutant_bellow",
+   "intro": "dismissing"
   },
   "miwa": {
    "move:power": "ss_turn",
@@ -4107,7 +4350,9 @@
    "anim:parry": "gs_parry",
    "idle": "ss_idle",
    "guard": "gs_guard",
-   "move:airSever": "sword_rise"
+   "move:airSever": "sword_rise",
+   "move:tempestDash": "burst_back",
+   "move:windStepM": "burst_fwd"
   },
   "dante_aries": {
    "anim:overhead": "gs_down",
@@ -4120,10 +4365,14 @@
     "gs_down",
     "gs_spin"
    ],
-   "_rushEnd": "gs_spin"
+   "_rushEnd": "gs_spin",
+   "move:conquerorRush": "gs_slide"
   },
   "assassin": {
    "anim:rising": "sword_rise"
+  },
+  "tenganisha": {
+   "move:detachedRush": "elbow_ram"
   }
  },
  "_rules": {

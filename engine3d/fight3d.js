@@ -2250,7 +2250,7 @@ function updateModels(dt) {
       // drawn blade visibility
       const mv = f.state === 'attack' ? f.moves[f.move] : null;
       if (rig.drawnBlade) {
-        const out = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin'));
+        const out = !!(mv && mv.blade) || (f.state === 'rushing' && !!(f.rushScript && f.rushScript.blade)) || (f.state === 'victory' && (f.arch === 'blade' || f.arch === 'assassin') && !(m.userData.anim && m.userData.anim.lastId === 'sheathing' && f.t > 84));   // v1.43 the winner puts the sword away
         rig.drawnBlade.visible = out; if (rig.drawnBlade2) rig.drawnBlade2.visible = out;
         if (rig.sheathed) for (const o of rig.sheathed) o.visible = !out;   // v1.28 the sword leaves the sheath while drawn
       }

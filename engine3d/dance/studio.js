@@ -30,6 +30,8 @@ const DANCES = [
   ['dance_breakdance_uprock_var_1', 'Uprock 2', 'Breaking'], ['dance_breakdance_uprock_var_2', 'Uprock 3', 'Breaking'], ['dance_breakdance_1990', 'Breakdance 1990', 'Breaking'],
   ['dance_flair', 'Flair', 'Breaking'], ['dance_breakdance_freeze_var_2', 'Freeze', 'Breaking'], ['dance_breakdance_freeze_var_3', 'Freeze 2', 'Breaking'],
   ['dance_breakdance_ending_1', 'Breakdance Ending', 'Breaking'],
+  ['dance_footwork_1', 'Footwork', 'Breaking'], ['dance_footwork_3', 'Footwork 2', 'Breaking'], ['dance_swipes', 'Swipes', 'Breaking'], ['dance_freeze_1', 'Freeze 3', 'Breaking'],
+  ['dance_freeze_4', 'Freeze 4', 'Breaking'], ['dance_freezes', 'Freeze Combo', 'Breaking'], ['dance_throwdown_2', 'Throwdown', 'Breaking'], ['dance_throwdown_3', 'Throwdown 2', 'Breaking'],
   ['dancing', 'Party Dance', 'Party'], ['silly_dancing', 'Silly Dance', 'Party'], ['silly_dancing_1', 'Silly Dance 2', 'Party'], ['dance_silly_dancing_2', 'Silly Dance 3', 'Party'],
   ['dance_thriller_part_3', 'Thriller', 'Party'], ['excited', 'Hype', 'Party'], ['joyful_jump_1', 'Joy Jump', 'Party'],
   ['dance_northern_soul_spin', 'Northern Soul Spin', 'Classic'], ['dance_swing_dancing', 'Swing', 'Classic'], ['rumba_dancing', 'Rumba', 'Classic'], ['salsa_dancing', 'Salsa', 'Classic'],

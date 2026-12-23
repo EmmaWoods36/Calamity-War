@@ -622,10 +622,12 @@ export class AnimGraph {
     applyDirPose(this.model, P, followWeapons);
     if (drive) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
-    if (state === 'charge') { const G = this.model.userData.glb, J = G && G.T && G.T.J;
+    // v1.43 the same for strikes thrown from the ground (Pierre's and Machai's back foot sank), with room for a rolled ankle
+    const onFeet = state === 'charge' ? 1 : this.levelHead && !(f.y > .02) && (state === 'attack' || (c && c.rush)) ? .5 : 0;
+    if (onFeet) { const G = this.model.userData.glb, J = G && G.T && G.T.J;
       if (J && J.ftL && J.ftR) { if (G.sole === undefined) { const q = new THREE.Vector3(); for (const [b, r] of G.rest) b.quaternion.copy(r); const y = G.holder.position.y; G.holder.position.y = 0; this.model.updateMatrixWorld(true); const my = this.model.getWorldPosition(q).y; G.sole = Math.min(J.ftL.getWorldPosition(q).y, J.ftR.getWorldPosition(q).y) - my; G.holder.position.y = y; applyDirPose(this.model, P, followWeapons); }
         const my = this.model.getWorldPosition(_lh.a).y, low = Math.min(J.ftL.getWorldPosition(_lh.b).y, J.ftR.getWorldPosition(_lh.b).y) - my, sc = this.model.getWorldScale(_lh.a).y || 1;
-        if (low < G.sole) { G.holder.position.y += (G.sole - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
+        if (low < G.sole * onFeet) { G.holder.position.y += (G.sole * onFeet - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) levelHeadWorld(this.model);
     return !!c;

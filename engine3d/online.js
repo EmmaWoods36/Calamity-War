@@ -16,7 +16,8 @@ function peerOptions() {
   const q = new URLSearchParams(location.search);
   const o = { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
     // Relays for networks that block direct connections (many phone carriers). PeerJS ships these; our own list used to replace them.
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] } };
+    // v1.43 also over TCP: some networks block UDP altogether
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478', 'turn:eu-0.turn.peerjs.com:3478?transport=tcp', 'turn:us-0.turn.peerjs.com:3478?transport=tcp'], username: 'peerjs', credential: 'peerjsp' }] } };
   if (q.get('peerhost')) { o.host = q.get('peerhost'); o.port = +(q.get('peerport') || 9000); o.path = q.get('peerpath') || '/'; o.secure = q.get('peersecure') === '1'; }
   return o;
 }
@@ -160,6 +161,8 @@ function host(keep) {
     if (old && old.open && mine !== S.guest && performance.now() - S.seen < 6000) { c.on('open', () => { c.send({ k: 'full' }); setTimeout(() => c.close(), 600); }); return; }
     S.conn = null; if (old) try { old.close(); } catch (e) {}   // the same friend coming back, or a line that went quiet
     S.guest = mine; attach(c);
+    // v1.43 the host used to see nothing while a friend was stuck outside
+    if (!S.connected) { setStatus('Your friend found the room. Connecting…'); later(() => { if (!S.connected && (S.conn === c || !S.conn)) setStatus(BLOCKED); }, 40000); }
   });
   p.on('disconnected', () => { if (S.peer === p) later(() => backToServer(p), 1500); });
   p.on('error', e => {
@@ -186,6 +189,7 @@ function guestPeer() {
     } else if (!opened) { if (++waits > 10) return giveUp('Can\'t reach the matchmaking server. Check your internet and try again.'); setStatus('Can\'t reach the matchmaking server. Trying again…'); later(guestPeer, 3000); }
   });
 }
+const BLOCKED = 'You found each other, but one of your networks is blocking the match. Put both devices on the same Wi-Fi if you can, or switch one of them to a different connection (turn off any VPN), then try the same link again.';
 function giveUp(text) { leave(); renderConnect(); setStatus(text); }
 function dial() {
   const p = S.peer; if (S.role !== 'guest' || S.connected || !p || p.destroyed) return;
@@ -194,7 +198,7 @@ function dial() {
   attach(c);
   later(() => {
     if (S.conn !== c || c.open) return; S.conn = null; try { c.close(); } catch (e) {}
-    if (++tries >= 3) return giveUp('Found the room, but the two networks won\'t connect. Try home Wi-Fi or a different phone connection on either side.');
+    if (++tries >= 3) return giveUp(BLOCKED);
     setStatus('Found the room. Still connecting…'); dial();
   }, 15000);
 }

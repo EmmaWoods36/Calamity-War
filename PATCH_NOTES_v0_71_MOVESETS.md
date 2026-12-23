@@ -501,6 +501,13 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.43.0 - Every step, dash and grab, and winners who put the sword away
+- Quick steps, charges, grabs, leaps, flying strikes and roars now use motion captures (Amber's Magic Locomotion, Great Sword, Creature and Free Test packs plus takes already in the game).
+- Sword winners (Adrian, Shinichi, Mani, Diego, Pierre, Rikku) sheathe the sword after the fight.
+- New entrances: Raijin, Dammo, Seccla, Kekkushin and Malachai wave the opponent off; Rikku, Michelle, Nox and Yuta show off; Mammon roars.
+- Dance Studio: eight new breaking moves (Footwork, Swipes, Freezes, Throwdown).
+- Online: the host now sees when a friend is trying to get in, both players are told what to do if a network blocks the match, and the relay is also tried over TCP.
+
 ## v1.42.0 - Real swordplay, real supers
 - 30 new motion captures (Amber's Great Sword, Sword and Shield and Creature packs, plus the outward slash). The blade now follows the performer's own grip.
 - Every sword fighter has their own mix: Adrian two-handed, Shinichi draw cuts, Mani spins and leaps, Diego low running cuts, Miwa turning cuts, Awar big one-handed cuts, Rose fencing thrusts, Pierre spinning combinations, Baburu knightly great-sword cuts, Nico leaping twin cuts, Yuta and Rikku crouching lunges.
