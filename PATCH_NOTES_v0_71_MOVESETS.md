@@ -511,6 +511,10 @@ Date: 2026-12-08
 - Roars stay tall (Mammon used to squash down to half his height).
 - Dance Studio: eight new breaking moves (Footwork, Swipes, Freezes, Throwdown).
 - Online: the host now sees when a friend is trying to get in, both players are told what to do if a network blocks the match, and the relay is also tried over TCP.
+- **Every special has its own motion (Amber).** 418 entries, one per move, in `tools/signatures.py`: which capture carries the body, how the
+  arms wind up and where they end, the lean, the turn, where the blade points. Before, 81 moves shared one power-up and 39 one palm blast.
+  Each super throws its own string and finisher. Still shared: the transformation build-up, and dodge or teleport steps.
+- New captures: `gs_plunge`, `ss_plunge`, `flex`, `toss`, `jump_slam`. After editing the table run `python3 tools/signatures.py`.
 - **Real button strings (everyone):** J J J J is left, right, hook, uppercut; K K K is three heavy hits. Each hit gets a beat to land
   before the next. The first and second K now stagger; the third K is the one that knocks away.
 - **Goro** swings left, right, then down. **Mammon** idles with the sword low, slashes left and right and chops down; Savage Roar

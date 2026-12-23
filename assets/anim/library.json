@@ -991,6 +991,21 @@
   },
   "mx_beast_run": {
    "file": "clips/mixamo/move/beast_run.fbx"
+  },
+  "mx_gs_plunge": {
+   "file": "clips/mixamo/sword/gs_plunge.fbx"
+  },
+  "mx_ss_plunge": {
+   "file": "clips/mixamo/sword/ss_plunge.fbx"
+  },
+  "mx_flex": {
+   "file": "clips/mixamo/move/flex.fbx"
+  },
+  "mx_toss": {
+   "file": "clips/mixamo/move/toss.fbx"
+  },
+  "mx_jump_slam": {
+   "file": "clips/mixamo/move/jump_slam.fbx"
   }
  },
  "clips": {
@@ -3368,6 +3383,8316 @@
    "strike": true,
    "cut": "real",
    "note": "v1.43 gs_down for quick buttons: lands with the weapon already level"
+  },
+  "gs_plunge": {
+   "src": "mx_gs_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.5,
+    "recover": 3.3
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.43 gs_plunge"
+  },
+  "ss_plunge": {
+   "src": "mx_ss_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.8,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.43 ss_plunge"
+  },
+  "flex": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "note": "v1.43 flex"
+  },
+  "toss": {
+   "src": "mx_toss",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.6
+   },
+   "strike": true,
+   "note": "v1.43 toss"
+  },
+  "jump_slam": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "note": "v1.43 jump_slam"
+  },
+  "sg_rai_katanaDraw": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_rai_returnCut": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_rai_bakuhatsu": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "C"
+    ],
+    "h": [
+     "A",
+     "F"
+    ],
+    "t": 0.25
+   }
+  },
+  "sg_rai_risingBakuhatsu": {
+   "src": "mx_back_flip_to_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.5,
+    "recover": 3.75
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "G"
+    ],
+    "h": [
+     ".",
+     "U"
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_rai_voidCalamity": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "F",
+     "F"
+    ],
+    "l": 0.1,
+    "c": 0.05
+   }
+  },
+  "sg_rai_hyperAwareness": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "N"
+    ],
+    "h": [
+     "K",
+     "B"
+    ],
+    "t": -0.3
+   }
+  },
+  "sg_rai_awarenessStrike": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.1,
+    "recover": 3.28
+   },
+   "strike": true
+  },
+  "sg_rai_mimicry": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "K",
+     "K"
+    ],
+    "l": 0.12,
+    "c": 0.03
+   }
+  },
+  "sg_rai_bakuhatsuInfinite": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "T",
+     "T"
+    ],
+    "l": -0.25
+   }
+  },
+  "sg_rai_darkFang": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_rai_overflow2": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": 0.25,
+    "c": 0.08
+   }
+  },
+  "t_rx": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true
+  },
+  "t_mw_m": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_up": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true
+  },
+  "t_el": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "strike": true,
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   }
+  },
+  "t_js": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4
+  },
+  "sg_nico_bathynomus": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ]
+   }
+  },
+  "sg_nico_vulcanStrike": {
+   "src": "mx_ss_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.8,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_nico_cancel": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "O",
+     "O"
+    ],
+    "c": 0.06,
+    "l": -0.1
+   }
+  },
+  "sg_nico_vulcanBarrage": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_nico_predatorsHunt": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "c": 0.06,
+    "l": 0.15
+   }
+  },
+  "sg_nico_twinFang": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "X",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "t_nico_martelo_2": {
+   "src": "mx_nico_martelo_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.62
+   },
+   "strike": true
+  },
+  "t_nico_armada": {
+   "src": "mx_nico_armada",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true
+  },
+  "sg_shanti_durgasGrace": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "V",
+     "V"
+    ],
+    "l": -0.08
+   }
+  },
+  "sg_shanti_salonStrike": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.75,
+    "recover": 0.92
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "A",
+     "A"
+    ],
+    "h": [
+     "A",
+     "O"
+    ],
+    "t": -0.7,
+    "l": 0.15
+   }
+  },
+  "sg_shanti_salonBind": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "S",
+     "W"
+    ],
+    "t": 0.35
+   }
+  },
+  "sg_shanti_salonShield": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "Q",
+     "Q"
+    ],
+    "t": 0.6,
+    "c": 0.04
+   }
+  },
+  "sg_shanti_durgasJudgment": {
+   "src": "mx_mma_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.85
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "O",
+     "K"
+    ]
+   }
+  },
+  "sg_shanti_divineGrace": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "U"
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_shanti_durgasFinal": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Y",
+     "Y"
+    ],
+    "h": [
+     "O",
+     "O"
+    ]
+   }
+  },
+  "t_m1_m": {
+   "src": "mx_mma_kick_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.9,
+    "recover": 1.05
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_bk": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.36
+   },
+   "strike": true
+  },
+  "t_sk": {
+   "src": "mx_side_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.86
+   },
+   "strike": true
+  },
+  "t_m1": {
+   "src": "mx_mma_kick_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.9,
+    "recover": 1.05
+   },
+   "strike": true
+  },
+  "t_mk_m": {
+   "src": "mx_mma_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.85
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_dk": {
+   "src": "mx_drop_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.4,
+    "recover": 1.6
+   },
+   "strike": true,
+   "lift": 0.6
+  },
+  "sg_adrian_hyperAwareness": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ],
+    "t": -0.2,
+    "b": [
+     0.3,
+     0.95,
+     0.1
+    ]
+   }
+  },
+  "sg_adrian_awarenessStrike": {
+   "src": "mx_gs_cross",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.88,
+    "recover": 1.02
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_adrian_durgaCutter": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_adrian_swiftDraw": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_adrian_elementalStrike": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.65,
+    "recover": 0.78
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_adrian_fourSeasons": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_adrian_mastersLesson": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "t": 0.15
+   }
+  },
+  "sg_adrian_fourRealms": {
+   "src": "mx_gs_power",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.9,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_malachai_hyperAwarenessA": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "C",
+     "K"
+    ],
+    "l": -0.06
+   }
+  },
+  "sg_malachai_chainPunch": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true
+  },
+  "sg_malachai_kaniBurstM": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "O",
+     "O"
+    ],
+    "l": -0.15
+   }
+  },
+  "sg_malachai_dragonPalm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "H"
+    ],
+    "h": [
+     "C",
+     "F"
+    ],
+    "c": 0.09,
+    "l": 0.12
+   }
+  },
+  "sg_malachai_skyDragon": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "G"
+    ],
+    "h": [
+     "A",
+     "U"
+    ],
+    "l": -0.12
+   },
+   "rootY": "none"
+  },
+  "sg_malachai_slowField": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "Y",
+     "Y"
+    ],
+    "h": [
+     "D",
+     "D"
+    ],
+    "c": 0.08
+   }
+  },
+  "sg_malachai_dragonsLesson": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "S",
+     "B"
+    ],
+    "l": -0.05,
+    "t": -0.25
+   }
+  },
+  "sg_malachai_lessonStrike": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "H",
+     "F"
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_malachai_temporalPalm": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "H"
+    ],
+    "h": [
+     "F",
+     "K"
+    ],
+    "t": 0.15
+   }
+  },
+  "sg_malachai_blackImpact": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.72,
+    "recover": 3.86
+   },
+   "strike": true
+  },
+  "sg_malachai_dragonsDomain": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "M",
+     "M"
+    ],
+    "c": 0.12,
+    "l": -0.05
+   }
+  },
+  "sg_malachai_timeLock": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "U",
+     "N"
+    ],
+    "h": [
+     "C",
+     "N"
+    ],
+    "t": 0.25
+   }
+  },
+  "sg_malachai_qahrM": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "F",
+     "B"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_malachai_dragonKing": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true
+  },
+  "sg_malachai_slowCollapse": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "l": 0.3,
+    "c": 0.08
+   }
+  },
+  "sg_malachai_pitchBlackUlt": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "H"
+    ],
+    "h": [
+     "O",
+     "F"
+    ],
+    "l": 0.2,
+    "c": 0.06
+   }
+  },
+  "t_jb": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true
+  },
+  "t_b2": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.34
+   },
+   "strike": true
+  },
+  "t_p1": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true
+  },
+  "t_mp": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true
+  },
+  "t_f2": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true
+  },
+  "t_rx_m": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_p2": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.1,
+    "recover": 3.28
+   },
+   "strike": true
+  },
+  "sg_rikku_quickDraw": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_rikku_silentFang": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_rikku_shinobiSweep": {
+   "src": "mx_leg_sweep_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.05
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_rikku_crescentSlice": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ],
+    "t": 0.3
+   },
+   "rootY": "none"
+  },
+  "sg_rikku_tantoThrust": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_rikku_predatorStrike": {
+   "src": "mx_ss_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.52
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.5,
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ]
+   }
+  },
+  "sg_rikku_facsimile": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "K",
+     "F"
+    ],
+    "t": -0.2
+   }
+  },
+  "sg_rikku_facsimileArt": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "F",
+     "K"
+    ],
+    "h": [
+     "K",
+     "F"
+    ],
+    "t": 0.35
+   }
+  },
+  "sg_rikku_shadowHunt": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_rikku_thousandCuts": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "X",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_rikku_facsimileForm": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ]
+   }
+  },
+  "sg_mani_stretchBlade": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "O",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "t": 0.35,
+    "l": 0.2
+   }
+  },
+  "sg_mani_elasticPursuit": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_mani_whipEdge": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Y",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "t": 0.4
+   }
+  },
+  "sg_mani_spiralFang": {
+   "src": "mx_ss_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.52
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.5
+  },
+  "sg_mani_twistedMoon": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "M",
+     "."
+    ],
+    "t": -0.3
+   }
+  },
+  "sg_mani_flexibleGuard": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "Y",
+     "A"
+    ],
+    "h": [
+     "Q",
+     "A"
+    ],
+    "t": 0.5,
+    "l": -0.25
+   }
+  },
+  "sg_mani_flexStrike": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Z",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": -0.15
+   }
+  },
+  "sg_mani_serpentSlash": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "S",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_mani_ribbonCutter": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "O",
+     "."
+    ],
+    "h": [
+     "U",
+     "."
+    ]
+   }
+  },
+  "sg_mani_coilingDragon": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Y",
+     "Y"
+    ],
+    "h": [
+     "W",
+     "W"
+    ],
+    "t": 0.3
+   }
+  },
+  "sg_mani_impossibleAngle": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "Y",
+     "."
+    ],
+    "h": [
+     "U",
+     "."
+    ],
+    "t": -0.6,
+    "l": -0.2
+   }
+  },
+  "sg_mani_flexibleReality": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "T",
+     "T"
+    ],
+    "l": -0.3
+   }
+  },
+  "sg_mani_dancingSerpent": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "Z",
+     "."
+    ],
+    "t": 0.3
+   }
+  },
+  "sg_mani_yogaMastery": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "U",
+     "U"
+    ],
+    "c": 0.1
+   }
+  },
+  "sg_mani_infinityCoil": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_diego_twinFangD": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "W",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_diego_risingPredator": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "sig": {
+    "h": [
+     "B",
+     "."
+    ],
+    "l": -0.15
+   },
+   "rootY": "none"
+  },
+  "sg_diego_crossFang": {
+   "src": "mx_gs_cross",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.88,
+    "recover": 1.02
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "X",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_diego_tkPull": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "F",
+     "F"
+    ],
+    "h": [
+     "C",
+     "H"
+    ],
+    "t": -0.3,
+    "l": -0.1
+   }
+  },
+  "sg_diego_tkPush": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "C"
+    ],
+    "h": [
+     "F",
+     "A"
+    ],
+    "t": -0.4,
+    "l": 0.12
+   }
+  },
+  "sg_diego_gravitySlam": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "U",
+     "B"
+    ],
+    "h": [
+     "D",
+     "B"
+    ],
+    "l": 0.2,
+    "c": 0.08
+   }
+  },
+  "sg_diego_bladeOrbit": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "Q",
+     "M"
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_diego_tkCrush": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "F",
+     "B"
+    ],
+    "h": [
+     "K",
+     "B"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_diego_huntingGround": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "G",
+     "B"
+    ],
+    "c": 0.14,
+    "l": 0.25
+   }
+  },
+  "sg_diego_tagAssault": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": 0.35
+   }
+  },
+  "sg_diego_darkPredator": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "M",
+     "M"
+    ],
+    "l": 0.25,
+    "c": 0.1
+   }
+  },
+  "sg_diego_esplanadeUlt": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "O",
+     "U"
+    ],
+    "l": -0.15,
+    "t": 0.2
+   }
+  },
+  "sg_akila_hyperAwarenessA": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "S",
+     "S"
+    ],
+    "l": -0.1
+   }
+  },
+  "sg_akila_straightLead": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "B"
+    ]
+   }
+  },
+  "sg_akila_sideKick": {
+   "src": "mx_side_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.86
+   },
+   "strike": true
+  },
+  "sg_akila_kaniBurst": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4,
+   "mirror": true,
+   "sig": {
+    "h": [
+     "M",
+     "M"
+    ]
+   }
+  },
+  "sg_akila_intercept": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "F",
+     "E"
+    ],
+    "c": 0.05,
+    "t": 0.3
+   }
+  },
+  "sg_akila_interceptStrike": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "B"
+    ]
+   }
+  },
+  "sg_akila_monkeySweep": {
+   "src": "mx_leg_sweep_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.05
+   },
+   "strike": true
+  },
+  "sg_akila_skybreaker": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "rootY": "none"
+  },
+  "sg_akila_fiveOpenings": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true
+  },
+  "sg_akila_whirlwindStaff": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Y",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_akila_crushingPole": {
+   "src": "mx_heavy_weapon_swing",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.6,
+    "recover": 2.8
+   },
+   "strike": true,
+   "cut": "over"
+  },
+  "sg_akila_stopHit": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "A",
+     "F"
+    ],
+    "t": -0.5
+   }
+  },
+  "sg_akila_stopHitStrike": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "B",
+     "B"
+    ]
+   }
+  },
+  "sg_akila_eightWinds": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "U",
+     "."
+    ]
+   }
+  },
+  "sg_akila_masterFundamentals": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "R",
+     "R"
+    ],
+    "c": 0.07
+   }
+  },
+  "sg_akila_infiniteLesson": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "S",
+     "A"
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_akila_durgasPole": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ],
+    "l": 0.3,
+    "t": 0.2,
+    "c": 0.08
+   }
+  },
+  "sg_akira_straightBlast": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.35
+   },
+   "strike": true
+  },
+  "sg_akira_fingerJab": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "F",
+     "H"
+    ]
+   }
+  },
+  "sg_akira_crossfire": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "E",
+     "."
+    ]
+   }
+  },
+  "sg_akira_liverShot": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "sg_akira_bakuhatsuStrike": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "E",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_akira_bakuhatsuRush": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.05,
+    "recover": 2.2
+   },
+   "strike": true
+  },
+  "sg_akira_bakuhatsuUpper": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "mirror": true,
+   "rootY": "none"
+  },
+  "sg_akira_bakuhatsuDrop": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.75,
+    "recover": 0.92
+   },
+   "strike": true
+  },
+  "sg_akira_interceptA": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "E",
+     "E"
+    ],
+    "h": [
+     "L",
+     "E"
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_akira_interceptAStrike": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "F",
+     "E"
+    ]
+   }
+  },
+  "sg_akira_phantomPressure": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "strike": true,
+   "legs": "burst_fwd"
+  },
+  "sg_akira_clinchKnee": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "V",
+     "V"
+    ],
+    "h": [
+     "R",
+     "R"
+    ],
+    "c": 0.03,
+    "l": 0.1
+   }
+  },
+  "sg_akira_blindSpot": {
+   "src": "mx_hook",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.15
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "sg_akira_bakuhatsuCombo": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true
+  },
+  "sg_akira_replaceBarrage": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true
+  },
+  "sg_akira_hyperAwarenessA": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "E",
+     "L"
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_akira_hojukosFinest": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "E",
+     "E"
+    ],
+    "h": [
+     "H",
+     "H"
+    ],
+    "l": 0.12,
+    "c": 0.07
+   }
+  },
+  "t_b1": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true
+  },
+  "t_hk_m": {
+   "src": "mx_hook",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.15
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_f1": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true
+  },
+  "t_fk": {
+   "src": "mx_flying_knee_punch_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 1.0
+   },
+   "strike": true,
+   "lift": 0.35
+  },
+  "sg_shinichi_precisionCut": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "cut": "fore",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_shinichi_indigoFlash": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_shinichi_voidStep": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_shinichi_crescentDivide": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_shinichi_skyBreakerS": {
+   "src": "mx_ss_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.68
+   },
+   "strike": true,
+   "cut": "real",
+   "rootY": "none"
+  },
+  "sg_shinichi_measuredStrike": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "N"
+    ],
+    "h": [
+     "H",
+     "H"
+    ],
+    "t": -0.35,
+    "b": [
+     -0.2,
+     -0.25,
+     -0.95
+    ]
+   }
+  },
+  "sg_shinichi_measuredDraw": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_shinichi_fallingStar": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "B",
+     "."
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_shinichi_silentDraw": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_shinichi_breathOfSteel": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "K",
+     "H"
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_shinichi_precisionDecides": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "h": [
+     "K",
+     "."
+    ],
+    "t": 0.15
+   }
+  },
+  "sg_shinichi_kenEnhancement": {
+   "src": "mx_gs_power",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.9,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "K"
+    ],
+    "h": [
+     "K",
+     "K"
+    ],
+    "b": [
+     0.0,
+     0.98,
+     0.15
+    ]
+   }
+  },
+  "sg_shinichi_firstChallenge": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_shinichi_silenceSharpens": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ]
+   }
+  },
+  "sg_shinichi_setTheStandard": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_yuta_quickStab": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_yuta_daggerToss": {
+   "src": "mx_toss",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.6
+   },
+   "strike": true
+  },
+  "sg_yuta_flashLunge": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_yuta_ankleCutter": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "G",
+     "."
+    ],
+    "c": 0.12
+   }
+  },
+  "sg_yuta_vaultStrike": {
+   "src": "mx_ss_drop",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.42
+   },
+   "strike": true,
+   "cut": "real",
+   "rootY": "none"
+  },
+  "sg_yuta_blurCounter": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "c": 0.1,
+    "l": 0.2
+   }
+  },
+  "sg_yuta_blurStrike": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "t": -0.3
+   }
+  },
+  "sg_yuta_hundredCuts": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "E",
+     "."
+    ],
+    "h": [
+     "E",
+     "."
+    ]
+   }
+  },
+  "sg_yuta_risingFang": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "M",
+     "."
+    ],
+    "t": -0.2
+   },
+   "rootY": "none"
+  },
+  "sg_yuta_overdrive": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": 0.35,
+    "c": 0.1
+   }
+  },
+  "sg_yuta_phantomRush": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "E",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_yuta_twinPurgatory": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "X",
+     "."
+    ],
+    "h": [
+     "T",
+     "."
+    ]
+   }
+  },
+  "sg_yuta_overdriveMax": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": 0.3,
+    "c": 0.12
+   }
+  },
+  "sg_yuta_zeroSecond": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_daisuke_flashJab": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "E"
+    ]
+   }
+  },
+  "sg_daisuke_lightningBolt": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "E"
+    ],
+    "h": [
+     "F",
+     "E"
+    ],
+    "l": 0.05,
+    "t": -0.15
+   }
+  },
+  "sg_daisuke_thunderclapPalm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "R",
+     "R"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_daisuke_risingThunder": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "H",
+     "."
+    ],
+    "t": 0.2
+   },
+   "rootY": "none"
+  },
+  "sg_daisuke_groundCurrent": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4,
+   "sig": {
+    "h": [
+     "G",
+     "G"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_daisuke_skyStrike": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "U"
+    ],
+    "h": [
+     "A",
+     "N"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_daisuke_redirectLightning": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "F",
+     "N"
+    ],
+    "h": [
+     "K",
+     "M"
+    ],
+    "t": -0.25
+   }
+  },
+  "sg_daisuke_redirectBlast": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "K",
+     "M"
+    ],
+    "h": [
+     "A",
+     "F"
+    ],
+    "t": 0.35,
+    "c": 0.05
+   }
+  },
+  "sg_daisuke_chainLightning": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "W",
+     "W"
+    ],
+    "h": [
+     "O",
+     "F"
+    ]
+   }
+  },
+  "sg_daisuke_overcharge": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "E",
+     "E"
+    ],
+    "c": 0.1,
+    "l": 0.1
+   }
+  },
+  "sg_daisuke_stormKicks": {
+   "src": "mx_hurricane_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 1.4
+   },
+   "strike": true
+  },
+  "sg_daisuke_thousandVolts": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.05,
+    "recover": 2.2
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "sg_daisuke_splitBlade": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_daisuke_lightJudgment": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Y",
+     "N"
+    ],
+    "h": [
+     "U",
+     "V"
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_daisuke_heavensWrath": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "U",
+     "U"
+    ],
+    "l": -0.12
+   }
+  },
+  "t_lx": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true
+  },
+  "t_hu": {
+   "src": "mx_hurricane_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 1.4
+   },
+   "strike": true
+  },
+  "t_bf": {
+   "src": "mx_back_flip_to_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.5,
+    "recover": 3.75
+   },
+   "strike": true
+  },
+  "sg_miwa_windBlade": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "O",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_miwa_blueFang": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "Y",
+     "."
+    ],
+    "h": [
+     "Z",
+     "."
+    ],
+    "l": 0.25
+   }
+  },
+  "sg_miwa_airSever": {
+   "src": "mx_ss_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.52
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "U",
+     "."
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_miwa_trueLoyalty": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "K"
+    ],
+    "b": [
+     0.95,
+     0.2,
+     0.2
+    ]
+   }
+  },
+  "sg_miwa_loyaltySlash": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "C",
+     "."
+    ],
+    "h": [
+     "Q",
+     "."
+    ]
+   }
+  },
+  "sg_miwa_crosswind": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "W",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_miwa_cycloneGuard": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "T",
+     "."
+    ],
+    "h": [
+     "T",
+     "."
+    ]
+   }
+  },
+  "sg_miwa_featherCutter": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "cut": "fore",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ],
+    "t": 0.25
+   }
+  },
+  "sg_miwa_spiritBlade": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "S",
+     "K"
+    ],
+    "h": [
+     "S",
+     "N"
+    ],
+    "b": [
+     0.0,
+     -0.9,
+     0.4
+    ],
+    "bw": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "sg_miwa_fukai": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "S",
+     "S"
+    ],
+    "c": 0.09,
+    "l": 0.05
+   }
+  },
+  "sg_miwa_windAndSteel": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Q",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_miwa_tempestFang": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Z",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ]
+   }
+  },
+  "sg_miwa_loyaltyWeapon": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "c": 0.12,
+    "b": [
+     0.0,
+     1.0,
+     0.1
+    ]
+   }
+  },
+  "sg_michelle_chemicalPalm": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "A"
+    ],
+    "h": [
+     "F",
+     "A"
+    ],
+    "l": 0.08
+   }
+  },
+  "sg_michelle_cycleFormula": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "K",
+     "A"
+    ],
+    "t": -0.25
+   }
+  },
+  "sg_michelle_toxicMist": {
+   "src": "mx_toss",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.6
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "h": [
+     ".",
+     "A"
+    ]
+   }
+  },
+  "sg_michelle_remedyMist": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "S",
+     "O"
+    ],
+    "l": -0.08
+   }
+  },
+  "sg_michelle_sedativeTouch": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "L",
+     "A"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_michelle_adrenalSurge": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "E",
+     "C"
+    ],
+    "h": [
+     "N",
+     "E"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_michelle_heartSnare": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "S",
+     "A"
+    ],
+    "l": 0.1,
+    "t": 0.2
+   }
+  },
+  "sg_michelle_neurotoxin": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.75,
+    "recover": 0.92
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_michelle_antidote": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "S",
+     "C"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "l": 0.12,
+    "c": 0.03
+   }
+  },
+  "sg_michelle_chemicalCatastrophe": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "A",
+     "H"
+    ],
+    "h": [
+     "A",
+     "F"
+    ]
+   }
+  },
+  "sg_michelle_perfectFormula": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "V",
+     "A"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_michelle_chemicalImbalance": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "V",
+     "V"
+    ],
+    "l": -0.08
+   }
+  },
+  "t_ie": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.75,
+    "recover": 0.92
+   },
+   "strike": true
+  },
+  "t_ie_m": {
+   "src": "mx_illegal_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.75,
+    "recover": 0.92
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "t_b3": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true
+  },
+  "sg_awar_aries_kingsKnee": {
+   "src": "mx_flying_knee_punch_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 1.0
+   },
+   "strike": true,
+   "lift": 0.35,
+   "sig": {
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_awar_aries_eclipseShot": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "A"
+    ],
+    "h": [
+     "F",
+     "N"
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_awar_aries_eclipseBarrage": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.65
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "K"
+    ],
+    "h": [
+     "F",
+     "K"
+    ],
+    "c": 0.05,
+    "l": 0.06
+   }
+  },
+  "sg_awar_aries_executionRound": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.62,
+    "recover": 0.77
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "B"
+    ],
+    "h": [
+     "F",
+     "B"
+    ],
+    "t": 0.4,
+    "l": -0.06
+   }
+  },
+  "sg_awar_aries_tyrantCutter": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_awar_aries_bladeAndBullet": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ],
+    "t": -0.25
+   }
+  },
+  "sg_awar_aries_uprisingKick": {
+   "src": "mx_ss_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.68
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_awar_aries_perfectResponse": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ],
+    "t": 0.35,
+    "b": [
+     0.75,
+     0.6,
+     0.2
+    ]
+   }
+  },
+  "sg_awar_aries_responseStrike": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ]
+   }
+  },
+  "sg_awar_aries_noKing": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_awar_aries_rebellionsEdge": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_awar_aries_vengeanceCannon": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.56,
+    "recover": 0.71
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "F",
+     "F"
+    ],
+    "c": 0.1,
+    "l": 0.14
+   }
+  },
+  "sg_awar_aries_eclipseRain": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.75
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "T"
+    ],
+    "h": [
+     "L",
+     "T"
+    ],
+    "l": -0.1,
+    "t": -0.2
+   }
+  },
+  "sg_awar_aries_rejectedProdigy": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "T",
+     "."
+    ]
+   }
+  },
+  "sg_rose_goldenLance": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ],
+    "l": 0.25,
+    "t": 0.2
+   }
+  },
+  "sg_rose_thornRush": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "Z",
+     "."
+    ]
+   }
+  },
+  "sg_rose_imperialCrescent": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "cut": "fore",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "T",
+     "."
+    ]
+   }
+  },
+  "sg_rose_silentShield": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "F",
+     "."
+    ],
+    "b": [
+     -0.2,
+     0.95,
+     0.25
+    ]
+   }
+  },
+  "sg_rose_shieldStrike": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_rose_burdenOfOne": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "A"
+    ],
+    "l": 0.05,
+    "c": 0.04
+   }
+  },
+  "sg_rose_twinFate": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.94,
+    "recover": 1.08
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "O",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "t": -0.15
+   }
+  },
+  "sg_rose_sharedBurden": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "S",
+     "S"
+    ],
+    "h": [
+     "S",
+     "O"
+    ],
+    "t": -0.2,
+    "l": 0.1
+   }
+  },
+  "sg_rose_fateSever": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_rose_roseGarden": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "O",
+     "C"
+    ],
+    "l": -0.05,
+    "t": 0.2
+   }
+  },
+  "sg_rose_thornedDestiny": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "Z",
+     "."
+    ]
+   }
+  },
+  "sg_rose_shieldOfAwar": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "F",
+     "K"
+    ],
+    "h": [
+     "V",
+     "K"
+    ],
+    "c": 0.08,
+    "b": [
+     0.9,
+     0.3,
+     0.3
+    ]
+   }
+  },
+  "sg_rose_oneFate": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_pierre_tacticalDraw": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_pierre_doubleTap": {
+   "src": "mx_ss_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.24,
+    "recover": 1.36
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_pierre_blindside": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "c": 0.05,
+    "t": -0.2
+   }
+  },
+  "sg_pierre_deadAngle": {
+   "src": "mx_ss_drop",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.45
+  },
+  "sg_pierre_phantomCut": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_pierre_crimsonArc": {
+   "src": "mx_ss_crouch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "T",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_pierre_eclipseShotP": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "t": -0.2
+   }
+  },
+  "sg_pierre_suppressionFire": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ]
+   }
+  },
+  "sg_pierre_qahr": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "V",
+     "B"
+    ],
+    "l": -0.05,
+    "t": 0.2
+   }
+  },
+  "sg_pierre_executionLine": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "t": 0.3,
+    "l": 0.15
+   }
+  },
+  "sg_pierre_shadowStrategist": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_pierre_warEquation": {
+   "src": "mx_gs_cross",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.88,
+    "recover": 1.02
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_pierre_pathOpens": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "cut": "fore",
+   "sig": {
+    "w": [
+     "Q",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_goro_clubSwing": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_goro_bullCharge": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.63,
+    "recover": 0.8
+   },
+   "strike": true,
+   "cut": "real",
+   "legs": "burst_fwd"
+  },
+  "sg_goro_upperSmash": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "sig": {
+    "l": -0.2
+   }
+  },
+  "sg_goro_groundPound": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.65,
+    "recover": 0.78
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true
+  },
+  "sg_goro_bellyFlop": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "O",
+     "O"
+    ],
+    "l": 0.3
+   },
+   "rootY": "none"
+  },
+  "sg_goro_notEvenHurt": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "A",
+     "A"
+    ],
+    "l": -0.22
+   }
+  },
+  "sg_goro_clubBonk": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.62,
+    "recover": 0.77
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ],
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_goro_earthquakeSlam": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.3
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.7,
+   "mirror": true,
+   "sig": {
+    "l": 0.12,
+    "c": 0.05
+   }
+  },
+  "sg_goro_bearHug": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_goro_spinToWin": {
+   "src": "mx_gs_spin",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.14,
+    "recover": 1.27
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true
+  },
+  "sg_goro_rageRoar": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.5
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "T",
+     "T"
+    ]
+   }
+  },
+  "sg_goro_judgmentG": {
+   "src": "mx_heavy_weapon_swing",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.6,
+    "recover": 2.8
+   },
+   "strike": true,
+   "cut": "over",
+   "mirror": true
+  },
+  "sg_goro_unstoppable": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "E",
+     "E"
+    ],
+    "l": -0.1
+   }
+  },
+  "sg_goro_clubOfJudgment": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.3
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.7,
+   "sig": {
+    "l": 0.1
+   }
+  },
+  "sg_mammon_hornJab": {
+   "src": "mx_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true
+  },
+  "sg_mammon_predatorKick": {
+   "src": "mx_gs_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.8
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_mammon_beastClaw": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "B"
+    ]
+   }
+  },
+  "sg_mammon_hornBreaker": {
+   "src": "mx_illegal_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.93,
+    "recover": 1.05
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "beast": 0.62
+  },
+  "sg_mammon_predatorLeap": {
+   "src": "mx_mutant_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.62,
+    "recover": 1.8
+   },
+   "strike": true,
+   "rootY": "none"
+  },
+  "sg_mammon_wingRush": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.3
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "beast": 0.62
+  },
+  "sg_mammon_savageRoar": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.74,
+    "end": 0.76
+   },
+   "strike": true,
+   "cut": "plant"
+  },
+  "sg_mammon_chimeraFang": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "l": 0.12
+   }
+  },
+  "sg_mammon_feast": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "F",
+     "R"
+    ],
+    "l": 0.25
+   }
+  },
+  "sg_mammon_skyHunter": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "U",
+     "U"
+    ],
+    "l": -0.15
+   }
+  },
+  "sg_mammon_partialShift": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "B",
+     "M"
+    ],
+    "l": 0.2,
+    "c": 0.05
+   }
+  },
+  "sg_mammon_beastmansWrath": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "l": 0.1
+   }
+  },
+  "sg_mammon_chimeraKing": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_mammon_apexOfViolence": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": 0.1
+   }
+  },
+  "t_hb": {
+   "src": "mx_illegal_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.93,
+    "recover": 1.1
+   },
+   "strike": true
+  },
+  "sg_dante_aries_kingsElbow": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "strike": true,
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "mirror": true
+  },
+  "sg_dante_aries_gravityPress": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "A"
+    ],
+    "h": [
+     "D",
+     "A"
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_dante_aries_conquerorRush": {
+   "src": "mx_gs_slide",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true,
+   "cut": "real"
+  },
+  "sg_dante_aries_exile": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "A"
+    ],
+    "h": [
+     "O",
+     "A"
+    ],
+    "t": 0.4
+   }
+  },
+  "sg_dante_aries_lionCrusher": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "N"
+    ],
+    "h": [
+     "F",
+     "A"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_dante_aries_floatD": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "S",
+     "A"
+    ],
+    "h": [
+     "U",
+     "A"
+    ],
+    "l": -0.08
+   }
+  },
+  "sg_dante_aries_sovereignWill": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.5
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "A",
+     "A"
+    ]
+   }
+  },
+  "sg_dante_aries_ironThrone": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "A",
+     "A"
+    ],
+    "h": [
+     "M",
+     "A"
+    ],
+    "c": 0.08,
+    "l": -0.1
+   }
+  },
+  "sg_dante_aries_planetPull": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "H",
+     "H"
+    ],
+    "l": -0.15
+   }
+  },
+  "sg_dante_aries_judgmentD": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.3
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.7,
+   "sig": {
+    "w": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_dante_aries_kneel": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "V",
+     "N"
+    ],
+    "h": [
+     "G",
+     "N"
+    ],
+    "l": 0.1,
+    "c": 0.04
+   }
+  },
+  "sg_dante_aries_royalAura": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": -0.18
+   }
+  },
+  "sg_dante_aries_cataclysm": {
+   "src": "mx_gs_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.5,
+    "recover": 3.3
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true
+  },
+  "sg_dante_aries_warlordsJudgment": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_dante_aries_weightOfKingdom": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "D",
+     "D"
+    ],
+    "l": 0.12,
+    "c": 0.07
+   }
+  },
+  "sg_diastre_predatorsClaw": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_diastre_tyrantFist": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_diastre_predatorRush": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "beast": 0.62,
+   "tackle": true
+  },
+  "sg_diastre_savageUppercut": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "B",
+     "U"
+    ],
+    "l": -0.2
+   },
+   "rootY": "none"
+  },
+  "sg_diastre_crushingGrip": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "H",
+     "B"
+    ],
+    "h": [
+     "F",
+     "B"
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_diastre_fearPulse": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.5
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_diastre_kingsWrath": {
+   "src": "mx_mutant_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.62,
+    "recover": 1.8
+   },
+   "strike": true,
+   "lift": 0.35,
+   "sig": {
+    "w": [
+     "Y",
+     "Y"
+    ]
+   }
+  },
+  "sg_diastre_nightmareStrike": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.1,
+    "recover": 3.28
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Z",
+     "Z"
+    ],
+    "h": [
+     "B",
+     "."
+    ]
+   }
+  },
+  "sg_diastre_fearIncarnate": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.3
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "beast": 0.62,
+   "mirror": true
+  },
+  "sg_diastre_beastKingsGrip": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": 0.3,
+    "c": 0.06
+   }
+  },
+  "sg_diastre_predatorFrenzy": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     ".",
+     "B"
+    ],
+    "h": [
+     ".",
+     "J"
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_diastre_dreadDominion": {
+   "src": "mx_hook",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.15
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "B"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_diastre_hallOfFear": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "T",
+     "T"
+    ],
+    "l": -0.2
+   }
+  },
+  "sg_diastre_apexPredatorD": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "Z",
+     "Z"
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "l": 0.3,
+    "c": 0.1
+   }
+  },
+  "sg_roger_spikeShot": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.34
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "R",
+     "F"
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_roger_spikeCharge": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "h": [
+     "X",
+     "X"
+    ],
+    "l": 0.25
+   }
+  },
+  "sg_roger_spikeBurst": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "O",
+     "O"
+    ],
+    "l": 0.12,
+    "c": 0.08
+   }
+  },
+  "sg_roger_savageLeap": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "Y",
+     "Y"
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_roger_thousandSpikes": {
+   "src": "mx_mutant_roar",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.5
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "V",
+     "V"
+    ],
+    "l": -0.15
+   }
+  },
+  "sg_roger_predatorsRampage": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.95,
+    "recover": 3.1
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_roger_impalerKing": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "h": [
+     "O",
+     "O"
+    ],
+    "l": 0.1
+   }
+  },
+  "t_f5": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.72,
+    "recover": 3.86
+   },
+   "strike": true
+  },
+  "t_hd": {
+   "src": "mx_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true
+  },
+  "t_f4": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.95,
+    "recover": 3.1
+   },
+   "strike": true
+  },
+  "t_mp_m": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "sg_dammo_shadowSpike": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "N"
+    ],
+    "h": [
+     "L",
+     "N"
+    ],
+    "t": -0.35
+   }
+  },
+  "sg_dammo_shadowGrasp": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "h": [
+     "S",
+     "N"
+    ],
+    "l": 0.1,
+    "c": 0.03
+   }
+  },
+  "sg_dammo_shadowRush": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "N",
+     "N"
+    ],
+    "l": 0.45
+   }
+  },
+  "sg_dammo_blackFlood": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4,
+   "sig": {
+    "h": [
+     "M",
+     "M"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_dammo_labNightmare": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "S",
+     "S"
+    ],
+    "l": -0.2
+   }
+  },
+  "sg_dammo_endlessDarkness": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "M",
+     "T"
+    ],
+    "l": -0.18,
+    "t": 0.15
+   }
+  },
+  "t_oi": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true
+  },
+  "t_st": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true
+  },
+  "t_wi": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true
+  },
+  "t_sn": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true
+  },
+  "sg_tenganisha_phantomArm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Z",
+     "."
+    ],
+    "h": [
+     "Z",
+     "F"
+    ],
+    "l": 0.3,
+    "t": 0.35
+   }
+  },
+  "sg_tenganisha_twistedKick": {
+   "src": "mx_mma_kick_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.9,
+    "recover": 1.05
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "W",
+     "W"
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_tenganisha_detachedRush": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "N",
+     "Z"
+    ],
+    "l": 0.3
+   }
+  },
+  "sg_tenganisha_falseStrike": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.36
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "h": [
+     "N",
+     "N"
+    ]
+   }
+  },
+  "sg_tenganisha_unnaturalAssault": {
+   "src": "mx_double_leg_takedown_attacker",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.3
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "Z",
+     "Z"
+    ],
+    "l": 0.35
+   }
+  },
+  "sg_tenganisha_secondTornado": {
+   "src": "mx_hurricane_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.82
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "O",
+     "O"
+    ]
+   }
+  },
+  "sg_tenganisha_tornadoUlt": {
+   "src": "mx_hurricane_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.48
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "T",
+     "M"
+    ]
+   }
+  },
+  "t_el_m": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "strike": true,
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "mirror": true
+  },
+  "t_bk_m": {
+   "src": "mx_kicking",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.36
+   },
+   "strike": true,
+   "mirror": true
+  },
+  "sg_baburu_burningArc": {
+   "src": "mx_gs_cross",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.88,
+    "recover": 1.02
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_baburu_knightsPursuit": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "F",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_baburu_royalExecution": {
+   "src": "mx_gs_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.15,
+    "recover": 1.3
+   },
+   "strike": true,
+   "cut": "real",
+   "lift": 0.7,
+   "sig": {
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_baburu_guardiansOath": {
+   "src": "mx_gs_block_in",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ],
+    "c": 0.06,
+    "b": [
+     0.0,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "sg_baburu_oathStrike": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ]
+   }
+  },
+  "sg_baburu_recoveryB": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "C",
+     "N"
+    ],
+    "c": 0.12,
+    "l": 0.15
+   }
+  },
+  "sg_baburu_crimsonDance": {
+   "src": "mx_ss_turn",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.93
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "O",
+     "."
+    ],
+    "h": [
+     "U",
+     "."
+    ]
+   }
+  },
+  "sg_baburu_purify": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "S",
+     "S"
+    ],
+    "h": [
+     "U",
+     "S"
+    ],
+    "l": -0.1
+   }
+  },
+  "sg_baburu_burningThrust": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "cut": "stab",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "l": 0.22
+   }
+  },
+  "sg_baburu_secondWind": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "C",
+     "E"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_baburu_lionheart": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "C",
+     "U"
+    ],
+    "b": [
+     0.0,
+     1.0,
+     0.0
+    ],
+    "bw": [
+     0.0,
+     -0.5,
+     0.8
+    ]
+   }
+  },
+  "sg_baburu_crimsonSanctuary": {
+   "src": "mx_ss_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.8,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "C",
+     "."
+    ],
+    "h": [
+     "T",
+     "."
+    ],
+    "c": 0.04
+   }
+  },
+  "sg_baburu_spearAndShield": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "K",
+     "F"
+    ],
+    "c": 0.06,
+    "b": [
+     0.0,
+     0.1,
+     1.0
+    ]
+   }
+  },
+  "sg_baburu_fireNeverDies": {
+   "src": "mx_gs_power",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.9,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "T",
+     "U"
+    ],
+    "l": -0.12,
+    "b": [
+     0.1,
+     1.0,
+     0.0
+    ]
+   }
+  },
+  "sg_machai_hyperAwarenessA": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "H",
+     "K"
+    ],
+    "c": 0.05
+   }
+  },
+  "sg_machai_heavyDraw": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "c": 0.04
+   }
+  },
+  "sg_machai_ironRush": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "h": [
+     "X",
+     "X"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_machai_ironUppercut": {
+   "src": "mx_back_flip_to_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.5,
+    "recover": 3.75
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "c": 0.02
+   },
+   "rootY": "none"
+  },
+  "sg_machai_ironPulse": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4,
+   "sig": {
+    "h": [
+     "D",
+     "D"
+    ]
+   }
+  },
+  "sg_machai_dragonsStudent": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "Q",
+     "H"
+    ],
+    "c": 0.08
+   }
+  },
+  "sg_machai_studentStrike": {
+   "src": "mx_punch_to_elbow_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.3,
+    "recover": 1.45
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "H",
+     "."
+    ]
+   }
+  },
+  "sg_machai_ironSkin": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "N",
+     "N"
+    ],
+    "c": 0.1
+   }
+  },
+  "sg_machai_impactBurst": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.72,
+    "recover": 3.86
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "H",
+     "."
+    ],
+    "c": 0.04
+   }
+  },
+  "sg_machai_steelbreaker": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.65,
+    "recover": 0.78
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "t": 0.2
+   }
+  },
+  "sg_machai_executionLineM": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "F"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_machai_unbreakable": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "X",
+     "X"
+    ],
+    "c": 0.12
+   }
+  },
+  "sg_machai_ironhideRampage": {
+   "src": "mx_mutant_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.33,
+    "recover": 0.45
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "."
+    ],
+    "h": [
+     "H",
+     "."
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_machai_unyieldingWarrior": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "H",
+     "H"
+    ],
+    "c": 0.1,
+    "l": -0.1
+   }
+  },
+  "sg_machai_temperedByWar": {
+   "src": "mx_double_leg_takedown_attacker",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.3
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "X",
+     "X"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_mahje_hyperAwarenessA": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "A",
+     "A"
+    ],
+    "h": [
+     "K",
+     "A"
+    ],
+    "l": -0.04
+   }
+  },
+  "sg_mahje_barrierPalm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "A",
+     "F"
+    ],
+    "l": 0.05,
+    "c": 0.03
+   }
+  },
+  "sg_mahje_barrierWall": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "V",
+     "F"
+    ],
+    "t": 0.1
+   }
+  },
+  "sg_mahje_purpleFlash": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "K",
+     "C"
+    ],
+    "h": [
+     "Q",
+     "S"
+    ],
+    "l": -0.1
+   }
+  },
+  "sg_mahje_barrierPrison": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "J",
+     "J"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "l": 0.05,
+    "c": 0.03
+   }
+  },
+  "sg_mahje_barrierDome": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "T",
+     "T"
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_mahje_silentJudgment": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "V",
+     "N"
+    ],
+    "l": -0.03
+   }
+  },
+  "sg_mahje_judgmentPalm": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "V",
+     "H"
+    ],
+    "h": [
+     "H",
+     "F"
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_mahje_qahrMahje": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "A",
+     "A"
+    ],
+    "h": [
+     "F",
+     "A"
+    ],
+    "t": -0.2,
+    "l": -0.05
+   }
+  },
+  "sg_mahje_qahrChain": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "F",
+     "O"
+    ],
+    "t": -0.2
+   }
+  },
+  "sg_mahje_rejectionField": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "O",
+     "O"
+    ],
+    "c": 0.02
+   }
+  },
+  "sg_mahje_boundaryCollapse": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "X",
+     "X"
+    ],
+    "l": 0.2,
+    "c": 0.08
+   }
+  },
+  "sg_mahje_calmMind": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "M",
+     "M"
+    ],
+    "h": [
+     "C",
+     "C"
+    ],
+    "c": 0.02,
+    "l": -0.02
+   }
+  },
+  "sg_mahje_purpleJudgment": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "F",
+     "D"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_mahje_fortressQahri": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "D",
+     "D"
+    ],
+    "h": [
+     "Q",
+     "Q"
+    ],
+    "c": 0.1
+   }
+  },
+  "sg_mahje_domainOfMahje": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "U",
+     "V"
+    ],
+    "l": -0.15,
+    "t": 0.2
+   }
+  },
+  "sg_raijin_hyperAwarenessA": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "C",
+     "B"
+    ],
+    "l": -0.08
+   }
+  },
+  "sg_raijin_warlordJab": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "A"
+    ]
+   }
+  },
+  "sg_raijin_kingsFistR": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.72,
+    "recover": 3.86
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "A",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_raijin_predatorRushR": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.23,
+    "recover": 1.36
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "A",
+     "."
+    ]
+   }
+  },
+  "sg_raijin_thunderKnee": {
+   "src": "mx_flying_knee_punch_combo",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "O"
+    ]
+   },
+   "rootY": "none"
+  },
+  "sg_raijin_veteranSweep": {
+   "src": "mx_leg_sweep_2",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.05
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "A",
+     "A"
+    ]
+   }
+  },
+  "sg_raijin_veteransLesson": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "F",
+     "B"
+    ],
+    "t": -0.3
+   }
+  },
+  "sg_raijin_lessonPalm": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.03,
+    "recover": 2.16
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "F"
+    ],
+    "l": 0.08
+   }
+  },
+  "sg_raijin_hundredBattleFist": {
+   "src": "mx_punching_bag",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "A"
+    ]
+   }
+  },
+  "sg_raijin_warlordCrusher": {
+   "src": "mx_grab_and_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.1,
+    "recover": 1.4
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "F",
+     "Q"
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_raijin_perfectTimingR": {
+   "src": "mx_right_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.3,
+    "recover": 0.5
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "B",
+     "V"
+    ],
+    "l": -0.1,
+    "t": 0.3
+   }
+  },
+  "sg_raijin_timingPalm": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "H"
+    ],
+    "h": [
+     "B",
+     "F"
+    ],
+    "c": 0.02
+   }
+  },
+  "sg_raijin_ironSpirit": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Q",
+     "Q"
+    ],
+    "h": [
+     "H",
+     "H"
+    ],
+    "c": 0.04,
+    "l": -0.05
+   }
+  },
+  "sg_raijin_lionOfKemet": {
+   "src": "mx_fist_fight_b",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     ".",
+     "Z"
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_raijin_veteranSupreme": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "O",
+     "Q"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_raijin_endedWarlords": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "B",
+     "B"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_semuda_glassGaze": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "A",
+     "A"
+    ],
+    "h": [
+     "K",
+     "O"
+    ],
+    "l": 0.12,
+    "t": -0.15
+   }
+  },
+  "sg_semuda_fracturePalm": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "F",
+     "Q"
+    ],
+    "l": 0.06
+   }
+  },
+  "sg_semuda_meteorShower": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "D",
+     "O"
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_semuda_charmNebula": {
+   "src": "mx_magic_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.17,
+    "recover": 2.45
+   },
+   "strike": true
+  },
+  "sg_semuda_blackDust": {
+   "src": "mx_casting_spell",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 5.63
+   },
+   "strike": true
+  },
+  "sg_semuda_crystalBurst": {
+   "src": "mx_wide_arm_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.83,
+    "recover": 1.6
+   },
+   "strike": true
+  },
+  "sg_semuda_hallOfGlass": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "O"
+    ],
+    "h": [
+     "S",
+     "T"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_semuda_oblivion": {
+   "src": "mx_magic_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.1,
+    "recover": 2.25
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "T",
+     "T"
+    ],
+    "h": [
+     "F",
+     "F"
+    ],
+    "l": -0.1,
+    "c": 0.06
+   }
+  },
+  "sg_semuda_failedExperiment": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "K",
+     "K"
+    ],
+    "h": [
+     "E",
+     "T"
+    ],
+    "l": 0.22
+   }
+  },
+  "sg_semuda_fallenStar": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "V",
+     "U"
+    ],
+    "l": -0.22
+   }
+  },
+  "t_casting_spell": {
+   "src": "mx_casting_spell",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 5.63
+   },
+   "strike": true
+  },
+  "t_wide_arm_spell_casting": {
+   "src": "mx_wide_arm_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.83,
+    "recover": 1.6
+   },
+   "strike": true
+  },
+  "t_magic_spell_casting": {
+   "src": "mx_magic_spell_casting",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.17,
+    "recover": 2.45
+   },
+   "strike": true
+  },
+  "sg_kekkushin_maliceSwarm": {
+   "src": "mx_mutant_leap",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.62,
+    "recover": 1.8
+   },
+   "strike": true,
+   "lift": 0.35,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "J",
+     "J"
+    ],
+    "l": 0.4
+   }
+  },
+  "sg_danpen_shikake_shadowKnife": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.47,
+    "recover": 0.6
+   },
+   "strike": true,
+   "cut": "fore",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_danpen_shikake_shadowMarkD": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "L",
+     "B"
+    ],
+    "c": 0.06,
+    "l": 0.1
+   }
+  },
+  "sg_danpen_shikake_betweenBreaths": {
+   "src": "mx_ss_run",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.59,
+    "recover": 0.7
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "K",
+     "."
+    ],
+    "c": 0.04
+   }
+  },
+  "sg_danpen_shikake_snareOfNight": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "G",
+     "G"
+    ],
+    "c": 0.14,
+    "l": 0.2
+   }
+  },
+  "sg_danpen_shikake_perfectAmbush": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "K",
+     "X"
+    ],
+    "c": 0.1,
+    "l": 0.1
+   }
+  },
+  "sg_danpen_shikake_ambushStrike": {
+   "src": "mx_stable_sword_inward_slash",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.33
+   },
+   "strike": true,
+   "cut": "back",
+   "sig": {
+    "w": [
+     "B",
+     "."
+    ],
+    "h": [
+     "J",
+     "."
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_danpen_shikake_falsePosition": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "X",
+     "N"
+    ],
+    "t": 0.6
+   }
+  },
+  "sg_danpen_shikake_deadEndD": {
+   "src": "mx_snatch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.95
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "G",
+     "G"
+    ],
+    "h": [
+     "W",
+     "V"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_danpen_shikake_misdirection": {
+   "src": "mx_toss",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.38,
+    "recover": 1.6
+   },
+   "strike": true,
+   "sig": {
+    "h": [
+     "K",
+     "."
+    ]
+   }
+  },
+  "sg_danpen_shikake_phantomPalmD": {
+   "src": "mx_punching_1",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.57,
+    "recover": 0.7
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "F",
+     "B"
+    ],
+    "l": 0.15
+   }
+  },
+  "sg_danpen_shikake_hallOfShadows": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "T",
+     "Q"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_danpen_shikake_trapBetweenBreaths": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "G",
+     "D"
+    ],
+    "c": 0.1,
+    "l": 0.15
+   }
+  },
+  "sg_danpen_shikake_shadowbound": {
+   "src": "mx_flex",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 2.4,
+    "recover": 3.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "X",
+     "X"
+    ],
+    "h": [
+     "X",
+     "X"
+    ],
+    "l": 0.3,
+    "c": 0.07
+   }
+  },
+  "sg_danpen_shikake_neverHere": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "B",
+     "."
+    ],
+    "l": 0.1
+   }
+  },
+  "sg_danpen_tokei_shadowKnife": {
+   "src": "mx_sword_outward",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.87,
+    "recover": 1.0
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "C",
+     "."
+    ],
+    "h": [
+     "C",
+     "."
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_danpen_tokei_shadowMarkD": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "C",
+     "C"
+    ],
+    "h": [
+     "F",
+     "C"
+    ],
+    "t": -0.15
+   }
+  },
+  "sg_danpen_tokei_betweenBreaths": {
+   "src": "mx_ss_hilt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.42,
+    "recover": 0.54
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "C",
+     "."
+    ],
+    "h": [
+     "U",
+     "."
+    ]
+   }
+  },
+  "sg_danpen_tokei_snareOfNight": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "U",
+     "N"
+    ],
+    "h": [
+     "W",
+     "N"
+    ],
+    "t": 0.2
+   }
+  },
+  "sg_danpen_tokei_perfectAmbush": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "C"
+    ],
+    "h": [
+     "U",
+     "C"
+    ],
+    "l": -0.03
+   }
+  },
+  "sg_danpen_tokei_ambushStrike": {
+   "src": "mx_ss_over",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.72
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "U",
+     "."
+    ],
+    "h": [
+     "C",
+     "."
+    ]
+   }
+  },
+  "sg_danpen_tokei_falsePosition": {
+   "src": "mx_offensive_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.5,
+    "recover": 0.9
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "U"
+    ],
+    "h": [
+     "N",
+     "U"
+    ],
+    "t": -0.3
+   }
+  },
+  "sg_danpen_tokei_deadEndD": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "Q",
+     "Q"
+    ],
+    "h": [
+     "R",
+     "R"
+    ],
+    "l": 0.05
+   }
+  },
+  "sg_danpen_tokei_misdirection": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "N"
+    ],
+    "h": [
+     "C",
+     "O"
+    ],
+    "t": 0.4
+   }
+  },
+  "sg_danpen_tokei_phantomPalmD": {
+   "src": "mx_punching",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.74
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "U",
+     "C"
+    ],
+    "h": [
+     "S",
+     "F"
+    ],
+    "l": -0.05,
+    "t": 0.3
+   }
+  },
+  "sg_danpen_tokei_hallOfShadows": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Q",
+     "Q"
+    ],
+    "h": [
+     "U",
+     "D"
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_danpen_tokei_trapBetweenBreaths": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "R",
+     "R"
+    ],
+    "h": [
+     "U",
+     "M"
+    ],
+    "t": 0.15
+   }
+  },
+  "sg_danpen_tokei_shadowbound": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "w": [
+     "N",
+     "N"
+    ],
+    "h": [
+     "Y",
+     "Y"
+    ],
+    "l": -0.12
+   }
+  },
+  "sg_danpen_tokei_neverHere": {
+   "src": "mx_ss_plunge",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.8,
+    "recover": 2.3
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "h": [
+     "U",
+     "."
+    ],
+    "l": -0.05
+   }
+  },
+  "sg_nikki_blast": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "K",
+     "."
+    ],
+    "h": [
+     "O",
+     "."
+    ],
+    "t": -0.3,
+    "l": 0.05
+   }
+  },
+  "sg_nikki_rush": {
+   "src": "mx_ss_lowrun",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.76,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "sig": {
+    "w": [
+     "Q",
+     "."
+    ],
+    "h": [
+     "Q",
+     "."
+    ]
+   }
+  },
+  "sg_nikki_rising": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "cut": "rise",
+   "sig": {
+    "w": [
+     "Q",
+     "."
+    ],
+    "h": [
+     "U",
+     "."
+    ],
+    "t": 0.2
+   },
+   "rootY": "none"
+  },
+  "sg_nikki_ultimate": {
+   "src": "mx_warrior_idle",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 1.0
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "O",
+     "O"
+    ],
+    "l": -0.1,
+    "c": 0.05
+   }
+  },
+  "sg_nox_aries_blast": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "K",
+     "K"
+    ],
+    "h": [
+     "F",
+     "S"
+    ],
+    "t": -0.2,
+    "l": 0.04
+   }
+  },
+  "sg_nox_aries_rush": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "w": [
+     "B",
+     "B"
+    ],
+    "h": [
+     "C",
+     "B"
+    ],
+    "l": 0.2
+   }
+  },
+  "sg_nox_aries_rising": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     ".",
+     "N"
+    ],
+    "h": [
+     "B",
+     "S"
+    ],
+    "l": -0.06
+   },
+   "rootY": "none"
+  },
+  "sg_nox_aries_ultimate": {
+   "src": "mx_medium_step_forward",
+   "clip": "mixamo.com",
+   "mps": 1.17,
+   "keys": {
+    "contact": 0.55,
+    "recover": 0.8
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "Q",
+     "M"
+    ],
+    "h": [
+     "J",
+     "F"
+    ],
+    "c": 0.06
+   }
+  },
+  "sg_seccla_aries_blast": {
+   "src": "mx_hook_punch",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.14
+   },
+   "strike": true,
+   "sig": {
+    "w": [
+     "O",
+     "H"
+    ],
+    "h": [
+     "O",
+     "F"
+    ],
+    "l": 0.18
+   }
+  },
+  "sg_seccla_aries_rush": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "legs": "burst_fwd",
+   "sig": {
+    "w": [
+     "H",
+     "H"
+    ],
+    "h": [
+     "E",
+     "E"
+    ],
+    "l": 0.12
+   }
+  },
+  "sg_seccla_aries_rising": {
+   "src": "mx_back_flip_to_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 3.5,
+    "recover": 3.75
+   },
+   "strike": true,
+   "mirror": true,
+   "sig": {
+    "t": 0.15
+   },
+   "rootY": "none"
+  },
+  "sg_seccla_aries_ultimate": {
+   "src": "mx_jump_slam",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.66,
+    "recover": 1.95
+   },
+   "strike": true,
+   "lift": 0.4,
+   "sig": {
+    "h": [
+     "F",
+     "F"
+    ],
+    "c": 0.05
+   }
   }
  },
  "sets": {
@@ -3633,7 +11958,30 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "anim:charge": "mutant_bellow"
+   "anim:charge": "mutant_bellow",
+   "move:spikeShot": "sg_roger_spikeShot",
+   "move:spikeCharge": "sg_roger_spikeCharge",
+   "move:spikeBurst": "sg_roger_spikeBurst",
+   "move:savageLeap": "sg_roger_savageLeap",
+   "move:thousandSpikes": "sg_roger_thousandSpikes",
+   "move:predatorsRampage": "sg_roger_predatorsRampage",
+   "move:impalerKing": "sg_roger_impalerKing",
+   "_rush:predatorsRampage": [
+    "t_f5",
+    "t_hd",
+    "hook",
+    "t_f4",
+    "ram"
+   ],
+   "_rush:impalerKing": [
+    "t_mp",
+    "t_hb",
+    "t_f1",
+    "t_rx",
+    "t_el",
+    "t_mp_m",
+    "t_dk"
+   ]
   },
   "mammon": {
    "victory": "sitting_laughing",
@@ -3665,9 +12013,6 @@
     "gs_flat_m"
    ],
    "_rushEnd": "gs_leap",
-   "move:hornBreaker": "beast_horns",
-   "move:wingRush": "beast_claws",
-   "move:apexOfViolence": "mutant_leap",
    "intro": "mutant_roar",
    "move:jab": [
     "claw_l",
@@ -3689,10 +12034,45 @@
    "move:heavy2": "gs_low_m",
    "move:heavy3": "gs_leap",
    "move:power": "gs_down",
-   "move:savageRoar": "sword_plant",
-   "move:beastClaw": [
-    "claw_l",
-    "claw_r"
+   "move:hornJab": "sg_mammon_hornJab",
+   "move:predatorKick": "sg_mammon_predatorKick",
+   "move:beastClaw": "sg_mammon_beastClaw",
+   "move:hornBreaker": "sg_mammon_hornBreaker",
+   "move:predatorLeap": "sg_mammon_predatorLeap",
+   "move:wingRush": "sg_mammon_wingRush",
+   "move:savageRoar": "sg_mammon_savageRoar",
+   "move:chimeraFang": "sg_mammon_chimeraFang",
+   "move:feast": "sg_mammon_feast",
+   "move:skyHunter": "sg_mammon_skyHunter",
+   "move:partialShift": "sg_mammon_partialShift",
+   "move:beastmansWrath": "sg_mammon_beastmansWrath",
+   "move:chimeraKing": "sg_mammon_chimeraKing",
+   "move:apexOfViolence": "sg_mammon_apexOfViolence",
+   "_rush:chimeraFang": [
+    "mutant_swipe",
+    "gs_low",
+    "t_mw_m"
+   ],
+   "_rush:beastmansWrath": [
+    "gs_low",
+    "gs_low_m",
+    "gs_down",
+    "gs_leap"
+   ],
+   "_rush:chimeraKing": [
+    "mutant_swipe",
+    "t_hb",
+    "t_mw_m",
+    "gs_kick",
+    "t_js"
+   ],
+   "_rush:apexOfViolence": [
+    "mutant_swipe",
+    "gs_low",
+    "t_mw_m",
+    "gs_down",
+    "t_hb",
+    "gs_plunge"
    ]
   },
   "nico": {
@@ -3733,18 +12113,43 @@
     "ss_run",
     "ss_lowrun"
    ],
-   "anim:overhead": "ss_drop"
+   "anim:overhead": "ss_drop",
+   "move:bathynomus": "sg_nico_bathynomus",
+   "move:vulcanStrike": "sg_nico_vulcanStrike",
+   "move:cancel": "sg_nico_cancel",
+   "move:vulcanBarrage": "sg_nico_vulcanBarrage",
+   "move:predatorsHunt": "sg_nico_predatorsHunt",
+   "move:twinFang": "sg_nico_twinFang",
+   "_rush:vulcanBarrage": [
+    "ss_run",
+    "ss_hilt",
+    "ss_lowrun",
+    "ss_turn",
+    "ss_drop"
+   ],
+   "_rush:predatorsHunt": [
+    "ss_crouch",
+    "ss_turn",
+    "ss_lowrun",
+    "sword_outward",
+    "ss_run",
+    "ss_leap"
+   ],
+   "_rush:twinFang": [
+    "ss_run",
+    "t_nico_martelo_2",
+    "ss_turn",
+    "t_nico_armada",
+    "ss_lowrun",
+    "ss_kick",
+    "ss_drop"
+   ]
   },
   "semuda": {
    "_note": "Magic / spell-casting clips are Semuda's only (Amber).",
-   "move:glassGaze": "magic_spell_casting",
    "move:shadowGrasp": "magic_spell_casting",
    "move:labNightmare": "casting_spell",
-   "move:blackDust": "casting_spell",
-   "move:charmNebula": "magic_spell_casting",
-   "move:oblivion": "magic_spell_casting",
    "_beamNote": "v1.28.19 (Amber: her arm looks weird / pterodactyl arms): the beams were cast from wide_arm_spell_casting (arms flung out to the sides). They now use the gather-and-thrust cast, so the hands push the beam toward the opponent. Crystal Burst (a burst all round her) keeps the wide-arm clip.",
-   "move:crystalBurst": "wide_arm_spell_casting",
    "intro": "casting_spell",
    "_stance": "v1.18 (Amber: Semuda moved like a dead cat): the v1.17 offensive_idle at 0.85x with the upright layer read as limp - she now fights from the mystic guard (idle_1, hands up) with real footwork and strikes; select = female_standing_pose; intro = casting_spell (Semuda only).",
    "idle": "warrior_idle",
@@ -3761,7 +12166,23 @@
    "victory": "female_standing_pose",
    "_walkNote": "v1.28: her own walk clip (adv_walking, arms swing) already plants well (measured 0.41 m/s slide vs 1.4 for the boxer step) - no planted-footwork layer",
    "_selectNote": "v1.27.2 Aaron (the boss): he likes her moe standing pose on the character select - Semuda and her alternate outfit share this set, so both use it. Supersedes the v1.27 removal.",
-   "move:phantomStep": "burst_fwd"
+   "move:phantomStep": "burst_fwd",
+   "move:glassGaze": "sg_semuda_glassGaze",
+   "move:fracturePalm": "sg_semuda_fracturePalm",
+   "move:meteorShower": "sg_semuda_meteorShower",
+   "move:charmNebula": "sg_semuda_charmNebula",
+   "move:blackDust": "sg_semuda_blackDust",
+   "move:crystalBurst": "sg_semuda_crystalBurst",
+   "move:hallOfGlass": "sg_semuda_hallOfGlass",
+   "move:oblivion": "sg_semuda_oblivion",
+   "move:failedExperiment": "sg_semuda_failedExperiment",
+   "move:fallenStar": "sg_semuda_fallenStar",
+   "_rush:fallenStar": [
+    "t_casting_spell",
+    "t_sn",
+    "t_wide_arm_spell_casting",
+    "t_magic_spell_casting"
+   ]
   },
   "sports_move": {
    "_note": "Calamity Sports locomotion (engine3d/sports/common.js locomote)",
@@ -3809,6 +12230,35 @@
    "anim:slash": [
     "sword_outward",
     "sword_forehand"
+   ],
+   "move:katanaDraw": "sg_rai_katanaDraw",
+   "move:returnCut": "sg_rai_returnCut",
+   "move:bakuhatsu": "sg_rai_bakuhatsu",
+   "move:risingBakuhatsu": "sg_rai_risingBakuhatsu",
+   "move:voidCalamity": "sg_rai_voidCalamity",
+   "move:hyperAwareness": "sg_rai_hyperAwareness",
+   "move:awarenessStrike": "sg_rai_awarenessStrike",
+   "move:mimicry": "sg_rai_mimicry",
+   "move:bakuhatsuInfinite": "sg_rai_bakuhatsuInfinite",
+   "move:darkFang": "sg_rai_darkFang",
+   "move:overflow2": "sg_rai_overflow2",
+   "_rush:darkFang": [
+    "sword_outward",
+    "sword_forehand",
+    "gs_low",
+    "sword_backhand",
+    "ss_turn",
+    "gs_cross",
+    "ss_leap"
+   ],
+   "_rush:overflow2": [
+    "mutant_swipe",
+    "hook",
+    "t_rx",
+    "t_mw_m",
+    "t_up",
+    "t_el",
+    "t_js"
    ]
   },
   "akira": {
@@ -3840,7 +12290,54 @@
     "walk_back": 0.4
    },
    "_strideNote": "v1.28 Shun: planted footwork - _stride is the step length as a fraction of height; the game places the feet (no skating), cadence follows the real travel speed. Akira compact (.42), Shanti short and measured (.36), Semuda deliberate (.46), the rest .45; Rai and Nico untouched.",
-   "move:phantomPressure": "elbow_ram"
+   "move:straightBlast": "sg_akira_straightBlast",
+   "move:fingerJab": "sg_akira_fingerJab",
+   "move:crossfire": "sg_akira_crossfire",
+   "move:liverShot": "sg_akira_liverShot",
+   "move:bakuhatsuStrike": "sg_akira_bakuhatsuStrike",
+   "move:bakuhatsuRush": "sg_akira_bakuhatsuRush",
+   "move:bakuhatsuUpper": "sg_akira_bakuhatsuUpper",
+   "move:bakuhatsuDrop": "sg_akira_bakuhatsuDrop",
+   "move:interceptA": "sg_akira_interceptA",
+   "move:interceptAStrike": "sg_akira_interceptAStrike",
+   "move:phantomPressure": "sg_akira_phantomPressure",
+   "move:clinchKnee": "sg_akira_clinchKnee",
+   "move:blindSpot": "sg_akira_blindSpot",
+   "move:bakuhatsuCombo": "sg_akira_bakuhatsuCombo",
+   "move:replaceBarrage": "sg_akira_replaceBarrage",
+   "move:hyperAwarenessA": "sg_akira_hyperAwarenessA",
+   "move:hojukosFinest": "sg_akira_hojukosFinest",
+   "_rush:bakuhatsuRush": [
+    "t_rx",
+    "hook",
+    "t_p1",
+    "t_rx"
+   ],
+   "_rush:bakuhatsuCombo": [
+    "t_jb",
+    "t_rx",
+    "hook",
+    "mma_kick",
+    "t_up"
+   ],
+   "_rush:replaceBarrage": [
+    "t_b1",
+    "t_b2",
+    "t_el",
+    "mma_kick",
+    "t_hk_m",
+    "t_f1",
+    "t_m1"
+   ],
+   "_rush:hojukosFinest": [
+    "t_jb",
+    "t_rx",
+    "t_f1",
+    "t_bk",
+    "t_p2",
+    "mma_kick",
+    "t_fk"
+   ]
   },
   "daisuke": {
    "idle": [
@@ -3873,7 +12370,39 @@
    },
    "anim:slash2": "gs_low",
    "anim:overhead": "gs_leap",
-   "move:lightningStep": "burst_fwd"
+   "move:lightningStep": "burst_fwd",
+   "move:flashJab": "sg_daisuke_flashJab",
+   "move:lightningBolt": "sg_daisuke_lightningBolt",
+   "move:thunderclapPalm": "sg_daisuke_thunderclapPalm",
+   "move:risingThunder": "sg_daisuke_risingThunder",
+   "move:groundCurrent": "sg_daisuke_groundCurrent",
+   "move:skyStrike": "sg_daisuke_skyStrike",
+   "move:redirectLightning": "sg_daisuke_redirectLightning",
+   "move:redirectBlast": "sg_daisuke_redirectBlast",
+   "move:chainLightning": "sg_daisuke_chainLightning",
+   "move:overcharge": "sg_daisuke_overcharge",
+   "move:stormKicks": "sg_daisuke_stormKicks",
+   "move:thousandVolts": "sg_daisuke_thousandVolts",
+   "move:splitBlade": "sg_daisuke_splitBlade",
+   "move:lightJudgment": "sg_daisuke_lightJudgment",
+   "move:heavensWrath": "sg_daisuke_heavensWrath",
+   "_rush:thousandVolts": [
+    "t_lx",
+    "mma_kick",
+    "t_rx",
+    "t_bk",
+    "t_f1",
+    "t_m1"
+   ],
+   "_rush:heavensWrath": [
+    "t_up",
+    "t_sk",
+    "t_f2",
+    "t_mk_m",
+    "hook",
+    "t_hu",
+    "t_bf"
+   ]
   },
   "michelle": {
    "idle": [
@@ -3902,7 +12431,33 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "intro": "being_cocky"
+   "intro": "being_cocky",
+   "move:chemicalPalm": "sg_michelle_chemicalPalm",
+   "move:cycleFormula": "sg_michelle_cycleFormula",
+   "move:toxicMist": "sg_michelle_toxicMist",
+   "move:remedyMist": "sg_michelle_remedyMist",
+   "move:sedativeTouch": "sg_michelle_sedativeTouch",
+   "move:adrenalSurge": "sg_michelle_adrenalSurge",
+   "move:heartSnare": "sg_michelle_heartSnare",
+   "move:neurotoxin": "sg_michelle_neurotoxin",
+   "move:antidote": "sg_michelle_antidote",
+   "move:chemicalCatastrophe": "sg_michelle_chemicalCatastrophe",
+   "move:perfectFormula": "sg_michelle_perfectFormula",
+   "move:chemicalImbalance": "sg_michelle_chemicalImbalance",
+   "_rush:chemicalCatastrophe": [
+    "t_jb",
+    "t_ie",
+    "t_sk",
+    "t_rx",
+    "t_m1"
+   ],
+   "_rush:chemicalImbalance": [
+    "t_b1",
+    "t_ie_m",
+    "t_lx",
+    "t_b3",
+    "toss"
+   ]
   },
   "diastre": {
    "idle": "warrior_idle",
@@ -3956,8 +12511,6 @@
     "claw_l"
    ],
    "_rushEnd": "mutant_leap",
-   "move:predatorRush": "beast_tackle",
-   "move:fearIncarnate": "beast_claws",
    "move:jab": [
     "hook",
     "claw_r"
@@ -3983,9 +12536,51 @@
     "mutant_leap",
     "illegal_headbutt"
    ],
-   "move:predatorsClaw": [
-    "claw_r",
-    "claw_l"
+   "move:predatorsClaw": "sg_diastre_predatorsClaw",
+   "move:tyrantFist": "sg_diastre_tyrantFist",
+   "move:predatorRush": "sg_diastre_predatorRush",
+   "move:savageUppercut": "sg_diastre_savageUppercut",
+   "move:crushingGrip": "sg_diastre_crushingGrip",
+   "move:fearPulse": "sg_diastre_fearPulse",
+   "move:kingsWrath": "sg_diastre_kingsWrath",
+   "move:nightmareStrike": "sg_diastre_nightmareStrike",
+   "move:fearIncarnate": "sg_diastre_fearIncarnate",
+   "move:beastKingsGrip": "sg_diastre_beastKingsGrip",
+   "move:predatorFrenzy": "sg_diastre_predatorFrenzy",
+   "move:dreadDominion": "sg_diastre_dreadDominion",
+   "move:hallOfFear": "sg_diastre_hallOfFear",
+   "move:apexPredatorD": "sg_diastre_apexPredatorD",
+   "_rush:predatorFrenzy": [
+    "mutant_swipe",
+    "t_mw_m",
+    "mutant_swipe",
+    "t_js"
+   ],
+   "_rush:dreadDominion": [
+    "hook",
+    "t_el",
+    "t_fk",
+    "mutant_swipe",
+    "t_rx_m",
+    "t_up"
+   ],
+   "_rush:hallOfFear": [
+    "mutant_swipe",
+    "t_p1",
+    "t_hk_m",
+    "t_mw_m",
+    "t_hb",
+    "t_mp"
+   ],
+   "_rush:apexPredatorD": [
+    "t_mw_m",
+    "hook",
+    "mutant_swipe",
+    "t_fk",
+    "t_el",
+    "t_rx",
+    "t_mw_m",
+    "t_js"
    ]
   },
   "sports_soccer": {
@@ -4033,7 +12628,6 @@
    "stumble": "jogging_stumble"
   },
   "goro": {
-   "move:bearHug": "grab_and_slam",
    "intro": "warrior_idle",
    "_note": "v1.16 (Shun): intro stance with the club lowered at his side so the hero shot shows his face",
    "idle": "warrior_idle",
@@ -4063,7 +12657,6 @@
     "gs_low_m"
    ],
    "_rushEnd": "gs_leap",
-   "move:bellyFlop": "mutant_leap",
    "move:jab": "gs_low_q",
    "move:cross": "gs_low_mq",
    "move:hook": "gs_down_q",
@@ -4071,19 +12664,42 @@
    "move:roundhouse": "gs_low",
    "move:sweep": "gs_low",
    "move:launcher": "sword_rise",
-   "move:upperSmash": "sword_rise",
    "move:rising": "sword_rise",
    "move:rush": "gs_flat",
    "move:airH": "club_air",
-   "move:clubSwing": "gs_flat",
-   "move:clubBonk": "gs_down",
-   "move:bullCharge": "club_charge",
    "_clubNote": "v1.43 Amber: Goro should be swinging the club - every normal and special is a club hit now",
    "move:light4": "sword_rise",
    "move:heavy2": "gs_low_m",
    "move:heavy3": [
     "gs_leap",
     "gs_spin"
+   ],
+   "move:clubSwing": "sg_goro_clubSwing",
+   "move:bullCharge": "sg_goro_bullCharge",
+   "move:upperSmash": "sg_goro_upperSmash",
+   "move:groundPound": "sg_goro_groundPound",
+   "move:bellyFlop": "sg_goro_bellyFlop",
+   "move:notEvenHurt": "sg_goro_notEvenHurt",
+   "move:clubBonk": "sg_goro_clubBonk",
+   "move:earthquakeSlam": "sg_goro_earthquakeSlam",
+   "move:bearHug": "sg_goro_bearHug",
+   "move:spinToWin": "sg_goro_spinToWin",
+   "move:rageRoar": "sg_goro_rageRoar",
+   "move:judgmentG": "sg_goro_judgmentG",
+   "move:unstoppable": "sg_goro_unstoppable",
+   "move:clubOfJudgment": "sg_goro_clubOfJudgment",
+   "_rush:judgmentG": [
+    "gs_low",
+    "gs_low_m",
+    "gs_down",
+    "gs_plunge"
+   ],
+   "_rush:clubOfJudgment": [
+    "gs_low",
+    "gs_down",
+    "gs_low_m",
+    "gs_spin",
+    "gs_leap"
    ]
   },
   "transformed": {
@@ -4213,7 +12829,33 @@
    },
    "victory": "joyful_jump",
    "move:sacredStep": "burst_fwd",
-   "move:sacredStepBack": "burst_back"
+   "move:sacredStepBack": "burst_back",
+   "move:durgasGrace": "sg_shanti_durgasGrace",
+   "move:salonStrike": "sg_shanti_salonStrike",
+   "move:salonBind": "sg_shanti_salonBind",
+   "move:salonShield": "sg_shanti_salonShield",
+   "move:durgasJudgment": "sg_shanti_durgasJudgment",
+   "move:divineGrace": "sg_shanti_divineGrace",
+   "move:durgasFinal": "sg_shanti_durgasFinal",
+   "_rush:durgasJudgment": [
+    "mma_kick",
+    "t_m1_m",
+    "t_bk"
+   ],
+   "_rush:divineGrace": [
+    "t_sk",
+    "t_bk",
+    "mma_kick",
+    "t_m1"
+   ],
+   "_rush:durgasFinal": [
+    "t_m1",
+    "t_sk",
+    "t_bk",
+    "t_mk_m",
+    "mma_kick",
+    "t_dk"
+   ]
   },
   "sports_tennis": {
    "_note": "v1.21 Calamity Sports tennis: Tennis-MoCap strokes (two players a/b, picked in turn). Swing timing is driven by the game: the clip is scrubbed so keys.contact lands on the hit window.",
@@ -4301,7 +12943,37 @@
    "anim:install": "gs_power",
    "move:windStep": "burst_back",
    "victory": "sheathing",
-   "move:heavy2": "gs_flat_m"
+   "move:heavy2": "gs_flat_m",
+   "move:hyperAwareness": "sg_adrian_hyperAwareness",
+   "move:awarenessStrike": "sg_adrian_awarenessStrike",
+   "move:durgaCutter": "sg_adrian_durgaCutter",
+   "move:swiftDraw": "sg_adrian_swiftDraw",
+   "move:elementalStrike": "sg_adrian_elementalStrike",
+   "move:fourSeasons": "sg_adrian_fourSeasons",
+   "move:mastersLesson": "sg_adrian_mastersLesson",
+   "move:fourRealms": "sg_adrian_fourRealms",
+   "_rush:fourSeasons": [
+    "gs_flat",
+    "gs_low_m",
+    "gs_down",
+    "gs_flat_m",
+    "gs_leap"
+   ],
+   "_rush:mastersLesson": [
+    "ss_run",
+    "gs_flat_m",
+    "ss_turn",
+    "gs_low",
+    "gs_cross",
+    "gs_down"
+   ],
+   "_rush:fourRealms": [
+    "gs_spin",
+    "gs_low",
+    "gs_slide",
+    "gs_cross",
+    "gs_leap"
+   ]
   },
   "malachai": {
    "idle": "warrior_idle",
@@ -4317,7 +12989,40 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "intro": "dismissing"
+   "intro": "dismissing",
+   "move:hyperAwarenessA": "sg_malachai_hyperAwarenessA",
+   "move:chainPunch": "sg_malachai_chainPunch",
+   "move:kaniBurstM": "sg_malachai_kaniBurstM",
+   "move:dragonPalm": "sg_malachai_dragonPalm",
+   "move:skyDragon": "sg_malachai_skyDragon",
+   "move:slowField": "sg_malachai_slowField",
+   "move:dragonsLesson": "sg_malachai_dragonsLesson",
+   "move:lessonStrike": "sg_malachai_lessonStrike",
+   "move:temporalPalm": "sg_malachai_temporalPalm",
+   "move:blackImpact": "sg_malachai_blackImpact",
+   "move:dragonsDomain": "sg_malachai_dragonsDomain",
+   "move:timeLock": "sg_malachai_timeLock",
+   "move:qahrM": "sg_malachai_qahrM",
+   "move:dragonKing": "sg_malachai_dragonKing",
+   "move:slowCollapse": "sg_malachai_slowCollapse",
+   "move:pitchBlackUlt": "sg_malachai_pitchBlackUlt",
+   "_rush:dragonKing": [
+    "t_jb",
+    "t_rx",
+    "t_b2",
+    "t_p1",
+    "hook",
+    "t_up"
+   ],
+   "_rush:pitchBlackUlt": [
+    "t_mp",
+    "hook",
+    "t_f2",
+    "t_el",
+    "t_rx_m",
+    "t_p2",
+    "t_js"
+   ]
   },
   "diego": {
    "idle": "offensive_idle",
@@ -4340,8 +13045,28 @@
     "ss_crouch"
    ],
    "anim:slash2": "ss_run",
-   "move:risingPredator": "sword_rise",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:twinFangD": "sg_diego_twinFangD",
+   "move:risingPredator": "sg_diego_risingPredator",
+   "move:crossFang": "sg_diego_crossFang",
+   "move:tkPull": "sg_diego_tkPull",
+   "move:tkPush": "sg_diego_tkPush",
+   "move:gravitySlam": "sg_diego_gravitySlam",
+   "move:bladeOrbit": "sg_diego_bladeOrbit",
+   "move:tkCrush": "sg_diego_tkCrush",
+   "move:huntingGround": "sg_diego_huntingGround",
+   "move:tagAssault": "sg_diego_tagAssault",
+   "move:darkPredator": "sg_diego_darkPredator",
+   "move:esplanadeUlt": "sg_diego_esplanadeUlt",
+   "_rush:esplanadeUlt": [
+    "ss_lowrun",
+    "gs_cross",
+    "ss_run",
+    "ss_crouch",
+    "sword_outward",
+    "ss_turn",
+    "gs_plunge"
+   ]
   },
   "shinichi": {
    "idle": "offensive_idle",
@@ -4369,7 +13094,44 @@
    "anim:parry": "gs_parry",
    "anim:install": "gs_power",
    "anim:capoeira": "ss_kick",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:precisionCut": "sg_shinichi_precisionCut",
+   "move:indigoFlash": "sg_shinichi_indigoFlash",
+   "move:voidStep": "sg_shinichi_voidStep",
+   "move:crescentDivide": "sg_shinichi_crescentDivide",
+   "move:skyBreakerS": "sg_shinichi_skyBreakerS",
+   "move:measuredStrike": "sg_shinichi_measuredStrike",
+   "move:measuredDraw": "sg_shinichi_measuredDraw",
+   "move:fallingStar": "sg_shinichi_fallingStar",
+   "move:silentDraw": "sg_shinichi_silentDraw",
+   "move:breathOfSteel": "sg_shinichi_breathOfSteel",
+   "move:precisionDecides": "sg_shinichi_precisionDecides",
+   "move:kenEnhancement": "sg_shinichi_kenEnhancement",
+   "move:firstChallenge": "sg_shinichi_firstChallenge",
+   "move:silenceSharpens": "sg_shinichi_silenceSharpens",
+   "move:setTheStandard": "sg_shinichi_setTheStandard",
+   "_rush:firstChallenge": [
+    "sword_outward",
+    "sword_backhand",
+    "sword_forehand",
+    "ss_run"
+   ],
+   "_rush:silenceSharpens": [
+    "sword_forehand",
+    "ss_turn",
+    "sword_backhand",
+    "ss_kick",
+    "ss_run",
+    "ss_over"
+   ],
+   "_rush:setTheStandard": [
+    "sword_outward",
+    "sword_forehand",
+    "gs_low",
+    "sword_backhand",
+    "ss_lowrun",
+    "gs_down"
+   ]
   },
   "yuta": {
    "idle": "bouncing_fight_idle",
@@ -4394,7 +13156,43 @@
    "anim:slash2": "ss_turn",
    "move:afterimageStep": "burst_back",
    "intro": "being_cocky",
-   "move:vaultStrike": "vault_slash"
+   "move:quickStab": "sg_yuta_quickStab",
+   "move:daggerToss": "sg_yuta_daggerToss",
+   "move:flashLunge": "sg_yuta_flashLunge",
+   "move:ankleCutter": "sg_yuta_ankleCutter",
+   "move:vaultStrike": "sg_yuta_vaultStrike",
+   "move:blurCounter": "sg_yuta_blurCounter",
+   "move:blurStrike": "sg_yuta_blurStrike",
+   "move:hundredCuts": "sg_yuta_hundredCuts",
+   "move:risingFang": "sg_yuta_risingFang",
+   "move:overdrive": "sg_yuta_overdrive",
+   "move:phantomRush": "sg_yuta_phantomRush",
+   "move:twinPurgatory": "sg_yuta_twinPurgatory",
+   "move:overdriveMax": "sg_yuta_overdriveMax",
+   "move:zeroSecond": "sg_yuta_zeroSecond",
+   "_rush:phantomRush": [
+    "ss_crouch",
+    "ss_turn",
+    "sword_backhand",
+    "ss_run"
+   ],
+   "_rush:twinPurgatory": [
+    "ss_run",
+    "ss_crouch",
+    "sword_forehand",
+    "ss_hilt",
+    "ss_lowrun",
+    "ss_leap"
+   ],
+   "_rush:zeroSecond": [
+    "sword_backhand",
+    "ss_lowrun",
+    "sword_outward",
+    "ss_crouch",
+    "ss_turn",
+    "ss_run",
+    "ss_drop"
+   ]
   },
   "machai": {
    "idle": "offensive_idle",
@@ -4410,7 +13208,40 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "anim:dash": "elbow_ram"
+   "anim:dash": "elbow_ram",
+   "move:hyperAwarenessA": "sg_machai_hyperAwarenessA",
+   "move:heavyDraw": "sg_machai_heavyDraw",
+   "move:ironRush": "sg_machai_ironRush",
+   "move:ironUppercut": "sg_machai_ironUppercut",
+   "move:ironPulse": "sg_machai_ironPulse",
+   "move:dragonsStudent": "sg_machai_dragonsStudent",
+   "move:studentStrike": "sg_machai_studentStrike",
+   "move:ironSkin": "sg_machai_ironSkin",
+   "move:impactBurst": "sg_machai_impactBurst",
+   "move:steelbreaker": "sg_machai_steelbreaker",
+   "move:executionLineM": "sg_machai_executionLineM",
+   "move:unbreakable": "sg_machai_unbreakable",
+   "move:ironhideRampage": "sg_machai_ironhideRampage",
+   "move:unyieldingWarrior": "sg_machai_unyieldingWarrior",
+   "move:temperedByWar": "sg_machai_temperedByWar",
+   "_rush:steelbreaker": [
+    "gs_flat",
+    "gs_down"
+   ],
+   "_rush:ironhideRampage": [
+    "t_b1",
+    "t_f5",
+    "hook",
+    "t_p1",
+    "gs_low"
+   ],
+   "_rush:temperedByWar": [
+    "gs_flat",
+    "t_f5",
+    "t_el",
+    "t_mp",
+    "gs_leap"
+   ]
   },
   "mahje": {
    "idle": "idle_2",
@@ -4425,7 +13256,41 @@
    "_stride": {
     "walk_forward": 0.45,
     "walk_back": 0.42
-   }
+   },
+   "move:hyperAwarenessA": "sg_mahje_hyperAwarenessA",
+   "move:barrierPalm": "sg_mahje_barrierPalm",
+   "move:barrierWall": "sg_mahje_barrierWall",
+   "move:purpleFlash": "sg_mahje_purpleFlash",
+   "move:barrierPrison": "sg_mahje_barrierPrison",
+   "move:barrierDome": "sg_mahje_barrierDome",
+   "move:silentJudgment": "sg_mahje_silentJudgment",
+   "move:judgmentPalm": "sg_mahje_judgmentPalm",
+   "move:qahrMahje": "sg_mahje_qahrMahje",
+   "move:qahrChain": "sg_mahje_qahrChain",
+   "move:rejectionField": "sg_mahje_rejectionField",
+   "move:boundaryCollapse": "sg_mahje_boundaryCollapse",
+   "move:calmMind": "sg_mahje_calmMind",
+   "move:purpleJudgment": "sg_mahje_purpleJudgment",
+   "move:fortressQahri": "sg_mahje_fortressQahri",
+   "move:domainOfMahje": "sg_mahje_domainOfMahje",
+   "_rush:qahrChain": [
+    "t_lx",
+    "t_rx"
+   ],
+   "_rush:purpleJudgment": [
+    "t_rx",
+    "t_lx",
+    "t_b3",
+    "t_sk"
+   ],
+   "_rush:domainOfMahje": [
+    "t_lx",
+    "t_rx",
+    "t_bk",
+    "t_b1",
+    "t_m1",
+    "t_bf"
+   ]
   },
   "raijin": {
    "idle": "warrior_idle",
@@ -4442,7 +13307,50 @@
     "walk_back": 0.42
    },
    "anim:capoeira": "mma_kick",
-   "intro": "dismissing"
+   "intro": "dismissing",
+   "move:hyperAwarenessA": "sg_raijin_hyperAwarenessA",
+   "move:warlordJab": "sg_raijin_warlordJab",
+   "move:kingsFistR": "sg_raijin_kingsFistR",
+   "move:predatorRushR": "sg_raijin_predatorRushR",
+   "move:thunderKnee": "sg_raijin_thunderKnee",
+   "move:veteranSweep": "sg_raijin_veteranSweep",
+   "move:veteransLesson": "sg_raijin_veteransLesson",
+   "move:lessonPalm": "sg_raijin_lessonPalm",
+   "move:hundredBattleFist": "sg_raijin_hundredBattleFist",
+   "move:warlordCrusher": "sg_raijin_warlordCrusher",
+   "move:perfectTimingR": "sg_raijin_perfectTimingR",
+   "move:timingPalm": "sg_raijin_timingPalm",
+   "move:ironSpirit": "sg_raijin_ironSpirit",
+   "move:lionOfKemet": "sg_raijin_lionOfKemet",
+   "move:veteranSupreme": "sg_raijin_veteranSupreme",
+   "move:endedWarlords": "sg_raijin_endedWarlords",
+   "_rush:predatorRushR": [
+    "t_lx",
+    "mma_kick",
+    "t_rx",
+    "t_sk"
+   ],
+   "_rush:hundredBattleFist": [
+    "t_b1",
+    "t_b2",
+    "t_lx",
+    "t_b3",
+    "t_f5"
+   ],
+   "_rush:lionOfKemet": [
+    "t_f1",
+    "t_rx",
+    "t_m1",
+    "t_el",
+    "t_f2",
+    "t_fk"
+   ],
+   "_rush:endedWarlords": [
+    "t_f5",
+    "t_bk",
+    "t_p1",
+    "t_up"
+   ]
   },
   "rikku": {
    "idle": "offensive_idle",
@@ -4465,11 +13373,43 @@
     "sword_forehand"
    ],
    "anim:slash2": "ss_turn",
-   "move:crescentSlice": "sword_rise",
-   "move:tantoThrust": "sword_thrust",
-   "move:predatorStrike": "sword_thrust",
    "intro": "being_cocky",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:quickDraw": "sg_rikku_quickDraw",
+   "move:silentFang": "sg_rikku_silentFang",
+   "move:shinobiSweep": "sg_rikku_shinobiSweep",
+   "move:crescentSlice": "sg_rikku_crescentSlice",
+   "move:tantoThrust": "sg_rikku_tantoThrust",
+   "move:predatorStrike": "sg_rikku_predatorStrike",
+   "move:facsimile": "sg_rikku_facsimile",
+   "move:facsimileArt": "sg_rikku_facsimileArt",
+   "move:shadowHunt": "sg_rikku_shadowHunt",
+   "move:thousandCuts": "sg_rikku_thousandCuts",
+   "move:facsimileForm": "sg_rikku_facsimileForm",
+   "_rush:shadowHunt": [
+    "ss_crouch",
+    "ss_hilt",
+    "ss_lowrun",
+    "sword_outward",
+    "ss_leap"
+   ],
+   "_rush:thousandCuts": [
+    "sword_forehand",
+    "sword_backhand",
+    "ss_turn",
+    "ss_crouch",
+    "sword_outward",
+    "ss_hilt",
+    "ss_drop"
+   ],
+   "_rush:facsimileForm": [
+    "ss_hilt",
+    "sword_outward",
+    "ss_run",
+    "sword_backhand",
+    "ss_lowrun",
+    "gs_spin"
+   ]
   },
   "pierre": {
    "idle": "offensive_idle",
@@ -4497,7 +13437,42 @@
    "anim:cross": "sword_thrust",
    "move:withdrawal": "burst_back",
    "move:blink": "burst_fwd",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:tacticalDraw": "sg_pierre_tacticalDraw",
+   "move:doubleTap": "sg_pierre_doubleTap",
+   "move:blindside": "sg_pierre_blindside",
+   "move:deadAngle": "sg_pierre_deadAngle",
+   "move:phantomCut": "sg_pierre_phantomCut",
+   "move:crimsonArc": "sg_pierre_crimsonArc",
+   "move:eclipseShotP": "sg_pierre_eclipseShotP",
+   "move:suppressionFire": "sg_pierre_suppressionFire",
+   "move:qahr": "sg_pierre_qahr",
+   "move:executionLine": "sg_pierre_executionLine",
+   "move:shadowStrategist": "sg_pierre_shadowStrategist",
+   "move:warEquation": "sg_pierre_warEquation",
+   "move:pathOpens": "sg_pierre_pathOpens",
+   "_rush:shadowStrategist": [
+    "sword_outward",
+    "ss_lowrun",
+    "sword_backhand",
+    "ss_drop"
+   ],
+   "_rush:warEquation": [
+    "sword_thrust",
+    "ss_combo",
+    "sword_outward",
+    "ss_crouch",
+    "ss_turn"
+   ],
+   "_rush:pathOpens": [
+    "ss_run",
+    "sword_backhand",
+    "ss_turn",
+    "gs_cross",
+    "sword_outward",
+    "sword_thrust",
+    "ss_leap"
+   ]
   },
   "nox_aries": {
    "idle": "warrior_idle",
@@ -4513,7 +13488,18 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "intro": "being_cocky"
+   "intro": "being_cocky",
+   "move:blast": "sg_nox_aries_blast",
+   "move:rush": "sg_nox_aries_rush",
+   "move:rising": "sg_nox_aries_rising",
+   "move:ultimate": "sg_nox_aries_ultimate",
+   "_rush:rush": [
+    "t_lx",
+    "t_ie",
+    "t_bk",
+    "hook",
+    "t_rx"
+   ]
   },
   "seccla_aries": {
    "idle": "offensive_idle",
@@ -4529,7 +13515,18 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "intro": "dismissing"
+   "intro": "dismissing",
+   "move:blast": "sg_seccla_aries_blast",
+   "move:rush": "sg_seccla_aries_rush",
+   "move:rising": "sg_seccla_aries_rising",
+   "move:ultimate": "sg_seccla_aries_ultimate",
+   "_rush:rush": [
+    "t_f2",
+    "t_sk",
+    "t_el",
+    "t_f5",
+    "t_m1"
+   ]
   },
   "awar_aries": {
    "idle": "offensive_idle",
@@ -4545,11 +13542,6 @@
     "walk_forward": 0.45,
     "walk_back": 0.42
    },
-   "move:eclipseShot": "gun_shot",
-   "move:eclipseBarrage": "gun_shot",
-   "move:executionRound": "gun_shot",
-   "move:eclipseRain": "gun_shot",
-   "move:vengeanceCannon": "gun_shot",
    "move:power": "ss_over",
    "move:hook": "sword_outward",
    "anim:slash": [
@@ -4558,7 +13550,41 @@
    ],
    "anim:slash2": "ss_crouch",
    "anim:parry": "gs_parry",
-   "anim:capoeira": "ss_kick"
+   "anim:capoeira": "ss_kick",
+   "move:kingsKnee": "sg_awar_aries_kingsKnee",
+   "move:eclipseShot": "sg_awar_aries_eclipseShot",
+   "move:eclipseBarrage": "sg_awar_aries_eclipseBarrage",
+   "move:executionRound": "sg_awar_aries_executionRound",
+   "move:tyrantCutter": "sg_awar_aries_tyrantCutter",
+   "move:bladeAndBullet": "sg_awar_aries_bladeAndBullet",
+   "move:uprisingKick": "sg_awar_aries_uprisingKick",
+   "move:perfectResponse": "sg_awar_aries_perfectResponse",
+   "move:responseStrike": "sg_awar_aries_responseStrike",
+   "move:noKing": "sg_awar_aries_noKing",
+   "move:rebellionsEdge": "sg_awar_aries_rebellionsEdge",
+   "move:vengeanceCannon": "sg_awar_aries_vengeanceCannon",
+   "move:eclipseRain": "sg_awar_aries_eclipseRain",
+   "move:rejectedProdigy": "sg_awar_aries_rejectedProdigy",
+   "_rush:noKing": [
+    "sword_outward",
+    "ss_over"
+   ],
+   "_rush:rebellionsEdge": [
+    "ss_over",
+    "sword_outward",
+    "ss_crouch",
+    "ss_lowrun",
+    "ss_drop"
+   ],
+   "_rush:rejectedProdigy": [
+    "sword_outward",
+    "ss_kick",
+    "ss_turn",
+    "sword_backhand",
+    "ss_crouch",
+    "gs_kick",
+    "ss_leap"
+   ]
   },
   "dammo": {
    "idle": "offensive_idle",
@@ -4575,8 +13601,26 @@
     "walk_back": 0.42
    },
    "move:shadowForm": "burst_back",
-   "move:shadowRush": "elbow_ram",
-   "intro": "dismissing"
+   "intro": "dismissing",
+   "move:shadowSpike": "sg_dammo_shadowSpike",
+   "move:shadowGrasp": "sg_dammo_shadowGrasp",
+   "move:shadowRush": "sg_dammo_shadowRush",
+   "move:blackFlood": "sg_dammo_blackFlood",
+   "move:labNightmare": "sg_dammo_labNightmare",
+   "move:endlessDarkness": "sg_dammo_endlessDarkness",
+   "_rush:labNightmare": [
+    "t_oi",
+    "t_st",
+    "t_wi",
+    "flex"
+   ],
+   "_rush:endlessDarkness": [
+    "t_st",
+    "t_sn",
+    "t_wi",
+    "t_oi",
+    "flex"
+   ]
   },
   "baburu": {
    "idle": "gs_idle",
@@ -4605,7 +13649,27 @@
    "anim:install": "gs_power",
    "anim:frontkick": "ss_kick",
    "anim:charge": "gs_power",
-   "move:heavy2": "gs_flat_m"
+   "move:heavy2": "gs_flat_m",
+   "move:burningArc": "sg_baburu_burningArc",
+   "move:knightsPursuit": "sg_baburu_knightsPursuit",
+   "move:royalExecution": "sg_baburu_royalExecution",
+   "move:guardiansOath": "sg_baburu_guardiansOath",
+   "move:oathStrike": "sg_baburu_oathStrike",
+   "move:recoveryB": "sg_baburu_recoveryB",
+   "move:crimsonDance": "sg_baburu_crimsonDance",
+   "move:purify": "sg_baburu_purify",
+   "move:burningThrust": "sg_baburu_burningThrust",
+   "move:secondWind": "sg_baburu_secondWind",
+   "move:lionheart": "sg_baburu_lionheart",
+   "move:crimsonSanctuary": "sg_baburu_crimsonSanctuary",
+   "move:spearAndShield": "sg_baburu_spearAndShield",
+   "move:fireNeverDies": "sg_baburu_fireNeverDies",
+   "_rush:crimsonDance": [
+    "gs_cross",
+    "ss_turn",
+    "ss_over",
+    "gs_spin"
+   ]
   },
   "mani": {
    "idle": "bouncing_fight_idle",
@@ -4631,7 +13695,44 @@
    "anim:spinSlash": "ss_leap",
    "anim:cross": "sword_thrust",
    "anim:dash": "ss_run",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:stretchBlade": "sg_mani_stretchBlade",
+   "move:elasticPursuit": "sg_mani_elasticPursuit",
+   "move:whipEdge": "sg_mani_whipEdge",
+   "move:spiralFang": "sg_mani_spiralFang",
+   "move:twistedMoon": "sg_mani_twistedMoon",
+   "move:flexibleGuard": "sg_mani_flexibleGuard",
+   "move:flexStrike": "sg_mani_flexStrike",
+   "move:serpentSlash": "sg_mani_serpentSlash",
+   "move:ribbonCutter": "sg_mani_ribbonCutter",
+   "move:coilingDragon": "sg_mani_coilingDragon",
+   "move:impossibleAngle": "sg_mani_impossibleAngle",
+   "move:flexibleReality": "sg_mani_flexibleReality",
+   "move:dancingSerpent": "sg_mani_dancingSerpent",
+   "move:yogaMastery": "sg_mani_yogaMastery",
+   "move:infinityCoil": "sg_mani_infinityCoil",
+   "_rush:ribbonCutter": [
+    "sword_outward",
+    "sword_backhand",
+    "ss_turn",
+    "ss_leap"
+   ],
+   "_rush:dancingSerpent": [
+    "ss_turn",
+    "sword_outward",
+    "ss_combo",
+    "ss_crouch",
+    "gs_spin"
+   ],
+   "_rush:infinityCoil": [
+    "sword_thrust",
+    "ss_turn",
+    "ss_leap",
+    "sword_backhand",
+    "sword_outward",
+    "ss_run",
+    "ss_combo"
+   ]
   },
   "akila": {
    "idle": "bouncing_fight_idle",
@@ -4650,7 +13751,38 @@
    "victory": "joyful_jump",
    "anim:spinSlash": "gs_spin",
    "anim:overhead": "gs_down",
-   "move:flowStep": "burst_fwd"
+   "move:flowStep": "burst_fwd",
+   "move:hyperAwarenessA": "sg_akila_hyperAwarenessA",
+   "move:straightLead": "sg_akila_straightLead",
+   "move:sideKick": "sg_akila_sideKick",
+   "move:kaniBurst": "sg_akila_kaniBurst",
+   "move:intercept": "sg_akila_intercept",
+   "move:interceptStrike": "sg_akila_interceptStrike",
+   "move:monkeySweep": "sg_akila_monkeySweep",
+   "move:skybreaker": "sg_akila_skybreaker",
+   "move:fiveOpenings": "sg_akila_fiveOpenings",
+   "move:whirlwindStaff": "sg_akila_whirlwindStaff",
+   "move:crushingPole": "sg_akila_crushingPole",
+   "move:stopHit": "sg_akila_stopHit",
+   "move:stopHitStrike": "sg_akila_stopHitStrike",
+   "move:eightWinds": "sg_akila_eightWinds",
+   "move:masterFundamentals": "sg_akila_masterFundamentals",
+   "move:infiniteLesson": "sg_akila_infiniteLesson",
+   "move:durgasPole": "sg_akila_durgasPole",
+   "_rush:fiveOpenings": [
+    "t_jb",
+    "t_rx",
+    "t_b2",
+    "t_sk"
+   ],
+   "_rush:eightWinds": [
+    "t_jb",
+    "gs_low",
+    "mma_kick",
+    "gs_flat_m",
+    "t_up",
+    "gs_spin"
+   ]
   },
   "nikki": {
    "idle": "idle_2",
@@ -4672,7 +13804,18 @@
     "sword_outward",
     "ss_hilt"
    ],
-   "anim:slash2": "ss_crouch"
+   "anim:slash2": "ss_crouch",
+   "move:blast": "sg_nikki_blast",
+   "move:rush": "sg_nikki_rush",
+   "move:rising": "sg_nikki_rising",
+   "move:ultimate": "sg_nikki_ultimate",
+   "_rush:rush": [
+    "sword_outward",
+    "ss_crouch",
+    "ss_hilt",
+    "ss_kick",
+    "ss_turn"
+   ]
   },
   "rose": {
    "idle": "ss_idle",
@@ -4697,7 +13840,41 @@
    "anim:slash2": "ss_turn",
    "anim:cross": "sword_thrust",
    "anim:parry": "gs_parry",
-   "move:roseThrustBack": "burst_back"
+   "move:roseThrustBack": "burst_back",
+   "move:goldenLance": "sg_rose_goldenLance",
+   "move:thornRush": "sg_rose_thornRush",
+   "move:imperialCrescent": "sg_rose_imperialCrescent",
+   "move:silentShield": "sg_rose_silentShield",
+   "move:shieldStrike": "sg_rose_shieldStrike",
+   "move:burdenOfOne": "sg_rose_burdenOfOne",
+   "move:twinFate": "sg_rose_twinFate",
+   "move:sharedBurden": "sg_rose_sharedBurden",
+   "move:fateSever": "sg_rose_fateSever",
+   "move:roseGarden": "sg_rose_roseGarden",
+   "move:thornedDestiny": "sg_rose_thornedDestiny",
+   "move:shieldOfAwar": "sg_rose_shieldOfAwar",
+   "move:oneFate": "sg_rose_oneFate",
+   "_rush:thornedDestiny": [
+    "sword_thrust",
+    "ss_hilt",
+    "sword_forehand",
+    "ss_turn",
+    "ss_run"
+   ],
+   "_rush:shieldOfAwar": [
+    "ss_hilt",
+    "sword_thrust",
+    "sword_outward",
+    "ss_over"
+   ],
+   "_rush:oneFate": [
+    "sword_thrust",
+    "sword_forehand",
+    "sword_thrust",
+    "ss_turn",
+    "ss_crouch",
+    "ss_leap"
+   ]
   },
   "kekkushin": {
    "idle": "adv_idle_4",
@@ -4707,7 +13884,8 @@
    },
    "_note": "v1.28 Shun: its own eerie, non-human weight shift - a crouched, head-searching idle at 0.75x (a creature, not a boxer; not Nico's ginga). Punches and hit reactions use the shared clips so they still read.",
    "anim:charge": "mutant_bellow",
-   "intro": "dismissing"
+   "intro": "dismissing",
+   "move:maliceSwarm": "sg_kekkushin_maliceSwarm"
   },
   "miwa": {
    "move:power": "ss_turn",
@@ -4722,10 +13900,43 @@
    "anim:parry": "gs_parry",
    "idle": "ss_idle",
    "guard": "gs_guard",
-   "move:airSever": "sword_rise",
    "move:tempestDash": "burst_back",
    "move:windStepM": "burst_fwd",
-   "move:heavy2": "gs_low_m"
+   "move:heavy2": "gs_low_m",
+   "move:windBlade": "sg_miwa_windBlade",
+   "move:blueFang": "sg_miwa_blueFang",
+   "move:airSever": "sg_miwa_airSever",
+   "move:trueLoyalty": "sg_miwa_trueLoyalty",
+   "move:loyaltySlash": "sg_miwa_loyaltySlash",
+   "move:crosswind": "sg_miwa_crosswind",
+   "move:cycloneGuard": "sg_miwa_cycloneGuard",
+   "move:featherCutter": "sg_miwa_featherCutter",
+   "move:spiritBlade": "sg_miwa_spiritBlade",
+   "move:fukai": "sg_miwa_fukai",
+   "move:windAndSteel": "sg_miwa_windAndSteel",
+   "move:tempestFang": "sg_miwa_tempestFang",
+   "move:loyaltyWeapon": "sg_miwa_loyaltyWeapon",
+   "_rush:windAndSteel": [
+    "sword_outward",
+    "ss_run",
+    "ss_turn",
+    "ss_combo"
+   ],
+   "_rush:tempestFang": [
+    "ss_combo",
+    "sword_forehand",
+    "sword_outward",
+    "ss_leap",
+    "gs_spin"
+   ],
+   "_rush:loyaltyWeapon": [
+    "sword_backhand",
+    "sword_outward",
+    "ss_turn",
+    "gs_low_m",
+    "sword_forehand",
+    "ss_leap"
+   ]
   },
   "dante_aries": {
    "anim:overhead": "gs_down",
@@ -4739,16 +13950,117 @@
     "gs_spin"
    ],
    "_rushEnd": "gs_spin",
-   "move:conquerorRush": "gs_slide",
    "move:roundhouse": "gs_low",
    "move:heavy2": "gs_low_m",
-   "move:heavy3": "gs_down"
+   "move:heavy3": "gs_down",
+   "move:kingsElbow": "sg_dante_aries_kingsElbow",
+   "move:gravityPress": "sg_dante_aries_gravityPress",
+   "move:conquerorRush": "sg_dante_aries_conquerorRush",
+   "move:exile": "sg_dante_aries_exile",
+   "move:lionCrusher": "sg_dante_aries_lionCrusher",
+   "move:floatD": "sg_dante_aries_floatD",
+   "move:sovereignWill": "sg_dante_aries_sovereignWill",
+   "move:ironThrone": "sg_dante_aries_ironThrone",
+   "move:planetPull": "sg_dante_aries_planetPull",
+   "move:judgmentD": "sg_dante_aries_judgmentD",
+   "move:kneel": "sg_dante_aries_kneel",
+   "move:royalAura": "sg_dante_aries_royalAura",
+   "move:cataclysm": "sg_dante_aries_cataclysm",
+   "move:warlordsJudgment": "sg_dante_aries_warlordsJudgment",
+   "move:weightOfKingdom": "sg_dante_aries_weightOfKingdom",
+   "_rush:cataclysm": [
+    "gs_flat",
+    "gs_down",
+    "gs_low_m",
+    "gs_plunge"
+   ],
+   "_rush:warlordsJudgment": [
+    "gs_down",
+    "gs_spin",
+    "gs_leap"
+   ],
+   "_rush:weightOfKingdom": [
+    "gs_spin",
+    "gs_low",
+    "gs_kick",
+    "gs_down",
+    "gs_plunge"
+   ]
   },
   "assassin": {
    "anim:rising": "sword_rise"
   },
   "tenganisha": {
-   "move:detachedRush": "elbow_ram"
+   "move:phantomArm": "sg_tenganisha_phantomArm",
+   "move:twistedKick": "sg_tenganisha_twistedKick",
+   "move:detachedRush": "sg_tenganisha_detachedRush",
+   "move:falseStrike": "sg_tenganisha_falseStrike",
+   "move:unnaturalAssault": "sg_tenganisha_unnaturalAssault",
+   "move:secondTornado": "sg_tenganisha_secondTornado",
+   "move:tornadoUlt": "sg_tenganisha_tornadoUlt",
+   "_rush:unnaturalAssault": [
+    "t_m1",
+    "t_el_m",
+    "t_bk_m",
+    "t_hd",
+    "t_hu"
+   ],
+   "_rush:tornadoUlt": [
+    "mma_kick",
+    "t_hu",
+    "t_m1_m",
+    "t_bk",
+    "t_sk",
+    "t_dk"
+   ]
+  },
+  "danpen_shikake": {
+   "move:shadowKnife": "sg_danpen_shikake_shadowKnife",
+   "move:shadowMarkD": "sg_danpen_shikake_shadowMarkD",
+   "move:betweenBreaths": "sg_danpen_shikake_betweenBreaths",
+   "move:snareOfNight": "sg_danpen_shikake_snareOfNight",
+   "move:perfectAmbush": "sg_danpen_shikake_perfectAmbush",
+   "move:ambushStrike": "sg_danpen_shikake_ambushStrike",
+   "move:falsePosition": "sg_danpen_shikake_falsePosition",
+   "move:deadEndD": "sg_danpen_shikake_deadEndD",
+   "move:misdirection": "sg_danpen_shikake_misdirection",
+   "move:phantomPalmD": "sg_danpen_shikake_phantomPalmD",
+   "move:hallOfShadows": "sg_danpen_shikake_hallOfShadows",
+   "move:trapBetweenBreaths": "sg_danpen_shikake_trapBetweenBreaths",
+   "move:shadowbound": "sg_danpen_shikake_shadowbound",
+   "move:neverHere": "sg_danpen_shikake_neverHere",
+   "_rush:neverHere": [
+    "sword_forehand",
+    "ss_lowrun",
+    "sword_backhand",
+    "ss_crouch",
+    "ss_run",
+    "ss_drop"
+   ]
+  },
+  "danpen_tokei": {
+   "move:shadowKnife": "sg_danpen_tokei_shadowKnife",
+   "move:shadowMarkD": "sg_danpen_tokei_shadowMarkD",
+   "move:betweenBreaths": "sg_danpen_tokei_betweenBreaths",
+   "move:snareOfNight": "sg_danpen_tokei_snareOfNight",
+   "move:perfectAmbush": "sg_danpen_tokei_perfectAmbush",
+   "move:ambushStrike": "sg_danpen_tokei_ambushStrike",
+   "move:falsePosition": "sg_danpen_tokei_falsePosition",
+   "move:deadEndD": "sg_danpen_tokei_deadEndD",
+   "move:misdirection": "sg_danpen_tokei_misdirection",
+   "move:phantomPalmD": "sg_danpen_tokei_phantomPalmD",
+   "move:hallOfShadows": "sg_danpen_tokei_hallOfShadows",
+   "move:trapBetweenBreaths": "sg_danpen_tokei_trapBetweenBreaths",
+   "move:shadowbound": "sg_danpen_tokei_shadowbound",
+   "move:neverHere": "sg_danpen_tokei_neverHere",
+   "_rush:neverHere": [
+    "sword_outward",
+    "ss_hilt",
+    "sword_forehand",
+    "ss_turn",
+    "ss_combo",
+    "ss_over"
+   ]
   }
  },
  "_rules": {

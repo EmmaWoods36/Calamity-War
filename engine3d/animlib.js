@@ -656,11 +656,11 @@ export class AnimGraph {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
     if (layered) copyPose(P, this.cur);
-    if (this.strike) { this.strike.C = c ? c.C : null; this.strike.id = this.lastId; }
+    if (this.strike) { this.strike.C = c ? c.C : null; this.strike.id = this.lastId; const e = this.model.matrixWorld.elements; this.strike.cam = e[2] >= 0 ? 1 : -1; }
     const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
-    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {}), c.C) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
+    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.sig && c.C.sig.b && state === 'attack' ? sigBlade(f, c.C.sig, this.model, this.cutG || (this.cutG = {})) : c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {}), c.C) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
     if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
     applyDirPose(this.model, P, followWeapons);
     if (drive && !(c && this.legW > .05)) plantFeet(this.model, drive, followWeapons);
@@ -747,7 +747,8 @@ function rushStrike(set, f, out) {
   const mv = f.moves && f.moves[f.move], blade = sc.blade || (mv && mv.blade && !mv.gun), ranged = sc.ranged && !blade;
   const own = set['move:' + f.move], list = ranged ? RUSH.ranged : blade ? RUSH.blade : sc.kicks ? RUSH.kicks : RUSH.fists;
   let id = isFin ? (sc.fin && sc.fin.anim && set['anim:' + sc.fin.anim]) || (sc.fin && sc.fin.blade || blade ? set['move:power'] || set['anim:power'] : set['anim:power']) : (ranged && own) || set[list[n % list.length]];
-  if (!ranged && set._rush) id = isFin && set._rushEnd ? set._rushEnd : set._rush[n % set._rush.length];   // a fighter's own string (greatswords, clubs, beasts)
+  const mine = set['_rush:' + f.move]; if (mine) id = isFin ? mine[mine.length - 1] : mine[n % (mine.length - 1)];   // v1.43 each super is its own string; the last one is the finisher
+  else if (!ranged && set._rush) id = isFin && set._rushEnd ? set._rushEnd : set._rush[n % set._rush.length];   // a fighter's own string (greatswords, clubs, beasts)
   if (Array.isArray(id)) id = id[(isFin ? 0 : Math.floor(n / 2)) % id.length]; if (!id) return null;
   out.id = id; out.n = isFin ? 'F' : n; out.fin = isFin; out.t = t; out.at = isFin ? fin : (n + 1) * per; out.lead = Math.max(3, isFin ? fin - last - 4 : n ? per * .6 : per);
   const p = out.f || (out.f = { moves: {}, fs: [1, 4, 10], mf: 0 }); p.fs[0] = Math.round(out.lead); p.mf = Math.max(0, t - out.at + p.fs[0]); return out;
@@ -764,6 +765,47 @@ function realCut(P, f, state, model, out, C) {
 }
 const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
 const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;
+// v1.43 (Amber: "special moves should be unique"): every special has its own shape. A clip's "sig" names where each arm winds up (w)
+// and where it ends (h), as [left, right], over the real capture that moves the legs, hips and body. '.' leaves that arm to the
+// performer. l lean, t turn, c sink into the knees, b / bw where the blade points at the hit / in the wind-up. tools/signatures.py
+// writes them. Directions: +Y up, +Z at the opponent, the fighter's left is +X (written for the left arm, mirrored for the right).
+const ARM = {
+  F: [[.12, -.16, .98], [-.06, .1, 1]], U: [[.22, .96, .12], [-.06, 1, .06]], V: [[.35, .62, .7], [.1, .75, .65]], O: [[.96, -.12, .22], [.95, .1, .28]], Q: [[.8, .3, .1], [.25, .95, .1]],
+  T: [[.7, .7, 0], [.55, .83, .05]], N: [[.3, -.95, .06], [.06, -.98, .2]], M: [[.62, -.74, .1], [.5, -.8, .32]], B: [[.36, -.55, -.75], [.2, -.55, -.8]], H: [[.3, -.6, -.74], [-.1, -.12, .98]],
+  C: [[.42, -.8, .42], [-.72, .42, .55]], X: [[.18, -.42, .88], [-.86, .42, .3]], Y: [[.42, .84, .34], [-.62, .74, .24]], E: [[.88, .2, -.3], [-.3, .72, .62]], G: [[.12, -.8, .58], [0, -.95, .3]],
+  S: [[.26, -.72, .64], [.02, .52, .85]], A: [[.68, -.7, -.2], [-.66, -.52, .54]], K: [[.28, -.22, .93], [-.3, .9, .3]], W: [[-.32, -.12, .94], [-.82, .04, .56]], L: [[.5, -.62, .6], [.3, .1, .95]],
+  J: [[.92, -.05, -.38], [.6, .1, .8]], D: [[.14, -.5, .86], [0, -.52, .86]], R: [[.75, .1, .64], [-.55, .12, .83]], Z: [[.55, .3, -.78], [.1, .85, .5]]
+};
+const _sg = new THREE.Vector3(), _sb = new THREE.Vector3();
+// The fight is seen from the side, where an arm held out sideways disappears into the body. So a wide shape opens the chest toward
+// the camera (S.cam: +1 when the camera is on the fighter's left) and those arms turn with it; arms aimed at the opponent stay on him.
+const WIDE = { O: 1, T: 1, Q: .9, M: .9, J: .7, U: .5, A: .8, Y: .5, Z: .5, X: .5, B: .4, N: .3, R: .5, C: .35, E: .5, S: .2, K: .15, W: .3, D: .2 };
+const openOf = a => a ? ((WIDE[a[0]] || 0) + (WIDE[a[1]] || 0)) * .5 : 0;
+function sigLayer(P, f, G, S, t) {
+  const m = f.moves?.[f.move]; if (!m) return; const [s, a, r] = f.fs || [m.s, m.a, m.r], mf = f._mf ?? f.mf ?? 0, sm = x => (x = Math.max(0, Math.min(1, x))) * x * (3 - 2 * x);
+  const u = mf / Math.max(1, s), v = mf - s - a, out = 1 - sm((v - r * .35) / Math.max(1, r * .55)), w = sm(u / .4) * out, h = sm((u - .58) / .42), kick = u >= 1 ? Math.exp(-(mf - s) / 5) : 0;
+  const live = Math.sin(t * 9) * .02 + (a > 14 && u >= 1 && v < 0 ? Math.sin(t * 41) * .018 : 0);
+  const oy = (S.cam || 1) * 1.05 * (openOf(G.w) * w * (1 - h) + (G.h ? openOf(G.h) * w * h : 0));
+  for (const [q, sx, i] of [['L', 1, 0], ['R', -1, 1]]) for (const [b, j] of [['ua', 0], ['fa', 1]]) {
+    const wa = G.w && ARM[G.w[i]], ha = G.h && ARM[G.h[i]], d = P.dirs[b + q]; if (!d || (!wa && !ha)) continue;
+    _sg.copy(d); if (wa) _sg.set(wa[j][0] * sx, wa[j][1], wa[j][2]); _sg.normalize();
+    if (wa && WIDE[G.w[i]]) _sg.applyAxisAngle(_sl.up, oy);
+    if (ha) { _sb.set(ha[j][0] * sx, ha[j][1], ha[j][2]).normalize(); if (WIDE[G.h[i]]) _sb.applyAxisAngle(_sl.up, oy); const dot = _sg.dot(_sb); if (dot < -.3) _sg.x += sx * .5 * h * (1 - h) * 4; _sg.lerp(_sb, h).normalize(); } else if (wa) _sg.lerp(d, h).normalize();
+    _sg.y += live * (j ? 1.6 : 1); d.lerp(_sg, ha ? w : w * (1 - h)).normalize();
+    if (w > .4 && ha) { P.hand[q] = null; P.across[q] = null; }
+  }
+  const D = P.dirs, k = w * (h + .35 * kick), wd = w * (1 - h) * .5, L = (G.l || 0) * (G.l > 0 ? 1.6 : .8), l = L * k - L * wd, y = (G.t || 0) * k - (G.t || 0) * wd + oy;
+  for (const [n, q] of [['spine', .8], ['chest', 1]]) if (D[n]) { D[n].z += l * q; D[n].normalize(); }
+  if (y) { P.hipsQ.premultiply(_sl.q.setFromAxisAngle(_sl.up, y * .6)); if (P.sh) P.sh.applyAxisAngle(_sl.up, y); if (P.look) P.look.lerp(_sg.set(0, 0, 1), w).normalize(); }
+  S.d.y -= (G.c || 0) * 2 * (k + wd * .8);
+}
+// where the blade points in a signature move
+function sigBlade(f, G, model, out) {
+  const m = f.moves?.[f.move]; if (!m) return null; const [s, a, r] = f.fs || [m.s, m.a, m.r], mf = f._mf ?? f.mf ?? 0, u = Math.min(1, mf / Math.max(1, s)), h = Math.max(0, Math.min(1, (u - .55) / .45)), q = model.getWorldQuaternion(_sl.q);
+  out.real = out.real || { L: new THREE.Vector3(), R: new THREE.Vector3() }; const A = G.bw || G.b, B = G.b; _sg.set(A[0] + (B[0] - A[0]) * h, A[1] + (B[1] - A[1]) * h, A[2] + (B[2] - A[2]) * h); if (_sg.lengthSq() < .05) _sg.y += .5;
+  out.real.R.copy(_sg).normalize().applyQuaternion(q); out.real.L.set(-_sg.x, _sg.y, _sg.z).normalize().applyQuaternion(q);
+  out.w = Math.min(1, mf / 4) * Math.max(0, Math.min(1, 1 - (mf - s - a - r * .4) / Math.max(1, r * .5))); return out;
+}
 function strikeLayer(P, f, state, S, dt) {
   const D = P.dirs, m = state === 'attack' ? f.moves?.[f.move] : null, CC = S.C || {}, claw = /claw|swipe/.test(S.id || ''), anim = CC.cut ? 'slash' : (m && m.anim) || '', limb = CC.limb || (m && m.limb) || '';   // v1.43 the take decides which arm hits
   S.d.set(0, 0, 0); S.kick = null; let e = 0;
@@ -779,6 +821,7 @@ function strikeLayer(P, f, state, S, dt) {
   // the follow-through are already in the MMA takes, and anything added on top makes them stiff
   if (m && m.gun && !m.blade) e = 0;   // aiming, not punching
   if (/^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim)) e = 0;
+  if (m && CC.sig) { if (CC.sig.h) e = 0; sigLayer(P, f, CC.sig, S, S.clock = (S.clock || 0) + dt); }
   if (e) {
     const k = (S.cap ? .75 : 1) * Math.min(1.35, .75 + .35 * (m.pow || 1)), L = /L$/.test(limb), foot = /^(ft|sh|th)/.test(limb) || /kick|sweep|round/.test(anim), sweep = /sweep|low/.test(anim), side = L ? -1 : 1, on = Math.max(0, e), back = Math.max(0, -e);
     let yaw = S.cap && /slash|overhead/.test(anim) ? 0 : side * (foot ? .16 : .2) * e * k;   // the striking side goes back, then through
