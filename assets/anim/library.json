@@ -988,6 +988,9 @@
   },
   "mx_sheathing": {
    "file": "clips/mixamo/sword/sheathing.fbx"
+  },
+  "mx_beast_run": {
+   "file": "clips/mixamo/move/beast_run.fbx"
   }
  },
  "clips": {
@@ -1482,7 +1485,8 @@
   },
   "elbow_punch": {
    "src": "mx_elbow_punch",
-   "clip": "mixamo.com"
+   "clip": "mixamo.com",
+   "strike": true
   },
   "taking_punch": {
    "src": "mx_taking_punch",
@@ -1790,7 +1794,8 @@
     "contact": 1.0,
     "recover": 1.15
    },
-   "note": "left hook, lead hand peaks at 1.0 s"
+   "note": "left hook, lead hand peaks at 1.0 s",
+   "strike": true
   },
   "mma_kick": {
    "src": "mx_mma_kick",
@@ -1799,7 +1804,8 @@
     "contact": 0.67,
     "recover": 0.85
    },
-   "note": "right high roundhouse, foot peaks at .67 s"
+   "note": "right high roundhouse, foot peaks at .67 s",
+   "strike": true
   },
   "offensive_idle": {
    "src": "mx_offensive_idle",
@@ -2066,7 +2072,8 @@
     "contact": 0.93,
     "recover": 1.2
    },
-   "note": "headbutt, head forward at .93 s"
+   "note": "headbutt, head forward at .93 s",
+   "strike": true
   },
   "victory": {
    "src": "mx_victory",
@@ -2593,8 +2600,8 @@
    "src": "mx_gs_flat",
    "clip": "mixamo.com",
    "keys": {
-    "contact": 0.76,
-    "recover": 0.9
+    "contact": 0.77,
+    "recover": 0.92
    },
    "strike": true,
    "cut": "real",
@@ -3144,6 +3151,223 @@
    "cut": "real",
    "rootY": "none",
    "note": "v1.43 club smash from the air"
+  },
+  "beast_run": {
+   "src": "mx_beast_run",
+   "clip": "mixamo.com",
+   "loop": true,
+   "note": "v1.43 hunched, loping run"
+  },
+  "gs_flat_m": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "note": "v1.43 gs_flat, other side"
+  },
+  "gs_low_m": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.8,
+    "recover": 0.95
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "note": "v1.43 gs_low, other side"
+  },
+  "gs_down_m": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.65,
+    "recover": 0.78
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "note": "v1.43 gs_down, other side"
+  },
+  "claw_l": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "mirror": true,
+   "limb": "handL",
+   "note": "v1.43 mutant_swipe, other side"
+  },
+  "claw_r": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.2
+   },
+   "strike": true,
+   "note": "v1.43 right claw",
+   "limb": "handR"
+  },
+  "hook_r": {
+   "src": "mx_hook",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.15
+   },
+   "mirror": true,
+   "strike": true,
+   "limb": "handR",
+   "note": "v1.43 hook, other side"
+  },
+  "mma_kick_l": {
+   "src": "mx_mma_kick",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.67,
+    "recover": 0.85
+   },
+   "mirror": true,
+   "strike": true,
+   "note": "v1.43 mma_kick, other side"
+  },
+  "elbow_l": {
+   "src": "mx_elbow_punch",
+   "clip": "mixamo.com",
+   "mirror": true,
+   "strike": true,
+   "limb": "handL",
+   "keys": {
+    "contact": 0.6,
+    "recover": 0.8
+   },
+   "note": "v1.43 elbow_punch, other side"
+  },
+  "upper_big": {
+   "src": "mx_surprise_uppercut",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.13,
+    "recover": 1.35
+   },
+   "note": "rising uppercut, right hand peaks high at 1.13 s",
+   "strike": true,
+   "limb": "handR"
+  },
+  "beast_tackle": {
+   "src": "mx_body_block",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.2,
+    "recover": 1.45
+   },
+   "strike": true,
+   "note": "v1.43 Aaron's sheet: runs bent low like an animal, ends in a shoulder tackle",
+   "legs": "beast_run",
+   "beast": 0.62,
+   "tackle": true
+  },
+  "beast_horns": {
+   "src": "mx_illegal_headbutt",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.93,
+    "recover": 1.05
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "note": "v1.43 low animal run into the horns",
+   "beast": 0.62
+  },
+  "beast_claws": {
+   "src": "mx_mutant_swipe",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 1.0,
+    "recover": 1.3
+   },
+   "strike": true,
+   "legs": "beast_run",
+   "note": "v1.43 low animal run into the claws",
+   "beast": 0.62
+  },
+  "sword_plant": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.74,
+    "end": 0.76
+   },
+   "strike": true,
+   "cut": "plant",
+   "note": "v1.43 Mammon's combat sheet: drives the sword into the ground"
+  },
+  "gs_flat_q": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.43 gs_flat for quick buttons: lands with the weapon already level"
+  },
+  "gs_flat_mq": {
+   "src": "mx_gs_flat",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.77,
+    "recover": 0.92
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "note": "v1.43 gs_flat_m for quick buttons: lands with the weapon already level"
+  },
+  "gs_low_q": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.97
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.43 gs_low for quick buttons: lands with the weapon already level"
+  },
+  "gs_low_mq": {
+   "src": "mx_gs_low",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.82,
+    "recover": 0.97
+   },
+   "strike": true,
+   "cut": "real",
+   "mirror": true,
+   "note": "v1.43 gs_low_m for quick buttons: lands with the weapon already level"
+  },
+  "gs_down_q": {
+   "src": "mx_gs_down",
+   "clip": "mixamo.com",
+   "keys": {
+    "contact": 0.7,
+    "recover": 0.88
+   },
+   "strike": true,
+   "cut": "real",
+   "note": "v1.43 gs_down for quick buttons: lands with the weapon already level"
   }
  },
  "sets": {
@@ -3217,7 +3441,9 @@
    "anim:jump": "vault_jump",
    "anim:airkick": "leap_knee",
    "anim:charge": "ss_power",
-   "anim:hurtMid": "fake_hurt"
+   "anim:hurtMid": "fake_hurt",
+   "anim:roundhouse2": "mma_kick_l",
+   "move:light4": "upper_big"
   },
   "sports_celebrate": {
    "walkout": [
@@ -3412,14 +3638,14 @@
   "mammon": {
    "victory": "sitting_laughing",
    "move:chimeraCrush": "grab_and_slam",
-   "idle": "gs_idle",
+   "idle": "warrior_idle",
    "select_idle": "adv_idle_2",
    "walk_forward": "medium_step_forward",
    "walk_back": "step_backward",
    "backdash": "step_backward",
    "sidestep": "short_left_side_step",
    "guard": "gs_guard",
-   "dash": "adv_running",
+   "dash": "beast_run",
    "_locoNote": "v1.26 full locomotion set (Amber/Shun: no character should carry the idle pose across the floor); select loop picked for variety",
    "_stride": {
     "walk_forward": 0.45,
@@ -3432,15 +3658,42 @@
    ],
    "anim:charge": "mutant_bellow",
    "_rush": [
-    "mutant_swipe",
-    "mutant_punch",
-    "gs_flat"
+    "claw_l",
+    "claw_r",
+    "gs_flat",
+    "claw_l",
+    "gs_flat_m"
    ],
    "_rushEnd": "gs_leap",
-   "move:hornBreaker": "horn_charge",
-   "move:wingRush": "horn_charge",
+   "move:hornBreaker": "beast_horns",
+   "move:wingRush": "beast_claws",
    "move:apexOfViolence": "mutant_leap",
-   "intro": "mutant_roar"
+   "intro": "mutant_roar",
+   "move:jab": [
+    "claw_l",
+    "gs_low_q"
+   ],
+   "move:cross": [
+    "gs_low_q",
+    "gs_low_mq"
+   ],
+   "move:hook": [
+    "claw_l",
+    "gs_down_q"
+   ],
+   "move:light4": [
+    "illegal_headbutt",
+    "sword_rise"
+   ],
+   "move:roundhouse": "gs_low",
+   "move:heavy2": "gs_low_m",
+   "move:heavy3": "gs_leap",
+   "move:power": "gs_down",
+   "move:savageRoar": "sword_plant",
+   "move:beastClaw": [
+    "claw_l",
+    "claw_r"
+   ]
   },
   "nico": {
    "inherit": "dual_blade",
@@ -3661,7 +3914,7 @@
     "mma_kick_1"
    ],
    "anim:sweep": "leg_sweep_2",
-   "dash": "adv_running",
+   "dash": "beast_run",
    "_note": "v1.11.1 hand-to-hand fighters only (handoff roster: unarmed identities). Weapon users keep their weapon motion.",
    "select_idle": "warrior_idle",
    "walk_forward": "medium_step_forward",
@@ -3695,13 +3948,45 @@
    "anim:overhead": "mutant_leap",
    "anim:charge": "mutant_bellow",
    "_rush": [
-    "mutant_swipe",
-    "mutant_punch",
-    "hook_punch"
+    "claw_r",
+    "claw_l",
+    "hook_r",
+    "hook",
+    "elbow_punch",
+    "claw_l"
    ],
    "_rushEnd": "mutant_leap",
-   "move:predatorRush": "claw_rush",
-   "move:fearIncarnate": "claw_rush"
+   "move:predatorRush": "beast_tackle",
+   "move:fearIncarnate": "beast_claws",
+   "move:jab": [
+    "hook",
+    "claw_r"
+   ],
+   "move:cross": [
+    "hook_r",
+    "claw_l"
+   ],
+   "move:hook": [
+    "hook",
+    "elbow_punch"
+   ],
+   "move:light4": "upper_big",
+   "move:roundhouse": [
+    "claw_r",
+    "hook_r"
+   ],
+   "move:heavy2": [
+    "claw_l",
+    "hook"
+   ],
+   "move:heavy3": [
+    "mutant_leap",
+    "illegal_headbutt"
+   ],
+   "move:predatorsClaw": [
+    "claw_r",
+    "claw_l"
+   ]
   },
   "sports_soccer": {
    "_note": "Calamity Sports soccer (v1.16 prototype, engine3d/sports/soccer.js): run / walk / dribble at real speed, pass and shot release on the contact frame, keeper dive, slide tackle",
@@ -3772,20 +4057,18 @@
    "anim:charge": "mutant_bellow",
    "_rush": [
     "gs_flat",
+    "gs_flat_m",
     "gs_down",
     "gs_low",
-    "gs_spin"
+    "gs_low_m"
    ],
    "_rushEnd": "gs_leap",
    "move:bellyFlop": "mutant_leap",
-   "move:jab": "gs_pommel",
-   "move:cross": "sword_outward",
-   "move:hook": "gs_flat",
+   "move:jab": "gs_low_q",
+   "move:cross": "gs_low_mq",
+   "move:hook": "gs_down_q",
    "move:power": "gs_down",
-   "move:roundhouse": [
-    "gs_flat",
-    "gs_spin"
-   ],
+   "move:roundhouse": "gs_low",
    "move:sweep": "gs_low",
    "move:launcher": "sword_rise",
    "move:upperSmash": "sword_rise",
@@ -3795,7 +4078,13 @@
    "move:clubSwing": "gs_flat",
    "move:clubBonk": "gs_down",
    "move:bullCharge": "club_charge",
-   "_clubNote": "v1.43 Amber: Goro should be swinging the club - every normal and special is a club hit now"
+   "_clubNote": "v1.43 Amber: Goro should be swinging the club - every normal and special is a club hit now",
+   "move:light4": "sword_rise",
+   "move:heavy2": "gs_low_m",
+   "move:heavy3": [
+    "gs_leap",
+    "gs_spin"
+   ]
   },
   "transformed": {
    "_note": "Every transformation fights like it is no longer human - beast / god mode, Ogre-from-Tekken intensity, standing tall (Amber, 2026-12-11; NOT a hunch or a zombie). Human clips step aside so the beast stance shows; weapon users keep their weapon attacks; hand-to-hand transformers get power clips in <id>_transformed. v1.28 (Amber: transformed Roger 'looks like a zombie'): no clip for idle / walk / guard left the procedural stance on the form model - arms out in front, standing still. Forms now idle in a tall warrior stance and walk / guard with their own takes.",
@@ -4011,7 +4300,8 @@
    "anim:parry": "gs_parry",
    "anim:install": "gs_power",
    "move:windStep": "burst_back",
-   "victory": "sheathing"
+   "victory": "sheathing",
+   "move:heavy2": "gs_flat_m"
   },
   "malachai": {
    "idle": "warrior_idle",
@@ -4314,7 +4604,8 @@
    "anim:parry": "gs_parry",
    "anim:install": "gs_power",
    "anim:frontkick": "ss_kick",
-   "anim:charge": "gs_power"
+   "anim:charge": "gs_power",
+   "move:heavy2": "gs_flat_m"
   },
   "mani": {
    "idle": "bouncing_fight_idle",
@@ -4433,7 +4724,8 @@
    "guard": "gs_guard",
    "move:airSever": "sword_rise",
    "move:tempestDash": "burst_back",
-   "move:windStepM": "burst_fwd"
+   "move:windStepM": "burst_fwd",
+   "move:heavy2": "gs_low_m"
   },
   "dante_aries": {
    "anim:overhead": "gs_down",
@@ -4447,7 +4739,10 @@
     "gs_spin"
    ],
    "_rushEnd": "gs_spin",
-   "move:conquerorRush": "gs_slide"
+   "move:conquerorRush": "gs_slide",
+   "move:roundhouse": "gs_low",
+   "move:heavy2": "gs_low_m",
+   "move:heavy3": "gs_down"
   },
   "assassin": {
    "anim:rising": "sword_rise"

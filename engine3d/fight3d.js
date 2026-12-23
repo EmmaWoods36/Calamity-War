@@ -1032,7 +1032,7 @@ function handleEvents(evs) {
     switch (e.t) {
       case 'hit': {
         const pos = new THREE.Vector3(e.x, e.y, e.z);
-        if (e.limb) { const w = limbWorld(e.a, e.limb, _c); if (w && w.distanceTo(pos) < 1.4) pos.lerp(w, .6); }
+        if (e.limb) { const am = ctx.models[e.a] && ctx.models[e.a][ctx.sim.sides[e.a].active], sl = am && am.userData.anim && am.userData.anim.strikeLimb; const w = limbWorld(e.a, e.limb !== 'blade' && sl || e.limb, _c); if (w && w.distanceTo(pos) < 1.4) pos.lerp(w, .6); }
         const dir = new THREE.Vector3(e.dx, .15, e.dz).normalize();
         const cine = ctx.camShot && ctx.camShot.type === 'cine' || (sim.f(e.a).state === 'rushing');
         if (e.armor) { fx.hit(pos, dir, e.color, 1, true, false); audio.play('block', .8, .7); break; }
@@ -2274,7 +2274,7 @@ function updateModels(dt) {
         // v1.09: limb trails follow the model's own bones when it has a 3D rig (the procedural rig's shin isn't where a
         // GLB leg is, which drew Semuda's kick trail as a slab floating off her leg), and only the lower shin to the foot
         else if (mv.limb === 'ftR' || mv.limb === 'ftL') { const B = m.userData.glb && m.userData.glb.B, k = mv.limb.slice(2); const sh = (B && B['sh' + k]) || rig['sh' + k], ft = (B && B['ft' + k]) || rig['ft' + k]; sh.getWorldPosition(_a); ft.getWorldPosition(_b); _a.lerp(_b, .45); trailOn = true; }
-        else if (mv.limb && rig[mv.limb] && (mv.pow || 1) >= 1) { const B = m.userData.glb && m.userData.glb.B, fa = mv.limb === 'handL' ? 'faL' : 'faR'; ((B && B[fa]) || rig[fa]).getWorldPosition(_a); ((B && B[mv.limb]) || rig[mv.limb]).getWorldPosition(_b); _a.lerp(_b, .5); trailOn = true; }
+        else if (mv.limb && rig[mv.limb] && (mv.pow || 1) >= 1) { const B = m.userData.glb && m.userData.glb.B, lm = (m.userData.anim && m.userData.anim.strikeLimb) || mv.limb, fa = lm === 'handL' ? 'faL' : 'faR'; ((B && B[fa]) || rig[fa]).getWorldPosition(_a); ((B && B[lm]) || rig[lm]).getWorldPosition(_b); _a.lerp(_b, .5); trailOn = true; }
       }
       if (spr && spr.ready) {
         if (!m.userData.rigHidden || (ctx.frame || 0) % 30 === 0) { hideRig(m); m.userData.rigHidden = true; } // forms add parts later

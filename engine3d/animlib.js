@@ -53,6 +53,18 @@ const V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 const _v1 = V(), _v2 = V(), _v3 = V(), _q1 = Q(), _q2 = Q(), _q3 = Q(), _m1 = new THREE.Matrix4();
 function cp(dst, src) { return src ? (dst || V()).copy(src) : null; }
 
+// v1.43 the same take thrown with the other side of the body: left hook / right hook, swing left / swing right
+const _mt = new THREE.Vector3(), MIRROR = {};
+function flipV(v) { if (v) v.x = -v.x; }
+export function mirrorPose(P) {
+  P.hipsOff.x = -P.hipsOff.x; P.hipsQ.y = -P.hipsQ.y; P.hipsQ.z = -P.hipsQ.z; if (P.headQ) { P.headQ.y = -P.headQ.y; P.headQ.z = -P.headQ.z; }
+  for (const k in P.dirs) flipV(P.dirs[k]);
+  for (const k in P.dirs) if (k.endsWith('L')) { const o = k.slice(0, -1) + 'R'; if (P.dirs[o]) { _mt.copy(P.dirs[k]); P.dirs[k].copy(P.dirs[o]); P.dirs[o].copy(_mt); } }
+  flipV(P.headDir); flipV(P.look); if (P.sh) { P.sh.y = -P.sh.y; P.sh.z = -P.sh.z; }   // the shoulder line runs right to left, so it also changes direction
+  for (const g of ['toe', 'hand', 'across', 'cl', 'curl']) { if (g !== 'curl') { flipV(P[g].L); flipV(P[g].R); } const t = P[g].L; P[g].L = P[g].R; P[g].R = t; }
+  if (P.fingers) { const F = P.fingers, out = {}; for (const k in F) { flipV(F[k]); out[(k[0] === 'L' ? 'R' : 'L') + k.slice(1)] = F[k]; } P.fingers = out; }
+  return P;
+}
 export function copyPose(src, out = newPose()) {
   out.hipsOff.copy(src.hipsOff); out.hipsQ.copy(src.hipsQ);
   for (const k in src.dirs) out.dirs[k].copy(src.dirs[k]);
@@ -407,10 +419,10 @@ export class AnimGraph {
       // first knockdown of a match drew the procedural stand-in pose (half-seated, sliding) until the fall clip arrived.
       // The reaction takes a fight always needs are fetched as soon as the set is known.
       for (const k of ['idle', 'down', 'getup', 'ko', 'hit_high', 'hit_mid', 'hit_low', 'thrown', 'throw', 'guard', 'walk_forward', 'walk_back', 'dash', 'backdash', 'sidestep', 'victory', 'land']) {
-        const v = this.base && this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); }
+        const v = this.base && this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) { loadSource(C.src); const G = C.legs && LIB.man.clips[C.legs]; if (G) loadSource(G.src); } }
       }
       // v1.39 and so are his strikes: until its take arrived, the first jab or kick of a match fell back to a stiff stand-in pose
-      for (const k in this.base || {}) if (/^(anim|move):|^_rush/.test(k)) { const v = this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) loadSource(C.src); } }
+      for (const k in this.base || {}) if (/^(anim|move):|^_rush/.test(k)) { const v = this.base[k]; for (const cid of (Array.isArray(v) ? v : v ? [v] : [])) { const C = LIB.man.clips[cid]; if (C) { loadSource(C.src); const G = C.legs && LIB.man.clips[C.legs]; if (G) loadSource(G.src); } } }
     });
   }
   // v1.16 staged forms fight differently (Shun's UAT: Rai's base, Overflow Level 1 and Dark Impulse must read as three
@@ -556,6 +568,20 @@ export class AnimGraph {
     for (const k of ['thL', 'shL', 'thR', 'shR']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w).normalize();
     for (const k of ['L', 'R']) if (P.toe[k] && R.toe[k]) P.toe[k].lerp(R.toe[k], w).normalize();
     for (const k of ['spine', 'chest']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w * .45).normalize();   // lean into it
+    if (c.C.beast) {   // the whole body runs like an animal, bent low, until he reaches them; then the strike takes over
+      const hit = f.hitDone || mf > s + a - 1; if (this.bSer !== f.atkSerial) { this.bSer = f.atkSerial; this.bHit = -1; } if (hit && this.bHit < 0) this.bHit = mf;
+      const tk = c.C.tackle && this.bHit >= 0 ? Math.min(1, (mf - this.bHit + 1) / 2) : 0;
+      const b = w * (this.bHit < 0 || c.C.tackle ? 1 : Math.max(0, 1 - (mf - this.bHit) / 3)), ln = c.C.beast * w * (this.bHit < 0 ? 1 : .55);
+      for (const k in P.dirs) if (R.dirs[k] && !/^(th|sh)[LR]$/.test(k)) P.dirs[k].lerp(R.dirs[k], b).normalize();
+      if (P.sh && R.sh) P.sh.lerp(R.sh, b).normalize();
+      for (const k of ['spine', 'chest', 'neck']) if (P.dirs[k]) P.dirs[k].applyAxisAngle(_bx, ln * (k === 'neck' ? .35 : 1));
+      for (const k of ['uaL', 'uaR', 'faL', 'faR']) if (P.dirs[k]) P.dirs[k].applyAxisAngle(_bx, ln * .35);
+      if (tk > 0) {   // shoulder first: the left side turns into them, that arm folded across the chest
+        const y = -.95 * tk * w; if (P.sh) P.sh.applyAxisAngle(_by, y); for (const k of ['uaR', 'faR']) if (P.dirs[k]) P.dirs[k].applyAxisAngle(_by, y);
+        P.dirs.uaL.lerp(_mt.set(.12, -.55, .82).normalize(), tk * w).normalize(); P.dirs.faL.lerp(_mt.set(-.78, .1, .45).normalize(), tk * w).normalize();
+      }
+      P.hipsOff.y -= .05 * ln * (this.H || 1.7);
+    }
     P.hipsQ.slerp(R.hipsQ, w * .7); P.hipsOff.y += (R.hipsOff.y - P.hipsOff.y) * w; return w;
   }
   // per render frame, after the procedural rig has been posed for this frame
@@ -583,6 +609,7 @@ export class AnimGraph {
     }
     const plant = !NO_STRIDE && this.set && this.set._stride && this.set._stride[state];   // v1.28 planted compact footwork (below)
     const key = state + '|' + (state === 'attack' ? f.move + '#' + (f.atkSerial || 0) : f.assault ? 'tag' + f.assault.n : c && c.rush ? 'rush' + c.rush.n : '') + '|' + (c ? c.C.clip : 'rig');
+    this.strikeLimb = c && c.C.limb || null;
     if (key !== this.key) {
       if (this.key) { this.from = copyPose(this.cur, this.from || newPose()); this.vel = this.prev && this.pdt > .001 && this.pdt < .06 && !NO_COAST.test(state) && !NO_COAST.test(this.key) ? poseVelocity(this.prev, this.cur, this.pdt, this.vel || undefined) : null; this.fade = 0; this.fadeDur = f.assault ? .045 : c && c.rush ? .07 : FADE[state] ?? .12; }
       if (!this.key || state !== this.key.split('|')[0]) this.clock = 0;
@@ -590,7 +617,7 @@ export class AnimGraph {
     }
     let P;
     if (c) {
-      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose);
+      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose); if (c.C.mirror) mirrorPose(P);
       // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
       if (c.C.root !== 'keep') {
         // v1.39 a strike keeps its weight shift: the hips start behind where they are at contact and drive through it (at
@@ -629,10 +656,11 @@ export class AnimGraph {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
     }
     if (layered) copyPose(P, this.cur);
+    if (this.strike) { this.strike.C = c ? c.C : null; this.strike.id = this.lastId; }
     const drive = this.levelHead && !TWIST_OFF ? strikeLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f, state, Object.assign(this.strike || (this.strike = { d: new THREE.Vector3(), low: 0 }), { cap: !!c }), dt) : null;
     // paired throws keep their exact hand contact, and the dances and sports were tuned without the twist
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
-    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {})) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
+    const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {}), c.C) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
     if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
     applyDirPose(this.model, P, followWeapons);
     if (drive && !(c && this.legW > .05)) plantFeet(this.model, drive, followWeapons);
@@ -688,10 +716,12 @@ function formWeight(state, f) {
 const aimY = f => f._foeH ? Math.max(-.8, Math.min(.5, (f._foeH * .84 - (f.H || 1.6) * .8) / Math.max(.45, (f._foeD || 1) * .8))) : 0;
 // v1.40 where the blade points during a captured cut (mesh3d.js layBlade). a: angle around the body from the forearm (or, for the
 // two-handed swing, from straight up); negative = still behind the swing
+const _bx = new THREE.Vector3(1, 0, 0), _by = new THREE.Vector3(0, 1, 0);
 function swordCut(C, f, fwd, out) {
   const m = f.moves?.[f.move], fs = f.fs || (m ? [m.s, m.a, m.r] : null); if (!fs) return null;
   const mf = f._mf ?? f.mf ?? 0, u = Math.min(1, mf / Math.max(1, fs[0])), v = Math.max(0, mf - fs[0]) / Math.max(1, fs[1] + fs[2] * .45), k = Math.min(1, v), q = 1 - (1 - k) * (1 - k);
   out.fwd = (out.fwd || new THREE.Vector3()).copy(fwd); out.over = C.cut === 'over'; out.w = Math.min(1, mf / 3) * (v <= 1 ? 1 : Math.max(0, 1 - (v - 1) * 2.2));
+  if (C.cut === 'plant') { out.over = true; out.tilt = 0; out.face = 0; out.w = Math.min(1, mf / 3) * (v <= 1.6 ? 1 : Math.max(0, 1 - (v - 1.6) * 2)); out.a = u < 1 ? -.35 + 3.3 * Math.pow(u, 2.2) : 2.95; return out; }   // v1.43 Mammon's sheet: straight down into the earth
   if (C.cut === 'stab') { out.over = true; out.a = u < 1 ? 1.15 + .4 * u * u : 1.55; return out; }      // levelled the whole way in
   if (C.cut === 'rise') { out.over = true; out.a = u < 1 ? 2.75 - 1.5 * Math.pow(u, 1.8) : 1.25 - 1.2 * q; return out; }   // from the ground up past the chin
   if (out.over) { out.a = u < 1 ? -.9 + 2.5 * Math.pow(u, 2.4) : 1.6 + .75 * q; out.tilt = 0; out.face = 0; return out; }
@@ -724,17 +754,18 @@ function rushStrike(set, f, out) {
 }
 // v1.42 the new sword takes were performed with a sword in hand, so the blade goes where the performer's knuckles pointed it:
 // little finger to index finger, leaning a little toward the fingertips
-function realCut(P, f, state, model, out) {
+function realCut(P, f, state, model, out, C) {
   const attack = state === 'attack', m = attack && f.moves?.[f.move], fs = attack ? f.fs || (m ? [m.s, m.a, m.r] : null) : null, mf = f._mf ?? f.mf ?? 0;
   out.real = out.real || { L: new THREE.Vector3(), R: new THREE.Vector3() }; const q = model.getWorldQuaternion(_sl.q); let ok = false;
   for (const s of ['L', 'R']) { if (!P.across[s] || !P.hand[s]) { out.real[s].set(0, 0, 0); continue; } out.real[s].copy(P.across[s]).multiplyScalar(-1).addScaledVector(P.hand[s], .25).normalize().applyQuaternion(q); ok = true; }
+  if (C && C.mirror && out.real.L.lengthSq() > .1) out.real.R.copy(out.real.L);   // a mirrored two-handed swing: the grip that led is now the left one
   out.w = !attack ? 1 : fs ? Math.min(1, mf / 3) * Math.max(0, Math.min(1, 1 - (mf - fs[0] - fs[1] - fs[2] * .7) / Math.max(1, fs[2] * .3))) : 1;
   return ok ? out : null;
 }
 const _sl = { v: new THREE.Vector3(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0) };
 const NO_REACH = /hook|uppercut|elbow|knee|headbutt|slash|blade|draw|cut|spin|blast|beam|charge|install|parry|lotus|grab|throw|capoeira/, NO_DRIVE = /blast|beam|charge|install|parry|lotus|grab|throw|capoeira|teleport|rush/;
 function strikeLayer(P, f, state, S, dt) {
-  const D = P.dirs, m = state === 'attack' ? f.moves?.[f.move] : null, anim = (m && m.anim) || '', limb = (m && m.limb) || '';
+  const D = P.dirs, m = state === 'attack' ? f.moves?.[f.move] : null, CC = S.C || {}, claw = /claw|swipe/.test(S.id || ''), anim = CC.cut ? 'slash' : (m && m.anim) || '', limb = CC.limb || (m && m.limb) || '';   // v1.43 the take decides which arm hits
   S.d.set(0, 0, 0); S.kick = null; let e = 0;
   if (m && !m.air && !f.y && !NO_DRIVE.test(anim)) {
     const fs = f.fs || [m.s, m.a, m.r], mf = f._mf ?? f.mf ?? 0, u = mf / Math.max(1, fs[0]);
@@ -762,8 +793,9 @@ function strikeLayer(P, f, state, S, dt) {
     const hs = /R$/.test(limb) ? 'R' : 'L', sx = hs === 'L' ? 1 : -1;
     if (!foot && /^(hand|fa|ua)/.test(limb)) {
       const ua = D['ua' + hs], fa = D['fa' + hs], ot = hs === 'L' ? 'R' : 'L';
-      if (back) { ua.z -= .55 * back; ua.x += sx * .15 * back; ua.normalize(); }
-      if (on && !NO_REACH.test(anim)) { const w = on * .8; _sl.v.set(-sx * .12, aimY(f), 1).normalize(); ua.lerp(_sl.v, w).normalize(); fa.lerp(_sl.v, w).normalize(); }
+      if (back && !CC.cut && !CC.beast && !claw) { ua.z -= .55 * back; ua.x += sx * .15 * back; ua.normalize(); }
+      if (on && !NO_REACH.test(anim) && !CC.cut && !CC.beast && !claw) {   // v1.43 a straight arm is for punches: it was bending club swings, claws and tackles out of shape
+        const w = on * .8; _sl.v.set(-sx * .12, aimY(f), 1).normalize(); ua.lerp(_sl.v, w).normalize(); fa.lerp(_sl.v, w).normalize(); }
       const fo = D['fa' + ot]; if (on && !NO_REACH.test(anim) && fo) { fo.lerp(_sl.v.set(sx * .35, .75, .55).normalize(), on * .45).normalize(); }   // the other hand snaps back to guard
     } else if (foot) {
       S.kick = hs; const th = D['th' + hs], sh = D['sh' + hs];

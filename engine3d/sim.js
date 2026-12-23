@@ -18,10 +18,15 @@ const clone = o => JSON.parse(JSON.stringify(o));
 // eff: none | stagger | launch | blow | trip | spike
 // ---------------------------------------------------------------------------
 const BASE_MOVES = {
-  jab:      { anim: 'jab', s: 5, a: 3, r: 10, dmg: 38, reach: 1.05, h: 'high', hs: 16, bs: 9, push: .7, step: 1.2, eff: 'none', limb: 'handL', pow: .7, ki: 3, chain: { light: 'cross', heavy: 'roundhouse' } },
-  cross:    { anim: 'cross', s: 6, a: 3, r: 12, dmg: 48, reach: 1.1, h: 'high', hs: 18, bs: 10, push: .8, step: 1.6, eff: 'none', limb: 'handR', pow: .8, ki: 4, chain: { light: 'hook', heavy: 'launcher' } },
-  hook:     { anim: 'hook', s: 8, a: 4, r: 16, dmg: 66, reach: 1.12, step: 1.8, h: 'mid', hs: 22, bs: 12, push: 3.0, eff: 'stagger', limb: 'handL', pow: 1.0, ki: 6, chain: { heavy: 'power' } },
-  roundhouse:{ anim: 'roundhouse', s: 11, a: 4, r: 18, dmg: 90, reach: 1.25, h: 'mid', hs: 24, bs: 13, push: 4.5, eff: 'blow', track: true, limb: 'ftR', pow: 1.3, ki: 7 },
+  jab:      { anim: 'jab', s: 5, flow: 3, a: 3, r: 10, dmg: 38, reach: 1.05, h: 'high', hs: 16, bs: 9, push: .7, step: 1.2, eff: 'none', limb: 'handL', pow: .7, ki: 3, chain: { light: 'cross', heavy: 'roundhouse' } },
+  cross:    { anim: 'cross', s: 6, flow: 4, a: 3, r: 12, dmg: 48, reach: 1.1, h: 'high', hs: 18, bs: 10, push: .8, step: 1.6, eff: 'none', limb: 'handR', pow: .8, ki: 4, chain: { light: 'hook', heavy: 'launcher' } },
+  hook:     { anim: 'hook', s: 8, flow: 5, a: 4, r: 16, dmg: 66, reach: 1.12, step: 1.8, h: 'mid', hs: 22, bs: 12, push: 3.0, eff: 'stagger', limb: 'handL', pow: 1.0, ki: 6, chain: { light: 'light4', heavy: 'power' } },
+  // v1.43 (Amber: "not like you press the same button and they just do the same thing over"): J J J J and K K K are strings. K used to
+  // knock the other fighter away on the first hit, so nothing could follow it; now the third hit does that
+  light4:   { anim: 'uppercut', s: 9, a: 4, r: 18, dmg: 62, reach: 1.15, step: 2.4, h: 'mid', hs: 24, bs: 13, push: 4.2, eff: 'blow', limb: 'handR', pow: 1.25, ki: 6 },
+  roundhouse:{ anim: 'roundhouse', s: 11, flow: 7, a: 4, r: 18, dmg: 90, reach: 1.25, h: 'mid', hs: 24, bs: 13, push: 1.9, eff: 'stagger', track: true, limb: 'ftR', pow: 1.3, ki: 7, chain: { heavy: 'heavy2' } },
+  heavy2:   { anim: 'roundhouse2', s: 10, flow: 7, a: 4, r: 18, dmg: 68, reach: 1.3, step: 3, h: 'mid', hs: 26, bs: 13, push: 1.7, eff: 'stagger', track: true, limb: 'ftL', pow: 1.2, ki: 5, chain: { heavy: 'heavy3' } },
+  heavy3:   { anim: 'power', s: 13, a: 5, r: 22, dmg: 95, reach: 1.35, step: 3.6, h: 'mid', hs: 26, bs: 16, push: 5, eff: 'blow', limb: 'handR', pow: 1.7, ki: 7 },
   power:    { anim: 'power', s: 16, a: 5, r: 22, dmg: 125, reach: 1.25, h: 'mid', hs: 26, bs: 16, push: 5, eff: 'blow', step: 3.5, limb: 'handR', pow: 1.7, ki: 8, armor: 1 },
   sweep:    { anim: 'sweep', s: 10, a: 5, r: 20, dmg: 68, reach: 1.3, h: 'low', hs: 20, bs: 14, push: 1.5, eff: 'trip', track: true, limb: 'ftR', pow: 1.0, ki: 6 },
   launcher: { anim: 'uppercut', s: 12, a: 4, r: 24, dmg: 78, reach: 1.1, step: 1.5, h: 'mid', hs: 30, bs: 14, push: .6, eff: 'launch', limb: 'handR', pow: 1.3, ki: 7 },
@@ -47,15 +52,16 @@ function archMoves(arch) {
     m.jab.anim = 'slash'; m.cross.anim = 'slash2'; m.hook.anim = 'slash'; m.power.anim = 'slash2';
     for (const k of ['jab', 'cross', 'hook', 'power']) { m[k].reach += .35; m[k].blade = true; m[k].s += 1; m[k].dmg = Math.round(m[k].dmg * 1.08); m[k].limb = 'blade'; }
     m.launcher.blade = true; m.launcher.reach += .3; m.launcher.limb = 'blade';
+    m.light4.anim = 'slash2'; m.heavy2.anim = 'slash'; m.heavy3.anim = 'overhead'; for (const k of ['light4', 'heavy2', 'heavy3']) { m[k].blade = true; m[k].limb = 'blade'; m[k].reach += .3; }
   }
   if (arch === 'brute') {
-    each(x => { if (x.dmg) x.dmg = Math.round(x.dmg * 1.22); if (x.s && !x.beam) x.s += 2; if (x.reach) x.reach += .15; if (x.pow) x.pow *= 1.15; });
-    m.power.anim = 'overhead'; m.hook.armor = 1; m.roundhouse.anim = 'overhead'; m.roundhouse.limb = 'handR';
+    each(x => { if (x.dmg) x.dmg = Math.round(x.dmg * 1.22); if (x.s && !x.beam) x.s += 2; if (x.reach) x.reach += .15; if (x.pow) x.pow *= 1.15; if (x.flow) x.flow += 2; if (x.hs) x.hs += 2; });
+    m.power.anim = 'overhead'; m.hook.armor = 1; m.roundhouse.anim = 'overhead'; m.roundhouse.limb = 'handR'; m.heavy2.anim = 'hook'; m.heavy2.limb = 'handL'; m.heavy3.anim = 'overhead';
   }
   if (arch === 'assassin') {
     each(x => { if (x.dmg) x.dmg = Math.round(x.dmg * .9); if (x.s > 4 && !x.beam) x.s -= 1; if (x.r > 8) x.r -= 2; });
-    m.jab.anim = 'slash'; m.cross.anim = 'slash2'; m.jab.blade = m.cross.blade = true; m.jab.limb = m.cross.limb = 'blade';
-    m.hook.chain = { light: 'jab', heavy: 'power' };
+    m.jab.anim = 'slash'; m.cross.anim = 'slash2'; m.light4.anim = 'slash2'; m.heavy2.anim = 'slash'; m.light4.blade = m.heavy2.blade = true; m.light4.limb = m.heavy2.limb = 'blade'; m.jab.blade = m.cross.blade = true; m.jab.limb = m.cross.limb = 'blade';
+    m.hook.chain = { light: 'light4', heavy: 'power' };
   }
   if (arch === 'mystic') { m.blast.s = 13; m.roundhouse.anim = 'frontkick'; }
   if (arch === 'striker') { m.power.anim = 'frontkick'; m.power.limb = 'ftR'; }
@@ -820,7 +826,8 @@ export class Sim {
     if (f.mf > s) {
       const canCancel = f.mf <= total - 2;
       const chainBtn = f.buf.light > 0 ? 'light' : f.buf.heavy > 0 ? 'heavy' : null;
-      if (canCancel && chainBtn && m.chain && m.chain[chainBtn] && (f.hitDone || f.mf > s + a)) { f.buf[chainBtn] = 0; return this.startMove(f, m.chain[chainBtn]); }
+      // v1.43 a string has a beat: the blow lands and carries through before the next one starts (it used to be cut off the frame it hit)
+      if (canCancel && chainBtn && m.chain && m.chain[chainBtn] && (f.hitDone || f.mf > s + a) && f.mf >= s + (m.flow || 0)) { f.buf[chainBtn] = 0; return this.startMove(f, m.chain[chainBtn]); }
       if (canCancel && (f.hitDone || m.mobility?.cancel) && !m.super && f.buf.special > 0 && f.move !== this.specialFor(f, inp)) { f.buf.special = 0; return this.trySpecial(f, inp); }
       if (canCancel && m.mobility?.cancel && chainBtn) { f.buf[chainBtn] = 0; return this.startMove(f, this.normalFor(f, chainBtn, inp)); }
       if (canCancel && f.hitDone && f.buf.ult > 0 && !m.super) { f.buf.ult = 0; return this.trySuper(f, inp); }

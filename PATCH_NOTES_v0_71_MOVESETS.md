@@ -511,6 +511,12 @@ Date: 2026-12-08
 - Roars stay tall (Mammon used to squash down to half his height).
 - Dance Studio: eight new breaking moves (Footwork, Swipes, Freezes, Throwdown).
 - Online: the host now sees when a friend is trying to get in, both players are told what to do if a network blocks the match, and the relay is also tried over TCP.
+- **Real button strings (everyone):** J J J J is left, right, hook, uppercut; K K K is three heavy hits. Each hit gets a beat to land
+  before the next. The first and second K now stagger; the third K is the one that knocks away.
+- **Goro** swings left, right, then down. **Mammon** idles with the sword low, slashes left and right and chops down; Savage Roar
+  drives the sword into the ground. **D'Astre** alternates hooks and claws, runs low like an animal in Predator Rush and lands it shoulder first.
+- Club swings, claws and tackles are no longer bent into a straight-arm punch at impact.
+- New file: `assets/anim/clips/mixamo/move/beast_run.fbx`.
 
 ## v1.42.0 - Real swordplay, real supers
 - 30 new motion captures (Amber's Great Sword, Sword and Shield and Creature packs, plus the outward slash). The blade now follows the performer's own grip.
