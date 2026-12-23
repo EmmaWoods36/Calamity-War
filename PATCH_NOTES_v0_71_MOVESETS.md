@@ -515,7 +515,8 @@ Date: 2026-12-08
   arms wind up and where they end, the lean, the turn, where the blade points. Before, 81 moves shared one power-up and 39 one palm blast.
   Each super throws its own string and finisher. Still shared: the transformation build-up, and dodge or teleport steps.
 - New captures: `gs_plunge`, `ss_plunge`, `flex`, `toss`, `jump_slam`. After editing the table run `python3 tools/signatures.py`.
-- **Roger's spikes (Aaron's video):** spikes grow from his back, burst out of him, run through the opponent and rain from above; tendrils in Overflow.
+- **Roger's spikes (Aaron's video):** spikes grow from his back, burst out of him, run through the opponent and rain from above; tendrils in Overflow. They stay
+  inside him until he uses a spike move or charges Kani (Amber).
   New special **Spike Rain** (up + L). New file `engine3d/spikes.js`.
 - **Tenganisha (Aaron's video):** purple smoke ties every loose piece to him, Unnatural Assault bursts into a ring of limbs, and a new special
   **Creeping Hand** (down + L, block it low). Twisted Kick moves from down to up + L. In Story he now has his real moves (he had generic ones).
