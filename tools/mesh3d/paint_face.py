@@ -7,10 +7,10 @@ import sys, json, struct, numpy as np, cv2
 who, SRC, DST = sys.argv[1:4]
 CFG = {
   # view: model point -> flat view (7500 px a unit) | eyes: half distance, corners, lids | face: repaint the whole face, else only round the eyes
-  'tenganisha': dict(ax=(0, 1, 2, 1), top=.94, cx=447, cy=527, box=(192, 702, 372, 640), ic=166, a=(80, 9), b=(250, -24), up=((112, -12), (188, -28)), lo=((236, 26), (140, 40)), iris=((34, 17, 8), (150, 78, 20), (232, 146, 42)), r=31,
-    brow=((56, -30), (108, -46), (190, -84), (262, -84)), bw=(5, 16, 13, 1.5), lash=(2, 6, 9, 4), face=0, black=66, hz=.0045),
-  'shinichi': dict(ax=(0, 2, 1, -1), top=.9446, cx=438, cy=527, box=(170, 706, 330, 985), ic=166, a=(82, 10), b=(252, -27), up=((116, -10), (190, -32)), lo=((238, 18), (152, 31)), iris=((30, 19, 14), (98, 66, 46), (168, 122, 88)), r=28,
-    brow=((54, -34), (106, -52), (188, -96), (262, -98)), bw=(9, 21, 17, 2), lash=(3, 9, 13, 5), face=1, black=62, hz=.0045, skin=(232, 186, 158), eyeflat=.3, nose=.72) }[who]
+  'tenganisha': dict(ax=(0, 1, 2, 1), top=.94, cx=447, cy=527, box=(192, 702, 372, 640), ic=166, a=(84, 13), b=(240, -5), up=((98, -28), (198, -36)), lo=((236, 50), (138, 46)), iris=((34, 17, 8), (150, 78, 20), (232, 146, 42)), r=34,
+    brow=((54, -27), (104, -44), (190, -84), (256, -88)), bw=(5, 16, 13, 1.5), lash=(2, 6, 9, 4), face=0, black=66, hz=.0045),
+  'shinichi': dict(ax=(0, 2, 1, -1), top=.9446, cx=438, cy=527, box=(170, 706, 330, 985), ic=166, a=(86, 14), b=(240, -5), up=((100, -33), (200, -38)), lo=((236, 54), (138, 49)), iris=((30, 19, 14), (98, 66, 46), (168, 122, 88)), r=36,
+    brow=((54, -29), (104, -47), (190, -90), (258, -96)), bw=(9, 21, 17, 2), lash=(3, 9, 13, 5), face=1, black=62, hz=.0045, skin=(232, 186, 158), eyeflat=.3, nose=.72) }[who]
 b = open(SRC, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); B = b[20 + n + 8:]
 def raw(i):
     a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; dt = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a['componentType']]; c = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', 0) or c * dt().itemsize
@@ -104,6 +104,8 @@ R = .35 * base + .65 * med if CFG['face'] else base; print('skin', med[::-1].rou
 if CFG['face']: wt = np.ones((ph, pw), np.float32)
 else: wt = np.clip(np.minimum((612 - gy) / 34, (gy - 350) / 20), 0, 1).astype(np.float32); wt *= 1 - ((o.max(-1) < 60) & (gy < CY - 118)).astype(np.float32)   # the shadow of the fringe at the hairline stays
 A = np.zeros((ph, pw), np.float32); A[:] = wt; R = o * (1 - wt[..., None]) + R * wt[..., None]; G = np.zeros((ph, pw), np.float32)
+# Amber, Dec 24 2026: a narrow, upswept eye on these characters is a racist caricature, and not how Aaron draws them. His eyes are open and level: flat upper lid, deep
+# lower lid, big iris, outer corner barely above the inner one. Keep the opening at least 2/5 of the width and never sweep the corner or the lash upward.
 # ---- the drawing (2x of the flat view, antialiased)
 K = 4
 def bez(P0, P1, P2, P3, n=60): t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * np.array(P0) + 3 * (1 - t) ** 2 * t * np.array(P1) + 3 * (1 - t) * t * t * np.array(P2) + t ** 3 * np.array(P3)
@@ -120,7 +122,7 @@ for s in (1, -1):
     tint(poly(np.vstack([up, (up - [0, 20])[::-1]]), 5) * .55, (.74, .62, .58)); tint(poly(np.vstack([lo, (lo + [0, 12])[::-1]]), 4) * .4, (.8, .68, .64))   # the socket: a soft shade over and under the eye
     put(eye, (238, 234, 229)); put(eye * disc(ic, r, r), I[0]); put(eye * disc(ic, r * .88, r * .88), I[1]); put(eye * disc((ic[0], ic[1] + r * .38), r * .78, r * .62) * disc(ic, r * .84, r * .84), I[2], .85); put(eye * disc(ic, r * .4, r * .42), (10, 7, 6)); put(eye * disc((ic[0] - r * .32, ic[1] - r * .28), r * .2, r * .2), (255, 255, 255)); put(eye * disc((ic[0] + r * .36, ic[1] + r * .42), r * .1, r * .1), (255, 236, 214), .8)
     put(eye * poly(np.vstack([up - [0, 6], (up + [0, 11])[::-1]]), 2.5), (58, 40, 40), .6); G = np.maximum(G, eye)
-    put(poly(np.vstack([stroke(up, CFG['lash'], .35)[:60], [q((CFG['b'][0] + 15, CFG['b'][1] - 9))], stroke(up, CFG['lash'], .35)[60:]])), LINE); put(poly(stroke(lo, (1.2, 3.4, 3, 1.4))), (52, 32, 30), .9)
+    put(poly(np.vstack([stroke(up, CFG['lash'], .35)[:60], [q((CFG['b'][0] + 6, CFG['b'][1]))], stroke(up, CFG['lash'], .35)[60:]])), LINE); put(poly(stroke(lo, (1.2, 3.4, 3, 1.4))), (52, 32, 30), .9)
     cr = up[8:56] - [0, 13]; tint(poly(stroke(cr, (.8, 2.4, 2.4, .8)), .5) * .8, (.5, .4, .38))   # the fold of the lid
     br = bez(*map(q, CFG['brow'])); put(poly(stroke(br, CFG['bw']), .7), (27, 20, 21), .96)
     for h in np.linspace(.02, .9, 26):   # a few hairs, so it reads as a brow and not as tape
