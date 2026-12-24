@@ -640,7 +640,7 @@ export class AnimGraph {
     // BEFORE the form layer. It used to start from the finished pose, so a form's crouch was added again on every state change;
     // Rai's stacked up until he was through the floor when the game flipped between charge and stand every frame.
     this.prev = copyPose(this.cur, this.prev || newPose()); this.pdt = dt;
-    const layered = opts.surge > 0 || opts.powerUp > 0; if (!layered) copyPose(P, this.cur);
+    const layered = opts.surge > 0 || opts.powerUp > 0 || !!opts.cin; if (!layered) copyPose(P, this.cur);
     const fl = this.set && this.set._form, want = fl ? formWeight(state, f) : 0;
     this.formW = (this.formW || 0) + (want - (this.formW || 0)) * Math.min(1, dt * 7);
     if (fl || this.lastForm) { if (fl) this.lastForm = fl; if (this.formW > .005) P = formLayer(P === this.blended ? P : copyPose(P, this.blended), this.lastForm, this.formW, (this.clockT = (this.clockT || 0) + dt)); else if (!fl) this.lastForm = null; }
@@ -662,6 +662,8 @@ export class AnimGraph {
     const tw = !this.levelHead || TWIST_OFF || /^(throw|thrown|held|grab|panic|blown|crash)/.test(state) ? 0 : 1; this.tw = (this.tw || 0) + (tw - (this.tw || 0)) * Math.min(1, dt * 14); P.twist = this.tw;
     const rg = this.model.userData.rig; if (rg) rg.cut = c && c.C.sig && c.C.sig.b && state === 'attack' ? sigBlade(f, c.C.sig, this.model, this.cutG || (this.cutG = {})) : c && c.C.cut === 'real' ? realCut(P, f, state, this.model, this.cutR || (this.cutR = {}), c.C) : c && c.C.cut && (state === 'attack' || c.rush) ? swordCut(c.C, c.rush ? c.rush.f : f, _sl.v.set(0, 0, 1).applyQuaternion(this.model.getWorldQuaternion(_sl.q)), this.cutS || (this.cutS = {})) : null; if (rg && rg.cut) rg.cut.off = (rg.grip && rg.grip.off) || 0;
     if (rg && rg.grip && rg.grip.off) twinCarry(rg, state, this.model, dt);
+    if (opts.cin) P = cinLayer(P === this.blended ? P : copyPose(P, this.blended), opts.cin);
+    if (!opts.cin && GIANT.test(f.id || '') && this.levelHead && !/^(down|ko|thrown|launched|roll|getup)/.test(state)) giantLayer(P === this.blended ? P : (P = copyPose(P, this.blended)), f.id);
     applyDirPose(this.model, P, followWeapons);
     if (drive && !(c && this.legW > .05)) plantFeet(this.model, drive, followWeapons);
     // v1.29.0 charging: the knees of a hand-keyed pose don't always fold as far as the hips drop, so stand him on his soles
@@ -879,6 +881,43 @@ function formLayer(P, F, w, t) {
 const _pu = { v: new THREE.Vector3(), id: new THREE.Quaternion() };
 const PU = { spine: [0, .9, .44], chest: [0, .76, .65], neck: [0, .95, .28], head: [0, 1, -.04],
   uaL: [.58, -.72, -.38], faL: [-.22, -.62, .75], thL: [.26, -.8, .52], shL: [.06, -.96, -.26], toeL: [.12, -.3, .95] };
+// v1.44 the body acts Aaron's panels (engine3d/tfboards.js): each pose is where the bones point, the left arm written out and the right mirrored
+// unless it has its own (uaR ...). cin = { a, b, m: how far from pose a to pose b, tr: tremble, t }
+const C0 = { sp: [0, 1, .02], ch: [0, 1, 0], nk: [0, .98, .16], hd: [0, 1, .02], ua: [.3, -.95, .02], fa: [.14, -.95, .26], th: [.16, -.985, .05], sh: [.04, -1, -.05], hip: 0, cu: 'fist' };
+const CIN = Object.fromEntries(Object.entries({
+  stand: {}, stare: { sp: [0, .98, .16], ch: [0, .97, .22], nk: [0, .93, .36], hd: [0, .97, .22] }, down: { ch: [0, .95, .3], nk: [0, .8, .6], hd: [0, .76, .65], sp: [0, .99, .1] },
+  back: { ch: [0, .94, -.34], nk: [0, .9, -.4], hd: [0, .78, -.62], ua: [.4, -.9, -.15], cu: 'open' },
+  power: { ch: [0, .99, .1], hd: [0, .98, .16], ua: [.62, -.77, .04], fa: [.3, -.86, .42], th: [.3, -.95, .08], sh: [.02, -.99, -.12], hip: -.045 },
+  crouch: { sp: [0, .93, .36], ch: [0, .9, .44], nk: [0, .92, .4], hd: [0, .99, .1], ua: [.66, -.7, .26], fa: [.1, -.8, .6], th: [.34, -.86, .38], sh: [.02, -.95, -.3], hip: -.12, cu: 'claw' },
+  scream: { sp: [0, .97, -.22], ch: [0, .84, -.52], nk: [0, .97, -.2], hd: [0, .9, -.4], ua: [.66, -.68, -.3], fa: [.36, -.84, .4], th: [.28, -.94, .2], sh: [.02, -.96, -.26], hip: -.05, cu: 'claw' },
+  hold: { sp: [0, .97, .24], ch: [0, .9, .42], nk: [0, .8, .6], hd: [0, .8, .6], ua: [.86, .3, .42], fa: [-.6, .78, .02], th: [.24, -.95, .16], sh: [.02, -.97, -.2], hip: -.04, cu: 'claw' },
+  reach: { ch: [0, .99, .1], hd: [0, .99, .12], uaR: [-.3, -.5, .81], faR: [.06, .18, .98], cuR: 'claw' },
+  swell: { ch: [0, .99, -.1], hd: [0, .99, .1], ua: [.84, -.53, .04], fa: [.72, -.52, .46], th: [.2, -.98, .04], cu: 'spread' },
+  blades: { ch: [0, .98, .16], hd: [0, .98, .16], ua: [.56, -.82, .06], fa: [.46, -.86, .22], th: [.3, -.95, .1], sh: [.02, -.98, -.16], hip: -.05, cu: 'claw' },
+  shrug: { hd: [0, .99, .12], uaR: [-.5, -.72, .48], faR: [-.74, .3, .6], cuR: 'open', ua: [.34, -.93, .1] },
+  throat: { sp: [0, .97, .24], ch: [0, .92, .38], nk: [0, .97, .2], hd: [0, .88, -.46], uaR: [-.4, -.6, .69], faR: [.62, .74, .24], cuR: 'claw', ua: [.6, -.7, .38], fa: [-.2, -.5, .84], cu: 'claw', th: [.24, -.95, .2], sh: [.02, -.96, -.26], hip: -.06 },
+  fours: { sp: [0, .52, .85], ch: [0, .16, .99], nk: [0, .1, .99], hd: [0, -.12, .99], ua: [.24, -.96, .12], fa: [.06, -.99, .12], th: [.2, -.97, .16], sh: [.04, -.12, -.99], hip: -.5, cu: 'spread', knee: 1 }
+}).map(([k, v]) => [k, Object.assign({}, C0, v)]));
+const _cn = { a: new THREE.Vector3(), b: new THREE.Vector3(), id: new THREE.Quaternion() };
+function cinLayer(P, q) {
+  const A = CIN[q.a] || CIN.stand, B = CIN[q.b] || A, m = q.m, D = P.dirs, tr = q.tr * (Math.sin(q.t * 53) * .6 + Math.sin(q.t * 71 + 1.3) * .4);
+  const mix = (d, k, mx, kr) => { if (!d) return; const g = (S, o) => { const own = mx < 0 && S[kr], v = own || S[k]; o.set(v[0] * (own ? 1 : mx), v[1], v[2]).normalize(); }; g(A, _cn.a); g(B, _cn.b); d.copy(_cn.a).lerp(_cn.b, m).normalize(); };
+  mix(D.spine, 'sp', 1); mix(D.chest, 'ch', 1); mix(D.neck, 'nk', 1); mix(P.headDir = P.headDir || new THREE.Vector3(), 'hd', 1);
+  const br = Math.sin(q.t * 2.6) * .012; if (D.chest) { D.chest.z += br; D.chest.x += tr * .4; D.chest.normalize(); }
+  for (const [s, mx] of [['L', 1], ['R', -1]]) { mix(D['ua' + s], 'ua', mx, 'uaR'); mix(D['fa' + s], 'fa', mx, 'faR'); mix(D['th' + s], 'th', mx); mix(D['sh' + s], 'sh', mx);
+    P.hand[s] = null; P.across[s] = null; P.curl[s] = (m > .5 ? (mx < 0 && B.cuR) || B.cu : (mx < 0 && A.cuR) || A.cu); if (P.toe[s]) P.toe[s].set(.14 * mx, (m > .5 ? B : A).knee ? -.7 : -.3, (m > .5 ? B : A).knee ? -.7 : .95).normalize(); const u = D['ua' + s]; if (u) { u.x += tr * mx; u.z += tr * .7; u.normalize(); } }
+  P.fingers = null; P.look = null; P.sh = null; P.hipsQ.copy(_cn.id); P.hipsOff.set(0, A.hip + (B.hip - A.hip) * m + tr * .1, 0); return P;
+}
+// v1.44 (Amber: "Mammon and Diastre are too stretchy like squish toys"): the captures come from ordinary people folding in half. On a body
+// this thick that reads as rubber, so the trunk of the two giants leans and twists only so far; their arms and legs do the rest
+const GIANT = /^(mammon|diastre)$/, _gi = { up: new THREE.Vector3(0, 1, 0), v: new THREE.Vector3() };
+function giantLayer(P) {
+  const D = P.dirs, cap = (d, deg) => { if (!d) return; const lim = deg * Math.PI / 180, a = d.angleTo(_gi.up); if (a <= lim * .7) return;
+    const over = a - lim * .7, to = lim * .7 + lim * .3 * (1 - Math.exp(-over / (lim * .3)));   // eases into the limit, never a hard stop
+    _gi.v.copy(d).addScaledVector(_gi.up, -d.y); if (_gi.v.lengthSq() < 1e-8) return; _gi.v.normalize(); d.copy(_gi.v).multiplyScalar(Math.sin(to)); d.y = Math.cos(to); };
+  cap(D.spine, 24); cap(D.chest, 33); cap(D.neck, 34); cap(P.headDir, 34);
+  if (P.twist) P.twist *= .6;
+}
 function powerUpLayer(P, k, t) {
   const D = P.dirs, w = k * k * (3 - 2 * k), tr = (.012 + .05 * k * k) * (Math.sin(t * 53) * .6 + Math.sin(t * 71 + 1.3) * .4);
   const to = (d, a, mx = 1) => d && d.lerp(_pu.v.set(a[0] * mx, a[1], a[2]).normalize(), w).normalize();

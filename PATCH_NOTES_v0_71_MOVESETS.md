@@ -502,8 +502,11 @@ Date: 2026-12-08
 Date: 2026-12-08
 
 ## v1.44.0 - Transformations are a whole sequence, and Aaron's 16 new songs
-- **Transformations** (all 11 forms): the first one in a match is now an 8.5 second scene. Eyes, feet, the other fighter's reaction, the world going dark, the ground lifting, the build, one silent held breath in black and white, the blast, then the new form. Heartbeat, rumble and blast sounds are new. The health bars step aside. Tap or press J / K to skip; later ones in the same match are 3 seconds.
-- Each form has its own: Roger's spikes tear out, Tenganisha comes apart and snaps back, Dammo stands in a black pool with limbs climbing out, Malachai drains the colour and stops everything, Adrian's four elements circle in, Semuda's glass, Mammon's and Diego's boulders, Rai's and Diastre's embers.
+- **Transformations, shot from the manga** (all 11 forms): the first one in a match plays Aaron's own pages panel by panel (engine3d/tfboards.js): his shots, his order, his lines and his sound effects. Sources: the six transformation pages, and chapters 14 (Roger), 15 (Tenganisha), 17 (Semuda), 19 (Dammo) and 21 (Mammon). About 10 to 12 seconds; tap or J / K to skip; later ones in the same match take under 3.
+- The darkness cracks across the skin and takes the body, from one side for Rai's Dark Impulse. The ink storm behind changes colour with the panel: Adrian's water, fire, earth and air, then all four turning together; Malachai's and Adrian's sigil lights up; Diastre gets his halo and 解放.
+- Each body acts the panel: head down, clutching the head, roaring, an open hand to the reader, Dammo on all fours. Then one silent breath in black and white, the change, and the name.
+- **Mammon's sword** no longer passes through his body for long: the blade turns about his grip to clear his trunk. Dante Aries has the same fix.
+- **Mammon and Diastre no longer stretch**: capes, hair and skin follow the right bones (tools/mesh3d/settle_weights.py), a few triangles that joined cape to boots or hair to arms are gone, and their trunks bend far less.
 - Online matches keep the short version so both players stay in step.
 - **Battle Mode music**: 11 new songs (17 in all): AmPm Inferno, -3, TDFW, AmPm Trap...almost, Vibes, Diamonds, Not a Drill, Neck Tie Ball, Somethinn, Acoustic, Guitar Instrumental. Settings > Fight music picks one or shuffles them all.
 - **Menus**: wake up (Battle Mode menu), fresh flight (Calamity Sports selection), yea (Dance Studio selection).

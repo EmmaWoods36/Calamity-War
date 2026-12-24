@@ -256,6 +256,17 @@ function aim(b, child, d) {
 // moonlit stage go nearly black. This adds the same treatment: a soft fill from the model's own colours (so dark
 // outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
 export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 }, formK: { value: 1 }, detail: 1 };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
+const DARK_GLSL = `
+uniform float cwDk, cwDkH, cwDkZ; uniform vec3 cwDkC, cwDkO, cwDkS; varying vec3 cwP; varying vec3 cwQ;
+float cwH3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float cwN3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(mix(mix(cwH3(i), cwH3(i + vec3(1,0,0)), f.x), mix(cwH3(i + vec3(0,1,0)), cwH3(i + vec3(1,1,0)), f.x), f.y), mix(mix(cwH3(i + vec3(0,0,1)), cwH3(i + vec3(1,0,1)), f.x), mix(cwH3(i + vec3(0,1,1)), cwH3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float cwFbm(vec3 p){ vec3 w = p + (cwN3(p * .9) - .5) * 1.6; return clamp((cwN3(w) * .55 + cwN3(w * 2.3) * .3 + cwN3(w * 5.1) * .15 - .2) / .6, 0., 1.); }
+`;
+// how much of this fighter the darkness has (0..1); half: 1 = it comes across from one side of the face (dir, from the point o), 0 = patches everywhere
+export function setDark(model, a, half = 0, col, o, dir) {
+  model.traverse(x => { if (!x.isMesh || !x.material) return; for (const m of (Array.isArray(x.material) ? x.material : [x.material])) { const d = m.userData && m.userData.cwDk; if (!d) continue; d.a.value = a; d.h.value = half; if (col) d.c.value.set(col); if (o) d.o.value.copy(o); if (dir) d.s.value.copy(dir);
+    if (!x.userData.cwZ) { if (!x.geometry.boundingBox) x.geometry.computeBoundingBox(); const s = x.geometry.boundingBox.getSize(new THREE.Vector3()); x.userData.cwZ = 1 / Math.max(s.x, s.y, s.z, 1e-6); } d.z.value = x.userData.cwZ; } });
+}
 const _rimU = { value: FIGHTER_LOOK.rim };
 // v1.28 (Amber): alternate colours for the 3D fighters. The texture's hue turns by cwHue, except skin and skin-like
 // browns (hue ~5-50 degrees at moderate saturation) and anything near grey - so outfits, hair and trim take the new colour
@@ -294,6 +305,7 @@ function fighterMaterial(src) {
     // the hair behind his head is still hidden by his head.
     const pull = /^CW_HairOverWings/.test(src.name || '') ? .65 : 0;   // v1.28.23: the wings no longer shove the hair (it thrashed), so the full head start is back
     if (pull) m.side = THREE.FrontSide;
+    const dk = m.userData.cwDk = { a: { value: 0 }, h: { value: 0 }, c: { value: new THREE.Color('#8a3cff') }, o: { value: new THREE.Vector3() }, s: { value: new THREE.Vector3(1, 0, 0) }, z: { value: 1 } };   // v1.44 the darkness that eats a body in Aaron's transformation pages (setDark)
     m.onBeforeCompile = sh => {
       // _cwpull (0..1, stored in the model) is how squarely each hair point faces behind him, and the last factor is whether it faces
       // the camera right now: only hair that faces back AND is seen from behind gets the head start, so nothing can show through his
@@ -301,23 +313,29 @@ function fighterMaterial(src) {
       if (pull) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float _cwpull;').replace('#include <project_vertex>', `#include <project_vertex>
   { vec4 cwNear = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${pull.toFixed(2)} * _cwpull * smoothstep(.1, .5, normalize(transformedNormal).z), mvPosition.w); gl_Position.z = cwNear.z / cwNear.w * gl_Position.w; }`);
       sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwFormK = FIGHTER_LOOK.formK; sh.uniforms.cwHue = hueU;
+      sh.uniforms.cwDk = dk.a; sh.uniforms.cwDkH = dk.h; sh.uniforms.cwDkC = dk.c; sh.uniforms.cwDkO = dk.o; sh.uniforms.cwDkS = dk.s; sh.uniforms.cwDkZ = dk.z;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cwP; varying vec3 cwQ;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  cwP = position; cwQ = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL)
+        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL + DARK_GLSL)
         .replace('#include <map_fragment>', '#include <map_fragment>\n  if (cwHue > .001) diffuseColor.rgb = cwShift(diffuseColor.rgb);')
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
   metalnessFactor = smoothstep(.42, .75, metalnessFactor) * .8;
   roughnessFactor = mix(clamp(roughnessFactor * .55 + .34, .4, .9), roughnessFactor * .6 + .2, metalnessFactor);`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   if (cwHue > .001) totalEmissiveRadiance = cwShift(totalEmissiveRadiance);
+  float cwK = 0.;
+  if (cwDk > .001) { float cwN = cwFbm(cwP * cwDkZ * 17.); { float cwV = abs(cwN3(cwP * cwDkZ * 26.) - .5) * 2.; cwN = min(cwN, .16 + cwV * 2.6); } float  cwSd = dot(cwQ - cwDkO, cwDkS), cwT = mix(cwN, .5 + cwSd * 2.4 + (cwN - .5) * .5, cwDkH), cwL = cwDk * 1.12;
+    cwK = smoothstep(cwT, cwT + .035, cwL); float cwE = smoothstep(cwT - .05, cwT, cwL) - cwK; diffuseColor.rgb *= mix(1., .035, cwK); totalEmissiveRadiance = totalEmissiveRadiance * mix(1., .03, cwK) + cwDkC * max(cwE, 0.) * .9 * step(cwDk, .995); }
   // Aiden: "a bit bland ... lacking in shading". The fill used to be one flat value over the whole body, which evened out the folds
   // and muscles. It now falls off with the surface: full where it faces up and out, thin underneath and in the hollows.
   { vec3 cwUp = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz * .85 + vec3(-.35, 0., .45)); float cwForm = dot(normal, cwUp) * .5 + .5;
     totalEmissiveRadiance *= cwFillK * mix(1., .4 + 2.6 * cwForm * cwForm * cwForm, cwFormK); }
   { float fd = dot(normalize(vViewPosition), normal), fr = pow(1. - clamp(fd, 0., 1.), 4.) * smoothstep(-.3, .02, fd);   // v1.30.4 a surface whose shading points away from us is not an edge: it used to glow flat and pale (Pierre's back)
-    totalEmissiveRadiance += cwRim * fr * cwRimK; }`);
+    totalEmissiveRadiance += cwRim * fr * cwRimK; }`)
+        .replace('#include <opaque_fragment>', '  outgoingLight *= mix(1., .3, cwK);\n#include <opaque_fragment>');
     };
     // The hair shader reads _cwpull. Never reuse a body program compiled without it.
-    m.customProgramCacheKey = () => pull ? 'cwFighter4:hairOverWings:' + pull : 'cwFighter4';
+    m.customProgramCacheKey = () => pull ? 'cwFighter5:hairOverWings:' + pull : 'cwFighter5';
     m.needsUpdate = true;
   }
   return m;

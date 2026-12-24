@@ -11,6 +11,7 @@ import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { SPIKES_FOR, SpikeRig } from './spikes.js';
 import { TfCine } from './tfcine.js';
+import { boardFor } from './tfboards.js';
 import { PIECES_FOR, applyPieces, piecesFor, pieceWorld, ALL as PIECE_KEYS } from './pieces.js';
 const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff'), TG_MIST = [new THREE.Color('#2b1150'), new THREE.Color('#170a2e'), new THREE.Color('#4a2390')];
 import { FightAudio } from './sfx.js';
@@ -1906,12 +1907,29 @@ const TF_STYLE = {
   overflow1: { darken: .45, swirl: '#04122e', swirl2: '#3a8cff', oneEye: true, hands: '#7ac4ff', bolts: '#8ccaff', halo: '#5aa8ff', pillar: '#4a9cff' },
   darkImpulse: { darken: .8, swirl: '#120004', swirl2: '#ff1a2a', oneEye: true, hands: '#ff3a3a', bolts: '#ff2a2a', halo: '#ff2020', pillar: '#ff1a1a', steam: 2 },
   darkEsplanade: { noEyes: true, darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
-  liberation: { darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
+  liberation: { noEyes: true, darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
   pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a', noEyes: true },   // v1.28 (Amber): Malachai wears sunglasses - no glowing eyes
   dammoOverflow: { noEyes: true },   // Dammo too
-  tengOverflow: { noEyes: true }, chimeraForm: { noEyes: true },   // v1.44 their glints sat beside the eyes, not on them: the models' own eyes do it
+  rogerOverflow: { noEyes: true }, tengOverflow: { noEyes: true }, chimeraForm: { noEyes: true },   // v1.44 their glints sat beside the eyes, not on them: the models' own eyes do it
   elementalBlack: { darken: .7, swirl: '#120a22', swirl2: '#7e43ff', hands: '#b46aff' }
 };
+// v1.44 (Amber: "Mammon's sword is going through his body"): the captures were made with nothing in the hand, so a long blade swung with the
+// wrist passes through the trunk. The blade now turns about the grip until it clears the body (hips to head), eased so it never flicks
+const BLADE_CLEAR = { mammon: [.13, .15], dante_aries: [.14, .14] };   // body radius as a share of height: [normal, transformed]
+const _bc = { g: new THREE.Vector3(), d: new THREE.Vector3(), d0: new THREE.Vector3(), h: new THREE.Vector3(), n: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), o: new THREE.Vector3(), f: new THREE.Vector3(), L: new THREE.Line3(), q: new THREE.Quaternion(), w: new THREE.Quaternion(), pw: new THREE.Quaternion(), id: new THREE.Quaternion() };
+function bladeClear(rig, B, f, dt) {
+  const w = rig.drawnBlade || (rig.weapons && rig.weapons[0]); if (!w || !w.visible || !w.parent || !B.hips || !B.head) return; const b = _bc, H = f.H || 1.8, R = BLADE_CLEAR[f.id][f.tf && f.transformT ? 1 : 0] * H;
+  let len = w.userData.bcLen; if (len === undefined) { w.updateWorldMatrix(true, true); const inv = w.matrixWorld.clone().invert(), bb = new THREE.Box3(); w.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld))); } }); len = w.userData.bcLen = -bb.min.y > bb.max.y ? bb.min.y : bb.max.y; }
+  w.updateWorldMatrix(true, false); w.getWorldPosition(b.g); b.p.set(0, len, 0).applyMatrix4(w.matrixWorld); b.d.copy(b.p).sub(b.g); const L = b.d.length(); if (L < .2) return; b.d.divideScalar(L); b.d0.copy(b.d);
+  B.hips.getWorldPosition(b.h); B.head.getWorldPosition(b.n); b.L.set(b.h, b.n); b.f.set(Math.sin(f.yaw), 0, Math.cos(f.yaw));
+  for (let k = 0; k < 12; k++) {   // the deepest point of the blade each time, pushed straight out of the body
+    let best = 0, at = 0; for (let i = 3; i <= 14; i++) { const s = i / 14 * L; b.p.copy(b.g).addScaledVector(b.d, s); b.L.closestPointToPoint(b.p, true, b.c); const lim = R * Math.min(1, .72 + s / (R * 4)), dp = lim - b.p.distanceTo(b.c); if (dp > best) { best = dp; at = s; b.o.copy(b.p).sub(b.c); } }
+    if (best < .004) break; b.o.y *= .35; if (b.o.lengthSq() < .0016) b.o.copy(b.f); b.o.normalize().addScaledVector(b.f, .35).normalize();   // straight through the middle: out the front, never the back
+    b.d.multiplyScalar(at).addScaledVector(b.o, best * 1.15).normalize();
+  }
+  const Q = rig.bcQ || (rig.bcQ = new THREE.Quaternion()); b.q.setFromUnitVectors(b.d0, b.d); Q.slerp(b.q, Math.min(1, dt * (b.q.angleTo(b.id) > Q.angleTo(b.id) ? 55 : 14))); if (Q.angleTo(b.id) < .002) return;
+  w.getWorldQuaternion(b.w).premultiply(Q); w.parent.getWorldQuaternion(b.pw).invert(); w.quaternion.copy(b.pw.multiply(b.w));
+}
 const _tfBlack = new THREE.Color('#050307');
 function tfTint(m, k, flush) {   // darkens (or flushes red) the base body through the build; restored at the end
   if (!m) return; m.traverse(o => { if (!o.isMesh || !o.material) return; const rig = m.userData.rig; if (rig && (rig.weapons || []).some(w => w === o || w.getObjectById(o.id))) return;
@@ -1923,8 +1941,8 @@ function startTfScene(e) {
   const c = ctx; if (!c || c.net || !e.id || c.cfg.tfAnim === false) return false;
   const f = c.sim.f(e.s), st = f.tfNext || {}, vis = st.visual || {};
   const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
-  const T = full ? { stir: 2.1, build: 3.7, hush: .55, reveal: 2.7 } : { stir: 0, build: 1.35, hush: .25, reveal: 1.4 };   // v1.44 (Amber: a whole sequence) the first time in a match; a short one after that
-  c.tfScene = { st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
+  const bd = boardFor(e.id, !full); if (!bd) return false; const T = bd.T;   // v1.44 (Amber: a whole sequence) the first time in a match; a short one after that
+  c.tfScene = { bd, st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
     eyes: (TF_STYLE[e.id] || {}).noEyes ? null : vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
   if (c.tfc) c.tfc.end(); c.tfc = new TfCine(c, c.tfScene);
   c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 }; c.root.classList.add('cw3d-tfon');
@@ -2006,13 +2024,14 @@ function updateTfScene(dt) {
   // v1.28 hunch depth: settles into the power-up crouch through the stir, deepens and strains through the build; at the
   // burst it lets go and the reveal plays the new form's fighting stance (no arms in the air)
   q.pu = q.beat === 0 ? .7 * Math.min(1, q.t / Math.max(.2, q.T.stir * .6)) : q.beat === 1 ? (q.T.stir ? .7 : Math.min(.7, (q.t - q.T.stir) * 3)) + .3 * Math.min(1, (q.t - q.T.stir) / Math.max(.1, q.T.build)) : 0;
-  if (c.tfc) c.tfc.update(q, dt, f, (m && m.userData.glb && m.userData.glb.B) || {});
+  if (c.tfc) c.tfc.update(q, dt, f, (m && m.userData.glb && m.userData.glb.B) || {}, m, () => { const G = m && m.userData.glb, hb = G && G.B && G.B.head, E = hb && (G.eyePts || (G.eyePts = eyePoints(G, hb))); if (!E) return null;
+    hb.updateWorldMatrix(true, false); _tfM.multiplyMatrices(hb.matrixWorld, E.toJoint); const p = E.l.clone().add(E.r).multiplyScalar(.5).applyMatrix4(_tfM), a = E.head.clone().applyMatrix4(_tfM), u = E.top.clone().applyMatrix4(_tfM).sub(a), L = u.length(); u.normalize(); const fw = p.clone().sub(a).addScaledVector(u, -p.clone().sub(a).dot(u)).normalize(); return { p, u, L, front: fw.dot(c.camera.position.clone().sub(p).normalize()) }; });
   // the surge: snaps in on the burst (.12 s), holds while the power rolls through, then lets go into the stance
   { const r = q.beat === 2 ? q.t - q.burst : -1, hold = q.T.reveal * .5;
     q.surge = r < 0 ? 0 : r < .12 ? r / .12 : r < hold ? 1 : Math.max(0, 1 - (r - hold) / (q.T.reveal * .34)); }
   // v1.28 (Amber: the dots don't line up with transformed Roger's eyes): glints only on the base model during the power-up;
   // once the transformation model shows, its own eyes take over
-  if (q.eyes && (q.beat < 2 || !(m.userData.glbForms && m.userData.glbForms[q.id]))) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
+  if (q.eyes && (q.beat < 2 || !(m.userData.glbForms && m.userData.glbForms[q.id]))) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : (q.hushed ? 1.2 : c.tfc && c.tfc.L[c.tfc.idx] && c.tfc.L[c.tfc.idx].e) || 0);
   else if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
   if (q.beat === 0 && Math.random() < .3) { const a = Math.random() * 6.28; fx.add.spawn(_a.set(f.x + Math.cos(a) * .5, .05, f.z + Math.sin(a) * .5), _b.set(0, .6 + Math.random() * .6, 0), _tfC.set(q.aura), .06, .8, 0, .5); }
   if (q.beat === 1 && !q.fired && q.hushed) c.camShake = 0;   // the held breath: nothing moves
@@ -2041,7 +2060,6 @@ function updateTfScene(dt) {
       // burning hands / glowing blades
       if ((st.hands || st.blades) && B) for (const h of [B.handL, B.handR]) if (h) { h.getWorldPosition(_b); fx.add.spawn(_b, _c.set((Math.random() - .5) * .4, .4 + Math.random() * .6, (Math.random() - .5) * .4), _tfC.set(st.hands || st.blades), .08 + u * .07, .35, 0, .5); if (Math.random() < .08) fx.light(_b, st.hands || st.blades, 14, .12); }
     }
-    tfTint(q.base, q.st.flush ? u * .35 : (q.st.darken || 0) * u * u, q.st.flush);
     if (u > .5 && !q.roared) { q.roared = true; c.audio.play('charge', 1.1, .75); fx.pulse(_a.set(f.x, .05, f.z), q.aura, 1.6, .5); }
   }
   if (!q.fired && q.t >= q.burst) {   // BURST: run the held startup through (opponent frozen by the super freeze), so the model changes here
@@ -2049,8 +2067,8 @@ function updateTfScene(dt) {
     for (let k = 0; k < 140 && !(f.transformT && f.tf && f.tf.id === q.id); k++) { c.sim.step([blankInput(), blankInput()]); handleEvents(c.sim.events.splice(0)); }   // (Level 2 from inside Level 1 too)
     c.hud.doFlash(q.aura, .3); c.camShake = .5; fx.pulse(_a.set(f.x, .05, f.z), q.aura, 4, .6); fx.ring(_a.set(f.x, f.H * .5, f.z), q.eyes || q.aura, 2.6, .4);
     tfUntint(q.base);
-    if (q.st.halo) { const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); fx.ring(_a.set(f.x - fx2 * .35, f.y + f.H * .78, f.z - fz2 * .35), q.st.halo, 1.6 * f.H / 1.78, 1.4, _b.set(fx2, 0, fz2), true); }
-    if (q.st.pillar) {   // v1.28 a column of rings punching up through the body, a second shockwave and a crater
+    if (false && q.st.halo) { const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw); fx.ring(_a.set(f.x - fx2 * .35, f.y + f.H * .78, f.z - fz2 * .35), q.st.halo, 1.6 * f.H / 1.78, 1.4, _b.set(fx2, 0, fz2), true); }
+    if (false && q.st.pillar) {   // v1.28 a column of rings punching up through the body, a second shockwave and a crater
       for (let k = 0; k < 6; k++) fx.ring(_a.set(f.x, f.H * (.1 + k * .32), f.z), q.st.pillar, (1.1 + k * .25) * f.H / 1.78, .45 + k * .06);
       fx.pulse(_a.set(f.x, .05, f.z), q.st.pillar, 6, .9); fx.crack(_a.set(f.x, 0, f.z), q.st.pillar, 3.2, 1.2); c.camShake = .8;
       if (q.st.bolts) for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; fx.bolt(_a.set(f.x, f.H * .6, f.z), _b.set(f.x + Math.cos(a) * 3, .05, f.z + Math.sin(a) * 3), q.st.bolts, .16, .45); }
@@ -2121,7 +2139,7 @@ function updateModels(dt) {
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         { const foe = ctx.sim && ctx.sim.f && ctx.sim.f(1 - f.side); f._foeH = foe ? (foe.H || 1.6) * (foe.crouch ? .7 : 1) : 0; f._foeD = foe ? Math.hypot(foe.x - f.x, foe.z - f.z) : 1; }   // v1.39 punches aim at the real height of the other fighter
         if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
-        else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, f.db && f.db.petrify > 0 ? 0 : dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: ctx.tfScene.state === 'tf_reveal' ? 'idle' : ctx.tfScene.state, powerUp: ctx.tfScene.pu || 0, surge: ctx.tfScene.surge || 0 } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
+        else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, f.db && f.db.petrify > 0 ? 0 : dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: 'idle', cin: ctx.tfScene.cin } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
         // Knocked-down / thrown bodies are left alone; weapons are re-attached to the corrected hands.
@@ -2281,7 +2299,7 @@ function updateModels(dt) {
         for (const w of rig.weapons) { w.visible = rig.bladeExt > .02; w.scale.y = Math.max(.02, rig.bladeExt); }
       }
       // trails
-      if (rig.weapons && rig.weapons.length && m.userData.glb && !m.userData.glb.static) followWeapons(rig, m.userData.glb.B);   // v1.40 last word: anything that moved the arm since (hit drive, secondary motion) takes the sword with it
+      if (rig.weapons && rig.weapons.length && m.userData.glb && !m.userData.glb.static) { followWeapons(rig, m.userData.glb.B); if (BLADE_CLEAR[f.id]) bladeClear(rig, m.userData.glb.B, f, dt); }   // v1.40 last word: anything that moved the arm since (hit drive, secondary motion) takes the sword with it
       let trailOn = false;
       if (mv && f.mf > mv.s - 3 && f.mf <= mv.s + mv.a + 3) {
         if (mv.blade && rig.weapons.length) { const w = rig.drawnBlade || rig.weapons[0]; w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); trailOn = true; }
