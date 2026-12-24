@@ -104,8 +104,6 @@ R = .35 * base + .65 * med if CFG['face'] else base; print('skin', med[::-1].rou
 if CFG['face']: wt = np.ones((ph, pw), np.float32)
 else: wt = np.clip(np.minimum((612 - gy) / 34, (gy - 350) / 20), 0, 1).astype(np.float32); wt *= 1 - ((o.max(-1) < 60) & (gy < CY - 118)).astype(np.float32)   # the shadow of the fringe at the hairline stays
 A = np.zeros((ph, pw), np.float32); A[:] = wt; R = o * (1 - wt[..., None]) + R * wt[..., None]; G = np.zeros((ph, pw), np.float32)
-# Amber, Dec 24 2026: a narrow, upswept eye on these characters is a racist caricature, and not how Aaron draws them. His eyes are open and level: flat upper lid, deep
-# lower lid, big iris, outer corner barely above the inner one. Keep the opening at least 2/5 of the width and never sweep the corner or the lash upward.
 # ---- the drawing (2x of the flat view, antialiased)
 K = 4
 def bez(P0, P1, P2, P3, n=60): t = np.linspace(0, 1, n)[:, None]; return (1 - t) ** 3 * np.array(P0) + 3 * (1 - t) ** 2 * t * np.array(P1) + 3 * (1 - t) * t * t * np.array(P2) + t ** 3 * np.array(P3)
@@ -117,22 +115,38 @@ def tint(m, k):   # darker skin, not grey paint
     global R; m = m[..., None]; R = R * (1 - m) + R * np.array(k[::-1], np.float32) * m
 def stroke(L, wd, off=0): th = np.interp(np.linspace(0, 1, len(L)), np.linspace(0, 1, len(wd)), wd)[:, None]; d = np.gradient(L, axis=0); nn = np.stack([d[:, 1], -d[:, 0]], 1); nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-6); nn *= np.sign(-nn[:, 1:2] + 1e-9); return np.vstack([L + nn * th * (.5 + off), (L - nn * th * (.5 - off))[::-1]])
 LINE = (24, 15, 15)
+# Traced point by point from Aaron's character art (Amber, Dec 24 2026: "Their eye shapes are right there bro... in the reference pics"). Points are pixels of an
+# enlarged crop of the drawing: x measured from the middle of the face outward, y down. k turns them into the flat view. Do not reshape these by taste.
+TRACE = {
+  'shinichi': dict(k=.386, y=390,   # Shinichi_Front.png, crop (350,205) 14x, his left eye
+    top=((280, 432), (315, 392), (355, 356), (430, 349), (520, 349), (632, 351)), low=((632, 351), (596, 408), (545, 455), (485, 484), (425, 491), (355, 482), (300, 455), (280, 432)),
+    lid=((196, 448), (240, 412), (300, 372), (365, 341), (450, 331), (560, 329), (650, 330), (708, 324)), lidw=(4, 22, 32, 36, 38, 40, 36, 8),
+    under=((688, 336), (640, 402), (582, 456), (520, 489), (450, 503), (385, 499), (338, 489)), underw=(26, 42, 28, 18, 14, 10, 2),
+    fold=((205, 408), (290, 340), (390, 293), (500, 275), (620, 270)), foldw=(3, 7, 9, 9, 3), brow=((178, 342), (290, 288), (410, 237), (535, 196), (650, 163)), browh=(14, 54, 46, 30, 6), iris=(432, 392, 90), pupil=(434, 372, 27)),
+  'tenganisha': dict(k=.42, y=330,   # Tenganisha_Front.png, crop (330,175) 13x, his right eye
+    top=((255, 385), (302, 346), (372, 330), (490, 314), (612, 294)), low=((612, 294), (592, 334), (542, 384), (490, 410), (420, 421), (350, 412), (255, 388)),
+    lid=((150, 345), (235, 330), (330, 306), (430, 285), (540, 272), (640, 262), (672, 256)), lidw=(14, 50, 58, 60, 58, 50, 22),
+    under=((676, 296), (624, 376), (548, 428), (470, 446), (390, 445), (300, 424), (205, 398)), underw=(28, 36, 32, 30, 30, 26, 6),
+    fold=((250, 512), (292, 508), (342, 512)), foldw=(3, 12, 3), brow=((160, 302), (270, 246), (400, 190), (520, 148), (612, 112)), browh=(16, 58, 58, 48, 8), iris=(395, 312, 104), pupil=(398, 330, 34)) }[who]
+def chaik(L, n=4):
+    L = np.array(L, float)
+    for _ in range(n): a_, b_ = L[:-1], L[1:]; mid = np.empty((2 * len(a_), 2)); mid[::2] = .75 * a_ + .25 * b_; mid[1::2] = .25 * a_ + .75 * b_; L = np.vstack([L[:1], mid[1:-1], L[-1:]])
+    return L
+def resamp(L, n=90): d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; t = np.linspace(0, d[-1], n); return np.stack([np.interp(t, d, L[:, 0]), np.interp(t, d, L[:, 1])], 1)
+def widths(L0, wd, n=90): d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.array(L0, float), axis=0), axis=1))]; return np.interp(np.linspace(0, d[-1], n), d, wd)
 for s in (1, -1):
-    q = lambda c: (CX + s * c[0], CY + c[1]); up = bez(q(CFG['a']), *map(q, CFG['up']), q(CFG['b'])); lo = bez(q(CFG['b']), *map(q, CFG['lo']), q(CFG['a'])); eye = poly(np.vstack([up, lo])); r = CFG['r']; ic = q((CFG['ic'], -2)); I = CFG['iris']
-    tint(poly(np.vstack([up, (up - [0, 20])[::-1]]), 5) * .55, (.74, .62, .58)); tint(poly(np.vstack([lo, (lo + [0, 12])[::-1]]), 4) * .4, (.8, .68, .64))   # the socket: a soft shade over and under the eye
-    put(eye, (238, 234, 229)); put(eye * disc(ic, r, r), I[0]); put(eye * disc(ic, r * .88, r * .88), I[1]); put(eye * disc((ic[0], ic[1] + r * .38), r * .78, r * .62) * disc(ic, r * .84, r * .84), I[2], .85); put(eye * disc(ic, r * .4, r * .42), (10, 7, 6)); put(eye * disc((ic[0] - r * .32, ic[1] - r * .28), r * .2, r * .2), (255, 255, 255)); put(eye * disc((ic[0] + r * .36, ic[1] + r * .42), r * .1, r * .1), (255, 236, 214), .8)
-    put(eye * poly(np.vstack([up - [0, 6], (up + [0, 11])[::-1]]), 2.5), (58, 40, 40), .6); G = np.maximum(G, eye)
-    put(poly(np.vstack([stroke(up, CFG['lash'], .35)[:60], [q((CFG['b'][0] + 6, CFG['b'][1]))], stroke(up, CFG['lash'], .35)[60:]])), LINE); put(poly(stroke(lo, (1.2, 3.4, 3, 1.4))), (52, 32, 30), .9)
-    cr = up[8:56] - [0, 13]; tint(poly(stroke(cr, (.8, 2.4, 2.4, .8)), .5) * .8, (.5, .4, .38))   # the fold of the lid
-    br = bez(*map(q, CFG['brow'])); put(poly(stroke(br, CFG['bw']), .7), (27, 20, 21), .96)
-    for h in np.linspace(.02, .9, 26):   # a few hairs, so it reads as a brow and not as tape
-        i = int(h * 59); c0 = br[i]; wd = np.interp(h, np.linspace(0, 1, 4), CFG['bw']); d = br[min(i + 6, 59)] - c0; d = d / max(np.linalg.norm(d), 1e-6); a0 = c0 + [0, wd * .35]; a1 = c0 + d * 17 + [0, -wd * (.75 - .35 * h)]; put(poly(stroke(np.linspace(a0, a1, 6), (2.6, 1.8, .4))), (22, 16, 17), .9)
+    k_, y_ = TRACE['k'], TRACE['y']; q = lambda L: np.array(L, float) * [s * k_, k_] + [CX, CY - y_ * k_]; lc = np.array(TRACE['iris'][:2]) * [1, 0] + [0, np.array(TRACE['top'])[:, 1].min()]; line = lambda nm, wn: stroke(q(resamp(chaik(TRACE[nm]))), widths(TRACE[nm], np.array(TRACE[wn]) * k_))
+    eye = poly(np.vstack([q(chaik(TRACE['top'])), q(chaik((np.array(TRACE['low'], float) - lc) * 1.13 + lc))])); I = CFG['iris']; ix, iy = q([TRACE['iris'][:2]])[0]; r = TRACE['iris'][2] * k_; px_, py_ = q([TRACE['pupil'][:2]])[0]; pr = TRACE['pupil'][2] * k_
+    put(eye, (240, 237, 233)); put(eye * poly(q(np.vstack([np.array(TRACE['top'], float) - [0, 20], (np.array(TRACE['top'], float) + [0, 26])[::-1]])), 1.5), (150, 138, 140), .5)   # the lid's shade on the white
+    put(eye * disc((ix, iy), r, r), (14, 9, 8)); put(eye * disc((ix, iy), r * .8, r * .8), I[1]); put(eye * disc((ix, iy + r * .42), r * .56, r * .4), I[2], .8); put(eye * poly([(ix - r, iy - r), (ix + r, iy - r), (ix + r, iy - r * .12), (ix - r, iy - r * .12)], 3), (16, 10, 9), .8); put(eye * disc((px_, py_), pr, pr), (6, 4, 4)); put(eye * disc((ix - r * .34, iy + r * .02), r * .13, r * .13), (255, 255, 255), .9); G = np.maximum(G, eye)
+    if who == 'tenganisha': tint(poly(q([(180, 400), (330, 450), (345, 505), (250, 512), (185, 470)]), 8) * .45, (.74, .64, .62))   # the tired hollow at the inner corner
+    put(poly(line('fold', 'foldw'), .4), (62, 36, 30), .85); put(poly(line('under', 'underw')), LINE); put(poly(line('lid', 'lidw')), LINE); put(poly(line('brow', 'browh'), .4), (18, 13, 14))
 if CFG['face']:
     c = lambda x, y: (CX + x, CY + y)
     for x in (1, -1): put(poly(np.stack([CX + x * 176 + 78 * np.cos(np.linspace(0, 6.28, 40)), CY + 112 + 46 * np.sin(np.linspace(0, 6.28, 40))], 1), 26), (236, 158, 134), .2)   # blood in the cheeks
     tint(poly([c(2, 70), c(12, 130), c(22, 188), c(24, 206), c(4, 206), c(4, 150)], 5) * .5, (.8, .67, .62)); tint(poly([c(-22, 208), c(22, 208), c(12, 222), c(-12, 222)], 4) * .5, (.72, .56, .52))
     for x in (1, -1): put(poly(stroke(bez(c(x * 8, 209), c(x * 12, 205), c(x * 17, 205), c(x * 21, 208)), (1, 4, 3.4, 1)), .5), (92, 52, 46), .8)
-    m = bez(c(-80, 313), c(-34, 292), c(34, 292), c(80, 313)); tint(poly(np.vstack([m, bez(c(52, 306), c(24, 317), c(-24, 317), c(-52, 306))]), 3) * .45, (.95, .74, .7)); put(poly(stroke(m, (2, 6.5, 6, 6.5, 2)), .3), (56, 28, 26), .95); put(poly(stroke(bez(c(-26, 330), c(-10, 334), c(10, 334), c(26, 330)), (1, 5, 1)), 1.6), (120, 76, 62), .7)
+    m = bez(c(-83, 303), c(-34, 295), c(34, 295), c(83, 303)); tint(poly(np.vstack([m, bez(c(52, 306), c(24, 317), c(-24, 317), c(-52, 306))]), 3) * .45, (.95, .74, .7)); put(poly(stroke(m, (2, 6.5, 6, 6.5, 2)), .3), (56, 28, 26), .95); put(poly(stroke(bez(c(-26, 330), c(-10, 334), c(10, 334), c(26, 330)), (1, 5, 1)), 1.6), (120, 76, 62), .7)
 # ---- into the textures
 new = {}
 for i, im in enumerate(imgs):

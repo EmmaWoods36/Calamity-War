@@ -504,7 +504,7 @@ Date: 2026-12-08
 ## v1.44.3 — Shinichi's face, Tenganisha's long hair, the fall of the fortress
 
 - Shinichi: a new smooth face behind his bangs, close to Aaron's drawing. Healthy skin, brown eyes, straight mouth, shorter nose, chin level.
-- Shinichi and Tenganisha: eyes redrawn from Aaron's art, open and level with big irises. An earlier draft (never live) had them narrow and slanted, which was a stereotype and wrong.
+- Shinichi and Tenganisha: eyes and brows traced line by line from Aaron's character art. Earlier drafts (never live) were guessed shapes, and one was a narrow, slanted stereotype.
 - Tenganisha: hair down to the middle of his back, from Aaron's art. It swings, rests on his coat, and goes with his head when he comes apart. Same in Story mode.
 - New anime scene: The Fall of the Fortress (Rai and Nico vs giant Dammo). In Theater, and in the story right after the Mission 10 fight. Silent: its music was not ours to use.
 
