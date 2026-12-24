@@ -903,7 +903,7 @@ function cinLayer(P, q) {
   const A = CIN[q.a] || CIN.stand, B = CIN[q.b] || A, m = q.m, D = P.dirs, tr = q.tr * (Math.sin(q.t * 53) * .6 + Math.sin(q.t * 71 + 1.3) * .4);
   const mix = (d, k, mx, kr) => { if (!d) return; const g = (S, o) => { const own = mx < 0 && S[kr], v = own || S[k]; o.set(v[0] * (own ? 1 : mx), v[1], v[2]).normalize(); }; g(A, _cn.a); g(B, _cn.b); d.copy(_cn.a).lerp(_cn.b, m).normalize(); };
   mix(D.spine, 'sp', 1); mix(D.chest, 'ch', 1); mix(D.neck, 'nk', 1); mix(P.headDir = P.headDir || new THREE.Vector3(), 'hd', 1);
-  const br = Math.sin(q.t * 2.6) * .012; if (D.chest) { D.chest.z += br; D.chest.x += tr * .4; D.chest.normalize(); }
+  const br = Math.sin(q.t * 3.4) * .03; if (D.chest) { D.chest.z += br; D.chest.x += tr * .4; D.chest.normalize(); }
   for (const [s, mx] of [['L', 1], ['R', -1]]) { mix(D['ua' + s], 'ua', mx, 'uaR'); mix(D['fa' + s], 'fa', mx, 'faR'); mix(D['th' + s], 'th', mx); mix(D['sh' + s], 'sh', mx);
     P.hand[s] = null; P.across[s] = null; P.curl[s] = (m > .5 ? (mx < 0 && B.cuR) || B.cu : (mx < 0 && A.cuR) || A.cu); if (P.toe[s]) P.toe[s].set(.14 * mx, (m > .5 ? B : A).knee ? -.7 : -.3, (m > .5 ? B : A).knee ? -.7 : .95).normalize(); const u = D['ua' + s]; if (u) { u.x += tr * mx; u.z += tr * .7; u.normalize(); } }
   P.fingers = null; P.look = null; P.sh = null; P.hipsQ.copy(_cn.id); P.hipsOff.set(0, A.hip + (B.hip - A.hip) * m + tr * .1, 0); return P;

@@ -497,30 +497,14 @@
 .cw3d-thrown .cw3d-top{opacity:0}
 .cw3d-thrown .cw3d-announce{top:78%;bottom:auto}
 .cw3d-thrown .cw3d-speedlines{display:none}
-/* v1.44 transformations, shot from Aaron's manga pages (tfboards.js / tfcine.js): film bars and his lettering */
-@font-face{font-family:'CW SFX';src:url('../assets/fonts/bangers-latin-400-normal.woff2') format('woff2');font-display:swap}
-@font-face{font-family:'CW Comic';font-weight:700;src:url('../assets/fonts/comic-neue-latin-700-normal.woff2') format('woff2');font-display:swap}
-.cw3d-tfc{position:absolute;inset:0;z-index:40;overflow:hidden;--a:#fff;--x:#8a4cff;touch-action:none;container-type:size}.cw3d-tfc.red{--x:#e0202c}
+/* v1.44 transformations, shot from Aaron's manga pages (tfboards.js / tfcine.js): film bars */
+.cw3d-tfc{position:absolute;inset:0;z-index:40;overflow:hidden;--a:#fff;touch-action:none;}
 .cw3d-tfc .b{position:absolute;left:0;right:0;height:8%;background:#000;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .cw3d-tfc .t{top:0;transform:translateY(-101%)}.cw3d-tfc .u{bottom:0;transform:translateY(101%)}.cw3d-tfc.on .b{transform:none}.cw3d-tfc.open .t{transform:translateY(-101%)}.cw3d-tfc.open .u{transform:translateY(101%)}
 .cw3d-tfc .p{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 20vmin 2vmin var(--a)}.cw3d-tfc.beat .p{animation:tfcBeat .5s ease-out}
 .cw3d-tfc span{position:absolute;right:2.5%;bottom:2.6%;font:700 10px/1 'Cinzel',serif;letter-spacing:.2em;color:rgba(255,255,255,.55);transition:opacity .3s}
-.cw3d-tfc.late span{opacity:0}.cw3d-tfc.late{pointer-events:none}.cw3d-tfc.open .tx{opacity:0;transition:opacity .25s}
+.cw3d-tfc.late span{opacity:0}.cw3d-tfc.late{pointer-events:none}
 @keyframes tfcBeat{0%{opacity:0}18%{opacity:.34}100%{opacity:0}}
-.cw3d-tfc .ln{position:absolute;max-width:min(33cqw,360px);text-align:center;font:700 clamp(12px,3.9cqh,25px)/1.16 'CW Comic','Comic Sans MS',sans-serif;letter-spacing:.01em;padding:.75em 1em;opacity:0;}
-.cw3d-tfc .ln b{font-weight:700;position:relative}
-.cw3d-tfc .lt{left:4cqw;top:14cqh}.cw3d-tfc .lb{left:4cqw;bottom:14cqh}.cw3d-tfc .rt{right:4cqw;top:14cqh}.cw3d-tfc .rb{right:4cqw;bottom:14cqh}
-.cw3d-tfc .cap{background:#cdb595;color:#1a120c;border:2px solid #120c08}
-.cw3d-tfc .blk{background:rgba(3,2,6,.94);color:#cdb4ff;border:2px solid var(--x)}.cw3d-tfc.red .blk{color:#ffe0dc}
-.cw3d-tfc .say{background:#efe9e2;color:#100c0c;border:2px solid #0a0808;border-radius:50%;padding:1.5em 1.7em}
-.cw3d-tfc .shout{background:#f4efe8;color:#0c0808;font:400 clamp(17px,6.4cqh,42px)/1.05 'CW SFX',sans-serif;padding:1.25em 1.5em;clip-path:polygon(0 26%,13% 22%,9% 4%,26% 14%,34% 0,45% 12%,58% 0,66% 13%,84% 3%,84% 20%,100% 24%,91% 42%,100% 58%,90% 66%,98% 86%,80% 82%,74% 100%,61% 87%,48% 100%,38% 87%,22% 98%,20% 81%,2% 86%,10% 66%,0 54%,9% 42%)}
-.cw3d-tfc .sx{position:absolute;font:400 clamp(30px,17cqh,130px)/.9 'CW SFX',sans-serif;letter-spacing:.01em;color:var(--x);-webkit-text-stroke:.05em #050308;paint-order:stroke fill;filter:drop-shadow(0 0 .12em rgba(0,0,0,.9));transform:rotate(-11deg) skewX(-10deg);opacity:0;white-space:nowrap}
-.cw3d-tfc .sx.lb,.cw3d-tfc .sx.rb{bottom:12cqh}
-.cw3d-tfc .ti{position:absolute;left:0;right:0;bottom:12.5cqh;text-align:center;opacity:0;}
-.cw3d-tfc .nm{font:400 clamp(34px,16.5cqh,150px)/.92 'CW Brush','CW SFX',sans-serif;color:var(--x);-webkit-text-stroke:.04em #050308;paint-order:stroke fill;filter:drop-shadow(0 0 .16em rgba(0,0,0,.95));transform:rotate(-3deg) skewX(-8deg)}
-.cw3d-tfc .sb{font:700 clamp(11px,3.6cqh,24px)/1.2 'Cinzel',serif;letter-spacing:.3em;color:#f4eee6;text-shadow:0 1px 6px #000,0 0 2px #000;margin-top:.6em}
-.cw3d-tfc .kj{position:absolute;left:5cqw;bottom:8cqh;writing-mode:vertical-rl;white-space:nowrap;font:900 clamp(30px,15cqh,110px)/1 'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;color:#0a0404;-webkit-text-stroke:2px var(--x)}
-@container (max-aspect-ratio:1/1){.cw3d-tfc .ln{max-width:62cqw;font-size:clamp(13px,2.1cqh,22px)}.cw3d-tfc .shout{font-size:clamp(20px,3.6cqh,40px)}.cw3d-tfc .sx{font-size:clamp(34px,15cqw,90px)}.cw3d-tfc .nm{font-size:clamp(38px,15cqw,110px)}.cw3d-tfc .lb,.cw3d-tfc .rb{bottom:17cqh}.cw3d-tfc .lt,.cw3d-tfc .rt{top:9cqh}.cw3d-tfc .sb{letter-spacing:.16em}}
 @media (prefers-reduced-motion:reduce){.cw3d-tfc.beat .p{animation:none}}
 .cw3d-tfon .cw3d-ui>*:not(.cw3d-flash){opacity:0!important}
 body:has(.cw3d-tfon) .cw-touch{opacity:0}body:has(.cw3d-tfon) .cw-touch *{pointer-events:none!important}body:has(.cw3d-tfon) .fight-exit{opacity:0!important;pointer-events:none}

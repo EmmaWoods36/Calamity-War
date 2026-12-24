@@ -1,7 +1,7 @@
 // v1.44.0 transformations as a whole sequence (Amber: "more intense, they should have a whole sequence", then "the manga shows how their
 // individual transformations should go"). Every form is shot panel by panel from Aaron's pages: tfboards.js holds the panels, this plays them:
-// the camera cut for each, the ink storm behind, the darkness over the body, his lettering, one silent held breath, the change, the title.
-// Looks only: the fight is held while it plays. Beats of q (fight3d updateTfScene): 0 quiet, 1 build (its last q.T.hush seconds are the silence), 2 new form
+// the camera cut for each, the ink storm behind, the darkness over the body, the change, the title.
+// Looks only: the fight is held while it plays. Beats of q (fight3d updateTfScene): 0 quiet, 1 build , 2 new form
 import * as THREE from 'three';
 import { SpikeRig } from './spikes.js';
 import { setDark, FIGHTER_LOOK } from './mesh3d.js';
@@ -46,7 +46,7 @@ export class TfCine {
     if (this.L.some(x => x.g)) { this.sig = new THREE.Sprite(new THREE.SpriteMaterial({ map: sigilTex(q.id === 'pitchBlack'), color: new THREE.Color('#c9a0ff').multiplyScalar(1.6), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); this.sig.renderOrder = 21; S.add(this.sig); }
     // the arena is behind the storm: its scenery is not drawn while the storm is whole (lights stay, so nothing has to be rebuilt)
     this.hid = []; for (const g of [c.stage && c.stage.group, c.detail && c.detail.group]) if (g) for (const o of g.children) { let lit = false; o.traverse(x => { if (x.isLight) lit = true; }); if (!lit) this.hid.push([o, o.visible]); }
-    const d = this.dom = el('cw3d-tfc ' + (q.bd.B.css || ''), c.root, '<i class="b t"></i><i class="b u"></i><i class="p"></i><div class="tx"></div><i class="w"></i><span></span>'); d.lastChild.textContent = matchMedia && matchMedia('(pointer: coarse)').matches ? 'TAP TO SKIP' : 'J / K TO SKIP'; d.style.setProperty('--a', q.aura); this.tx = d.querySelector('.tx');
+    const d = this.dom = el('cw3d-tfc', c.root, '<i class="b t"></i><i class="b u"></i><i class="p"></i><i class="w"></i><span></span>'); d.lastChild.textContent = matchMedia && matchMedia('(pointer: coarse)').matches ? 'TAP TO SKIP' : 'J / K TO SKIP'; d.style.setProperty('--a', q.aura);
     requestAnimationFrame(() => d.classList.add('on')); d.addEventListener('pointerdown', ev => { ev.stopPropagation(); if (q.t < q.burst - .05) q.t = q.burst; });
     this.cv = c.renderer.domElement; this.hb = 0; this.idx = -1; this.pa = this.pb = 'stand'; this.pt = 9;
   }
@@ -55,24 +55,17 @@ export class TfCine {
     const B = q.bd, hush = q.beat === 1 && q.t >= q.burst - q.T.hush; let t = q.beat === 2 ? q.t - q.burst : q.t, i = q.beat === 2 ? this.nPre : 0; const end = q.beat === 2 ? this.L.length : this.nPre;
     while (i < end - 1 && t >= this.L[i].d) t -= this.L[i++].d; return { i, u: cl(t / this.L[i].d), t, hush };
   }
-  letter(p, i) {
-    this.tx.innerHTML = ''; const B = this.q.bd.B;
-    if (p.t) for (const [k, s, w] of p.t) { const b = el(`ln ${k} ${w}`, this.tx); b.appendChild(document.createElement('b')).textContent = s; }
-    if (p.x) { const x = el(`sx ${p.x[1]}`, this.tx); x.textContent = p.x[0]; if (p.x[2]) x.style.color = p.x[2]; }
-    if (p.n) { const n = el('ti', this.tx); if (B.kan) el('kj', n).textContent = B.kan; el('nm', n).textContent = B.title; if (B.sub) el('sb', n).textContent = B.sub; }
-  }
   // the camera of the panel. Fills target / look, returns the follow strength (99 = cut)
   shot(q, f, o, bones, target, look, ob = {}) {
-    const { i, u, hush } = this.at(q), p = this.L[i], H = f.H, sd = f.side ? -1 : 1, fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), port = this.c.camera.aspect < 1, C = hush ? 'hush' : p.c, hy = bones.head ? bones.head.getWorldPosition(_t).y + H * .045 : f.y + H * .9, hx = bones.head ? _t.x : f.x, hz = bones.head ? _t.z : f.z, ps = 1 - .1 * ss(u);
+    const { i, u, hush } = this.at(q), p = this.L[i], H = f.H, sd = f.side ? -1 : 1, fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), port = this.c.camera.aspect < 1, C = hush ? 'hush' : p.c, hy = bones.head ? bones.head.getWorldPosition(_t).y + H * .045 : f.y + H * .9, hx = bones.head ? _t.x : f.x, hz = bones.head ? _t.z : f.z, ps = 1.05 - .17 * (u * .6 + ss(u) * .4);
     const D = { bust: [.62 + H * .36, -.06, -.12], face: [.4 + H * .24, -.05, -.03], eye: [.28 + H * .18, -.05, -.005], side: [.42 + H * .25, 0, -.03], hush: [.34 + H * .19, -.03, -.02], hand: [.66 + H * .42, -.2, -.17] }[C];
     const cx = D ? hx : f.x, cz = D ? hz : f.z; let a = (p.a === undefined ? (C === 'side' ? 1.25 : C === 'hand' ? -.28 : .22) : p.a) * sd, d, y, ly;
     if (C === 'foe' && o && o.hp > 0) { const h = ob.head ? ob.head.getWorldPosition(_t) : _t.set(o.x, (o.y || 0) + o.H * .88, o.z), dx = f.x - o.x, dz = f.z - o.z, L = Math.max(.01, Math.hypot(dx, dz)), an = -.45 * sd, nx = (dx * Math.cos(an) - dz * Math.sin(an)) / L, nz = (dx * Math.sin(an) + dz * Math.cos(an)) / L; d = (.5 + o.H * .27) * ps * (port ? 1.25 : 1); look.set(h.x, h.y + .04, h.z); target.set(h.x + nx * d, h.y - .06, h.z + nz * d); }
     else {
       if (D) { d = D[0]; y = hy + D[1] * H; ly = hy + D[2] * H; } else if (C === 'top') { d = 1.25 + H * .5; y = H * .42; ly = H * .3; } else if (C === 'wide') { d = 1.5 + H * 1.05; y = .5; ly = H * .56; } else { d = 1.05 + H * .92; y = .2; ly = H * .6; }
-      d *= C === 'low' || C === 'wide' ? 1.06 - .1 * ss(u) : ps; if (port) d *= D ? 1.3 : 1.45; a += (u - .5) * .1 * sd;
+      d *= C === 'low' || C === 'wide' ? 1.1 - .17 * u : ps; if (port) d *= D ? 1.3 : 1.45; a += (u - .5) * (i % 2 ? -.24 : .24) * sd;   // the camera never rests: it pushes in and slides round him, the other way each cut
+
       const nx = fx * Math.cos(a) - fz * Math.sin(a), nz = fx * Math.sin(a) + fz * Math.cos(a); target.set(cx + nx * d, Math.max(.1, y), cz + nz * d); look.set(cx, ly, cz);
-      // room for the words: he stands off centre, away from his bubble
-      const w = p.t && p.t[0][2][0]; if (w && !port && !hush) { const m = (w === 'l' ? -1 : 1) * d * .13; target.x += nz * m; target.z -= nx * m; look.x += nz * m; look.z -= nx * m; }
     }
     const id = C + i, cut = this.sid !== id; this.sid = id; return cut ? 99 : .5;
   }
@@ -81,13 +74,11 @@ export class TfCine {
     const { i, u: pu, t: pt, hush } = this.at(q), p = this.L[i], r = q.beat === 2 ? q.t - q.burst : -1, bl = q.T.build - q.T.hush, u = q.beat === 0 ? 0 : cl((q.t - q.T.stir) / Math.max(.1, bl));
     q.hushed = hush; q.u = u;
     if (i !== this.idx) { // a new panel
-      this.idx = i; this.letter(p, i); this.pa = this.pb; this.pb = p.p || 'stand'; this.pt = 0; this.k0 = this.kk; this.wipe = 1; this.zap = 0;
-      if (i) { c.audio.play('swingHeavy', .35, .7); if (p.x) c.audio.play(p.x[2] ? 'heavy' : 'rumble', .9, 1.1); } if (p.el) { const h = bones.handR || bones.handL; if (h) fx.light(h.getWorldPosition(_v), p.el, 26, p.d); }
+      this.idx = i; this.pa = this.pb; this.pb = p.p || 'stand'; this.pt = 0; this.k0 = this.kk; this.wipe = 1; this.zap = 0;
+      if (i) { c.audio.play('swingHeavy', .35, .7); if (p.x) c.audio.play(p.el ? 'heavy' : 'rumble', .9, 1.1); } if (p.el) { const h = bones.handR || bones.handL; if (h) fx.light(h.getWorldPosition(_v), p.el, 26, p.d); }
     }
-    this.pt += dt; q.cin = { a: this.pa, b: this.pb, m: ss(this.pt / (r >= 0 && i === this.nPre ? .16 : .34)), tr: hush ? 0 : r >= 0 ? .02 * Math.max(0, 1 - r) : (.004 + .03 * u), t };
-    if (hush && !this.hs) { this.hs = true; this.tx.innerHTML = ''; this.pa = this.pb; this.pb = 'stand'; this.pt = .1; }
-    // the lettering runs on the scene's own clock (a CSS animation could stall on a busy phone and leave a panel without its words)
-    for (const e of this.tx.children) { const sx = e.classList.contains('sx'), ti = e.classList.contains('ti'), k = this.calm ? 1 : cl((pt - (sx ? .05 : .1)) / (sx ? .2 : ti ? .3 : .14)), b = 1 + (1 - k) * (sx ? .9 : ti ? .35 : -.2) + (sx || ti ? 0 : .06 * Math.sin(k * Math.PI)); e.style.opacity = Math.min(1, k * 1.6); e.style.transform = (sx ? 'rotate(-11deg) skewX(-10deg) ' : '') + `scale(${b.toFixed(3)})`; }
+    this.pt += dt; q.cin = { a: this.pa, b: this.pb, m: 1 - Math.pow(1 - cl(this.pt / (r >= 0 && i === this.nPre ? .3 : Math.max(.45, p.d * .92))), 2.2), tr: hush ? 0 : r >= 0 ? .02 * Math.max(0, 1 - r) : (.004 + .03 * u), t };
+    if (hush && !this.hs) { this.hs = true; this.pa = this.pb; this.pb = 'stand'; this.pt = .1; }
     // ---- the storm. Colours run into each other from panel to panel
     const s = p.s || ['#5a3a8a'], tc = n => s[n % s.length]; for (let n = 0; n < 4; n++) this.cur[n].lerp(_col.set(s.length === 1 ? s[0] : s.length === 2 ? s[n % 2] : tc(n)), Math.min(1, dt * 9)); const ou = c.camera.matrixWorld.elements, U = this.U; U.rt.value.set(ou[0], ou[1], ou[2]); U.up.value.set(ou[4], ou[5], ou[6]); U.fw.value.set(-ou[8], -ou[9], -ou[10]);
     const foeUp = p.c === 'foe' && !hush, last = i === this.L.length - 1, wantO = foeUp ? 0 : hush ? 1 : last ? 1 - ss((pu - .82) / .18) : p.o === undefined ? 1 : p.o + (1 - p.o) * ss(pu * .7); this.ov += (wantO - this.ov) * Math.min(1, dt * (foeUp ? 60 : 12)); this.vv += ((p.v || 0) - this.vv) * Math.min(1, dt * 4);
@@ -126,7 +117,7 @@ export class TfCine {
     if (hush && !this.hd) { this.hd = true; window.dispatchEvent(new CustomEvent('cw-duck', { detail: { level: 0, ms: (q.T.hush + .1) * 1000 } })); }
     if (!this.dk) { this.dk = true; window.dispatchEvent(new CustomEvent('cw-duck', { detail: { level: .22, ms: (q.end) * 1000 } })); }
     // ---- the picture itself: the held breath in black and white, one inverted frame at the change
-    this.cv.style.filter = this.calm ? '' : hush ? 'grayscale(1) contrast(1.35) brightness(1.25)' : r >= 0 && r < .075 ? 'invert(1) grayscale(1) contrast(2)' : '';
+    this.cv.style.filter = this.calm ? '' : hush ? 'grayscale(1) contrast(1.35) brightness(1.25)' : '';
     this.dom.classList.toggle('late', r >= 0); this.dom.classList.toggle('open', last && pu > .84);
   }
   end() {

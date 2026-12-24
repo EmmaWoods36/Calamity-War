@@ -502,9 +502,9 @@ Date: 2026-12-08
 Date: 2026-12-08
 
 ## v1.44.0 - Transformations are a whole sequence, and Aaron's 16 new songs
-- **Transformations, shot from the manga** (all 11 forms): the first one in a match plays Aaron's own pages panel by panel (engine3d/tfboards.js): his shots, his order, his lines and his sound effects. Sources: the six transformation pages, and chapters 14 (Roger), 15 (Tenganisha), 17 (Semuda), 19 (Dammo) and 21 (Mammon). About 10 to 12 seconds; tap or J / K to skip; later ones in the same match take under 3.
-- The darkness cracks across the skin and takes the body, from one side for Rai's Dark Impulse. The ink storm behind changes colour with the panel: Adrian's water, fire, earth and air, then all four turning together; Malachai's and Adrian's sigil lights up; Diastre gets his halo and 解放.
-- Each body acts the panel: head down, clutching the head, roaring, an open hand to the reader, Dammo on all fours. Then one silent breath in black and white, the change, and the name.
+- **Transformations, shot from the manga** (all 11 forms): the first one in a match plays Aaron's own pages panel by panel (engine3d/tfboards.js): his shots, in his order. Pictures only: no words on screen. Sources: the six transformation pages, and chapters 14 (Roger), 15 (Tenganisha), 17 (Semuda), 19 (Dammo) and 21 (Mammon). About 7 to 9 seconds; tap or J / K to skip; later ones in the same match take under 3.
+- The darkness cracks across the skin and takes the body, from one side for Rai's Dark Impulse. The ink storm behind changes colour with the panel: Adrian's water, fire, earth and air, then all four turning together; Malachai's and Adrian's sigil lights up; Diastre gets his halo.
+- Each body acts the panel: head down, clutching the head, roaring, an open hand to the reader, Dammo on all fours. It never stops moving: every pose runs into the next, straight through the change.
 - **Mammon's sword** no longer passes through his body for long: the blade turns about his grip to clear his trunk. Dante Aries has the same fix.
 - **Mammon and Diastre no longer stretch**: capes, hair and skin follow the right bones (tools/mesh3d/settle_weights.py), a few triangles that joined cape to boots or hair to arms are gone, and their trunks bend far less.
 - Online matches keep the short version so both players stay in step.
