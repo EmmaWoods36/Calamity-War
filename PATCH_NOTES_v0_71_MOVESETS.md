@@ -501,8 +501,12 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.44.2 - Tenganisha's eyebrows, Shinichi's face
+- Tenganisha: two separate, shaped eyebrows instead of one dark slab running into his eyelids; clean lids and no smudge under the eye.
+- Shinichi: his whole face is repainted from his character art (brown eyes, sharp brows, nose, mouth, even skin with no wet shine), and he holds his head up. His stance had his chin on his chest, so his hair hid his face.
+
 ## v1.44.1 - Tenganisha's eyes
-- Tenganisha has real eyes: amber irises, clear whites and a heavy dark lid, from Aaron's manga (chapter 13). They were grey smudges. They have their own sharp patch of texture (tools/mesh3d/paint_eyes.py).
+- Tenganisha has real eyes: amber irises, clear whites and a heavy dark lid, from Aaron's manga (chapter 13). They were grey smudges. They have their own sharp patch of texture (tools/mesh3d/paint_face.py).
 - Story mode's Tenganisha (called 'handler' there) now loads the same 3D model as everywhere else, and comes apart like he should.
 
 ## v1.44.0 - Transformations are a whole sequence, and Aaron's 16 new songs

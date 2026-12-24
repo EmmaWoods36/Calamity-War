@@ -674,9 +674,20 @@ export class AnimGraph {
         const my = this.model.getWorldPosition(_lh.a).y, low = Math.min(J.ftL.getWorldPosition(_lh.b).y, J.ftR.getWorldPosition(_lh.b).y) - my, sc = this.model.getWorldScale(_lh.a).y || 1;
         if (low < G.sole * onFeet) { G.holder.position.y += (G.sole * onFeet - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
-    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) levelHeadWorld(this.model);
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) { levelHeadWorld(this.model); const nod = CHIN_UP[f.id]; if (nod) chinUp(this.model, state === 'attack' ? nod + 16 : nod); }
     return !!c;
   }
+}
+// v1.44.2 (Amber: "touch up Shinichi's face"): his stance took his chin to his chest (59 degrees), so his bangs hid the whole face. The nod
+// (degrees from upright) eases into this limit; hit reactions are skipped like above
+const CHIN_UP = { shinichi: 13 };
+function chinUp(model, deg) {
+  const B = model.userData.glb && model.userData.glb.B, head = B && B.head, top = model.userData.headTopBone; if (!head || !top) return;
+  head.updateMatrixWorld(true); head.getWorldPosition(_lh.a); top.getWorldPosition(_lh.b); const up = _lh.up.subVectors(_lh.b, _lh.a); if (up.lengthSq() < 1e-10) return; up.normalize();
+  _lh.rt.setFromMatrixColumn(model.matrixWorld, 2).setY(0); if (_lh.rt.lengthSq() < 1e-8) return; _lh.rt.normalize();
+  const f = up.dot(_lh.rt), a = Math.atan2(f, up.y), lim = deg * Math.PI / 180; if (a <= lim * .6) return; const to = lim * .6 + lim * .4 * (1 - Math.exp(-(a - lim * .6) / (lim * .8)));
+  _lh.b.set(0, 1, 0).cross(_lh.rt).normalize(); _lh.q.setFromAxisAngle(_lh.b, to - a); head.getWorldQuaternion(_lh.hq); head.parent.getWorldQuaternion(_lh.pq);
+  head.quaternion.copy(_lh.pq.invert().multiply(_lh.q.multiply(_lh.hq))); head.updateMatrixWorld(true);
 }
 // v1.26 (Amber: "just keep his head straight"): after the pose is on the bones, take out any sideways tilt of the head in
 // world space - whatever caused it (the take, the spine lean, a form layer). Nods and turns stay; hit reactions are skipped.
