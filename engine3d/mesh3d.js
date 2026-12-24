@@ -133,6 +133,7 @@ const _locs = new Map();
 let OUTFIT = null; const _fit = new Map();
 export function setOutfit(o) { OUTFIT = o || null; }
 export function glbEntry(id) {
+  if (id === 'handler') id = 'tenganisha';   // v1.44.1 the story calls Tenganisha 'handler': same model
   let e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
   // v1.28: a fighter may have a sports fit only for a transformed form (Dammo #27) - the base keeps the fight outfit then
   if (e && OUTFIT === 'sports' && (e.sports || e.sportsForms)) { const sk = id + (LOCS_REVIEW && e.sportsLocs ? ':locs' : ''); if (!_fit.has(sk)) _fit.set(sk, Object.assign({}, e, { glb: (LOCS_REVIEW && e.sportsLocs) || e.sports || e.glb, team: e.sports ? (e.teamSports || null) : (e.team || null), forms: e.sportsForms || e.forms })); return _fit.get(sk); }   // v1.28.10 ?locs=1 also swaps in reviewed sports loc models
