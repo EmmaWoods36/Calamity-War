@@ -1556,7 +1556,7 @@
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
     { type: 'scene', bg: 'hallCollapse', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
     { type: 'fight', stage: 'hallCollapse', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 1.6, dmg: 1.25, aiUp: 1 }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
-    { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: 'rai_vs_dammo_2', text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
+    { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: ['rai_vs_dammo_2', 'rai_vs_dammo_3'], text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
     { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'evil', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
@@ -1788,7 +1788,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.44.2';
+  const CW_BUILD = 'v1.44.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2025,7 +2025,7 @@
       const head = { chapter: it.chapter, title: it.title, bg: assets[it.bg || 'forest'] || assets.forest, mood: it.mood };
       // v1.43 (Aaron: "people should KNOW the story"): film = one of his videos first, back = a flashback told in its own look, flash = the
       // whole scene is a memory. They live on the scene itself, so story saves keep pointing at the same missions
-      if (it.film) beats.push({ ...head, kind: 'film', cast, film: it.film, text: '', first: false });
+      for (const f of [].concat(it.film || [])) beats.push({ ...head, kind: 'film', cast, film: f, text: '', first: false });   // one anime scene or several back to back
       if (it.text) beats.push({ ...head, kind: 'narr', cast, text: it.text, first: true, flash: !!it.flash });
       (it.back || []).forEach((b, k) => beats.push({ ...head, bg: assets[b.bg] || head.bg, kind: 'narr', mood: 'memory', cast: sceneSides(b.cast || [], null), text: b.text, flash: true, flashOf: k === 0 ? it.backOf : '', first: false }));
       lines.forEach((l, k) => {

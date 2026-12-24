@@ -30,7 +30,7 @@ export const HAIR = {
   // strands. Same contract as above: only Head-weighted vertices behind / beside the face, roots stay on the scalp.
   // Short cuts (Rai, Diego, Yuta, Daisuke, Roger, Dammo, Akila's afro, Adrian's bun) keep moving with the head.
   // Akira's spikes sway at the tips (SPIKY, v1.28.20).
-  shinichi:     LONG, pierre: LONG, tenganisha: LONG,
+  shinichi:     LONG, pierre: LONG, tenganisha: { ...LONG, segs: 4, len: .20, drop: .04, soft: .045 },   // v1.44.2 his added long locks bend in a curve, not at each joint
   miwa:         CURLY, nikki: CURLY, rose: CURLY, baburu: CURLY, esther: CURLY,
   mammon:       MANE, dante_aries: MANE,
   akira:        SPIKY,
@@ -129,6 +129,11 @@ export function autoHair(id, G, H) {
     const rel = toCanon(v.clone().sub(c)); if (P.radial ? (rel.z > P.front * r1 && rel.y < r1 * .55) : (rel.z > P.front * r1 && rel.y > -P.drop * H * .5)) continue;   // the face and fringe stay on the head
     let best = null, bd = 1e9; for (const s of segPts) { const d = s.p.distanceToSquared(v); if (d < bd) { bd = d; best = s; } }
     const t = THREE.MathUtils.smoothstep(r, r0, r1) * (P.radial ? .85 : best.seg === 0 ? .6 : 1);
+    if (P.soft) {   // soft: share the vertex between the three nearest joints, so a long lock curves instead of kinking
+      const near = segPts.map(s => [s, Math.exp(-(s.p.distanceToSquared(v) - bd) / (2 * (P.soft * H) ** 2))]).sort((x, y) => y[1] - x[1]).slice(0, 3), sm = near.reduce((q, x) => q + x[1], 0);
+      let other = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) !== hi) other += sw.getComponent(i, k);
+      if (other < .02) { si.setComponent(i, 3, hi); sw.setComponent(i, 3, 1 - t); near.forEach(([s, q], k) => { si.setComponent(i, k, s.bone); sw.setComponent(i, k, t * q / sm); }); moved++; continue; }
+    }
     // slot: replace the smallest weight, scale the rest
     let lo = 0; for (let k = 1; k < 4; k++) if (sw.getComponent(i, k) < sw.getComponent(i, lo)) lo = k;
     const keep = 1 - sw.getComponent(i, lo); let sum = 0;

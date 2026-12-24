@@ -496,6 +496,7 @@
    }
   },
   "tenganisha": {
+   "colliders": { "chest": 0.185, "spine": 0.175, "neck": 0.08 },
    "sex": "m",
    "chest_physics": false,
    "age_status": "n/a",
