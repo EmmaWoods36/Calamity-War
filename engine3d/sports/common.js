@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { pixelRatioFor, applyShadows, sportsTier } from '../perf.js';
 import { buildFighterModel, lookFor } from '../characters3d.js';
+import { FaceRig } from '../faceRig.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { applyTeamColor } from '../teamcolor.js';
 import { SecondaryRig, physicsReady, settings as secondarySettings } from '../secondary.js';
@@ -50,8 +51,14 @@ let warm = null;
 export function warmLocomotion() {   // load the run/walk takes with the rigs, so the first sprint already has them
   return warm || (warm = loadLibrary().then(() => Promise.all(['adv_running', 'adv_walking'].map(k => LIB.man.clips[k] && loadSource(LIB.man.clips[k].src)))));
 }
+// v1.46 the same faces as in the fights: they blink, cheer when they win and wince when they miss
+function faces(a) {
+  const G = a.model.userData.glb; if (a.faceG !== G) { a.faceG = G; const F = new FaceRig(G.g); a.face = F.active ? F : null; }
+  if (a.face) a.face.update(1 / 60, { state: a.whoopsAt != null ? 'hit' : Math.hypot(a.v.x, a.v.z) > 4 ? 'block' : 'stand' }, { win: !!a.celebrating });
+}
 export function locomote(a, free) {
   if (!a.model.userData.glb) return;
+  faces(a);
   // v1.12 the winner dances (the take loads on demand - ~0.5 s of procedural pose first on a cold cache)
   // when the match is decided (hip-hop / b-boy takes - Calamity Sports victories only)
   if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, 1 / 60, null, { state: 'victory', curl: 'relaxed' }); return; }

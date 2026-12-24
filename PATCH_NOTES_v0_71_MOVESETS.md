@@ -506,7 +506,8 @@ Date: 2026-12-08
 - Story fights are best 2 out of 3 (Aaron). The Mission 00 lesson stays one round.
 - New story fight in Mission 17 (Aaron): Nico and Michelle against three ambushers, right before Nico vs Diastre. Older saves keep their place.
 - Dammo is harder (Aaron). Mission 10: health x2.1 (was 1.6), damage x1.5 (was 1.25), and he fights two difficulty levels up, attacking and blocking more. Mission 09: health x1.25, damage x1.15, one level up.
-- Faces: a full set of redrawn faces was tried and taken back out (Amber, Dec 24 2026). Every character model is exactly the one from v1.44.3.
+- Semuda (loose locs, ponytail and Sports): one face in all three. Her eyes, brows, nose lines and lips are the actual art from the close-up in Aaron's clip, laid over her own sculpted head: blue eyes (Aaron), plum shadow, full lips, smirk. Same canon skin tone and hair colour in every version. She blinks, shouts, winces and smiles (six shape keys), and looks at you from under her lids instead of tipping her head back. Made with tools/mesh3d/make_face.py.
+- Everyone else's model is exactly the one from v1.44.3. Redrawn faces for the rest were tried and taken out; Amber and Aaron are picking which to keep.
 
 ## v1.45.0 — The fortress roof, and faces you can see
 

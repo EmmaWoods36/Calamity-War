@@ -31,7 +31,7 @@ export function paintVariant(root, g, colour) {
     if (root.userData.teamVariant !== names[vi]) return;   // a later call won
     tex.colorSpace = THREE.SRGBColorSpace;
     root.traverse(o => {
-      if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.map) return;
+      if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.map || /^CW_/.test(o.material.name)) return;   // v1.46 the painted face has its own picture
       if (!o.userData.teamVarMat) {   // per athlete (a mirror match can wear two colours); keep mesh3d's fighter look
         const prev = o.material, m = prev.clone(); m.onBeforeCompile = prev.onBeforeCompile; m.customProgramCacheKey = prev.customProgramCacheKey;
         o.material = m; o.userData.teamVarMat = true;
@@ -50,7 +50,7 @@ export function applyTeamColor(model, id, colour) {
   const tex = maskTex(BASE + e.team.mask), gain = e.team.gain ?? 2;
   let done = false;
   model.traverse(o => {
-    if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.map) return;
+    if (!o.isMesh || !o.material || Array.isArray(o.material) || !o.material.map || /^CW_/.test(o.material.name)) return;   // v1.46 the painted face has its own picture
     if (o.userData.teamU) { o.userData.teamU.teamCol.value.copy(col); done = true; return; }
     const prev = o.material.onBeforeCompile, prevKey = o.material.customProgramCacheKey ? o.material.customProgramCacheKey() : '';
     const m = o.material.clone(); o.material = m;               // per athlete: a mirror match can wear two colours

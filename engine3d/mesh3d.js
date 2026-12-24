@@ -351,6 +351,7 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
   const map = new Map(); g.traverse(o => { if (o.isBone) map.set(o.name, o); });
   g.traverse(o => { if (o.isSkinnedMesh) { const sk = o.skeleton; o.bind(new THREE.Skeleton(sk.bones.map(b => map.get(b.name) || b), sk.boneInverses), o.bindMatrix); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
   g.traverse(o => { if (o.isMesh && o.material) o.material = fighterMaterial(o.material); });
+  g.traverse(o => { if (o.isMesh && o.material && o.material.name === 'CW_Face') { o.material.depthWrite = true; o.renderOrder = 1; o.castShadow = false; } });   // v1.46 painted faces: soft edges, still solid to everything behind them
   // fit: canon height, feet on the floor, facing +z
   const holder = new THREE.Group(); holder.name = 'glbHolder';
   g.rotation.y = entry.yaw || 0;

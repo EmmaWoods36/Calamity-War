@@ -674,19 +674,22 @@ export class AnimGraph {
         const my = this.model.getWorldPosition(_lh.a).y, low = Math.min(J.ftL.getWorldPosition(_lh.b).y, J.ftR.getWorldPosition(_lh.b).y) - my, sc = this.model.getWorldScale(_lh.a).y || 1;
         if (low < G.sole * onFeet) { G.holder.position.y += (G.sole * onFeet - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
-    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) { levelHeadWorld(this.model); const nod = CHIN_UP[f.id]; if (nod) chinUp(this.model, state === 'attack' ? nod + 16 : nod); }
+    if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) { levelHeadWorld(this.model); const nod = CHIN_UP[f.id]; if (nod) chinUp(this.model, state === 'attack' ? nod + 16 : nod, state === 'attack' ? null : f.id); }
     return !!c;
   }
 }
 // v1.44.2 (Amber: "touch up Shinichi's face"): his stance took his chin to his chest (59 degrees), so his bangs hid the whole face. The nod
 // (degrees from upright) eases into this limit; hit reactions are skipped like above
 // v1.45.0 (Amber: "check other faces"): these stared at the floor too, so their hair covered their faces
-const CHIN_UP = { shinichi: 5, akira: 6, awar_aries: 6, seccla_aries: 3, pierre: 6, esther: 10, yuta: 14, adrian: 16 };
-function chinUp(model, deg) {
+const CHIN_UP = { shinichi: 5, semuda: 48, semuda_ponytail: 30, akira: 6, awar_aries: 6, seccla_aries: 3, pierre: 6, esther: 10, yuta: 14, adrian: 16 };
+// v1.46 (Amber: "she needs to look like a baddie"): Semuda's stance tipped her head back and made her look sad; she looks at you from under her lids
+const CHIN_DOWN = { semuda: 27, semuda_ponytail: 10 };
+function chinUp(model, deg, id) {
   const B = model.userData.glb && model.userData.glb.B, head = B && B.head, top = model.userData.headTopBone; if (!head || !top) return;
   head.updateMatrixWorld(true); head.getWorldPosition(_lh.a); top.getWorldPosition(_lh.b); const up = _lh.up.subVectors(_lh.b, _lh.a); if (up.lengthSq() < 1e-10) return; up.normalize();
   _lh.rt.setFromMatrixColumn(model.matrixWorld, 2).setY(0); if (_lh.rt.lengthSq() < 1e-8) return; _lh.rt.normalize();
-  const f = up.dot(_lh.rt), a = Math.atan2(f, up.y), lim = deg * Math.PI / 180; if (a <= lim * .6) return; const to = lim * .6 + lim * .4 * (1 - Math.exp(-(a - lim * .6) / (lim * .8)));
+  const f = up.dot(_lh.rt), a = Math.atan2(f, up.y), lim = deg * Math.PI / 180; const low = (CHIN_DOWN[id] || 0) * Math.PI / 180, far = lim * .6; if (a <= far && !(low && a < low)) return;
+  const to = a < low ? low + (a - low) * .15 : far + lim * .4 * (1 - Math.exp(-(a - far) / (lim * .8)));
   _lh.b.set(0, 1, 0).cross(_lh.rt).normalize(); _lh.q.setFromAxisAngle(_lh.b, to - a); head.getWorldQuaternion(_lh.hq); head.parent.getWorldQuaternion(_lh.pq);
   head.quaternion.copy(_lh.pq.invert().multiply(_lh.q.multiply(_lh.hq))); head.updateMatrixWorld(true);
 }
