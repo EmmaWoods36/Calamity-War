@@ -5,7 +5,7 @@
 // left out. That copy is shown only while a piece is away; the pieces are then moved and turned in world space after the pose is done.
 import * as THREE from 'three';
 
-export const PIECES_FOR = new Set(['tenganisha']);
+export const PIECES_FOR = new Set(['tenganisha', 'handler']);
 const SEG = n => {
   n = n.replace(/^mixamorig[:_]?/i, '');
   if (/^(neck|head)/i.test(n) || /hair|eye|jaw|tongue|teeth/i.test(n)) return 'head';

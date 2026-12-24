@@ -503,7 +503,7 @@ Date: 2026-12-08
 
 ## v1.44.1 - Tenganisha's eyes
 - Tenganisha has real eyes: amber irises, clear whites and a heavy dark lid, from Aaron's manga (chapter 13). They were grey smudges. They have their own sharp patch of texture (tools/mesh3d/paint_eyes.py).
-- Story mode's Tenganisha (called 'handler' there) now loads the same 3D model as everywhere else.
+- Story mode's Tenganisha (called 'handler' there) now loads the same 3D model as everywhere else, and comes apart like he should.
 
 ## v1.44.0 - Transformations are a whole sequence, and Aaron's 16 new songs
 - **Transformations, shot from the manga** (all 11 forms): the first one in a match plays Aaron's own pages panel by panel (engine3d/tfboards.js): his shots, in his order. Pictures only: no words on screen. Sources: the six transformation pages, and chapters 14 (Roger), 15 (Tenganisha), 17 (Semuda), 19 (Dammo) and 21 (Mammon). About 7 to 9 seconds; tap or J / K to skip; later ones in the same match take under 3.
