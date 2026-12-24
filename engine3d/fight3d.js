@@ -434,7 +434,7 @@ function start(cfg) {
 
   // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
   const ready0 = { v: false };
-  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id, { crowd: cfg.crowd !== false });
+  const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id, { crowd: cfg.crowd !== false, quality: cfg.quality });
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(linksFor(cfg.stage?.id, cfg) || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
@@ -566,19 +566,19 @@ const STAGE_LINKS = {
   experimentLab: { side: 'ruinedLab' }, ruinedLab: { side: 'experimentLab' },
   academy: { side: 'terraPlaza', below: 'terraPlaza' }, terraPlaza: { side: 'academy' },
   village: { side: 'forest' }, dojo: { side: 'village' }, airship: { below: 'southernRidge' }, finalArena: { side: 'terraPlaza' },
-  umoyaRoad: { side: 'forest' }, prisonerWing: { side: 'hall' }, hallCollapse: { side: 'courtyard' }, ariesCity: { side: 'courtyard' }, hathorGrounds: { side: 'academy' }   // v1.28.4
+  umoyaRoad: { side: 'forest' }, prisonerWing: { side: 'hall' }, hallCollapse: { side: 'courtyard' }, fortressRoof: { side: 'courtyard' }, ariesCity: { side: 'courtyard' }, hathorGrounds: { side: 'academy' }   // v1.28.4
 };
 // v1.28.4 (Amber, trying one stage break before more art): in Versus, the floor of Dammo's fortress gives way into the
 // Fortress Prisoner Wing below - a big hit or a throw slam cracks it, both fighters drop, the round carries on with the
 // same health and timer. Not manga canon (the wing being directly below is a pitch), so Story keeps the old links.
-const STAGE_LINKS_VERSUS = { hall: { below: 'prisonerWing' }, hallCollapse: { below: 'prisonerWing' } };
+const STAGE_LINKS_VERSUS = { hall: { below: 'prisonerWing' }, hallCollapse: { below: 'prisonerWing' }, fortressRoof: { below: 'hall' } };
 function linksFor(id, cfg) { const base = STAGE_LINKS[id], vs = cfg && !cfg.story ? STAGE_LINKS_VERSUS[id] : null; return vs ? Object.assign({}, base, vs) : base; }
 const STAGE_FILES = { forest: 'bg_forest.jpg', moonlitRuins: 'bg_moonlit_ruins.jpg', stoneRuins: 'bg_mystical_forest_ruins.jpg', redForest: 'bg_red_forest.jpg',
   southernRidge: 'bg_southern_ridge.jpg', hall: 'bg_fortress_hall.jpg', courtyard: 'bg_fortress_courtyard.jpg', stoneCorridor: 'bg_stone_corridor.jpg',
   experimentLab: 'bg_experiment_lab.jpg', ruinedLab: 'bg_ruined_lab.jpg', academy: 'bg_kemt_academy.jpg', terraPlaza: 'bg_terra_registration_plaza.jpg',
   village: 'bg_mountain_village.jpg', dojo: 'bg_dojo_ruins.jpg', airship: 'bg_airship_deck.jpg', darkEsplanade: 'bg_dark_esplanade.jpg', finalArena: 'bg_tournament_arena.jpg',
   badgeTrials: 'bg_terra_registration_plaza.jpg', umoyaRoad: 'bg_umoya_road_forest.webp', prisonerWing: 'bg_fortress_prisoner_wing.webp',
-  hallCollapse: 'bg_fortress_hall_collapse.webp', ariesCity: 'bg_aries_city_aftermath.webp', hathorGrounds: 'bg_hathor_training_grounds.webp' };
+  hallCollapse: 'bg_fortress_hall_collapse.webp', fortressRoof: 'bg_fortress_roof.webp', ariesCity: 'bg_aries_city_aftermath.webp', hathorGrounds: 'bg_hathor_training_grounds.webp' };
 function stageInfo(cfg, id) {
   const g = cfg.stageInfo && cfg.stageInfo(id);
   return { url: (g && g.url) || `${cfg.base || '../'}assets/${STAGE_FILES[id] || 'bg_forest.jpg'}`, name: (g && g.name) || id.replace(/([A-Z])/g, ' $1').toUpperCase() };
@@ -696,7 +696,7 @@ function updateStageBreak(dt) {
     // v1.04: hold the cover (and the fight) until the destination is built, then reveal it; stage name updates with it
     c.stageReady = false; c.holdSim = true; c.holdSince = performance.now();
     const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && !fade.classList.contains('js')) fade.classList.add('hold');   // (v1.17 js flash holds itself)
-    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo, { crowd: c.cfg.crowd !== false });
+    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo, { crowd: c.cfg.crowd !== false, quality: c.cfg.quality });
     c.stageId = c.breakTo;
     // v1.17 (Shun: update HUD and scenery together): the new name goes up on the frame the new arena is revealed
     c.pendingStage = info.name;

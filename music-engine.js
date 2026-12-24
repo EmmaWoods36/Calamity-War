@@ -561,7 +561,7 @@ window.CalamityMusicEngine = (function () {
   function getThemeForStage(stageId) {
     if (stageId === 'badgeTrials') return 'terraPlaza';   // the tournament ring plays the tournament city's theme
     if (stageId === 'finalArena') return 'terraPlaza';   // Badge Trials final arena: same tournament theme
-    const alias = { umoyaRoad: 'forest', prisonerWing: 'hall', hallCollapse: 'hall', ariesCity: 'courtyard', hathorGrounds: 'academy' }[stageId];   // v1.28.4 manga stages share their area's theme
+    const alias = { umoyaRoad: 'forest', prisonerWing: 'hall', hallCollapse: 'hall', fortressRoof: 'hall', ariesCity: 'courtyard', hathorGrounds: 'academy' }[stageId];   // v1.28.4 manga stages share their area's theme
     if (alias && THEMES[alias]) return alias;
     return THEMES[stageId] ? stageId : 'forest';
   }

@@ -501,6 +501,20 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.0 — Best of three in Story, a meaner Dammo, the ambush
+
+- Story fights are best 2 out of 3 (Aaron). The Mission 00 lesson stays one round.
+- New story fight in Mission 17 (Aaron): Nico and Michelle against three ambushers, right before Nico vs Diastre. Older saves keep their place.
+- Dammo is harder (Aaron). Mission 10: health x2.1 (was 1.6), damage x1.5 (was 1.25), and he fights two difficulty levels up, attacking and blocking more. Mission 09: health x1.25, damage x1.15, one level up.
+- Faces: a full set of redrawn faces was tried and taken back out (Amber, Dec 24 2026). Every character model is exactly the one from v1.44.3.
+
+## v1.45.0 — The fortress roof, and faces you can see
+
+- New stage: Fortress Roof. Built from Aaron's Dammo scenes (tools/roof_plate.py): wet stone, battlements, purple torches, rain, and purple lightning behind the castle. In Versus, and in the story for Mission 10. A big slam can drop the fight into the Purple Torch Hall; going over the wall lands in the courtyard. Lightning is off for anyone whose device asks for less motion.
+- The Fall of the Fortress now plays Aaron's Indestructible Evil, continuing from where Dammo Transforms leaves off.
+- Akira, Awar, Seccla, Pierre and Esther hold their heads up in their fighting stances (Yuta and Adrian a little). They stared at the floor, so hair hid their faces.
+- Esther: the blue placeholder guitar that went through her face is gone. In Aaron's art her hands are empty.
+
 ## v1.44.3 — Shinichi's face, Tenganisha's long hair, the fall of the fortress
 
 - Shinichi: a new smooth face behind his bangs, close to Aaron's drawing. Healthy skin, brown eyes, straight mouth, shorter nose, chin level.

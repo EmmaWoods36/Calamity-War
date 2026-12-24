@@ -680,7 +680,8 @@ export class AnimGraph {
 }
 // v1.44.2 (Amber: "touch up Shinichi's face"): his stance took his chin to his chest (59 degrees), so his bangs hid the whole face. The nod
 // (degrees from upright) eases into this limit; hit reactions are skipped like above
-const CHIN_UP = { shinichi: 5 };
+// v1.45.0 (Amber: "check other faces"): these stared at the floor too, so their hair covered their faces
+const CHIN_UP = { shinichi: 5, akira: 6, awar_aries: 6, seccla_aries: 3, pierre: 6, esther: 10, yuta: 14, adrian: 16 };
 function chinUp(model, deg) {
   const B = model.userData.glb && model.userData.glb.B, head = B && B.head, top = model.userData.headTopBone; if (!head || !top) return;
   head.updateMatrixWorld(true); head.getWorldPosition(_lh.a); top.getWorldPosition(_lh.b); const up = _lh.up.subVectors(_lh.b, _lh.a); if (up.lengthSq() < 1e-10) return; up.normalize();

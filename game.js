@@ -57,6 +57,7 @@
     ariesCity: './assets/bg_aries_city_aftermath.webp',
     umoyaRoad: './assets/bg_umoya_road_forest.webp',
     hallCollapse: './assets/bg_fortress_hall_collapse.webp',
+    fortressRoof: './assets/bg_fortress_roof.webp',   // v1.45.0 from Aaron's Dammo scenes
     umoyaVillage: './assets/bg_umoya_village.webp',
     throneRoom: './assets/bg_aries_throne_room.webp',
     hovercraftCabin: './assets/bg_hovercraft_cabin.webp',
@@ -1387,6 +1388,7 @@
     { id: 'umoyaRoad', name: 'Umoya Road', tag: 'Recommendation Mission', desc: 'The daylight forest road where Rai and Nico first clash.' },
     { id: 'prisonerWing', name: 'Fortress Prisoner Wing', tag: 'Dammo’s Fortress', desc: 'Chandelier-lit hall of Dammo’s fortress where Nico faces Roger.' },
     { id: 'hallCollapse', name: 'Fortress Hall Collapse', tag: 'Dammo’s Fortress', desc: 'Purple Torch Hall breaking apart around the transformed Dammo.' },
+    { id: 'fortressRoof', name: 'Fortress Roof', tag: 'Dammo’s Fortress', desc: 'Rain, purple torches and lightning on top of Dammo’s fortress, where Rai fights him.' },
     { id: 'ariesCity', name: 'Aries City Aftermath', tag: 'Aries Kingdom', desc: 'A night street in the Aries Kingdom, still smoking from the collapse.' },
     { id: 'hathorGrounds', name: 'Hathor Training Grounds', tag: '105 Days', desc: 'The mountain training yard where Raijin, Mahje and Shanti push the boys.' }
   ];
@@ -1553,9 +1555,9 @@
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'shanti', enemy: 'semuda', title: 'Durga’s Breath', chapter: 'MISSION 08', intro: 'Meteor Shower. Charm Nebula. Semuda shakes the whole building. Protect the boy behind you and answer with Durga’s Breath.' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'Semuda’s Truth', mood: 'cool', text: 'Semuda thought Shanti was only blocking. She was gathering herself to unleash the same attack again. The glass breaks, and the man inside thanks her.', line: 'Shanti: “Now let’s find Rai and this Dammo guy. I bet he’s the one who runs this place.”' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'evil', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
-    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
-    { type: 'scene', bg: 'hallCollapse', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
-    { type: 'fight', stage: 'hallCollapse', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 1.6, dmg: 1.25, aiUp: 1 }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', boss: { hp: 1.25, dmg: 1.15, aiUp: 1 }, title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
+    { type: 'scene', bg: 'fortressRoof', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
+    { type: 'fight', stage: 'fortressRoof', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 2.1, dmg: 1.5, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: ['rai_vs_dammo_2', 'rai_vs_dammo_3'], text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
@@ -1589,7 +1591,10 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'memory', flash: true, text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre Valedore. Nico moves like lightning and drops fourteen of them before they can react.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
+    // v1.46 (Aaron: "Nico and Michelle vs 3 ambushes before Nico vs Diastre")
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Outnumbered', mood: 'ominous', v: 25, text: 'Elsewhere in the labyrinth, Nico and Michelle are surrounded by fifteen enemies.' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', team1: ['nico', 'michelle'], team2: ['ambusher', 'ambusher', 'ambusher'], v: 25, title: 'Nico and Michelle vs the Ambushers', chapter: 'MISSION 17', intro: 'Fifteen against two. Clear the way: switch between Nico and Michelle and take them down.' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico moves like lightning. Fourteen of them are down before they can react. Only Diastre Valedore is left.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', boss: { hp: 1.15, dmg: 1.05, aiUp: 1 }, title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
     // v1.33.4 (Aaron: "Rai fights Diego twice before he fights Diastre")
@@ -1670,7 +1675,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.24', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.25', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1686,7 +1691,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.24',   // 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.25',   // 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1720,9 +1725,9 @@
     const pre24 = story.filter(it => !(it.v >= 24)), up24 = i => { const it = pre24[i]; return it ? story.indexOf(it) : story.length - 1; };   // v1.33.4 new training-arc and Diego fights move older saves along
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
-    const V24 = data.version === '0.24';
-    if (V24) at = Math.max(0, Number(data.storyIndex) || 0);
-    state.lastStoryIndex = V24 ? Math.max(0, Number(data.lastStoryIndex ?? data.storyIndex) || 0) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
+    const V24 = data.version === '0.24' || data.version === '0.25', pre25 = story.filter(it => !(it.v >= 25)), up25 = i => { i = Math.max(0, Number(i) || 0); if (data.version !== '0.24') return i; const it = pre25[i]; return it ? story.indexOf(it) : story.length - 1; };   // v1.46 the ambush in Mission 17 moves 0.24 saves along
+    if (V24) at = up25(data.storyIndex);
+    state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
     openStory(at);
   }
@@ -1788,7 +1793,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.44.3';
+  const CW_BUILD = 'v1.46.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -5500,7 +5505,8 @@
       ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the whole match there and in story ring fights
       tutorial: !!(o.isStory && o.item && o.item.tutorial),   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
       roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
-      bestOf3: !o.isStory, rounds: state.settings.roundsTotal || 3, story: !!o.isStory,   // story: no plot-armor auto transform
+      bestOf3: !(o.isStory && o.item && o.item.tutorial), rounds: o.isStory ? 3 : state.settings.roundsTotal || 3,   // v1.46 Aaron: "story mode battles should be best 2 out of 3" (the lesson stays one round)
+      story: !!o.isStory,   // story: no plot-armor auto transform
       stats: id => characters[id] || {},
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
