@@ -6,6 +6,7 @@ const F = {
   block: ['guard_block', 3, .8], steel: ['guard_steel', 3, .75], swing: ['swing', 3, .8], swingHeavy: ['swing_heavy', 3, .9], swingBlade: ['swing_blade', 3, .8],
   jump: ['jump', 1, .8], land: ['land', 3, .8], dash: ['dash', 1, .9], whoosh: ['stage_select_whoosh', 1, .9],
   charge: ['special_charge', 1, .7], release: ['special_release', 3, .8], boom: ['blast_big', 2, 1], beam: ['beam', 1, .85], transform: ['transform', 1, .95],
+  heart: ['tf_heart', 1, 1], rumble: ['tf_rumble', 1, .8], tfBlast: ['tf_blast', 1, 1],   // v1.44 transformations
   pew: ['laser', 3, .8], pewBig: ['laser_heavy', 2, 1],   // v1.41 Awar's laser pistol (tools/audio/build_laser.py)
   ko: ['ko_impact', 1, 1], round: ['round_start', 1, .9], fight: ['fight_start', 1, 1], victory: ['victory_stinger', 1, .9],
   breakWood: ['break_wood', 1, .85], breakStone: ['break_stone', 1, .85], breakLeaves: ['break_leaves', 1, .7]

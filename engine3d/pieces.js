@@ -91,6 +91,12 @@ export function piecesFor(G, f, o, mv, time, fin = false) {
     else { W.upper = { off: new THREE.Vector3(0, .38 * e, 0).addScaledVector(fw, -.12 * e), spin: twitch(36, time, .4 * e) }; W.uaL = { off: sd.clone().multiplyScalar(-.22 * e), spin: twitch(37, time, .5 * e) }; W.uaR = { off: sd.clone().multiplyScalar(.22 * e), spin: twitch(38, time, .5 * e) }; }
     return W;
   }
+  if (f._tfApart > .01) {   // v1.44 the transformation: he drifts to pieces, hangs there, and slams back together changed
+    const e = f._tfApart, W = {}, H = f.H || 1.75, h = new THREE.Vector3(), c = new THREE.Vector3(f.x, (f.y || 0) + H * .55, f.z);
+    ALL.forEach((k, i) => { if (!pieceWorld(G, k, h)) return; const o2 = h.clone().sub(c); o2.y *= .8; if (o2.lengthSq() < 1e-4) o2.set(0, 1, 0); o2.normalize(); const a = Math.sin(time * 1.4 + i) * .3; o2.applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
+      W[k] = { off: o2.multiplyScalar((.32 + .3 * rnd(i, 8)) * e).add(new THREE.Vector3(0, .22 * e, 0)), spin: twitch(i, time, .9 * e) }; });
+    return W;
+  }
   if (!mv || !name || !(st === 'attack' || st === 'rushing' || st === 'counter' || st === 'parry')) return null;
   const fs = f.fs || [mv.s, mv.a, mv.r], mf = f.mf || 0, W = {}, H = f.H || 1.75;
   const dx = o ? o.x - f.x : Math.sin(f.yaw), dz = o ? o.z - f.z : Math.cos(f.yaw), L = Math.hypot(dx, dz) || 1, fwd = new THREE.Vector3(dx / L, 0, dz / L), side = new THREE.Vector3(fwd.z, 0, -fwd.x);

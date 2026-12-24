@@ -32,9 +32,9 @@ export class SpikeRig {
   drop(x, z) { this.rain.push({ x, z, t: 0 }); }   // the sim says the spikes land now
   update(f, chest, foe, traps, dt) {
     this.t += dt; this.cone.count = this.seg.count = 0;
-    const t = this.t, H = f.H || 1.9, mv = f.move && f.moves[f.move], at = (f.state === 'attack' && mv && mv.spikes) ? mv : null, rush = f.state === 'rushing' && mv && mv.spikes, over = (f.buffs || []).some(b => b.id === 'transform'), alive = f.hp > 0 && f.state !== 'out' && f.state !== 'ko';
+    const t = this.t, H = f.H || 1.9, mv = f.move && f.moves[f.move], at = (f.state === 'attack' && mv && mv.spikes) ? mv : null, rush = f.state === 'rushing' && mv && mv.spikes, over = f._tfSpike > .02 || (f.buffs || []).some(b => b.id === 'transform'), alive = f.hp > 0 && f.state !== 'out' && f.state !== 'ko';
     // Amber: not always out. They come out for a spike move or while he charges Kani, in every form
-    const want = alive && (at || rush || f.state === 'charge' || f.charging) ? 1 : 0; this.w += (want - this.w) * Math.min(1, dt * (want ? 16 : 11)); const w = this.w;
+    const want = alive && (f._tfSpike > .02 || at || rush || f.state === 'charge' || f.charging) ? 1 : 0; this.w += (want - this.w) * Math.min(1, dt * (want ? 16 : 11)); const w = this.w;
     const fs = at ? f.fs || [mv.s, mv.a, mv.r] : [1, 1, 1], mf = f.mf || 0;
     // out in about three frames around the hit, held while it is live, then drawn back in
     const k = at ? (mf < fs[0] - 2 ? .1 * clamp(mf / Math.max(1, fs[0] - 2)) : mf <= fs[0] + fs[1] + 3 ? .1 + .9 * ease((mf - fs[0] + 2) / 3) : 1 - ease((mf - fs[0] - fs[1] - 3) / Math.max(5, fs[2] * .55))) : 0;

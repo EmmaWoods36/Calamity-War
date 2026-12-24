@@ -169,3 +169,11 @@ body.cw-touch-on .cw3d-bottom .cw3d-ki .num { width: 24px; height: 24px; font-si
 .cw-bm-friend:hover, .cw-bm-friend:focus-visible { background: linear-gradient(180deg, #1c5a9e, #0c2448); outline: none; border-color: #9fd4ff; }
 @media (max-width: 820px) and (max-aspect-ratio: 4/5) { .cw-bm-friend { display: block; width: 100%; min-height: 48px; margin: 0 0 9px; padding: 0 8px; } }
 @media (max-height: 480px) and (min-aspect-ratio: 5/4) { .cw-bm-friend { grid-column: 1 / -1; min-height: 34px; margin: 0; font-size: 13px; } }
+/* v1.44 side step: two buttons over the stick, out of the thumb's way */
+.cw-touch.fight .cw-steps { position: absolute; left: max(24px, env(safe-area-inset-left)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 126px); display: flex; gap: 8px; pointer-events: auto; }
+.cw-touch.fight .cw-steps span { position: absolute; left: 0; right: 0; top: -14px; text-align: center; font: 700 9px system-ui, sans-serif; letter-spacing: .08em; color: #f2d48a; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.cw-touch.fight .cw-steps .cw-tbtn { width: 46px; height: 46px; border-radius: 12px; border-color: #f2d48a; background: rgba(10, 8, 14, .4); } .cw-touch.fight .cw-steps .cw-tbtn b { display: block; font-size: 16px; line-height: 1; }
+.cw-touch.fight .cw-steps .cw-tbtn.on { background: rgba(200, 40, 40, .75); }
+@media (orientation: portrait) { .cw-touch.fight .cw-steps { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 150px); } }
+/* v1.44 the last row of cards scrolls clear of the Continue button */
+@media (max-width: 820px) and (max-aspect-ratio: 4/5), (max-height: 480px) and (min-aspect-ratio: 5/4) { html body #battleCharacterScreen #battleRosterGrid { padding-bottom: 64px !important; } }

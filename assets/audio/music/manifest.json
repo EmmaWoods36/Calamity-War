@@ -37,6 +37,61 @@
       "title": "Storm",
       "credit": "",
       "file": "fight_storm.m4a"
+    },
+    {
+      "title": "AmPm Inferno",
+      "credit": "prod. by AmPm",
+      "file": "fight_ampm_inferno.mp3"
+    },
+    {
+      "title": "-3",
+      "credit": "",
+      "file": "fight_minus_3.mp3"
+    },
+    {
+      "title": "TDFW",
+      "credit": "prod. by AmPm",
+      "file": "fight_tdfw.mp3"
+    },
+    {
+      "title": "AmPm Trap...almost",
+      "credit": "",
+      "file": "fight_ampm_trap_almost.mp3"
+    },
+    {
+      "title": "Vibes",
+      "credit": "prod. by AmPm",
+      "file": "fight_vibes.mp3"
+    },
+    {
+      "title": "Diamonds",
+      "credit": "",
+      "file": "fight_diamonds.mp3"
+    },
+    {
+      "title": "Not a Drill",
+      "credit": "",
+      "file": "fight_not_a_drill.mp3"
+    },
+    {
+      "title": "Neck Tie Ball",
+      "credit": "",
+      "file": "fight_neck_tie_ball.mp3"
+    },
+    {
+      "title": "Somethinn",
+      "credit": "",
+      "file": "fight_somethinn.mp3"
+    },
+    {
+      "title": "Acoustic",
+      "credit": "prod. by AmPm",
+      "file": "fight_acoustic.mp3"
+    },
+    {
+      "title": "Guitar Instrumental",
+      "credit": "",
+      "file": "fight_guitar_instrumental.mp3"
     }
   ],
   "story": {
@@ -65,8 +120,37 @@
       "title": "Climbing",
       "credit": "Prod. AmPm",
       "file": "story_inspirational_climbing.m4a"
+    },
+    "evil": {
+      "title": "Indestructible Evil",
+      "file": "story_evil_indestructible_evil.mp3"
+    },
+    "memory": {
+      "title": "Sad Memory (titi)",
+      "file": "story_memory_sad_memory.mp3"
     }
   },
   "_fightAlsoFor": "Aaron 2026-12-12: the fight music also plays in Calamity Sports (basketball, tennis, soccer) - one track picked per match.",
-  "sports": "fight"
+  "sports": "fight",
+  "battleMenu": [
+    {
+      "title": "wake up",
+      "credit": "prod. by AmPm",
+      "file": "battle_menu_wake_up.mp3"
+    }
+  ],
+  "danceSelect": [
+    {
+      "title": "yea",
+      "credit": "",
+      "file": "dance_select_yea.mp3"
+    }
+  ],
+  "sportsMenu": [
+    {
+      "title": "fresh flight",
+      "credit": "",
+      "file": "sports_menu_fresh_flight.mp3"
+    }
+  ]
 }

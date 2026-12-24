@@ -29,7 +29,7 @@ class Particles {
     const mat = new THREE.ShaderMaterial({
       uniforms: { scale: { value: 600 } },
       vertexShader: `attribute float psize; attribute float palpha; attribute float pkind; attribute vec3 color; varying vec3 vC; varying float vA; varying float vK; uniform float scale;
-        void main(){ vC=color; vA=palpha; vK=pkind; vec4 mv = modelViewMatrix*vec4(position,1.0); gl_PointSize = psize*scale/-mv.z; gl_Position = projectionMatrix*mv; }`,
+        void main(){ vC=color; vA=palpha; vK=pkind; vec4 mv = modelViewMatrix*vec4(position,1.0); vA *= smoothstep(.25, 1.1, -mv.z); gl_PointSize = psize*scale/-mv.z; gl_Position = projectionMatrix*mv; }`,
       fragmentShader: additive
         ? `varying vec3 vC; varying float vA; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard; float f = smoothstep(.5,0.,r); gl_FragColor=vec4(vC*(f*f*1.6+f*.4), vA*f); }`
         : `varying vec3 vC; varying float vA; varying float vK; void main(){ vec2 d=gl_PointCoord-.5; float r=length(d); if(r>.5) discard;

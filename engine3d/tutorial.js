@@ -51,7 +51,9 @@ export function createTutorial(ctx) {
     if (brain) brain.mode = L.enemy || 'idle';
     if (L.final) setTimeout(() => { if (n === LESSONS.length - 1) el.style.opacity = '0'; }, 3500);
   }
-  function hint() { const L = LESSONS[n]; $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
+  // v1.44 on a phone the hint names the button on the screen, not a keyboard key
+  const TOUCH = { move: 'STICK left / right', jump: 'STICK up', duck: 'STICK down', side: 'SIDE STEP ▲ / ▼', light: 'PUNCH', heavy: 'KICK', guard: 'GUARD', throw: 'THROW', charge: 'CHARGE (hold)', special: 'KANI' };
+  function hint() { const L = LESSONS[n]; if (L.keys && document.body.classList.contains('cw-touch-on')) { $('.b').innerHTML = `<kbd>${TOUCH[L.id] || ''}</kbd>`; return; } $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
   function progress() {
     const L = LESSONS[n];
     if (L.hold) return held / L.hold;

@@ -540,6 +540,8 @@
 
   // Real audio file wiring. These WAVs live in assets/audio/.
   // The game still has procedural fallbacks, but these are the actual file-based SFX/music hooks.
+  // Aaron's fight music: every fight draws one at random, or the player picks one in Settings (v1.44, Aaron: "more to choose from")
+  const FIGHT_SONGS = [['fight_whooohoowhooooh.mp3', 'Whooohoowhooooh'], ['fight_hit.mp3', 'HIT'], ['fight_misunderstood.mp3', 'Misunderstood'], ['fight_hood_rat_bass.mp3', 'Hood Rat Bass'], ['fight_tell_kinn.m4a', 'Tell Kinn'], ['fight_storm.mp3', 'Storm'], ['fight_ampm_inferno.mp3', 'AmPm Inferno'], ['fight_minus_3.mp3', '-3'], ['fight_tdfw.mp3', 'TDFW'], ['fight_ampm_trap_almost.mp3', 'AmPm Trap...almost'], ['fight_vibes.mp3', 'Vibes'], ['fight_diamonds.mp3', 'Diamonds'], ['fight_not_a_drill.mp3', 'Not a Drill'], ['fight_neck_tie_ball.mp3', 'Neck Tie Ball'], ['fight_somethinn.mp3', 'Somethinn'], ['fight_acoustic.mp3', 'Acoustic'], ['fight_guitar_instrumental.mp3', 'Guitar Instrumental']];
   const audioSources = {
     music: {
       // v1.27.3 (Aaron): his own music only - every AI / synth placeholder is gone. Menus: "where do we go" (prod. by
@@ -551,8 +553,10 @@
       story_touching: './assets/audio/music/story_touching_the_spot.m4a', story_inspirational: './assets/audio/music/story_inspirational_climbing.m4a',
       // Aaron's fight music - one picked at random for every fight and every Calamity Sports match.
       // v1.27.12 Aaron: fight music must sound phenomenal - these are his original files, copied bit for bit (no re-encode)
-      battle: ['./assets/audio/music/fight_whooohoowhooooh.mp3', './assets/audio/music/fight_hit.mp3', './assets/audio/music/fight_misunderstood.mp3',
-        './assets/audio/music/fight_hood_rat_bass.mp3', './assets/audio/music/fight_tell_kinn.m4a', './assets/audio/music/fight_storm.mp3']
+      battle: FIGHT_SONGS.map(([f]) => './assets/audio/music/' + f),   // Aaron, Dec 23 2026
+      sportsMenu: './assets/audio/music/sports_menu_fresh_flight.mp3',   // "fresh flight" on the Calamity Sports selection screen (Aaron)
+      battleMenu: './assets/audio/music/battle_menu_wake_up.mp3', danceSelect: './assets/audio/music/dance_select_yea.mp3',   // "wake up" on the Battle Mode menus, "yea" on the Dance Studio selection screens (Aaron)
+      story_evil: './assets/audio/music/story_evil_indestructible_evil.mp3', story_memory: './assets/audio/music/story_memory_sad_memory.mp3'
     },
     sfx: {
       menuCursor: './assets/audio/sfx/menu_cursor.wav',
@@ -646,6 +650,7 @@
     let src = audioSources.music[key];
     if (!src) return;
     if (Array.isArray(src)) {   // a pool: a different track than last time
+      const own = key === 'battle' && src.find(u => u.endsWith('/' + state.settings?.fightSong)); if (own) src = [own];
       const pool = src.length > 1 ? src.filter(x => x !== lastPoolPick[key]) : src;
       src = lastPoolPick[key] = pool[Math.floor(Math.random() * pool.length)];
     }
@@ -678,7 +683,7 @@
 
   function musicForScreen(name) {
     if (name === 'fight' || name === 'basketball') return 'battle';   // v1.27.4 fights, training and Calamity Sports all use Aaron's fight music
-    if (name === 'dance') return 'dance';                              // the Dance Studio plays its own song: menu music stops
+    if (name === 'dance') return state.dance ? 'dance' : 'danceSelect';                              // the Dance Studio plays its own song: menu music stops
     if (name === 'fight') {
       // Per-stage music: use the stage ID as the music key
       if (state.fightMode === 'training') return 'training';
@@ -687,9 +692,10 @@
       if (window.CalamityMusicEngine && window.CalamityMusicEngine.hasTheme(stageId)) return stageId;
       return 'forest'; // fallback
     }
-    if (name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'title';   // v1.28 character / stage select keep Aaron's menu song (the old select theme was AI music, removed)
+    if (name === 'pvp' || name === 'battleCharacters' || name === 'stageSelect' || name === 'ready') return 'battleMenu';   // v1.28 character / stage select keep Aaron's menu song (the old select theme was AI music, removed)
     // All menu screens get the title/adventure theme
-    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'calamitySports' || name === 'worldMap' || name === 'mission') return 'title';
+    if (name === 'main' || name === 'loadGame' || name === 'gallery' || name === 'extras' || name === 'stageGallery' || name === 'options' || name === 'storySetup' || name === 'worldMap' || name === 'mission') return 'title';
+    if (name === 'calamitySports') return 'sportsMenu';
     if (name === 'story') return 'story';   // v1.27.3 Aaron has story-scene music coming: silent until it lands, not the menu song
     return null;
   }
@@ -1546,14 +1552,14 @@
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'The Girl Who Doomed Us All', mood: 'ominous', text: 'Nico frees Shanti, and a prisoner named Kuromaku heals the wounded with her own Kekku. Then the woman behind the experiments arrives. Any man who falls under her gaze becomes a glass sculpture.', line: 'Semuda: “Nice to meet you, I’m Semuda.”  Shanti: “My master was one of the 13 Shujaa who fought in the Calamity War. Adrian the Swift.”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'shanti', enemy: 'semuda', title: 'Durga’s Breath', chapter: 'MISSION 08', intro: 'Meteor Shower. Charm Nebula. Semuda shakes the whole building. Protect the boy behind you and answer with Durga’s Breath.' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'Semuda’s Truth', mood: 'cool', text: 'Semuda thought Shanti was only blocking. She was gathering herself to unleash the same attack again. The glass breaks, and the man inside thanks her.', line: 'Shanti: “Now let’s find Rai and this Dammo guy. I bet he’s the one who runs this place.”' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'ominous', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'evil', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
-    { type: 'scene', bg: 'hallCollapse', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'ominous', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
+    { type: 'scene', bg: 'hallCollapse', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
     { type: 'fight', stage: 'hallCollapse', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 1.6, dmg: 1.25, aiUp: 1 }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: 'rai_vs_dammo_2', text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
-    { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'ominous', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
+    { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'evil', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
     { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1', chapter: 'ARC 1 CLEAR', title: 'Two Days Later', mood: 'touching', film: 'dark_impulse_dream', text: 'Rai wakes up two days later in Adrian’s hovercraft. Nico is still there; Rai’s mother treated his injuries. Everyone argues over whether it was a tower, a fortress or a castle, and Adrian punches Rai for saying he’s out of shape.', line: 'Rai: “Wait!!! Where are we even going?”  Adrian: “We’re going to Kemt.”' },
     // ------------------------------------------------------------ ARC 1.5: 105 DAYS IN HATHOR
     { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Going to See Gramps', mood: 'smooth', text: 'Badge or arrest: Nico can train for one on Adrian’s recommendation or be arrested for travelling without one. They will train under the man who trained Malachai and Adrian, with Mahje and Machai, for the next few months.', line: 'Rai: “We’re going to see Gramps?”  Adrian: “It’s going to be a long few months, boys. Tomorrow the real training begins.”' },
@@ -1580,7 +1586,7 @@
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Akila: “We’re flying!”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', team2: ['shinichi', 'yuta'], title: 'Rai vs Shinichi Ten’no', chapter: 'MISSION 15', intro: 'Shinichi Ten’no strikes; Yuta attacks from the side with both swords. The Ten’no grudge is older than Rai understands.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'ominous', flash: true, text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'memory', flash: true, text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico and Michelle are surrounded by fifteen enemies, including Diastre Valedore. Nico moves like lightning and drops fourteen of them before they can react.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
@@ -1593,11 +1599,11 @@
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego II', chapter: 'MISSION 18', intro: 'Round two with Diego. Then the forest goes quiet, and something bigger is coming.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Counterstrike', mood: 'ominous', text: 'Rai and Diego take on Diastre together. Diastre realises one of them can copy another person’s Kekku.', line: 'Rai: “My ability is Mimicry. I can copy any Kekku ability.”  Diastre: “Two rats that can wear another’s skin… this just got a hell of a lot more fun.”' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Counterstrike', chapter: 'MISSION 18', intro: 'Rai and Diego against the Fear Monger. Level 2 of Valore makes his enemies see their worst nightmares.' },
-    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Memory of Blood', mood: 'emotional', flash: true, text: 'The nightmare shows Diego his past. His own mother ran the Kekku experiments that turn humans into Kekkushin. Diego, six, born a Kekkushin hybrid, was the key; Mani, five, was drained of almost all his Kani.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
+    { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Memory of Blood', mood: 'memory', flash: true, text: 'The nightmare shows Diego his past. His own mother ran the Kekku experiments that turn humans into Kekkushin. Diego, six, born a Kekkushin hybrid, was the key; Mani, five, was drained of almost all his Kani.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
     { type: 'scene', bg: 'village', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Akila’s Village', mood: 'touching', text: 'Diego and Mani escaped together and found refuge in a village hidden in the mountains, where Akila’s Uncle Kael took them in. That is how they met Akila, a boy with no parents either.', line: 'Kael: “No one hunts children in my village. Not on my watch.”' },
-    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Clash of Wills', mood: 'ominous', text: 'The hallucinations bring out new forms. Rai becomes Dark Impulse. Diego becomes Dark Esplanade.', line: 'Diastre: “Rai Ten’no and Diego Fernandez! I guess the hallucinations brought you to these forms I see in front of me.”' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Clash of Wills', mood: 'evil', text: 'The hallucinations bring out new forms. Rai becomes Dark Impulse. Diego becomes Dark Esplanade.', line: 'Diastre: “Rai Ten’no and Diego Fernandez! I guess the hallucinations brought you to these forms I see in front of me.”' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego', 'diastre'], startStage: { rai: 1 }, boss: { hp: 1.45, dmg: 1.3, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
-    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Level 3', mood: 'ominous', text: 'Diastre walks away, still standing.', line: 'Diastre: “You’d have never lived past level 3. Have fun in your nightmares. I’ll see you all later.”' },
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Level 3', mood: 'evil', text: 'Diastre walks away, still standing.', line: 'Diastre: “You’d have never lived past level 3. Have fun in your nightmares. I’ll see you all later.”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'The Storm', mood: 'cool', text: 'Elsewhere in the labyrinth, three shots ring out. Awar Aries, the rejected prodigy, came to the trials to disrupt his father’s plans, and to kill Akira.', line: 'Akira: “Three shots. Nope.”  Akira: “Then I’ll cut you down.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'akira', enemy: 'awar_aries', title: 'The Storm', chapter: 'MISSION 20', intro: 'The White Storm against the rejected prodigy. Awar fights with darkness and guns; Akira doesn’t show emotions. He doesn’t need to.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Loyalty', mood: 'emotional', text: 'A path opens and Akira walks through it. Awar’s strategist finds him on the ground: the rebellion has suffered a defeat, but its king and strategist still march forward. Elsewhere, an armored giant called the Fortress removes examinee after examinee.', line: 'Akira: “See you at the next phase… if you can move in time.”  Strategist: “Your defeat changes nothing. You remain the leader of this rebellion.”' },
@@ -1782,7 +1788,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.43.0';
+  const CW_BUILD = 'v1.44.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2021,7 +2027,7 @@
       // whole scene is a memory. They live on the scene itself, so story saves keep pointing at the same missions
       if (it.film) beats.push({ ...head, kind: 'film', cast, film: it.film, text: '', first: false });
       if (it.text) beats.push({ ...head, kind: 'narr', cast, text: it.text, first: true, flash: !!it.flash });
-      (it.back || []).forEach((b, k) => beats.push({ ...head, bg: assets[b.bg] || head.bg, kind: 'narr', cast: sceneSides(b.cast || [], null), text: b.text, flash: true, flashOf: k === 0 ? it.backOf : '', first: false }));
+      (it.back || []).forEach((b, k) => beats.push({ ...head, bg: assets[b.bg] || head.bg, kind: 'narr', mood: 'memory', cast: sceneSides(b.cast || [], null), text: b.text, flash: true, flashOf: k === 0 ? it.backOf : '', first: false }));
       lines.forEach((l, k) => {
         if (l.system) beats.push({ ...head, kind: 'system', cast, text: l.system, first: !it.text && k === 0 });
         else beats.push({ ...head, kind: 'say', cast, speaker: sceneSpeakerId(l.who), who: l.who, text: l.say, first: !it.text && k === 0 });
@@ -2913,7 +2919,12 @@
     const team = getBattleTeam(side).slice();
     const slot = Math.max(0, Math.min(team.length - 1, state.battle.activeSlot || 0));
     // v1.27: one copy per team, except the Kekkushin (Aaron)
-    if (!MULTI_PICK.has(id) && team.some((t, i) => i !== slot && t === id)) { playSfx('menuError', .5); return; }
+    // v1.44 (Aaron: "Shanti is unclickable"): slots nobody has picked yet hold stand-ins (Rai, Nico, Shanti). Only a real pick blocks; a stand-in swaps out
+    if (!MULTI_PICK.has(id)) {
+      const at = team.findIndex((t, i) => i !== slot && t === id);
+      if (at >= 0 && needsLocks() && isSlotLocked(side, at)) { playSfx('menuError', .5); return; }
+      if (at >= 0) team[at] = team[slot] !== id && !team.some((t, i) => i !== slot && i !== at && t === team[slot]) ? team[slot] : randomTeam(1, team.concat(id))[0];
+    }
     team[slot] = id;
     setBattleTeam(side, team);
     if (side === 'p1') state.selected = id;
@@ -4307,19 +4318,20 @@
     dzStep(rh ? 0 : dz.dancer ? (dz.stage ? 2 : 1) : 0);
   }
   function startRhythm() {
+    stopMusic();
     document.getElementById('danceSetup').classList.add('hidden');
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
     import('./engine3d/dance/rhythm.js').then(m => {
       if (state.screen !== 'dance') return;
       m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i] })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
         clean: !!state.settings.danceClean, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
-        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); },
+        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); },
         onResult: r => { if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
       state.dance = m;
-    }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); window.CWEngine && window.CWEngine.trouble(); });
+    }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); updateMusicForScreen('dance'); window.CWEngine && window.CWEngine.trouble(); });
   }
   function startDance() {
-    dzPreviewStop(false);
+    dzPreviewStop(false); stopMusic();
     if (dz.mode === 'rhythm') { if (dz.p.slice(0, dz.n).every(Boolean) && dz.stage && dz.song) startRhythm(); return; }
     if (!dz.dancer || !dz.stage) return;
     document.getElementById('danceSetup').classList.add('hidden');
@@ -4327,9 +4339,9 @@
     import('./engine3d/dance/studio.js').then(m => {
       if (state.screen !== 'dance') return;
       m.start(root, { dancer: dz.dancer, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
-        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); } });
+        onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); } });
       state.dance = m;
-    }).catch(err => { console.error('[dance]', err); openDanceSetup(); window.CWEngine && window.CWEngine.trouble(); });
+    }).catch(err => { console.error('[dance]', err); openDanceSetup(); updateMusicForScreen('dance'); window.CWEngine && window.CWEngine.trouble(); });
   }
   document.getElementById('danceFreestyle')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'freestyle'; openDanceSetup(); });
   document.getElementById('danceRhythm')?.addEventListener('click', () => { playMenuTone('confirm'); dz.mode = 'rhythm'; openDanceSetup(); });
@@ -4469,6 +4481,12 @@
     if (volumeReadout) volumeReadout.textContent = `${e.target.value}%`;
     refreshAudioVolumes();
   });
+  const songSel = document.getElementById('fightSongSelect');
+  if (songSel) {   // v1.44 pick the fight music, and hear it while you choose
+    try { state.settings.fightSong = localStorage.getItem('cw.fightSong') || ''; } catch (e) {}
+    songSel.innerHTML = `<option value="">Shuffle all ${FIGHT_SONGS.length}</option>` + FIGHT_SONGS.map(([f, n]) => `<option value="${f}">${n}</option>`).join(''); songSel.value = state.settings.fightSong || '';
+    songSel.addEventListener('change', e => { state.settings.fightSong = e.target.value; try { localStorage.setItem('cw.fightSong', e.target.value); } catch (err) {} stopMusic(); if (e.target.value) startMusic('battle'); else updateMusicForScreen(state.screen); });
+  }
   const languageSelect = document.getElementById('languageSelect');
   if (languageSelect) {
     languageSelect.classList.add('language-select-control');

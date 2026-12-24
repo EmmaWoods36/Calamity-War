@@ -51,12 +51,15 @@
     const endStick = e => { if (e.pointerId !== sid) return; sid = null; setDir(0, 0); };
     stick.addEventListener('pointerup', endStick); stick.addEventListener('pointercancel', endStick);
     const pad = document.createElement('div'); pad.className = 'cw-btns'; root.appendChild(pad);
-    LAYOUTS[kind].forEach(([label, k, name]) => {
+    // v1.44 (Aaron: "unclear what the side step mechanic is for mobile"): phones had no side step at all. Two buttons over the stick: up = away from you, down = toward you
+    const steps = document.createElement('div'); steps.className = 'cw-steps'; if (kind === 'fight') { root.appendChild(steps); steps.innerHTML = '<span>SIDE STEP</span>'; }
+    (kind === 'fight' ? [['▲', 'x', 'step', steps], ['▼', 'z', 'step', steps]] : []).concat(LAYOUTS[kind]).forEach(([label, k, name, into]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'cw-tbtn k-' + (k === ' ' ? 'space' : k.toLowerCase()); b.innerHTML = `<b>${label}</b><small>${name}</small>`;
       const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} b.classList.add('on'); down(k); };
       const off = e => { b.classList.remove('on'); up(k); };
       b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
-      pad.appendChild(b);
+      if (into) { b.setAttribute('aria-label', k === 'x' ? 'Side step away' : 'Side step closer'); b.querySelector('small').remove(); }
+      (into || pad).appendChild(b);
     });
     const pause = document.createElement('button'); pause.type = 'button'; pause.className = 'cw-tpause'; pause.textContent = 'II'; pause.setAttribute('aria-label', 'Pause');
     pause.addEventListener('click', () => { key('keydown', 'Escape'); key('keyup', 'Escape'); }); root.appendChild(pause);

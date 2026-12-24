@@ -501,6 +501,16 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.44.0 - Transformations are a whole sequence, and Aaron's 16 new songs
+- **Transformations** (all 11 forms): the first one in a match is now an 8.5 second scene. Eyes, feet, the other fighter's reaction, the world going dark, the ground lifting, the build, one silent held breath in black and white, the blast, then the new form. Heartbeat, rumble and blast sounds are new. The health bars step aside. Tap or press J / K to skip; later ones in the same match are 3 seconds.
+- Each form has its own: Roger's spikes tear out, Tenganisha comes apart and snaps back, Dammo stands in a black pool with limbs climbing out, Malachai drains the colour and stops everything, Adrian's four elements circle in, Semuda's glass, Mammon's and Diego's boulders, Rai's and Diastre's embers.
+- Online matches keep the short version so both players stay in step.
+- **Battle Mode music**: 11 new songs (17 in all): AmPm Inferno, -3, TDFW, AmPm Trap...almost, Vibes, Diamonds, Not a Drill, Neck Tie Ball, Somethinn, Acoustic, Guitar Instrumental. Settings > Fight music picks one or shuffles them all.
+- **Menus**: wake up (Battle Mode menu), fresh flight (Calamity Sports selection), yea (Dance Studio selection).
+- **Phones**: side step buttons over the stick (up = away from you, down = closer). There was no side step on touch before. The tutorial names the on-screen buttons.
+- **Team picks**: a fighter standing in on an unpicked slot (often Shanti) could not be chosen. Now only real picks block.
+- **Story**: Indestructible Evil on the villain scenes and both Rai vs Dammo edits; titi (Sad Memory) on the flashbacks.
+
 ## v1.43.0 - Every step, dash and grab, and winners who put the sword away
 - Quick steps, charges, grabs, leaps, flying strikes and roars now use motion captures (Amber's Magic Locomotion, Great Sword, Creature and Free Test packs plus takes already in the game).
 - Sword winners (Adrian, Shinichi, Mani, Diego, Pierre, Rikku) sheathe the sword after the fight.

@@ -10,6 +10,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { SPIKES_FOR, SpikeRig } from './spikes.js';
+import { TfCine } from './tfcine.js';
 import { PIECES_FOR, applyPieces, piecesFor, pieceWorld, ALL as PIECE_KEYS } from './pieces.js';
 const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff'), TG_MIST = [new THREE.Color('#2b1150'), new THREE.Color('#170a2e'), new THREE.Color('#4a2390')];
 import { FightAudio } from './sfx.js';
@@ -753,7 +754,7 @@ function disposeScene(scene) {
 function stop() {
   running = false;
   if (!ctx) return;
-  cancelAnimationFrame(ctx.raf);
+  cancelAnimationFrame(ctx.raf); if (ctx.tfc) { ctx.tfc.end(); ctx.tfc = null; ctx.tfScene = null; ctx.root.classList.remove('cw3d-tfon'); }
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('keydown', onCtrlKey); document.removeEventListener('cwFightKeys', onKeysChanged); FK.closePanel(); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
   ctx.hud.destroy();
@@ -1904,10 +1905,11 @@ const TF_STYLE = {
   // the build, a halo and a pillar of rings on the reveal
   overflow1: { darken: .45, swirl: '#04122e', swirl2: '#3a8cff', oneEye: true, hands: '#7ac4ff', bolts: '#8ccaff', halo: '#5aa8ff', pillar: '#4a9cff' },
   darkImpulse: { darken: .8, swirl: '#120004', swirl2: '#ff1a2a', oneEye: true, hands: '#ff3a3a', bolts: '#ff2a2a', halo: '#ff2020', pillar: '#ff1a1a', steam: 2 },
-  darkEsplanade: { darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
+  darkEsplanade: { noEyes: true, darken: .55, swirl: '#24103e', swirl2: '#9a5aff', hands: '#b070ff', blades: '#c090ff' },
   liberation: { darken: 0, swirl: '#3a0004', swirl2: '#ff2a20', hands: '#ff3a20', halo: '#ff3020', flush: '#ff2a10' },
   pitchBlack: { darken: .85, swirl: '#030305', swirl2: '#40404a', noEyes: true },   // v1.28 (Amber): Malachai wears sunglasses - no glowing eyes
   dammoOverflow: { noEyes: true },   // Dammo too
+  tengOverflow: { noEyes: true }, chimeraForm: { noEyes: true },   // v1.44 their glints sat beside the eyes, not on them: the models' own eyes do it
   elementalBlack: { darken: .7, swirl: '#120a22', swirl2: '#7e43ff', hands: '#b46aff' }
 };
 const _tfBlack = new THREE.Color('#050307');
@@ -1921,10 +1923,11 @@ function startTfScene(e) {
   const c = ctx; if (!c || c.net || !e.id || c.cfg.tfAnim === false) return false;
   const f = c.sim.f(e.s), st = f.tfNext || {}, vis = st.visual || {};
   const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
-  const T = full ? { stir: 1.3, build: 1.7, reveal: 1.5 } : { stir: 0, build: .6, reveal: 1.1 };
+  const T = full ? { stir: 2.1, build: 3.7, hush: .55, reveal: 2.7 } : { stir: 0, build: 1.35, hush: .25, reveal: 1.4 };   // v1.44 (Amber: a whole sequence) the first time in a match; a short one after that
   c.tfScene = { st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
     eyes: (TF_STYLE[e.id] || {}).noEyes ? null : vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
-  c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 };
+  if (c.tfc) c.tfc.end(); c.tfc = new TfCine(c, c.tfScene);
+  c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 }; c.root.classList.add('cw3d-tfon');
   c.vignette = 1; c.audio.play('charge', 1, .45); c.hud.speed.classList.add('on');
   return true;
 }
@@ -1991,7 +1994,9 @@ function tfEyes(m, f, col, k) {
   hb.updateWorldMatrix(true, false); _tfM.multiplyMatrices(hb.matrixWorld, eye.toJoint);
   const L = _tfV.copy(eye.head).applyMatrix4(_tfM).distanceTo(_tfV2.copy(eye.top).applyMatrix4(_tfM));
   E.forEach((sp, i) => { const ki = i && ctx.tfScene && ctx.tfScene.st.oneEye ? Math.max(0, (k - .45) / .55) : k; sp.visible = ki > .02; sp.material.color.set(col); sp.material.opacity = Math.min(1, ki) * (.75 + Math.random() * .2);
-    sp.position.copy(i ? eye.l : eye.r).applyMatrix4(_tfM); sp.scale.setScalar(L * (.1 + ki * .07)); });
+    sp.position.copy(i ? eye.l : eye.r).applyMatrix4(_tfM); sp.scale.setScalar(L * (.1 + ki * .07));
+    // v1.44 seen from the side, the far eye is behind the nose: its glint goes out instead of floating off the face
+    if (ctx.tfc) { _tfV.copy(eye.l).sub(eye.r).transformDirection(_tfM); _tfV2.copy(ctx.camera.position).sub(sp.position).normalize(); const sd = _tfV.dot(_tfV2) * (i ? 1 : -1); sp.material.opacity *= 1 - Math.min(1, Math.max(0, (-sd - .3) / .2)); sp.visible = sp.visible && sp.material.opacity > .02; } });
 }
 function updateTfScene(dt) {
   const c = ctx, q = c.tfScene; if (!q) return;
@@ -2001,6 +2006,7 @@ function updateTfScene(dt) {
   // v1.28 hunch depth: settles into the power-up crouch through the stir, deepens and strains through the build; at the
   // burst it lets go and the reveal plays the new form's fighting stance (no arms in the air)
   q.pu = q.beat === 0 ? .7 * Math.min(1, q.t / Math.max(.2, q.T.stir * .6)) : q.beat === 1 ? (q.T.stir ? .7 : Math.min(.7, (q.t - q.T.stir) * 3)) + .3 * Math.min(1, (q.t - q.T.stir) / Math.max(.1, q.T.build)) : 0;
+  if (c.tfc) c.tfc.update(q, dt, f, (m && m.userData.glb && m.userData.glb.B) || {});
   // the surge: snaps in on the burst (.12 s), holds while the power rolls through, then lets go into the stance
   { const r = q.beat === 2 ? q.t - q.burst : -1, hold = q.T.reveal * .5;
     q.surge = r < 0 ? 0 : r < .12 ? r / .12 : r < hold ? 1 : Math.max(0, 1 - (r - hold) / (q.T.reveal * .34)); }
@@ -2009,8 +2015,9 @@ function updateTfScene(dt) {
   if (q.eyes && (q.beat < 2 || !(m.userData.glbForms && m.userData.glbForms[q.id]))) tfEyes(m, f, q.eyes, q.beat === 2 ? 1 : Math.min(1, q.t / Math.max(.3, q.T.stir * .7 || .3)));
   else if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
   if (q.beat === 0 && Math.random() < .3) { const a = Math.random() * 6.28; fx.add.spawn(_a.set(f.x + Math.cos(a) * .5, .05, f.z + Math.sin(a) * .5), _b.set(0, .6 + Math.random() * .6, 0), _tfC.set(q.aura), .06, .8, 0, .5); }
-  if (q.beat === 1 && !q.fired) {
-    const u = (q.t - q.T.stir) / Math.max(.1, q.T.build);
+  if (q.beat === 1 && !q.fired && q.hushed) c.camShake = 0;   // the held breath: nothing moves
+  else if (q.beat === 1 && !q.fired) {
+    const u = Math.min(1, (q.t - q.T.stir) / Math.max(.1, q.T.build - (q.T.hush || 0)));
     c.camShake = Math.max(c.camShake, .03 + u * .12); q.next -= dt;
     if (q.next <= 0) { q.next = .05 - u * .025;
       // the aura pulls in: motes start a body-length out and stream into the fighter, rising
@@ -2050,7 +2057,7 @@ function updateTfScene(dt) {
     }
   }
   if (q.t >= q.end) {   // done: the fight carries on from the frame it stopped on
-    tfUntint(q.base); c.tfScene = null; c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
+    tfUntint(q.base); c.tfScene = null; if (c.tfc) { c.tfc.end(); c.tfc = null; } c.root.classList.remove('cw3d-tfon'); c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
 
     c.camShot = { type: 'breakLand', t: 0, dur: .8 };
   }
@@ -2300,7 +2307,7 @@ function updateModels(dt) {
         if (form.field && Math.random() < .5) fx.embers(_c.set(f.x, 0, f.z), 1.6, form.field, 2, 1.5);
       }
       const auraCol = (form && form.aura) || f.aura;
-      if (f.ki >= 100 && ap === 0 && Math.random() < .25) fx.auraEmit(m.position, f.H, auraCol, .4);
+      if (f.ki >= 100 && ap === 0 && !ctx.tfScene && Math.random() < .25) fx.auraEmit(m.position, f.H, auraCol, .4);
       if (f.state === 'rushing' || (f.state === 'attack' && f.moves[f.move]?.cost)) ap = Math.max(ap, f.state === 'attack' && f.moves[f.move].fingertip ? .12 : .4);
       if (ctx.tfScene && ctx.tfScene.s === s) ap = 0;   // v1.20b the animated sequence draws its own aura (no shell, no white motes at close range)
       if (f.state === 'attack' && f.moves[f.move]?.buff === 'transform') ap = Math.min(ap, .28);   // v1.16 (Shun): the body changes inside a thin aura, not a solid shell
@@ -2439,7 +2446,9 @@ function updateCamera(dt) {
       const wide = _d.set(lx + px * wd, (shot.kind === 'below' ? 5 : 3.2) + Hm * .3, lz + pz * wd);
       target.lerp(wide, e); look.lerp(_e.set(lx, shot.kind === 'below' ? .3 : 1.1, lz), e); k = .22;
     } else if (shot.type === 'tfScene') {   // v1.20b face (stir), slow orbit at the chest (build), low full figure (reveal)
-      const q = ctx.tfScene, f = sim.f(shot.side); if (!q) { ctx.camShot = null; } else {
+      const q = ctx.tfScene, f = sim.f(shot.side); if (!q) { ctx.camShot = null; } else if (ctx.tfc) {
+        const hm = ctx.models[shot.side][sim.sides[shot.side].active]; k = ctx.tfc.shot(q, f, sim.f(1 - shot.side), (hm && hm.userData.glb && hm.userData.glb.B) || {}, target, look, (om => (om && om.userData.glb && om.userData.glb.B) || {})(ctx.models[1 - shot.side][sim.sides[1 - shot.side].active])); shot.t = 0; shot.dur = 99;
+      } else {
         const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw), beat = q.beat;
         const u = beat === 0 ? q.t / Math.max(.1, q.T.stir) : beat === 1 ? (q.t - q.T.stir) / Math.max(.1, q.T.build) : (q.t - q.burst) / Math.max(.1, q.T.reveal);
         const hm = ctx.models[shot.side][sim.sides[shot.side].active], hb = hm && hm.userData.glb && hm.userData.glb.B.head, hy = hb ? hb.getWorldPosition(_e).y : f.y + f.H * .9;
@@ -2536,6 +2545,7 @@ function render(dt) {
   { const gs = fx.glareScale ?? 1;
     bloom.strength = Math.min(.95, .62 + (sim.beams[0] || sim.beams[1] ? .33 : 0) + (sim.superFreeze > 0 ? .25 : 0)) * (.5 + .5 * gs);
     bloom.threshold = .82 + .2 * (1 - gs);
+    if (ctx.tfScene && ctx.tfScene.beat < 2) { bloom.strength = .34; bloom.threshold = 1; }   // v1.44 close-ups: a white coat must not glare over the face
     renderer.toneMappingExposure = 1.05 - .14 * (1 - gs); }
   updateJumbotron(dt);
   renderer.info.autoReset = false; renderer.info.reset();   // v1.28.17 count the whole frame (scene + bloom passes), not just the last pass
