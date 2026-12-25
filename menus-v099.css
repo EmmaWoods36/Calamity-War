@@ -277,3 +277,5 @@ html body #optionsScreen .shade { background: radial-gradient(70% 90% at 50% 52%
 .cw-set-hints { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 4vw; font: 500 2.3vh Georgia, serif; color: #e6dccb; }
 .cw-set-hints span { display: flex; align-items: center; gap: .8vw; }
 .cw-set-hints kbd { padding: .4vh .6vw; font: 600 1.7vh system-ui, sans-serif; border: 1px solid #8f8576; border-radius: 3px; background: #15111a; color: #efe5d2; }
+
+#battleCharacterScreen #confirmBattleCharacters.cw-need { background: linear-gradient(180deg, #2a2433, #14101a); border-color: rgba(233, 201, 138, .6); box-shadow: none; }

@@ -501,6 +501,11 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.6 — Stage Select on iPhone, and the menus in Japanese and Spanish
+
+- Battle Mode: a tap on Continue always counts on an iPhone, and the button says which player still has to pick (Amber).
+- About 300 labels that were still English are now in Japanese and Spanish: Settings, Battle Mode, stages, missions, saves, online, dance, offline (Amber). Story dialogue is still English.
+
 ## v1.46.5 — No more double-tap zoom on phones
 
 - Tapping twice quickly no longer zooms the page in, in menus or in a match, and a pinch no longer zooms the page mid-match (Amber and Aaron).
