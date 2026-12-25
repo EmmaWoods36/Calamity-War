@@ -127,7 +127,7 @@ function renderConnect() { S.connected = false; S.code = ''; renderLobby(); }
 // ---------------------------------------------------------------------------- networking
 function send(m) { if (S.conn && S.conn.open) S.conn.send(m); }
 function syncLobby() {
-  send({ k: 'lobby', team: S.me.team, size: S.me.size, ready: S.me.ready, stage: S.stage, time: S.roundSeconds });
+  send({ k: 'lobby', team: S.me.team, size: S.me.size, ready: S.me.ready, stage: S.stage, time: S.roundSeconds, ver: VER() });
   renderLobby();
 }
 function makeCode() { let c = ''; for (let i = 0; i < 5; i++) c += ALPHA[Math.floor(Math.random() * ALPHA.length)]; return c; }
@@ -235,24 +235,41 @@ function onData(m) {
   if (m.k === 'pong') { S.rtt = Math.round(performance.now() - m.t); return; }
   if (m.k === 'lobby') {
     S.them.team = (m.team || []).filter(id => G().characters[id]).slice(0, 3); S.them.size = m.size || 1; S.them.ready = !!m.ready;
+    if ((m.ver || '') !== VER()) { S.them.ready = false; setStatus('You two have different versions of the game. Both of you refresh the page, then join again.'); }
     if (S.role === 'guest') { S.stage = m.stage || S.stage; S.roundSeconds = m.time ?? S.roundSeconds; }
     renderLobby(); return;
   }
-  if (m.k === 'start' && S.role === 'guest') { launch(m.teams, m.stage, m.time); return; }
+  if (m.k === 'start' && S.role === 'guest') { loadThenLaunch(m.teams, m.stage, m.time); return; }
+  if (m.k === 'loaded') { if (gate) { gate.them = true; gate.check(); } else early = S.conn; return; }
   if (m.k === 'end') { return; }
   if (m.k === 'full') { giveUp('Someone else is already in that room. Ask your friend to make a new one.'); return; }
   if (net && net.onMessage) net.onMessage(m);
 }
+// v1.46.1 (Amber: "it started with the mock ups instead of actual characters"): both players load every fighter first, then start together
+const VER = () => (window.CW_PAGE || '');
+let gate = null;
+function loadThenLaunch(teams, stage, time) {
+  if (gate) gate.cancel(); S.inFight = false; const peer = S.conn;
+  const el = document.createElement('div'); el.className = 'ol-loading'; el.style.cssText = 'position:fixed;inset:0;z-index:9000;display:grid;place-content:center;gap:14px;text-align:center;background:#07040d;color:#f3ead8;font:600 22px Cinzel,Georgia,serif;letter-spacing:.06em';
+  const nm = t => t.map(id => (G().characters[id] || {}).name || id).join(' · ');
+  const h = document.createElement('div'), p = document.createElement('div'); h.textContent = nm(teams[0]) + '  VS  ' + nm(teams[1]); p.style.cssText = 'font-size:14px;color:#b9a9d8'; p.textContent = 'Loading fighters…'; el.append(h, p); document.body.appendChild(el);
+  const g = gate = { me: false, them: !!(early && early === peer), cancel() { clearTimeout(g.t); clearInterval(g.i); el.remove(); if (gate === g) gate = null; }, check() { if (gate !== g) return; if (g.me && !g.them) p.textContent = 'You’re ready. Waiting for your friend’s phone or computer…'; if (g.me && g.them) { g.cancel(); launch(teams, stage, time); } } }; early = null;
+  g.i = setInterval(() => { if (S.conn !== peer || !S.connected) { g.cancel(); open(); } }, 500);
+  g.t = setTimeout(() => { g.them = true; g.me = true; g.check(); }, 90000);   // never stuck here
+  const go = () => window.CW3D.prepareFight({ teams, stageId: stage }, (n, t) => { if (gate === g) p.textContent = `Loading fighters… ${n} / ${t}`; });
+  go().catch(() => go()).catch(e => console.warn('[online] load', e)).then(() => { if (gate !== g) return; g.me = true; send({ k: 'loaded' }); g.check(); });
+}
+let early = null;
 function startMatch() {
   if (!(S.role === 'host' && S.me.ready && S.them.ready)) return;
   const teams = [S.me.team.slice(), S.them.team.slice()];
   send({ k: 'start', teams, stage: S.stage, time: S.roundSeconds });
-  launch(teams, S.stage, S.roundSeconds);
+  loadThenLaunch(teams, S.stage, S.roundSeconds);
 }
 function launch(teams, stage, time) {
   const g = G(); S.inFight = true; S.lastResult = null;
   const localSide = S.role === 'host' ? 0 : 1;
-  net = { role: S.role, localSide, remoteSide: 1 - localSide, send, status: () => `ONLINE · ${S.role.toUpperCase()} · ping ${S.rtt}ms`, onStop: () => {} };
+  net = { role: S.role, localSide, remoteSide: 1 - localSide, send, busy: () => { const d = S.conn && S.conn.dataChannel; return !!d && d.bufferedAmount > 24000; }, status: () => `ONLINE · ${S.role.toUpperCase()} · ping ${S.rtt}ms`, onStop: () => {} };
   const names = {}, specialNames = {};
   [...teams[0], ...teams[1]].forEach(id => { const c = g.characters[id]; if (c) { names[id] = c.name; specialNames[id] = c.special; } });
   g.start3D({

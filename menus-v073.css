@@ -589,3 +589,9 @@
 #cwNotice p { max-width: 30em; margin: 0; color: #f3ead8; font: 600 clamp(17px, 2.4vw, 26px)/1.55 Cinzel, Georgia, serif; text-align: center; text-wrap: balance; }
 /* v1.46 long mission titles stay on an upright phone */
 @media (max-aspect-ratio: 1/1) { .cw-scene .sc-title { font-size: min(7.2vh, 11.5vw); max-width: 92vw; overflow-wrap: anywhere; } }
+/* v1.46.1 (Amber, iPhone): Safari squashed the roster rows and stacked the cards on each other. Every row now has a stated height */
+#characterScreen .roster-grid { grid-auto-rows: 150px !important; align-items: stretch !important; }
+#characterScreen .roster-grid .card { height: 100% !important; min-height: 0 !important; aspect-ratio: auto !important; }
+@media (max-aspect-ratio: 1/1) and (max-width: 700px) {
+  #characterScreen .roster-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; grid-auto-rows: calc((100vw - 66px) / 3 * 1.42) !important; }
+}

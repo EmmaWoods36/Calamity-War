@@ -155,6 +155,29 @@ function pump() {
   }
 }
 export function glbUrl(e) { return e.dev ? new URL('../' + e.glb.replace(/^\.?\//, ''), import.meta.url).href : BASE + e.glb; }
+// v1.46.1 (Amber: online battle "kept freezing and the browser kept restarting"): a phone browser closes a page that holds too much
+// memory. Every fighter ever loaded used to stay (about 100 MB each). Phones now keep textures at 1024 and only the current match.
+export const SMALL_DEVICE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
+function shrinkTextures(root, cap) {
+  const done = new Map();
+  root.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of TEX) {
+    const t = m[k], im = t && t.image; if (!im || !im.width || Math.max(im.width, im.height) <= cap) continue;
+    let c = done.get(im);
+    if (!c) { const s = cap / Math.max(im.width, im.height); c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) { continue; } done.set(im, c); }
+    t.image = c; t.source && (t.source.data = c); t.needsUpdate = true;
+  } });
+  for (const im of done.keys()) if (im.close) try { im.close(); } catch (e) {}
+}
+// drop fighters nobody is using: everything whose id is not in `keep`, beyond the `extra` most recent ones
+export function trimModels(keep, extra = SMALL_DEVICE ? 0 : 10) {
+  const old = [...ready.keys()].filter(k => !keep.has(k.split(':')[1])), drop = old.slice(0, Math.max(0, old.length - extra));
+  for (const k of drop) {
+    const g = ready.get(k); ready.delete(k); cache.delete(k);
+    g.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); for (const m of [].concat(o.material || [])) { for (const t of TEX) if (m[t]) m[t].dispose(); m.dispose(); } });
+  }
+  return drop.length;
+}
 export function loadGLB(id, e = glbEntry(id), prio = 1) {
   const key = 'glb:' + id + ':' + e.glb;
   if (cache.has(key)) { const w = waiting.get(key); if (w && prio > w.prio) w.prio = prio; return cache.get(key); }
@@ -166,7 +189,7 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
     const tries = (n, wait) => once().catch(err => n <= 0 ? Promise.reject(err) : new Promise(r => setTimeout(r, wait)).then(() => { console.warn('[CW3D] retrying model', id, e.glb); return tries(n - 1, wait * 2.5); }));
     const w = { key, prio, res, rej, run: () => tries(2, 1500) };
     waiting.set(key, w); Q.wait.push(w); pump();
-  }).then(g => { mergeSkinnedParts(g.scene); ready.set(key, g); return g; }, err => {
+  }).then(g => { mergeSkinnedParts(g.scene); if (SMALL_DEVICE) shrinkTextures(g.scene, 1024); ready.set(key, g); return g; }, err => {
     cache.delete(key);   // so Retry really retries
     const why = String(err && (err.message || err.type || err));
     const er = new Error('[CW3D] model failed: ' + id + ' (' + e.glb + ') - ' + why);
@@ -490,6 +513,7 @@ function layBlade(w, cut, s, B) {
     _cd.applyAxisAngle(_cy, cut.a * (s === 'L' && B.handR ? .8 : 1) - (cut.off || 0) * (cut.sg || 0));   // off: a short-armed twin-blade hold never lines up with the forearm (that reads as claws)
     _cd.y = cut.tilt; _cd.normalize();
   }
+  if (w.userData.hilt && cut.off) wristAngle(_cd, B['fa' + s], B['hand' + s], true);
   w.updateWorldMatrix(true, false); w.getWorldQuaternion(_cq);
   _ct.copy(tip).normalize().applyQuaternion(_cq); _cp.setFromUnitVectors(_ct, _cd); _cp.multiply(_cq);
   w.parent.getWorldQuaternion(_cq).invert(); w.quaternion.slerp(_cq.multiply(_cp), cut.w);
@@ -498,9 +522,10 @@ function layBlade(w, cut, s, B) {
 // swaying stance or a kick never sweeps a blade through his own legs
 const _fd = new THREE.Vector3(), _fe = new THREE.Vector3();
 // v1.46 a sword is held across the fist: never closer than about 60 degrees to the line of the forearm (in line it reads as an arm blade)
-function wristAngle(dir, fa, hand) {
+function wristAngle(dir, fa, hand, backOnly) {
   fa.getWorldPosition(_fe); hand.getWorldPosition(_fd).sub(_fe); if (_fd.lengthSq() < 1e-8) return dir; _fd.normalize();
-  const c = _fd.dot(dir), M = .46; if (c <= M) return dir;
+  const c = _fd.dot(dir), M = .46; if ((c <= M || backOnly) && c >= -.3) return dir;
+  if (c < -.3) { _fe.copy(dir).addScaledVector(_fd, -c); if (_fe.lengthSq() < 1e-4) return dir; _fe.normalize(); return dir.copy(_fd).multiplyScalar(-.3).addScaledVector(_fe, .954); }   // nor folded back along the arm: that looks like it grows out of the wrist
   _fe.copy(dir).addScaledVector(_fd, -c).multiplyScalar(.45); _fe.y = Math.abs(_fe.y) + 1.1; _fe.addScaledVector(_fd, -_fe.dot(_fd)); if (_fe.lengthSq() < 1e-6) return dir; _fe.normalize();
   return dir.copy(_fd).multiplyScalar(M).addScaledVector(_fe, Math.sqrt(1 - M * M));
 }
@@ -520,6 +545,18 @@ export function gripPoint(B, s, out) {
   if (ix && pk) { ix.getWorldPosition(_pk).add(pk.getWorldPosition(_pm)).multiplyScalar(.5); if (m3) _pk.lerp(m3.getWorldPosition(_pm), .45); out.lerp(_pk, .88); }
   else if (B['fa' + s]) { B['fa' + s].getWorldPosition(_pk); const L = _pk.distanceTo(out); out.addScaledVector(_pm.copy(out).sub(_pk).normalize(), L * .3); }
   return out;
+}
+// v1.46.1 (Amber: "Nico's swords are still protruding from his wrist"): turn the hand about the forearm until the line of the knuckles
+// runs along the hilt, so the fingers really wrap round it
+const _ka = new THREE.Vector3(), _kb = new THREE.Vector3(), _kd = new THREE.Vector3(), _kq = new THREE.Quaternion(), _kp = new THREE.Quaternion();
+function rollFist(B, s, w) {
+  const h = B['hand' + s], fa = B['fa' + s], F = h.userData.cwF; if (!fa || !F || !F.index1 || !F.pinky1) return;
+  h.getWorldPosition(_ka).sub(fa.getWorldPosition(_kb)).normalize();
+  w.updateWorldMatrix(true, false); _kd.copy(w.userData.tip).normalize().applyQuaternion(w.getWorldQuaternion(_kq)); _kd.addScaledVector(_ka, -_kd.dot(_ka));
+  F.index1.getWorldPosition(_kb).sub(F.pinky1.getWorldPosition(_cf)); _kb.addScaledVector(_ka, -_kb.dot(_ka));
+  if (_kd.lengthSq() < .02 || _kb.lengthSq() < 1e-8) return; _kd.normalize(); _kb.normalize();
+  const a = Math.atan2(_cf.crossVectors(_kb, _kd).dot(_ka), _kb.dot(_kd)), k = Math.max(0, Math.min(1, (2.7 - Math.abs(a)) / .7)), r = Math.max(-1.5, Math.min(1.5, a)) * k; if (Math.abs(r) < .01) return;
+  h.getWorldQuaternion(_kq).premultiply(_kp.setFromAxisAngle(_ka, r)); h.parent.getWorldQuaternion(_kp).invert(); h.quaternion.copy(_kp.multiply(_kq)); h.updateMatrixWorld(true);
 }
 export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
@@ -541,6 +578,7 @@ export function followWeapons(rig, B) {
       _wq2.setFromUnitVectors(_down, _gv); _wq.multiply(_wq2);
       rh.getWorldQuaternion(_wq2).invert(); w.quaternion.copy(_wq2.multiply(_wq));
       w.position.copy(local); if (rig.carry) carryBlade(w, B['fa' + s] ? wristAngle(_cn.copy(rig.carry[s]), B['fa' + s], hb) : rig.carry[s], rig.carry.w); if (rig.cut) layBlade(w, rig.cut, s, B);
+      if (w.userData.hilt && rig.carry) { rollFist(B, s, w); w.position.copy(rh.worldToLocal(gripPoint(B, s, _c))); }
       // the origin of a sword model is its guard: slide it along the blade until the middle of the hilt is in the fist
       if (w.userData.hilt) w.position.addScaledVector(_cf.copy(w.userData.tip).normalize().applyQuaternion(w.quaternion), w.userData.hilt);
     }

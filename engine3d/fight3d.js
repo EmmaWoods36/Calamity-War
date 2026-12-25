@@ -8,7 +8,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
-import { meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { trimModels, SMALL_DEVICE, meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { SPIKES_FOR, SpikeRig } from './spikes.js';
 import { TfCine } from './tfcine.js';
 import { boardFor } from './tfboards.js';
@@ -17,7 +18,7 @@ const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff
 import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
-import { AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
+import { trimSources, sourcesFor, AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
 import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
 import { profileFor } from './movement.js';
@@ -1793,8 +1794,16 @@ function syncForm(m, f) {
     hideRigBody(m);
   } else setFormVisual(m, v);
 }
-const ghostCache = new Map();
-function ghostModel(id) {
+const ghostCache = new Map(), _gp = new THREE.Vector3(), _gq = new THREE.Quaternion(), _gs = new THREE.Vector3();
+function ghostModel(id, side) {
+  // v1.46.1 a decoy is a copy of the fighter himself, in the pose he left it in (it used to be the plain stand-in body)
+  const src = side !== undefined && ctx.models[side] && ctx.models[side][ctx.sim.sides[side].active], G = src && src.userData.glb;
+  if (G && G.g) {
+    const out = new THREE.Group(), c = cloneSkinned(G.g); src.updateMatrixWorld(true); G.g.matrixWorld.decompose(c.position, c.quaternion, c.scale); src.matrixWorld.decompose(_gp, _gq, _gs);
+    c.position.sub(_gp).applyQuaternion(_gq.clone().invert()).divide(_gs); c.quaternion.premultiply(_gq.clone().invert()); c.visible = true; out.add(c); out.scale.copy(_gs);
+    c.traverse(o => { if (!o.isMesh) return; const one = m => new THREE.MeshStandardMaterial({ map: m.map || null, color: m.color ? m.color.clone() : '#ffffff', roughness: .8, transparent: true, opacity: .45, emissive: new THREE.Color(lookFor(id).aura), emissiveIntensity: .12 }); o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); o.frustumCulled = false; o.castShadow = false; });
+    return out;
+  }
   const g = buildFighterModel(id);
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(lookFor(id).aura).multiplyScalar(1.4), transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
   g.traverse(o => { if (o.isMesh) o.material = mat; });
@@ -2341,7 +2350,7 @@ function updateModels(dt) {
   fx.viewer = ctx.camera.position; fx.walls(sim.walls);
   for (let s = 0; s < 2; s++) { const f = sim.f(s); for (const b of f.buffs || []) { const c = b.def && b.def.visual && b.def.visual.dome; if (c && f.state !== 'out') { b.t0 = Math.max(b.t0 || 0, b.t); const R0 = Math.max(1.12, f.H * .68); fx.bubble('bd' + s + b.id, _r2.set(f.x, f.y + f.H * .5, f.z), c, R0, .15 + .85 * Math.min(1, (b.t0 - b.t) / 10) * Math.min(1, b.t / 10)); } } }   // Barrier Dome, Fortress of the Qahri
   fx.orbits(sim.orbits, side => sim.f(side));
-  fx.decoys(sim.decoys, d => ghostModel(sim.f(d.side).id));
+  fx.decoys(sim.decoys, d => ghostModel(sim.f(d.side).id, d.side));
   // projectiles & beams
   const alive = new Set();
   for (const p of sim.projectiles) { if (p.delay > 0) continue; alive.add(p.id); fx.projectile(p.id, _a.set(p.x, p.y, p.z), p.color, p.size, true, p.style || 'kani', p.vx || 0, p.vz || 0); }
@@ -2610,7 +2619,7 @@ function setupNet(c) {
 }
 function hostBroadcast() {
   const net = ctx.net; net.sendFrame++;
-  if (net.sendFrame % 2 === 0 || net.pendingEvents.length) {
+  if ((net.sendFrame % 2 === 0 || net.pendingEvents.length) && !(net.busy && net.busy())) {   // v1.46.1 a full line: skip this picture instead of queueing it (a queue is what lag is)
     net.send({ k: 'st', s: ctx.sim.snapshot(), e: net.pendingEvents.splice(0) });
   }
 }
@@ -2618,7 +2627,7 @@ function guestStep() {
   const net = ctx.net;
   // send local input every frame (cheap)
   const s = net.localSide, f = ctx.sim.f(s), o = ctx.sim.f(1 - s);
-  net.send({ k: 'in', v: toRelative(rawFor(s), f, o, ctx.camera) }); tapped.clear();
+  { const v = toRelative(rawFor(s), f, o, ctx.camera), j = JSON.stringify(v); net.inN = (net.inN || 0) + 1; if (j !== net.lastIn || net.inN >= 10) { net.lastIn = j; net.inN = 0; net.send({ k: 'in', v }); } } tapped.clear();   // only when something changed (or 6 times a second)
   // apply newest snapshot, play all queued events
   if (ctx.snapQueue.length) {
     const q = ctx.snapQueue.splice(0);
@@ -2640,6 +2649,7 @@ function guestStep() {
 // real models already drawn. Rejects with err.failures = [{ id, variant, path, reason }] so the menu can offer Retry/Back.
 async function prepareFight(o = {}, onProgress) {
   await meshIndexReady;
+  freeModels((o.teams || []).flat().filter(Boolean).flatMap(id => { const g = glbIdFor(id, o.dummyType), e = glbEntry(g); return [g, ...((e && e.alts) || [])]; }), (o.teams || []).flat().filter(Boolean));
   const jobs = [];
   (o.teams || []).forEach(team => (team || []).forEach((id, i) => {
     const gid = glbIdFor(id, o.dummyType), e = devGLB(gid) || glbEntry(gid); if (!e) return;   // no rigged model: uses its art
@@ -2823,6 +2833,13 @@ function readyIdle(id, t, L) {
   return P;
 }
 // portrait stand-in for a preview whose model is still on its way (the card art, with a small status badge)
+// v1.46.1 let go of fighters from earlier matches and, on a phone, of the menu's own 3D view while a fight or a sport is on
+function freeModels(keep = [], ids = []) {
+  if (running) return 0; ghostCache.clear();
+  if (pv.renderer && (SMALL_DEVICE || pv.models.size > 8)) { for (const m of pv.models.values()) pv.scene.remove(m); pv.models.clear(); if (SMALL_DEVICE) { try { pv.renderer.dispose(); pv.renderer.forceContextLoss(); } catch (e) {} pv.renderer = null; } }
+  if (SMALL_DEVICE) trimSources(new Set((ids || []).flatMap(id => { const a = lookFor(id).arch; return sourcesFor(id, a, profileFor(id, a).style); })));
+  return trimModels(new Set(keep));
+}
 const pvImgs = new Map();
 // v1.07 loading treatment (Character Select brief): no framed card stands in for the model. While the next fighter
 // loads, the panel keeps the previous model's last frame, dimmed, under a quiet "LOADING <NAME>" line, so one fighter's
@@ -2915,7 +2932,7 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { debugFrame, perfStats, perfReset, _bloom: () => bloom, _pv: () => pv,
+window.CW3D = { freeModels, debugFrame, perfStats, perfReset, _bloom: () => bloom, _pv: () => pv,
   debugImpact: (eff = 'spike', pow = 1.5) => { const c = ctx; if (!c) return null; const f = c.sim.f(1); floorImpact({ x: f.x, y: 0, z: f.z, eff, pow, move: eff === 'slam' ? 'throw' : 'x' }); return { dmg: c.floorDmg || 0, broke: c.breakT > 0 }; },   // QA: one floor impact
   debugBreak: (kind = 'below', s = 1) => { const c = ctx; if (!c) return false; const f = c.sim.f(s); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)

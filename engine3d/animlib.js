@@ -328,6 +328,12 @@ export function clipTimings(id, arch, style) {
   }
   return Object.keys(out).length ? out : null;
 }
+// v1.46.1 which source files a fighter moves with, and letting go of the ones the coming match doesn't need (phones)
+export function sourcesFor(id, arch, style) {
+  const S = LIB.man.sets || {}, forms = Object.keys(S).filter(k => k.startsWith(id + '_')).map(k => S[k]);
+  return [setFor(id, arch, style), ...forms].flatMap(o => Object.values(o)).flat().filter(c => typeof c === 'string').map(c => LIB.man.clips[c]?.src).filter(Boolean);
+}
+export function trimSources(keep) { let n = 0; for (const k of [...LIB.src.keys()]) if (!keep.has(k)) { LIB.src.delete(k); LIB.loading.delete(k); n++; } return n; }
 export function preloadFor(id, arch, style) {
   return loadLibrary().then(() => {
     // v1.16 a fighter's form sets (rai_transformed, rai_overflow1, rai_darkImpulse...) load with the rig, so the first
@@ -747,7 +753,7 @@ function swordCut(C, f, fwd, out) {
   out.tilt = u < 1 ? .75 * (1 - u) + .06 : .06 - .2 * q; return out;
 }
 // v1.41 Nico's combat sheet: ready = both katanas low and forward; moving = trailing behind; kicking = swept back and out
-const CARRY = { ready: [.3, -.42, .86], move: [.38, .1, -.92], kick: [.75, -.1, -.65], up: [.42, .86, .3], guard: [-.5, .84, .22] };
+const CARRY = { ready: [.3, -.42, .86], move: [.55, .6, .58], kick: [.86, .45, -.24], up: [.42, .86, .3], guard: [-.5, .84, .22] };
 function twinCarry(rg, state, model, dt) {
   const k = rg.carry || (rg.carry = { L: new THREE.Vector3(0, 0, 1), R: new THREE.Vector3(0, 0, 1), w: 0, d: new THREE.Vector3(...CARRY.ready) });
   const c = rg.cut ? null : /^(idle|crouch$|stand|select_idle|sidestep|land)/.test(state) ? CARRY.ready : /^(walk|run|dash|jump|fall|air|rushing)/.test(state) ? CARRY.move : state === 'attack' ? CARRY.kick : /^(victory|taunt)/.test(state) ? CARRY.up : /guard/.test(state) ? CARRY.guard : null;

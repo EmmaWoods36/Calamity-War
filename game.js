@@ -1605,12 +1605,15 @@
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego', chapter: 'MISSION 18', intro: 'Rai against Diego. Neither one is here to make friends.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Not Finished', mood: 'cool', v: 24, text: 'Diego gets back up. It isn’t settled yet.' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego II', chapter: 'MISSION 18', intro: 'Round two with Diego. Then the forest goes quiet, and something bigger is coming.' },
+    // v1.46.1 (Aaron/Amber: "Rai and Diego fight twice, then double team blue Danpen, then Rai & Diego vs Diastre, THEN Rai and Diego transformed vs Diastre on super aggressive mode, also transformed")
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Shadowbound', mood: 'ominous', v: 26, text: 'The shadows between the red trees start to move. Danpen Tokei steps out of them, and Rai and Diego end up on the same side.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'danpen_tokei', v: 26, title: 'Rai and Diego vs Danpen', chapter: 'MISSION 18', intro: 'Double team Danpen Tokei. Watch the ground for his traps, and switch between Rai and Diego.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Counterstrike', mood: 'ominous', text: 'Rai and Diego take on Diastre together. Diastre realises one of them can copy another person’s Kekku.', line: 'Rai: “My ability is Mimicry. I can copy any Kekku ability.”  Diastre: “Two rats that can wear another’s skin… this just got a hell of a lot more fun.”' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', title: 'Counterstrike', chapter: 'MISSION 18', intro: 'Rai and Diego against the Fear Monger. Level 2 of Valore makes his enemies see their worst nightmares.' },
     { type: 'scene', bg: 'experimentLab', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Memory of Blood', mood: 'memory', flash: true, text: 'The nightmare shows Diego his past. His own mother ran the Kekku experiments that turn humans into Kekkushin. Diego, six, born a Kekkushin hybrid, was the key; Mani, five, was drained of almost all his Kani.', line: 'Diego: “I destroyed their lab. I took their power. But I left her life.”' },
     { type: 'scene', bg: 'village', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Akila’s Village', mood: 'touching', text: 'Diego and Mani escaped together and found refuge in a village hidden in the mountains, where Akila’s Uncle Kael took them in. That is how they met Akila, a boy with no parents either.', line: 'Kael: “No one hunts children in my village. Not on my watch.”' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Clash of Wills', mood: 'evil', text: 'The hallucinations bring out new forms. Rai becomes Dark Impulse. Diego becomes Dark Esplanade.', line: 'Diastre: “Rai Ten’no and Diego Fernandez! I guess the hallucinations brought you to these forms I see in front of me.”' },
-    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego', 'diastre'], startStage: { rai: 1 }, boss: { hp: 1.45, dmg: 1.3, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', team1: ['rai', 'diego'], enemy: 'diastre', startForm: ['rai', 'diego', 'diastre'], startStage: { rai: 1 }, boss: { hp: 1.45, dmg: 1.3, aiUp: 2, minLevel: 'hard', tune: { aggr: .3, block: .15, react: 4, think: 6 } }, title: 'Clash of Wills', chapter: 'MISSION 19', intro: 'Dark Impulse and Dark Esplanade against Diastre. Rapid Strike. Searing Fist. Shadow Uppercut. Void Step. Tag.' },
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 19', title: 'Level 3', mood: 'evil', text: 'Diastre walks away, still standing.', line: 'Diastre: “You’d have never lived past level 3. Have fun in your nightmares. I’ll see you all later.”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'The Storm', mood: 'cool', text: 'Elsewhere in the labyrinth, three shots ring out. Awar Aries, the rejected prodigy, came to the trials to disrupt his father’s plans, and to kill Akira.', line: 'Akira: “Three shots. Nope.”  Akira: “Then I’ll cut you down.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'akira', enemy: 'awar_aries', title: 'The Storm', chapter: 'MISSION 20', intro: 'The White Storm against the rejected prodigy. Awar fights with darkness and guns; Akira doesn’t show emotions. He doesn’t need to.' },
@@ -1678,7 +1681,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.25', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.26', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1705,7 +1708,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.25',   // 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.26',   // 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1739,7 +1742,8 @@
     const pre24 = story.filter(it => !(it.v >= 24)), up24 = i => { const it = pre24[i]; return it ? story.indexOf(it) : story.length - 1; };   // v1.33.4 new training-arc and Diego fights move older saves along
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
-    const V24 = data.version === '0.24' || data.version === '0.25', pre25 = story.filter(it => !(it.v >= 25)), up25 = i => { i = Math.max(0, Number(i) || 0); if (data.version !== '0.24') return i; const it = pre25[i]; return it ? story.indexOf(it) : story.length - 1; };   // v1.46 the ambush in Mission 17 moves 0.24 saves along
+    // v1.46 the ambush (17) and Granny Esther (14) move 0.24 saves along; v1.46.1 Danpen (18) moves 0.24 and 0.25 saves along
+    const V24 = ['0.24', '0.25', '0.26'].includes(data.version), old = data.version === '0.24' ? story.filter(it => !(it.v >= 25)) : data.version === '0.25' ? story.filter(it => !(it.v >= 26)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return it ? story.indexOf(it) : story.length - 1; };
     if (V24) at = up25(data.storyIndex);
     state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
@@ -1807,7 +1811,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.46.0';
+  const CW_BUILD = 'v1.46.1';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1825,6 +1829,7 @@
     if (name !== 'fight') {
       stopFight();
       if (window.CW3D && window.CW3D.running) window.CW3D.stop();
+      if ((name === 'basketball' || name === 'dance') && window.CW3D && window.CW3D.freeModels && matchMedia('(pointer: coarse)').matches) window.CW3D.freeModels();   // v1.46.1 a phone can't hold the last fight and a sport
       document.getElementById('fightScreen')?.classList.remove('engine-3d');
       state.fight3d = null;
     }

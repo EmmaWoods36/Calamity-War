@@ -501,6 +501,15 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.1 — Online battle, phone memory, Danpen
+
+- Online battle: both players load every fighter first and start together, so nobody sees stand-in bodies. Each side sends less, and a slow line skips pictures instead of queueing them. Two different versions of the game are told to refresh.
+- Phones: only the current match stays in memory (fighters, animations, the menu's 3D view), with fighter textures at 1024. The page used to grow with every fight until the browser restarted it.
+- Story, Mission 18: Rai vs Diego, Rai vs Diego II, Rai and Diego vs Danpen Tokei (new), Rai and Diego vs Diastre, then all three transformed. Diastre is at his most aggressive in the last one, on every difficulty. Older saves keep their place.
+- Nico: his fists close round the hilts, and his blades point forward when he runs, never back along his arms.
+- Shadow decoys look like the fighter who made them.
+- Character Roster: the cards no longer stack on top of each other on iPhone.
+
 ## v1.46.0 — Best of three in Story, a meaner Dammo, the ambush
 
 - Music in the Dammo scenes (Aaron): the live copy of The Fall of the Fortress had no sound track, so the music died half way through the overflow scenes. It has its song now.
