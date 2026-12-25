@@ -1,0 +1,9 @@
+{
+  // Public intake. Not deployed. Both switches stay "no" until Amber and Aaron have approved the Privacy page.
+  "name": "calamity-war-beta-api", "main": "api.js", "compatibility_date": "2026-10-01",
+  "observability": { "enabled": false },   // no request logs
+  "vars": { "ORIGINS": "https://emmawoods36.github.io", "STATS_ON": "no", "FEEDBACK_ON": "no" },
+  "d1_databases": [{ "binding": "DB", "database_name": "calamity-war-beta", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "ratelimits": [{ "name": "STATS_LIMIT", "namespace_id": "4701", "simple": { "limit": 12, "period": 60 } }, { "name": "FEEDBACK_LIMIT", "namespace_id": "4702", "simple": { "limit": 3, "period": 60 } }],
+  "triggers": { "crons": ["17 * * * *"] }
+}

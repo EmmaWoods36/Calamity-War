@@ -279,9 +279,10 @@ function launch(teams, stage, time) {
     stats: id => g.characters[id] || {}, names, specialNames,
     labels: localSide === 0 ? ['YOU', 'OPPONENT'] : ['OPPONENT', 'YOU'],
     helpText: () => `ONLINE · You are ${localSide === 0 ? 'on the LEFT (Player 1)' : 'on the RIGHT (Player 2)'} · ${window.CWFightKeys.helpText()}`,
-    onResult: w => { S.lastResult = w === localSide ? 'Last match: YOU WON! 🏆' : 'Last match: you lost — run it back.'; setTimeout(endFight, 2400); },
+    onResult: w => { window.CWBeta && window.CWBeta.endMatch('finished'); S.lastResult = w === localSide ? 'Last match: YOU WON! 🏆' : 'Last match: you lost — run it back.'; setTimeout(endFight, 2400); },
     onExit: () => endFight()
   });
+  window.CWBeta && window.CWBeta.startMatch('online', teams[localSide]);   // only your own picks, never the room code
 }
 function endFight() {
   S.inFight = false; net = null;

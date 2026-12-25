@@ -807,7 +807,7 @@ function togglePause(force) {
   p.classList.toggle('hidden', !ctx.paused);
   if (ctx.paused) {
     p.innerHTML = `<div class="cw3d-pause-panel"><div class="kicker">PAUSED</div><h2>Fight Paused</h2>
-      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button><button data-p="quit">Quit to Menu</button></div>
+      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button>${window.CWBeta && window.CWBeta.feedbackOn ? '<button data-p="feedback">Send Feedback</button>' : ''}<button data-p="quit">Quit to Menu</button></div>
       <div class="cw3d-moves hidden"></div></div>`;
     // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
     // picker for any other character; your active fighter opens first
@@ -829,6 +829,7 @@ function togglePause(force) {
       if (a === 'resume') togglePause(false);
       if (a === 'keys') FK.open({ onClose: () => { if (ctx && ctx.paused) { keys.clear(); heldBy.clear(); togglePause(true); } } });
       if (a === 'moves') p.querySelector('.cw3d-moves').classList.toggle('hidden');
+      if (a === 'feedback') window.CWBeta.open('feedback');
       if (a === 'restart') { const cfg = ctx.cfg; start(cfg); }
       if (a === 'quit') { const cb = ctx.cfg.onExit; stop(); cb && cb(); }
     });

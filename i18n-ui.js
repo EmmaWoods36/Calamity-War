@@ -5,6 +5,40 @@
 (function () {
   'use strict';
   const ROWS = `
+Known Issues|既知の問題|Problemas conocidos
+What’s New|更新情報|Novedades
+Send Feedback|フィードバックを送る|Enviar comentarios
+Privacy|プライバシー|Privacidad
+PUBLIC BETA|公開ベータ版|BETA PÚBLICA
+Privacy Details|プライバシーについて|Detalles de privacidad
+Welcome, playtester!|テストプレイへようこそ！|¡Te damos la bienvenida!
+Calamity War is still being built, so expect rough edges. Thank you for helping us find them.|Calamity Warはまだ開発中のため、不具合があるかもしれません。ご協力ありがとうございます。|Calamity War sigue en desarrollo, así que puede tener fallos. Gracias por ayudarnos a encontrarlos.
+Help us improve Calamity War by sharing optional gameplay statistics?|Calamity Warをより良くするため、プレイ統計を共有しますか？（任意）|¿Quieres compartir estadísticas de juego opcionales para ayudarnos a mejorar Calamity War?
+Share Statistics|共有する|Compartir
+No Thanks|共有しない|No, gracias
+Let’s Play|プレイする|A jugar
+New Features|新機能|Funciones nuevas
+Improvements|改善|Mejoras
+Fixes|修正|Correcciones
+Things we already know about. No need to report these.|すでに把握している問題です。報告の必要はありません。|Ya conocemos estos problemas. No hace falta avisarnos.
+What is it about?|内容の種類|¿De qué se trata?
+What happened, or what would you change?|何が起きましたか？どう変えたいですか？|¿Qué pasó, o qué cambiarías?
+Bug|不具合|Error
+Gameplay/Controls|ゲームプレイ・操作|Juego/Controles
+Visuals|見た目|Gráficos
+Performance|動作の重さ|Rendimiento
+Suggestions|提案|Sugerencias
+Other|その他|Otro
+Please leave out names, emails, addresses, phone numbers and anything else personal. If you’re under 13, ask a parent first.|名前、メール、住所、電話番号などの個人情報は書かないでください。13歳未満の方は、先に保護者に聞いてください。|No incluyas nombres, correos, direcciones, teléfonos ni otros datos personales. Si tienes menos de 13 años, pregunta antes a tu padre, madre o tutor.
+Write a few words first.|先に内容を書いてください。|Escribe algo primero.
+Sending…|送信中…|Enviando…
+Got it. Thank you!|届きました。ありがとうございます！|Recibido. ¡Gracias!
+You’re offline. Your message is still here; send it when you’re back online.|オフラインです。文章は残っています。接続が戻ったら送信してください。|No tienes conexión. Tu mensaje sigue aquí; envíalo cuando vuelvas a conectarte.
+That’s a lot of messages at once. Wait a minute, then try again. Your message is still here.|短時間に送りすぎです。1分ほど待ってからお試しください。文章は残っています。|Son muchos mensajes seguidos. Espera un minuto y vuelve a intentarlo. Tu mensaje sigue aquí.
+That didn’t send. Your message is still here; try again in a moment.|送信できませんでした。文章は残っています。少し待ってからお試しください。|No se pudo enviar. Tu mensaje sigue aquí; vuelve a intentarlo en un momento.
+Share gameplay statistics:|プレイ統計の共有：|Compartir estadísticas de juego:
+Turn On|オンにする|Activar
+Turn Off|オフにする|Desactivar
 SETTINGS|設定|AJUSTES
 GAMEPLAY|ゲームプレイ|JUEGO
 CONTROLS|操作|CONTROLES

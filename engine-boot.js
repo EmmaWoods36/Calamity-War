@@ -38,7 +38,7 @@
     const first = box.querySelector('button'); if (first) first.focus();
   }
   function fail() {
-    if (ready() || failed) return; failed = true;
+    if (ready() || failed) return; failed = true; window.CWBeta && window.CWBeta.loadFailed();
     // First time, before the player has gone anywhere: fix it quietly. After that, never reload under them.
     const at = document.querySelector('.screen.active');
     if (get() === 0 && !waiting && (!at || at.id === 'screen')) { retry(); return; }

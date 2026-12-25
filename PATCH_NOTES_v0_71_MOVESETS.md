@@ -1,3 +1,10 @@
+# Calamity War v1.48.0 — Public beta
+
+- Main menu: "Public Beta" with the real version, a short welcome for playtesters (first visit only), What's New and Known Issues. English, Japanese and Spanish menus.
+- What's New and Known Issues are data/whats-new.json: add each release at the top.
+- The Cinzel font is bundled (assets/fonts), so the menu no longer contacts Google.
+- Optional statistics, feedback and the Privacy page are built but OFF (beta-config.js) until Amber and Aaron approve them. Nothing is collected or sent.
+
 # Calamity War v1.47.10 — New faces for Nikki and Baburu
 
 - Nikki: her eyes sit closer together, her lashes flick at the ends, and her face has real shape: cheekbones, nose, lips and chin.

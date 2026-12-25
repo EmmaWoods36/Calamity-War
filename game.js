@@ -1828,7 +1828,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.47.10';
+  const CW_BUILD = 'v1.48.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1854,6 +1854,7 @@
     }
     applyLanguage();
     updateMusicForScreen(name);
+    window.CWBeta && window.CWBeta.screen(name);
   }
 
   // v1.28.11 'Save your progress?' when leaving the story for the menu with progress that isn't in a slot yet
@@ -1929,6 +1930,7 @@
     while (skips(story[index])) index++;
     state.storyIndex = index;
     const item = story[state.storyIndex];
+    if (item) window.CWBeta && window.CWBeta.chapter(item.chapter);
     if (!item) return showScreen('extras');   // v1.46 the story is over: the end credits
     if (item.type === 'fight' || item.type === 'sports') {
       // a mission picked straight from the list: its briefing, then the VS, all from the same encounter record
@@ -1971,9 +1973,9 @@
     setup.classList.add('hidden'); root.innerHTML = '';
     let won = false, crowdOn = true; try { crowdOn = localStorage.getItem('cw.sportsCrowd') !== 'off'; } catch (e) {}
     import(SP.mod).then(m => {
-      if (state.screen !== 'basketball') return;
+      if (state.screen !== 'basketball') return; window.CWBeta && window.CWBeta.startMatch(item.sport);
       m.start(root, { p1: item.p1 || SP.p1, p2: item.p2 || SP.p2, colors: ['red', 'blue'], powers: true, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
-        onResult: r => { won = r.score[0] > r.score[1]; if (won) recordSportsWin(item.sport); },
+        onResult: r => { window.CWBeta && window.CWBeta.endMatch('finished'); won = r.score[0] > r.score[1]; if (won) recordSportsWin(item.sport); },
         onExit: () => { m.stop(); state.basketball = null; if (won) { state.storyIndex = story.indexOf(item) + 1; storyProgressMade(); openStory(state.storyIndex); } else openStory(story.indexOf(item)); } });
       state.basketball = m;
     }).catch(err => { console.error('[story sports]', err); openStory(story.indexOf(item)); });
@@ -2563,6 +2565,13 @@
     back.addEventListener('click', () => scr.querySelector('.back-btn')?.click()); nav.appendChild(back);
     const show = key => { nav.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === key)); Object.entries(pages).forEach(([k, p]) => p.classList.toggle('on', k === key)); };
     nav.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) show(b.dataset.tab); });
+    // public beta: the page to turn statistics off again, Privacy and feedback (each only while it is switched on in beta-config.js)
+    const B = window.CWBeta;
+    if (B && (B.statsOn || B.privacyOn || B.feedbackOn)) {
+      const b = document.createElement('button'), pg = document.createElement('div'), h = document.createElement('h3'); b.type = 'button'; b.dataset.tab = 'beta'; b.innerHTML = '<i>✦</i>PRIVACY'; nav.insertBefore(b, back); pg.className = 'cw-set-page'; pg.dataset.tab = 'beta'; h.textContent = 'PUBLIC BETA'; pg.appendChild(h); panel.appendChild(pg); pages.beta = pg;
+      if (B.statsOn) pg.appendChild(B.toggle());
+      [['privacyOn', 'Privacy', 'privacy'], ['feedbackOn', 'Send Feedback', 'feedback']].forEach(([on, text, k]) => { if (!B[on]) return; const x = document.createElement('button'); x.type = 'button'; x.className = 'cwbeta-set'; x.textContent = text; x.onclick = () => B.open(k); pg.appendChild(x); });
+    }
     // anything left in the old card (notes) stays reachable but out of the way
     scr.appendChild(wrap); card.classList.add('cw-set-legacy'); show('gameplay');
   }
@@ -4280,9 +4289,9 @@
       state.sportCols[kind] = [c1.value, c2.value];
       state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
       import(SP.mod).then(m => {
-        if (state.screen !== 'basketball') return;
+        if (state.screen !== 'basketball') return; window.CWBeta && window.CWBeta.startMatch(kind, [p1.value]);
         m.start(root, { p1: p1.value, p2: p2.value, ...(teamsOf ? teamsOf() : {}), colors: [c1.value, c2.value], powers: powersOn, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
-          onResult: r => { window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }); if (r.score[0] > r.score[1]) recordSportsWin(kind); } });
+          onResult: r => { window.CWBeta && window.CWBeta.endMatch('finished'); window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }); if (r.score[0] > r.score[1]) recordSportsWin(kind); } });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
     };
@@ -4410,11 +4419,11 @@
     document.getElementById('danceSetup').classList.add('hidden');
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
     import('./engine3d/dance/rhythm.js').then(m => {
-      if (state.screen !== 'dance') return;
+      if (state.screen !== 'dance') return; window.CWBeta && window.CWBeta.startMatch('dance-battle', dz.p.slice(0, dz.n));
       m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i] })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
         clean: !!state.settings.danceClean, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); },
-        onResult: r => { if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
+        onResult: r => { window.CWBeta && window.CWBeta.endMatch('finished'); if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
       state.dance = m;
     }).catch(err => { console.error('[rhythm]', err); openDanceSetup(); updateMusicForScreen('dance'); window.CWEngine && window.CWEngine.trouble(); });
   }
@@ -4425,7 +4434,7 @@
     document.getElementById('danceSetup').classList.add('hidden');
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
     import('./engine3d/dance/studio.js').then(m => {
-      if (state.screen !== 'dance') return;
+      if (state.screen !== 'dance') return; window.CWBeta && window.CWBeta.startMatch('dance-studio', [dz.dancer]);
       m.start(root, { dancer: dz.dancer, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); } });
       state.dance = m;
@@ -5566,6 +5575,8 @@
     state.fight3d = { mode: o.fightMode };
     if (!o.isStory && !o.isTournament) state.lastMatchTeams = { p1: o.p1Ids.slice(), p2: o.p2Ids.slice() };
     showScreen('fight');
+    // beta statistics (only if the player said yes): the mode, and the fighters people picked themselves
+    window.CWBeta && window.CWBeta.startMatch(o.isStory ? (o.item && o.item.tutorial ? 'tutorial' : 'story') : o.isTournament ? 'tournament' : o.isTraining ? 'training' : 'battle', o.isStory ? [] : [...(ai[0] ? [] : o.p1Ids), ...(ai[1] || o.isTraining ? [] : o.p2Ids)]);
     window.CW3D.start({
       root, base: './',
       teams: [o.p1Ids.slice(), o.p2Ids.slice()],
@@ -5604,7 +5615,7 @@
   }
 
   function handle3DResult(winner, o) {
-    const p1Won = winner === 0;
+    const p1Won = winner === 0; window.CWBeta && window.CWBeta.endMatch('finished');
     playSfx(p1Won ? 'victory' : 'gameOver', 0.7);
     if (o.isStory) {
       setTimeout(() => {
