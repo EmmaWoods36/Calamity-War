@@ -501,6 +501,10 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.47.1 — Pick a dance stage like a battle stage
+
+- Dance Battle and Freestyle: the stage step shows one big stage at a time. Use the arrows, swipe, tap a small picture, or hit Random (Amber).
+
 ## v1.47.0 — Kickball, and basketball from 1v1 to 5v5
 
 - **Kickball** (Aaron: 6v6, normal rules plus superpowers): three innings, strikes, balls, fouls, walks, caught flies, forced outs, tags, pegging runners, home runs. Kick, run the bases, pitch and field. E is a power kick, power pitch, burst of speed or field power; R transforms. Red is the manga's kickball six.

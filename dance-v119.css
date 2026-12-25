@@ -50,3 +50,21 @@
 .cwd-keys { position: absolute; left: 16px; bottom: 66px; font-size: 12px; opacity: .7; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .cwd-show { position: absolute; right: 12px; top: 12px; z-index: 3; padding: 6px 10px; border: 1px solid rgba(255, 106, 200, .5); background: rgba(8, 4, 12, .7); color: #fff; cursor: pointer; }
 @media (max-width: 760px) { .cwd-side { top: auto; bottom: 120px; height: 34vh; width: auto; left: 10px; } .cwd-top { right: 16px; } .cwd-keys { display: none; } }
+
+/* v1.47.1 the stage browser */
+.cwds { display: grid; gap: 10px; max-width: 980px; margin: 0 auto; }
+.cwds .big { position: relative; aspect-ratio: 16 / 9; max-height: 52vh; width: 100%; overflow: hidden; border: 2px solid rgba(255, 106, 200, .75); border-radius: 6px; box-shadow: 0 0 22px rgba(255, 106, 200, .35); background: #0b0610; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.cwds .pic { position: absolute; inset: 0; background: center / cover no-repeat; transition: transform .28s ease-out, opacity .28s; }
+.cwds .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 46px 60px 12px; text-align: center; background: linear-gradient(transparent, rgba(8, 4, 14, .88)); pointer-events: none; }
+.cwds .cap em { font: 700 12px Cinzel, Georgia, serif; letter-spacing: .24em; text-transform: uppercase; color: #ff9ad8; } .cwds .cap h3 { margin: 2px 0; font: 700 clamp(20px, 3.4vw, 34px) Cinzel, Georgia, serif; color: #fff; text-shadow: 0 2px 10px #000; } .cwds .cap p { margin: 0; font: 14px/1.35 system-ui, sans-serif; color: #e8dcc6; }
+.cwds .n { position: absolute; top: 10px; right: 12px; z-index: 2; padding: 3px 9px; font: 700 12px system-ui, sans-serif; color: #fff; background: rgba(8, 4, 14, .7); border-radius: 10px; }
+.cwds .pv, .cwds .nx { position: absolute; top: 50%; z-index: 2; width: 52px; height: 64px; margin-top: -40px; border: 1px solid rgba(255, 106, 200, .7); background: rgba(14, 6, 20, .72); color: #fff; font-size: 20px; cursor: pointer; } .cwds .pv { left: 8px; } .cwds .nx { right: 8px; }
+.cwds .strip { display: flex; gap: 6px; overflow-x: auto; padding: 3px; position: relative; scrollbar-width: none; } .cwds .strip::-webkit-scrollbar { display: none; }
+.cwds .th { flex: 0 0 84px; height: 48px; padding: 0; border: 2px solid rgba(201, 162, 74, .4); border-radius: 3px; background: #111 center / cover no-repeat; opacity: .6; cursor: pointer; } .cwds .th.on { opacity: 1; border-color: #ff6ac8; box-shadow: 0 0 8px rgba(255, 106, 200, .8); }
+.cwds .acts { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; } .cwds .acts button { min-height: 48px; border: 1px solid rgba(233, 201, 138, .5); background: rgba(10, 8, 12, .8); color: #f0e6d4; font: 700 16px Cinzel, Georgia, serif; letter-spacing: .06em; cursor: pointer; } .cwds .acts .ok { background: linear-gradient(180deg, #8a1450, #3a0820); border-color: #ff6ac8; color: #fff; }
+.cwds button:focus-visible { outline: 2px solid #ffd56a; outline-offset: 2px; }
+#danceSetup.on-stage .cwb-setup-acts, #danceSetup.on-stage .cwo-open { display: none; }
+@media (max-width: 720px) { .cwds .big { aspect-ratio: 1 / 1; max-height: 46vh; } .cwds .cap { padding: 46px 14px 12px; } }
+@media (max-height: 480px) { #danceSetup.on-stage { padding: 8px 5vw; } #danceSetup.on-stage .kicker, #danceSetup.on-stage .cwd-summary { display: none; } #danceSetup.on-stage .cwd-steps { margin: 4px 0 8px 220px; } .cwds { gap: 7px; } .cwds .big { max-height: none; height: calc(100vh - 176px); aspect-ratio: auto; } .cwds .cap p { display: none; } .cwds .th { height: 40px; flex-basis: 70px; } .cwds .acts button { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .cwds .pic { transition: opacity .2s; } }
+.cwds .cap em { text-shadow: 0 1px 4px #000, 0 0 12px #000; } .cwds .cap { padding-top: 64px; }
