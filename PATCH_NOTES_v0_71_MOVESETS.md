@@ -1,3 +1,10 @@
+# Calamity War v1.47.10 — New faces for Nikki and Baburu
+
+- Nikki: her eyes sit closer together, her lashes flick at the ends, and her face has real shape: cheekbones, nose, lips and chin.
+- Baburu: reworked. Green eyes like her art, arched brows, fuller lips, and a sculpted nose, cheekbones and chin.
+- Both in fights and Sports, with all their expressions. Adrian stays on his original face (Aaron).
+- Tools: tools/mesh3d/baburu_face.py, paintkit.py, and `fields` in nose_up.py.
+
 # Calamity War v1.47.9 — Akira without the shine, Japanese and Spanish menus back
 
 - Akira's skin no longer shines like plastic, so his face reads harder. His features are unchanged.
