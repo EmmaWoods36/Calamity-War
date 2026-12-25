@@ -159,6 +159,7 @@ export function glbUrl(e) { return e.dev ? new URL('../' + e.glb.replace(/^\.?\/
 // v1.46.1 (Amber: online battle "kept freezing and the browser kept restarting"): a phone browser closes a page that holds too much
 // memory. Every fighter ever loaded used to stay (about 100 MB each). Phones now keep textures at 1024 and only the current match.
 export const SMALL_DEVICE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+let TEXCAP = 1024; export function setTexCap(n) { TEXCAP = n; }   // v1.47 a 5v5 has ten bodies on court: smaller pictures on each
 const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
 async function shrinkTextures(root, cap) {
   const done = new Map(), use = [];
@@ -194,7 +195,7 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
     const tries = (n, wait) => once().catch(err => n <= 0 ? Promise.reject(err) : new Promise(r => setTimeout(r, wait)).then(() => { console.warn('[CW3D] retrying model', id, e.glb); return tries(n - 1, wait * 2.5); }));
     const w = { key, prio, res, rej, run: () => tries(2, 1500) };
     waiting.set(key, w); Q.wait.push(w); pump();
-  }).then(async g => { mergeSkinnedParts(g.scene); if (SMALL_DEVICE) await shrinkTextures(g.scene, 1024); ready.set(key, g); return g; }, err => {
+  }).then(async g => { mergeSkinnedParts(g.scene); if (SMALL_DEVICE || TEXCAP < 1024) await shrinkTextures(g.scene, TEXCAP); ready.set(key, g); return g; }, err => {
     cache.delete(key);   // so Retry really retries
     const why = String(err && (err.message || err.type || err));
     const er = new Error('[CW3D] model failed: ' + id + ' (' + e.glb + ') - ' + why);
