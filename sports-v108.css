@@ -151,3 +151,4 @@ body.cw-touch-on .cwk-tip { bottom: auto; top: 74px; font-size: 12px; } .cwk-hud
 .cwk-hud .cwc-dmg { display: none; }
 @media (max-height: 480px), (max-width: 720px) { body.cw-touch-on .cwk-box { top: 96px; padding: 5px 8px; } body.cw-touch-on .cwk-dia { transform: scale(.85); } body.cw-touch-on .cwk-tip { top: 106px; } body.cw-touch-on .cwk-hud .cwb-toast { max-width: 44vw; font-size: 12px; } body.cw-touch-on .cwk-hud .cwb-banner b { font-size: 1.6rem; } }
 @media (max-width: 720px) { body.cw-touch-on .cwk-box { top: 132px; } body.cw-touch-on .cwk-tip { top: 214px; } }
+.cwt-tip { margin: 0; font: 700 .95rem system-ui, sans-serif; color: #ffd86a; }
