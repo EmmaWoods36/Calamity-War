@@ -1,3 +1,9 @@
+# Calamity War v1.47.8 — Semuda's nose
+
+- Semuda has more nose (Amber's pick, "B") and deeper blue eyes, on her loose locs, ponytail and Sports looks. Nothing else on her face changed.
+- Her eyes close fully when she blinks.
+- Tools: tools/mesh3d/nose_up.py, small_fix.py, blink_tuck.py.
+
 # Calamity War v1.47.7 — New tournament screens
 
 - The bracket now closes in from both sides on the trophy, over the arena. After a win the other results fall one by one, the losing side is
