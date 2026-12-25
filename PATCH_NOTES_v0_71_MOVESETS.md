@@ -501,6 +501,10 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.4 — Sound in the cutscene videos
+
+- The anime cutscenes play with their music again in Safari (Aaron). If a browser still refuses sound, a TAP FOR SOUND button shows, and the first tap turns the sound on instead of skipping the scene.
+
 ## v1.46.3 — Music
 
 - Music (Aaron): songs play again in browsers that refuse a song started without a tap (Safari). The game uses one music player, unlocked by the first tap or key, and restarts the song whenever something stops it.

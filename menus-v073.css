@@ -632,3 +632,5 @@
   .cw-set .cw-set-nav button:nth-child(5) i { display: none !important; }
   .cw-set .health-layer-setting button { min-width: 0 !important; width: 54px !important; }
 }
+.cw-clip .snd { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); min-height: 48px; padding: 10px 22px; font: 700 16px 'Cinzel', serif; letter-spacing: .12em; color: #ffe9b8; background: rgba(20, 12, 30, .85); border: 1px solid #d6ae68; border-radius: 8px; cursor: pointer; }
+.cw-clip .snd[hidden] { display: none; }

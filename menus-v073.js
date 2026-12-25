@@ -194,19 +194,26 @@
   }
   document.addEventListener('emmaWoodsSplashComplete', () => check.then(() => notice(() => play())));
 
+  // v1.46.4 (Aaron: "music is also gone from cut scenes"): one video player for every scene, unlocked by the first tap or key. Safari
+  // refuses sound from a player that no tap ever started, and the scene then played silent to the end
+  const film = document.createElement('video'); film.setAttribute('playsinline', ''); film.preload = 'auto'; let filmOK = false;
+  const bless = () => { if (filmOK || film.isConnected) return; filmOK = true; try { film.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; film.play().then(() => { if (!film.isConnected) film.pause(); }).catch(() => { filmOK = false; }); } catch (e) { filmOK = false; } };
+  ['pointerup', 'keydown', 'touchend', 'click'].forEach(t => window.addEventListener(t, bless, { capture: true, passive: true }));
   // a single cinematic clip, full screen; tap, Enter, Esc or the end closes it
   function playClip(c, done, label) {
     if (document.querySelector('.cw-clip')) return;   // one video at a time
     const w = document.createElement('div'); w.className = 'cw-clip';
-    w.innerHTML = `<video playsinline preload="auto" src="${base}${c.file}" poster="${base}${c.poster || ''}"></video><button type="button" class="x">${label || 'CLOSE ✕'}</button>`;
-    document.body.appendChild(w);
-    const v = w.querySelector('video'); let over = false; v.addEventListener('error', () => end());   // a video that can't load never blocks the story
-    const end = () => { if (over) return; over = true; document.removeEventListener('keydown', key, true); v.pause(); w.remove(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
+    w.innerHTML = `<button type="button" class="x">${label || 'CLOSE ✕'}</button><button type="button" class="snd" hidden>🔊 TAP FOR SOUND</button>`;
+    const v = film; v.muted = false; v.poster = base + (c.poster || ''); v.src = base + c.file; w.prepend(v); document.body.appendChild(w);
+    const snd = w.querySelector('.snd'), loud = () => { if (!v.muted) return false; v.muted = false; snd.hidden = true; v.play().catch(() => {}); return true; };   // refused sound: the first tap turns it on, it doesn't skip the scene
+    let over = false; const fail = () => end();   // a video that can't load never blocks the story
+    const end = () => { if (over) return; over = true; document.removeEventListener('keydown', key, true); v.removeEventListener('error', fail); v.removeEventListener('ended', end); v.removeEventListener('click', tap); v.pause(); w.remove(); v.removeAttribute('src'); v.removeAttribute('poster'); v.load(); document.dispatchEvent(new CustomEvent('cwOpeningEnd', { detail: { gallery: true } })); done && done(); };
     const key = ev => { if ((window.CWBoards && CWBoards.open()) || /^(INPUT|TEXTAREA|SELECT)$/.test((ev.target && ev.target.tagName) || '')) return; if (['Escape', 'Enter', ' ', 'Backspace'].includes(ev.key)) { ev.preventDefault(); ev.stopImmediatePropagation(); end(); } };
     document.addEventListener('keydown', key, true);
-    w.querySelector('.x').addEventListener('click', end); v.addEventListener('ended', end); v.addEventListener('click', end);
+    const tap = () => { if (!loud()) end(); };
+    w.querySelector('.x').addEventListener('click', end); snd.addEventListener('click', loud); v.addEventListener('error', fail); v.addEventListener('ended', end); v.addEventListener('click', tap);
     document.dispatchEvent(new CustomEvent('cwOpeningStart', { detail: { gallery: true } }));
-    v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+    v.play().catch(() => { if (over) return; v.muted = true; snd.hidden = false; v.play().catch(() => {}); });
   }
   // Gallery > Theater: the current opening, every retired opening (Opening Draft V1, V2...), other cinematics and story scenes
   function showCutscenes(host) {
