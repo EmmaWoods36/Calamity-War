@@ -1,3 +1,8 @@
+# Calamity War v1.47.9 — Akira without the shine, Japanese and Spanish menus back
+
+- Akira's skin no longer shines like plastic, so his face reads harder. His features are unchanged.
+- Menus in Japanese and Spanish: the file with most of the translations (i18n-ui.js) had stopped loading since v1.47.0. It is back.
+
 # Calamity War v1.47.8 — Semuda's nose
 
 - Semuda has more nose (Amber's pick, "B") and deeper blue eyes, on her loose locs, ponytail and Sports looks. Nothing else on her face changed.
