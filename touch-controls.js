@@ -73,6 +73,14 @@
     if (want !== mode) { releaseAll(); if (root) { root.remove(); root = null; } mode = null; if (want) build(want); document.body.classList.toggle('cw-touch-on', !!want); }
   }
   setInterval(tick, 400);
+  // v1.46.6 (Amber: "I tried to go to Stage Select from Battle Mode and I can't"): Safari drops the click of a tap when that same tap changes
+  // something on the page first (leaving a fighter card repaints the preview). A clean tap on a button always counts now.
+  { let st = null, clickAt = -1e9; const B = 'button, a[href], [role=button]';
+    document.addEventListener('click', () => { clickAt = performance.now(); }, true);
+    document.addEventListener('touchstart', e => { const c = e.changedTouches[0], b = e.target.closest && e.target.closest(B); st = b && e.touches.length === 1 && !b.closest('.cw-touch') ? { b, x: c.clientX, y: c.clientY, t: performance.now(), sc: document.querySelector('.screen.active') } : null; }, { capture: true, passive: true });
+    document.addEventListener('touchend', e => { const s = st; st = null; if (!s) return; const c = e.changedTouches[0], at = performance.now(); if (Math.hypot(c.clientX - s.x, c.clientY - s.y) > 12 || at - s.t > 700) return;
+      const top = s.b.closest('.screen'), y0 = top ? s.b.getBoundingClientRect().top : 0;
+      setTimeout(() => { if (clickAt >= at - 5 || !s.b.isConnected || s.b.disabled || !s.b.offsetParent || document.querySelector('.screen.active') !== s.sc || Math.abs(s.b.getBoundingClientRect().top - y0) > 6) return; s.b.click(); }, 380); }, { capture: true, passive: true }); }
   // v1.46.5 iPhones can still zoom on two quick taps (or a pinch) in the middle of a match: not while the touch controls are up
   let tapAt = 0, tapN = 0; const live = () => document.body.classList.contains('cw-touch-on');
   document.addEventListener('touchend', e => { const now = performance.now(), quick = now - tapAt < 400; tapAt = now; tapN = quick ? tapN + 1 : 0; if (quick && live() && e.cancelable && !(e.target.closest && e.target.closest('button, a, input, select, textarea, label, [role=button]'))) e.preventDefault(); }, { passive: false });

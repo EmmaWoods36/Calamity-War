@@ -1107,7 +1107,7 @@
     setText('#randomP1', t('randomP1'));
     setText('#randomP2', t('randomP2'));
     setText('#randomBoth', t('randomBoth'));
-    setText('#confirmBattleCharacters', t('continueBattleStage'));
+    labelContinue();
 
     setText('#stageSelectScreen h1', t('battleStageSelect'));
     setText('#stageSetupCopy', t('stageSetupCopy'));
@@ -1843,6 +1843,7 @@
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[name].classList.add('active');
     state.screen = name;
+    if (name === 'battleCharacters' && needsLocks()) labelContinue();
     if (name !== 'fight') {
       stopFight();
       if (window.CW3D && window.CW3D.running) window.CW3D.stop();
@@ -2877,7 +2878,8 @@
 
   function beginBattleSetup(mode = state.battle.mode) {
     const confirmBtn = document.getElementById('confirmBattleCharacters');
-    if (confirmBtn) confirmBtn.textContent = 'Continue to Battle Stage';
+    // v1.46.6 the big button says what is still missing instead of doing nothing
+    labelContinue();
     state.battle.mode = mode;
     if (mode === 'pvp-ai' && !state.battle.cpuSide) state.battle.cpuSide = 'p2';
     state.battle.activeSide = 'p1';
@@ -2950,6 +2952,7 @@
     const out = []; ['p1', 'p2'].forEach(side => getBattleTeam(side).forEach((_, i) => { if (!battleLocks()[side][i]) out.push([side, i]); }));
     return out;
   }
+  function labelContinue() { const b = document.getElementById('confirmBattleCharacters'); if (!b) return; const op = state.screen === 'battleCharacters' ? openBattleSlots()[0] : null; b.textContent = op ? tf('selectSide', { side: t(op[0] === 'p2' ? 'player2' : 'player1') }) : t('continueBattleStage'); b.classList.toggle('cw-need', !!op); }
   function lockBattleSlot(side, i) { if (needsLocks()) battleLocks()[side][i] = true; }
   function lockWholeSide(side) { getBattleTeam(side).forEach((_, i) => lockBattleSlot(side, i)); }
   function advanceToOpenSlot() {
@@ -3448,6 +3451,7 @@
   }
 
   function renderBattleCharacters() {
+    if (needsLocks()) labelContinue();
     const mode = state.battle.mode;
     const training = mode === 'training';
     const p1Team = getBattleTeam('p1');
@@ -3830,6 +3834,7 @@
       advanceToOpenSlot(); renderBattleCharacters();
       const note = document.getElementById('battleRandomNote');
       if (note) note.textContent = tf('lockFirst', { side: state.battle.activeSide === 'p2' ? 'P2' : 'P1', n: (state.battle.activeSlot || 0) + 1 });
+      flashSmall(tf('lockFirst', { side: state.battle.activeSide === 'p2' ? 'P2' : 'P1', n: (state.battle.activeSlot || 0) + 1 }));
       playSfx('menuCursor', .3); return;
     }
     if (state.battle.mode === 'tournament') {
@@ -3846,7 +3851,7 @@
       return;
     }
     if (state.battle.mode === 'training') setBattleTeam('p2', ['dummy']);
-    renderStageSelect();
+    try { renderStageSelect(); } catch (e) { console.error('[stage select]', e); }   // v1.46.6 a picture that fails never keeps you out of the stage screen
     showScreen('stageSelect');
   }
 
