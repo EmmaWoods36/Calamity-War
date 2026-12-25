@@ -53,7 +53,7 @@
     const pad = document.createElement('div'); pad.className = 'cw-btns'; root.appendChild(pad);
     // v1.44 (Aaron: "unclear what the side step mechanic is for mobile"): phones had no side step at all. Two buttons over the stick: up = away from you, down = toward you
     const steps = document.createElement('div'); steps.className = 'cw-steps'; if (kind === 'fight') { root.appendChild(steps); steps.innerHTML = '<span>SIDE STEP</span>'; }
-    (kind === 'fight' ? [['▲', 'x', 'step', steps], ['▼', 'z', 'step', steps]] : []).concat(LAYOUTS[kind]).forEach(([label, k, name, into]) => {
+    (kind === 'fight' ? [['▲', 'x', 'step', steps], ['▼', 'z', 'step', steps]] : []).concat(LAYOUTS[kind].map(q => kind === 'sport' && q[1] === 'q' && window.CWSport === 'basketball' ? ['Q', 'q', 'PASS'] : q)).forEach(([label, k, name, into]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'cw-tbtn k-' + (k === ' ' ? 'space' : k.toLowerCase()); b.innerHTML = `<b>${label}</b><small>${name}</small>`;
       const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) {} b.classList.add('on'); down(k); };
       const off = e => { b.classList.remove('on'); up(k); };

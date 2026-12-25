@@ -47,7 +47,7 @@ export function start(root, opts = {}) {
   const teams = [fill(opts.team1, RED, opts.p1), fill(opts.team2, BLUE, opts.p2)], cols = opts.colors || ['red', 'blue'], pl = [];
   teams.forEach((ids, side) => ids.forEach((id, k) => {
     const a = makeAthlete(scene, id, side); a.team = side; a.slot = k; a.teamColor = cols[side]; const hk = clamp((a.H - 1.6) / .9, -.4, 1);
-    a.speed = 5.7 * (1 - hk * .1); a.kickPow = 1 + hk * .1; a.stun = 0; a.act = null; a.onField = false; a.home = new THREE.Vector3();
+    a.speed = 5.4 * (1 - hk * .1); a.kickPow = 1 + hk * .1; a.stun = 0; a.act = null; a.onField = false; a.home = new THREE.Vector3();
     a.ring = new THREE.Mesh(new THREE.RingGeometry(.42, .52, 32), new THREE.MeshBasicMaterial({ color: TEAM_COL[cols[side]] || '#fff', transparent: true, opacity: .8, depthWrite: false })); a.ring.rotation.x = -Math.PI / 2; a.ring.position.y = .02; scene.add(a.ring);
     pl.push(a);
   }));
@@ -171,8 +171,8 @@ function nextUp(quiet) {
 function toPitch() {
   ctx.phase = 'set'; ctx.phaseT = 0; ctx.load = -1; ctx.swing = null; ctx.pitchT = 0; ctx.fair = false; ctx.caughtFly = false; ctx.play = null; ctx.chaos.endPower();
   team(fieldSide()).forEach(a => { a.chase = false; a.cover = 0; }); ctx.runners.forEach(r => { r.u = Math.round(r.u); r.goal = r.start = r.u; r.back = false; r.dash = 0; });
-  ctx.cpuPitch = { x: rnd() * .62, sp: .35 + Math.random() * .55, kind: Math.random() < .5 ? 0 : 1 + (Math.random() * 2 | 0), wait: .7 + Math.random() * .7 }; ctx.aim = 0; ctx.stand = 0; ctx.powerPitch = false; ctx.powerKick = false;
-  ctx.kick = { err: rnd() * .15, load: .55 + Math.random() * .45, z: Math.random() < .42 ? -1 : Math.random() < .5 ? 1 : 0, x: rnd() };
+  ctx.cpuPitch = { x: rnd() * .85, sp: .35 + Math.random() * .55, kind: Math.random() < .5 ? 0 : 1 + (Math.random() * 2 | 0), wait: .7 + Math.random() * .7 }; ctx.aim = 0; ctx.stand = 0; ctx.powerPitch = false; ctx.powerKick = false;
+  ctx.kick = { err: rnd() * .24, load: .35 + Math.random() * .65, z: Math.random() < .42 ? -1 : Math.random() < .5 ? 1 : 0, x: rnd() };
   ctx.hud.score();
 }
 function takeBall(a) { const b = ctx.ball; b.holder = a; b.state = 'hold'; b.v.set(0, 0, 0); b.to = 0; b.peg = false; b.live = false; a.holdT = 0; }
@@ -267,20 +267,20 @@ function walk() {   // the kicker takes first; only runners with nowhere to stan
 function addRunner(goal) { const a = ctx.batter, r = { a, u: 0, goal, start: 0, back: false, forced: true, think: 0 }; a.act = null; a.faceB = false; ctx.runners.push(r); ctx.batter = null; return r; }
 function contact(sw, off) {
   const b = ctx.ball, a = ctx.batter, q = clamp(1 - Math.max(0, Math.abs(sw.err) - .035) / .215, 0, 1), pw = ctx.powerKick, per = Math.abs(sw.err) < .045;
-  const ang = -sw.err * 4.2 + sw.ix * .3 + off * .55 + rnd() * .05, loft = clamp((sw.iz < -.3 ? .6 : sw.iz > .3 ? .05 : .3) + (1 - q) * rnd() * .35, .02, 1.05), sp = (9 + sw.pow * 17) * (.55 + .45 * q) * a.kickPow * (per ? 1.06 : 1) * (pw ? 1.22 : 1);
-  b.v.set(Math.sin(ang) * Math.cos(loft) * sp, Math.sin(loft) * sp, -Math.cos(ang) * Math.cos(loft) * sp); b.p.y = Math.max(b.p.y, R + .02); b.state = 'kicked'; b.holder = null; b.bounced = false; b.curve = 0; b.live = true; b.kicker = a; b.free = 0;
+  const ang = -sw.err * 5 + sw.ix * .3 + off * .55 + rnd() * .05, loft = clamp((sw.iz < -.3 ? .6 : sw.iz > .3 ? .05 : .3) + (1 - q) * rnd() * .35, .02, 1.05), sp = (8 + sw.pow * 12.6) * (.55 + .45 * q) * a.kickPow * (per ? 1.06 : 1) * (pw ? 1.22 : 1);
+  b.v.set(Math.sin(ang) * Math.cos(loft) * sp, Math.sin(loft) * sp, -Math.cos(ang) * Math.cos(loft) * sp); b.p.y = Math.max(b.p.y, R + .02); b.state = 'kicked'; b.holder = null; b.bounced = false; b.curve = 0; b.live = true; b.kicker = a; b.free = 0; ctx.pl.forEach(x => { x.tryT = -9; });
   ctx.chaos.endPower(); if (pw) { ctx.chaos.powerBall(b, a, { label: powerFor(a.id).name + '!', hits: 2, life: 2.2, power: .9 }); ctx.powerKick = false; }
   if (ctx.audio && ctx.audio.kick) ctx.audio.kick(sw.pow); else if (ctx.audio && ctx.audio.thud) ctx.audio.thud(sw.pow); ctx.chaos.impact(_w.set(b.p.x, .2, b.p.z), per ? .25 : .08, '#ffe6b0', { noKnock: true });
   ctx.hud.flash(per ? fmt('perfect') : sw.err > .09 ? fmt('early') : sw.err < -.09 ? fmt('late') : '', batSide()); if (per) ctx.chaos.gain(a, 16); ctx.chaos.gain(a, 8);
   ctx.phase = 'live'; ctx.phaseT = 0; ctx.stillT = 0; ctx.fair = Math.abs(ang) < Math.PI / 4 ? 'maybe' : false; ctx.batDone = true; ctx.homer = false; ctx.first = null; predict();
   if (Math.abs(ang) > Math.PI / 4) { ctx.foulT = 0; ctx.fair = false; ctx.pendingBat = a; ctx.batDone = false; return; }
-  ctx.fly = b.path.hang > .75; const r0 = addRunner(1); r0.kicker = true;
+  ctx.fly = b.path.hang > .75; const r0 = addRunner(1); r0.kicker = true; r0.wind = .3;
   forceFlags(); ctx.runners.forEach(r => { if (r.forced && !r.kicker) { if (ctx.fly) r.wait = true; else advance(r); } else if (!r.kicker && ctx.fly) r.wait = true; });
 }
 function forceFlags() { const s = new Set(ctx.runners.map(r => r.start)); ctx.runners.forEach(r => { r.forced = !ctx.caughtFly; for (let i = 0; i < r.start; i++) if (!s.has(i)) r.forced = false; }); }
 
 // ------------------------------------------------------------------ ball in play
-function fly1(p, v, dt) { const s = v.length(), d = .013 * s; v.x -= v.x * d * dt; v.y -= (G + v.y * d) * dt; v.z -= v.z * d * dt; p.addScaledVector(v, dt); let hop = false; if (p.y < R) { p.y = R; hop = true; if (v.y < -1.4) { v.y *= -.52; v.x *= .8; v.z *= .8; } else v.y = 0; } if (p.y <= R + .01) { const f = Math.max(0, 1 - 1.05 * dt); v.x *= f; v.z *= f; }
+function fly1(p, v, dt) { const s = v.length(), d = .013 * s; v.x -= v.x * d * dt; v.y -= (G + v.y * d) * dt; v.z -= v.z * d * dt; p.addScaledVector(v, dt); let hop = false; if (p.y < R) { p.y = R; hop = true; if (v.y < -1.4) { v.y *= -.52; v.x *= .8; v.z *= .8; } else v.y = 0; } if (p.y <= R + .01) { const f = Math.max(0, 1 - 1.3 * dt); v.x *= f; v.z *= f; }
   const r = Math.hypot(p.x, p.z); if (r > FENCE - R && p.y < 1.75 && p.z < 0) { const nx = p.x / r, nz = p.z / r, d2 = v.x * nx + v.z * nz; if (d2 > 0) { v.x -= 1.5 * d2 * nx; v.z -= 1.5 * d2 * nz; p.x = nx * (FENCE - R); p.z = nz * (FENCE - R); } } return hop; }
 function predict() { const b = ctx.ball, p = b.p.clone(), v = b.v.clone(), out = []; let hang = 0; for (let i = 0; i < 300; i++) { const h = fly1(p, v, DT); if (h && !hang && !b.bounced) { hang = i * DT; out.land = p.clone(); } if (i % 6 === 0) out.push(p.clone()); } out.hang = b.bounced ? 0 : hang || 5; b.path = out; b.pathT = 0; }
 function ballFly() {
@@ -292,7 +292,7 @@ function lob(a, to) { const b = ctx.ball; a.act = { kind: 'throw', t: 0, len: .5
 function drop(a, sp) { const b = ctx.ball; b.holder = null; b.state = 'loose'; b.live = true; b.peg = false; b.recv = null; b.to = 0; const g = Math.random() * 6.3; b.v.set(Math.sin(g) * sp, 3, Math.cos(g) * sp); a.stun = Math.max(a.stun, .5); predict(); }
 function throwTo(a, base) {
   const b = ctx.ball, t = BASE[base], rc = coverOf(base, a); if (!rc) return; a.act = { kind: 'throw', t: 0, len: .5, face: Math.atan2(t.x - a.p.x, t.z - a.p.z) };
-  b.holder = null; b.state = 'throw'; b.live = true; b.peg = false; b.to = base; b.recv = rc; b.thrower = a; b.free = 0; b.p.set(a.p.x, a.H * .85, a.p.z); const d = flat(b.p, t), sp = 17 * (a.form ? 1.15 : 1), T = Math.max(.18, d / sp), er = d * .014; b.v.set((t.x + rnd() * er - b.p.x) / T, (1.15 - b.p.y + .5 * G * T * T) / T, (t.z + rnd() * er - b.p.z) / T); predict();
+  b.holder = null; b.state = 'throw'; b.live = true; b.peg = false; b.to = base; b.recv = rc; b.thrower = a; b.free = 0; b.p.set(a.p.x, a.H * .85, a.p.z); const d = flat(b.p, t), sp = 20 * (a.form ? 1.15 : 1), T = Math.max(.18, d / sp), er = d * .014; b.v.set((t.x + rnd() * er - b.p.x) / T, (1.15 - b.p.y + .5 * G * T * T) / T, (t.z + rnd() * er - b.p.z) / T); predict();
 }
 function pegAt(a, r) {
   const b = ctx.ball, t = r.a.p, d = flat(a.p, t), sp = 18.5 * (a.form ? 1.15 : 1), T = Math.max(.12, d / sp), er = .1 + d * .055; a.act = { kind: 'throw', t: 0, len: .5, face: Math.atan2(t.x - a.p.x, t.z - a.p.z) };
@@ -305,10 +305,10 @@ function assign() {   // who chases the ball, who stands on which base
   let ch = b.holder; if (!ch) { if (b.state === 'throw' && !b.peg && b.recv && !ctx.chaos.isDown(b.recv)) { ch = null; b.recv.cover = b.to; } else { f.forEach(a => { a.rt = ctx.chaos.isDown(a) ? 20 : reachT(a) + (a === ctx.chaser ? -.12 : 0); }); ch = f.slice().sort((x, y) => x.rt - y.rt)[0]; ch.chase = true; } } ctx.chaser = ch;
   const want = [[1, [1, 0, 2]], [2, [2, 1, 3]], [3, [3, 0, 4]], [4, [0, 1, 3]]]; for (const [bs, jobs] of want) { if (f.some(a => a.cover === bs)) continue; const free = f.filter(a => a !== ch && !a.cover); const pick = jobs.map(j => free.find(a => a.job === j)).find(Boolean) || free.sort((x, y) => flat(x.p, BASE[bs]) - flat(y.p, BASE[bs]))[0]; if (pick) pick.cover = bs; }
 }
-const runT = (r, base) => Math.max(0, base - r.u) * LEG / (r.a.speed * 1.12 * (r.a.dash ? 1.45 : 1));
+const runT = (r, base) => Math.max(0, r.wind || 0) + Math.max(0, base - r.u) * LEG / (r.a.speed * (r.a.dash ? 1.45 : 1));
 function ballT(base) {   // how soon the ball could be at a base
-  const b = ctx.ball, t = BASE[base]; if (b.holder) return Math.min(flat(b.holder.p, t) / 17 + .42, flat(b.holder.p, t) / b.holder.speed); if (b.state === 'throw' && b.to) return flat(b.p, t) / 17 + (b.to === base ? 0 : flat(BASE[b.to], t) / 17 + .5);
-  const c = ctx.chaser; return c ? (c.rt ?? 1) + .5 + flat(c.meet || c.p, t) / 17 : 3;
+  const b = ctx.ball, t = BASE[base]; if (b.holder) return Math.min(flat(b.holder.p, t) / 20 + .32, flat(b.holder.p, t) / b.holder.speed); if (b.state === 'throw' && b.to) return flat(b.p, t) / 20 + (b.to === base ? 0 : flat(BASE[b.to], t) / 20 + .5);
+  const c = ctx.chaser; return c ? (c.rt ?? 1) + .5 + flat(c.meet || c.p, t) / 20 : 3;
 }
 function advance(r) { const n = Math.min(4, (r.u >= r.goal - .001 ? r.goal : Math.max(r.goal - 1, Math.floor(r.u))) + 1); if (r.u < r.goal - .001 && !r.back) return; const ah = ctx.runners.find(o => o !== r && o.goal === n && n < 4); if (ah) { advance(ah); if (ah.goal === n) return; } r.goal = n; r.back = false; r.wait = false; }
 function retreat(r) { if (r.u >= r.goal - .001 || r.kicker && r.goal === 1) return; const n = Math.floor(r.u); if (n < 1 || r.forced && n <= r.start || ctx.runners.some(o => o !== r && o.goal === n)) return; r.goal = n; r.back = true; }
@@ -318,7 +318,7 @@ function liveStep(inp0) {
   if (ctx.pendingBat) { stand(ctx.batter); f.forEach(a => stand(a)); ctx.foulT += DT; if (ctx.foulT > .75) { ctx.pendingBat = null; if (ctx.strikes >= 2) strike1(true); else strike1(true); } return; }
   // fair or foul is settled where it lands (a ball that lands foul before the bases is dead)
   if (ctx.fair === 'maybe' && b.bounced) ctx.fair = true;
-  if (!ctx.homer && b.state === 'kicked' && !b.bounced && Math.hypot(b.p.x, b.p.z) > FENCE + .2 && b.p.y > 1.5 && b.p.z < 0) { ctx.homer = true; const n = ctx.runners.length; ctx.hud.banner(fmt(n > 3 ? 'grand' : 'homer'), 2.6, ctx.runners.find(r => r.kicker).a.name); ctx.crowd.react('cheer', b.p); if (ctx.audio) ctx.audio.cheer(1); ctx.runners.forEach(r => { r.goal = 4; r.wait = r.back = false; ctx.chaos.gain(r.a, 20); }); }
+  if (!ctx.homer && b.state === 'kicked' && !b.bounced && Math.hypot(b.p.x, b.p.z) > FENCE + .2 && b.p.y > 1.5 && b.p.z < 0) { ctx.homer = true; ctx.homers = (ctx.homers || 0) + 1; const n = ctx.runners.length; ctx.hud.banner(fmt(n > 3 ? 'grand' : 'homer'), 2.6, ctx.runners.find(r => r.kicker).a.name); ctx.crowd.react('cheer', b.p); if (ctx.audio) ctx.audio.cheer(1); ctx.runners.forEach(r => { r.goal = 4; r.wait = r.back = false; ctx.chaos.gain(r.a, 20); }); }
   assignT -= DT; if (assignT <= 0) { assignT = .15; assign(); }
   if (!ctx.homer) { catches(); if (ctx.phase !== 'live') return; }
   // runners
@@ -359,7 +359,8 @@ function cpuRun(r, auto) {   // the computer's runners; yours only hold, wait on
 }
 function runTo(r) {
   const a = r.a, d = r.goal - r.u; if (a.stun > 0 || ctx.chaos.isDown(a)) { a.v.set(0, 0, 0); return; }
-  const seg = clamp(Math.floor(r.u + (d < 0 ? -1e-4 : 0)), 0, 3), sp = a.speed * 1.12 * (a.dash ? 1.45 : 1), adv = sp * DT / LEG; if (!r.pace) r.pace = 0; r.pace = Math.abs(d) < .001 ? 0 : Math.min(1, r.pace + DT * 4);
+  if (r.wind > 0) { r.wind -= DT; a.v.set(0, 0, 0); return; }   // the follow-through before the first step
+  const seg = clamp(Math.floor(r.u + (d < 0 ? -1e-4 : 0)), 0, 3), sp = a.speed * (a.dash ? 1.45 : 1), adv = sp * DT / LEG; if (!r.pace) r.pace = 0; r.pace = Math.abs(d) < .001 ? 0 : Math.min(1, r.pace + DT * 4);
   if (Math.abs(d) <= adv) r.u = r.goal; else r.u += Math.sign(d) * adv * r.pace; const A = BASE[seg], C = BASE[seg + 1], t = r.u - seg; _v.set(A.x + (C.x - A.x) * t, 0, A.z + (C.z - A.z) * t);
   const px = a.p.x, pz = a.p.z, k = r.u < .25 && r.kicker ? .16 : .4; a.p.x += (_v.x - px) * k; a.p.z += (_v.z - pz) * k; a.v.set((a.p.x - px) / DT, 0, (a.p.z - pz) / DT); a.rail = true; if (Math.abs(d) < .001 && a.v.length() < .8) { a.v.set(0, 0, 0); }
 }

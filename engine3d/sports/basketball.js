@@ -492,7 +492,7 @@ function readInput(pl) {
   if (pad) {
     const ax = pad.axes[0] || 0, az = pad.axes[1] || 0; if (Math.hypot(ax, az) > .25) { x = ax; z = az; }
     const b = i => !!(pad.buttons[i] && pad.buttons[i].pressed);
-    const was = ctx.padPrev || {}; const now = { a: b(0) || b(7), x: b(2), rb: b(5) || b(6), start: b(9), y: b(3), b: b(1) };
+    const was = ctx.padPrev || {}; const now = { a: b(0) || b(7), x: b(2), rb: b(5) || b(6), start: b(9), y: b(3), b: b(4) };
     if (now.a) shoot = true; if (now.a && !was.a) shootDown = true; if (!now.a && was.a) shootUp = true;
     if (now.b && !was.b) swap = true; if (now.x && !was.x) act = true; if (now.rb) drive = true; if (now.start && !was.start) togglePause();
     ctx.padPrev = now;

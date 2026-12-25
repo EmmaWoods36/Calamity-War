@@ -501,6 +501,12 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.47.0 — Kickball, and basketball from 1v1 to 5v5
+
+- **Kickball** (Aaron: 6v6, normal rules plus superpowers): three innings, strikes, balls, fouls, walks, caught flies, forced outs, tags, pegging runners, home runs. Kick, run the bases, pitch and field. E is a power kick, power pitch, burst of speed or field power; R transforms. Red is the manga's kickball six.
+- **Basketball** is 1v1, 2v2, 3v3, 4v4, 5v5 or anything between, like 2v4. L or Q (LB on a controller, PASS on a phone) passes where you aim, and switches defender without the ball.
+- Both have a new team picker: pick a card for every spot on both sides.
+
 ## v1.46.5 — No more double-tap zoom on phones
 
 - Tapping twice quickly no longer zooms the page in, in menus or in a match, and a pinch no longer zooms the page mid-match (Amber and Aaron).
