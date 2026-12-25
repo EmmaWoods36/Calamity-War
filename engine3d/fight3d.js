@@ -191,8 +191,8 @@ class HUD {
       // v1.17 standard diamond crop: the measured face centre of the cut-out sits in the middle of the diamond (box 100 px,
       // art at 190% width), the same for every fighter; the old per-card estimate is only the fallback
       const ck = (P.src.match(/cutouts\/([^./]+)\.webp/) || [])[1], cp = ck && window.CWCutFace && window.CWCutFace(ck) ? window.CWCutPos(ck, 100, 100, 1.9) : null;
-      const img = new Image(); img.onerror = () => { if (h.lastId === id) { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); } }; img.src = P.src; h.pic.style.backgroundImage = `url('${P.src}')`; h.pic.style.backgroundPosition = cp ? `${cp[0]}% ${cp[1]}%` : `50% ${Math.round((P.face ?? .3) * 100)}%`; h.por.classList.add('cut'); }
-    else { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = ''; h.por.classList.remove('cut'); }
+      const img = new Image(); img.onerror = () => { if (h.lastId === id) { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = h.pic.style.backgroundSize = ''; h.por.classList.remove('cut'); } }; img.src = P.src; h.pic.style.backgroundImage = `url('${P.src}')`; h.pic.style.backgroundPosition = cp ? `${cp[0]}% ${cp[1]}%` : `50% ${Math.round((P.face ?? .3) * 100)}%`; h.por.classList.add('cut'); const hf = ck && window.CWHudFace ? window.CWHudFace(ck) : null; h.pic.style.backgroundSize = hf ? hf.size : ''; if (hf) h.pic.style.backgroundPosition = hf.pos; }
+    else { h.pic.style.backgroundImage = this.portrait(id); h.pic.style.backgroundPosition = h.pic.style.backgroundSize = ''; h.por.classList.remove('cut'); }
   }
   update(sim) {
     for (let s = 0; s < 2; s++) {
@@ -259,7 +259,7 @@ class HUD {
             // v1.17 (Shun: bench portraits clear of heads): the bench uses the same cut-out and face centring as the diamond,
             // and the slot number / HP % sit on their own strip under the picture instead of over the face
             const pic = el('div', 'pic', t), bk = m.id === 'handler' ? 'tenganisha' : m.id, bp = window.CWCutFace && window.CWCutFace(bk) ? window.CWCutPos(bk, 54, 54, 1.7) : null;
-            if (bp) { pic.style.backgroundImage = `url('${this.cfg.base || './'}assets/cutouts/${bk}.webp')`; pic.style.backgroundSize = '170% auto'; pic.style.backgroundPosition = `${bp[0]}% ${bp[1]}%`; }
+            if (bp) { pic.style.backgroundImage = `url('${this.cfg.base || './'}assets/cutouts/${bk}.webp')`; pic.style.backgroundSize = '170% auto'; pic.style.backgroundPosition = `${bp[0]}% ${bp[1]}%`; const hf = window.CWHudFace && window.CWHudFace(bk); if (hf) { pic.style.backgroundSize = hf.size; pic.style.backgroundPosition = hf.pos; } }
             else pic.style.backgroundImage = this.portrait(m.id);
             el('span', 'ko', t).textContent = 'KO';
             const lbl = el('div', 'lbl', t); el('b', 'n', lbl).textContent = String(i + 1); t._pct = el('em', '', lbl);

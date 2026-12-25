@@ -1,3 +1,12 @@
+# Calamity War v1.47.5 — Expressions for the untouched faces
+
+- Goro, Raijin, Mammon, Dante, Malachai, Diastre, Nico, Tenganisha, Dammo, Rose, Miwa and Akira now blink, shout, smile, get angry, look
+  surprised and wince when hit, in fights and (where they have a Sports model) in Sports. Their faces at rest are the same as before. Rai is untouched.
+- Akila and Semuda have blue eyes in their art; Akila's models too (Semuda's already were).
+- Theater: Act 3 of the opening is Rai vs Shanti (it said Semuda).
+- Fight portraits: everyone's eyes sit on the same line of the diamond, from Amber's portrait sheet.
+- Tools: tools/mesh3d/add_keys.py, tools/mesh3d/blue_eyes.py.
+
 # Calamity War v1.47.4 — Three more of Aaron's scenes
 
 - Rai vs Diego plays after their second fight (Diamonds). Rai and Diego vs Diastre plays in two parts, after the first team fight and after
