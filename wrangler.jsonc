@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers & Pages reads this when the repository is connected: Create application > GitHub > Calamity-War > Deploy
+  "name": "calamity-war",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/assets/*.mp4", "/assets/*.webm", "/assets/*.mp3", "/assets/*.m4a", "/assets/*.ogg", "/assets/*.wav"]
+  }
+}

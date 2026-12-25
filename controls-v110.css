@@ -55,3 +55,6 @@ body.cw-touch-on .cwb-help, body.cw-touch-on .cw3d-help { display: none !importa
 .fight-keys-setting button, .dance-keys-setting button { padding: 9px 16px; border: 1px solid rgba(233, 201, 138, .5); background: rgba(10, 8, 12, .85); color: #f2ebe0; font: 700 14px Cinzel, Georgia, serif; cursor: pointer; }
 .cw3d-help { max-width: 96vw; }
 @media (max-width: 480px) { .cwo-acts-grid { grid-template-columns: 1fr 1fr; } .cwo-act { flex-direction: column; align-items: flex-start; gap: 2px; } }
+/* v1.46.5 (Amber and Aaron: "double tapping the screen zooms in like crazy"): quick taps are taps everywhere; in a match no gesture zooms the page */
+*, *::before, *::after { touch-action: manipulation; }
+body.cw-touch-on, body.cw-touch-on .screen.active, body.cw-touch-on .screen.active * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

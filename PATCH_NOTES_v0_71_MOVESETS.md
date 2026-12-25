@@ -501,6 +501,12 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.5 — No more double-tap zoom on phones
+
+- Tapping twice quickly no longer zooms the page in, in menus or in a match, and a pinch no longer zooms the page mid-match (Amber and Aaron).
+- Fortress Roof: the stone battlement no longer blocks the view when the camera swings outside it (Aaron).
+- Ready for Cloudflare: `wrangler.jsonc` and `cloudflare/worker.js` let the free Cloudflare plan host the whole game from this repository.
+
 ## v1.46.4 — Sound in the cutscene videos
 
 - The anime cutscenes play with their music again in Safari (Aaron). If a browser still refuses sound, a TAP FOR SOUND button shows, and the first tap turns the sound on instead of skipping the scene.
