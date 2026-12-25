@@ -501,6 +501,10 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.3 — Music
+
+- Music (Aaron): songs play again in browsers that refuse a song started without a tap (Safari). The game uses one music player, unlocked by the first tap or key, and restarts the song whenever something stops it.
+
 ## v1.46.2 — Lag fix, the Kekkushin
 
 - Lag (Aaron): v1.46.0 forgot the graphics level a computer had already settled on, and stopped lowering it when one step wasn't enough. Computers get their old level back and keep stepping down until the fight is smooth.

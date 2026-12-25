@@ -585,6 +585,18 @@
   };
 
   let currentMusic = null;
+  // v1.46.3 (Aaron: "now not playing any music"): one player for every song. Safari only lets a player start by itself after a tap or key has
+  // started it once; a new player per song was refused, and the game believed the song was already on and never tried again
+  const musicPlayer = new Audio(); musicPlayer.preload = 'auto'; let musicBlessed = false;
+  const musicOn = () => !!currentMusic && !state.settings?.mute && !document.hidden && !document.querySelector('.cw-clip, #cwOpening');
+  function kickMusic() {   // inside a tap or key press: start whatever should be playing, or just unlock the player for later
+    if (musicOn()) { if (currentMusic.paused) currentMusic.play().then(() => { musicBlessed = true; }).catch(() => {}); else musicBlessed = true; return; }
+    if (musicBlessed || currentMusic) return; musicBlessed = true;
+    try { musicPlayer.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA='; musicPlayer.play().then(() => { if (!currentMusic) musicPlayer.pause(); }).catch(() => { musicBlessed = false; }); } catch (e) { musicBlessed = false; }
+  }
+  ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'].forEach(t => window.addEventListener(t, kickMusic, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!currentMusic) return; if (document.hidden) currentMusic.pause(); else if (musicOn()) currentMusic.play().catch(() => {}); });
+  setInterval(() => { if (musicOn() && currentMusic.paused) currentMusic.play().catch(() => {}); }, 2500);   // whatever stopped it (a call, a sleeping laptop, a refused start), it comes back
   let currentMusicKey = null;
   const lastPoolPick = {};
   let audioUnlocked = false;
@@ -619,7 +631,6 @@
     if (currentMusic) {
       try {
         currentMusic.pause();
-        currentMusic.currentTime = 0;
       } catch (_) {}
     }
     currentMusic = null;
@@ -657,13 +668,13 @@
     }
     stopMusic();
     try {
-      const a = new Audio(src);
+      const a = musicPlayer; clearTimeout(duckT); clearInterval(duckBack); a.src = src;
       a.loop = true;
       a.volume = audioVolume(key === 'battle' ? 0.42 : 0.34);
       a.preload = 'auto';
       currentMusic = a;
       currentMusicKey = key;
-      a.play().then(() => { audioUnlocked = true; }).catch(() => {});
+      a.play().then(() => { audioUnlocked = musicBlessed = true; }).catch(() => {});   // refused? the next tap, key or the 2.5 s check starts it
     } catch (_) {}
   }
 
@@ -1813,7 +1824,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.46.2';
+  const CW_BUILD = 'v1.46.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
