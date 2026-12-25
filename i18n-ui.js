@@ -180,7 +180,8 @@ Clean call-outs (hides the bleeped lines)|掛け声をひかえめに（伏せ�
 ⌨ Keys & speed|⌨ キーとスピード|⌨ Teclas y velocidad
 ♪ Chart this song|♪ この曲の譜面を作る|♪ Crear pasos para esta canción
 Start Dancing|ダンス開始|A bailar
-Select a mini game. These are placeholder doors for now.|ミニゲームを選んでください。|Elige un minijuego.
+Pick a sport.|スポーツを選んでください。|Elige un deporte.
+Announcer voice|アナウンサーの声|Voz del presentador
 CALAMITY SPORTS|カラミティスポーツ|CALAMITY SPORTS
 Basketball|バスケットボール|Baloncesto
 CROWD|観客|PÚBLICO

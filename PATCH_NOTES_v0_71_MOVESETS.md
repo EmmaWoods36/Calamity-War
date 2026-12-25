@@ -501,6 +501,12 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.47.2 — Ages, bios and leftover wording
+
+- Ages now match Amber's list: Mahje 32, Miwa 21, Rose 16, Mani 11.
+- Developer notes that had ended up in character bios are gone.
+- Sports, difficulty, language and map text no longer say prototype, placeholder or QA, in all three languages.
+
 ## v1.47.1 — Pick a dance stage like a battle stage
 
 - Dance Battle and Freestyle: the stage step shows one big stage at a time. Use the arrows, swipe, tap a small picture, or hit Random (Amber).
