@@ -1,0 +1,120 @@
+/* Battle portraits missing from the main HUD table. Only the matching
+   diamond or team tile overrides the legacy inline background crop.
+   Keep eyes 43% down the square, including at mobile sizes. */
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/training_dummy_kekkushin.webp"] {
+  background-size: 216.8675% auto !important;
+  background-position: 52.0619% 55.9128% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/training_dummy_ninja.webp"] {
+  background-size: 281.25% auto !important;
+  background-position: 54.3103% 28.2619% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/training_dummy_stationary.webp"] {
+  background-size: 152.5424% auto !important;
+  background-position: 53.2258% 35.3158% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/kuromaku.webp"] {
+  background-size: 151.2605% auto !important;
+  background-position: 71.3115% 52.5044% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/awar.webp"] {
+  background-size: 148.1% auto !important;
+  background-position: 49.08% 67.43% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/dante.webp"] {
+  background-size: 152% auto !important;
+  background-position: 41.81% 34.06% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/machi.webp"] {
+  background-size: 136.6% auto !important;
+  background-position: 12.69% 65.74% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/tenagnisha.webp"] {
+  background-size: 142.5% auto !important;
+  background-position: 52.68% 43.41% !important;
+}
+
+/* These bench slots receive a select-card URL instead of their cutout. */
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/kekkushin.webp"] {
+  background-image: url("../assets/cutouts/training_dummy_kekkushin.webp") !important;
+  background-size: 216.8675% auto !important;
+  background-position: 52.0619% 55.9128% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/dummy.webp"] {
+  background-image: url("../assets/cutouts/training_dummy_kekkushin.webp") !important;
+  background-size: 216.8675% auto !important;
+  background-position: 52.0619% 55.9128% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/danpen.webp"] {
+  background-image: url("../assets/cutouts/danpen_shikake.webp") !important;
+  background-size: 183.5% auto !important;
+  background-position: 66.48% 54.33% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/kuromaku.webp"] {
+  background-image: url("../assets/cutouts/kuromaku.webp") !important;
+  background-size: 151.2605% auto !important;
+  background-position: 71.3115% 52.5044% !important;
+}
+
+/* Story opponents use SVG art. Handle both the first request and the
+   fallback card URL after a missing WebP. */
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/guard.webp"] {
+  background-image: url("../assets/cutouts/guard.svg") !important;
+  background-size: 157.8947% auto !important;
+  background-position: 50% 39.518% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/guard.webp"] {
+  background-image: url("../assets/cutouts/guard.svg") !important;
+  background-size: 157.8947% auto !important;
+  background-position: 50% 39.518% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/ambusher.webp"] {
+  background-image: url("../assets/cutouts/ambusher.svg") !important;
+  background-size: 163.6364% auto !important;
+  background-position: 50% 41.2679% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/ambusher.webp"] {
+  background-image: url("../assets/cutouts/ambusher.svg") !important;
+  background-size: 163.6364% auto !important;
+  background-position: 50% 41.2679% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/vasta.webp"] {
+  background-image: url("../assets/cutouts/pending.svg") !important;
+  background-size: 159.292% auto !important;
+  background-position: 50% 35.1447% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/vasta.webp"] {
+  background-image: url("../assets/cutouts/pending.svg") !important;
+  background-size: 159.292% auto !important;
+  background-position: 50% 35.1447% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/wraith.webp"] {
+  background-image: url("../assets/cutouts/pending.svg") !important;
+  background-size: 159.292% auto !important;
+  background-position: 50% 35.1447% !important;
+}
+
+:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/wraith.webp"] {
+  background-image: url("../assets/cutouts/pending.svg") !important;
+  background-size: 159.292% auto !important;
+  background-position: 50% 35.1447% !important;
+}
