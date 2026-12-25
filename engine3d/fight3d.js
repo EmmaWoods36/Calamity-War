@@ -33,7 +33,7 @@ const fill = (k, v) => String(STR[k] || '').replace(/\{(\w+)\}/g, (_, n) => v[n]
 function tr(text) {
   if (!STR.lang || STR.lang === 'en' || typeof text !== 'string') return text;
   const map = { 'FIGHT!': 'fight', 'K.O.': 'ko', 'TIME!': 'time', 'FINAL ROUND': 'finalRound', 'STAGE BREAK!': 'stageBreak', 'FLOOR BREAK!': 'floorBreak',
-    'COUNTER!': 'counter', 'WALL SPLAT!': 'wallSplat', 'RING OUT!': 'ringOut', 'FIRST STRIKE!': 'firstStrike', 'NO TEAMMATE LEFT': 'noTeammate', "CAN'T TAG WHILE HIT": 'cantTagHit', "CAN'T TAG WHILE BLOCKING": 'cantTagBlock', 'DOUBLE K.O.': 'doubleKo', 'DRAW': 'draw' };
+    'COUNTER!': 'counter', 'WALL SPLAT!': 'wallSplat', 'RING OUT!': 'ringOut', 'FIRST STRIKE!': 'firstStrike', 'NO TEAMMATE LEFT': 'noTeammate', "CAN'T TAG WHILE HIT": 'cantTagHit', "CAN'T TAG WHILE BLOCKING": 'cantTagBlock', 'DOUBLE K.O.': 'doubleKo', 'DRAW': 'draw', 'SUDDEN DEATH': 'suddenDeath' };
   if (map[text] && STR[map[text]]) return STR[map[text]];
   let m;
   if ((m = /^ROUND (\d+)$/.exec(text)) && STR.roundN) return fill('roundN', { n: m[1] });
@@ -1170,6 +1170,7 @@ function handleEvents(evs) {
       case 'tkCancel': {   // v1.30.3 Nico's Cancel eats Diego's telekinesis: a blue pulse, the violet glow goes out, crumbs fall
         const p = _a.set(e.x, e.y, e.z).clone(); fx.ring(p, '#4aa4ff', e.big ? 2.6 : 1.5, .28); fx.flash(p, '#8ac4ff', .7, .1); fx.dust(p, .5); audio.play('block', .8, .7); hud.say('CANCELLED!', false, 40);
         for (let i = 0; i < 12; i++) fx.norm.spawn(p, _b.set((Math.random() - .5) * 2.4, Math.random() * 1.6, (Math.random() - .5) * 2.4), fx.color(i % 2 ? '#6a5a4a' : '#8a7a6a'), .04 + Math.random() * .06, .7 + Math.random() * .4, 14, .2, 0); break; }
+      case 'bubblePop': { const at = new THREE.Vector3(e.x, e.y, e.z); fx.ring(at, '#ff9ad8', 2.4, .3); for (let n = 0; n < 26; n++) { const a = Math.random() * 6.283, h = Math.random() * 2 - 1, q = Math.sqrt(1 - h * h); fx.add.spawn(new THREE.Vector3(e.x + Math.cos(a) * q * 1.2, Math.max(.05, e.y + h * 1.1), e.z + Math.sin(a) * q * 1.2), new THREE.Vector3(Math.cos(a) * q * 1.6, h * 1.4, Math.sin(a) * q * 1.6), fx.color('#ff6ec7'), .06, .45, 1.5, .3); } audio.play('block', .7, 1.6); break; }
       case 'deflect':
         fx.flash(_a.set(e.x, e.y, e.z), '#ffffff', e.reflect ? 1 : .6, .1); audio.play('block', e.reflect ? .9 : .6, e.reflect ? 1.9 : 1.6);
         if (e.reflect) { fx.ring(_a.set(e.x, e.y, e.z), e.color || '#ffffff', 1.4, .22); fx.sparkle(_a, e.color || '#ffffff', 14, 3); hud.say('DEFLECT!', false, 30); ctx.camShake = Math.max(ctx.camShake, .05); }
@@ -2337,7 +2338,8 @@ function updateModels(dt) {
   // battlefield objects
   fx.zones(sim.zones);
   fx.traps(sim.traps.filter(t => !t.hidden));
-  fx.walls(sim.walls);
+  fx.viewer = ctx.camera.position; fx.walls(sim.walls);
+  for (let s = 0; s < 2; s++) { const f = sim.f(s); for (const b of f.buffs || []) { const c = b.def && b.def.visual && b.def.visual.dome; if (c && f.state !== 'out') { b.t0 = Math.max(b.t0 || 0, b.t); const R0 = Math.max(1.12, f.H * .68); fx.bubble('bd' + s + b.id, _r2.set(f.x, f.y + f.H * .5, f.z), c, R0, .15 + .85 * Math.min(1, (b.t0 - b.t) / 10) * Math.min(1, b.t / 10)); } } }   // Barrier Dome, Fortress of the Qahri
   fx.orbits(sim.orbits, side => sim.f(side));
   fx.decoys(sim.decoys, d => ghostModel(sim.f(d.side).id));
   // projectiles & beams

@@ -191,13 +191,24 @@ function kitMaterial(params, o = {}) {
     Object.assign(sh.uniforms, KU, { uAmp: { value: amp }, uPush: { value: push }, uHScale: { value: hScale } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-uniform float uTime, uAmp, uPush, uHScale; uniform vec2 uWind; uniform vec4 uActors[4]; varying vec3 vKW;`)
+uniform float uTime, uAmp, uPush, uHScale, uCut; uniform vec3 uCamA, uCamB; uniform vec2 uWind; uniform vec4 uActors[4]; varying vec3 vKW;`)
       .replace('#include <project_vertex>', `
 vec4 kw = vec4(transformed, 1.0);
 #ifdef USE_INSTANCING
 kw = instanceMatrix * kw;
 #endif
 kw = modelMatrix * kw;
+// v1.46 (Amber: "why does grass cover the camera view sometimes?"): plants in front of the fighters lie down, flat right by the camera
+if (uAmp > 0.0) {
+  vec4 kb = vec4(transformed.x, 0.0, transformed.z, 1.0);
+#ifdef USE_INSTANCING
+  kb = instanceMatrix * kb;
+#endif
+  kb = modelMatrix * kb;
+  vec3 kv = uCamB - uCamA; float kl2 = max(dot(kv.xz, kv.xz), 1e-3), kq = dot(kb.xz - uCamA.xz, kv.xz) / kl2, kc = length(kb.xz - uCamA.xz);
+  float klow = mix(1.0, .34, 1.0 - smoothstep(.72, .97, kq)) * smoothstep(1.2, 4.2, kc);
+  kw.xyz = kb.xyz + (kw.xyz - kb.xyz) * klow;
+}
 float kh = clamp(transformed.y * uHScale, 0.0, 1.0);
 float kph = dot(kw.xz, vec2(.31, .17));
 vec2 ksw = uWind * (sin(uTime * 1.7 + kph) * .6 + sin(uTime * 3.3 + kph * 1.9) * .25 + .35) * kh * kh * uAmp;

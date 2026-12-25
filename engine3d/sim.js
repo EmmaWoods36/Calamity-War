@@ -157,6 +157,8 @@ export class Sim {
     this.training = !!cfg.training;
     this.roundFrames = cfg.roundSeconds ? Math.round(cfg.roundSeconds * FPS) : Infinity;
     // v1.27.14 Aaron: the setting is the TOTAL rounds (best of 1 / 3 / 5): best of 3 = first to 2 round wins
+    // v1.46 (Amber): a drawn round goes to nobody; still level after the last round = SUDDEN DEATH: both on a sliver of health, no clock
+    this.totalRounds = cfg.bestOf3 === false ? 1 : [1, 3, 5].includes(cfg.rounds) ? cfg.rounds : 3; this.sudden = false; this.draw = false;
     this.winsNeeded = cfg.bestOf3 === false ? 1 : Math.ceil(([1, 3, 5].includes(cfg.rounds) ? cfg.rounds : 3) / 2);
     this.sides = [0, 1].map(s => ({
       team: (cfg.teams[s] || ['rai']).map((id, i) => { const F = new Fighter(id, s, i, Object.assign({}, cfg.stats?.(id) || {}, (cfg.mods && cfg.mods[s]) || {}));
@@ -186,7 +188,9 @@ export class Sim {
     for (const sd of this.sides) sd.team.forEach((f, i) => { if (i !== sd.active) { f.reset(0, 0, 0); f.state = 'out'; } });
     this.f(0).state = this.f(1).state = 'intro';
     this.projectiles = []; this.beams = [null, null]; this.zones = []; this.traps = []; this.walls = []; this.orbits = []; this.decoys = [];
-    this.timer = this.roundFrames; this.phase = 'intro'; this.phaseT = 0; this.hitstop = 0; this.slowmo = 0; this.winner = -1; this.superFreeze = 0;
+    this.draw = false;
+    if (this.sudden) { const all = this.sides.flatMap(sd => sd.team), hp = Math.max(1, Math.round(Math.min(...all.map(f => f.maxHp)) * .08)); for (const f of all) { f.hp = f.redHp = Math.min(f.maxHp, hp); f.secondWindUsed = true; } }
+    this.timer = this.sudden ? Infinity : this.roundFrames; this.phase = 'intro'; this.phaseT = 0; this.hitstop = 0; this.slowmo = 0; this.winner = -1; this.superFreeze = 0;
     this.emit({ t: 'round', n: this.round });
   }
   // ================================================================ main step
@@ -202,7 +206,7 @@ export class Sim {
       // v1.06: round 1 is 225 frames (3.75 s) so each lead's hero shot holds long enough to read their entry line;
       // any attack button skips straight to the settle shot (skipIntro), so it never feels slower than before
       const introLen = this.introLen = this.training ? 30 : this.round === 1 && this.cfg.quickIntro ? 225 : this.round > 1 ? 90 : 170;
-      if (this.phaseT === introLen - (introLen === 225 ? 46 : 70) && !this.training) this.emit({ t: 'announce', text: this.round === 3 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round' });
+      if (this.phaseT === introLen - (introLen === 225 ? 46 : 70) && !this.training) this.emit({ t: 'announce', text: this.sudden ? 'SUDDEN DEATH' : this.round === this.totalRounds && this.totalRounds > 1 ? 'FINAL ROUND' : `ROUND ${this.round}`, sfx: 'round', big: this.sudden });
       if (this.phaseT >= introLen) { this.phase = 'fight'; this.phaseT = 0; a.state = b.state = 'stand'; if (this.training) this.trainingRefill(); this.emit({ t: 'announce', text: 'FIGHT!', sfx: 'fight', big: true }); }
       a.yaw = Math.atan2(b.x - a.x, b.z - a.z); b.yaw = Math.atan2(a.x - b.x, a.z - b.z);
       return;
@@ -877,7 +881,8 @@ export class Sim {
     if (m.cleanse) { f.db = newDb(); this.emit({ t: 'cleanse', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z }); }
     if (m.zone) this.spawnZone(f, o, m.zone);
     if (m.trap) this.spawnTrap(f, o, m.trap);
-    if (m.wall) this.walls.push({ id: UID++, side: f.side, x: f.x + Math.sin(f.yaw) * m.wall.dist, z: f.z + Math.cos(f.yaw) * m.wall.dist, nx: Math.sin(f.yaw), nz: Math.cos(f.yaw), w: m.wall.width, t: m.wall.dur });
+    if (m.wall && m.wall.bubble) { this.walls = this.walls.filter(w => !(w.b && w.side === f.side)); this.walls.push({ id: UID++, side: f.side, x: f.x, z: f.z, nx: 0, nz: 1, w: m.wall.bubble * 2, t: m.wall.dur, b: m.wall.bubble, who: f }); }
+    else if (m.wall) this.walls.push({ id: UID++, side: f.side, x: f.x + Math.sin(f.yaw) * m.wall.dist, z: f.z + Math.cos(f.yaw) * m.wall.dist, nx: Math.sin(f.yaw), nz: Math.cos(f.yaw), w: m.wall.width, t: m.wall.dur });
     if (m.orbit) this.orbits = this.orbits.filter(x => x.side !== f.side).concat([{ id: UID++, side: f.side, t: m.orbit.dur, dmg: m.orbit.dmg, every: m.orbit.every, radius: m.orbit.radius, both: !!f.transformT, ang: 0 }]);
     if (m.decoy) this.decoys.push({ id: UID++, side: f.side, x: f.x, z: f.z, t: m.decoy.dur, count: m.decoy.count || 1, yaw: f.yaw });
     if (m.pull) {
@@ -1306,7 +1311,7 @@ export class Sim {
       // v1.30.3 (Aaron): telekinesis does not work on Nico. His Cancel switches it off: the rubble just drops dead in front of him
       if (p.tk && this.cancelsTk(o) && Math.hypot(p.x - o.x, p.y - o.y - o.H * .5, p.z - o.z) < o.radius + p.size + .75) { dead = true; p.dead = true; this.emit({ t: 'tkCancel', s: o.side, x: p.x, y: p.y, z: p.z }); }
       if (o.M?.deflect && Math.hypot(p.x - o.x, p.z - o.z) < 1.4) { dead = true; this.emit({ t: 'deflect', s: o.side, x: p.x, y: p.y, z: p.z }); }
-      for (const w of this.walls) if (w.side !== p.side) { const rx = p.x - w.x, rz = p.z - w.z; const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx); if (Math.abs(along) < .3 + p.size && lat < w.w / 2) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } }
+      for (const w of this.walls) if (w.side !== p.side) { const rx = p.x - w.x, rz = p.z - w.z; if (w.b) { if (Math.hypot(rx, rz) < w.b + p.size && p.y < 2.6) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } continue; } const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx); if (Math.abs(along) < .3 + p.size && lat < w.w / 2) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } }
       for (const q of this.projectiles) if (q !== p && !q.orb && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {
         q.dead = true; dead = true; this.emit({ t: 'clash', x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2, color: p.color });
       }
@@ -1379,6 +1384,12 @@ export class Sim {
     for (let i = this.walls.length - 1; i >= 0; i--) {
       const w = this.walls[i]; w.t--;
       const opp = this.f(1 - w.side);
+      if (w.b) {   // a bubble: stays on its owner, keeps the other fighter outside all the way round, bursts when she is hit or steps out
+        const f = this.f(w.side); if (f !== w.who || ['hit', 'launched', 'down', 'ko', 'thrown', 'grabbed', 'stagger', 'crumple'].includes(f.state)) { this.walls.splice(i, 1); this.emit({ t: 'bubblePop', x: w.x, y: 1.1, z: w.z }); continue; }
+        w.x = f.x; w.z = f.z; let bx = opp.x - w.x, bz = opp.z - w.z, d = Math.hypot(bx, bz); const R0 = w.b + opp.radius * .5;
+        if (d < R0 && opp.y < 2.2) { if (d < .001) { bx = Math.sin(f.yaw); bz = Math.cos(f.yaw); d = 1; } opp.x = w.x + bx / d * R0; opp.z = w.z + bz / d * R0; }
+        if (w.t <= 0) this.walls.splice(i, 1); continue;
+      }
       const rx = opp.x - w.x, rz = opp.z - w.z; const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx);
       if (lat < w.w / 2 && Math.abs(along) < opp.radius + .1 && opp.y < 2) { const push = (opp.radius + .1) - along; opp.x += w.nx * push; opp.z += w.nz * push; }
       if (w.t <= 0) this.walls.splice(i, 1);
@@ -1732,6 +1743,7 @@ export class Sim {
     this.slowmo = alive ? 40 : 110;
     this.emit({ t: 'ko', s, final: !alive, id: f.id, x: f.x, y: f.y, z: f.z });
     if (alive) { this.phase = 'teamswap'; this.phaseT = 0; this.swapSide = s; }
+    else if (this.phase === 'roundko' && this.phaseT === 0 && !this.draw && this.winner === s) { this.sides[s].wins--; this.draw = true; this.emit({ t: 'announce', text: 'DOUBLE K.O.', sfx: 'ko', big: true }); }   // both fell on the same frame
     else { this.phase = 'roundko'; this.phaseT = 0; this.winner = 1 - s; this.sides[1 - s].wins++; this.emit({ t: 'announce', text: 'K.O.', sfx: 'ko', big: true }); }
   }
   handleTeamSwap() {
@@ -1746,22 +1758,36 @@ export class Sim {
       this.phase = 'fight'; this.phaseT = 0;
     }
   }
+  // the match after a round: 'over' (someone has it), 'sudden' (level after the last round) or 'next'
+  afterRound() {
+    const [a, b] = this.sides.map(sd => sd.wins);
+    if (Math.max(a, b) >= this.winsNeeded || (this.sudden && a !== b) || (this.round >= this.totalRounds && a !== b)) { this.winner = a > b ? 0 : 1; return 'over'; }
+    return this.round >= this.totalRounds ? 'sudden' : 'next';
+  }
   handleRoundKO() {
+    if (this.draw) {
+      for (let s = 0; s < 2; s++) { const f = this.f(s); if (f.dead && f.state === 'launched' && f.y <= 0 && !f.ro) f.state = 'ko'; }
+      if (this.phaseT === 100) this.emit({ t: 'announce', text: 'DRAW', sfx: 'round' });
+      if (this.phaseT >= 230) { const r = this.afterRound(); if (r === 'over') { this.phase = 'matchEnd'; this.emit({ t: 'matchEnd', winner: this.winner }); } else { this.sudden = r === 'sudden'; this.round++; this.startRound(); } }
+      return;
+    }
     const loser = this.f(1 - this.winner), win = this.f(this.winner);
     if (loser.state === 'launched' && loser.y <= 0 && !loser.ro) loser.state = 'ko';
     if (loser.state !== 'launched' && loser.state !== 'ko') loser.state = 'ko';
-    if (this.phaseT >= 120 && !this.victoryShown) { this.victoryShown = true; win.state = 'victory'; win.t = 0; win.vx = win.vz = 0; this.emit({ t: 'victory', s: this.winner, id: win.id }); this.emit({ t: 'announce', text: this.sides[this.winner].wins >= this.winsNeeded ? `${win.name} WINS` : `${win.name} WINS THE ROUND`, sfx: 'victory' }); }
+    if (this.phaseT >= 120 && !this.victoryShown) { this.victoryShown = true; win.state = 'victory'; win.t = 0; win.vx = win.vz = 0; this.emit({ t: 'victory', s: this.winner, id: win.id }); this.emit({ t: 'announce', text: this.wonMatch() ? `${win.name} WINS` : `${win.name} WINS THE ROUND`, sfx: 'victory' }); }
     if (this.phaseT >= 280) {
       this.victoryShown = false;
-      if (this.sides[this.winner].wins >= this.winsNeeded) { this.phase = 'matchEnd'; this.emit({ t: 'matchEnd', winner: this.winner }); }
-      else { this.round++; this.startRound(); }
+      const r = this.afterRound();
+      if (r === 'over') { this.phase = 'matchEnd'; this.emit({ t: 'matchEnd', winner: this.winner }); }
+      else { this.sudden = r === 'sudden'; this.round++; this.startRound(); }
     }
   }
+  wonMatch() { const w = this.winner, r = this.afterRound(); const own = this.winner; this.winner = w; return r === 'over' && own === w; }
   timeUp() {
     const pct = s => { const t = this.sides[s].team; return t.reduce((a, f) => a + Math.max(0, f.hp) / f.maxHp, 0) / t.length; };
     const p0 = pct(0), p1 = pct(1);
     this.emit({ t: 'announce', text: 'TIME!', sfx: 'ko', big: true });
-    if (Math.abs(p0 - p1) < .001) { this.sides[0].wins++; this.sides[1].wins++; this.winner = p0 >= p1 ? 0 : 1; }
+    if (Math.abs(p0 - p1) < .001) { this.draw = true; this.winner = 0; this.phase = 'roundko'; this.phaseT = 0; for (let s = 0; s < 2; s++) this.f(s).state = 'stand'; return; }
     else { this.winner = p0 > p1 ? 0 : 1; this.sides[this.winner].wins++; }
     this.phase = 'roundko'; this.phaseT = 0;
     const l = this.f(1 - this.winner); l.state = 'stand';
@@ -1782,7 +1808,7 @@ export class Sim {
   snapshot() {
     const R = v => Math.round(v * 1000) / 1000;
     return {
-      fr: this.frame, ph: this.phase, pt: this.phaseT, tm: this.timer === Infinity ? -1 : this.timer, rd: this.round, hs: this.hitstop, sm: this.slowmo, sf: this.superFreeze || 0, so: this.superOwner,
+      fr: this.frame, ph: this.phase, pt: this.phaseT, tm: this.timer === Infinity ? -1 : this.timer, rd: this.round, su: this.sudden ? 1 : 0, hs: this.hitstop, sm: this.slowmo, sf: this.superFreeze || 0, so: this.superOwner,
       sd: this.sides.map(sd => ({ a: sd.active, w: sd.wins, t: sd.team.map(f => [R(f.x), R(f.y), R(f.z), R(f.yaw), f.state, f.move, f.mf, f.t, Math.round(f.hp), Math.round(f.redHp), R(f.ki), f.combo, f.comboDmg, f.comboShow, f.crouch ? 1 : 0, f.guarding ? 1 : 0, R(f.walkPhase), f.walk, f.charging ? 1 : 0, f.flash, f.hitHeight || '', f.inv, f.rushT, f.throwT, R(f.vy), f.hover || 0,
         f.fs, f.buffs.map(b => [b.id, b.t, b.def]), Object.fromEntries(DEBUFF_KEYS.map(k => [k, Math.round(f.db[k])])), f.ui, f.status, f.mimicKey, f.copyKey, f.element, f.formula, Math.round(f.g), f.stealth, f.rushScript ? { style: f.rushScript.style, blade: f.rushScript.blade, cinematic: f.rushScript.cinematic, kicks: f.rushScript.kicks, swarm: f.rushScript.swarm, assault: f.rushScript.assault, every: f.rushScript.every, hits: f.rushScript.hits, ranged: f.rushScript.ranged, fin: f.rushScript.fin ? { anim: f.rushScript.fin.anim, blade: f.rushScript.fin.blade } : undefined } : null, f.injury, f.clones,
         [f.gliding ? 1 : 0, f.jumpKind, f.rollKind, f.vanished ? 1 : 0, f.rollDir ? R(f.rollDir.x) : 0, f.rollDir ? R(f.rollDir.z) : 0, f.glideT]]) })),
@@ -1790,13 +1816,13 @@ export class Sim {
       bm: this.beams.map(b => b && [R(b.x), R(b.y), R(b.z), R(b.dx), R(b.dz), R(b.len), b.w, b.color]),
       zn: this.zones.map(z => [z.id, z.side, R(z.x), R(z.z), z.r, z.t, z.max, z.effect, z.color]),
       tr: this.traps.filter(t => !t.hidden).map(t => [t.id, t.side, R(t.x), R(t.z), t.delay, t.style, t.radius]),
-      wl: this.walls.map(w => [w.id, w.side, R(w.x), R(w.z), w.nx, w.nz, w.w, w.t]),
+      wl: this.walls.map(w => [w.id, w.side, R(w.x), R(w.z), w.nx, w.nz, w.w, w.t, w.b || 0]),
       ob: this.orbits.map(o => [o.id, o.side, R(o.ang), o.radius, o.both ? 1 : 0, o.t]),
       dc: this.decoys.map(d => [d.id, d.side, R(d.x), R(d.z), d.count, d.t, R(d.yaw)])
     };
   }
   applySnapshot(s) {
-    this.frame = s.fr; this.phase = s.ph; this.phaseT = s.pt; this.timer = s.tm < 0 ? Infinity : s.tm; this.round = s.rd; this.hitstop = s.hs; this.slowmo = s.sm; this.superFreeze = s.sf; this.superOwner = s.so;
+    this.frame = s.fr; this.phase = s.ph; this.phaseT = s.pt; this.timer = s.tm < 0 ? Infinity : s.tm; this.round = s.rd; this.sudden = !!s.su; this.hitstop = s.hs; this.slowmo = s.sm; this.superFreeze = s.sf; this.superOwner = s.so;
     s.sd.forEach((sd, i) => {
       const side = this.sides[i]; side.active = sd.a; side.wins = sd.w;
       sd.t.forEach((v, k) => {
@@ -1817,7 +1843,7 @@ export class Sim {
     this.beams = s.bm.map(b => b && { x: b[0], y: b[1], z: b[2], dx: b[3], dz: b[4], len: b[5], w: b[6], color: b[7] });
     this.zones = (s.zn || []).map(z => ({ id: z[0], side: z[1], x: z[2], z: z[3], r: z[4], t: z[5], max: z[6], effect: z[7], color: z[8] }));
     this.traps = (s.tr || []).map(t => ({ id: t[0], side: t[1], x: t[2], z: t[3], delay: t[4], style: t[5], radius: t[6] }));
-    this.walls = (s.wl || []).map(w => ({ id: w[0], side: w[1], x: w[2], z: w[3], nx: w[4], nz: w[5], w: w[6], t: w[7] }));
+    this.walls = (s.wl || []).map(w => ({ id: w[0], side: w[1], x: w[2], z: w[3], nx: w[4], nz: w[5], w: w[6], t: w[7], b: w[8] || 0 }));
     this.orbits = (s.ob || []).map(o => ({ id: o[0], side: o[1], ang: o[2], radius: o[3], both: !!o[4], t: o[5] }));
     this.decoys = (s.dc || []).map(d => ({ id: d[0], side: d[1], x: d[2], z: d[3], count: d[4], t: d[5], yaw: d[6] }));
   }

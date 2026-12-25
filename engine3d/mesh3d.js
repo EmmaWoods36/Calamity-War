@@ -496,16 +496,35 @@ function layBlade(w, cut, s, B) {
 }
 // v1.41 twin blades between cuts: held out from the body in one steady direction per hand (rig.carry, set by animlib.js), so a
 // swaying stance or a kick never sweeps a blade through his own legs
+const _fd = new THREE.Vector3(), _fe = new THREE.Vector3();
+// v1.46 a sword is held across the fist: never closer than about 60 degrees to the line of the forearm (in line it reads as an arm blade)
+function wristAngle(dir, fa, hand) {
+  fa.getWorldPosition(_fe); hand.getWorldPosition(_fd).sub(_fe); if (_fd.lengthSq() < 1e-8) return dir; _fd.normalize();
+  const c = _fd.dot(dir), M = .46; if (c <= M) return dir;
+  _fe.copy(dir).addScaledVector(_fd, -c).multiplyScalar(.45); _fe.y = Math.abs(_fe.y) + 1.1; _fe.addScaledVector(_fd, -_fe.dot(_fd)); if (_fe.lengthSq() < 1e-6) return dir; _fe.normalize();
+  return dir.copy(_fd).multiplyScalar(M).addScaledVector(_fe, Math.sqrt(1 - M * M));
+}
 function carryBlade(w, dir, k) {
   const tip = w.userData.tip; if (!tip || !dir || k <= .001) return;
   w.updateWorldMatrix(true, false); w.getWorldQuaternion(_cq);
   _ct.copy(tip).normalize().applyQuaternion(_cq); _cp.setFromUnitVectors(_ct, dir); _cp.multiply(_cq);
   w.parent.getWorldQuaternion(_cq).invert(); w.quaternion.slerp(_cq.multiply(_cp), k);
 }
+// v1.46 (Amber: "Nico's swords are still coming out of his wrists"): weapons used to sit on the wrist joint. The hilt now sits inside the
+// fist: between the knuckles and the curled fingers, or a hand's half-length past the wrist on a body without finger joints
+const _cn = new THREE.Vector3(), _pk = new THREE.Vector3(), _pm = new THREE.Vector3();
+export function gripPoint(B, s, out) {
+  const h = B['hand' + s]; h.getWorldPosition(out); let F = h.userData.cwF;
+  if (!F) { F = h.userData.cwF = {}; h.traverse(o => { const m = /(Index|Middle|Pinky)_?0?([123])$/i.exec(o.name || ''); if (m) F[m[1].toLowerCase() + m[2]] = o; }); }
+  const ix = F.index1, pk = F.pinky1 || F.middle1, m3 = F.middle3 || F.middle2;
+  if (ix && pk) { ix.getWorldPosition(_pk).add(pk.getWorldPosition(_pm)).multiplyScalar(.5); if (m3) _pk.lerp(m3.getWorldPosition(_pm), .45); out.lerp(_pk, .88); }
+  else if (B['fa' + s]) { B['fa' + s].getWorldPosition(_pk); const L = _pk.distanceTo(out); out.addScaledVector(_pm.copy(out).sub(_pk).normalize(), L * .3); }
+  return out;
+}
 export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
-    hb.getWorldPosition(_c); rh.updateWorldMatrix(true, false);   // v1.40 parents too: on a fast swing the sword was a frame out of step with the hand
+    gripPoint(B, s, _c); rh.updateWorldMatrix(true, false);   // v1.40 parents too: on a fast swing the sword was a frame out of step with the hand
     const local = rh.worldToLocal(_c.clone());
     for (const w of rh.children) if (rig.weapons && rig.weapons.includes(w)) {
       if (!w.userData.basePos) { w.userData.basePos = w.position.clone(); w.userData.baseQ = w.quaternion.clone(); }
@@ -521,7 +540,9 @@ export function followWeapons(rig, B) {
       hb.getWorldQuaternion(_wq); _gv.set(ax[0], ax[1], ax[2]).normalize();
       _wq2.setFromUnitVectors(_down, _gv); _wq.multiply(_wq2);
       rh.getWorldQuaternion(_wq2).invert(); w.quaternion.copy(_wq2.multiply(_wq));
-      w.position.copy(local); if (rig.carry) carryBlade(w, rig.carry[s], rig.carry.w); if (rig.cut) layBlade(w, rig.cut, s, B);
+      w.position.copy(local); if (rig.carry) carryBlade(w, B['fa' + s] ? wristAngle(_cn.copy(rig.carry[s]), B['fa' + s], hb) : rig.carry[s], rig.carry.w); if (rig.cut) layBlade(w, rig.cut, s, B);
+      // the origin of a sword model is its guard: slide it along the blade until the middle of the hilt is in the fist
+      if (w.userData.hilt) w.position.addScaledVector(_cf.copy(w.userData.tip).normalize().applyQuaternion(w.quaternion), w.userData.hilt);
     }
   }
 }

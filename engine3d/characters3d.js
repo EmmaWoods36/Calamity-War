@@ -721,7 +721,7 @@ function swapInWeaponGLB(g, w, s) {
     m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
     g.children.slice().forEach(c => { c.visible = false; });
     g.add(holder);
-    const bl = L * (1 - (w.glbGuard ?? .25)); g.userData.tip = new THREE.Vector3(0, -bl, 0); g.userData.len = bl;
+    const bl = L * (1 - (w.glbGuard ?? .25)); g.userData.tip = new THREE.Vector3(0, -bl, 0); g.userData.len = bl; g.userData.hilt = Math.min(.09 * s, (L - bl) * .42);
     // v1.28 Shun's extending staff: the weapon's own Extend clip, scrubbed per fighter (0 = at rest, 1 = fully out)
     const ext = (src.userData.clips || []).find(c => /extend/i.test(c.name));
     if (ext) { const mixer = new THREE.AnimationMixer(m), action = mixer.clipAction(ext); action.play(); action.paused = true; action.time = 0; mixer.update(0);

@@ -166,7 +166,7 @@ function roll(b, axisChild, p, q, want) {
   if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
   b.quaternion.copy(_q3.invert().multiply(_q2));
 }
-const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.15, 1.35, 1.1, .5, .6], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], spread: [-.06, .04, .02, -.05, 0], claw: [.6, .9, .9, .3, .5] };
+const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.38, 1.6, 1.2, .7, .95], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], spread: [-.06, .04, .02, -.05, 0], claw: [.6, .9, .9, .3, .5] };
 
 // target-side data, computed once per model (palm side, finger chains)
 function prep(model) {

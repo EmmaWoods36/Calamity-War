@@ -652,7 +652,7 @@ export class FX {
       const disc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), this.glowMat(z.color, .16, 1.2)); disc.rotation.x = -Math.PI / 2; disc.position.y = .02;
       const edge = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 64), this.glowMat(z.color, .7, 2)); edge.rotation.x = -Math.PI / 2; edge.position.y = .03;
       g.add(disc, edge);
-      if (z.effect === 'prison') { const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), this.glowMat(z.color, .14, 1.5)); g.add(dome); g.userData.dome = dome; }
+      if (z.effect === 'prison') { const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), this.rimMat(z.color, .9)); dome.position.y = .75; g.add(dome); g.userData.dome = dome; }
       g.userData.edge = edge; return g;
     }, function (g, z) {
       g.position.set(z.x, 0, z.z); g.scale.set(z.r, z.effect === 'prison' ? z.r * .8 : 1, z.r);
@@ -676,8 +676,17 @@ export class FX {
       const warn = t.delay > 0 && t.delay < 20 ? .5 + Math.sin(this.time * 40) * .5 : .7; g.userData.ring.material.opacity = warn;
     });
   }
+  // a soap-bubble barrier: bright pink rim, clear middle, two highlights sliding over it. k 0..1 = how blown up it is
+  bubble(key, p, color, r, k) {
+    const g = this.keep(key, () => { const q = new THREE.Group(), geo = new THREE.SphereGeometry(1, 40, 26), hi = new THREE.SphereGeometry(1.004, 20, 8, 0, .8, .55, .32), hi2 = new THREE.SphereGeometry(1.004, 14, 6, 0, .3, 1.0, .14);
+      q.add(new THREE.Mesh(geo, this.rimMat(color, .9)), new THREE.Mesh(geo, this.glowMat(color, .1, 1.1)), new THREE.Mesh(hi, this.glowMat('#ffe6f6', .5, 1.6)), new THREE.Mesh(hi2, this.glowMat('#ffe6f6', .5, 1.6))); q.children[1].material.side = THREE.FrontSide; for (const c of [2, 3]) q.children[c].material.side = THREE.FrontSide; return q; });
+    const w = Math.sin(this.time * 5) * .018; g.position.copy(p); g.scale.set(r * k * (1 + w), r * k * (1 - w), r * k * (1 + w));
+    const v = this.viewer; g.rotation.y = (v ? Math.atan2(v.x - p.x, v.z - p.z) : 0) + .15 + Math.sin(this.time * .8) * .12;
+    g.children[0].material.uniforms.opacity.value = Math.min(1, k); g.children[1].material.opacity = .1 * k; g.children[2].material.opacity = g.children[3].material.opacity = .5 * k;
+  }
   walls(list) {
-    this.syncObjects('walls', list, function () {
+    for (const w of list) if (w.b) { if (w.t > (w.t0 || 0)) w.t0 = w.t; const age = w.t0 - w.t, k = Math.min(1, age / 10) * Math.min(1, w.t / 10); this.bubble('bub' + w.id, _v.set(w.x, w.b * .82, w.z), '#ff6ec7', w.b, .15 + .85 * k); }
+    this.syncObjects('walls', list.filter(w => !w.b), function () {
       const g = new THREE.Group();
       // a glowing slab with real thickness so it reads from the side camera, not just head-on
       const pane = new THREE.Mesh(new THREE.BoxGeometry(1, 1, .14), this.glowMat('#b070ff', .22, 1.6));

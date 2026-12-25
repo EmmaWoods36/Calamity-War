@@ -853,9 +853,9 @@
   Object.assign(LOCALIZATION.english, { selectSide: 'SELECT {side}', singleBattle: 'SINGLE BATTLE', teamBattle: 'TEAM BATTLE', battleSetupBack: 'Battle Setup', infoAge: 'AGE', infoStyle: 'STYLE', infoSpecial: 'SPECIAL', statAttack: 'ATTACK', statSpeed: 'SPEED', statDefense: 'DEFENSE', statTechnique: 'TECHNIQUE', statPower: 'POWER', hintConfirm: 'CONFIRM', hintBack: 'BACK', hintRandom: 'RANDOM', hintOptions: 'OPTIONS' });
   Object.assign(LOCALIZATION.spanish, { selectSide: 'ELEGIR {side}', singleBattle: 'COMBATE INDIVIDUAL', teamBattle: 'COMBATE POR EQUIPOS', battleSetupBack: 'Preparar Batalla', infoAge: 'EDAD', infoStyle: 'ESTILO', infoSpecial: 'ESPECIAL', statAttack: 'ATAQUE', statSpeed: 'VELOCIDAD', statDefense: 'DEFENSA', statTechnique: 'TÉCNICA', statPower: 'PODER', hintConfirm: 'CONFIRMAR', hintBack: 'ATRÁS', hintRandom: 'ALEATORIO', hintOptions: 'OPCIONES' });
   Object.assign(LOCALIZATION.japanese, { selectSide: '{side}を選択', singleBattle: 'シングルバトル', teamBattle: 'チームバトル', battleSetupBack: 'バトル設定', infoAge: '年齢', infoStyle: 'スタイル', infoSpecial: '必殺技', statAttack: '攻撃', statSpeed: 'スピード', statDefense: '防御', statTechnique: 'テクニック', statPower: 'パワー', hintConfirm: '決定', hintBack: '戻る', hintRandom: 'ランダム', hintOptions: 'オプション' });
-  Object.assign(LOCALIZATION.english, { finalRound: 'FINAL ROUND', roundN: 'ROUND {n}', winsRound: '{name} WINS THE ROUND', enters: '{name} ENTERS!', stageBreak: 'STAGE BREAK!', floorBreak: 'FLOOR BREAK!', counter: 'COUNTER!', wallSplat: 'WALL SPLAT!', ringOut: 'RING OUT!', firstStrike: 'FIRST STRIKE!', noTeammate: 'NO TEAMMATE LEFT', cantTagHit: "CAN'T TAG WHILE HIT", cantTagBlock: "CAN'T TAG WHILE BLOCKING", doubleKo: 'DOUBLE K.O.', tagReady: 'TAG READY IN {s}s' });
-  Object.assign(LOCALIZATION.spanish, { finalRound: 'RONDA FINAL', roundN: 'RONDA {n}', winsRound: '{name} GANA LA RONDA', enters: '¡ENTRA {name}!', stageBreak: '¡ESCENARIO ROTO!', floorBreak: '¡SUELO ROTO!', counter: '¡CONTRAATAQUE!', wallSplat: '¡CONTRA EL MURO!', ringOut: '¡FUERA DEL RING!', firstStrike: '¡PRIMER GOLPE!', noTeammate: 'NO QUEDAN COMPAÑEROS', cantTagHit: 'NO PUEDES CAMBIAR MIENTRAS RECIBES GOLPES', cantTagBlock: 'NO PUEDES CAMBIAR MIENTRAS BLOQUEAS', doubleKo: 'DOBLE K.O.', tagReady: 'CAMBIO LISTO EN {s} s' });
-  Object.assign(LOCALIZATION.japanese, { finalRound: 'ファイナルラウンド', roundN: 'ラウンド{n}', winsRound: '{name} ラウンド勝利', enters: '{name} 参戦！', stageBreak: 'ステージブレイク！', floorBreak: 'フロアブレイク！', counter: 'カウンター！', wallSplat: 'ウォールスプラット！', ringOut: '場外！', firstStrike: 'ファーストストライク！', noTeammate: '交代できる仲間がいません', cantTagHit: '被弾中は交代できません', cantTagBlock: 'ガード中は交代できません', doubleKo: 'ダブルK.O.', tagReady: 'あと{s}秒で交代可能' });
+  Object.assign(LOCALIZATION.english, { suddenDeath: 'SUDDEN DEATH', crAi: 'Made with AI', aiNote: 'AI was used to create this game. The original story and character designs were created by a human.', finalRound: 'FINAL ROUND', roundN: 'ROUND {n}', winsRound: '{name} WINS THE ROUND', enters: '{name} ENTERS!', stageBreak: 'STAGE BREAK!', floorBreak: 'FLOOR BREAK!', counter: 'COUNTER!', wallSplat: 'WALL SPLAT!', ringOut: 'RING OUT!', firstStrike: 'FIRST STRIKE!', noTeammate: 'NO TEAMMATE LEFT', cantTagHit: "CAN'T TAG WHILE HIT", cantTagBlock: "CAN'T TAG WHILE BLOCKING", doubleKo: 'DOUBLE K.O.', tagReady: 'TAG READY IN {s}s' });
+  Object.assign(LOCALIZATION.spanish, { suddenDeath: 'MUERTE SÚBITA', crAi: 'Hecho con IA', aiNote: 'Se usó IA para crear este juego. La historia original y los diseños de personajes fueron creados por un humano.', finalRound: 'RONDA FINAL', roundN: 'RONDA {n}', winsRound: '{name} GANA LA RONDA', enters: '¡ENTRA {name}!', stageBreak: '¡ESCENARIO ROTO!', floorBreak: '¡SUELO ROTO!', counter: '¡CONTRAATAQUE!', wallSplat: '¡CONTRA EL MURO!', ringOut: '¡FUERA DEL RING!', firstStrike: '¡PRIMER GOLPE!', noTeammate: 'NO QUEDAN COMPAÑEROS', cantTagHit: 'NO PUEDES CAMBIAR MIENTRAS RECIBES GOLPES', cantTagBlock: 'NO PUEDES CAMBIAR MIENTRAS BLOQUEAS', doubleKo: 'DOBLE K.O.', tagReady: 'CAMBIO LISTO EN {s} s' });
+  Object.assign(LOCALIZATION.japanese, { suddenDeath: 'サドンデス', crAi: 'AIの使用について', aiNote: 'このゲームの制作にはAIが使用されています。原作ストーリーとキャラクターデザインは人間が創作したものです。', finalRound: 'ファイナルラウンド', roundN: 'ラウンド{n}', winsRound: '{name} ラウンド勝利', enters: '{name} 参戦！', stageBreak: 'ステージブレイク！', floorBreak: 'フロアブレイク！', counter: 'カウンター！', wallSplat: 'ウォールスプラット！', ringOut: '場外！', firstStrike: 'ファーストストライク！', noTeammate: '交代できる仲間がいません', cantTagHit: '被弾中は交代できません', cantTagBlock: 'ガード中は交代できません', doubleKo: 'ダブルK.O.', tagReady: 'あと{s}秒で交代可能' });
   // the engine's announcer / HUD / preview strings in the current language (CW3D.setStrings)
   function engineStrings() {
     const L = currentLanguage(), out = { lang: LANG_TAGS[L] || 'en' };
@@ -930,6 +930,7 @@
     return LOCALIZATION[state.settings.language] ? state.settings.language : 'english';
   }
 
+  window.CWText = key => t(key);
   function t(key) {
     const lang = currentLanguage();
     return LOCALIZATION[lang]?.[key] || LOCALIZATION.english[key] || key;
@@ -1549,37 +1550,39 @@
     { type: 'scene', bg: 'prisonerWing', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Mysterious Girl', mood: 'ominous', text: 'Nico comes in after all. Through the fortress halls a girl begs to be saved and points the way down a spiral staircase, to the prisoner wing and the man who runs it.', line: 'Roger: “It’s rude to break into someone’s house. Name’s Roger.”  Nico: “Anyone who does this to women… is gonna pay.”' },
     { type: 'fight', stage: 'prisonerWing', arc: 'Arc 1', player: 'nico', enemy: 'roger', title: 'Nico vs Roger', chapter: 'MISSION 06', intro: 'Roger guards the prisoner wing with spikes and blades. Nico does not negotiate with men who cage women.' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'Merchandise', mood: 'ominous', film: 'nico_vs_roger', text: 'Deeper inside, Rai runs into a man who recognises his headband.', line: 'Tenganisha: “Name’s Tenganisha. You must be the son of that guy… Malachai. I’ve always wanted to test my abilities against your father’s. You’ll make a nice warm up.”' },
-    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'handler', title: 'Technique in the Clutch', chapter: 'MISSION 07', intro: 'Tenganisha can take his body apart at will. Clear your mind, read his energy with Hyper Awareness and land the Vulcan Strike.' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'handler', title: 'Technique in the Clutch', chapter: 'MISSION 07', intro: 'Tenganisha can take his body apart at will. Clear your mind, read his energy with Hyper Awareness and strike when he comes back together.' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'The Heir', mood: 'ominous', film: 'rai_vs_tenganisha', text: 'Tenganisha gives up the secret: they need an heir. A dungeon always regenerates until the Kekkushin bloodline tied to it perishes. The children who aren’t heirs are used for experiments that turn people into Kekkushin.', line: 'Tenganisha: “If we lose a few straggler travelers along the way, what’s the harm?”' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'The Girl Who Doomed Us All', mood: 'ominous', text: 'Nico frees Shanti, and a prisoner named Kuromaku heals the wounded with her own Kekku. Then the woman behind the experiments arrives. Any man who falls under her gaze becomes a glass sculpture.', line: 'Semuda: “Nice to meet you, I’m Semuda.”  Shanti: “My master was one of the 13 Shujaa who fought in the Calamity War. Adrian the Swift.”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'shanti', enemy: 'semuda', title: 'Durga’s Breath', chapter: 'MISSION 08', intro: 'Meteor Shower. Charm Nebula. Semuda shakes the whole building. Protect the boy behind you and answer with Durga’s Breath.' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'Semuda’s Truth', mood: 'cool', text: 'Semuda thought Shanti was only blocking. She was gathering herself to unleash the same attack again. The glass breaks, and the man inside thanks her.', line: 'Shanti: “Now let’s find Rai and this Dammo guy. I bet he’s the one who runs this place.”' },
-    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'evil', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 08', title: 'Semuda’s Truth', mood: 'cool', film: 'shanti_vs_semuda', text: 'Semuda thought Shanti was only blocking. She was gathering herself to unleash the same attack again. The glass breaks, and the man inside thanks her.', line: 'Shanti: “Now let’s find Rai and this Dammo guy. I bet he’s the one who runs this place.”' },
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 09', title: 'Top Floor Battle', mood: 'evil', filmAfter: 'dammo_a_shadows', text: 'Rai reaches the top floor. The master of the fortress never thought his three would lose.', line: 'Dammo: “I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'dammo', boss: { hp: 1.25, dmg: 1.15, aiUp: 1 }, title: 'Top Floor Battle', chapter: 'MISSION 09', intro: 'Dammo has stopped going easy on the boy. It hurts, but keep your concentration and search for an opening.' },
-    { type: 'scene', bg: 'fortressRoof', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'rai_vs_dammo_1', text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
+    { type: 'scene', bg: 'fortressRoof', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'dammo_b_brawl', filmAfter: ['shanti_nico_vs_dammo', 'dark_impulse_dream', 'dammo_c_overflow'], text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
     { type: 'fight', stage: 'fortressRoof', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 2.1, dmg: 1.5, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
-    { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: ['rai_vs_dammo_2', 'rai_vs_dammo_3'], text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
+    { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: ['dammo_d_giant', 'rai_vs_dammo_3'], text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
     { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'evil', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
-    { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1', chapter: 'ARC 1 CLEAR', title: 'Two Days Later', mood: 'touching', film: 'dark_impulse_dream', text: 'Rai wakes up two days later in Adrian’s hovercraft. Nico is still there; Rai’s mother treated his injuries. Everyone argues over whether it was a tower, a fortress or a castle, and Adrian punches Rai for saying he’s out of shape.', line: 'Rai: “Wait!!! Where are we even going?”  Adrian: “We’re going to Kemt.”' },
+    { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1', chapter: 'ARC 1 CLEAR', title: 'Two Days Later', mood: 'touching', text: 'Rai wakes up two days later in Adrian’s hovercraft. Nico is still there; Rai’s mother treated his injuries. Everyone argues over whether it was a tower, a fortress or a castle, and Adrian punches Rai for saying he’s out of shape.', line: 'Rai: “Wait!!! Where are we even going?”  Adrian: “We’re going to Kemt.”' },
     // ------------------------------------------------------------ ARC 1.5: 105 DAYS IN HATHOR
     { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Going to See Gramps', mood: 'smooth', text: 'Badge or arrest: Nico can train for one on Adrian’s recommendation or be arrested for travelling without one. They will train under the man who trained Malachai and Adrian, with Mahje and Machai, for the next few months.', line: 'Rai: “We’re going to see Gramps?”  Adrian: “It’s going to be a long few months, boys. Tomorrow the real training begins.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Morning Chase', mood: 'smooth', text: 'Granny Esther serves breakfast, but they have to catch her first. They chase her for two hours. Every morning they fail, Raijin makes them drink his punishment juice, then fifty minutes of pushups, ten minutes per pushup.', line: 'Esther: “Catch me if you can.”  Nico: “Is your entire family insane?!”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Training with Raijin', mood: 'cool', text: 'Master Raijin starts with a game of tag. It sounds childish until neither boy can get near the old man.', line: 'Raijin: “100,000 Macs to whomever can tag me. 100,000 each if you both can.”' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'raijin', title: 'Tag', chapter: 'MISSION 12', intro: 'Rai and Nico against Master Raijin, the man who trained Malachai. Is he even human?' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'raijin', trainer: { hp: .9, dmg: .8 }, title: 'Tag', chapter: 'MISSION 12', intro: 'Rai and Nico against Master Raijin, the man who trained Malachai. Is he even human?' },
     { type: 'scene', bg: 'sixBells', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Six Bells', mood: 'smooth', text: 'Behind a wall of dense metal hang six bells that measure the Kani in an attack. Rai has a great amount of Kani but no real control over it. Nico already has decent control.', line: 'Raijin: “Looks like you have no real control over your Kani at all, Rai.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Adrian’s Lesson', mood: 'inspirational', text: 'Mahje, Malachai’s twin sister, seals the boys in barriers to meditate and find their Kekku. Nico’s is Nullification: no Kekku works within 36 centimetres of him. Rai’s is Mimicry, but it can’t copy everything.', line: 'Adrian: “Power without understanding is dangerous. But understanding without discipline is useless.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Mahje', mood: 'smooth', text: 'Not everyone takes the small teacher seriously at first.', line: 'Mahje: “Who are you calling little girl?!”' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', trainer: { hp: 1.7, dmg: 1.25 }, title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
     // v1.33.4 (Aaron: "They should fight Machai and Adrian in the training arc too. That canonically happened")
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Machai', mood: 'cool', v: 24, text: 'Machai takes his turn with the boys on the training grounds.' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Hathor has taught you so far.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Hathor has taught you so far.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Adrian', mood: 'inspirational', v: 24, text: 'Adrian steps in to see how far the boys have come.' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
+    // v1.46 (Amber: "Rai and Nico should have to fight each of their trainers and it should be difficult even on easy"): trainer = see TRAINER in start3DFight
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'esther', v: 25, trainer: { hp: 1.5, dmg: 1.12 }, title: 'Catch Me If You Can', chapter: 'MISSION 14', intro: 'Day 20. Granny Esther has breakfast, and she isn’t giving it up for free. Catch her.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'Day 20', mood: 'touching', text: 'Shanti tutors them in place of school and catches Nico writing song lyrics instead of notes. On day 20 they catch Granny in under five minutes, and breakfast finally beats the punishment juice.', line: 'Rai: “We’re gonna get those badges, get stronger than the 13 Shujaa, find your sister, and eradicate the Kekkushin.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'The Final Test', mood: 'cool', text: 'After 105 days, Shanti steps toward the boys herself.', line: 'Shanti: “Let’s go Rai, show me what you’ve got.”' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', enemy: 'shanti', title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'shanti', trainer: { hp: 1.55, dmg: 1.15 }, title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Hathor’s territory. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
     // ------------------------------------------------------------ ARC 2: BADGE TRIALS
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Nico: “You shouldn’t ever hit a woman; especially not around me.”' },   // v1.28.11 Aaron: Nico says it, not Diego (Diego is the one who hit her)
@@ -1679,7 +1682,18 @@
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
+  // v1.46 (Amber): a Theater video with `unlock` opens once that story fight is won (remembered even after a new game)
+  const FILM_KEY = 'cw.filmsUnlocked';
+  function fightsWon() { try { return JSON.parse(safeStorage.getItem(FILM_KEY) || '[]'); } catch (e) { return []; } }
+  window.CWFilmLocked = title => {
+    if (!title || fightsWon().includes(title)) return false;
+    const at = story.findIndex(it => it.type === 'fight' && it.title === title); if (at < 0) return false;
+    const past = [readAutoSave(), ...[1, 2, 3].map(n => { try { return JSON.parse(safeStorage.getItem(saveSlotKey(n)) || 'null'); } catch (e) { return null; } })];   // saves from before this update count too
+    return !past.some(p => p && p.storyIndex > at);
+  };
   function storyProgressMade() {   // call right after state.storyIndex moves forward on a win
+    const won = story[state.lastStoryIndex], had = fightsWon();
+    if (won && won.type === 'fight' && won.title && !had.includes(won.title)) safeStorage.setItem(FILM_KEY, JSON.stringify([...had, won.title]));
     const payload = storySavePayload();
     safeStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(payload));
     if (state.activeSaveSlot) { safeStorage.setItem(saveSlotKey(state.activeSaveSlot), JSON.stringify(payload)); state.storyDirty = false; flashSmall(`Progress saved · Slot ${state.activeSaveSlot}`); }
@@ -1891,7 +1905,7 @@
     while (skips(story[index])) index++;
     state.storyIndex = index;
     const item = story[state.storyIndex];
-    if (!item) { renderMissions(); return showScreen('mission'); }
+    if (!item) return showScreen('extras');   // v1.46 the story is over: the end credits
     if (item.type === 'fight' || item.type === 'sports') {
       // a mission picked straight from the list: its briefing, then the VS, all from the same encounter record
       playStoryScenes(sceneBeats([], item), { chapter: item.chapter }, () => item.type === 'sports' ? startStorySports(item) : showStoryVersus(item));
@@ -1969,8 +1983,12 @@
     ['Why Are We Walking?', 'shanti', 'Like hell. Come take them.', 'defiant'],
     ['The 26th Presence', 'nico', 'I was wondering how some little kid could be on par with me.', 'skeptical'],
     ['Two Days Later', 'rai', 'Wait!!! Where are we even going?', 'surprised'],
+    ['Top Floor Battle', 'dammo', 'I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?', 'speaking'],
   ];
+  // v1.46 characters who are in a narrated beat without a line of their own, and how they look there
+  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' } };
   function sceneFaceSrc(b, id) {
+    const nf = b.kind !== 'say' && SCENE_NARR_FACES[b.title]; if (nf && nf[id]) return `./assets/cutouts/expressions/${id}_${nf[id]}.webp`;
     if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);
     const cue = SCENE_FACE_CUES.find(([title, who, line]) => b.title === title && who === id && line === b.text);
     return cue ? `./assets/cutouts/expressions/${id}_${cue[3]}.webp` : sceneCutout(id);
@@ -1991,7 +2009,7 @@
   // first names as they appear in the story text -> roster ids
   const SCENE_NAMES = (() => {
     const map = {};
-    ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon', 'semuda', 'dante', 'awar_aries']
+    ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon', 'semuda', 'dante', 'awar_aries', 'kekkushin']
       .forEach(id => { if (characters[id]) map[sceneName(id).split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase()] = id; });
     map.tengansha = 'handler'; map.tenganisha = 'handler';
     return map;
@@ -2037,6 +2055,7 @@
         if (l.system) beats.push({ ...head, kind: 'system', cast, text: l.system, first: !it.text && k === 0 });
         else beats.push({ ...head, kind: 'say', cast, speaker: sceneSpeakerId(l.who), who: l.who, text: l.say, first: !it.text && k === 0 });
       });
+      for (const f of [].concat(it.filmAfter || [])) beats.push({ ...head, kind: 'film', cast, film: f, text: '', first: false });   // v1.46 a video that runs straight into the fight
     });
     if (fight) {
       const t1 = clampTeam(fight.team1 || [fight.player || 'rai']), t2 = clampTeam(fight.team2 || [fight.enemy || 'guard']);
@@ -2078,7 +2097,7 @@
     const cast = $('.sc-cast'), box = $('.sc-box'), nameEl = $('.sc-name'), textEl = $('.sc-text');
     let i = -1, typing = 0, full = '', shown = 0, auto = false, autoT = 0, bgFlip = false, closed = false;
     const figs = {};
-    const hint = () => { $('.sc-hint').textContent = window.CWPad && window.CWPad.connected() ? 'Ⓐ next · Ⓑ skip' : 'Click / Enter next · A auto · Esc skip'; };
+    const hint = () => { $('.sc-hint').textContent = window.CWPad && window.CWPad.connected() ? 'Ⓐ next · Ⓑ skip' : matchMedia('(pointer: coarse)').matches ? 'Tap for next' : 'Click / Enter next · A auto · Esc skip'; };
     hint();
 
     function setBg(url) {
@@ -2118,7 +2137,8 @@
       root.classList.toggle('solo', want.length === 1);
     }
     function type(text) {
-      full = text; shown = 0; textEl.textContent = ''; box.classList.remove('done');
+      full = text; shown = 0; textEl.style.minHeight = ''; textEl.textContent = text; textEl.style.minHeight = textEl.offsetHeight + 'px'; root.style.setProperty('--box-top', (root.clientHeight - box.offsetTop) + 'px');   // v1.46 the box takes its full size at once and the characters stand above it on upright screens
+      textEl.textContent = ''; box.classList.remove('done');
       clearInterval(typing);
       typing = setInterval(() => {
         shown = Math.min(full.length, shown + 2);
@@ -3842,7 +3862,7 @@
     // v1.17 (Shun): the two leads face each other. Which way each approved bust looks (L/R = toward the viewer's left/right;
     // unlisted busts are frontal). A bust that looks outward is mirrored only when its design survives a mirror; busts with
     // a one-sided design detail keep the approved art and are listed as needing inward-facing art (VS_NEEDS_ART).
-    const VS_LOOKS = { akira: 'L', baburu: 'L', diego: 'L', machai: 'L', machi: 'L', nikki: 'L', nox_aries: 'L', mahje: 'R', dammo: 'R' };
+    const VS_LOOKS = { akira: 'L', baburu: 'L', diego: 'L', machai: 'L', machi: 'L', nikki: 'L', nox_aries: 'L', mahje: 'R' };   // Dammo and the Kekkushin face front (Aaron's art, Dec 24)
     const VS_NEEDS_ART = { akira: 'side-swept fringe over one eye', diego: 'one-sided undercut', nox_aries: 'fringe over one eye' };
     const inward = (id, p1) => { const k = SELECT_CARD_OVERRIDES[id] || id, l = VS_LOOKS[k]; if (!l || VS_NEEDS_ART[k]) return ''; return (p1 ? l === 'L' : l === 'R') ? ' mirror' : ''; };
     const fig = (id, cls, cx, w, faceY, p1) => { // cx, w in % of frame width; faceY in % of frame height
@@ -5465,8 +5485,10 @@
     // impossible tho". An outnumbered story enemy gets +30% HP and +10% damage per extra hero and plays one CPU step up,
     // unless the mission sets its own boss tuning.
     const outnumbered = o.isStory && o.p2Ids && o.p1Ids && o.p2Ids.length === 1 && o.p1Ids.length > 1 ? o.p1Ids.length - 1 : 0;
-    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
-    if (boss && boss.aiUp) { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, ladder.indexOf(aiLevel[1]) + boss.aiUp)]; }
+    // A trainer never goes easy: at least Hard-level reactions, and the Easy setting takes little off their health and damage
+    const TRAINER = o.isStory && o.item && o.item.trainer ? { aiUp: 1, minLevel: 'hard', minMul: .95, ...o.item.trainer } : null;
+    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : TRAINER ? TRAINER : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
+    if (boss && boss.aiUp) { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, Math.max(ladder.indexOf(aiLevel[1]) + boss.aiUp, ladder.indexOf(boss.minLevel || 'easy')))]; }
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;
     const handicap = side => {
@@ -5476,10 +5498,11 @@
       return 1;
     };
     const mods = [0, 1].map(side => {
+      const least = boss && side === 1 && boss.minMul || 0;
       const cpuBoost = ai[side] && !o.isTraining && (o.isStory || o.isTournament || o.isPvPAI || o.isCpuCpu);
       return {
-        hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? (o.diff.enemyHp || 1) : 1) * (boss && side === 1 ? (boss.hp || 1) : 1),
-        dmgMul: (cpuBoost ? (o.diff.enemyDamage || 1) : 1) * (boss && side === 1 ? (boss.dmg || 1) : 1)
+        hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? Math.max(least, o.diff.enemyHp || 1) : 1) * (boss && side === 1 ? (boss.hp || 1) : 1),
+        dmgMul: (cpuBoost ? Math.max(least, o.diff.enemyDamage || 1) : 1) * (boss && side === 1 ? (boss.dmg || 1) : 1)
       };
     });
     const names = {}, specialNames = {};

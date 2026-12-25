@@ -161,6 +161,16 @@
    "song": "Hit"
   },
   {
+   "id": "shanti_vs_semuda",
+   "title": "Shanti vs Semuda",
+   "subtitle": "Mission 08",
+   "file": "shanti_vs_semuda.mp4",
+   "poster": "shanti_vs_semuda.jpg",
+   "duration": "1:33",
+   "note": "Aaron, Dec 24 2026",
+   "unlock": "Durga’s Breath"
+  },
+  {
    "id": "rai_vs_dammo_1",
    "title": "Rai and Kuromaku vs Dammo",
    "subtitle": "Mission 09 · ♪ Indestructible Evil",
@@ -169,6 +179,16 @@
    "duration": "0:36",
    "note": "Aaron, Dec 2026",
    "song": "Indestructible Evil"
+  },
+  {
+   "id": "shanti_nico_vs_dammo",
+   "title": "Shanti and Nico vs Dammo",
+   "subtitle": "Mission 10 · ♪ Tell Kinn",
+   "file": "shanti_nico_vs_dammo.mp4",
+   "poster": "shanti_nico_vs_dammo.jpg",
+   "duration": "0:38",
+   "note": "Aaron, Dec 24 2026: the rooftop confrontation, 0:33-1:12 of dammo_long_cut",
+   "song": "Tell Kinn"
   },
   {
    "id": "rai_vs_dammo_2",
@@ -220,5 +240,31 @@
    "note": "Creator-approved reveal (Cinematics Batch 01). Opening V2 insert; V1 stays as is."
   }
  ],
- "comingSoon": "Now showing: Aaron’s anime scenes"
+ "comingSoon": "Now showing: Aaron’s anime scenes",
+ "pieces": [
+  {
+   "id": "dammo_a_shadows",
+   "file": "dammo_a_shadows.mp4",
+   "poster": "dammo_a_shadows.jpg",
+   "note": "before the Mission 09 fight: 0:00-0:08 of rai_vs_dammo_1"
+  },
+  {
+   "id": "dammo_b_brawl",
+   "file": "dammo_b_brawl.mp4",
+   "poster": "dammo_b_brawl.jpg",
+   "note": "after it: 0:08-0:35 of rai_vs_dammo_1, ends on the transformation"
+  },
+  {
+   "id": "dammo_c_overflow",
+   "file": "dammo_c_overflow.mp4",
+   "poster": "dammo_c_overflow.jpg",
+   "note": "right before the Mission 10 fight: 0:00-0:05 of rai_vs_dammo_2"
+  },
+  {
+   "id": "dammo_d_giant",
+   "file": "dammo_d_giant.mp4",
+   "poster": "dammo_d_giant.jpg",
+   "note": "after it: 0:05-0:34 of rai_vs_dammo_2, runs into rai_vs_dammo_3"
+  }
+ ]
 }

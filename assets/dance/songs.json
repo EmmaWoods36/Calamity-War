@@ -1,5 +1,5 @@
 {
-  "_readme": "Calamity Dance Studio songs - Aaron's own music only (no AI music). Put the file in assets/dance/songs/ and add { \"title\", \"artist\", \"file\" }; optional \"bpm\" / \"offset\" pin the beat grid if the Rhythm Game's ear gets a song wrong. 'where do we go' is the main-menu song and lives in assets/audio/music/.",
+  "_readme": "Calamity Dance Studio songs - Aaron's own music only (no AI music). Put the file in assets/dance/songs/ and add { \"title\", \"artist\", \"file\" }; optional \"bpm\" / \"offset\" pin the beat grid if the Rhythm Game's ear gets a song wrong. v1.46 (Amber): every song in the game is listed, so the fight, menu and story songs point at ../audio/music/.",
   "songs": [
     {
       "title": "Way Up",
@@ -40,6 +40,135 @@
       "title": "I Hate When You Leave (Rough)",
       "artist": "Aaron Mack",
       "file": "songs/i_hate_when_you_leave.m4a"
+    },
+    {
+      "title": "Where Do We Go",
+      "file": "../audio/music/main_menu_where_do_we_go.m4a",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "Acoustic",
+      "file": "../audio/music/fight_acoustic.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "AmPm Inferno",
+      "file": "../audio/music/fight_ampm_inferno.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "AmPm Trap...almost",
+      "file": "../audio/music/fight_ampm_trap_almost.mp3"
+    },
+    {
+      "title": "Diamonds",
+      "file": "../audio/music/fight_diamonds.mp3"
+    },
+    {
+      "title": "Guitar Instrumental",
+      "file": "../audio/music/fight_guitar_instrumental.mp3"
+    },
+    {
+      "title": "HIT",
+      "file": "../audio/music/fight_hit.mp3",
+      "artist": "prod. by AmPm, Aaron Mack"
+    },
+    {
+      "title": "Hood Rat Bass",
+      "file": "../audio/music/fight_hood_rat_bass.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "-3",
+      "file": "../audio/music/fight_minus_3.mp3"
+    },
+    {
+      "title": "Misunderstood",
+      "file": "../audio/music/fight_misunderstood.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "Neck Tie Ball",
+      "file": "../audio/music/fight_neck_tie_ball.mp3"
+    },
+    {
+      "title": "Not a Drill",
+      "file": "../audio/music/fight_not_a_drill.mp3"
+    },
+    {
+      "title": "Somethinn",
+      "file": "../audio/music/fight_somethinn.mp3"
+    },
+    {
+      "title": "Storm",
+      "file": "../audio/music/fight_storm.mp3"
+    },
+    {
+      "title": "TDFW",
+      "file": "../audio/music/fight_tdfw.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "Tell Kinn",
+      "file": "../audio/music/fight_tell_kinn.m4a",
+      "artist": "prod. AmPm"
+    },
+    {
+      "title": "Vibes",
+      "file": "../audio/music/fight_vibes.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "Whooohoowhooooh",
+      "file": "../audio/music/fight_whooohoowhooooh.mp3",
+      "artist": "prod. Aaron Mack"
+    },
+    {
+      "title": "Wake Up",
+      "file": "../audio/music/battle_menu_wake_up.mp3",
+      "artist": "prod. by AmPm"
+    },
+    {
+      "title": "Yea",
+      "file": "../audio/music/dance_select_yea.mp3"
+    },
+    {
+      "title": "Fresh Flight",
+      "file": "../audio/music/sports_menu_fresh_flight.mp3"
+    },
+    {
+      "title": "Newer Groove",
+      "file": "../audio/music/story_cool_newer_groove.m4a"
+    },
+    {
+      "title": "Get Well Soon (Instrumental)",
+      "file": "../audio/music/story_emotional_get_well_soon.m4a"
+    },
+    {
+      "title": "Indestructible Evil",
+      "file": "../audio/music/story_evil_indestructible_evil.mp3"
+    },
+    {
+      "title": "Climbing",
+      "file": "../audio/music/story_inspirational_climbing.m4a",
+      "artist": "prod. AmPm"
+    },
+    {
+      "title": "Sad Memory",
+      "file": "../audio/music/story_memory_sad_memory.mp3"
+    },
+    {
+      "title": "Choir",
+      "file": "../audio/music/story_ominous_choir.m4a"
+    },
+    {
+      "title": "AmPm Salsa Rap",
+      "file": "../audio/music/story_smooth_ampm_salsa_rap.m4a"
+    },
+    {
+      "title": "The Spot",
+      "file": "../audio/music/story_touching_the_spot.m4a",
+      "artist": "prod. by AmPm"
     }
   ]
 }

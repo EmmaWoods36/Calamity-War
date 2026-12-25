@@ -268,7 +268,7 @@ export function buildDetail(scene, stageState, opts = {}) {
       } else if (o.userData.mist) { o.material.map.offset.x += dt * .006 * o.userData.mist; o.material.map.offset.y += dt * .003; }
       else { o.material.opacity = o.userData.base * (.75 + Math.sin(time * .4 + o.userData.ph) * .25); if (det.cam) o.rotation.y = Math.atan2(det.cam.position.x - o.position.x, det.cam.position.z - o.position.z); }
     }
-    if (det.frame) { const s = Math.sin(time * .8) * .012; det.frame.children.forEach((c, i) => { c.position.x = c.userData.x + s * (i ? -1 : 1); }); }
+    if (det.frame) { det.frame.visible = det.cam.aspect > 1.45 && !matchMedia('(pointer: coarse)').matches; const s = Math.sin(time * .8) * .012; det.frame.children.forEach((c, i) => { c.position.x = c.userData.x + s * (i ? -1 : 1); }); }
   };
 
   // ---- foreground frame: two soft silhouettes glued to the screen corners

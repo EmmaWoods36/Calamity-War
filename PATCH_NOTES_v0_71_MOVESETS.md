@@ -503,6 +503,16 @@ Date: 2026-12-08
 
 ## v1.46.0 — Best of three in Story, a meaner Dammo, the ambush
 
+- Music in the Dammo scenes (Aaron): the live copy of The Fall of the Fortress had no sound track, so the music died half way through the overflow scenes. It has its song now.
+- The Dammo videos are cut into pieces that play where they happen (Amber, Aaron). Before the Mission 09 fight: the shadows attack. After it: the brawl and the transformation, then Shanti and Nico confront Dammo on the roof, Rai's dream, and his overflow awakening, which runs into the Mission 10 fight. After that: giant Dammo and the fall of the fortress. Theater keeps the full versions and adds Shanti and Nico vs Dammo.
+- New video, Shanti vs Semuda: plays after that fight in Mission 08 and unlocks in Theater once you beat her.
+- Rai and Nico fight every trainer (Amber): Raijin, Mahje, Machai, Adrian, Granny Esther (new fight, Day 20) and Shanti. Trainers fight at Hard level or above, even on Easy.
+- Sudden death (Amber): a drawn round goes to nobody. Still level after the last round: both fighters start on a sliver of health with no clock. A double K.O. is a draw.
+- Mahje makes a pink bubble, not a wall (Aaron). It moves with her, keeps the other fighter out on every side and stops shots. Barrier Dome, Fortress and Prison are pink bubbles too.
+- A card before the opening movie, and the first section of the credits, say that AI was used to create the game and that the original story and character designs were created by a human. Finishing the story opens the credits.
+- All 37 songs can be played in Dance Battle and Freestyle.
+- Phone: story characters stand above the text box, long titles fit, a sharper picture, no leaves or grass over the camera, and a side step you can see.
+- Dammo and the Kekkushin use Aaron's front-facing art. Nico holds his swords in his fists. Vulcan Strike is Nico's in the story text.
 - Story fights are best 2 out of 3 (Aaron). The Mission 00 lesson stays one round.
 - New story fight in Mission 17 (Aaron): Nico and Michelle against three ambushers, right before Nico vs Diastre. Older saves keep their place.
 - Dammo is harder (Aaron). Mission 10: health x2.1 (was 1.6), damage x1.5 (was 1.25), and he fights two difficulty levels up, attacking and blocking more. Mission 09: health x1.25, damage x1.15, one level up.

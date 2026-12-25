@@ -14,7 +14,7 @@ import * as THREE from 'three';
 //   fight   starts at high whatever the GPU, and the governor never goes below medium (shadows and bloom always on)
 //   sports  starts at medium or lower (pixel ratio 1, hard shadows) and may go all the way down
 // (the Dance Studio uses the sports tier)
-const KEY = 'cw.perfTier';
+const KEY = 'cw.perfTier46';   // v1.46 new key: phones that were stepped down by Low Power Mode start fresh
 export const TIERS = ['ultra', 'high', 'medium', 'low', 'lowest'];
 // v1.29.0 (Aaron's battle notes, 2026-12-18): fights may go down to 'low' when a machine can't hold medium (his 2015 MacBook
 // Pro). Settings > Graphics 'Low' was clamped to medium in fights before, and it switched the automatic step-down off.
@@ -52,10 +52,11 @@ export function resetPerfTier() { try { Object.keys(RANGE).forEach(m => localSto
 export function gpuName() { sniffGPU(); return sniffed.name; }
 // w, h (CSS pixels) are optional: with them the drawn pixel count is capped too, so a big or 4K window can't quadruple the work,
 // and a phone (few CSS pixels, dense screen) isn't drawn blurrier than it needs to be
-const BUDGET = [3.2e6, 2.1e6, 1.3e6, .8e6, .5e6];
+const BUDGET = [3.2e6, 2.1e6, 1.3e6, .9e6, .55e6];
 export function pixelRatioFor(t = perfTier(), w = 0, h = 0) {
+  if (!(w * h) && typeof innerWidth === 'number' && innerWidth * innerHeight < 5e5) { w = innerWidth; h = innerHeight; }   // v1.46 dance and sports on a phone too
   const area = w * h, small = area > 0 && area < 5e5;
-  let pr = Math.min(window.devicePixelRatio || 1, (small ? [2, 1.6, 1.3, 1, .85] : area > 0 ? [1.75, 1.25, 1, .75, .6] : [1.75, 1.25, 1, .85, .7])[t]);
+  let pr = Math.min(window.devicePixelRatio || 1, (small ? [2.5, 2.2, 1.9, 1.6, 1.25] : area > 0 ? [1.75, 1.25, 1, .75, .6] : [1.75, 1.25, 1, .85, .7])[t]);
   if (area > 0) pr = Math.min(pr, Math.sqrt(BUDGET[t] / area));
   return pr;
 }
@@ -78,12 +79,17 @@ export function applyShadows(renderer, scene, t = perfTier()) {
 export function makeGovernor(onChange, o = {}) {
   let t = 0, n = 0, warm = o.warm ?? 3, slow = 0; const mode = o.mode || 'fight';
   const target = o.target || 50;
+  // v1.46 (Amber's iPhone at 15% battery): Low Power Mode holds every page at 30 fps. The game took that for a slow phone and went
+  // blurry. A step down that doesn't raise the frame rate is taken back, and no more are tried this match
+  let from = null, fps0 = 0, done = false;
   return function tick(dt) {
     if (warm > 0) { warm -= dt; return; }
     t += dt; n++; if (t < 2) return;
     const fps = n / t; t = 0; n = 0;
+    if (done) return;
+    if (from != null) { const back = from; from = null; if (fps < fps0 * 1.12) { done = true; setPerfTier(back, true, mode); onChange(back, fps); return; } }
     if (fps < target) slow++; else slow = 0;
     // two slow windows in a row (4 s) before stepping down: a single explosion of effects isn't a slow computer
-    if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; let want = perfTier(mode) + (fps < target * .6 ? 2 : 1); if (mode === 'fight' && fps >= 30) want = Math.min(3, want); if (want === perfTier(mode)) return; const nt = setPerfTier(want, true, mode); onChange(nt, fps); }
+    if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; let want = perfTier(mode) + (fps < target * .6 ? 2 : 1); if (mode === 'fight' && fps >= 30) want = Math.min(3, want); if (want === perfTier(mode)) return; from = perfTier(mode); fps0 = fps; warm = 1; const nt = setPerfTier(want, true, mode); onChange(nt, fps); }
   };
 }
