@@ -5,7 +5,7 @@
 // 7 runs ends a half. You (team 0) kick first.
 // Field: home at the origin, the outfield runs toward -z; first base is on the right (+x).
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, handWorld } from './common.js';
+import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, handWorld, gait } from './common.js';
 import { makeChaos } from './chaos.js';
 import { makePowers, powerFor } from './powers.js';
 import { makeForms, makeCaller, superKeys } from './forms.js';
@@ -41,7 +41,7 @@ const human = s => s === 0 && !ctx.opts.demo;
 export function setStrings(s) { S = Object.assign({}, STR_EN, s || {}); }
 export function start(root, opts = {}) {
   stop(); setOutfit('sports'); setTexCap(512); setStrings(opts.strings); root.classList.add('cwb-root');
-  const renderer = makeRenderer(root), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 16 / 9, .1, 220);
+  const renderer = makeRenderer(root), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 220);
   buildField(scene);
   const fill = (t, d, lead) => { const ids = (t && t.length ? t : lead ? [lead, ...d.filter(x => x !== lead)] : d).slice(0, N); for (const x of [...d, ...RED, ...BLUE]) if (ids.length < N && !ids.includes(x)) ids.push(x); return ids; };
   const teams = [fill(opts.team1, RED, opts.p1), fill(opts.team2, BLUE, opts.p2)], cols = opts.colors || ['red', 'blue'], pl = [];
@@ -77,7 +77,7 @@ export function start(root, opts = {}) {
     onBurst: (f, c, at) => { const dx = f.p.x - at.x, dz = f.p.z - at.z, L = Math.hypot(dx, dz) || 1; if (ball.holder === f) drop(f, 4); ctx.chaos.knock(f, new THREE.Vector3(dx / L, 0, dz / L), .3); }, call: (...z) => ctx.call(...z) }, { on, onUse: ooh });
   ctx.forms = makeForms(scene, ctx.chaos, pl, { on, colourOf: a => a.teamColor, onUse: ooh });
   addEventListener('keydown', ctx.onKeyDown, true); addEventListener('keyup', ctx.onKeyUp, true); addEventListener('resize', ctx.onResize);
-  ctx.cam = makeSportsCam({ sport: 'kickball', root: hud.root, canvas: renderer.domElement, room: [30, -34, 26, 34], roof: 14, S: () => S, me: () => ctx.user || pl[0], ball: () => ball.p, steer: true, fov: port => port ? 62 : 46,
+  ctx.cam = makeSportsCam({ sport: 'kickball', root: hud.root, canvas: renderer.domElement, room: [30, -34, 26, 34], roof: 14, S: () => S, me: () => ctx.user || pl[0], ball: () => ball.p, steer: true, fov: port => port ? 58 : 40,
     look: (me, b, was) => { const dx = b.x - me.p.x, dz = b.z - me.p.z; return Math.hypot(dx, dz) > 1 ? Math.atan2(dx, dz) : was; },
     frame: (view, me, b, port) => view === 'bird' ? { pos: [0, port ? 40 : 30, -9], at: [0, 0, -11], fov: port ? 62 : 54 } : { pos: [me.p.x * .8, 3.4, me.p.z + (port ? 8 : 5.6)], at: [(b.x + me.p.x) / 2, .9, Math.min(me.p.z - 3, b.z)], fov: port ? 62 : 48 } });
   resize(); hud.banner(fmt('loading', { name: teams.flat().length + ' / ' + teams.flat().length }), 99);
@@ -151,7 +151,7 @@ function makeBall(scene) {
 const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 function newMatch() {
   Object.assign(ctx, { score: [0, 0], lines: [[], []], inning: 1, half: 0, up: [0, 0], over: false }); ctx.pl.forEach(p => { p.celebrating = false; p.cele = null; }); ctx.hud.hideResults(); ctx.forms.reset(); ctx.chaos.reset(); ctx.powers.reset();
-  ctx.hud.banner(fmt('title'), 2.4, fmt('sub')); ctx.hud.toast(fmt('proto'), 5); startHalf(true);
+  ctx.hud.banner(fmt('title'), 1.8, fmt(human(0) ? 'youKick' : 'sub')); ctx.hud.toast(fmt('proto'), 4); startHalf(true);
 }
 function startHalf(first) {
   ctx.outs = 0; ctx.runners = []; ctx.lines[ctx.half][ctx.inning - 1] = 0; ctx.chaos.endPower();
@@ -270,7 +270,7 @@ function contact(sw, off) {
   const ang = -sw.err * 5 + sw.ix * .3 + off * .55 + rnd() * .05, loft = clamp((sw.iz < -.3 ? .6 : sw.iz > .3 ? .05 : .3) + (1 - q) * rnd() * .35, .02, 1.05), sp = (8 + sw.pow * 12.6) * (.55 + .45 * q) * a.kickPow * (per ? 1.06 : 1) * (pw ? 1.22 : 1);
   b.v.set(Math.sin(ang) * Math.cos(loft) * sp, Math.sin(loft) * sp, -Math.cos(ang) * Math.cos(loft) * sp); b.p.y = Math.max(b.p.y, R + .02); b.state = 'kicked'; b.holder = null; b.bounced = false; b.curve = 0; b.live = true; b.kicker = a; b.free = 0; ctx.pl.forEach(x => { x.tryT = -9; });
   ctx.chaos.endPower(); if (pw) { ctx.chaos.powerBall(b, a, { label: powerFor(a.id).name + '!', hits: 2, life: 2.2, power: .9 }); ctx.powerKick = false; }
-  if (ctx.audio && ctx.audio.kick) ctx.audio.kick(sw.pow); else if (ctx.audio && ctx.audio.thud) ctx.audio.thud(sw.pow); ctx.chaos.impact(_w.set(b.p.x, .2, b.p.z), per ? .25 : .08, '#ffe6b0', { noKnock: true });
+  if (ctx.audio && ctx.audio.kick) ctx.audio.kick(sw.pow); else if (ctx.audio && ctx.audio.thud) ctx.audio.thud(sw.pow); if (pw) ctx.chaos.impact(_w.set(b.p.x, .2, b.p.z), .5, a.auraCol, { noKnock: true });
   ctx.hud.flash(per ? fmt('perfect') : sw.err > .09 ? fmt('early') : sw.err < -.09 ? fmt('late') : '', batSide()); if (per) ctx.chaos.gain(a, 16); ctx.chaos.gain(a, 8);
   ctx.phase = 'live'; ctx.phaseT = 0; ctx.stillT = 0; ctx.fair = Math.abs(ang) < Math.PI / 4 ? 'maybe' : false; ctx.batDone = true; ctx.homer = false; ctx.first = null; predict();
   if (Math.abs(ang) > Math.PI / 4) { ctx.foulT = 0; ctx.fair = false; ctx.pendingBat = a; ctx.batDone = false; return; }
@@ -424,7 +424,7 @@ function animate(a, dt) {
   const rig = a.model.userData.rig, sp = Math.hypot(a.v.x, a.v.z), act = a.act; let st = 'pose', rate = 1;
   if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, dt, null, { state: 'victory', curl: 'relaxed' }); a.model.position.set(a.p.x, 0, a.p.z); return; }
   const A = act && ACT[act.kind], ok = A && a.sg && a.sg.man !== undefined; void ok;
-  if (A) { st = A[0]; rate = A[1]; } else if (sp > 3) { st = 'run'; rate = clamp(sp / 4.75, .7, 1.6); } else if (sp > .5) { st = 'walk'; rate = clamp(sp / 1.8, .6, 1.7); } else if (a.team === fieldSide() && a.onField && ctx.phase !== 'swap') st = 'gk_idle';
+  if (A) { st = A[0]; rate = A[1]; } else if (sp > .45) { const g = gait(a, sp); st = g.state; rate = g.rate; } else if (a.team === fieldSide() && a.onField && ctx.phase !== 'swap') st = 'gk_idle';
   applyPose(rig, READY, .35, a.H / 1.78); a.model.position.set(a.p.x, 0, a.p.z); a.model.rotation.y = a.yaw; a.model.updateMatrixWorld(true);
   if (!a.sg) { if (a.model.userData.glb) updateGLB(a.model); return; }
   const o = { state: st === 'pose' ? 'sport_pose' : st, rate, procedural: st === 'pose', curl: act && act.kind === 'catch' ? 'open' : 'relaxed' };
@@ -446,7 +446,7 @@ function draw(dt) {
   // behind the plate for the pitch; up and back once the ball is in play
   const port = c.camera.aspect < 1, live = (c.phase === 'live' || c.phase === 'dead' && c.camLive) && !c.pendingBat; c.camLive = live; const far = clamp(-b.p.z, 0, 30), k = 1 - Math.exp(-dt * (live ? 2.6 : 3.2));
   if (c.homer && live) { _v.set(b.p.x * .25, 9, 9); _w.set(b.p.x * .8, 3, -24); if (c.phaseT > 3) _w.set(0, 0, -8); }
-  else if (live) { _v.set(b.p.x * .38, port ? 15 + far * .3 : 8.5 + far * .22, port ? 13 : 10 - far * .12); _w.set(b.p.x * .55, 0, -5 - far * .5); } else if (c.phase === 'swap') { _v.set(0, port ? 9 : 5.2, port ? 13 : 10); _w.set(0, .6, -8); } else { _v.set(.9, port ? 3.9 : 2.7, port ? 7.6 : 5.6); _w.set(0, port ? .4 : .7, -7); }
+  else if (live) { _v.set(b.p.x * .38, port ? 15 + far * .3 : 8.5 + far * .22, port ? 13 : 10 - far * .12); _w.set(b.p.x * .55, 0, -5 - far * .5); } else if (c.phase === 'swap') { _v.set(0, port ? 9 : 5.2, port ? 13 : 10); _w.set(0, .6, -8); } else { _v.set(.8, port ? 3.9 : 2.5, port ? 7.6 : 5.7); _w.set(0, port ? .4 : .6, -7); }
   c.camP.lerp(_v, k); c.camA.lerp(_w, k); c.camera.position.copy(c.camP); c.camera.lookAt(c.camA); c.cam.apply(c.camera, dt);
   if (c.phase !== 'loading') { c.powers.draw(); c.chaos.draw(c.paused ? 0 : dt, c.camera); } c.crowd.update(dt); const u = c.scene.userData; c.vt = (c.vt || 0) + dt; u.flags.forEach(f => f.update(c.vt)); const key = c.score.join('-') + c.inning + c.half + c.outs; if (key !== u.key) { u.key = key; drawBoard(u.board, 'CALAMITY SPORTS · KICKBALL', fmt('red'), fmt('blue'), c.score[0], c.score[1], fmt(c.half ? 'bottom' : 'top', { n: c.inning })); }
   c.hud.update(dt); c.cam.render(c.renderer, c.scene, c.camera);

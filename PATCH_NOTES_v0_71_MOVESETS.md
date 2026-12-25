@@ -506,6 +506,8 @@ Date: 2026-12-08
 - **Kickball** (Aaron: 6v6, normal rules plus superpowers): three innings, strikes, balls, fouls, walks, caught flies, forced outs, tags, pegging runners, home runs. Kick, run the bases, pitch and field. E is a power kick, power pitch, burst of speed or field power; R transforms. Red is the manga's kickball six.
 - **Basketball** is 1v1, 2v2, 3v3, 4v4, 5v5 or anything between, like 2v4. L or Q (LB on a controller, PASS on a phone) passes where you aim, and switches defender without the ball.
 - Both have a new team picker: pick a card for every spot on both sides.
+- **Walking and running in every sport** (Amber): dribblers move on real walking and running legs, players turn and run instead of shuffling sideways at speed, steps match each body's height, and the legs keep the right pace on phones that draw fewer pictures a second.
+- Mahje's versus and HUD picture has her whole ponytail back (Amber).
 
 ## v1.46.5 — No more double-tap zoom on phones
 

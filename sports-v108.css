@@ -144,3 +144,10 @@
 body.cw-touch-on .cwk-tip { bottom: auto; top: 74px; font-size: 12px; } .cwk-hud .cwb-help { display: none; }
 .cwk-line { margin: 0 auto 1rem; border-collapse: collapse; } .cwk-line th, .cwk-line td { padding: .3rem .7rem; border: 1px solid rgba(233, 201, 138, .35); } .cwk-line .tot { font-weight: 900; color: #ffd86a; }
 @media (max-width: 720px) { .cwk-box { top: 116px; gap: 8px; padding: 6px 8px; } body.cw-touch-on .cwk-tip { top: 190px; white-space: normal; text-align: center; width: 80vw; } }
+
+.cwb-setup-acts #bbBack { background: rgba(10, 8, 12, .8); color: #f0e6d4; border: 1px solid rgba(233, 201, 138, .5); }
+#basketballSetup { align-content: start; justify-content: center; padding-bottom: 5.5rem; } @media (min-height: 800px) { #basketballSetup { align-content: safe center; } }
+#basketballSetup .cwb-setup-acts { position: sticky; bottom: -5.5rem; z-index: 4; padding: .7rem 0; background: linear-gradient(0deg, #0b0610 65%, transparent); }
+.cwk-hud .cwc-dmg { display: none; }
+@media (max-height: 480px), (max-width: 720px) { body.cw-touch-on .cwk-box { top: 96px; padding: 5px 8px; } body.cw-touch-on .cwk-dia { transform: scale(.85); } body.cw-touch-on .cwk-tip { top: 106px; } body.cw-touch-on .cwk-hud .cwb-toast { max-width: 44vw; font-size: 12px; } body.cw-touch-on .cwk-hud .cwb-banner b { font-size: 1.6rem; } }
+@media (max-width: 720px) { body.cw-touch-on .cwk-box { top: 132px; } body.cw-touch-on .cwk-tip { top: 214px; } }

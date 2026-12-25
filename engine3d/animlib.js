@@ -597,6 +597,20 @@ export class AnimGraph {
     }
     P.hipsQ.slerp(R.hipsQ, w * .7); P.hipsOff.y += (R.hipsOff.y - P.hipsOff.y) * w; return w;
   }
+  // v1.47 (Amber: "they not doing normal walks and runs in Calamity Sports"): a dribble, a hold or any upper-body take on real walking or
+  // running legs, played at the speed the player is really moving. opts.legs = { clip, rate, arm: 'L' | 'R' | null (an arm that swings free) }
+  sportLegs(P, L, dt) {
+    const want = L ? 1 : 0; this.slW = (this.slW || 0) + (want - (this.slW || 0)) * Math.min(1, dt * 11); if (this.slW < .01) return; if (L) this.slL = L; const Q = this.slL;
+    const C = LIB.man.clips[Q.clip], rec = C && LIB.src.get(C.src); if (!rec) { if (C) loadSource(C.src); return; } const clip = clipOf(rec, C); if (!clip) return;
+    let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
+    if (this.slClip !== Q.clip) { const u = this.slDur ? (this.slT || 0) / this.slDur : 0; this.slClip = Q.clip; this.slDur = clip.duration; this.slT = u * clip.duration; }   // walk to run: the same foot stays in front
+    this.slT = ((this.slT || 0) + dt * Q.rate) % clip.duration; const w = this.slW, R = sr.sample(clip, this.slT, this.legPose || (this.legPose = newPose()));
+    for (const k of ['thL', 'shL', 'thR', 'shR']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w).normalize();
+    for (const k of ['L', 'R']) if (P.toe[k] && R.toe[k]) P.toe[k].lerp(R.toe[k], w).normalize();
+    for (const k of ['spine', 'chest']) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w * .6).normalize();
+    if (Q.arm) for (const k of ['ua' + Q.arm, 'fa' + Q.arm]) if (P.dirs[k] && R.dirs[k]) P.dirs[k].lerp(R.dirs[k], w * .75).normalize();
+    P.hipsQ.slerp(R.hipsQ, w * .8); P.hipsOff.y += (R.hipsOff.y - P.hipsOff.y) * w;
+  }
   // per render frame, after the procedural rig has been posed for this frame
   // v1.28 duration of the clip a state plays (callers that scrub a loop, e.g. the sports side shuffle)
   durOf(state) { const c = this.clipFor(state, { state: 'stand' }); return c && c.clip ? c.clip.duration : 0; }
@@ -630,7 +644,7 @@ export class AnimGraph {
     }
     let P;
     if (c) {
-      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose); if (c.C.yaw) turnPose(P, c.C.yaw); if (c.C.mirror) mirrorPose(P);
+      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose); if (c.C.yaw) turnPose(P, c.C.yaw); if (!c.C.mirror !== !opts.mirror) mirrorPose(P);
       // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
       if (c.C.root !== 'keep') {
         // v1.39 a strike keeps its weight shift: the hips start behind where they are at contact and drive through it (at
@@ -643,6 +657,7 @@ export class AnimGraph {
       }
       if (c.C.lift && P.hipsOff.y > 0) P.hipsOff.y *= c.C.lift;   // v1.42 a big leap squeezed into a fighting game's start-up: lower, so it reads as a leap and not a blink
       this.legW = this.runLegs(P, f, c, state);
+      if (opts.legs || this.slW > .01) this.sportLegs(P, opts.legs, dt);
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);

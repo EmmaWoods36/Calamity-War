@@ -54,17 +54,24 @@ export function warmLocomotion() {   // load the run/walk takes with the rigs, s
 // v1.46 the same faces as in the fights: they blink, cheer when they win and wince when they miss
 function faces(a) {
   const G = a.model.userData.glb; if (a.faceG !== G) { a.faceG = G; const F = new FaceRig(G.g); a.face = F.active ? F : null; }
-  if (a.face) a.face.update(1 / 60, { state: a.whoopsAt != null ? 'hit' : Math.hypot(a.v.x, a.v.z) > 4 ? 'block' : 'stand' }, { win: !!a.celebrating });
+  if (a.face) a.face.update(FT, { state: a.whoopsAt != null ? 'hit' : Math.hypot(a.v.x, a.v.z) > 4 ? 'block' : 'stand' }, { win: !!a.celebrating });
+}
+// v1.47 the real time since the last picture: these takes used to assume 60 pictures a second, so on a phone at 30 every walk and run played at half speed and the feet slid
+let FT = 1 / 60; export const frameTime = dt => { FT = Math.min(.1, Math.max(.001, dt || 1 / 60)); }; export const lastFrame = () => FT;
+// v1.47 the walk or the run, at the pace this body really covers ground: a twelve-year-old takes more steps than Mammon at the same speed
+export function gait(a, spd) {
+  const k = Math.max(.72, (a.H || 1.78) / 1.78); a.running = a.running ? spd > 2.3 : spd > 2.9;
+  return a.running ? { state: 'run', clip: 'adv_running', rate: Math.min(1.9, Math.max(.62, spd / (4.75 * k))) } : { state: 'walk', clip: 'adv_walking', rate: Math.min(1.9, Math.max(.5, spd / (1.8 * k))) };
 }
 export function locomote(a, free) {
   if (!a.model.userData.glb) return;
   faces(a);
   // v1.12 the winner dances (the take loads on demand - ~0.5 s of procedural pose first on a cold cache)
   // when the match is decided (hip-hop / b-boy takes - Calamity Sports victories only)
-  if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, 1 / 60, null, { state: 'victory', curl: 'relaxed' }); return; }
+  if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, FT, null, { state: 'victory', curl: 'relaxed' }); return; }
   const spd = Math.hypot(a.v.x, a.v.z), fwd = spd > .01 ? (a.v.x * Math.sin(a.yaw) + a.v.z * Math.cos(a.yaw)) / spd : 0;
   const ok = free && a.y === 0 && a.whoopsAt == null && a.huffAt == null;
-  const go = ok && spd > 1.1 && fwd > .7;
+  const go = ok && spd > .45 && fwd > (spd > 2.6 ? .1 : .55);   // v1.47 at speed they run, never slide sideways
   // v1.28 (Amber: "they should still walk and run, not just be dragged left and right"): moving sideways while facing the
   // play is a side shuffle (the goalkeeper side-step take, scrubbed forward or backward with the direction of travel);
   // moving away from the way they face is a backpedal (the walk played in reverse)
@@ -74,12 +81,12 @@ export function locomote(a, free) {
   const anim = a.anim || (a.anim = new AnimGraph(a.model, 'sports_move', {}));
   if (shuffle || back) {
     const st = shuffle ? 'shuffle' : 'walk', C = LIB.man.clips[(LIB.man.sets.sports_move || {})[st]], dur = (C && C.dur) || (shuffle ? .9 : 1.1);
-    a.locoT = (a.locoT || 0) + (1 / 60) * (shuffle ? Math.sign(lat) * Math.min(1.7, Math.max(.7, Math.abs(lat) / 2.2)) : -Math.min(1.4, Math.max(.6, spd / 1.8)));
+    a.locoT = (a.locoT || 0) + FT * (shuffle ? Math.sign(lat) * Math.min(1.7, Math.max(.7, Math.abs(lat) / 2.2)) : -Math.min(1.4, Math.max(.6, spd / 1.8)));
     const d = anim.durOf ? anim.durOf(st) : 0, D = d || dur, t = ((a.locoT % D) + D) % D;
-    anim.update({ state: 'stand' }, 1 / 60, null, { state: st, time: t, curl: 'relaxed' }); return;
+    anim.update({ state: 'stand' }, FT, null, { state: st, time: t, curl: 'relaxed' }); return;
   }
-  const st = !go ? 'sport_pose' : spd > 3 ? 'run' : 'walk', rate = st === 'run' ? Math.min(1.45, Math.max(.7, spd / 4.75)) : Math.min(1.6, Math.max(.6, spd / 1.8));
-  anim.update({ state: 'stand' }, 1 / 60, null, { state: st, rate, procedural: !go, curl: 'relaxed' });
+  const g = go ? gait(a, spd) : null, st = g ? g.state : 'sport_pose', rate = g ? g.rate : 1;
+  anim.update({ state: 'stand' }, FT, null, { state: st, rate, procedural: !go, curl: 'relaxed' });
 }
 
 // a racket that follows the right hand bone every frame (not parented to the skinned bone, so the GLB's scale can't skew it)

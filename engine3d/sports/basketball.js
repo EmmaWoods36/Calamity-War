@@ -20,7 +20,7 @@ import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeSportsCam } from './sportscam.js';
-import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, huff, huffPose, stepCourtLocs } from './common.js';
+import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, gait, frameTime, lastFrame, huff, huffPose, stepCourtLocs } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
@@ -148,7 +148,7 @@ export function debugAdvance(n, keys = [], draw = true) {   // draw=false: step 
   ctx.keys = held;
   for (let i = 0; i < n; i++) { if (ctx.phase !== 'loading' && ctx.phase !== 'pre') step(); ctx.pressed.clear(); ctx.released.clear(); }
   if (!draw) return { phase: ctx.phase };
-  ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,n * DT)); ctx.powers.draw();
+  frameTime(n * DT); ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,n * DT)); ctx.powers.draw();
   const b = ctx.ball; b.mesh.position.copy(b.p); b.shadow.position.set(b.p.x, .006, b.p.z);
   venueFx(n * DT); updateCamera(); ctx.chaos.draw(n * DT, ctx.camera); drawScoreboard(); ctx.hud.update(n * DT); render();
   return { phase: ctx.phase, score: ctx.score.slice(), poss: ctx.poss, ball: b.state };
@@ -568,7 +568,7 @@ function movePlayer(pl, inp) {
   const hasBall = holder() === pl, o = holder() || user(), attack = holder() && holder().side === pl.side;
   let face;
   if (pl.state === 'shoot' || pl.state === 'layup') face = Math.atan2(HOOP.x - pl.p.x, HOOP.z - pl.p.z);
-  else if (!hasBall && ctx.ball.state === 'held' && !(attack && pl.v.lengthSq() > 2.5)) face = Math.atan2(o.p.x - pl.p.x, o.p.z - pl.p.z);
+  else if (!hasBall && ctx.ball.state === 'held' && !(attack && pl.v.lengthSq() > 2.5) && !(pl.chasing = pl.v.lengthSq() > (pl.chasing ? 5 : 8))) face = Math.atan2(o.p.x - pl.p.x, o.p.z - pl.p.z);
   else if (pl.v.lengthSq() > .4) face = Math.atan2(pl.v.x, pl.v.z);
   else face = Math.atan2(HOOP.x - pl.p.x, HOOP.z - pl.p.z);
   let dy = face - pl.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); pl.yaw += dy * Math.min(1, DT * 12);
@@ -817,9 +817,9 @@ function bballClip(pl, hasBall, spd) {
     if (dt < .7) return { state: pl.follow.state, time: c + dt };
     pl.follow = null;
   }
-  if (hasBall && (pl.dribHand || 'R') === 'R' && pl.y === 0) {   // two bounces per take; the ball rides the real hand
+  if (hasBall && pl.y === 0) {   // v1.47 either hand (the left is the same take mirrored), on real walking and running legs   // two bounces per take; the ball rides the real hand
     const st = spd > .6 ? 'dribble' : 'dribble_stand', C = clipInfo(pl, st), len = (C && C.len) || 1.74;
-    return { state: st, time: (((pl.dribT || 0) % 2) / 2) * len, curl: 'open' };
+    const L = (pl.dribHand || 'R') === 'L', g = spd > .45 ? gait(pl, spd) : null; return { state: st, time: (((pl.dribT || 0) % 2) / 2) * len, curl: 'open', mirror: L, legs: g && { clip: g.clip, rate: g.rate, arm: L ? 'R' : 'L' } };
   }
   if (pl.state === 'contest') {   // shot block: the clip's hand-highest frame on the top of the contest jump
     const C = clipInfo(pl, 'block'), c = C && C.keys ? C.keys.contact : .9, up = pl.jumpV * .95 / 9.8;
@@ -866,7 +866,7 @@ function animate(pl) {
   locomote(pl, !hasBall && !pl.shot && pl.state !== 'contest' && !(pl.reachT > 0) && !(pl.passT > 0) && !(ctx.phase === 'dead'));
   // v1.21 mocap (CMU): shots scrubbed onto the release, the follow-through after it, the dribble scrubbed by the bounce
   const mc = pl.bg && !pl.celebrating && pl.whoopsAt == null && pl.huffAt == null ? bballClip(pl, hasBall, spd) : null;
-  if (mc) pl.bg.update({ state: 'stand' }, 1 / 60, null, { state: mc.state, time: mc.time, curl: mc.curl || 'open' });
+  if (mc) pl.bg.update({ state: 'stand' }, lastFrame(), null, { state: mc.state, time: mc.time, curl: mc.curl || 'open', mirror: mc.mirror, legs: mc.legs });
   pl.ring.position.set(pl.p.x, .012, pl.p.z); const you = pl === user() && !ctx.opts.demo, team = ctx.players.length > 2; pl.ring.visible = hasBall || team; pl.ring.material.opacity = hasBall || you ? .7 + .25 * Math.sin(ctx.t * 6) : .32; pl.ring.scale.setScalar(you && team ? 1.35 : 1);
   if (you && team) { ctx.youArrow || (ctx.youArrow = arrow(ctx.scene)); ctx.youArrow.position.set(pl.p.x, pl.y + pl.H + .42 + Math.sin(ctx.t * 5) * .05, pl.p.z); }
 }
@@ -880,7 +880,7 @@ function updateCamera() {
   const wide = ctx.camera.aspect < 1 ? 1.3 : 1;
   ctx.camera.position.set(4.2 + ctx.camX * .5, 7.0 * wide, 15.4 * wide);
   ctx.camera.lookAt(ctx.camX * .6 - .4, 1.5, 5.9);
-  ctx.cam.apply(ctx.camera, 1 / 60);
+  ctx.cam.apply(ctx.camera, lastFrame());
 }
 
 // ------------------------------------------------------------------ loop
@@ -890,7 +890,7 @@ function loop(now) {
   if (ctx.phase === 'loading') { if (ctx.players.every(p => p.ready)) ctx.phase = 'pre'; updateCamera(); ctx.hud.update(0); render(); return; }
   if (ctx.manual) return;
   if (!ctx.paused) { ctx.acc += dt; let n = 0; while (ctx.acc >= DT && n < 6) { ctx.acc -= DT; step(); n++; } }
-  ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,dt)); ctx.powers.draw();
+  frameTime(ctx.paused ? .001 : dt); ctx.players.forEach(animate); if (!ctx.paused) ctx.players.forEach(p=>stepCourtLocs(p,dt)); ctx.powers.draw();
   venueFx(dt);
   const b = ctx.ball; b.mesh.position.copy(b.p); b.mesh.rotation.x += b.spin.x * dt; b.mesh.rotation.z += b.spin.z * dt;
   b.shadow.position.set(b.p.x, .006, b.p.z); const s = Math.max(.4, 1.4 - b.p.y * .25); b.shadow.scale.set(s, s, s);

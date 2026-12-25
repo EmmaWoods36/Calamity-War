@@ -8,7 +8,7 @@
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs } from './common.js';
+import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs, frameTime } from './common.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeChaos } from './chaos.js';
@@ -617,7 +617,7 @@ function loop(now) {
   draw(dt);
 }
 function draw(dt) {
-  const c = ctx, bl = c.ball;
+  const c = ctx, bl = c.ball; frameTime(c.paused ? .001 : dt);
   c.pl.forEach(a => { const st = strokeFor(a); poseAthlete(a, poseFor(a), .4, !st && (!a.swing || a.swing.t > .7)); if (st) a.tg.update({ state: 'stand' }, dt, null, { state: st.state, time: st.time, curl: 'grip' }); if (!c.paused) stepCourtLocs(a, dt); followHand(a, a.racket); });
   bl.mesh.position.copy(bl.p); bl.shadow.position.set(bl.p.x, .008, bl.p.z); const sc = Math.max(.5, 1.4 - bl.p.y * .2); bl.shadow.scale.set(sc, sc, sc);
   bl.markT = Math.max(0, bl.markT - dt * 1.2); bl.marker.material.opacity = bl.markT * .9; bl.marker.scale.setScalar(1 + (1 - bl.markT) * 1.5);

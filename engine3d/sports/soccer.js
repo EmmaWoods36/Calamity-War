@@ -14,7 +14,7 @@
 //
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs } from './common.js';
+import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, gait } from './common.js';
 import { makeChaos } from './chaos.js';
 import { makePowers, powerFor } from './powers.js';
 import { makeForms, makeCaller, superKeys } from './forms.js';
@@ -557,9 +557,8 @@ function animate(a, dt) {
   let st = 'pose', rate = 1;
   if (a.celebrating) { (a.cele || (a.cele = new AnimGraph(a.model, 'sports_celebrate', {}))).update({ state: 'stand' }, dt, null, { state: 'victory', curl: 'relaxed' }); return; }
   if (act) { st = act.kind === 'slide' ? 'tackle' : act.kind === 'tackle' ? 'defend' : act.kind === 'save' ? 'gk_dive' : act.kind === 'shoot' ? 'shoot' : act.kind === 'pass' ? 'pass' : act.kind === 'trap' ? 'trap' : 'pose'; rate = act.kind === 'pass' ? 1.4 : act.kind === 'tackle' ? 1.6 : 1; }
-  else if (own && spd > .6) { st = 'dribble'; rate = THREE.MathUtils.clamp(spd / 2.8, .6, 1.8); }
-  else if (spd > 3.2) { st = 'run'; rate = THREE.MathUtils.clamp(spd / 4.75, .7, 1.45); }
-  else if (spd > .5) { st = 'walk'; rate = THREE.MathUtils.clamp(spd / 1.8, .6, 1.7); }
+  else if (own && spd > .6 && spd < 4) { st = 'dribble'; rate = THREE.MathUtils.clamp(spd / 2.8, .6, 1.8); }
+  else if (spd > .45) { const g = gait(a, spd); st = g.state; rate = g.rate; }
   else if (a.role === 'gk') st = 'gk_idle';
   applyPose(rig, READY, .35, a.H / 1.78);
   a.model.position.set(a.p.x, 0, a.p.z); a.model.rotation.y = a.yaw; a.model.updateMatrixWorld(true);

@@ -95,7 +95,7 @@
   // as [x, y] fractions of the image. The HUD diamond and bench tiles centre this point, so every fighter sits the same way.
   const CUT_FACE = { adrian: [.45, .55], akila: [.45, .56], akira: [.6, .46], awar: [.5, .63], awar_aries: [.5, .63], baburu: [.62, .5], daisuke: [.5, .67], dammo: [.5, .55],
     danpen_shikake: [.6, .52], danpen_tokei: [.55, .53], dante: [.5, .52], dante_aries: [.5, .52], diastre: [.45, .55], diego: [.6, .55], esther: [.52, .45], goro: [.5, .34],
-    machai: [.5, .55], machi: [.5, .55], mahje: [.45, .55], malachai: [.55, .46], mammon: [.55, .5], mani: [.55, .64], michelle: [.45, .48], miwa: [.45, .53], nico: [.55, .66],
+    machai: [.5, .55], machi: [.5, .55], mahje: [.61, .55], malachai: [.55, .46], mammon: [.55, .5], mani: [.55, .64], michelle: [.45, .48], miwa: [.45, .53], nico: [.55, .66],
     nikki: [.45, .52], nox_aries: [.5, .52], pierre: [.55, .52], rai: [.5, .51], raijin: [.45, .4], rikku: [.55, .48], roger: [.5, .5], rose: [.5, .5], seccla_aries: [.5, .47],
     semuda: [.55, .41], shanti: [.5, .61], shinichi: [.45, .54], tenagnisha: [.5, .55], tenganisha: [.5, .55], yuta: [.5, .66],
     training_dummy_kekkushin: [.5, .53], training_dummy_ninja: [.5, .34], training_dummy_stationary: [.5, .34] };
