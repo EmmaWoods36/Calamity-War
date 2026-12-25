@@ -26,7 +26,7 @@ JOBS = {
  'esther': ('esther', 'esther/esther', 440, 472, 103, 750, dict(dn=.10334)), 'esther_sports': ('esther', 'esther/esther_sports', 438, 517, 113, 803, {}),
  'yuta': ('yuta', 'yuta/yuta', 438, 420, 180, 805, dict(soft=.2)), 'yuta_sports': ('yuta', 'yuta/yuta_sports', 437, 450, 176, 826, dict(soft=.2)),
  'rikku': ('rikku', 'rikku/rikku', 440, 478, 146, 795, {}), 'rikku_locs': ('rikku', 'rikku/rikku_locs', 440, 478, 146, 795, {}), 'rikku_sports': ('rikku', 'rikku/rikku_sports', 437, 535, 146, 855, {}),
- 'daisuke': ('daisuke', 'daisuke/daisuke', 443, 545, 134, 842, {}), 'daisuke_sports': ('daisuke', 'daisuke/daisuke_sports', 438, 445, 132, 762, {}), 'baburu': ('baburu', 'baburu/baburu', 433, 565, 114, 865, {}), 'baburu_sports': ('baburu', 'baburu/baburu_sports', 438, 475, 108, 785, {}),
+ 'daisuke': ('daisuke', 'daisuke/daisuke', 443, 545, 128, 842, {}), 'daisuke_sports': ('daisuke', 'daisuke/daisuke_sports', 438, 445, 132, 762, {}), 'baburu': ('baburu', 'baburu/baburu', 433, 565, 114, 865, {}), 'baburu_sports': ('baburu', 'baburu/baburu_sports', 438, 475, 108, 785, {}),
  'akila': ('akila', 'akila/akila', 443, 405, 197, 819, dict(top=1.3)), 'akila_sports': ('akila', 'akila/akila_sports', 442, 390, 187, 780, dict(top=1.27)), 'diego': ('diego', 'diego/diego', 436, 532, 126, 812, dict(dn=.06889)), 'diego_sports': ('diego', 'diego/diego_sports', 443, 490, 140, 817, {}),
  'pierre': ('pierre', 'pierre/pierre', 441, 587, 92, 850, {}), 'pierre_sports': ('pierre', 'pierre/pierre_sports', 441, 455, 108, 755, {}),
  'adrian': ('adrian', 'adrian/adrian', 432, 565, 100, 805, dict(dn=.06889)), 'adrian_locs': ('adrian', 'adrian/adrian_locs', 432, 565, 100, 805, dict(dn=.06889)), 'adrian_sports': ('adrian', 'adrian/adrian_sports', 435, 522, 103, 775, {}) }
@@ -36,7 +36,7 @@ HAIRTO = {'semuda_ponytail': 'semuda/semuda_loose_connected_arms_adult_cloth_v2'
 # from the manga (Amber, Dec 24 2026: "she needs to look like a baddie across the board", "Machai's eyes are too small", "make sure it matches what's in the manga"):
 # eye = how much bigger than the small front-view art (x, y); smirk = lift of the mouth corners (viewer's right, left)
 LOOK = {
- 'semuda': dict(art=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/reference_pack_2026-12-07/semuda/closeup_aaron_clip.png'), own=1, lashes=5, shadow=((96, 22, 66), .62), blush=((150, 48, 48), .2), gloss=1, browk=(112, 42, 58), glow=.12, slit=1.6, irisbright=1),
+ 'semuda': dict(art=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../docs/reference_pack_2026-12-07/semuda/closeup_aaron_clip.png'), nose3=(.2, .15, .96), nh=.34, lipz=1.15, lashes=5, shadow=((96, 22, 66), .62), blush=((150, 48, 48), .2), gloss=1, browk=(112, 42, 58), glow=.12, slit=1.6, irisbright=1),
  'machai': dict(nose3=(.24, .165, 1.05), eye=(1.2, 1.42), smirk=(.10, .03), col=((74, 40, 10), (196, 128, 34), (255, 212, 110)), glint=1, lidk=.86),
  'roger': dict(eye=(1.02, 1.12), smirk=(.10, .03), glint=0), 'shinichi': dict(nose3=(.24, .135, 1.12), glint=0), 'nox': dict(nose3=(.25, .135, 1.27), eye=(1.06, 1.14), glint=0),
  'awar': dict(nose3=(.25, .15, 1.21), eye=(1.08, 1.2), col=((70, 6, 6), (196, 30, 22), (255, 120, 84)), glint=0), 'seccla': dict(nose3=(.25, .15, 1.27), eye=(1.08, 1.2), glint=0),
@@ -48,10 +48,14 @@ DONOR = {'rai_locs': 'rai', 'rai_sports': 'rai', 'shanti': 'shanti_sports', 'sha
  'adrian': 'adrian_sports', 'adrian_locs': 'adrian_sports', 'diego': 'diego_sports', 'yuta': 'yuta_sports', 'rikku_locs': 'rikku', 'rikku_sports': 'rikku', 'akila': 'akila_sports', 'daisuke_sports': 'daisuke', 'baburu_sports': 'baburu', 'semuda': 'semuda_ponytail', 'semuda_sports': 'semuda_ponytail', 'shinichi': 'shinichi_sports', 'machai_locs': 'machai', 'mani_locs': 'mani', 'michelle_locs': 'michelle'}
 EAR = {'shanti': 1.03, 'shanti_locs': 1.03, 'adrian': .88, 'adrian_locs': .88, 'nikki': .94, 'esther': 1., 'diego': 1.03, 'yuta': 1.07, 'akila': 1.07, 'shinichi': 1.}   # how much wider the picked head is at the ears (measured, qa/hw.py)
 BALD = {'rai', 'shanti', 'akila', 'rikku', 'adrian', 'mani', 'michelle'}   # no hair on the face itself: whatever sticks out there is old paint or brow
+HEADFIX = {'daisuke': ((-.6, .1, .35, .6, .8, .95, 1.1), (.93, .92, .90, .92, 1.0, 1.16, 1.2), .88)}
+WOMEN = {'shanti', 'michelle', 'nikki', 'mani', 'mahje', 'esther', 'rikku', 'baburu', 'semuda'}
 NEW = {'rai', 'shanti', 'michelle', 'nikki', 'mani', 'mahje', 'esther', 'yuta', 'rikku', 'daisuke', 'baburu', 'akila', 'diego', 'pierre', 'adrian'}
 CANON_SKIN = {'semuda': (145, 94, 64), 'shinichi': (232, 186, 158)}   # Semuda_Story_Loose_Locs_Front.png, the canon version
 def looks(t, k):   # the traced drawing with the character's own eye size and mouth
-    t = dict(t); cx, E = t['cx'], t['E']; c = np.array(t['iris'][:2], float); sx, sy = k.get('eye', (1, 1))
+    t = dict(t); cx, E = t['cx'], t['E'];
+    if 'nose3' in k and 'lips' not in t and 'art' not in k: m = np.array(t['mouth'], float); m[:, 0] = cx + (m[:, 0] - cx) * .84; t['mouth'] = m;
+    c = np.array(t['iris'][:2], float); sx, sy = k.get('eye', (1, 1))
     def big(L): q = (np.array(L, float) - c) * [sx, sy] + c; u = (q[:, 0] - cx) / E; q[:, 0] = cx + E * np.where(u > 1.3, 1.3 + .4 * np.tanh((u - 1.3) / .4), u); return q
     for n in ('top', 'low', 'lid', 'under', 'fold'): t[n] = big(t[n]) if len(t[n]) else t[n]
     t['lidw'] = np.array(t['lidw'], float) * (1 + (sy - 1) * .5) * k.get('lidk', 1); t['iris'] = (*c, t['iris'][2] * (sx + sy) / 2 * 1.04); t['pupil'] = (*((np.array(t['pupil'][:2]) - c) * sy + c), t['pupil'][2] * (sx + sy) / 2)
@@ -91,6 +95,11 @@ def run(job):
         for m_ in j['meshes']:
             for p_ in m_['primitives']:
                 a_ = p_['attributes']; ac_ = j['accessors'][a_['POSITION']]; bv_ = j['bufferViews'][ac_['bufferView']]; st = bv_.get('byteStride', 0) or 12; arr = np.ndarray((ac_['count'], 3), np.float32, g.B, bv_.get('byteOffset', 0) + ac_.get('byteOffset', 0), (st, 4)); Jq, Wq = g.acc(a_['JOINTS_0']), g.acc(a_['WEIGHTS_0']).astype(float); hw_ = (Wq * np.isin(Jq, hj_)).sum(1) / np.maximum(Wq.sum(1), 1e-9); S_ = view(arr.astype(float)); f_ = (S_[:, 1] - ey) / Hh; ra_ = np.interp(f_, np.r_[-.6, .1, fr, 1.12], np.r_[EAR[job], EAR[job], rj, rj[-1]]); ra_ = 1 + (ra_ - 1) * np.clip((1.45 - f_) / .3, 0, 1) * hw_; ox = S_[:, 0] - cx; dx_ = np.sign(ox) * np.minimum(np.abs(ox), 1.1 * Hh) * (ra_ - 1); arr += ((dx_ / (900 / (g.H * .62)))[:, None] * g.rt).astype(np.float32); ac_['min'], ac_['max'] = arr.min(0).tolist(), arr.max(0).tolist()
+    if job in HEADFIX:   # Daisuke: balloon cheeks over a pin of a chin, and a face that stuck far out in front of the ears
+        fx_, wx_, dz_ = HEADFIX[job]; Hh = chin - ey; hj_ = [q for q, n_ in enumerate(g.jn) if re.search(r'head|SM_Hair|ScalpBind', n_, 2)]; _, zi, _ = g.draw(900); d0 = np.median([zi[int(ey + .5 * Hh), int(cx + q * Hh)] for q in (-.24, -.2, .2, .24)]); pz = d0 - 1.25 * Hh
+        for m_ in j['meshes']:
+            for p_ in m_['primitives']:
+                a_ = p_['attributes']; ac_ = j['accessors'][a_['POSITION']]; bv_ = j['bufferViews'][ac_['bufferView']]; st = bv_.get('byteStride', 0) or 12; arr = np.ndarray((ac_['count'], 3), np.float32, g.B, bv_.get('byteOffset', 0) + ac_.get('byteOffset', 0), (st, 4)); Jq, Wq = g.acc(a_['JOINTS_0']), g.acc(a_['WEIGHTS_0']).astype(float); hw_ = (Wq * np.isin(Jq, hj_)).sum(1) / np.maximum(Wq.sum(1), 1e-9); S_ = view(arr.astype(float)); f_ = (S_[:, 1] - ey) / Hh; ra_ = 1 + (np.interp(f_, fx_, wx_) - 1) * np.clip((1.45 - f_) / .3, 0, 1) * hw_; ox = S_[:, 0] - cx; dx_ = np.sign(ox) * np.minimum(np.abs(ox), 1.1 * Hh) * (ra_ - 1); zq = np.maximum(S_[:, 2] - pz, 0) * (dz_ - 1) * hw_ * np.clip((1.45 - f_) / .3, 0, 1); kv_ = 900 / (g.H * .62); arr += ((dx_ / kv_)[:, None] * g.rt + (zq / kv_)[:, None] * g.fwd).astype(np.float32); ac_['min'], ac_['max'] = arr.min(0).tolist(), arr.max(0).tolist()
     r = float(dn['r']) / kv if dn is not None else (opt.get('map', chin) - ey) / E / ((t['chin'] - t['ey']) / t['E'])
     # art -> units of the iris distance (u, v) -> head view. Eyes keep the drawing's exact shape; the lower face is stretched to this head's chin
     sm = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1)); vy = lambda v: np.asarray(v, float) * (1 + (r - 1) * sm((np.asarray(v, float) - .3) / .9)); un = lambda L: (np.array(L, float) - [t['cx'], t['ey']]) / t['E']; to = lambda q: np.stack([cx + q[..., 0] * E, ey + vy(q[..., 1]) * E], -1)
@@ -151,8 +160,8 @@ def run(job):
         # smooth skin, but a real profile (Amber, Dec 24 2026: "they looked better when you smoothed out their faces, but I still want them to have noses"): bridge, round tip, wings, lips, chin
         nh, nw = lk.get('nh', .40), nw * lk.get('nwide', 1.12); t1 = np.clip(vv / tv, 0, 1); rise_ = np.where(vv <= tv, .16 + .84 * t1 ** 1.45, np.exp(-((vv - tv) / (.17 * tv + .02)) ** 2)) * sm((vv + .38) / .5); ww_ = nw * (.80 + .62 * t1 ** 2.5)
         ridge = rise_ * np.exp(-(np.abs(uu) / ww_) ** 2 * .9); wing = .46 * sum(np.exp(-(((uu - s_ * nw * 1.18) / (nw * .60)) ** 2 + ((vv - tv * 1.0) / (.10 * tv + .02)) ** 2)) for s_ in (1, -1)); add = nh * (ridge ** 4 + wing ** 4) ** .25
-        mw_ = float(un(t['mouth'])[-1, 0]); vm_ = (to(un(t['mouth']))[len(t['mouth']) // 2, 1] - ey) / E; cv = (chin - ey) / E; lp = lk.get('lipz', 1.); lh = .115 * (cv / 2.4); wl = np.clip(1 - (uu / (mw_ * 1.02)) ** 2, 0, 1) ** .8
-        add = add + .10 * np.exp(-((uu / (mw_ * 1.25)) ** 2 + ((vv - vm_) / (.34 * cv / 2.4)) ** 2)) + lp * wl * (.085 * np.exp(-((vv - vm_ + lh * .85) / (lh * .72)) ** 2) + .100 * np.exp(-((vv - vm_ - lh * 1.0) / (lh * .85)) ** 2)) - .045 * np.exp(-((uu / (mw_ * .8)) ** 2 + ((vv - vm_ - lh * 3.0) / (lh * 1.0)) ** 2)) + .07 * np.exp(-((uu / .42) ** 2 + ((vv - cv + .22) / .20) ** 2))
+        mw_ = float(un(t['mouth'])[-1, 0]); vm_ = (to(un(t['mouth']))[len(t['mouth']) // 2, 1] - ey) / E; cv = (chin - ey) / E; lp = lk.get('lipz', .85 if ch in WOMEN else .55); lh = .115 * (cv / 2.4); wl = np.clip(1 - (uu / (mw_ * 1.02)) ** 2, 0, 1) ** .8
+        add = add + .055 * np.exp(-((uu / (mw_ * 1.25)) ** 2 + ((vv - vm_) / (.34 * cv / 2.4)) ** 2)) + lp * wl * (.085 * np.exp(-((vv - vm_ + lh * .85) / (lh * .72)) ** 2) + .100 * np.exp(-((vv - vm_ - lh * 1.0) / (lh * .85)) ** 2)) - .045 * np.exp(-((uu / (mw_ * .8)) ** 2 + ((vv - vm_ - lh * 3.0) / (lh * 1.0)) ** 2)) + .07 * np.exp(-((uu / .42) ** 2 + ((vv - cv + .22) / .20) ** 2))
         surf = surf + (E * add).astype(np.float32); surf = bl(surf, .032 * E)
     if opt.get('soft'): sn_ = np.exp(-((np.abs(uu) / .42) ** 4 + ((vv - .75) / .62) ** 4)).astype(np.float32); surf = surf * sn_ + bl(surf, opt['soft'] * E) * (1 - sn_)   # smoother cheeks and brow, the nose left alone
     gU, gV = np.arange(-2.2, 2.2, .02), np.arange(-1.7, 4.2, .02); z0 = lambda S_: np.median(S_[int(ey - .3 * E):int(ey + .9 * E), int(cx - .95 * E):int(cx + .95 * E)][:, np.r_[0:int(.45 * E), int(1.45 * E):int(1.9 * E)]])
@@ -234,10 +243,18 @@ def run(job):
         put(poly(D(chaik(nq(((.0, .82), (.035, .93), (.05, 1.04), (.015, 1.11), (-.02, 1.05), (-.018, .92))), 3)), 2.4), tuple(min(255, int(q_ * 1.42)) for q_ in skin[::-1]), .6)
     if 'nose3' not in lk: tint(poly(D(chaik(t['nose'], 3)), 4) * .5, (.7, .56, .54))
     t['hi'] = None if 'nose3' in lk else t.get('hi'); q = t.get('hi'); q and put(bl(disc(D([q[:2]])[0], q[2] * sc, q[3] * sc), 5), tuple(min(255, int(q_ * 1.35)) for q_ in skin[::-1]), .55)
-    if 'lips' in t: l1, l2, l3 = opt.get('lip') or t['lipc']; put(poly(D(np.vstack([chaik(t['lips']['up'], 3), chaik(t['lips']['dn'], 3)])), .8), l2); put(poly(D(np.vstack([chaik(t['lips']['up'], 3), np.array(t['mouth'])[::-1]])), .8), l1, .75); put(bl(disc(D([(t['cx'] + 25, t['mouth'][3][1] + 40)])[0], 62 * sc, 17 * sc), 4), l3, .7); lk.get('gloss') and put(bl(disc(D([(t['cx'] + 88, t['mouth'][3][1] + 32)])[0], 24 * sc, 9 * sc), 1.5), (255, 226, 226), .8); lk.get('gloss') and [put(bl(disc((s * u_ * s_ + ux * s_, (vy(v_) - vt) * s_), a_ * s_, b_ * s_), 3), (255, 206, 196), .5) for s in (1, -1) for u_, v_, a_, b_ in ((1.16, .44, .07, .028),)]
-    if t.get('lower'): a, b, w1, h1 = t['lower']; tint(bl(disc(D([(a, b)])[0], w1 * sc, h1 * sc), 2.2) * .75, (.62, .47, .44))
+    if 'lips' in t: l1, l2, l3 = opt.get('lip') or t['lipc']; put(poly(D(np.vstack([chaik(t['lips']['up'], 3), chaik(t['lips']['dn'], 3)])), .8), l2); put(poly(D(np.vstack([chaik(t['lips']['up'], 3), np.array(t['mouth'])[::-1]])), .8), l1, .75); put(bl(disc(D([(t['cx'] + 25, t['mouth'][3][1] + 40)])[0], 62 * sc, 17 * sc), 4), l3, .7); lk.get('gloss') and put(bl(disc(D([(t['cx'] + 88, t['mouth'][3][1] + 32)])[0], 24 * sc, 9 * sc), 1.5), (255, 226, 226), .8); lk.get('gloss') and [put(bl(disc((s * u_ * s_ + ux * s_, (vy(v_) - vt) * s_), a_ * s_, b_ * s_), 3), (255, 206, 196), .22) for s in (1, -1) for u_, v_, a_, b_ in ((1.16, .44, .07, .028),)]
+    if t.get('lower') and 'nose3' not in lk: a, b, w1, h1 = t['lower']; tint(bl(disc(D([(a, b)])[0], w1 * sc, h1 * sc), 2.2) * .75, (.62, .47, .44))
     for *pts, wd, mc_ in t.get('marks', ()): put(poly(D(ribbon(pts, (2, wd, wd, 2))), 1), mc_, .8)   # scars, one side only
-    put(poly(D(ribbon(t['mouth'], t['mw'])), .5), (50, 22, 22), .96)
+    if 'nose3' in lk and 'art' not in lk:   # real lips, softly coloured: a bow on top, a fuller lower lip, a line that thins out to the corners (Amber: "the lips on everyone are... a choice")
+        w_o = ch in WOMEN; sk_ = np.array(skin[::-1], float); m_ = np.array(t['mouth'], float); c0_ = m_[len(m_) // 2, 0]; hw_ = (m_[-1, 0] - m_[0, 0]) / 2; at_ = lambda u: np.interp(c0_ + u * hw_, m_[:, 0], m_[:, 1]); hU, hL = (.115 * t['E'], .165 * t['E']) if w_o else (.070 * t['E'], .115 * t['E'])
+        if 'lips' not in t:
+            up_ = [(-.90, 0), (-.50, .72), (-.17, 1.08), (0, .80), (.17, 1.08), (.50, .72), (.90, 0)]; dn_ = [(.90, 0), (.55, .70), (.22, 1.0), (0, 1.03), (-.22, 1.0), (-.55, .70), (-.90, 0)]; U_l, D_l = [np.array(chaik([(c0_ + u * hw_, at_(u) + sg * v * h) for u, v in L], 3)) for L, h, sg in ((up_, hU, -1), (dn_, hL, 1))]; ml_ = np.array([(c0_ + u * hw_, at_(u)) for u in np.linspace(.90, -.90, 21)])
+            base_c = np.array([.94, .62, .62]) * sk_ + np.array([22, 0, 8]) if w_o else np.array([.88, .74, .72]) * sk_; a_l = .80 if w_o else .55; put(poly(D(np.vstack([U_l, D_l])), 3.2), tuple(np.clip(base_c, 0, 255)), a_l); put(poly(D(np.vstack([U_l, ml_])), 2.2), tuple(np.clip(base_c * .80, 0, 255)), a_l * .8)
+            put(bl(disc(D([(c0_, at_(0) + hL * .48)])[0], hw_ * .30 * sc, hL * .17 * sc), 4), tuple(np.clip(base_c * 1.28 + 14, 0, 255)), .55 if w_o else .25)
+        tint(bl(disc(D([(c0_, at_(0) + hL * 1.45)])[0], hw_ * .42 * sc, hL * .22 * sc), 7), (.82, .76, .74))
+        put(poly(D(ribbon(t['mouth'], np.interp(np.linspace(0, 1, len(t['mw'])), (0, .12, .35, .5, .65, .88, 1), (.1, .55, .8, .95, .8, .55, .1)) * np.array(t['mw'], float))), .9), tuple(int(q * .30) for q in skin[::-1]), .88)
+    else: put(poly(D(ribbon(t['mouth'], t['mw'])), .5), (50, 22, 22), .96)
     if 'art' in lk:   # Aaron's own close-up: the real pixels of her eyes, brows, nose and lips, on her own skin and sculpt
         art = cv2.imread(lk['art']).astype(np.float32); skin = np.array(CANON_SKIN[ch][::-1], float); I = far * .15 + skin * .85; I = np.broadcast_to(I, (ph, pw, 3)).astype(np.float32).copy()
         vt_ = np.linspace(vt, vb, 4000); inv = lambda q: np.interp(q, vy(vt_), vt_); X = (gx * t['E'] + t['cx']).astype(np.float32); VV_ = inv(gy); Y = (VV_ * t['E'] + t['ey']).astype(np.float32)
@@ -246,13 +263,13 @@ def run(job):
             P_ = cv2.remap(art, X_, Y_, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255); lf = bl(P_, 1); ref = np.array(ref[::-1], np.float32); li, lr = lf @ np.array([.114, .587, .299], np.float32), ref @ [.114, .587, .299]; q = lambda c: np.stack([np.log((c[..., 2] + 6) / (c[..., 1] + 6)), np.log((c[..., 0] + 6) / (c[..., 1] + 6))], -1); d = np.linalg.norm((q(lf) - q(ref)) * [1, .8], axis=-1); sk = np.exp(-(d / .30) ** 4)[..., None].astype(np.float32); out = P_ * (1 - sk) + P_ * (skin / ref).astype(np.float32) * sk; m = mask[..., None]; I = I * (1 - m) + out * m
         both = lambda L: [D(chaik(mir(L, s), 3)) for s in (1, -1)]; sp = pw / 1024
         # one eye (viewer's right, the lit one) used for both sides, so they match
-        XR = (np.abs(gx) * t['E'] + t['cx']).astype(np.float32); Yd = Y; Y = np.where(Yd < SEM['low'], SEM['low'] + (Yd - SEM['low']) / SEM['sq'], Yd).astype(np.float32); ep = lambda L: [(a, SEM['low'] + (b - SEM['low']) * SEM['sq'] if b < SEM['low'] else b) for a, b in L]; glint_fix = True; ek = np.zeros((ph, pw), np.float32)
+        XR = (np.abs(gx) * t['E'] + t['cx']).astype(np.float32); Yd = Y; ic_, zc = t['ic'], SEM['sc']; XR = (ic_[0] + (XR - ic_[0]) / zc).astype(np.float32); Yz = ic_[1] + (Yd - ic_[1]) / zc; Y = np.where(Yz < SEM['low'], SEM['low'] + (Yz - SEM['low']) / SEM['sq'], Yz).astype(np.float32); ep = lambda L: [(ic_[0] + (a - ic_[0]) * zc, ic_[1] + ((SEM['low'] + (b - SEM['low']) * SEM['sq'] if b < SEM['low'] else b) - ic_[1]) * zc) for a, b in L]; glint_fix = True; ek = np.zeros((ph, pw), np.float32)
         for q in both(ep(((1070, 430), (1120, 352), (1190, 270), (1300, 236), (1440, 212), (1490, 208), (1502, 300), (1490, 380), (1400, 452), (1290, 462), (1180, 450), (1070, 430)))): ek = np.maximum(ek, poly(q, 7))
         bk = np.zeros((ph, pw), np.float32)
         for q in both(ep(((1040, 325), (1110, 250), (1260, 172), (1390, 92), (1490, 80), (1490, 108), (1400, 135), (1270, 216), (1130, 296), (1050, 335), (1040, 325)))): bk = np.maximum(bk, poly(q, 2.5))
         for s in (1, -1):   # smoky lid behind the art, so the eyeshadow she wears on her card is there too
             lidc = resamp(chaik(mir(t['lid'], s)), 90); brc = resamp(chaik(mir(t['brow'], s)), 90); put(bl(poly(D(np.vstack([lidc + [0, 8], (lidc * .45 + brc * .55)[::-1]])), 6), 9), (74, 18, 52), .62)
-        patch(XR, Y, np.maximum(ek, bk), (158, 86, 51))
+        patch(XR, Y, np.maximum(ek, bk), (158, 86, 51)); tint(bk, (.74, .62, .70))   # deep plum brows
         for s in (1, -1): lidc = resamp(chaik(mir(t['lid'], s)), 90); brc = resamp(chaik(mir(t['brow'], s)), 90); put(bl(poly(D(np.vstack([lidc - [0, 14], (lidc * .5 + brc * .5)[::-1]])), 5), 8) * (1 - bk), (66, 16, 46), .55)
         for s in (1, -1):   # the outer wing, which a lock of hair hides in the art
             put(poly(D(ribbon(mir(ep(((1380, 285), (1450, 262), (1505, 226), (1575, 150))), s), (30, 44, 30, 2))), .6), K1); put(poly(D(ribbon(mir(ep(((1455, 92), (1490, 92), (1530, 100))), s), (18, 11, 2))), .8), t['browc'])
@@ -263,7 +280,7 @@ def run(job):
             ixy = D([(t['cx'] + s * (t['iris'][0] - t['cx']), t['iris'][1])])[0]; R_ = t['iris'][2] * sc; inn = disc(ixy, R_ * .98) * ek; org = np.clip((I[..., 2] - I[..., 0]) / 40 - .25, 0, 1) * np.clip((I.mean(-1) - 95) / 40, 0, 1); near_ = bl(disc(ixy, R_ * 1.75), 6) * ek; hh_i = np.clip((gy_p - ixy[1]) / R_ * .5 + .5, 0, 1)[..., None]; bcol = (np.array((150, 92, 40), np.float32) * (1 - hh_i) + np.array((250, 214, 128), np.float32) * hh_i); wm = bl((org * near_ * inn).astype(np.float32), 1.2)[..., None]; I = I * (1 - wm) + bcol * wm; wm = bl((org * near_ * (1 - inn) * (I.min(-1) > 60)).astype(np.float32), 1.2)[..., None]; I = I * (1 - wm) + np.array((226, 222, 226), np.float32) * wm
             put(poly(D(ribbon(resamp(chaik(mir(t['lid'], s)), 60)[4:56] + [0, 4], np.interp(np.linspace(0, 1, 52), (0, .25, .5, .75, 1), (10, 30, 40, 34, 14)))), .7), K1)
             put(disc((ixy[0] - R_ * .30, ixy[1] - R_ * .12), R_ * .20), (255, 255, 255), .96); put(disc((ixy[0] + R_ * .34, ixy[1] + R_ * .38), R_ * .10), (236, 248, 255), .8)
-            und_ = resamp(chaik(mir(t['under'], s)), 60); put(bl(poly(D(np.vstack([und_[2:40] + [0, 2], (und_[2:40] + [0, 40])[::-1]])), 5), 7), (70, 22, 48), .40)
+            und_ = resamp(chaik(mir(t['under'], s)), 60); put(bl(poly(D(np.vstack([und_[2:40] + [0, 2], (und_[2:40] + [0, 40])[::-1]])), 5), 7), (70, 22, 48), .16)
         # her mouth: Aaron's lips, smaller, fuller, lifting on one side, in a deep wine
         ll = [lip_fwd(*z) for z in chaik(((748, 828), (800, 828), (900, 822), (960, 834), (1020, 822), (1120, 828), (1172, 828), (1180, 846), (1135, 900), (1050, 960), (960, 970), (870, 960), (785, 900), (740, 846), (748, 828)), 3)]
         lm = poly(D(np.array(ll)), 3.5); Xl = (955 + (gx * t['E']) / SEM['mw']).astype(np.float32); dl = (Xl - 955) / 250; rs = np.where(dl < 0, SEM['rise'][0], SEM['rise'][1]); Yl = ((Yd + rs * np.minimum(np.abs(dl), 1.1) ** 2 - SEM['my']) / SEM['mh'] + SEM['my']).astype(np.float32)

@@ -622,9 +622,11 @@ export class Sim {
       const dm = (f.kit?.dashMul || 1) * (1 - .4 * f.db.pressure / 100);
       if (f.state === 'dash') { const sp = 7.5 * f.spd * M.spd * dm * (1 - f.t / dur * .5); f.vx = ux * sp; f.vz = uz * sp; faceOpp(); if (use('light')) return this.startMove(f, this.normalFor(f, 'light', inp)); if (use('heavy')) return this.startMove(f, 'power'); if (f.buf.special > 0) { f.buf.special = 0; return this.trySpecial(f, inp); } }
       if (f.state === 'backdash') { const sp = -6.2 * dm * (1 - f.t / dur); f.vx = ux * sp; f.vz = uz * sp; if (f.t < 8) f.inv = 1; faceOpp(); if (f.t < 8) this.evaded(f); }
-      if (f.state === 'side') { const px = uz * f.sideDir, pz = -ux * f.sideDir; const sp = 3.8 * (1 - f.t / dur * .4); f.vx = px * sp; f.vz = pz * sp; faceOpp(); }
+      if (f.state === 'side') { const px = uz * f.sideDir, pz = -ux * f.sideDir; const sp = f.t < dur ? 5 * (1 - f.t / dur * .36) : 3.2; f.vx = px * sp; f.vz = pz * sp; faceOpp(); }
       f.x += f.vx * DT; f.z += f.vz * DT; this.clampArena(f);
       if (f.state === 'side') f.walkPhase += .35;
+      // v1.46 (Aaron: "those mechanics aren't making him side step on mobile"): hold the button to keep circling; letting go, guarding or attacking ends it
+      if (f.state === 'side' && f.t >= dur && inp.side === f.sideDir && !inp.guard && !inp.charge && !inp.up && !(f.buf.light > 0 || f.buf.heavy > 0 || f.buf.special > 0 || f.buf.throw > 0 || f.buf.ult > 0 || f.buf.tag > 0)) { if (f.t > 6000) f.t = dur; return; }
       if (f.t >= dur) { f.state = 'stand'; f.t = 0; f.vx = f.vz = 0; }
       return;
     }
@@ -692,7 +694,7 @@ export class Sim {
     if (inp.charge && !inp.guard && !(f.db.suppress > 0 && f.kekku.size)) { f.state = 'charge'; f.t = 0; return; }
     if (use('dash')) { f.state = 'dash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (use('backdash')) { f.state = 'backdash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
-    if (f.buf.side > 0 && inp.side) { f.buf.side = 0; f.state = 'side'; f.t = 0; f.sideDir = inp.side; this.evaded(f); return; }
+    if (f.buf.side > 0 && inp.side) { f.buf.side = 0; f.state = 'side'; f.t = 0; f.sideDir = inp.side; this.evaded(f); this.emit({ t: 'dash', side: 1, x: f.x, z: f.z }); return; }
     if (inp.up && !f.crouch) { f.state = 'jumpsquat'; f.t = 0; f.jumpBack = !!inp.back; f.jumpFwd = !!inp.fwd; return; }
     let walk = 0;
     if (!f.crouch && !inp.guard) { if (inp.fwd) walk = 1; else if (inp.back) walk = -.8; }

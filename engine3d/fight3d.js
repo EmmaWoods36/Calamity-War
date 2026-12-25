@@ -2509,6 +2509,8 @@ function updateCamera(dt) {
     if (out > 0) k = Math.min(ctx.calm ? .3 : .45, .12 + out * 1.6);
     ctx.camK = (ctx.camK ?? k) + (k - (ctx.camK ?? k)) * Math.min(1, dt * 14); k = ctx.camK;   // speeds up and slows down instead of snapping between the two
   }
+  // v1.46 a side step has to be seen: the camera used to swing round with the fighter, so on screen he never moved. It now holds still for the step, then comes round
+  { const st = [a, b].some(f => f.state === 'side' || (f.state === 'roll' && f.rollKind === 'side')); ctx.sideT = st ? (ctx.sideT || 0) + dt : 0; const wantLag = st ? (ctx.sideT < .5 ? 1 : .55) : 0, L = ctx.sideLag || 0; ctx.sideLag = L + (wantLag - L) * Math.min(1, dt * (wantLag > L ? 30 : st ? 3 : 2.6)); if (!ctx.camShot && ctx.sideLag > .01) k *= 1 - .9 * ctx.sideLag; }
   ctx.camPos.lerp(target, Math.min(1, k * dt * 60));
   ctx.camLook.lerp(look, Math.min(1, k * 1.4 * dt * 60));
   camera.position.copy(ctx.camPos);

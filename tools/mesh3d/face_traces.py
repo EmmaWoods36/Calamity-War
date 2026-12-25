@@ -1,3 +1,4 @@
+import numpy as np
 """Eyes, brows, nose and mouth traced from Aaron's and Amber's character art, point by point, in pixels of an enlarged crop (Amber, Dec 24 2026: "Their eye shapes are right
 there bro... in the reference pics"). Do not reshape by taste. x, y as in the crop; cx = middle of the face; ey = height of the irises; E = middle to iris; chin = chin line.
 One eye is traced (viewer's right) and mirrored. A width list goes with every line."""
@@ -156,10 +157,14 @@ T['daisuke'] = dict(cx=432*2.1, ey=246*2.1, E=168*2.1, chin=600*2.1,   # Daisuke
 
 T['machai'].pop('lower', None); T['machai'].update(lipc=((92, 48, 36), (134, 78, 58), (178, 116, 90)), lips=dict(up=((598, 1036), (690, 994), (745, 1008), (800, 994), (902, 1036)), dn=((902, 1042), (830, 1112), (745, 1130), (660, 1112), (598, 1042))))
 # Semuda, the look of her select card on the eyes of Aaron's close-up: everything above the lower lid pressed down (heavier lids, brow closer), a smaller, fuller mouth that lifts on one side
-SEM = dict(low=440., sq=.82, mw=.86, mh=1.12, my=874., rise=(-30., 6.))
+SEM = dict(low=440., sq=.97, mw=.98, mh=1.10, my=874., rise=(4., 30.), sc=1.07)   # Dec 24, second pass (Amber: "not quite giving bad bitch"): Aaron's own proportions again, big hooded eyes and the smirk, one corner higher
 def _eye(L): return tuple((a, SEM['low'] + (b - SEM['low']) * SEM['sq'] if b < SEM['low'] else b) for a, b in L)
 def lip_fwd(a, b): d = (a - 955) / 250; return (955 + (a - 955) * SEM['mw'], SEM['my'] + (b - SEM['my']) * SEM['mh'] - (SEM['rise'][0 if a < 955 else 1]) * min(abs(d), 1.1) ** 2)
 q = dict(T['semuda'])
 for n in ('top', 'low', 'lid', 'under', 'fold', 'brow'): q[n] = _eye(q[n])
-q['iris'] = (q['iris'][0], _eye([(0, q['iris'][1])])[0][1], q['iris'][2] * .92); q['pupil'] = (q['pupil'][0], _eye([(0, q['pupil'][1])])[0][1], q['pupil'][2])
+q['iris'] = (q['iris'][0], _eye([(0, q['iris'][1])])[0][1], q['iris'][2] * 1.0); q['pupil'] = (q['pupil'][0], _eye([(0, q['pupil'][1])])[0][1], q['pupil'][2])
+_ic = np.array(q['iris'][:2], float)
+def _big(L): return tuple(tuple(_ic + (np.array(z, float) - _ic) * SEM['sc']) for z in L)
+for n in ('top', 'low', 'lid', 'under', 'fold', 'brow'): q[n] = _big(q[n])
+q['iris'] = (*_ic, q['iris'][2] * SEM['sc']); q['pupil'] = (*_big([q['pupil'][:2]])[0], q['pupil'][2] * SEM['sc']); q['ic'] = tuple(_ic)
 q['mouth'] = tuple(lip_fwd(*z) for z in q['mouth']); q['lips'] = {k: tuple(lip_fwd(*z) for z in v) for k, v in q['lips'].items()}; T['semuda'] = q
