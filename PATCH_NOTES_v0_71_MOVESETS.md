@@ -501,6 +501,14 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.2 — Lag fix, the Kekkushin
+
+- Lag (Aaron): v1.46.0 forgot the graphics level a computer had already settled on, and stopped lowering it when one step wasn't enough. Computers get their old level back and keep stepping down until the fight is smooth.
+- Pressing Enter on the VS screen while fighters are still loading no longer opens the fight with black stand-in bodies.
+- The Kekkushin faces his opponent when he stands still (First Lesson): his idle had been recorded facing backwards. Shanti and Semuda's crouch used the same one. Any body that arrives during a fight now faces the right way.
+- Nox is back to the skin tone in his art: people from the Aries Kingdom come in different skin tones (Amber).
+- The Kekkushin can be picked in Calamity Sports and in the Dance Studio.
+
 ## v1.46.1 — Online battle, phone memory, Danpen
 
 - Online battle: both players load every fighter first and start together, so nobody sees stand-in bodies. Each side sends less, and a slow line skips pictures instead of queueing them. Two different versions of the game are told to refresh.

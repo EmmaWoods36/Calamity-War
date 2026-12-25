@@ -65,6 +65,13 @@ export function mirrorPose(P) {
   if (P.fingers) { const F = P.fingers, out = {}; for (const k in F) { flipV(F[k]); out[(k[0] === 'L' ? 'R' : 'L') + k.slice(1)] = F[k]; } P.fingers = out; }
   return P;
 }
+// v1.46.2 a take that was recorded facing another way: turn the whole pose (degrees) back to the front
+const _tq = new THREE.Quaternion(), _ty = new THREE.Vector3(0, 1, 0);
+export function turnPose(P, deg) {
+  _tq.setFromAxisAngle(_ty, deg * Math.PI / 180); const v = x => { if (x) x.applyQuaternion(_tq); };
+  v(P.hipsOff); P.hipsQ.premultiply(_tq); if (P.headQ) P.headQ.premultiply(_tq); for (const k in P.dirs) v(P.dirs[k]); v(P.headDir); v(P.look); v(P.sh);
+  for (const g of ['toe', 'hand', 'across', 'cl']) { v(P[g].L); v(P[g].R); } if (P.fingers) for (const k in P.fingers) v(P.fingers[k]); return P;
+}
 export function copyPose(src, out = newPose()) {
   out.hipsOff.copy(src.hipsOff); out.hipsQ.copy(src.hipsQ);
   for (const k in src.dirs) out.dirs[k].copy(src.dirs[k]);
@@ -345,7 +352,7 @@ export function preloadFor(id, arch, style) {
 }
 
 // a private copy of a source skeleton for one fighter (clips are sampled on it, then read as a DirPose)
-class SourceRig {
+export class SourceRig {
   constructor(rec) {
     this.root = new THREE.Group(); this.obj = cloneSkinned(rec.scene); this.root.add(this.obj);
     this.obj.traverse(o => { if (o.isMesh) o.visible = false; });
@@ -623,7 +630,7 @@ export class AnimGraph {
     }
     let P;
     if (c) {
-      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose); if (c.C.mirror) mirrorPose(P);
+      P = c.sr.sample(c.clip, this.clipTime(state, f, c, dt), this.clipPose); if (c.C.yaw) turnPose(P, c.C.yaw); if (c.C.mirror) mirrorPose(P);
       // the deterministic sim owns where the fighter is: clip root travel is removed (height kept for jumps/crouches)
       if (c.C.root !== 'keep') {
         // v1.39 a strike keeps its weight shift: the hips start behind where they are at contact and drive through it (at

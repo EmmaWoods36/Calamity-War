@@ -1699,6 +1699,7 @@
   },
   "adv_idle_4": {
    "src": "mx_adv_idle_4",
+   "yaw": 180,
    "clip": "mixamo.com"
   },
   "adv_idle_5": {
@@ -2531,6 +2532,7 @@
   },
   "crouch_kneel": {
    "src": "mx_adv_idle_4",
+   "yaw": 180,
    "clip": "mixamo.com",
    "loop": true,
    "note": "v1.26 adventure pack crouched look-around idle, used as a controlled low crouch"

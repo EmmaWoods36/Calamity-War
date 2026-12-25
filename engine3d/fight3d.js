@@ -491,7 +491,10 @@ function start(cfg) {
   // memory; a fighter is a few hundred pixels tall on screen). The full-size image is kept, so a later 1v1 restores it.
   const TEX_CAP = (cfg.teams || []).some(t => t && t.length > 1) ? 1024 : 0;
   const capTextures = root => capTexturesTo(root, TEX_CAP);
-  const attachBody = (s, i, f, g, e, gid) => {
+  // v1.47 a body that arrives mid-fight is fitted with the fighter standing at the origin facing forward, then put back (the tutorial's
+  // Kekkushin ended up facing away: its rest pose had been read while it was turned)
+  const attachBody = (s, i, f, g, e, gid) => { const m = models[s][i], p = m.position.clone(), q = m.quaternion.clone(), k = m.scale.clone(); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); m.updateMatrixWorld(true); try { attachBody0(s, i, f, g, e, gid); } finally { m.position.copy(p); m.quaternion.copy(q); m.scale.copy(k); m.updateMatrixWorld(true); } };
+  const attachBody0 = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
     attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm

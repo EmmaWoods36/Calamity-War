@@ -1813,7 +1813,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.46.1';
+  const CW_BUILD = 'v1.46.2';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3953,6 +3953,7 @@
   }
 
   function startActualConfiguredBattle() {
+    if (state.prepBusy && state.screen === 'ready') return;   // v1.47 still loading: starting now showed the black stand-in bodies
     clearReadyCountdown();
     if (state.storyVersus) { const it = state.storyVersus; state.storyVersus = null; return startFight(it, 'story'); }
     const mode = state.battle.mode;
@@ -4019,18 +4020,18 @@
     const token = state.prepToken = (state.prepToken || 0) + 1;
     const live = () => token === state.prepToken && screens.ready.classList.contains('active');
     const show = (html, cls) => { if (box) { box.className = 'vs4-load' + (cls ? ' ' + cls : ''); box.innerHTML = html; } };
-    let settled = false, n = 0, total = 0;
+    let settled = false, n = 0, total = 0; state.prepBusy = true;
     const slow = setTimeout(() => { if (!settled && live()) show(`<b>LOADING FIGHTERS</b><i>${n} / ${total}</i>`, 'on'); }, 250);
     // v1.16 (Shun: a six-fighter cold load stopped at 8 / 11 when the renderer crashed): a load that makes no progress for
     // 40 s, or loses the graphics context, fails into the same Retry / Back panel instead of waiting forever
-    let stall = 0; const fail = err => { if (settled) return; settled = true; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return; onFail(err); };
+    let stall = 0; const fail = err => { if (settled) return; settled = true; state.prepBusy = false; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return; onFail(err); };
     const arm = () => { clearTimeout(stall); stall = setTimeout(() => fail(Object.assign(new Error(`Loading stopped at ${n} / ${total}. Retry keeps what already loaded.`), { failures: [] })), 40000); };
     const lost = () => fail(Object.assign(new Error('The graphics renderer was reset while loading. Retry reloads it.'), { failures: [] }));
     addEventListener('webglcontextlost', lost, true); arm();
     window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType(), stageId: state.battle.stage }, (d, t) => {
       n = d; total = t; arm(); const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
     }).then(() => {
-      if (settled) return; settled = true; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return;
+      if (settled) return; settled = true; state.prepBusy = false; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return;
       show('', ''); startReadyCountdown();
     }).catch(fail);
     function onFail(err) {
@@ -4177,7 +4178,7 @@
 
   // v1.08 Calamity Basketball: Sports -> Basketball -> pick two rigged fighters -> half-court match -> results -> rematch
   // or back to the Sports hub. Its own module (engine3d/sports/basketball.js); it shares rigs, not fighting rules.
-  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake', 'miwa', 'dante_aries', 'machai'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
+  const SPORTS_RIGGED = ['rai', 'nico', 'shanti', 'adrian', 'malachai', 'rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'nikki', 'rose', 'pierre', 'goro', 'mammon', 'diastre', 'roger', 'dammo', 'baburu', 'mahje', 'raijin', 'semuda', 'awar_aries', 'esther', 'danpen_tokei', 'danpen_shikake', 'miwa', 'dante_aries', 'machai', 'kekkushin'];   // v1.28: the Danpens play in Calamity Sports (still locked in the fighter)
   // v1.29.3 camera views: names for the button and the pause menu, and one line in each How to Play list
   function camStrings(o) { ['cam', 'cam_broadcast', 'cam_bird', 'cam_close', 'cam_pov'].forEach(k => o[k] = t(k)); o.camHelp = t('spSuperKey') + ' · ' + t('camKey'); o.padControls += ' · ' + tf('spSuperPad', padGlyphs()); o.touchControls += ' · ' + t('spSuperTouch'); o.padControls += ' · ' + t('camPad'); o.touchControls += ' · ' + t('camTouch'); return o; }
   function basketballStrings() {

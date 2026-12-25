@@ -14,7 +14,11 @@ import * as THREE from 'three';
 //   fight   starts at high whatever the GPU, and the governor never goes below medium (shadows and bloom always on)
 //   sports  starts at medium or lower (pixel ratio 1, hard shadows) and may go all the way down
 // (the Dance Studio uses the sports tier)
-const KEY = 'cw.perfTier46';   // v1.46 new key: phones that were stepped down by Low Power Mode start fresh
+const PHONE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+// v1.46 phones that were stepped down by Low Power Mode start fresh. v1.47 (Aaron: "the lag is back"): computers keep the level they had
+// already settled on - v1.46 made them forget it, so his Mac went back to drawing everything
+const KEY = PHONE ? 'cw.perfTier46' : 'cw.perfTier';
+if (!PHONE) try { for (const m of ['fight', 'sports']) { const a = localStorage.getItem('cw.perfTier46.' + m), b = localStorage.getItem('cw.perfTier.' + m); if (a != null && (b == null || +a > +b)) localStorage.setItem('cw.perfTier.' + m, a); localStorage.removeItem('cw.perfTier46.' + m); } } catch (e) {}
 export const TIERS = ['ultra', 'high', 'medium', 'low', 'lowest'];
 // v1.29.0 (Aaron's battle notes, 2026-12-18): fights may go down to 'low' when a machine can't hold medium (his 2015 MacBook
 // Pro). Settings > Graphics 'Low' was clamped to medium in fights before, and it switched the automatic step-down off.
@@ -80,14 +84,15 @@ export function makeGovernor(onChange, o = {}) {
   let t = 0, n = 0, warm = o.warm ?? 3, slow = 0; const mode = o.mode || 'fight';
   const target = o.target || 50;
   // v1.46 (Amber's iPhone at 15% battery): Low Power Mode holds every page at 30 fps. The game took that for a slow phone and went
-  // blurry. A step down that doesn't raise the frame rate is taken back, and no more are tried this match
+  // blurry. On a phone stuck near 30, a step down that doesn't raise the frame rate is taken back, and no more are tried this match.
+  // Everywhere else it keeps stepping down until the fight is smooth
   let from = null, fps0 = 0, done = false;
   return function tick(dt) {
     if (warm > 0) { warm -= dt; return; }
     t += dt; n++; if (t < 2) return;
     const fps = n / t; t = 0; n = 0;
     if (done) return;
-    if (from != null) { const back = from; from = null; if (fps < fps0 * 1.12) { done = true; setPerfTier(back, true, mode); onChange(back, fps); return; } }
+    if (from != null) { const back = from; from = null; if (PHONE && fps0 > 26 && fps0 < 33 && fps < fps0 * 1.12) { done = true; setPerfTier(back, true, mode); onChange(back, fps); return; } }
     if (fps < target) slow++; else slow = 0;
     // two slow windows in a row (4 s) before stepping down: a single explosion of effects isn't a slow computer
     if (slow >= 2 && perfTier(mode) < RANGE[mode][1]) { slow = 0; let want = perfTier(mode) + (fps < target * .6 ? 2 : 1); if (mode === 'fight' && fps >= 30) want = Math.min(3, want); if (want === perfTier(mode)) return; from = perfTier(mode); fps0 = fps; warm = 1; const nt = setPerfTier(want, true, mode); onChange(nt, fps); }

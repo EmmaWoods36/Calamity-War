@@ -133,6 +133,7 @@ const _locs = new Map();
 let OUTFIT = null; const _fit = new Map();
 export function setOutfit(o) { OUTFIT = o || null; }
 export function glbEntry(id) {
+  if (id === 'kekkushin') id = 'training_dummy_kekkushin';   // v1.46.2 he plays Sports and dances too
   if (id === 'handler') id = 'tenganisha';   // v1.44.1 the story calls Tenganisha 'handler': same model
   let e = index && index[id] && index[id].enabled !== false && index[id].glb ? index[id] : null;
   // v1.28: a fighter may have a sports fit only for a transformed form (Dammo #27) - the base keeps the fight outfit then
