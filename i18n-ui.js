@@ -261,6 +261,19 @@ Catch Me If You Can|捕まえてごらん|Atrápame si puedes
 The Final Test|最終試験|La prueba final
 Arc 2: Badge Trials|第2章：バッジ試験|Arco 2: Pruebas de Insignia
 Rai vs Shinichi Ten’no|Rai 対 Shinichi Ten’no|Rai contra Shinichi Ten’no
+Round of 16|ベスト16|Octavos de final
+Quarterfinal|準々決勝|Cuartos de final
+Semifinal|準決勝|Semifinal
+Final|決勝|Final
+Champion|優勝|Campeón
+wins the tournament|大会優勝|gana el torneo
+Fight|戦う|Pelear
+Quit|やめる|Salir
+Main Menu|メインメニュー|Menú principal
+Easy · Best of 3. A ring out loses the match.|かんたん・2本先取。リングアウトで負け。|Fácil · Al mejor de 3. Salir del ring pierde el combate.
+Normal · Best of 3. A ring out loses the match.|ふつう・2本先取。リングアウトで負け。|Normal · Al mejor de 3. Salir del ring pierde el combate.
+Hard · Best of 3. A ring out loses the match.|むずかしい・2本先取。リングアウトで負け。|Difícil · Al mejor de 3. Salir del ring pierde el combate.
+EXTREME · Best of 3. A ring out loses the match.|EXTREME・2本先取。リングアウトで負け。|EXTREME · Al mejor de 3. Salir del ring pierde el combate.
 Light and Void|光と虚無|Luz y vacío
 Nico and Michelle vs the Ambushers|NicoとMichelle 対 刺客たち|Nico y Michelle contra los emboscadores
 Nico vs Diastre|Nico 対 Diastre|Nico contra Diastre

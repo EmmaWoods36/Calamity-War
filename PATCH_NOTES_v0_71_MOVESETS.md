@@ -1,3 +1,10 @@
+# Calamity War v1.47.7 — New tournament screens
+
+- The bracket now closes in from both sides on the trophy, over the arena. After a win the other results fall one by one, the losing side is
+  crossed out, and your portrait rides its gold path to the next round. Then the next opponent is called out, the Final turns red, and
+  winning it all gives you a champion screen. Tap or press to skip ahead. Works with keys, controller and touch, upright or sideways.
+- Fight portraits for training dummies, Kuromaku and older saves line up too.
+
 # Calamity War v1.47.6 — Diastre and Mammon in one piece, three original faces back
 
 - Diastre and Mammon: the see-through patches on their shoulders, arms and backs are closed. An earlier anti-stretch fix had cut skin away, and

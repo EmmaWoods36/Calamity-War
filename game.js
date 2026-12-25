@@ -1828,7 +1828,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.47.6';
+  const CW_BUILD = 'v1.47.7';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2769,44 +2769,13 @@
     t.rounds.push(next); t.index += 1;
   }
   function tourOpponent() { const t = state.tournament, cur = t.rounds[t.index] || [], i = cur.indexOf(t.player); return i < 0 ? null : cur[i ^ 1]; }
-  function showTournamentBracket(msg) {
+  // the bracket, the call-out and the champion screen are drawn by tournament-bracket.js
+  function showTournamentBracket() {
     const t = state.tournament; if (!t) return;
-    let el = document.getElementById('tourBracket');
-    if (!el) { el = document.createElement('div'); el.id = 'tourBracket'; document.body.appendChild(el); }
-    const nm = id => (characters[id] || {}).name || id, cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return `./assets/cutouts/${k}.webp`; };
-    const champion = t.index >= t.total ? t.rounds[t.total][0] : null, opp = champion ? null : tourOpponent();
-    const col = (r, list) => `<div class="tb-col"><h4>${TOUR_ROUNDS[r] || 'Champion'}</h4>${(list || []).map((id, i) => {
-      const lost = t.rounds[r + 1] && !t.rounds[r + 1].includes(id), you = id === t.player;
-      return `${i % 2 === 0 && r < 4 ? '<div class="tb-pair">' : ''}<div class="tb-slot${you ? ' you' : ''}${lost ? ' out' : ''}"><img src="${cut(id)}" alt="" onerror="this.style.visibility='hidden'"><span>${nm(id)}</span></div>${i % 2 === 1 && r < 4 ? '</div>' : ''}`; }).join('')}</div>`;
-    const cols = [0, 1, 2, 3].map(r => col(r, t.rounds[r] || Array(16 >> r).fill(null).map(() => '?'))).join('') + col(4, t.rounds[4]);
-    el.innerHTML = `<style>
-      #tourBracket{position:fixed;inset:0;z-index:9000;background:radial-gradient(ellipse at 50% 20%,#2a1450 0%,#0c0816 70%);color:#f4ecff;font-family:inherit;display:flex;flex-direction:column;align-items:center;padding:22px 18px;overflow:auto}
-      #tourBracket h2{margin:0;letter-spacing:.12em;font-size:clamp(20px,3vw,32px);color:#e8c25a}
-      #tourBracket .sub{opacity:.8;margin:2px 0 8px;font-size:14px}
-      #tourBracket .tb-grid{display:flex;gap:14px;align-items:stretch;justify-content:center;width:100%;max-width:1200px}
-      #tourBracket .tb-col{display:flex;flex-direction:column;justify-content:space-around;gap:6px;flex:1;min-width:0}
-      #tourBracket .tb-col h4{margin:0 0 4px;text-align:center;font-size:12px;letter-spacing:.16em;color:#c8a0ff;text-transform:uppercase}
-      #tourBracket .tb-pair{display:flex;flex-direction:column;gap:2px;padding:2px 4px;border-left:2px solid rgba(200,160,255,.35);border-radius:4px}
-      #tourBracket .tb-slot{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:1px 6px;height:22px;overflow:hidden}
-      #tourBracket .tb-slot img{width:19px;height:19px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#1a1028}
-      #tourBracket .tb-slot span{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      #tourBracket .tb-slot.you{border-color:#e8c25a;background:rgba(232,194,90,.18)}
-      #tourBracket .tb-slot.out{opacity:.38;filter:grayscale(.8)}
-      #tourBracket .next{margin-top:10px;display:flex;align-items:center;gap:16px;background:rgba(0,0,0,.35);border:1px solid rgba(232,194,90,.5);border-radius:12px;padding:10px 18px}
-      #tourBracket button{font:inherit;font-weight:700;letter-spacing:.08em;padding:10px 22px;border-radius:8px;border:0;background:linear-gradient(180deg,#e8c25a,#b8902a);color:#1a1028;cursor:pointer}
-      #tourBracket button.ghost{background:transparent;color:#f4ecff;border:1px solid rgba(255,255,255,.35)}
-      @media (max-width:720px){#tourBracket .tb-slot span{display:none}}
-    </style>
-    <h2>${tourStage(t.stage).name.toUpperCase()}${/tournament/i.test(tourStage(t.stage).name) ? '' : ' · TOURNAMENT'}</h2>
-    <div class="sub">${msg || (champion ? (champion === t.player ? 'Champion!' : 'Eliminated.') : `${TOUR_ROUNDS[t.index]} · best of 3 · ${difficultyLabel(TOUR_DIFF[t.index] || 'normal')} · ring out loses the match`)}</div>
-    <div class="tb-grid">${cols}</div>
-    <div class="next">${champion ? `<b>${nm(champion)} wins the ${tourStage(t.stage).name}.</b>` : `<span>Next: <b>${nm(t.player)}</b> vs <b>${nm(opp)}</b> · ${tourStage(t.stage).place}</span>`}
-      ${champion ? '' : '<button type="button" data-tb="go">FIGHT</button>'}<button type="button" class="ghost" data-tb="quit">${champion ? 'Main Menu' : 'Quit'}</button></div>`;
-    const close = () => { el.remove(); removeEventListener('keydown', key); };
-    const go = () => { close(); startTournamentFight(); }, quit = () => { close(); state.tournament = null; showScreen('main'); };
-    const key = e => { if (e.key === 'Enter' || e.key === 'j' || e.key === 'J') { e.preventDefault(); champion ? quit() : go(); } else if (e.key === 'Escape') quit(); };
-    addEventListener('keydown', key);
-    el.querySelector('[data-tb="go"]')?.addEventListener('click', go); el.querySelector('[data-tb="quit"]').addEventListener('click', quit);
+    const key = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return k === 'handler' ? 'tenganisha' : k; }, champion = t.index >= t.total ? t.rounds[t.total][0] : null, st = tourStage(t.stage);
+    window.CWTourBracket.show({ t, champion, opp: champion ? null : tourOpponent(), stage: st, rounds: TOUR_ROUNDS, level: difficultyLabel(TOUR_DIFF[t.index] || 'normal'), names: id => (characters[id] || {}).name || id, key, cut: id => `./assets/cutouts/${key(id)}.webp`,
+      L: { champion: 'Champion', wins: 'wins the tournament', fight: 'Fight', quit: 'Quit', menu: 'Main Menu', rule: 'Best of 3. A ring out loses the match.' },
+      tone: k => playMenuTone(k), sfx: k => playSfx(k, .8), go: () => startTournamentFight(), quit: () => { state.tournament = null; showScreen('main'); } });
   }
 
   function startTournamentFight() {
@@ -5656,7 +5625,7 @@
           tourAdvance(true);
           const T = state.tournament;
           if (T.index >= T.total) { window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tourStage(T.stage).name} champion` }); showTournamentBracket(); }
-          else showTournamentBracket(`${TOUR_ROUNDS[T.index - 1]} won. On to the ${TOUR_ROUNDS[T.index]}.`);
+          else showTournamentBracket();
         }, 1600);
       } else {
         setTimeout(() => { showBattleMatchPopup('YOU LOSE'); const n = (state.tournament && state.tournament.index) || 0; if (window.CWBoards && n > 0) window.CWBoards.record('tournament', { score: n, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n })}` }); }, 900);
