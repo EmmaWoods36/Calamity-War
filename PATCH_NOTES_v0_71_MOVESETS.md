@@ -506,8 +506,11 @@ Date: 2026-12-08
 - Story fights are best 2 out of 3 (Aaron). The Mission 00 lesson stays one round.
 - New story fight in Mission 17 (Aaron): Nico and Michelle against three ambushers, right before Nico vs Diastre. Older saves keep their place.
 - Dammo is harder (Aaron). Mission 10: health x2.1 (was 1.6), damage x1.5 (was 1.25), and he fights two difficulty levels up, attacking and blocking more. Mission 09: health x1.25, damage x1.15, one level up.
-- Semuda (loose locs, ponytail and Sports): one face in all three. Her eyes, brows, nose lines and lips are the actual art from the close-up in Aaron's clip, laid over her own sculpted head: blue eyes (Aaron), plum shadow, full lips, smirk. Same canon skin tone and hair colour in every version. She blinks, shouts, winces and smiles (six shape keys), and looks at you from under her lids instead of tipping her head back. Made with tools/mesh3d/make_face.py.
-- Everyone else's model is exactly the one from v1.44.3. Redrawn faces for the rest were tried and taken out; Amber and Aaron are picking which to keep.
+- Faces (Amber's picks, Dec 24 2026): one face per character, worn by both the fighter and the Sports version, with six shape keys (blink, shout, smile, anger, pain, surprise). Fighter face kept: Rai, Mahje, Rikku, Daisuke, Baburu, Pierre, Machai, Michelle. Sports face kept: Shanti, Nikki, Esther, Adrian, Diego, Yuta, Akila, Shinichi. New faces also for Roger, Mani, Nox, Awar and Seccla. Sports skin and hair colours follow the fighter.
+- Daisuke: redone from his select card (thick straight brows, bigger brown eyes). Yuta smoothed. Machai: rounder jaw, real lips, and his own head and neck on the Sports body.
+- Semuda: heavier lids, smoky shadow, blue eyes without the orange glare, full wine lips. The same in loose locs, ponytail and Sports.
+- New: Sports Michelle (her head on the team-kit body, tools/mesh3d/swap_head.py). Before, she played in her fighting clothes.
+- Nico, Akira, Tenganisha, Dammo, Goro, Malachai, Raijin, Mammon, Dante, Diastre, Miwa, Rose and all transformed forms are unchanged.
 
 ## v1.45.0 — The fortress roof, and faces you can see
 

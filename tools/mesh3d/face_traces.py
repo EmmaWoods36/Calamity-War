@@ -145,3 +145,21 @@ T = {
   iris=(350,412,98), pupil=(345,405,30), col=((30,16,50),(88,54,130),(172,134,214)), browc=(46,30,52), nostril=(), nose=(), hi=None,
   mouth=((-205,876),(-100,884),(-40,886),(0,886),(40,886),(100,884),(205,876)), mw=(10,14,14,14,14,14,12), lower=(0,976,58,14)),
 }
+_k = lambda L: tuple((round(a * 2.1, 1), round(b * 2.1, 1)) for a, b in L)
+T['daisuke'] = dict(cx=432*2.1, ey=246*2.1, E=168*2.1, chin=600*2.1,   # Daisuke's select card (crop 280,620, 500 px -> 860): thick straight brows right on the lids, big whites, brown eyes
+  top=_k(((541,276),(556,240),(588,214),(636,200),(690,195),(717,196))), low=_k(((717,198),(706,248),(668,288),(620,306),(572,302),(542,280))),
+  lid=_k(((528,284),(546,238),(580,208),(634,192),(700,186),(734,178))), lidw=(6,24,34,34,28,5), under=_k(((722,205),(708,254),(668,296),(620,313),(565,306))), underw=(24,18,11,9,4),
+  fold=(), foldw=(), brow=_k(((478,250),(530,226),(590,190),(650,154),(735,124))), browh=(44,74,84,74,8),
+  iris=(600*2.1,246*2.1,43*2.1), pupil=(600*2.1,243*2.1,17*2.1), col=((34,20,14),(92,58,36),(150,104,68)), browc=(24,17,15), nostril=(), nose=(), hi=None,
+  mouth=_k(((368,503),(400,497),(420,498),(432,501),(446,498),(468,497),(502,505))), mw=(6,11,12,10,12,11,7), lower=(436*2.1,532*2.1,36,9),
+  lines=(_k(((468,190),(480,204),(487,220),(486,240))) + (7,),))
+
+T['machai'].pop('lower', None); T['machai'].update(lipc=((92, 48, 36), (134, 78, 58), (178, 116, 90)), lips=dict(up=((598, 1036), (690, 994), (745, 1008), (800, 994), (902, 1036)), dn=((902, 1042), (830, 1112), (745, 1130), (660, 1112), (598, 1042))))
+# Semuda, the look of her select card on the eyes of Aaron's close-up: everything above the lower lid pressed down (heavier lids, brow closer), a smaller, fuller mouth that lifts on one side
+SEM = dict(low=440., sq=.82, mw=.86, mh=1.12, my=874., rise=(-30., 6.))
+def _eye(L): return tuple((a, SEM['low'] + (b - SEM['low']) * SEM['sq'] if b < SEM['low'] else b) for a, b in L)
+def lip_fwd(a, b): d = (a - 955) / 250; return (955 + (a - 955) * SEM['mw'], SEM['my'] + (b - SEM['my']) * SEM['mh'] - (SEM['rise'][0 if a < 955 else 1]) * min(abs(d), 1.1) ** 2)
+q = dict(T['semuda'])
+for n in ('top', 'low', 'lid', 'under', 'fold', 'brow'): q[n] = _eye(q[n])
+q['iris'] = (q['iris'][0], _eye([(0, q['iris'][1])])[0][1], q['iris'][2] * .92); q['pupil'] = (q['pupil'][0], _eye([(0, q['pupil'][1])])[0][1], q['pupil'][2])
+q['mouth'] = tuple(lip_fwd(*z) for z in q['mouth']); q['lips'] = {k: tuple(lip_fwd(*z) for z in v) for k, v in q['lips'].items()}; T['semuda'] = q
