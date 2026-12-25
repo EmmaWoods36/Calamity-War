@@ -64,7 +64,7 @@
   const P = {
     news: () => page('What’s New', b => news().then(j => j.releases.forEach(r => { const t = h('h2', '', r.version), d = h('time', '', day(r.date)); d.dateTime = r.date; t.append(' ', d); b.append(t); [['new', 'New Features'], ['better', 'Improvements'], ['fixed', 'Fixes']].forEach(([k, n]) => { if (r[k] && r[k].length) { b.append(h('h3', '', n)); list(b, r[k]); } }); })).catch(() => sorry(b))),
     issues: () => page('Known Issues', b => news().then(j => { b.append(h('p', '', 'Things we already know about. No need to report these.')); list(b, j.known); if (feedbackOn) b.append(btn('Send Feedback', P.feedback, 'act')); }).catch(() => sorry(b))),
-    feedback: () => page('Send Feedback', feedback), privacy: () => page('Privacy', b => { fetch('data/privacy.html?v=' + VER()).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { const d = new DOMParser().parseFromString(t.replaceAll('{{CONTACT}}', C.contact || '[studio contact address, to be agreed]'), 'text/html'); if (statsOn) b.append(toggle()); b.append(...d.body.childNodes); }).catch(() => sorry(b)); })
+    feedback: () => page('Send Feedback', feedback), privacy: () => page('Privacy', b => { fetch('data/privacy.html?v=' + VER()).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { const d = new DOMParser().parseFromString(t.replaceAll('{{CONTACT}}', C.contact ? `<a href="mailto:${C.contact}?subject=Calamity%20War%20privacy">${C.contact}</a>` : '[studio contact address, to be agreed]'), 'text/html'); if (statsOn) b.append(toggle()); b.append(...d.body.childNodes); }).catch(() => sorry(b)); })
   };
   let draft = '', cat = 'Bug';
   function feedback(b) {

@@ -9,6 +9,26 @@
  ],
  "releases": [
   {
+   "version": "v1.47.10",
+   "date": "2026-12-25",
+   "new": [],
+   "better": [
+    "New faces for Nikki and Baburu, in fights and in sports."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.47.9",
+   "date": "2026-12-25",
+   "new": [],
+   "better": [
+    "Akira’s skin no longer shines, so he looks more intense."
+   ],
+   "fixed": [
+    "Menus are fully in Japanese and Spanish again."
+   ]
+  },
+  {
    "version": "v1.47.8",
    "date": "2026-12-25",
    "new": [],
