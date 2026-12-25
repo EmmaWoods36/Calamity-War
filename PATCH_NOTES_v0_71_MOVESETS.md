@@ -501,6 +501,10 @@ Date: 2026-12-08
 
 Date: 2026-12-08
 
+## v1.46.7 — New music on Shanti vs Semuda
+
+- The Shanti vs Semuda cutscene now plays Storm from the Calamity War soundtrack. The audio it came with is gone (Aaron).
+
 ## v1.46.6 — Stage Select on iPhone, and the menus in Japanese and Spanish
 
 - Battle Mode: a tap on Continue always counts on an iPhone, and the button says which player still has to pick (Amber).
