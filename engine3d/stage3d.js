@@ -597,15 +597,15 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     roof() {
       const W = 15.5, wallMat = brickMat.clone(); wallMat.map = brickMat.map.clone(); wallMat.map.repeat.set(12, .6); wallMat.map.needsUpdate = true; wallMat.color.set('#8e97a6'); wallMat.roughness = .55;
       const capMat = wallMat.clone(); capMat.map = brickMat.map.clone(); capMat.map.repeat.set(1, .5); capMat.map.needsUpdate = true; capMat.color.set('#a9b2c2'); capMat.roughness = .4;
-      const n = 13, pitch = W * 2 / n, tooth = new THREE.InstancedMesh(new THREE.BoxGeometry(pitch * .6, .62, .72), capMat, n * 4), lip = new THREE.InstancedMesh(new THREE.BoxGeometry(pitch * .68, .12, .86), capMat, n * 4), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(); let k = 0;
-      for (let s = 0; s < 4; s++) {
-        const g = new THREE.Group(); g.rotation.y = s * Math.PI / 2; q.setFromAxisAngle(Y, s * Math.PI / 2);
-        const wall = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + .6, 1.05, .6), wallMat); wall.position.set(0, .525, -W); wall.receiveShadow = true; g.add(wall);
-        const edge = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + .8, .1, .78), capMat); edge.position.set(0, 1.1, -W); g.add(edge); group.add(g);
-        for (let i = 0; i < n; i++, k++) { const x = -W + pitch * (i + .5); v.set(x, 1.44, -W).applyAxisAngle(Y, s * Math.PI / 2); tooth.setMatrixAt(k, m4.compose(v, q, one)); v.y = 1.8; lip.setMatrixAt(k, m4.compose(v, q, one)); }
+      const n = 13, pitch = W * 2 / n, toothG = new THREE.BoxGeometry(pitch * .6, .62, .72), lipG = new THREE.BoxGeometry(pitch * .68, .12, .86), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3();
+      for (let s = 0; s < 4; s++) {   // v1.46.5 each side is its own piece, so the one the camera is standing behind can step out of the way (Aaron: the tiles blocked the view)
+        const wm = wallMat.clone(), cm = capMat.clone(), tooth = new THREE.InstancedMesh(toothG, cm, n), lip = new THREE.InstancedMesh(lipG, cm, n), g = new THREE.Group(); g.rotation.y = s * Math.PI / 2; q.setFromAxisAngle(Y, s * Math.PI / 2);
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + .6, 1.05, .6), wm); wall.position.set(0, .525, -W); wall.receiveShadow = true; g.add(wall);
+        const edge = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + .8, .1, .78), cm); edge.position.set(0, 1.1, -W); g.add(edge); group.add(g);
+        for (let i = 0; i < n; i++) { const x = -W + pitch * (i + .5); v.set(x, 1.44, -W).applyAxisAngle(Y, s * Math.PI / 2); tooth.setMatrixAt(i, m4.compose(v, q, one)); v.y = 1.8; lip.setMatrixAt(i, m4.compose(v, q, one)); }
+        tooth.castShadow = lip.castShadow = true; group.add(tooth, lip); const out = new THREE.Vector3(0, 0, -1).applyAxisAngle(Y, s * Math.PI / 2); (state.sideWalls = state.sideWalls || []).push({ x: out.x, z: out.z, at: W, parts: [g, tooth, lip], mats: [wm, cm], fade: 1 });
         for (const [i, lit] of [[-1, s % 2 === 0], [1, false]]) { const p = new THREE.Vector3(i * W * .46, 0, -W + .55).applyAxisAngle(Y, s * Math.PI / 2); ironTorch(p.x, p.z, 2.5, L.torch, lit); }
       }
-      tooth.castShadow = lip.castShadow = true; group.add(tooth, lip);
       // rain: one box of streaks, drawn twice and scrolled down
       const N = opts.quality === 'low' ? 260 : 620, H = 13, rp = []; for (let i = 0; i < N; i++) { const x = (rng() - .5) * 34, z = (rng() - .5) * 34, y = rng() * H, l = .28 + rng() * .4; rp.push(x, y, z, x + l * .16, y + l, z); }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); const rm = new THREE.LineBasicMaterial({ color: '#a9c0e8', transparent: true, opacity: .3, depthWrite: false, fog: false }), rain = new THREE.Group();
@@ -860,6 +860,10 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   const _ab = new THREE.Vector3(), _ap = new THREE.Vector3(), _c = new THREE.Vector3();
   state.fadeOccluders = (cam, look, dt = 1 / 60) => {
     _ab.subVectors(look, cam); state.lookAng = Math.atan2(_ab.x, _ab.z); const len2 = _ab.lengthSq() || 1;
+    for (const w of state.sideWalls || []) {   // a battlement between the camera and the fighters clears away until the camera is back inside it
+      const want = cam.x * w.x + cam.z * w.z > w.at - 1.1 ? 0 : 1; if (want === w.fade) continue;
+      w.fade = want ? Math.min(1, w.fade + dt * 5) : Math.max(0, w.fade - dt * 9); w.parts.forEach(p => { p.visible = w.fade > .02; }); w.mats.forEach(m => { m.transparent = w.fade < 1; m.opacity = w.fade; m.depthWrite = w.fade > .95; });
+    }
     for (const o of state.occluders) {
       o.obj.getWorldPosition(_c); _c.y = Math.min(Math.max(_c.y, 0), 3);
       // v1.29.0 measured on the ground plan: from its foot, a tall post right in the line of sight counted as 2 m away and stayed

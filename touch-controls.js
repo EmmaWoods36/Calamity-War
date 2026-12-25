@@ -73,5 +73,10 @@
     if (want !== mode) { releaseAll(); if (root) { root.remove(); root = null; } mode = null; if (want) build(want); document.body.classList.toggle('cw-touch-on', !!want); }
   }
   setInterval(tick, 400);
+  // v1.46.5 iPhones can still zoom on two quick taps (or a pinch) in the middle of a match: not while the touch controls are up
+  let tapAt = 0, tapN = 0; const live = () => document.body.classList.contains('cw-touch-on');
+  document.addEventListener('touchend', e => { const now = performance.now(), quick = now - tapAt < 400; tapAt = now; tapN = quick ? tapN + 1 : 0; if (quick && live() && e.cancelable && !(e.target.closest && e.target.closest('button, a, input, select, textarea, label, [role=button]'))) e.preventDefault(); }, { passive: false });
+  ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (live()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('dblclick', e => { if (live()) e.preventDefault(); });
   window.CWTouch = { force: k => { build(k); }, mode: () => mode };
 })();
