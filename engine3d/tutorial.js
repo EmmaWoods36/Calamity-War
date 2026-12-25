@@ -35,6 +35,10 @@ export function createTutorial(ctx) {
     .cw-tut .bar{height:4px;margin-top:10px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
     .cw-tut .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7e43ff,#e8c25a);transition:width .15s}
     .cw-tut.ok{border-color:#6cf2a0}
+    @keyframes cwTutHere{50%{box-shadow:0 0 0 7px rgba(255,213,106,.35),0 0 26px 8px rgba(255,213,106,.75)}}
+    body[data-tut] .cw-touch.fight .cw-tbtn,body[data-tut] .cw-touch.fight .cw-stick{opacity:.38}
+    body[data-tut] .cw-touch.fight .cw-here{opacity:1!important;border-color:#ffd56a!important;animation:cwTutHere 1s ease-in-out infinite}
+@media (max-height:480px){.cw-tut{top:22%;padding:6px 14px 7px;min-width:0;width:min(330px,42vw);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;text-align:left}.cw-tut .k{display:none}.cw-tut h3{font-size:16px;margin:0}.cw-tut .b{font-size:12px}.cw-tut kbd{padding:1px 8px}.cw-tut p{grid-column:1/-1;font-size:12px;line-height:1.25;margin:2px 0 0}.cw-tut .bar{grid-column:1/-1;margin-top:5px}.cw-tut h3{grid-row:1;grid-column:1}.cw-tut .b{grid-row:1;grid-column:2}.cw-tut p{grid-row:2}.cw-tut .bar{grid-row:3}}
   </style><div class="k"></div><h3></h3><p></p><div class="b"></div><div class="bar"><i></i></div>`;
   root.appendChild(el);
   const $ = s => el.querySelector(s);
@@ -46,7 +50,7 @@ export function createTutorial(ctx) {
     const L = LESSONS[n];
     $('.k').textContent = L.final ? 'Mission 00 · Final lesson' : `Mission 00 · Lesson ${n + 1} of ${LESSONS.length - 1}`;
     $('h3').textContent = L.title; $('p').textContent = L.how;
-    hint();
+    hint(); point();
     $('.bar').style.display = L.final ? 'none' : '';
     if (brain) brain.mode = L.enemy || 'idle';
     if (L.final) setTimeout(() => { if (n === LESSONS.length - 1) el.style.opacity = '0'; }, 3500);
@@ -54,6 +58,14 @@ export function createTutorial(ctx) {
   // v1.44 on a phone the hint names the button on the screen, not a keyboard key
   const TOUCH = { move: 'STICK left / right', jump: 'STICK up', duck: 'STICK down', side: 'SIDE STEP ▲ / ▼', light: 'PUNCH', heavy: 'KICK', guard: 'GUARD', throw: 'THROW', charge: 'CHARGE (hold)', special: 'KANI' };
   function hint() { const L = LESSONS[n]; if (L.keys && document.body.classList.contains('cw-touch-on')) { $('.b').innerHTML = `<kbd>${TOUCH[L.id] || ''}</kbd>`; return; } $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
+  // v1.47.3 on a phone the control this lesson is about lights up and the rest step back, so nobody hunts for it
+  const HERE = { move: '.cw-stick', jump: '.cw-stick', duck: '.cw-stick', side: '.cw-steps .cw-tbtn', light: '.k-j', heavy: '.k-k', guard: '.k-space', throw: '.k-u', charge: '.k-o', special: '.k-l' };
+  function point() {
+    document.querySelectorAll('.cw-touch .cw-here').forEach(e => e.classList.remove('cw-here'));
+    const q = n >= 0 && HERE[LESSONS[n].id]; if (!q) { delete document.body.dataset.tut; return; }
+    document.body.dataset.tut = LESSONS[n].id; document.querySelectorAll('.cw-touch.fight ' + q).forEach(e => e.classList.add('cw-here'));
+  }
+  const seen = setInterval(() => { if (document.body.classList.contains('cw-touch-on') && document.body.dataset.tut && !document.querySelector('.cw-touch .cw-here')) { hint(); point(); } }, 300);   // the buttons arrive a moment after the first lesson does
   function progress() {
     const L = LESSONS[n];
     if (L.hold) return held / L.hold;
@@ -93,6 +105,6 @@ export function createTutorial(ctx) {
           (L.hits && (count >= L.hits || pressed >= L.hits * 3))) done();
     },
     refresh: hint,
-    dispose() { el.remove(); }
+    dispose() { clearInterval(seen); n = -1; point(); el.remove(); }
   };
 }

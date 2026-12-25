@@ -54,10 +54,10 @@ function roster(team, lead) {
   else if (at < 0) base[0] = { id: lead, n: base[0].n };
   return base;
 }
-import { setOutfit } from '../mesh3d.js';
+import { setOutfit, setTexCap, SMALL_DEVICE, closeGL } from '../mesh3d.js';
 export function start(root, opts = {}) {
   stop();
-  setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
+  setTexCap(SMALL_DEVICE ? 512 : 1024); setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
   const renderer = makeRenderer(root);
@@ -122,11 +122,11 @@ export function start(root, opts = {}) {
   return ctx;
 }
 export function stop() {
-  setOutfit(null);
+  setOutfit(null); setTexCap(1024);
   if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   if (ctx.audio) ctx.audio.stop(); ctx.forms.stop();
-  ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
+  closeGL(ctx.renderer, ctx.scene); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
 export function debugAdvance(n, keys = []) {

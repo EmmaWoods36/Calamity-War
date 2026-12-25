@@ -1,3 +1,15 @@
+# Calamity War v1.47.3 — Phones, Kuromaku and two of Aaron's scenes
+
+- **Story:** Aaron's Rai vs Shinichi and Nico vs Diastre videos play after their fights and are in Theater. Their own music was not from the
+  soundtrack, so "-3" and "Not a Drill" play instead until Aaron confirms. Kuromaku has her own pictures (eight expressions; three used so far).
+- **Miwa** is 5'4" (163 cm) and 21 for now.
+- **Touch tutorial:** the control each lesson is about lights up, and the card no longer covers the fighters on sideways phones.
+- **TRANSFORM** is a button of its own on phones while a form is ready.
+- **Memory:** a finished sport or dance now hands back its graphics memory, and raw model files are no longer kept after loading. Measured on
+  a simulated phone, every sport then a 3v3 with a transformation: textures 990 -> 305 MB, page memory 685 -> 409 MB.
+- **Offline copy:** story videos are optional (off by default on phones) and old model versions are left out. About 1.05 GB without videos.
+- **Dark stages:** fighters are drawn brighter there (LIGHTS `lift` in stage3d.js); the stages are unchanged.
+
 # Calamity War: Genten v1.38.0 — New name and main menu
 
 - The game is now **Calamity War: Genten** (原点, origin). The name sits under "Legacy Demands War", which the buttons used to hide.

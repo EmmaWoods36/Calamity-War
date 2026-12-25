@@ -33,6 +33,8 @@
     exclude: [/(^|\/)[._]/, /\.(md|txt|csv|py|sh|bat|psd|blend|zip|map)$/i, /^assets\/spliced_sprites\//, /^assets\/select_cards\/[^/]+_select\.png$/],
     // Only the classic 2D engine (Settings > "3D fight engine" off) uses these. Optional, large:
     classic2d: [/^assets\/sprites\//],
+    // The story videos and openings (about 310 MB). Optional: without them the story skips straight past each one.
+    videos: [/^assets\/opening\/.*\.mp4$/i],
     // ...except these, which the 3D game shows too:
     always: [/^assets\/sprites\/rai\/rai_idle\.png$/],
     // Screens where the downloader waits so it never competes with the game for the computer:
@@ -63,7 +65,9 @@
     if (m >= 1000) return (m / 1024).toFixed(2) + ' GB';
     return (m >= 100 ? Math.round(m) : m.toFixed(1)) + ' MB';
   };
-  const wanted = (path, classic2d) => {
+  const small = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // phones start without the videos
+  const wanted = (path, classic2d, videos = true) => {
+    if (!videos && CFG.videos.some(r => r.test(path))) return false;
     if (!CFG.include.some(r => r.test(path))) return false;
     if (CFG.exclude.some(r => r.test(path))) return false;
     if (CFG.always.some(r => r.test(path))) return true;
@@ -92,7 +96,7 @@
   }
 
   // ------------------------------------------------------------------ saved record
-  const newMeta = () => ({ enabled: false, complete: false, classic2d: false, updated: 0, checked: 0, commit: '', source: '', total: 0, files: {} });
+  const newMeta = () => ({ enabled: false, complete: false, classic2d: false, videos: !small, updated: 0, checked: 0, commit: '', source: '', total: 0, files: {} });
   async function readMeta() {
     try {
       if (!(await caches.has(CFG.meta))) return null;
@@ -125,6 +129,23 @@
   }
 
   // ------------------------------------------------------------------ file list
+  // v1.47.3 about 190 MB of models are earlier versions (hair before the rebuilt locs, staged repaints) that only load with ?locs=0 or
+  // ?models=v2. They stay on the site and out of the offline copy. The choice of model lives in glbEntry (engine3d/mesh3d.js).
+  async function dropOldModels(list) {
+    try {
+      if (localStorage.getItem('cw_locs') === '0' || localStorage.getItem('cw_models') === 'v2') return list;
+      const res = await fetch(ROOT + 'assets/models3d/index.json', { cache: 'no-cache' }); if (!res.ok) return list;
+      const live = new Set(), old = new Set();
+      for (const e of Object.values(await res.json())) {
+        if (!e || typeof e !== 'object') continue;
+        for (const [was, now] of [[e.glb, e.glbLocs], [e.sports, e.sportsLocs]]) { if (now) { live.add(now); old.add(was); } else live.add(was); }
+        if (e.glbV2) old.add(e.glbV2);
+        for (const k of ['forms', 'sportsForms']) for (const [f, was] of Object.entries(e[k] || {})) { const now = k === 'forms' && (e.formsLocs || {})[f]; if (now) { live.add(now); old.add(was); } else live.add(was); }
+      }
+      const skip = new Set([...old].filter(f => f && !live.has(f)).map(f => 'assets/models3d/' + f));
+      return { ...list, files: list.files.filter(f => !skip.has(f.path)) };
+    } catch (err) { return list; }
+  }
   async function fetchList() {
     // On GitHub Pages, ask GitHub for the repository's current file list: one request, always up to date.
     const host = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);
@@ -149,10 +170,12 @@
     return { source: 'bundled', commit: data.commit || '', files: data.files.map(f => ({ path: f[0], size: f[1], sha: f[2] })) };
   }
 
+  // copies saved before this choice existed have the videos, so they keep them
+  const withVideos = () => S.meta ? S.meta.videos !== false : !small;
   function plan() {
-    const classic = !!(S.meta && S.meta.classic2d);
+    const classic = !!(S.meta && S.meta.classic2d), videos = withVideos();
     const have = (S.meta && S.meta.files) || {};
-    const want = S.list.files.filter(f => wanted(f.path, classic));
+    const want = S.list.files.filter(f => wanted(f.path, classic, videos));
     S.totalBytes = want.reduce((n, f) => n + f.size, 0);
     S.totalFiles = want.length;
     S.need = want.filter(f => !have[f.path] || have[f.path][0] !== f.sha)
@@ -161,6 +184,7 @@
     S.doneBytes = S.totalBytes - needBytes;
     S.doneFiles = S.totalFiles - S.need.length;
     S.classicBytes = S.list.files.filter(f => wanted(f.path, true) && !wanted(f.path, false)).reduce((n, f) => n + f.size, 0);
+    S.videoBytes = S.list.files.filter(f => wanted(f.path, false) && !wanted(f.path, false, false)).reduce((n, f) => n + f.size, 0);
     return { want, needBytes };
   }
 
@@ -227,7 +251,7 @@
     S.running = true; S.quiet = quiet; S.userPaused = false; S.note = '';
     try {
       S.phase = S.meta && S.meta.complete ? 'ready' : 'listing'; render();
-      S.list = await fetchList();
+      S.list = await dropOldModels(await fetchList());
       if (!S.meta) S.meta = newMeta();
       if (S.list.source === 'bundled' && S.meta.source === 'github' && S.meta.complete && quiet) { S.phase = 'ready'; render(); return; }
       const { want, needBytes } = plan();
@@ -382,6 +406,7 @@
         <h3>2 · Save for offline</h3>
         <p data-k="saveText"></p>
         <label class="cw-off-check"><input type="checkbox" data-k="classic"><span data-k="classicText">Also save the classic 2D sprites</span></label>
+        <label class="cw-off-check"><input type="checkbox" data-k="videos"><span data-k="videosText">Also save the classic 2D sprites</span></label>
         <div class="cw-off-bar" data-k="bar"><i></i></div>
         <p class="cw-off-status" data-k="status" aria-live="polite"></p>
         <p class="cw-off-sub" data-k="note"></p>
@@ -396,7 +421,7 @@
 
     const k = name => veil.querySelector('[data-k="' + name + '"]');
     ui = { launch, veil, dot: launch.querySelector('.cw-off-dot'), installText: k('installText'), install: k('install'), saveText: k('saveText'),
-      classic: k('classic'), classicText: k('classicText'), bar: k('bar'), fill: k('bar').firstElementChild, status: k('status'), note: k('note'),
+      classic: k('classic'), classicText: k('classicText'), videos: k('videos'), videosText: k('videosText'), bar: k('bar'), fill: k('bar').firstElementChild, status: k('status'), note: k('note'),
       save: k('save'), pause: k('pause'), check: k('check'), remove: k('remove') };
 
     veil.addEventListener('click', e => { if (e.target === veil) close(); });
@@ -412,6 +437,12 @@
     ui.classic.addEventListener('change', async () => {
       if (!S.meta) S.meta = newMeta();
       S.meta.classic2d = ui.classic.checked;
+      if (S.meta.enabled) { await writeMeta(); run(); } else if (S.list) { plan(); render(); }
+    });
+
+    ui.videos.addEventListener('change', async () => {
+      if (!S.meta) S.meta = newMeta();
+      S.meta.videos = ui.videos.checked;
       if (S.meta.enabled) { await writeMeta(); run(); } else if (S.list) { plan(); render(); }
     });
 
@@ -441,7 +472,7 @@
     render();
     ui.veil.querySelector('.cw-off-x').focus();
     if (supported && !S.list && !S.running) {
-      fetchList().then(list => { S.list = list; plan(); render(); }).catch(() => {});
+      fetchList().then(dropOldModels).then(list => { S.list = list; plan(); render(); }).catch(() => {});
     }
   }
   function close() {
@@ -476,16 +507,18 @@
     ui.classicText.textContent = 'Also save the classic 2D sprites' + (S.classicBytes ? ' (+' + mb(S.classicBytes) + ')' : '') + '. Only needed if you turn the 3D fight engine off.';
     ui.classic.checked = !!(S.meta && S.meta.classic2d);
     ui.classic.disabled = S.running;
+    ui.videosText.textContent = 'Include the story videos' + (S.videoBytes ? ' (+' + mb(S.videoBytes) + ')' : '') + '. Without them, the story still plays offline and skips the video scenes.';
+    ui.videos.checked = withVideos(); ui.videos.disabled = S.running;
 
     if (!supported) {
       ui.saveText.textContent = 'This browser cannot keep a game for offline play here. Open the game in Chrome or Edge from its normal web address.';
       for (const el of [ui.save, ui.pause, ui.check, ui.remove, ui.bar]) el.hidden = true;
-      ui.classic.parentNode.hidden = true; ui.status.textContent = ''; ui.note.textContent = '';
+      ui.classic.parentNode.hidden = true; ui.videos.parentNode.hidden = true; ui.status.textContent = ''; ui.note.textContent = '';
       return;
     }
 
     const size = S.totalBytes ? ' (about ' + mb(S.totalBytes) + ')' : '';
-    ui.saveText.textContent = 'Saves the whole game in this browser' + size + '. After that it starts and plays with no internet. Online matches still need a connection.';
+    ui.saveText.textContent = 'Saves the game in this browser' + size + '. After that it starts and plays with no internet. Online matches still need a connection.';
     const pct = S.totalBytes ? Math.min(100, 100 * S.doneBytes / S.totalBytes) : 0;
     ui.fill.style.width = (phase === 'ready' ? 100 : pct) + '%';
     ui.bar.hidden = phase === 'none';

@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { pixelRatioFor, applyShadows, sportsTier, kitQualityFor } from '../perf.js';
 import { setKitQuality } from '../stagekit.js';
-import { meshIndexReady } from '../mesh3d.js';
+import { meshIndexReady, closeGL } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
 import { PropSet } from '../props3d.js';
@@ -123,7 +123,7 @@ export function stop() {
   if (ctx.audio) { ctx.audio.pause(); ctx.audio.src = ''; }
   if (ctx.props) ctx.props.dispose();
   if (ctx.stage && ctx.stage.dispose) ctx.stage.dispose();
-  ctx.renderer.dispose(); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root');
+  closeGL(ctx.renderer, ctx.scene); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root');
   ctx = null;
 }
 export const debug = () => ctx;

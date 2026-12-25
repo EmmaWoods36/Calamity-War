@@ -9,7 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { buildDetail } from './stagedetail.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { trimModels, SMALL_DEVICE, meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
+import { setFighterLift, trimModels, SMALL_DEVICE, meshIndexReady, hasMesh, loadMesh, attachMesh, glbEntry, loadGLB, attachGLB, updateGLB, devGLB, FIGHTER_LOOK, setGLBForm, hideRigBody, glbNow, glbIdFor, followWeapons, setGLBHue, GLB_HUE_NAMES } from './mesh3d.js';
 import { SPIKES_FOR, SpikeRig } from './spikes.js';
 import { TfCine } from './tfcine.js';
 import { boardFor } from './tfboards.js';
@@ -551,6 +551,7 @@ function start(cfg) {
 // Costume colors: requested slots, then mirror matches (same fighter on both sides) get a different slot automatically.
 // reflections: wet floors, metal and fighters pick up the stage painting
 function stageEnv(scene, st) {
+  setFighterLift(st.lift);
   if (st.rim) FIGHTER_LOOK.rim.copy(st.rim.isLight ? st.rim.color : st.rim).multiplyScalar(.7);   // 3D fighters take the stage's rim colour
   if (ctx && ctx.fx) ctx.fx.wetFloor = !!st.wet;
   setTimeout(() => { if (ctx && ctx.scene === scene && ctx.destruction && (ctx.stage === st || !ctx.destruction.stage)) ctx.destruction.attach(st); }, 0);
@@ -758,7 +759,7 @@ function disposeScene(scene) {
 
 function stop() {
   running = false;
-  if (!ctx) return;
+  if (!ctx) return; setFighterLift(null);
   cancelAnimationFrame(ctx.raf); if (ctx.tfc) { ctx.tfc.end(); ctx.tfc = null; ctx.tfScene = null; ctx.root.classList.remove('cw3d-tfon'); }
   window.removeEventListener('keydown', onKeyDown); window.removeEventListener('keyup', onKeyUp);
   window.removeEventListener('keydown', onCtrlKey); document.removeEventListener('cwFightKeys', onKeysChanged); FK.closePanel(); window.removeEventListener('resize', onResize); if (ctx && ctx.pmKey) window.removeEventListener('keydown', ctx.pmKey);
@@ -2888,6 +2889,9 @@ function debugStep(n, p1 = {}, renderEach = true) {
 
 // Stage textures are cached so the versus countdown can warm the arena before the cut (no hitch on the first frame)
 THREE.Cache.enabled = true;
+// v1.47.3 that cache is for stage pictures. It also kept the whole downloaded file of every fighter and animation for the rest of the visit (5-14 MB
+// each, never used again: mesh3d and animlib keep their own parsed copies). Raw files pass through now.
+{ const add = THREE.Cache.add; THREE.Cache.add = function (key, file) { if (file instanceof ArrayBuffer) return; return add.call(this, key, file); }; }
 const _preloader = new THREE.TextureLoader();
 function preloadStage(url) { if (url) _preloader.load(url, () => {}, undefined, () => {}); }
 // ---------------------------------------------------------------------------

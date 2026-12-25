@@ -52,19 +52,19 @@ const BIOMES = {
 };
 const LIGHTS = {
   moon:        { key: '#d0d8ff', keyI: 1.9, hemiI: .85, rimA: '#7aa8ff', rimB: '#c8d8ff' },
-  ridgeMoon:   { key: '#ffdcb4', keyI: 1.45, hemiI: .6, rimA: '#6f9cff', rimB: '#b8ccff', torch: '#ffb45a', rimI: .55, floorTint: '#d2b08a' },   // card: warm-lit path under a blue moon
-  forestMoon:  { key: '#ffdcb4', keyI: 2.3, hemiI: .85, rimA: '#5f8cff', rimB: '#a8c0ff', rimI: .5, floorTint: '#f0c8a0' },   // card: warm-lit road, blue night canopy
+  ridgeMoon:   { lift: [1.3, .012], key: '#ffdcb4', keyI: 1.45, hemiI: .6, rimA: '#6f9cff', rimB: '#b8ccff', torch: '#ffb45a', rimI: .55, floorTint: '#d2b08a' },   // card: warm-lit path under a blue moon
+  forestMoon:  { lift: [1.35, .014], key: '#ffdcb4', keyI: 2.3, hemiI: .85, rimA: '#5f8cff', rimB: '#a8c0ff', rimI: .5, floorTint: '#f0c8a0' },   // card: warm-lit road, blue night canopy
   moonTeal:    { key: '#a8e4ff', keyI: 1.7, hemiI: .85, rimA: '#4affd8', rimB: '#9fc0ff' },
-  blood:       { key: '#ff8a70', keyI: 1.5, hemiI: .65, rimA: '#ff3a2a', rimB: '#ff7a5a' },
-  blueTorch:   { key: '#9ab8ff', keyI: 1.0, hemiI: .6, rimA: '#4a8aff', rimB: '#9ab8ff', torch: '#4a9aff' },
+  blood:       { lift: [1.35, .014], key: '#ff8a70', keyI: 1.5, hemiI: .65, rimA: '#ff3a2a', rimB: '#ff7a5a' },
+  blueTorch:   { lift: [1.3, .012], key: '#9ab8ff', keyI: 1.0, hemiI: .6, rimA: '#4a8aff', rimB: '#9ab8ff', torch: '#4a9aff' },
   day:         { key: '#fff1dc', keyI: 2.8, hemiI: 1.25, rimA: '#bcd8ff', rimB: '#ffd8a8' },
   sunset:      { key: '#ffb070', keyI: 2.6, hemiI: 1.0, rimA: '#ff8a4a', rimB: '#8a7aff' },
-  void:        { key: '#e0a0ff', keyI: 1.4, hemiI: .75, rimA: '#ff4ad8', rimB: '#9a4aff', torch: '#d04aff' },
-  torch:       { key: '#ffb070', keyI: 1.1, hemiI: .6, rimA: '#ff8a3a', rimB: '#8aa8ff', torch: '#ff8a3a' },
-  purpleTorch: { key: '#c8a0ff', keyI: .9, hemiI: .55, rimA: '#a050ff', rimB: '#d080ff', torch: '#a64dff' },
-  roofStorm:   { key: '#d3dbec', keyI: 2.15, hemiI: 1.0, rimA: '#a050ff', rimB: '#9fbbea', torch: '#a64dff', floorTint: '#8b8d92' },   // cold storm light, purple torches
-  lab:         { key: '#c8b0ff', keyI: 1.0, hemiI: .6, rimA: '#9a5aff', rimB: '#5ac8ff', torch: '#b06aff', flicker: true },
-  dusk:        { key: '#ffc090', keyI: 1.5, hemiI: .8, rimA: '#ff9a5a', rimB: '#8aa0ff', torch: '#ffb060' },
+  void:        { lift: [1.15, .01], key: '#e0a0ff', keyI: 1.4, hemiI: .75, rimA: '#ff4ad8', rimB: '#9a4aff', torch: '#d04aff' },
+  torch:       { lift: [1.35, .014], key: '#ffb070', keyI: 1.1, hemiI: .6, rimA: '#ff8a3a', rimB: '#8aa8ff', torch: '#ff8a3a' },
+  purpleTorch: { lift: [1.35, .014], key: '#c8a0ff', keyI: .9, hemiI: .55, rimA: '#a050ff', rimB: '#d080ff', torch: '#a64dff' },
+  roofStorm:   { lift: [1.15, .01], key: '#d3dbec', keyI: 2.15, hemiI: 1.0, rimA: '#a050ff', rimB: '#9fbbea', torch: '#a64dff', floorTint: '#8b8d92' },   // cold storm light, purple torches
+  lab:         { lift: [1.4, .016], key: '#c8b0ff', keyI: 1.0, hemiI: .6, rimA: '#9a5aff', rimB: '#5ac8ff', torch: '#b06aff', flicker: true },
+  dusk:        { lift: [1.35, .014], key: '#ffc090', keyI: 1.5, hemiI: .8, rimA: '#ff9a5a', rimB: '#8aa0ff', torch: '#ffb060' },
   arena:       { key: '#f4ecff', keyI: 2.5, hemiI: 1.05, rimA: '#9a4aff', rimB: '#ffd27a', torch: '#b46aff' },
   generic:     { key: '#fff0dc', keyI: 2.3, hemiI: 1.1, rimA: '#7aa8ff', rimB: '#ff7a5a' },
 };
@@ -306,6 +306,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   const rimA = new THREE.DirectionalLight(L.rimA, 1.6 * (L.rimI ?? 1)); rimA.position.set(-8, 10, -6); group.add(rimA);
   const rimB = new THREE.DirectionalLight(L.rimB, 1.0 * (L.rimI ?? 1)); rimB.position.set(8, 10, -8); group.add(rimB);
   state.key = key; state.hemi = hemi; state.rim = rimA;
+  state.lift = L.lift || null;
   // 2.5D fighter cards are unlit art: tint them toward the stage's key light so they sit in the scene
   state.spriteTint = new THREE.Color('#ffffff').lerp(new THREE.Color(L.key), .32).multiplyScalar(Math.min(1, Math.max(.78, .72 + .22 * L.hemiI + .04 * L.keyI)));
   let pointLights = 0; const MAX_POINTS = 4;

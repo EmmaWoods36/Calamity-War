@@ -13,7 +13,7 @@ import { AnimGraph, preloadFor } from '../animlib.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, flag, bench, bottle, bigBoard, drawBoard } from './venue.js';
 import { makeBallMesh, BALL_RADIUS } from './balls.js';
-import { setOutfit, setTexCap } from '../mesh3d.js';
+import { setOutfit, setTexCap, closeGL } from '../mesh3d.js';
 
 const DT = 1 / 60, G = 9.8, R = BALL_RADIUS.kickball * 1.5, B = 8.5, FENCE = 30, N = 6;
 const BASE = [[0, 0], [B, -B], [0, -2 * B], [-B, -B], [0, 0]].map(([x, z]) => new THREE.Vector3(x, 0, z)), LEG = B * Math.SQRT2;
@@ -91,7 +91,7 @@ export function start(root, opts = {}) {
 export function stop() {
   setOutfit(null); setTexCap(1024); if (!ctx) return; cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
-  if (ctx.audio) ctx.audio.stop(); ctx.forms.stop(); ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
+  if (ctx.audio) ctx.audio.stop(); ctx.forms.stop(); closeGL(ctx.renderer, ctx.scene); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root'); ctx = null;
 }
 export const debug = () => ctx;
 export function debugAdvance(n, keys = [], paint = true) {

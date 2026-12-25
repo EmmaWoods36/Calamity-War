@@ -474,6 +474,7 @@
 .cw-scene .sc-fig[data-side="L"][data-slot="0"] { left: 4vw; z-index: 3; }
 .cw-scene .sc-fig[data-side="R"][data-slot="0"] { right: 4vw; z-index: 3; }
 .cw-scene .sc-fig[data-slot="1"] { --h: 70vh; z-index: 2; }
+.cw-scene .sc-fig.lead { z-index: 4 !important; }
 .cw-scene .sc-fig[data-side="L"][data-slot="1"] { left: 24vw; }
 .cw-scene .sc-fig[data-side="R"][data-slot="1"] { right: 24vw; }
 .cw-scene.solo .sc-fig[data-slot="0"] { left: 50%; right: auto; margin-left: calc(min(var(--h) / 1.29, 46vw) / -2); }

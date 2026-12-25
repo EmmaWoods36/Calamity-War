@@ -1608,7 +1608,7 @@
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Akila: “We’re flying!”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', team2: ['shinichi', 'yuta'], title: 'Rai vs Shinichi Ten’no', chapter: 'MISSION 15', intro: 'Shinichi Ten’no strikes; Yuta attacks from the side with both swords. The Ten’no grudge is older than Rai understands.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'memory', flash: true, text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'memory', flash: true, film: 'rai_vs_shinichi', text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
     // v1.46 (Aaron: "Nico and Michelle vs 3 ambushes before Nico vs Diastre")
@@ -1616,7 +1616,7 @@
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', team1: ['nico', 'michelle'], team2: ['ambusher', 'ambusher', 'ambusher'], v: 25, title: 'Nico and Michelle vs the Ambushers', chapter: 'MISSION 17', intro: 'Fifteen against two. Clear the way: switch between Nico and Michelle and take them down.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico moves like lightning. Fourteen of them are down before they can react. Only Diastre Valedore is left.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', boss: { hp: 1.15, dmg: 1.05, aiUp: 1 }, title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
-    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', film: 'nico_vs_diastre', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
     // v1.33.4 (Aaron: "Rai fights Diego twice before he fights Diastre")
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Diego', mood: 'ominous', v: 24, text: 'In the red forest Rai runs into Diego: serious, broody, and in no mood to talk.' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego', chapter: 'MISSION 18', intro: 'Rai against Diego. Neither one is here to make friends.' },
@@ -1828,7 +1828,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.47.2';
+  const CW_BUILD = 'v1.47.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1837,6 +1837,7 @@
     if (name !== 'basketball' && state.basketball) { state.basketball.stop(); state.basketball = null; }
     if (name !== 'dance' && document.querySelector('.cwc')) import('./engine3d/dance/charter.js').then(m => m.closeCharter());
     if (name !== 'dance') dzPreviewStop(false);
+    const heavy = state.screen === 'basketball' || state.screen === 'dance';   // the 3D screen being left, if any
     if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
     clearReadyCountdown();
     if (name !== 'fight') hideMatchOverPopup();
@@ -1847,7 +1848,7 @@
     if (name !== 'fight') {
       stopFight();
       if (window.CW3D && window.CW3D.running) window.CW3D.stop();
-      if ((name === 'basketball' || name === 'dance') && window.CW3D && window.CW3D.freeModels && matchMedia('(pointer: coarse)').matches) window.CW3D.freeModels();   // v1.46.1 a phone can't hold the last fight and a sport
+      if ((name === 'basketball' || name === 'dance' || heavy) && window.CW3D && window.CW3D.freeModels && matchMedia('(pointer: coarse)').matches) window.CW3D.freeModels();   // v1.46.1 a phone can't hold the last fight and a sport
       document.getElementById('fightScreen')?.classList.remove('engine-3d');
       state.fight3d = null;
     }
@@ -2007,9 +2008,10 @@
     ['The 26th Presence', 'nico', 'I was wondering how some little kid could be on par with me.', 'skeptical'],
     ['Two Days Later', 'rai', 'Wait!!! Where are we even going?', 'surprised'],
     ['Top Floor Battle', 'dammo', 'I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?', 'speaking'],
+    ['Aries Kingdom', 'kuromaku', 'I know you can hear me. Please, stop this man before he kills us all.', 'crying'],
   ];
   // v1.46 characters who are in a narrated beat without a line of their own, and how they look there
-  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' } };
+  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' }, 'The Girl Who Doomed Us All': { kuromaku: 'smile' }, 'Aries Kingdom': { kuromaku: 'worried' } };
   function sceneFaceSrc(b, id) {
     const nf = b.kind !== 'say' && SCENE_NARR_FACES[b.title]; if (nf && nf[id]) return `./assets/cutouts/expressions/${id}_${nf[id]}.webp`;
     if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);
@@ -2027,13 +2029,16 @@
     };
     img.src = url;
   }
-  const sceneName = id => (characters[id] || {}).name || String(id).toUpperCase();
-  const sceneColor = id => (characters[id] || {}).color || '#d6ae68';
+  // people who talk in the story without being fighters (Kuromaku's art: Amber, Dec 25 2026)
+  const SCENE_ONLY = { kuromaku: { name: 'KUROMAKU', color: '#e0304a' } };
+  const sceneName = id => (characters[id] || SCENE_ONLY[id] || {}).name || String(id).toUpperCase();
+  const sceneColor = id => (characters[id] || SCENE_ONLY[id] || {}).color || '#d6ae68';
   // first names as they appear in the story text -> roster ids
   const SCENE_NAMES = (() => {
     const map = {};
     ['rai', 'shanti', 'nico', 'adrian', 'malachai', 'diego', 'mani', 'rikku', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke', 'michelle', 'miwa', 'vasta', 'diastre', 'nikki', 'baburu', 'machai', 'mahje', 'raijin', 'esther', 'roger', 'dammo', 'handler', 'rose', 'pierre', 'goro', 'mammon', 'semuda', 'dante', 'awar_aries', 'kekkushin']
       .forEach(id => { if (characters[id]) map[sceneName(id).split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase()] = id; });
+    Object.keys(SCENE_ONLY).forEach(id => { map[id] = id; });
     map.tengansha = 'handler'; map.tenganisha = 'handler';
     return map;
   })();
@@ -2154,6 +2159,7 @@
       want.forEach(([id, side, slot, foe]) => {
         const f = figure(id, side, slot, foe);
         sceneLoadFace(f.firstElementChild, id, sceneFaceSrc(b, id));
+        f.classList.toggle('lead', b.kind !== 'say' && !!(SCENE_NARR_FACES[b.title] || {})[id]);   // the one this beat is about stands in front
         f.classList.toggle('talk', b.kind === 'say' ? b.speaker === id : b.kind !== 'say');
         f.classList.toggle('dim', b.kind === 'say' && b.speaker !== id);
       });

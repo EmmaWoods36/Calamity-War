@@ -65,12 +65,25 @@
     pause.addEventListener('click', () => { key('keydown', 'Escape'); key('keyup', 'Escape'); }); root.appendChild(pause);
     document.body.appendChild(root);
   }
+  // v1.47.3 phones: transforming was stick down + ULT at the same instant. When a form is ready it gets a button of its own.
+  let tf = null;
+  function xform() {
+    const say = mode === 'fight' && document.querySelector('.cw3d-xform.ready'); if (!say) { if (tf) { tf.remove(); tf = null; } return; }
+    if (!tf || !tf.isConnected) {
+      tf = document.createElement('button'); tf.type = 'button'; tf.className = 'cw-txform'; tf.innerHTML = '<b>TRANSFORM</b><small></small>';
+      const press = e => { e.preventDefault(); tf.classList.add('on'); ['a', 'd', 'w'].forEach(up); down('s'); down('i'); setTimeout(() => { up('i'); up('s'); if (tf) tf.classList.remove('on'); }, 220); };
+      tf.addEventListener('pointerdown', press); root.appendChild(tf);
+    }
+    const name = (say.querySelector('span') || {}).textContent || '', el = tf.querySelector('small'); if (el.textContent !== name) el.textContent = name;
+    tf.style.setProperty('--xc', say.style.getPropertyValue('--xc') || '#c08aff');
+  }
   function tick() {
     const active = document.querySelector('.screen.active'), id = active && active.id;
     const sportLive = id === 'basketballScreen' && document.querySelector('#basketballSetup.hidden') && !document.querySelector('.cwb-results:not(.hidden), .cwb-pause:not(.hidden)');
     const fightLive = id === 'fightScreen' && window.CW3D && window.CW3D.running && !document.querySelector('#matchOverOverlay:not(.hidden)');
     const want = !coarse() ? null : fightLive ? 'fight' : sportLive ? 'sport' : null;
     if (want !== mode) { releaseAll(); if (root) { root.remove(); root = null; } mode = null; if (want) build(want); document.body.classList.toggle('cw-touch-on', !!want); }
+    xform();
   }
   setInterval(tick, 400);
   // v1.46.6 (Amber: "I tried to go to Stage Select from Battle Mode and I can't"): Safari drops the click of a tap when that same tap changes

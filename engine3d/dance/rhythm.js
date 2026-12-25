@@ -14,7 +14,7 @@
 // Keys: 1 player - arrow keys or WASD. 2 players - P1 WASD, P2 arrow keys. Both can be changed, with the scroll speed, in rhythmOptions.js. Game pads: pad 1 -> P1, pad 2 -> P2 (d-pad, left stick or face buttons). Touch: the
 // four pads under each lane. Esc pauses.
 import * as THREE from 'three';
-import { meshIndexReady } from '../mesh3d.js';
+import { meshIndexReady, closeGL } from '../mesh3d.js';
 import { AnimGraph, LIB, loadLibrary, loadSource, legIK } from '../animlib.js';
 import { buildStage } from '../stage3d.js';
 import { PropSet } from '../props3d.js';
@@ -157,7 +157,7 @@ export function stop() {
   try { ctx.ac && ctx.ac.close(); } catch (e) {}
   if (ctx.props) ctx.props.dispose();
   if (ctx.stage && ctx.stage.dispose) ctx.stage.dispose();
-  ctx.renderer.dispose(); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root', 'cwr-root');
+  closeGL(ctx.renderer, ctx.scene); ctx.root.innerHTML = ''; ctx.root.classList.remove('cwd-root', 'cwr-root');
   ctx = null;
 }
 export const debug = () => ctx;

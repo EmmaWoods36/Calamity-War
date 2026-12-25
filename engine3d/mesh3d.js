@@ -159,7 +159,8 @@ export function glbUrl(e) { return e.dev ? new URL('../' + e.glb.replace(/^\.?\/
 // v1.46.1 (Amber: online battle "kept freezing and the browser kept restarting"): a phone browser closes a page that holds too much
 // memory. Every fighter ever loaded used to stay (about 100 MB each). Phones now keep textures at 1024 and only the current match.
 export const SMALL_DEVICE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-let TEXCAP = 1024; export function setTexCap(n) { TEXCAP = n; }   // v1.47 a 5v5 has ten bodies on court: smaller pictures on each
+let TEXCAP = 1024; const keyOf = (id, e) => 'glb:' + id + ':' + e.glb + (TEXCAP === 1024 ? '' : '@' + TEXCAP);   // a small-picture copy made for a 5v5 is never reused in a fight
+export function setTexCap(n) { TEXCAP = n; }   // v1.47 a 5v5 has ten bodies on court: smaller pictures on each
 const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
 async function shrinkTextures(root, cap) {
   const done = new Map(), use = [];
@@ -175,6 +176,18 @@ async function shrinkTextures(root, cap) {
   for (const c of bmp.keys()) c.width = c.height = 0;
   for (const im of done.keys()) if (im.close) try { im.close(); } catch (e) {}
 }
+// v1.47.3 the end of a sports match or dance: hand back everything it had on the graphics chip. renderer.dispose() alone kept it all, so on a
+// phone basketball, then kickball, then soccer, then a fight added up to nearly 1 GB. Cached fighters are simply uploaded again when next drawn.
+export function closeGL(renderer, scene) {
+  const all = new Set();
+  if (scene) {
+    scene.traverse(o => { if (o.geometry) all.add(o.geometry); if (o.skeleton && o.skeleton.boneTexture) all.add(o.skeleton.boneTexture); if (o.isLight && o.shadow && o.shadow.map) all.add(o.shadow.map);
+      for (const m of [].concat(o.material || [])) { all.add(m); for (const k in m) if (m[k] && m[k].isTexture) all.add(m[k]); } });
+    for (const t of [scene.background, scene.environment]) if (t && t.isTexture) all.add(t);
+  }
+  for (const x of all) try { x.dispose(); } catch (e) {}
+  if (renderer) { renderer.domElement.remove(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
+}
 // drop fighters nobody is using: everything whose id is not in `keep`, beyond the `extra` most recent ones
 export function trimModels(keep, extra = SMALL_DEVICE ? 0 : 10) {
   const old = [...ready.keys()].filter(k => !keep.has(k.split(':')[1])), drop = old.slice(0, Math.max(0, old.length - extra));
@@ -185,7 +198,7 @@ export function trimModels(keep, extra = SMALL_DEVICE ? 0 : 10) {
   return drop.length;
 }
 export function loadGLB(id, e = glbEntry(id), prio = 1) {
-  const key = 'glb:' + id + ':' + e.glb;
+  const key = keyOf(id, e);
   if (cache.has(key)) { const w = waiting.get(key); if (w && prio > w.prio) w.prio = prio; return cache.get(key); }
   const url = glbUrl(e);
   const p = new Promise((res, rej) => {
@@ -249,7 +262,7 @@ function mergeSkinnedParts(root) {
   }
 }
 // already downloaded and parsed? (sync)
-export function glbNow(id, e = glbEntry(id)) { return e ? ready.get('glb:' + id + ':' + e.glb) || null : null; }
+export function glbNow(id, e = glbEntry(id)) { return e ? ready.get(keyOf(id, e)) || null : null; }
 // which index entry a fighter id uses (the training dummy follows the Dummy setting)
 export function glbIdFor(id, dummyType) { if (id === 'kekkushin') return 'training_dummy_kekkushin'; return id === 'dummy' ? 'training_dummy_' + (dummyType === 'shadow' || !dummyType ? 'kekkushin' : dummyType) : id; }
 
@@ -285,7 +298,11 @@ function aim(b, child, d) {
 // v0.95 fighter look for rigged models: the painted 2.5D art had its own rim light and fill; real 3D materials under a
 // moonlit stage go nearly black. This adds the same treatment: a soft fill from the model's own colours (so dark
 // outfits keep their detail) and a fresnel rim in the stage's rim colour (FIGHTER_LOOK.rim, set per stage).
-export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 }, formK: { value: 1 }, detail: 1 };   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
+export const FIGHTER_LOOK = { rim: new THREE.Color('#9fc0ff'), rimK: { value: .38 }, fillK: { value: .25 }, formK: { value: 1 }, lift: { value: new THREE.Vector2(1, 0) }, detail: 1 };
+// v1.47.3 (playtest: dark outfits melted into the darkest stages): lift = how much brighter fighters are drawn there [gain, a little light on black cloth].
+// Only the fighters: the stage keeps its mood. Set per stage in LIGHTS (stage3d.js), and back to none when the fight ends.
+export function setFighterLift(l) { FIGHTER_LOOK.lift.value.set(l ? l[0] : 1, l ? l[1] : 0); }
+   // v1.03: rim cut from .9 (read as a blue outline), fill up a touch
 const DARK_GLSL = `
 uniform float cwDk, cwDkH, cwDkZ; uniform vec3 cwDkC, cwDkO, cwDkS; varying vec3 cwP; varying vec3 cwQ;
 float cwH3(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -342,11 +359,11 @@ function fighterMaterial(src) {
       // head or horns from the front or the side
       if (pull) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float _cwpull;').replace('#include <project_vertex>', `#include <project_vertex>
   { vec4 cwNear = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${pull.toFixed(2)} * _cwpull * smoothstep(.1, .5, normalize(transformedNormal).z), mvPosition.w); gl_Position.z = cwNear.z / cwNear.w * gl_Position.w; }`);
-      sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwFormK = FIGHTER_LOOK.formK; sh.uniforms.cwHue = hueU;
+      sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwFormK = FIGHTER_LOOK.formK; sh.uniforms.cwHue = hueU; sh.uniforms.cwLift = FIGHTER_LOOK.lift;
       sh.uniforms.cwDk = dk.a; sh.uniforms.cwDkH = dk.h; sh.uniforms.cwDkC = dk.c; sh.uniforms.cwDkO = dk.o; sh.uniforms.cwDkS = dk.s; sh.uniforms.cwDkZ = dk.z;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cwP; varying vec3 cwQ;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  cwP = position; cwQ = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL + DARK_GLSL)
+        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform vec2 cwLift; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL + DARK_GLSL)
         .replace('#include <map_fragment>', '#include <map_fragment>\n  if (cwHue > .001) diffuseColor.rgb = cwShift(diffuseColor.rgb);')
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
   metalnessFactor = smoothstep(.42, .75, metalnessFactor) * .8;
@@ -362,10 +379,10 @@ function fighterMaterial(src) {
     totalEmissiveRadiance *= cwFillK * mix(1., .4 + 2.6 * cwForm * cwForm * cwForm, cwFormK); }
   { float fd = dot(normalize(vViewPosition), normal), fr = pow(1. - clamp(fd, 0., 1.), 4.) * smoothstep(-.3, .02, fd);   // v1.30.4 a surface whose shading points away from us is not an edge: it used to glow flat and pale (Pierre's back)
     totalEmissiveRadiance += cwRim * fr * cwRimK; }`)
-        .replace('#include <opaque_fragment>', '  outgoingLight *= mix(1., .3, cwK);\n#include <opaque_fragment>');
+        .replace('#include <opaque_fragment>', '  outgoingLight = outgoingLight * cwLift.x + cwLift.y * (.25 + .75 * clamp(dot(normal, normalize(vec3(-.35, .8, .5))), 0., 1.)) * mix(cwRim, vec3(1.), .6);\n  outgoingLight *= mix(1., .3, cwK);\n#include <opaque_fragment>');
     };
     // The hair shader reads _cwpull. Never reuse a body program compiled without it.
-    m.customProgramCacheKey = () => pull ? 'cwFighter5:hairOverWings:' + pull : 'cwFighter5';
+    m.customProgramCacheKey = () => pull ? 'cwFighter6:hairOverWings:' + pull : 'cwFighter6';
     m.needsUpdate = true;
   }
   return m;

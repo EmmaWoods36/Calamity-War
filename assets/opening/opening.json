@@ -212,6 +212,26 @@
    "song": "Indestructible Evil"
   },
   {
+   "id": "rai_vs_shinichi",
+   "title": "Rai vs Shinichi",
+   "subtitle": "Mission 15 · ♪ -3",
+   "file": "rai_vs_shinichi.mp4",
+   "poster": "rai_vs_shinichi.jpg",
+   "duration": "0:29",
+   "note": "Aaron, Dec 25 2026. Its own music was not from the soundtrack, so his song plays instead until he confirms",
+   "song": "-3"
+  },
+  {
+   "id": "nico_vs_diastre",
+   "title": "Nico vs Diastre",
+   "subtitle": "Mission 17 · ♪ Not a Drill",
+   "file": "nico_vs_diastre.mp4",
+   "poster": "nico_vs_diastre.jpg",
+   "duration": "0:40",
+   "note": "Aaron, Dec 25 2026. Its own music was not from the soundtrack, so his song plays instead until he confirms",
+   "song": "Not a Drill"
+  },
+  {
    "id": "dark_impulse_dream",
    "title": "The Voice in the Dream",
    "subtitle": "Rai · Dark Impulse · ♪ Misunderstood",

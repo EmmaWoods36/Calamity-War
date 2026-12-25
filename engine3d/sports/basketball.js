@@ -48,7 +48,7 @@ const fmt = (k, v = {}) => String(S[k] || STR_EN[k] || k).replace(/\{(\w+)\}/g, 
 // ------------------------------------------------------------------ module state
 let ctx = null;
 
-import { setOutfit, setTexCap } from '../mesh3d.js';
+import { setOutfit, setTexCap, closeGL } from '../mesh3d.js';
 export function start(root, opts = {}) {
   stop();
   setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
@@ -133,7 +133,7 @@ export function stop() {
   cancelAnimationFrame(ctx.raf);
   removeEventListener('keydown', ctx.onKeyDown, true); removeEventListener('keyup', ctx.onKeyUp, true); removeEventListener('resize', ctx.onResize);
   if (ctx.audio) ctx.audio.stop();
-  ctx.renderer.dispose(); ctx.renderer.domElement.remove(); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root');
+  closeGL(ctx.renderer, ctx.scene); ctx.hud.root.remove(); ctx.root.classList.remove('cwb-root');
   ctx = null;
 }
 export function setStrings(o) { S = Object.assign({}, STR_EN, o || {}); if (ctx) ctx.hud.refresh(); }
