@@ -507,9 +507,10 @@ Date: 2026-12-08
 - New story fight in Mission 17 (Aaron): Nico and Michelle against three ambushers, right before Nico vs Diastre. Older saves keep their place.
 - Dammo is harder (Aaron). Mission 10: health x2.1 (was 1.6), damage x1.5 (was 1.25), and he fights two difficulty levels up, attacking and blocking more. Mission 09: health x1.25, damage x1.15, one level up.
 - Faces (Amber's picks, Dec 24 2026): one face per character, worn by both the fighter and the Sports version, with six shape keys (blink, shout, smile, anger, pain, surprise). Fighter face kept: Rai, Mahje, Rikku, Daisuke, Baburu, Pierre, Machai, Michelle. Sports face kept: Shanti, Nikki, Esther, Adrian, Diego, Yuta, Akila, Shinichi. New faces also for Roger, Mani, Nox, Awar and Seccla. Sports skin and hair colours follow the fighter.
-- Daisuke: redone from his select card (thick straight brows, bigger brown eyes). Yuta smoothed. Machai: rounder jaw, real lips, and his own head and neck on the Sports body.
+- Daisuke: redone from his select card (thick straight brows, bigger brown eyes). Yuta smoothed. Machai: rounder jaw, real lips, and his own head on the Sports body.
 - Semuda: heavier lids, smoky shadow, blue eyes without the orange glare, full wine lips. The same in loose locs, ponytail and Sports.
-- New: Sports Michelle (her head on the team-kit body, tools/mesh3d/swap_head.py). Before, she played in her fighting clothes.
+- Same heads (Amber): the 18 characters with a Sports version now wear the fighter's actual head there: skull, jaw, ears, hair and hair joints are cut from the fighter model and set on the Sports body (tools/mesh3d/same_head.py). Before, only the painted face matched. Fighter heads were narrowed or widened to the picked Sports face for Shanti, Nikki, Adrian, Diego, Yuta, Akila and Shinichi.
+- New: Sports Michelle (her head on Shanti's team-kit body). Before, she played in her fighting clothes.
 - Nico, Akira, Tenganisha, Dammo, Goro, Malachai, Raijin, Mammon, Dante, Diastre, Miwa, Rose and all transformed forms are unchanged.
 
 ## v1.45.0 — The fortress roof, and faces you can see

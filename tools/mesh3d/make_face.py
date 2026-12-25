@@ -46,6 +46,7 @@ LOOK = {
 # whose face everyone wears on both bodies (Amber, Dec 24 2026, from the before/after sheets): the other version takes this one's face shape and drawing, and keeps its own hair
 DONOR = {'rai_locs': 'rai', 'rai_sports': 'rai', 'shanti': 'shanti_sports', 'shanti_locs': 'shanti_sports', 'shanti_sports_locs': 'shanti_sports', 'nikki': 'nikki_sports', 'mahje_locs': 'mahje', 'mahje_sports': 'mahje', 'esther': 'esther_sports',
  'adrian': 'adrian_sports', 'adrian_locs': 'adrian_sports', 'diego': 'diego_sports', 'yuta': 'yuta_sports', 'rikku_locs': 'rikku', 'rikku_sports': 'rikku', 'akila': 'akila_sports', 'daisuke_sports': 'daisuke', 'baburu_sports': 'baburu', 'semuda': 'semuda_ponytail', 'semuda_sports': 'semuda_ponytail', 'shinichi': 'shinichi_sports', 'machai_locs': 'machai', 'mani_locs': 'mani', 'michelle_locs': 'michelle'}
+EAR = {'shanti': 1.03, 'shanti_locs': 1.03, 'adrian': .88, 'adrian_locs': .88, 'nikki': .94, 'esther': 1., 'diego': 1.03, 'yuta': 1.07, 'akila': 1.07, 'shinichi': 1.}   # how much wider the picked head is at the ears (measured, qa/hw.py)
 BALD = {'rai', 'shanti', 'akila', 'rikku', 'adrian', 'mani', 'michelle'}   # no hair on the face itself: whatever sticks out there is old paint or brow
 NEW = {'rai', 'shanti', 'michelle', 'nikki', 'mani', 'mahje', 'esther', 'yuta', 'rikku', 'daisuke', 'baburu', 'akila', 'diego', 'pierre', 'adrian'}
 CANON_SKIN = {'semuda': (145, 94, 64), 'shinichi': (232, 186, 158)}   # Semuda_Story_Loose_Locs_Front.png, the canon version
@@ -73,6 +74,23 @@ bl = lambda im, s: cv2.GaussianBlur(im, (0, 0), max(s, .3))
 def run(job):
     ch, path, cx, ey, E, chin, opt = JOBS[job]; lk = LOOK[ch]; t = looks(TR[ch], lk); g = Glb(BK + path.split('/')[1] + '.glb'); g.head = g.head - g.up * g.H * opt.get('dn', 0); j = g.j; assert not j.get('extensionsRequired'), j.get('extensionsRequired'); W = 900; view = g.view(W); dn = None
     if job in DONOR: dn = np.load(f'/tmp/shape_{DONOR[job]}.npz'); E0 = E; E = float(np.clip((chin - ey) / float(dn['cv']), .96 * E, 1.08 * E)); kv = float(dn['cv']) / ((chin - ey) / E); print('face of', DONOR[job], 'eye distance', round(E0), '->', round(E))
+    if job in EAR:   # the whole head takes the picked head's proportions: jaw by its outline, ears and skull by their width. Hair moves along
+        def outline(G_, a, b, e, c_):
+            # half width of the skin itself, row by row, from the triangles (hair in front of the cheek no longer counts)
+            Ci, zi, _ = G_.draw(900); sk_ = np.median(np.concatenate([Ci[int(b + .75 * e):int(b + 1.0 * e), int(a + q * .62 * e - 6):int(a + q * .62 * e + 6)].reshape(-1, 3) for q in (1, -1)]), 0).astype(float); h_ = c_ - b; vw = G_.view(900); d0 = np.median([zi[int(b + .5 * h_), int(a + q * h_)] for q in (-.24, -.2, .2, .24)]); fr = np.linspace(.45, .97, 14); X = []
+            for mi_, pi_, P_, U_, T_, mt_ in G_.prims():
+                bt_ = mt_.get('pbrMetallicRoughness', {}).get('baseColorTexture')
+                if U_ is None or not bt_: continue
+                tx_ = G_.img(G_.j['textures'][bt_['index']]['source']); uv_ = U_[T_].mean(1) % 1; cc_ = tx_[(uv_[:, 1] * tx_.shape[0]).astype(int).clip(0, tx_.shape[0] - 1), (uv_[:, 0] * tx_.shape[1]).astype(int).clip(0, tx_.shape[1] - 1)].astype(float); lr = np.log((cc_ + 6) / (sk_ + 6)); V_ = np.einsum('kc,ncd->nkd', np.random.default_rng(2).dirichlet((.6, .6, .6), 14), vw(P_)[T_]); ok = (np.ptp(lr, axis=1) < .45) & (np.abs(lr.mean(1)) < .8) & (V_[..., 2].mean(1) > d0 - .75 * h_) & (np.abs(V_[..., 0].mean(1) - a) < .85 * h_); X.append(V_[ok].reshape(-1, 3))
+            X = np.vstack(X); o_ = []
+            for q in fr:
+                k_ = X[np.abs(X[:, 1] - b - q * h_) < .05 * h_]; l_, r_ = (np.percentile(np.abs(k_[k_[:, 0] < a, 0] - a), 96), np.percentile(k_[k_[:, 0] > a, 0] - a, 96)) if len(k_) > 12 and (k_[:, 0] < a).any() and (k_[:, 0] > a).any() else (np.nan, np.nan); o_.append((l_ + r_) / 2 / h_)
+            o_ = np.array(o_); print('outline', np.round(o_, 2))
+            return fr, np.array(o_)
+        v_ = JOBS[DONOR[job]]; g2 = Glb(BK + v_[1].split('/')[1] + '.glb'); g2.head = g2.head - g2.up * g2.H * v_[6].get('dn', 0); fr, o1 = outline(g, cx, ey, E0, chin); _, o2 = outline(g2, *v_[2:6]); q_ = o2 / np.maximum(o1, .05); ok_ = np.isfinite(q_) & (q_ > .7) & (q_ < 1.35); rj = np.full(14, float(EAR[job])) if ch in ('nikki', 'esther') or ok_.sum() < 5 else np.clip(np.polyval(np.polyfit(fr[ok_], q_[ok_], 1), fr), .87, 1.13); print('jaw', np.round(rj, 2), 'ears', EAR[job]); Hh = chin - ey; hj_ = [q for q, n_ in enumerate(g.jn) if re.search(r'head|SM_Hair|ScalpBind', n_, 2)]
+        for m_ in j['meshes']:
+            for p_ in m_['primitives']:
+                a_ = p_['attributes']; ac_ = j['accessors'][a_['POSITION']]; bv_ = j['bufferViews'][ac_['bufferView']]; st = bv_.get('byteStride', 0) or 12; arr = np.ndarray((ac_['count'], 3), np.float32, g.B, bv_.get('byteOffset', 0) + ac_.get('byteOffset', 0), (st, 4)); Jq, Wq = g.acc(a_['JOINTS_0']), g.acc(a_['WEIGHTS_0']).astype(float); hw_ = (Wq * np.isin(Jq, hj_)).sum(1) / np.maximum(Wq.sum(1), 1e-9); S_ = view(arr.astype(float)); f_ = (S_[:, 1] - ey) / Hh; ra_ = np.interp(f_, np.r_[-.6, .1, fr, 1.12], np.r_[EAR[job], EAR[job], rj, rj[-1]]); ra_ = 1 + (ra_ - 1) * np.clip((1.45 - f_) / .3, 0, 1) * hw_; ox = S_[:, 0] - cx; dx_ = np.sign(ox) * np.minimum(np.abs(ox), 1.1 * Hh) * (ra_ - 1); arr += ((dx_ / (900 / (g.H * .62)))[:, None] * g.rt).astype(np.float32); ac_['min'], ac_['max'] = arr.min(0).tolist(), arr.max(0).tolist()
     r = float(dn['r']) / kv if dn is not None else (opt.get('map', chin) - ey) / E / ((t['chin'] - t['ey']) / t['E'])
     # art -> units of the iris distance (u, v) -> head view. Eyes keep the drawing's exact shape; the lower face is stretched to this head's chin
     sm = lambda x: np.clip(x, 0, 1) ** 2 * (3 - 2 * np.clip(x, 0, 1)); vy = lambda v: np.asarray(v, float) * (1 + (r - 1) * sm((np.asarray(v, float) - .3) / .9)); un = lambda L: (np.array(L, float) - [t['cx'], t['ey']]) / t['E']; to = lambda q: np.stack([cx + q[..., 0] * E, ey + vy(q[..., 1]) * E], -1)
