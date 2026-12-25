@@ -507,7 +507,7 @@ Date: 2026-12-08
 - **Basketball** is 1v1, 2v2, 3v3, 4v4, 5v5 or anything between, like 2v4. L or Q (LB on a controller, PASS on a phone) passes where you aim, and switches defender without the ball.
 - Both have a new team picker: pick a card for every spot on both sides.
 - **Walking and running in every sport** (Amber): dribblers move on real walking and running legs, players turn and run instead of shuffling sideways at speed, steps match each body's height, and the legs keep the right pace on phones that draw fewer pictures a second.
-- Mahje's versus and HUD picture has her whole ponytail back (Amber).
+- Versus and HUD pictures: 17 characters had hair or clothes erased with the background (Mahje, Nikki, Shanti, Esther, Machai, Michelle, Awar, Dante, Goro, Mammon, Pierre, Miwa, Raijin, Semuda, Rikku and both Danpens). All re-cut from their card art (Amber).
 
 ## v1.46.5 — No more double-tap zoom on phones
 
