@@ -188,7 +188,7 @@
       <section class="sports-wrap">
         <div class="kicker">MINI GAMES</div>
         <h1>Calamity Sports</h1>
-        <p>Placeholder hub for character-based sports mini games. Basketball and Tennis are first; more can be added later as the project grows.</p>
+        <p>Basketball, tennis and soccer with the whole cast.</p>
         <div class="sports-grid">
           <button class="sports-card" data-action="sports-basketball" type="button">
             <span class="sports-icon">🏀</span>
@@ -236,7 +236,7 @@
         </div>
         <div class="roster-panel">
           <h1>CHARACTER ROSTER</h1>
-          <p class="sub">Reference screen for the available fighters.</p>
+          <p class="sub">Tap a fighter to read about them.</p>
           <div class="tabs">
             <span class="active">ALL</span><span>ARIES</span><span>REBELLION</span><span>BADGE TRIALS</span><span>HATHOR</span><span>SPECIAL</span>
           </div>
@@ -271,7 +271,7 @@
         <div class="cw-bm-row"><i class="ico p2">🎮</i><div class="lbl"><b>PLAYER 2 CONTROL</b><span>Who controls Player 2's team.</span></div>
           <div class="opts"><button type="button" data-bm="c2" data-v="player">PLAYER</button><button type="button" data-bm="c2" data-v="cpu">CPU</button><button type="button" data-bm="c2" data-v="online">ONLINE</button></div></div>
         <div class="cw-bm-row" data-needs="cpu"><i class="ico">☠</i><div class="lbl"><b>CPU DIFFICULTY</b><span>How hard the CPU fights.</span></div>
-          <div class="opts four"><button type="button" data-bm="diff" data-v="easy">EASY</button><button type="button" data-bm="diff" data-v="normal">NORMAL</button><button type="button" data-bm="diff" data-v="hard">HARD</button><button type="button" data-bm="diff" data-v="extreme">EXTREME</button></div></div>
+          <div class="opts four"><button type="button" data-bm="diff" data-v="easy">EASY</button><button type="button" data-bm="diff" data-v="normal">NORMAL</button><button type="button" data-bm="diff" data-v="hard">HARD</button><button type="button" data-bm="diff" data-v="extreme">EXTREME</button><button type="button" data-bm="diff" data-v="crazy" class="wide">CRAZY AHH MF</button></div></div>
         <div class="cw-bm-row"><i class="ico">🎲</i><div class="lbl"><b>RANDOMIZE MATCH</b><span>Randomly pick fighters for both teams.</span></div>
           <div class="opts"><button type="button" data-bm="rnd" data-v="off">OFF</button><button type="button" data-bm="rnd" data-v="on">ON</button></div></div>
         <p class="cw-bm-tip">◆ TIP: YOU CAN CHANGE YOUR TEAM AND CONTROL SETTINGS AT ANY TIME BEFORE THE MATCH BEGINS. ◆</p>
@@ -316,6 +316,7 @@
             <button data-difficulty="normal" class="active">Normal</button>
             <button data-difficulty="hard">Hard</button>
             <button data-difficulty="extreme">EXTREME</button>
+            <button data-difficulty="crazy">Crazy ahh mf</button>
           </div>
           <p id="cpuDifficultyText" class="difficulty-copy">Balanced CPU behavior for testing versus AI.</p>
         </div>
@@ -456,12 +457,11 @@
       <section class="gallery-hub-wrap">
         <div class="kicker">GALLERY</div>
         <h1>Gallery</h1>
-        <p>Placeholder hub for unlockables and reference screens. We can flesh these out later.</p>
+        <p>Fighters, stages and Aaron’s anime scenes.</p>
         <div class="gallery-hub-grid">
           <button type="button" class="cw-art" data-action="gallery-characters" style="--art:url(./assets/menu-tiles/characters.webp)"><strong>Characters</strong><span>Roster profiles, move notes, and character art.</span></button>
           <button type="button" class="cw-art" data-action="gallery-stages" style="--art:url(./assets/menu-tiles/stages.webp)"><strong>Stages</strong><span>Battle backgrounds and arena previews.</span></button>
           <button type="button" class="cw-art" data-action="gallery-cutscenes" style="--art:url(./assets/menu-tiles/cut-scenes.webp)"><strong>Theater</strong><span>The opening, past opening drafts, cinematics and story scenes.</span></button>
-          <button type="button" class="cw-art" data-action="gallery-extras" style="--art:url(./assets/menu-tiles/extras-and-credits.webp)"><strong>Extras</strong><span>Bonus art, concepts, credits, and unlockables.</span></button>
         </div>
         <div id="galleryPlaceholderMessage" class="gallery-placeholder-message">Choose a gallery section.</div>
       </section>
@@ -471,7 +471,7 @@
       <div class="shade stronger"></div>
       <button class="back-btn" data-action="gallery">← Gallery</button>
       <h1>Stage Gallery</h1>
-      <p>Backgrounds generated first so the demo has real fight-stage identity.</p>
+      <p>Every arena in the game.</p>
       <div class="stage-gallery" id="stageGallery"></div>
     </div>
 
@@ -578,6 +578,7 @@
             <button data-difficulty="normal" class="active">Normal</button>
             <button data-difficulty="hard">Hard</button>
             <button data-difficulty="extreme">EXTREME</button>
+            <button data-difficulty="crazy">Crazy ahh mf</button>
           </div>
           <p id="storyDifficultyText" class="difficulty-copy">Balanced story combat for first QA passes.</p>
         </div>

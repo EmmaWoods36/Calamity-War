@@ -766,7 +766,9 @@
       aiCooldownMin: 10,
       aiCooldownMax: 16,
       aiMovement: 1.18
-    }
+    },
+    // v1.46.1 (Amber): "there should be 1 level even harder than extreme called Crazy ahh mf"
+    crazy: { label: 'Crazy ahh mf', desc: 'It reads you, it never lets up, and it hits like a truck. Good luck.', enemyHp: 1.8, enemyDamage: 1.65, aiAggression: 1, aiGuard: 0.026, aiSpecial: 0.3, aiCooldownMin: 5, aiCooldownMax: 9, aiMovement: 1.25 }
   };
 
   const LANGUAGE_LABELS = {
@@ -781,18 +783,18 @@
       characters: 'Characters', stages: 'Stages', cutScenes: 'Theater', extras: 'Extras', back: 'Back', mainMenu: 'Main Menu', battleSetup: 'Battle Setup', battleStage: 'Battle Stage', continue: 'Continue', random: 'Random', randomStage: 'Random Stage',
       pressEnter: 'Press ENTER / Tap a menu option', pressStart: 'Press Start', updatedBattleFlow: 'Updated Battle Flow', battleFlowCopy: 'Main Menu → Battle Mode Setup → Character Select → Battle Stage → Ready Screen → Countdown → Fight.',
       miniGames: 'Mini Games', sportsCopy: 'Character-based sports side modes. Basketball and the Badge Trials tennis and soccer matches are playable prototypes.', basketball: 'Basketball', tennis: 'Tennis', basketballCopy: 'Playable preview: half court, you vs CPU, first to 7.', tennisCopy: 'Playable prototype: the Badge Trials match, Akila vs Goro.', sportsChoose: 'Pick a sport. Basketball, the Badge Trials tennis match and the Badge Trials soccer 3v3 are playable prototypes.',
-      saveCopy: 'Five save slots for Story Mode progress. Save from a story scene, then load from here later.', characterRoster: 'Character Roster', rosterSub: 'Reference screen for the available fighters.',
+      saveCopy: 'Five save slots for Story Mode progress. Save from a story scene, then load from here later.', characterRoster: 'Character Roster', rosterSub: 'Tap a fighter to read about them.',
       battleSetupTitle: 'Battle Setup', battleSetupCopy: 'Choose who is fighting, whether it is a single or team battle, and how many fighters each side brings before going to Character Select.', opponent: 'Opponent', playerVsPlayer: 'Player vs Player', playerVsCpu: 'Player vs CPU', cpuVsCpu: 'CPU vs CPU', battleFormat: 'Battle Format', cpuDifficulty: 'CPU Difficulty',
       p1Fighters: 'Player 1 Fighters', p2Fighters: 'Player 2 Fighters', cpuControl: 'CPU Control', cpuP1: 'CPU controls Player 1', cpuP2: 'CPU controls Player 2', continueCharacterSelect: 'Continue to Character Select', pickPlayer1: 'Pick Player 1', chooseFighters: 'Choose Fighters', randomP1: 'Random P1', randomP2: 'Random P2', randomBoth: 'Random Match Up', dummyLocked: 'Dummy Locked', randomTrainingTeam: 'Random Training Team', continueBattleStage: 'Continue to Battle Stage',
       battleStageSelect: 'SELECT BATTLE STAGE', stageSetupCopy: 'Choose the arena after choosing fighters, or hit Random Stage and let the game pick where the fight happens.', stageHelp: 'Rotate the stage wheel, tap a stage thumbnail, or let the AI randomize the arena.', selected: 'Selected', aiShuffling: 'AI shuffling',
       ready: 'Ready?', readySubcopy: 'Selected stage appears below READY? and the countdown launches the fight automatically.', player1: 'Player 1', player2: 'Player 2', player2Cpu: 'Player 2', trainingDummy: 'Training Dummy',
-      galleryCopy: 'Placeholder hub for unlockables and reference screens. We can flesh these out later.', galleryChoose: 'Choose a gallery section.', galleryCharactersCopy: 'Roster profiles, move notes, and character art.', galleryStagesCopy: 'Battle backgrounds and arena previews.', galleryCutscenesCopy: 'The opening, past opening drafts, cinematics and story scenes.', galleryExtrasCopy: 'Bonus art, concepts, credits, and unlockables.', stageGallery: 'Stage Gallery', stageGalleryCopy: 'Backgrounds generated first so the demo has real fight-stage identity.',
+      galleryCopy: 'Fighters, stages and Aaron’s anime scenes.', galleryChoose: 'Choose a gallery section.', galleryCharactersCopy: 'Roster profiles, move notes, and character art.', galleryStagesCopy: 'Battle backgrounds and arena previews.', galleryCutscenesCopy: 'The opening, past opening drafts, cinematics and story scenes.', galleryExtrasCopy: 'Bonus art, concepts, credits, and unlockables.', stageGallery: 'Stage Gallery', stageGalleryCopy: 'Every arena in the game.',
       settingsTitle: 'Settings', showHitboxes: 'Show hitboxes', storyAssistHints: 'Story mode assist hints', muteMenuSounds: 'Mute menu sounds', announcerVoice: 'Announcer voice placeholder', gameVolume: 'Game Volume', roundTimeTitle: 'Battle / Tournament Round Time', roundTimeNote: 'Set the round timer like a digital clock. Minimum is 00:30. 10:00 is the max timed round; going over 10:00 becomes ∞.', minDown: '− Min', minUp: '+ Min', secDown: '− Sec', secUp: '+ Sec', healthBarsTitle: 'Battle Mode Health Bars', healthBarsNote: 'Default is 2 layers. Set P1 or P2/CPU from 1–5 for handicap-style matches.', language: 'Language', languageNote: 'Language changes the hardcoded game UI text for this demo. Story/dialogue localization can keep expanding as scenes are finalized.', handicap: 'Handicap', off: 'Off',
       storySetup: 'Story Setup', storySetupCopy: 'Choose the story difficulty, then start from the beginning or jump to a mission/chapter beat.', storyDifficulty: 'Story Difficulty', startFullStory: 'Start Full Story', missionSelect: 'Mission Select', missionSelectCopy: 'Jump to Forest Ambush, Stone Wall Labyrinth, Diastre, Fire and Steel, or the current endpoint.',
       storyModeDefeat: 'Story Mode Defeat', gameOver: 'Game Over', retryBattle: 'Retry Battle', loadCheckpoint: 'Load Checkpoint', gameOverHelp: 'Press Enter to retry, or Escape to return to the main menu.',
       matchOver: 'Match Over', chooseNext: 'Choose your next battle option.', drawNext: 'Draw match. Run it back or choose new fighters.', rematch: 'Rematch', characterSelect: 'Character Select',
       paused: 'Paused', fightPaused: 'Fight Paused', resume: 'Resume', moveList: 'Move List', quickSettings: 'Quick Settings', mode: 'Mode', difficulty: 'Difficulty', round: 'Round', stage: 'Stage', storyAssist: 'Story Assist', on: 'On', currentActive: 'Current active', pauseHome: 'Press P or Escape to resume. You can check settings, controls, and the move list without leaving the fight.',
-      easy: 'Easy', normal: 'Normal', hard: 'Hard', extreme: 'EXTREME', selectedDifficulty: 'Selected',
+      easy: 'Easy', normal: 'Normal', hard: 'Hard', crazyDesc: 'It reads you, it never lets up, and it hits like a truck. Good luck.', extreme: 'EXTREME', selectedDifficulty: 'Selected',
       easyDesc: 'CPU is slower and less aggressive. Story enemies have lower HP and damage.', normalDesc: 'Balanced story combat for first QA passes.', hardDesc: 'CPU reacts faster, blocks more, and hits harder. Story enemies are tougher.', extremeDesc: 'Aggressive CPU, heavy damage, higher HP. Built for stress testing and chaos.',
       roundWord: 'Round', fight: 'Fight!', ko: 'K.O.', youWin: 'You Win!', youLose: 'You Lose!', draw: 'Draw', time: 'Time!'
     },
@@ -806,13 +808,13 @@
       p1Fighters: 'Luchadores Jugador 1', p2Fighters: 'Luchadores Jugador 2 / CPU', cpuControl: 'Control de CPU', cpuP1: 'CPU controla Jugador 1', cpuP2: 'CPU controla Jugador 2', continueCharacterSelect: 'Continuar a Selección de Personaje', pickPlayer1: 'Elige Jugador 1', chooseFighters: 'Elige Luchadores', randomP1: 'Aleatorio J1', randomP2: 'Aleatorio J2', randomBoth: 'Encuentro Aleatorio', dummyLocked: 'Dummy bloqueado', randomTrainingTeam: 'Equipo de entrenamiento aleatorio', continueBattleStage: 'Continuar a Escenario',
       battleStageSelect: 'Selección de Escenario', stageSetupCopy: 'Elige la arena después de elegir luchadores, o usa Escenario Aleatorio para que el juego decida.', stageHelp: 'Gira la rueda de escenarios, toca una miniatura, o deja que la IA aleatorice la arena.', selected: 'Seleccionado', aiShuffling: 'IA mezclando',
       ready: '¿Listos?', readySubcopy: 'El escenario elegido aparece debajo de READY? y la cuenta regresiva inicia la pelea automáticamente.', player1: 'Jugador 1', player2: 'Jugador 2', player2Cpu: 'Jugador 2', trainingDummy: 'Muñeco de Práctica',
-      galleryCopy: 'Centro provisional para desbloqueables y pantallas de referencia. Podemos detallarlo después.', galleryChoose: 'Elige una sección de la galería.', galleryCharactersCopy: 'Perfiles, notas de movimientos y arte de personajes.', galleryStagesCopy: 'Fondos de batalla y vistas previas de arenas.', galleryCutscenesCopy: 'El opening, sus borradores anteriores, cinemáticas y escenas de la historia.', galleryExtrasCopy: 'Arte extra, conceptos, créditos y desbloqueables.', stageGallery: 'Galería de Escenarios', stageGalleryCopy: 'Los fondos se generaron primero para que el demo tenga identidad visual de arenas.',
+      galleryCopy: 'Luchadores, escenarios y las escenas de anime de Aaron.', galleryChoose: 'Elige una sección de la galería.', galleryCharactersCopy: 'Perfiles, notas de movimientos y arte de personajes.', galleryStagesCopy: 'Fondos de batalla y vistas previas de arenas.', galleryCutscenesCopy: 'El opening, sus borradores anteriores, cinemáticas y escenas de la historia.', galleryExtrasCopy: 'Arte extra, conceptos, créditos y desbloqueables.', stageGallery: 'Galería de Escenarios', stageGalleryCopy: 'Todas las arenas del juego.',
       settingsTitle: 'Ajustes', showHitboxes: 'Mostrar hitboxes', storyAssistHints: 'Ayudas del Modo Historia', muteMenuSounds: 'Silenciar sonidos del menú', announcerVoice: 'Voz provisional del anunciador', gameVolume: 'Volumen del Juego', roundTimeTitle: 'Tiempo de Ronda Batalla / Torneo', roundTimeNote: 'Configura el temporizador como reloj digital. Mínimo 00:30. 10:00 es el máximo; pasar de 10:00 se vuelve ∞.', minDown: '− Min', minUp: '+ Min', secDown: '− Seg', secUp: '+ Seg', healthBarsTitle: 'Barras de Salud del Modo Batalla', healthBarsNote: 'El valor predeterminado es 2 capas. Ajusta J1 o J2/CPU de 1–5 como handicap.', language: 'Idioma', languageNote: 'El idioma cambia el texto de interfaz codificado para este demo. La historia puede traducirse más a medida que se finalice.', handicap: 'Handicap', off: 'Desactivado',
       storySetup: 'Configuración de Historia', storySetupCopy: 'Elige la dificultad de historia y empieza desde el principio o salta a una misión.', storyDifficulty: 'Dificultad de Historia', startFullStory: 'Comenzar Historia Completa', missionSelect: 'Selección de Misión', missionSelectCopy: 'Salta a Emboscada del Bosque, Laberinto de Piedra, Diastre, Fuego y Acero, o el punto actual.',
       storyModeDefeat: 'Derrota del Modo Historia', gameOver: 'Game Over', retryBattle: 'Reintentar Batalla', loadCheckpoint: 'Cargar Punto de Control', gameOverHelp: 'Presiona Enter para reintentar, o Escape para volver al menú principal.',
       matchOver: 'Fin del Combate', chooseNext: 'Elige tu próxima opción de batalla.', drawNext: 'Empate. Revancha o elige nuevos luchadores.', rematch: 'Revancha', characterSelect: 'Selección de Personaje',
       paused: 'Pausa', fightPaused: 'Pelea en Pausa', resume: 'Continuar', moveList: 'Lista de Movimientos', quickSettings: 'Ajustes Rápidos', mode: 'Modo', difficulty: 'Dificultad', round: 'Ronda', stage: 'Escenario', storyAssist: 'Ayuda de Historia', on: 'Activado', currentActive: 'Activo actual', pauseHome: 'Presiona P o Escape para continuar. Puedes revisar ajustes, controles y movimientos sin salir de la pelea.',
-      easy: 'Fácil', normal: 'Normal', hard: 'Difícil', extreme: 'EXTREMO', selectedDifficulty: 'Seleccionado',
+      easy: 'Fácil', normal: 'Normal', hard: 'Difícil', crazyDesc: 'Te lee, no para nunca y pega como un camión. Suerte.', extreme: 'EXTREMO', selectedDifficulty: 'Seleccionado',
       easyDesc: 'La CPU es más lenta y menos agresiva. Los enemigos de historia tienen menos HP y daño.', normalDesc: 'Combate equilibrado para las primeras pruebas QA.', hardDesc: 'La CPU reacciona más rápido, bloquea más y golpea más fuerte. Los enemigos de historia son más duros.', extremeDesc: 'CPU agresiva, daño alto y más HP. Hecho para pruebas de estrés y caos.',
       roundWord: 'Ronda', fight: '¡Pelea!', ko: 'K.O.', youWin: '¡Ganaste!', youLose: '¡Perdiste!', draw: 'Empate', time: '¡Tiempo!'
     },
@@ -826,13 +828,13 @@
       p1Fighters: 'プレイヤー1人数', p2Fighters: 'プレイヤー2人数', cpuControl: 'CPU操作', cpuP1: 'CPUがプレイヤー1を操作', cpuP2: 'CPUがプレイヤー2を操作', continueCharacterSelect: 'キャラクター選択へ', pickPlayer1: 'プレイヤー1を選択', chooseFighters: 'ファイター選択', randomP1: 'P1ランダム', randomP2: 'P2ランダム', randomBoth: 'ランダム対戦', dummyLocked: 'ダミー固定', randomTrainingTeam: 'トレーニングチームランダム', continueBattleStage: 'ステージ選択へ',
       battleStageSelect: 'バトルステージ選択', stageSetupCopy: 'ファイターを選んだ後にアリーナを選ぶか、ランダムで決定します。', stageHelp: 'ステージホイールを回す、サムネイルを押す、またはランダムにします。', selected: '選択中', aiShuffling: 'AIシャッフル中',
       ready: 'READY?', readySubcopy: '選択ステージがREADY?の下に表示され、カウントダウン後に自動で開始します。', player1: 'プレイヤー1', player2: 'プレイヤー2', player2Cpu: 'プレイヤー2', trainingDummy: 'トレーニングダミー',
-      galleryCopy: 'アンロック要素と参照画面の仮ハブ。後で fleshing out できます。', galleryChoose: 'ギャラリー項目を選択。', galleryCharactersCopy: 'プロフィール、技メモ、キャラクターアート。', galleryStagesCopy: 'バトル背景とアリーナプレビュー。', galleryCutscenesCopy: 'オープニング、過去のオープニング案、ムービー、ストーリーシーン。', galleryExtrasCopy: 'ボーナスアート、コンセプト、クレジット、アンロック要素。', stageGallery: 'ステージギャラリー', stageGalleryCopy: 'デモにステージ個性を出すため、背景を先に作成。',
+      galleryCopy: 'ファイター、ステージ、アーロンのアニメシーン。', galleryChoose: 'ギャラリー項目を選択。', galleryCharactersCopy: 'プロフィール、技メモ、キャラクターアート。', galleryStagesCopy: 'バトル背景とアリーナプレビュー。', galleryCutscenesCopy: 'オープニング、過去のオープニング案、ムービー、ストーリーシーン。', galleryExtrasCopy: 'ボーナスアート、コンセプト、クレジット、アンロック要素。', stageGallery: 'ステージギャラリー', stageGalleryCopy: 'ゲーム内の全ステージ。',
       settingsTitle: '設定', showHitboxes: 'ヒットボックス表示', storyAssistHints: 'ストーリー補助ヒント', muteMenuSounds: 'メニュー音をミュート', announcerVoice: '仮アナウンサー音声', gameVolume: 'ゲーム音量', roundTimeTitle: 'バトル / トーナメント ラウンド時間', roundTimeNote: 'デジタル時計のように設定。最小00:30。最大10:00で、それを超えると∞になります。', minDown: '− 分', minUp: '+ 分', secDown: '− 秒', secUp: '+ 秒', healthBarsTitle: 'バトルモード体力バー', healthBarsNote: '初期値は2レイヤー。P1またはP2/CPUを1〜5に設定してハンデとして使えます。', language: '言語', languageNote: 'このデモではハードコードされたUIテキストを切り替えます。ストーリー翻訳はシーン確定後に拡張できます。', handicap: 'ハンデ', off: 'オフ',
       storySetup: 'ストーリー設定', storySetupCopy: 'ストーリー難易度を選び、最初から始めるかミッションにジャンプします。', storyDifficulty: 'ストーリー難易度', startFullStory: 'ストーリー開始', missionSelect: 'ミッション選択', missionSelectCopy: '森の奇襲、石壁迷宮、ディアストレ、炎と鋼、現在地点へジャンプ。',
       storyModeDefeat: 'ストーリーモード敗北', gameOver: 'ゲームオーバー', retryBattle: 'バトル再挑戦', loadCheckpoint: 'チェックポイント読込', gameOverHelp: 'Enterで再挑戦、Escapeでメインメニューへ戻ります。',
       matchOver: '試合終了', chooseNext: '次のバトル操作を選択。', drawNext: '引き分け。再戦または新しいファイターを選択。', rematch: '再戦', characterSelect: 'キャラクター選択',
       paused: 'ポーズ', fightPaused: 'バトル一時停止', resume: '再開', moveList: '技リスト', quickSettings: 'クイック設定', mode: 'モード', difficulty: '難易度', round: 'ラウンド', stage: 'ステージ', storyAssist: 'ストーリー補助', on: 'オン', currentActive: '現在の操作キャラ', pauseHome: 'PまたはEscapeで再開。バトルを離れずに設定、操作、技リストを確認できます。',
-      easy: 'イージー', normal: 'ノーマル', hard: 'ハード', extreme: 'EXTREME', selectedDifficulty: '選択中',
+      easy: 'イージー', normal: 'ノーマル', hard: 'ハード', crazyDesc: '動きを読まれ、休む暇もなく、一撃が重い。健闘を祈る。', extreme: 'EXTREME', selectedDifficulty: '選択中',
       easyDesc: 'CPUは遅く、攻撃性も低め。ストーリー敵のHPとダメージも低下。', normalDesc: '初回QA向けのバランス型ストーリー戦闘。', hardDesc: 'CPUの反応、ガード、火力が上昇。ストーリー敵も強化。', extremeDesc: '高攻撃性、高ダメージ、高HP。ストレステストと混沌用。',
       roundWord: 'ラウンド', fight: 'ファイト！', ko: 'K.O.', youWin: '勝利！', youLose: '敗北！', draw: '引き分け', time: 'タイム！'
     }
@@ -1183,12 +1185,12 @@
 
 
   function difficultyLabel(key) {
-    const labels = { easy: t('easy'), normal: t('normal'), hard: t('hard'), extreme: t('extreme') };
+    const labels = { easy: t('easy'), normal: t('normal'), hard: t('hard'), extreme: t('extreme'), crazy: 'Crazy ahh mf' };
     return labels[key] || labels.normal;
   }
 
   function difficultyDesc(key) {
-    const descs = { easy: t('easyDesc'), normal: t('normalDesc'), hard: t('hardDesc'), extreme: t('extremeDesc') };
+    const descs = { easy: t('easyDesc'), normal: t('normalDesc'), hard: t('hardDesc'), extreme: t('extremeDesc'), crazy: t('crazyDesc') };
     return descs[key] || descs.normal;
   }
 
@@ -1249,7 +1251,7 @@
     const sync = () => {
       if (typeSelect) state.settings.trainingDummyType = trainingDummyType(typeSelect.value);
       if (behaviorSelect) state.settings.trainingDummyBehavior = ['idle','block','attack'].includes(behaviorSelect.value) ? behaviorSelect.value : 'idle';
-      if (difficultySelect) state.settings.trainingDummyDifficulty = ['easy','normal','hard','extreme'].includes(difficultySelect.value) ? difficultySelect.value : 'normal';
+      if (difficultySelect) state.settings.trainingDummyDifficulty = ['easy','normal','hard','extreme','crazy'].includes(difficultySelect.value) ? difficultySelect.value : 'normal';
       if (difficultyRow) difficultyRow.classList.toggle('muted-row', state.settings.trainingDummyBehavior !== 'attack');
       if (difficultySelect) difficultySelect.disabled = state.settings.trainingDummyBehavior !== 'attack';
       applyTrainingDummySettingsLive();
@@ -3372,7 +3374,7 @@
     }
     const type = trainingDummyType();
     const behavior = ['idle','block','attack'].includes(state.settings.trainingDummyBehavior) ? state.settings.trainingDummyBehavior : 'idle';
-    const diff = ['easy','normal','hard','extreme'].includes(state.settings.trainingDummyDifficulty) ? state.settings.trainingDummyDifficulty : 'normal';
+    const diff = ['easy','normal','hard','extreme','crazy'].includes(state.settings.trainingDummyDifficulty) ? state.settings.trainingDummyDifficulty : 'normal';
     const button = (kind, value, label, active) => `<button type="button" data-training-${kind}="${value}" class="${active ? 'active' : ''}">${label}</button>`;
     panel.innerHTML = `
       <div class="training-dummy-config-header">
@@ -3402,6 +3404,7 @@
           ${button('difficulty','normal','Normal', diff === 'normal')}
           ${button('difficulty','hard','Hard', diff === 'hard')}
           ${button('difficulty','extreme','Extreme', diff === 'extreme')}
+          ${button('difficulty','crazy','Crazy ahh mf', diff === 'crazy')}
         </div>
       </div>
     `;
@@ -3423,7 +3426,7 @@
       btn.onclick = () => {
         if (state.settings.trainingDummyBehavior !== 'attack') return;
         const value = btn.dataset.trainingDifficulty;
-        state.settings.trainingDummyDifficulty = ['easy','normal','hard','extreme'].includes(value) ? value : 'normal';
+        state.settings.trainingDummyDifficulty = ['easy','normal','hard','extreme','crazy'].includes(value) ? value : 'normal';
         renderBattleCharacters();
       };
     });
@@ -5483,7 +5486,7 @@
       !!(o.isCpuCpu || (o.isPvPAI && o.pvpCpuSide === 'p1')),
       !!(o.isStory || o.isCpuCpu || o.isTournament || o.isTraining || (o.isPvPAI && o.pvpCpuSide !== 'p1'))
     ];
-    const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme' }[d] || 'normal');
+    const level = d => ({ easy: 'easy', normal: 'normal', hard: 'hard', extreme: 'extreme', crazy: 'crazy' }[d] || 'normal');
     const aiLevel = [level(o.activeDifficulty), level(o.isTraining ? (state.settings.trainingDummyDifficulty || 'normal') : o.activeDifficulty)];
     // v1.28.11 per-mission boss tuning (Aaron: the group fight against Dammo should be harder - that one specifically)
     // v1.28.13 Aaron: "any enemy that we have to double or triple team, make them more aggressive/difficult - don't make it
@@ -5493,7 +5496,7 @@
     // A trainer never goes easy: at least Hard-level reactions, and the Easy setting takes little off their health and damage
     const TRAINER = o.isStory && o.item && o.item.trainer ? { aiUp: 1, minLevel: 'hard', minMul: .95, ...o.item.trainer } : null;
     const boss = o.isStory && o.item && o.item.boss ? o.item.boss : TRAINER ? TRAINER : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
-    if (boss && boss.aiUp) { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, Math.max(ladder.indexOf(aiLevel[1]) + boss.aiUp, ladder.indexOf(boss.minLevel || 'easy')))]; }
+    if (boss && boss.aiUp && aiLevel[1] !== 'crazy') { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, Math.max(ladder.indexOf(aiLevel[1]) + boss.aiUp, ladder.indexOf(boss.minLevel || 'easy')))]; }
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;
     const handicap = side => {
@@ -5996,6 +5999,7 @@
               <option value="normal" ${state.settings.trainingDummyDifficulty === 'normal' ? 'selected' : ''}>Normal</option>
               <option value="hard" ${state.settings.trainingDummyDifficulty === 'hard' ? 'selected' : ''}>Hard</option>
               <option value="extreme" ${state.settings.trainingDummyDifficulty === 'extreme' ? 'selected' : ''}>Extreme</option>
+              <option value="crazy" ${state.settings.trainingDummyDifficulty === 'crazy' ? 'selected' : ''}>Crazy ahh mf</option>
             </select>
           </label>
           <p id="trainingDummySettingsStatus" class="training-dummy-status"></p>

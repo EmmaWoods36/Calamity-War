@@ -159,14 +159,18 @@ export function glbUrl(e) { return e.dev ? new URL('../' + e.glb.replace(/^\.?\/
 // memory. Every fighter ever loaded used to stay (about 100 MB each). Phones now keep textures at 1024 and only the current match.
 export const SMALL_DEVICE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const TEX = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'aoMap'];
-function shrinkTextures(root, cap) {
-  const done = new Map();
+async function shrinkTextures(root, cap) {
+  const done = new Map(), use = [];
   root.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of TEX) {
     const t = m[k], im = t && t.image; if (!im || !im.width || Math.max(im.width, im.height) <= cap) continue;
     let c = done.get(im);
     if (!c) { const s = cap / Math.max(im.width, im.height); c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) { continue; } done.set(im, c); }
-    t.image = c; t.source && (t.source.data = c); t.needsUpdate = true;
+    use.push([t, c]);
   } });
+  // iPhones also limit how much canvas a page may hold (past it, pictures turn black): hand over plain bitmaps and empty the canvases
+  const bmp = new Map(); if (typeof createImageBitmap === 'function') for (const c of done.values()) try { bmp.set(c, await createImageBitmap(c)); } catch (e) {}
+  for (const [t, c] of use) { const d = bmp.get(c) || c; t.image = d; t.source && (t.source.data = d); t.needsUpdate = true; }
+  for (const c of bmp.keys()) c.width = c.height = 0;
   for (const im of done.keys()) if (im.close) try { im.close(); } catch (e) {}
 }
 // drop fighters nobody is using: everything whose id is not in `keep`, beyond the `extra` most recent ones
@@ -189,7 +193,7 @@ export function loadGLB(id, e = glbEntry(id), prio = 1) {
     const tries = (n, wait) => once().catch(err => n <= 0 ? Promise.reject(err) : new Promise(r => setTimeout(r, wait)).then(() => { console.warn('[CW3D] retrying model', id, e.glb); return tries(n - 1, wait * 2.5); }));
     const w = { key, prio, res, rej, run: () => tries(2, 1500) };
     waiting.set(key, w); Q.wait.push(w); pump();
-  }).then(g => { mergeSkinnedParts(g.scene); if (SMALL_DEVICE) shrinkTextures(g.scene, 1024); ready.set(key, g); return g; }, err => {
+  }).then(async g => { mergeSkinnedParts(g.scene); if (SMALL_DEVICE) await shrinkTextures(g.scene, 1024); ready.set(key, g); return g; }, err => {
     cache.delete(key);   // so Retry really retries
     const why = String(err && (err.message || err.type || err));
     const er = new Error('[CW3D] model failed: ' + id + ' (' + e.glb + ') - ' + why);

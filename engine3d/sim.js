@@ -391,7 +391,7 @@ export class Sim {
       case 'boundary': return { label: gk.label, value: val(f.stillT / 90), text: '', color: gk.color };
       case 'ironhide': return { label: gk.label, value: val(1 - (f.M?.defense ?? 1)), text: `${Math.round((1 - (f.M?.defense ?? 1)) * 100)}%`, color: gk.color };
       case 'veteran': return { label: gk.label, value: val(f.vet / .2), text: `+${Math.round(f.vet * 100)}%`, color: '#c8d6ff' };
-      case 'restoration': return { label: gk.label, value: f.refuseUsed ? 0 : 1, text: f.refuseUsed ? 'SPENT' : 'REFUSE DEFEAT', color: gk.color };
+      case 'restoration': return { label: gk.label, value: f.refuseUsed ? 0 : 1, text: f.refuseUsed ? 'SPENT' : 'READY', color: gk.color };
       default: return { label: gk.label, value: val(f.g / 100), text: f.g >= 100 ? 'MAX' : '', color: gk.color || '#ffffff' };
     }
   }

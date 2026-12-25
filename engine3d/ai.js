@@ -5,7 +5,8 @@ const LEVELS = {
   easy:    { react: 24, block: .18, combo: .3, think: 22, special: .1, aggr: .45 },
   normal:  { react: 14, block: .45, combo: .6, think: 14, special: .18, aggr: .6 },
   hard:    { react: 8, block: .72, combo: .85, think: 9, special: .25, aggr: .75 },
-  extreme: { react: 4, block: .9, combo: .97, think: 5, special: .3, aggr: .88 }
+  extreme: { react: 4, block: .9, combo: .97, think: 5, special: .3, aggr: .88 },
+  crazy:   { react: 2, block: .97, combo: 1, think: 3, special: .36, aggr: .98 }   // v1.46.1 "Crazy ahh mf"
 };
 
 const COMBOS = [

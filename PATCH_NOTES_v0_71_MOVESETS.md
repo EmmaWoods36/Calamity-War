@@ -509,6 +509,10 @@ Date: 2026-12-08
 - Nico: his fists close round the hilts, and his blades point forward when he runs, never back along his arms.
 - Shadow decoys look like the fighter who made them.
 - Character Roster: the cards no longer stack on top of each other on iPhone.
+- New top difficulty, Crazy ahh mf, for versus, story and training: x1.8 health, x1.65 damage, and the quickest, most aggressive CPU.
+- Nox and Pierre have brown skin like the rest of the Aries Kingdom: both 3D fighters, Pierre's Sports version, and Nox's portrait and card.
+- Fighters can't turn black on iPhone when the browser runs out of room for pictures: they take far less of it.
+- Phone screens: Settings has its tabs along the top and uses the full width, the Gallery and Stage Gallery are tidied up, and victory lines show above the buttons.
 
 ## v1.46.0 — Best of three in Story, a meaner Dammo, the ambush
 
