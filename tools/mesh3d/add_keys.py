@@ -22,6 +22,9 @@ J = {
  'akira': dict(t=14, L=None, R=(468, 540, 600, 634), m=(385, 470, 756, 6), chin=830), 'akira_sports': dict(t=14, L=None, R=(454, 528, 472, 520), m=(355, 466, 650, 4), chin=750),
  'tenganisha': dict(t=2, L=(302, 384, 558, 604), R=(496, 592, 558, 604), m=(375, 508, 745, 8), chin=845, flip=1),
  'rose': dict(t=18, L=(232, 366, 404, 514), R=(512, 652, 402, 514), m=(370, 510, 681, 4), chin=800), 'rose_sports': dict(t=14, L=(256, 387, 474, 560), R=(520, 649, 474, 560), m=(382, 528, 715, 0), chin=830),
+ 'adrian': dict(t=8, L=(288, 375, 648, 684), R=(487, 585, 648, 686), m=(358, 500, 818, 8), chin=930), 'adrian_sports': dict(t=10, L=(290, 372, 500, 530), R=(488, 578, 500, 536), m=(357, 498, 675, 6), chin=775),
+ 'roger': dict(t=8, L=(292, 388, 552, 584), R=(478, 582, 550, 584), m=(355, 508, 746, 4), chin=850), 'roger_sports': dict(t=10, L=(294, 388, 578, 608), R=(470, 575, 570, 606), m=(360, 510, 756, 8), chin=880),
+ 'rikku': dict(t=22, L=(203, 370, 428, 512), R=(508, 682, 428, 512), m=(374, 502, 682, 10), chin=795), 'rikku_sports': dict(t=22, L=(210, 360, 492, 580), R=(516, 665, 492, 580), m=(364, 512, 745, 10), chin=850),
  'miwa': dict(t=26, L=(262, 367, 512, 586), R=(496, 622, 512, 586), m=(380, 492, 724, 10), chin=818), 'miwa_sports': dict(t=18, L=(282, 368, 576, 628), R=(498, 592, 572, 630), m=(382, 486, 756, 2), chin=842) }
 
 def main(src, dst, job, dbg=None):
@@ -59,7 +62,7 @@ def main(src, dst, job, dbg=None):
             for s in (-1, 1): q = gs(x, y, mx + s * hw, my + sag, .13 * u, .11 * u); dy -= q * (.072 * u + sag * .85); dx += s * q * .045 * u; dy -= .022 * u * gs(x, y, mx + s * .36 * u, ey + .28 * u, .16 * u, .1 * u)
         near = zs(x, y); keep = np.clip(1 - (near - d - .30 * u) / (.25 * u), 0, 1) * np.clip(1 - (d - near - .045 * u) / (.03 * u), 0, 1); return dx * keep, dy * keep
     # ---- triangles of the body mesh that move
-    mi, pi, P, U, T, mat = max((p for i, p in enumerate(prims)), key=lambda p: ((tid[..., 0] == prims.index(p) if 0 else 0), len(p[2])))
+    mi, pi, P, U, T, mat = prims[np.bincount(tid[..., 0][face].astype(int)).argmax()]   # the piece the face itself is on
     pr = j['meshes'][mi]['primitives'][pi]; at = {n: g.acc(i) for n, i in pr['attributes'].items()}; S = V(P); D = {q: move(q, S[:, 0], S[:, 1], S[:, 2]) for q in KEY}; mv = np.max([np.hypot(*D[q]) for q in KEY], 0) > .12
     hj = [i for i, n in enumerate(g.jn) if __import__('re').search(r'head|neck|jaw|eye|hair', n, 2)]; hw_ = sum((at['WEIGHTS_0'][:, q].astype(float) * np.isin(at['JOINTS_0'][:, q], hj)) for q in range(4)); hw_ = hw_ / max(1e-9, at['WEIGHTS_0'].astype(float).sum(1).max()); mv &= hw_ > .5
     sel = mv[T].any(1); F = T[sel]; used, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3); A = {n: a[used].astype(np.float64) if n not in ('JOINTS_0', 'JOINTS_1') else a[used] for n, a in at.items()}; frozen = ~mv[used]

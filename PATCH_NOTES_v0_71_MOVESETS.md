@@ -1,3 +1,9 @@
+# Calamity War v1.47.6 — Diastre and Mammon in one piece, three original faces back
+
+- Diastre and Mammon: the see-through patches on their shoulders, arms and backs are closed. An earlier anti-stretch fix had cut skin away, and
+  the models never had any skin under the hair and cape; both are filled now (tools/mesh3d/fill_cuts.py, under_body.py).
+- Adrian, Roger and Rikku have their original faces back (Aaron), in fights and Sports, and can blink, shout, smile and wince.
+
 # Calamity War v1.47.5 — Expressions for the untouched faces
 
 - Goro, Raijin, Mammon, Dante, Malachai, Diastre, Nico, Tenganisha, Dammo, Rose, Miwa and Akira now blink, shout, smile, get angry, look
