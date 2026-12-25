@@ -218,7 +218,7 @@
    "file": "rai_vs_shinichi.mp4",
    "poster": "rai_vs_shinichi.jpg",
    "duration": "0:29",
-   "note": "Aaron, Dec 25 2026. Its own music was not from the soundtrack, so his song plays instead until he confirms",
+   "note": "Aaron, Dec 25 2026: original audio muted, a song from the soundtrack plays instead (his request)",
    "song": "-3"
   },
   {
@@ -228,8 +228,38 @@
    "file": "nico_vs_diastre.mp4",
    "poster": "nico_vs_diastre.jpg",
    "duration": "0:40",
-   "note": "Aaron, Dec 25 2026. Its own music was not from the soundtrack, so his song plays instead until he confirms",
+   "note": "Aaron, Dec 25 2026: original audio muted, a song from the soundtrack plays instead (his request)",
    "song": "Not a Drill"
+  },
+  {
+   "id": "rai_vs_diego",
+   "title": "Rai vs Diego",
+   "subtitle": "Mission 18 · ♪ Diamonds",
+   "file": "rai_vs_diego.mp4",
+   "poster": "rai_vs_diego.jpg",
+   "duration": "0:41",
+   "note": "Aaron, Dec 25 2026: original audio muted, a song from the soundtrack plays instead (his request)",
+   "song": "Diamonds"
+  },
+  {
+   "id": "rai_diego_vs_diastre_1",
+   "title": "Rai and Diego vs Diastre",
+   "subtitle": "Mission 18 · ♪ AmPm Inferno",
+   "file": "rai_diego_vs_diastre_1.mp4",
+   "poster": "rai_diego_vs_diastre_1.jpg",
+   "duration": "0:15",
+   "note": "Aaron, Dec 25 2026: original audio muted, a song from the soundtrack plays instead (his request)",
+   "song": "AmPm Inferno"
+  },
+  {
+   "id": "rai_diego_vs_diastre_2",
+   "title": "Dark Impulse and Dark Esplanade vs Diastre",
+   "subtitle": "Mission 19 · ♪ AmPm Inferno",
+   "file": "rai_diego_vs_diastre_2.mp4",
+   "poster": "rai_diego_vs_diastre_2.jpg",
+   "duration": "0:29",
+   "note": "Aaron, Dec 25 2026: original audio muted, a song from the soundtrack plays instead (his request)",
+   "song": "AmPm Inferno"
   },
   {
    "id": "dark_impulse_dream",

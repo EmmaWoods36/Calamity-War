@@ -1,3 +1,8 @@
+# Calamity War v1.47.4 — Three more of Aaron's scenes
+
+- Rai vs Diego plays after their second fight (Diamonds). Rai and Diego vs Diastre plays in two parts, after the first team fight and after
+  the transformed one (AmPm Inferno, continuing across both). All three are in Theater. Original audio is muted, as Aaron asked.
+
 # Calamity War v1.47.3 — Phones, Kuromaku and two of Aaron's scenes
 
 - **Story:** Aaron's Rai vs Shinichi and Nico vs Diastre videos play after their fights and are in Theater. Their own music was not from the
