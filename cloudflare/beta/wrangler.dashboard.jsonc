@@ -1,0 +1,9 @@
+{
+  // Private dashboard. Before this is ever opened to the internet: Workers & Pages > this Worker > Access > protect it, allowing only
+  // Amber's and Aaron's own sign-ins, and store the same two addresses with: wrangler secret put ALLOWED -c wrangler.dashboard.jsonc
+  // (comma separated; a secret so no address is in the public repository). Without both, every request is refused.
+  "name": "calamity-war-beta-dashboard", "main": "dashboard.js", "compatibility_date": "2026-10-01", "workers_dev": true, "preview_urls": false,
+  "observability": { "enabled": false },
+  "d1_databases": [{ "binding": "DB", "database_name": "calamity-war-beta", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

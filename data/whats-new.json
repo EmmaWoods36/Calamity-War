@@ -1,0 +1,283 @@
+{
+ "known": [
+  "Story dialogue is in English only for now. The menus are also in Japanese and Spanish.",
+  "Older phones and computers can run slowly in 3v3 fights and sports. Setting Graphics Quality to Low or Lowest in Settings helps.",
+  "The first load is large, so it can take a while on a slow connection.",
+  "Online play depends on both players’ networks. Some school, work and mobile networks block it.",
+  "Some fighters are still getting new faces and expressions, so they may look different from their artwork.",
+  "A few of the early story scenes are drafts, and some story videos are silent."
+ ],
+ "releases": [
+  {
+   "version": "v1.47.8",
+   "date": "2026-12-25",
+   "new": [],
+   "better": [
+    "Semuda has a more defined nose and deeper blue eyes in all her looks."
+   ],
+   "fixed": [
+    "Semuda’s eyes close all the way when she blinks."
+   ]
+  },
+  {
+   "version": "v1.47.7",
+   "date": "2026-12-25",
+   "new": [
+    "New tournament screens: the bracket closes in on the trophy, results fall one by one, your next opponent is called out, and winning it all gives you a champion screen."
+   ],
+   "better": [],
+   "fixed": [
+    "Fight portraits line up for training dummies, Kuromaku and older saves."
+   ]
+  },
+  {
+   "version": "v1.47.6",
+   "date": "2026-12-25",
+   "new": [],
+   "better": [
+    "Adrian, Roger and Rikku have their original faces back and can blink, shout, smile and wince."
+   ],
+   "fixed": [
+    "The see-through patches on Diastre and Mammon are closed."
+   ]
+  },
+  {
+   "version": "v1.47.5",
+   "date": "2026-12-25",
+   "new": [
+    "Twelve more fighters blink, shout, smile and wince when hit."
+   ],
+   "better": [
+    "Akila has the blue eyes from her artwork.",
+    "Everyone’s eyes sit on the same line in the fight portraits."
+   ],
+   "fixed": [
+    "Theater: Act 3 of the opening is Rai vs Shanti."
+   ]
+  },
+  {
+   "version": "v1.47.4",
+   "date": "2026-12-25",
+   "new": [
+    "Three more story videos: Rai vs Diego, and Rai and Diego vs Diastre in two parts."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
+   "version": "v1.47.3",
+   "date": "2026-12-25",
+   "new": [
+    "Two story videos: Rai vs Shinichi and Nico vs Diastre.",
+    "TRANSFORM has its own button on phones when a form is ready."
+   ],
+   "better": [
+    "The touch tutorial lights up the control each lesson is about.",
+    "Sports and dance hand back their memory when you leave, which helps phones.",
+    "Story videos are optional in the offline copy."
+   ],
+   "fixed": [
+    "The tutorial card no longer covers the fighters on sideways phones."
+   ]
+  },
+  {
+   "version": "v1.47.2",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [
+    "Menus and character bios were cleaned up, and ages match the story."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.47.1",
+   "date": "2026-12-24",
+   "new": [
+    "Pick a dance stage the same way you pick a battle stage."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
+   "version": "v1.47.0",
+   "date": "2026-12-24",
+   "new": [
+    "Kickball.",
+    "Basketball from 1v1 to 5v5, uneven teams too."
+   ],
+   "better": [
+    "Real walks and runs in sports.",
+    "Clearer team picker, and new versus pictures for everyone."
+   ],
+   "fixed": [
+    "Mahje’s hair is back in sports."
+   ]
+  },
+  {
+   "version": "v1.46.6",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [
+    "Menus in Japanese and Spanish cover much more of the game."
+   ],
+   "fixed": [
+    "Stage select on iPhone."
+   ]
+  },
+  {
+   "version": "v1.46.5",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [
+    "Roof walls move out of the way of the camera."
+   ],
+   "fixed": [
+    "Double-tapping no longer zooms the page on phones."
+   ]
+  },
+  {
+   "version": "v1.46.4",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [],
+   "fixed": [
+    "Story videos play with sound in Safari."
+   ]
+  },
+  {
+   "version": "v1.46.3",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [],
+   "fixed": [
+    "Music plays again in browsers that block songs until you tap."
+   ]
+  },
+  {
+   "version": "v1.46.2",
+   "date": "2026-12-24",
+   "new": [],
+   "better": [
+    "Less lag."
+   ],
+   "fixed": [
+    "The Kekkushin faces forward, and fights no longer start with stand-in fighters."
+   ]
+  },
+  {
+   "version": "v1.46.1",
+   "date": "2026-12-24",
+   "new": [
+    "Crazy difficulty, and a fight with Danpen."
+   ],
+   "better": [
+    "Phone settings and gallery."
+   ],
+   "fixed": [
+    "Online matches start more reliably.",
+    "The roster on iPhone."
+   ]
+  },
+  {
+   "version": "v1.46.0",
+   "date": "2026-12-24",
+   "new": [
+    "Fortress Roof stage, and the ambush in the story.",
+    "Sudden death."
+   ],
+   "better": [
+    "Story fights are best of three, and Dammo hits harder."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.44.0",
+   "date": "2026-12-23",
+   "new": [
+    "Transformation sequences drawn from the manga, in one continuous motion.",
+    "16 songs from the soundtrack."
+   ],
+   "better": [
+    "Side step on phones."
+   ],
+   "fixed": [
+    "Mammon and Diastre no longer stretch."
+   ]
+  },
+  {
+   "version": "v1.43.0",
+   "date": "2026-12-23",
+   "new": [
+    "Story videos in Theater and Story mode.",
+    "Every special has its own motion."
+   ],
+   "better": [
+    "Captured steps, dashes and grabs, new intros, and clearer messages when online play has trouble."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.42.0",
+   "date": "2026-12-22",
+   "new": [
+    "Each sword fighter has a style of their own."
+   ],
+   "better": [
+    "Supers with many hits throw real strikes."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.38.0",
+   "date": "2026-12-21",
+   "new": [
+    "The game is now Calamity War: Genten, with a new main menu."
+   ],
+   "better": [
+    "The main menu has its own layout on phones."
+   ],
+   "fixed": []
+  },
+  {
+   "version": "v1.37.0",
+   "date": "2026-12-21",
+   "new": [
+    "World Map: tap a region for its story missions and stages."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
+   "version": "v1.36.0",
+   "date": "2026-12-21",
+   "new": [],
+   "better": [
+    "Online rooms keep the same code if you lose signal, and invite links open the lobby."
+   ],
+   "fixed": [
+    "A guest’s quick button press is no longer lost."
+   ]
+  },
+  {
+   "version": "v1.35.0",
+   "date": "2026-12-21",
+   "new": [
+    "Choose your own fight keys.",
+    "Make your own Dance Battle charts."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
+   "version": "v1.34.0",
+   "date": "2026-12-21",
+   "new": [
+    "Change keys and scroll speed in Dance Battle."
+   ],
+   "better": [],
+   "fixed": [
+    "Esc pauses Dance Battle instead of leaving it."
+   ]
+  }
+ ]
+}
