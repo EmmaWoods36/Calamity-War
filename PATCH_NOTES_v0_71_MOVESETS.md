@@ -1,3 +1,7 @@
+# Calamity War v1.49.4 — Game Over in 2D
+
+- Amber: the knocked-out fighters looked 3D next to Rai's painting and all lay the same way. Each now has their own pose and direction, drawn with ink lines, flat colours, hard shadows and a warm edge light. Made from the 3D models (gameover_pose.py, then gameover_art.py), so real paintings can replace any of them: assets/ui/gameover_<id>.webp.
+
 # Calamity War v1.49.3 — Story fights stay as written
 
 - **Aaron:** the VS screen's Battle Stage button is gone in Story Mode. Battle Mode and Training keep it.

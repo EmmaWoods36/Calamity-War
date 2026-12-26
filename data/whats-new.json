@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.49.4",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [
+    "Everyone on the Game Over screen now has their own pose, in an inked 2D style closer to Rai’s painting."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.49.3",
    "date": "2026-12-26",
    "new": [],
