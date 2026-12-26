@@ -1,3 +1,7 @@
+# Calamity War v1.48.3 — A fairer first 20 seconds
+
+- Easy and Normal: the CPU keeps its supers and transformations back for the first 20 seconds of round 1. Hard, Extreme and Crazy are unchanged.
+
 # Calamity War v1.48.2 — Nikki, calmer
 
 - Nikki (Aaron and Amber): lids rest on her eyes, dark reddish-brown irises like her art, a hint of a smile, a little fat on her cheeks, and a blink where only the lash line moves. Fights and Sports.

@@ -40,10 +40,17 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 
 export class Brain {
   constructor(level = 'normal', mode = 'fight') {
-    this.L = LEVELS[level] || LEVELS.normal; this.mode = mode;
+    this.L = LEVELS[level] || LEVELS.normal; this.mode = mode; this.kind = level === 'easy' || level === 'normal' || !LEVELS[level];
     this.plan = []; this.wait = 0; this.hold = {}; this.cool = 0; this.seen = 0; this.lastOppState = null;
   }
+  // Easy and Normal keep their supers and transformations back for the first 20 seconds of a fight, so somebody new gets to find the
+  // buttons first (playtester and Amber, Dec 26 2026). Hard and up play as before.
   think(sim, side) {
+    const inp = this.decide(sim, side); if (sim.phase === 'fight') this.fought = (this.fought || 0) + 1;
+    if (this.kind && !sim.training && sim.round === 1 && (this.fought || 0) < 1200 && inp.ult) { inp.ult = 0; delete inp.kslot; }
+    return inp;
+  }
+  decide(sim, side) {
     const inp = blankInput();
     const me = sim.f(side), op = sim.f(1 - side);
     if (sim.phase !== 'fight' || me.state === 'out' || me.state === 'ko') return inp;

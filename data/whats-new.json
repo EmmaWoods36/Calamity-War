@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.48.3",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [
+    "On Easy and Normal, the computer saves its big moves for at least the first 20 seconds of a fight, so you have time to learn yours."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.48.2",
    "date": "2026-12-26",
    "new": [],
