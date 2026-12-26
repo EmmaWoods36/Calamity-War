@@ -9,6 +9,22 @@
  ],
  "releases": [
   {
+   "version": "v1.48.1",
+   "date": "2026-12-26",
+   "new": [
+    "The first lesson now teaches your ultimate, and phones get a short tip about Kani in your first fight."
+   ],
+   "better": [
+    "The enemy in the first lesson can’t use an ultimate before you’ve learned yours.",
+    "Walking forward on a phone is easier: a small upward slip of the thumb no longer makes you jump."
+   ],
+   "fixed": [
+    "Holding Guard on a phone no longer highlights text.",
+    "Jumping over an opponent with the stick held no longer sends you backflipping away.",
+    "The TAG button uses the right word in Japanese and Spanish."
+   ]
+  },
+  {
    "version": "v1.48.0",
    "date": "2026-12-25",
    "new": [

@@ -1,3 +1,11 @@
+# Calamity War v1.48.1 — First playtester notes (phone, Normal)
+
+- Guard: holding a button on a phone no longer selects text or opens the long-press menu.
+- Backflips: hopping over somebody with the stick held turned "forward" into "back" in the air, so the fighter backflipped off screen again and again. A back flip now needs a fresh press of up, and the phone stick needs a real push up to jump.
+- Kani: the lessons say what it is, and the first phone fight outside the lessons shows one short tip (CHARGE, KANI, ULT). English, Japanese, Spanish.
+- Ultimate: its own lesson in Mission 00, and the enemy there cannot use a super before it.
+- TAG button in Japanese and Spanish: it said the playground game; now 交代 / CAMBIO. (The mission called Tag keeps its name.)
+
 # Calamity War v1.48.0 — Public beta
 
 - Main menu: "Public Beta" with the real version, a short welcome for playtesters (first visit only), What's New and Known Issues. English, Japanese and Spanish menus.

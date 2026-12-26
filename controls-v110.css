@@ -57,4 +57,8 @@ body.cw-touch-on .cwb-help, body.cw-touch-on .cw3d-help { display: none !importa
 @media (max-width: 480px) { .cwo-acts-grid { grid-template-columns: 1fr 1fr; } .cwo-act { flex-direction: column; align-items: flex-start; gap: 2px; } }
 /* v1.46.5 (Amber and Aaron: "double tapping the screen zooms in like crazy"): quick taps are taps everywhere; in a match no gesture zooms the page */
 *, *::before, *::after { touch-action: manipulation; }
+body.cw-touch-on, body.cw-touch-on *:not(input):not(textarea):not(.cwbeta-box):not(.cwbeta-box *) { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; -webkit-tap-highlight-color: transparent; }
+.cw-touch .cw-tip { position: absolute; left: 43.5%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(400px, 48vw); box-sizing: border-box; padding: 9px 13px; border-radius: 12px; background: rgba(10, 8, 22, .88); border: 1px solid rgba(232, 194, 90, .6); color: #f4ecff; font: 13px/1.35 system-ui, sans-serif; pointer-events: auto; }
+.cw-touch .cw-tip p { margin: 3px 0; } .cw-touch .cw-tip b { color: #ffd56a; }
+@media (orientation: portrait) { .cw-touch .cw-tip { left: 50%; bottom: auto; top: 30%; width: min(340px, 88vw); } }
 body.cw-touch-on, body.cw-touch-on .screen.active, body.cw-touch-on .screen.active * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

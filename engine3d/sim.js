@@ -699,7 +699,8 @@ export class Sim {
     if (use('dash')) { f.state = 'dash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (use('backdash')) { f.state = 'backdash'; f.t = 0; this.emit({ t: 'dash', x: f.x, z: f.z }); return; }
     if (f.buf.side > 0 && inp.side) { f.buf.side = 0; f.state = 'side'; f.t = 0; f.sideDir = inp.side; this.evaded(f); this.emit({ t: 'dash', side: 1, x: f.x, z: f.z }); return; }
-    if (inp.up && !f.crouch) { f.state = 'jumpsquat'; f.t = 0; f.jumpBack = !!inp.back; f.jumpFwd = !!inp.fwd; return; }
+    // a back flip needs a fresh press of up: hopping over somebody with the stick held turned 'forward' into 'back' and he flipped away, over and over (playtester, Dec 26 2026)
+    if (inp.up && !f.crouch && !(inp.back && !(f.buf.up > 0))) { f.state = 'jumpsquat'; f.t = 0; f.jumpBack = !!inp.back; f.jumpFwd = !!inp.fwd; return; }
     let walk = 0;
     if (!f.crouch && !inp.guard) { if (inp.fwd) walk = 1; else if (inp.back) walk = -.8; }
     // v1.16 a form can stalk (Dark Impulse walks slower; only the walk)

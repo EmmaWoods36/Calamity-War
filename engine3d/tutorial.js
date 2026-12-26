@@ -14,8 +14,9 @@ const LESSONS = [
   { id: 'heavy',   title: 'Kick',            how: 'Slower and stronger. Land a couple.', keys: () => label('heavy'), pad: 'Y', hits: 2, test: i => i.heavy },
   { id: 'guard',   title: 'Guard',           how: 'The Kekkushin attacks now. Hold guard to block it.', keys: () => label('guard'), pad: 'LB', blocks: 2, enemy: 'fight' },
   { id: 'throw',   title: 'Throw',           how: 'Get up close and grab.', keys: () => label('throw'), pad: 'RB', presses: 1, test: i => i.throw },
-  { id: 'charge',  title: 'Charge Kani',     how: 'Hold to build your Kani meter.', keys: () => label('charge') + ' (hold)', pad: 'LT (hold)', hold: 1.2, test: i => i.charge },
-  { id: 'special', title: 'Kani attack',     how: 'Spend Kani on your special.', keys: () => label('special'), pad: 'B', presses: 1, test: i => i.special },
+  { id: 'charge',  title: 'Charge Kani',     how: 'Kani is your energy. Hold to fill the meter.', keys: () => label('charge') + ' (hold)', pad: 'LT (hold)', hold: 1.2, test: i => i.charge },
+  { id: 'special', title: 'Kani attack',     how: 'Spend some Kani on your special move.', keys: () => label('special'), pad: 'B', presses: 1, test: i => i.special },
+  { id: 'ult',     title: 'Ultimate',        how: 'Your super move. It takes half a bar of Kani or more.', keys: () => label('ult'), pad: 'RT', presses: 1, test: i => i.ult },
   { id: 'fight',   title: 'Finish it',       how: 'Lessons done. Defeat the Kekkushin.', keys: '', pad: '', final: true, enemy: 'fight' },
 ];
 
@@ -56,10 +57,10 @@ export function createTutorial(ctx) {
     if (L.final) setTimeout(() => { if (n === LESSONS.length - 1) el.style.opacity = '0'; }, 3500);
   }
   // v1.44 on a phone the hint names the button on the screen, not a keyboard key
-  const TOUCH = { move: 'STICK left / right', jump: 'STICK up', duck: 'STICK down', side: 'SIDE STEP ▲ / ▼', light: 'PUNCH', heavy: 'KICK', guard: 'GUARD', throw: 'THROW', charge: 'CHARGE (hold)', special: 'KANI' };
+  const TOUCH = { move: 'STICK left / right', jump: 'STICK up', duck: 'STICK down', side: 'SIDE STEP ▲ / ▼', light: 'PUNCH', heavy: 'KICK', guard: 'GUARD', throw: 'THROW', charge: 'CHARGE (hold)', special: 'KANI', ult: 'ULT' };
   function hint() { const L = LESSONS[n]; if (L.keys && document.body.classList.contains('cw-touch-on')) { $('.b').innerHTML = `<kbd>${TOUCH[L.id] || ''}</kbd>`; return; } $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
   // v1.47.3 on a phone the control this lesson is about lights up and the rest step back, so nobody hunts for it
-  const HERE = { move: '.cw-stick', jump: '.cw-stick', duck: '.cw-stick', side: '.cw-steps .cw-tbtn', light: '.k-j', heavy: '.k-k', guard: '.k-space', throw: '.k-u', charge: '.k-o', special: '.k-l' };
+  const HERE = { move: '.cw-stick', jump: '.cw-stick', duck: '.cw-stick', side: '.cw-steps .cw-tbtn', light: '.k-j', heavy: '.k-k', guard: '.k-space', throw: '.k-u', charge: '.k-o', special: '.k-l', ult: '.k-i' };
   function point() {
     document.querySelectorAll('.cw-touch .cw-here').forEach(e => e.classList.remove('cw-here'));
     const q = n >= 0 && HERE[LESSONS[n].id]; if (!q) { delete document.body.dataset.tut; return; }
@@ -89,6 +90,8 @@ export function createTutorial(ctx) {
         foe.hp = Math.max(foe.hp, foe.maxHp * .35); if (foe.redHp != null) foe.redHp = Math.max(foe.redHp, foe.hp);
         me.hp = Math.max(me.hp, me.maxHp * .5); if (me.redHp != null) me.redHp = Math.max(me.redHp, me.hp);
       }
+      if (!L.final) foe.ki = Math.min(foe.ki, 20);   // no supers from the enemy before you have been shown yours
+      if (L.id === 'ult' && count < 1) me.ki = Math.max(me.ki, 60);   // enough in the bar for this one
       if (okT > 0) { okT -= dt; if (okT <= 0) show(n + 1); return; }
       if (L.final) return;
       const down = !!(L.test && L.test(inp));

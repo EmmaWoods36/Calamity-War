@@ -43,7 +43,7 @@
     const setDir = (dx, dy) => {
       const m = Math.hypot(dx, dy), r = 46, k = m > r ? r / m : 1; nub.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
       const dead = 14, want = new Set();
-      if (m > dead) { const a = Math.atan2(dy, dx); if (Math.cos(a) > .38) want.add('d'); if (Math.cos(a) < -.38) want.add('a'); if (Math.sin(a) > .38) want.add('s'); if (Math.sin(a) < -.38) want.add('w'); }
+      if (m > dead) { const a = Math.atan2(dy, dx); if (Math.cos(a) > .38) want.add('d'); if (Math.cos(a) < -.38) want.add('a'); if (Math.sin(a) > .5) want.add('s'); if (Math.sin(a) < -.68) want.add('w'); }   // up needs a real push up (43 degrees): walking forward with a sloppy thumb used to jump
       ['w', 'a', 's', 'd'].forEach(k => want.has(k) ? down(k) : up(k));
     };
     stick.addEventListener('pointerdown', e => { sid = e.pointerId; try { stick.setPointerCapture(sid); } catch (err) {} const r = stick.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; setDir(e.clientX - cx, e.clientY - cy); e.preventDefault(); });
@@ -62,8 +62,17 @@
       (into || pad).appendChild(b);
     });
     const pause = document.createElement('button'); pause.type = 'button'; pause.className = 'cw-tpause'; pause.textContent = 'II'; pause.setAttribute('aria-label', 'Pause');
+    // holding a button is not a long press: no text selection, no magnifier, no menu (iPhones showed blue boxes while guarding)
+    root.addEventListener('touchstart', e => { if (e.cancelable && !e.target.closest('.cw-tpause, .cw-tip')) e.preventDefault(); }, { passive: false });
     pause.addEventListener('click', () => { key('keydown', 'Escape'); key('keyup', 'Escape'); }); root.appendChild(pause);
-    document.body.appendChild(root);
+    document.body.appendChild(root); try { getSelection().removeAllRanges(); } catch (e) {}
+    if (kind === 'fight') setTimeout(tip, 1500);
+  }
+  // first fight on a phone (outside the lessons): what the three energy buttons are for
+  function tip() {
+    if (mode !== 'fight' || !root || document.body.dataset.tut || root.querySelector('.cw-tip')) return; try { if (localStorage.getItem('cw.touchTip')) return; localStorage.setItem('cw.touchTip', '1'); } catch (e) { return; }
+    const d = document.createElement('div'); d.className = 'cw-tip'; [['CHARGE', 'Hold it to fill your Kani, the bar under your health.'], ['KANI', 'Spends some Kani on your special move.'], ['ULT', 'Your super move. Needs half a bar or more.']].forEach(([a, b]) => { const p = document.createElement('p'), k = document.createElement('b'), s = document.createElement('span'); k.textContent = a; s.textContent = b; p.append(k, ' ', s); d.appendChild(p); });
+    root.appendChild(d); const off = () => d.remove(); d.addEventListener('pointerdown', off); setTimeout(off, 11000);
   }
   // v1.47.3 phones: transforming was stick down + ULT at the same instant. When a form is ready it gets a button of its own.
   let tf = null;
@@ -99,5 +108,6 @@
   document.addEventListener('touchend', e => { const now = performance.now(), quick = now - tapAt < 400; tapAt = now; tapN = quick ? tapN + 1 : 0; if (quick && live() && e.cancelable && !(e.target.closest && e.target.closest('button, a, input, select, textarea, label, [role=button]'))) e.preventDefault(); }, { passive: false });
   ['gesturestart', 'gesturechange'].forEach(t => document.addEventListener(t, e => { if (live()) e.preventDefault(); }, { passive: false }));
   document.addEventListener('dblclick', e => { if (live()) e.preventDefault(); });
+  ['selectstart', 'contextmenu'].forEach(t => document.addEventListener(t, e => { const n = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (live() && !(n && n.closest('input, textarea, .cwbeta-box'))) e.preventDefault(); }));
   window.CWTouch = { force: k => { build(k); }, mode: () => mode };
 })();

@@ -5,6 +5,10 @@
 (function () {
   'use strict';
   const ROWS = `
+TAG|交代|CAMBIO
+Hold it to fill your Kani, the bar under your health.|長押しでカニ（体力の下のゲージ）をためる。|Mantenlo para llenar tu Kani, la barra bajo tu vida.
+Spends some Kani on your special move.|カニを使って必殺技を出す。|Gasta algo de Kani en tu movimiento especial.
+Your super move. Needs half a bar or more.|超必殺技。ゲージが半分以上必要。|Tu súper movimiento. Necesita media barra o más.
 Known Issues|既知の問題|Problemas conocidos
 What’s New|更新情報|Novedades
 Send Feedback|フィードバックを送る|Enviar comentarios
