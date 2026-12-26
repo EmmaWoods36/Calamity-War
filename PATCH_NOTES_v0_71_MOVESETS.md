@@ -1,3 +1,9 @@
+# Calamity War v1.48.6 — Nikki's forehead and temple
+
+- The dark smudge and dots above Nikki's eyebrow and the rough ledge at its end (left over from her first face) are gone. Stray skin-coloured bits in her curls are now hair.
+- Unused data removed from both of her models, so they download faster.
+- Tool: nikki_temple.py, after nikki_gaps.py.
+
 # Calamity War v1.48.5 — Nikki's last gray specks
 
 - Small openings in Nikki's curls still showed the background when her head turned. An inner layer of hair, fitted to her curls and using her own hair texture, now closes them in fights and Sports. It replaces the flat patch from v1.48.4.

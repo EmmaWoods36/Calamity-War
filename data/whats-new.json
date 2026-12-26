@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.48.6",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [
+    "Nikki loads a little faster."
+   ],
+   "fixed": [
+    "Marks and a rough edge around Nikki’s eyebrow are gone, in fights and Sports."
+   ]
+  },
+  {
    "version": "v1.48.5",
    "date": "2026-12-26",
    "new": [],
