@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.49.2",
+   "date": "2026-12-26",
+   "new": [
+    "Story, Mission 22: Rai and Rikku talk when they first meet, and the group’s reunion is now a full scene from the manga. Older saves carry over."
+   ],
+   "better": [
+    "Story Mode’s Game Over screen now shows whoever you were playing as, instead of always Rai."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.49.1",
    "date": "2026-12-26",
    "new": [

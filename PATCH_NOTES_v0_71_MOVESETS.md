@@ -1,3 +1,11 @@
+# Calamity War v1.49.2 — Rai and Rikku
+
+- **Mission 22 (Aaron):** The Assassin Arrives is now a conversation between Rai and Rikku. DRAFT lines (no manga page with this talk was found), for Aaron to correct.
+- The reunion plays in full with Aaron's own lines: Reunited, All Together Now, No Matter the Path. Story save version 0.29; older saves move along.
+- **Game Over (Aaron):** shows whoever you were playing (one, two or three fighters) and names them. Rai alone keeps his painting. Tools: gameover_pose.py, then gameover_art.py; a new playable story fighter needs a run of both.
+- Rikku is 12 everywhere; leftover 18s in sports_canon.json and two docs corrected (Aaron).
+- Known: one of Nico's eyelids doesn't fully cover his eye when he blinks.
+
 # Calamity War v1.49.1 — Diego and Mani vs the Ambushers
 
 - **Mission 18 (Aaron):** play as Diego and Mani against three ambushers (75% health, 80% damage each) right before Rai vs Diego. Story save version 0.28; older saves move along.

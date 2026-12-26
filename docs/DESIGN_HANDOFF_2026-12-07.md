@@ -729,7 +729,7 @@ Diego	15, previously assumed	Verify
 Akira	16	5’11”
 Machai	16	5’11”
 Mahje	18	4’10”
-Rikku	18	5’3”
+Rikku	12	5’3”
 Baburu	21	5’0”
 Rose	21	5’7”
 Miwa	21	5’7”
@@ -744,7 +744,7 @@ Other character heights must be recovered from the original chart or verified wi
 
 Important source discrepancies
 
-The earlier game code incorrectly or provisionally listed Rikku and Diego as 12. The recovered June chart listed Rikku as 18 and Diego as approximately 15.
+The earlier game code incorrectly or provisionally listed Rikku and Diego as 12. (Corrected Dec 26 2026 by Aaron: Rikku is 12; the 18 was a typo.) The recovered June chart listed Rikku as 18 and Diego as approximately 15.
 
 Do not automatically trust prototype JSON values over the original character chart.
 

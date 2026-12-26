@@ -40,7 +40,7 @@ Transformations (Overflow L1/L2, Dark Impulse, Dark Esplanade, etc.) · cinemati
 ## Needs creator input ❓
 1. **Story fighter override:** Story currently lets the player's chosen fighter replace authored encounters (e.g. Shanti's solo fight). Handoff recommends canonical fighters in Story, free substitution in a replay mode. Confirm before changing.
 2. **Combat plane:** keep 3D sidestep ring, or lock to a side-facing plane (or a setting)?
-3. Heights/ages for Rai, Nico, Mani, Shanti, Diego and other `unverified` entries. Rikku is 18 and Diego ~15 per the chart (prototype data said 12).
+3. Heights/ages for Rai, Nico, Mani, Shanti, Diego and other `unverified` entries. Rikku is 12 (Aaron, Dec 26 2026; the 18 was a typo) and Diego ~15 per the chart (prototype data said 12).
 4. Transformation designs, durations and activation rules; approved transformation art/videos.
 5. The commissioned VS transparent PNGs and any full-body/dialogue portrait art not in this repo.
 6. Tenganisha vs Tengansha spelling; Danpen Tokei as default presentation.
