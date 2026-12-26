@@ -482,6 +482,7 @@
 .cw-scene .sc-fig.from-r { transform: translateX(12vw); }
 .cw-scene .sc-fig.in { opacity: 1; transform: none; }
 .cw-scene .sc-fig.in.talk { transform: translateY(-1vh) scale(1.02); }
+.cw-scene[data-kind="say"] .sc-fig.talk[data-slot] { z-index: 5; }   /* v1.49 whoever is talking stands in front of everyone */
 .cw-scene .sc-fig.in.dim { filter: brightness(.42) saturate(.6); transform: translateY(1.2vh) scale(.98); }
 .cw-scene .sc-fig.foe img { filter: drop-shadow(0 0 1.6vh rgba(220,40,40,.55)) drop-shadow(0 0 1vh rgba(0,0,0,.9)); }
 

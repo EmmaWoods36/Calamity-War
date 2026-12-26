@@ -284,6 +284,7 @@ Show Me What You’ve Got|実力を見せてみろ|Muéstrame lo que tienes
 Twenty-Six|26人|Veintiséis
 On Par|互角|A la par
 Curious Fortress|謎めいた要塞|Fortaleza curiosa
+Nico vs the Kekkushin|Nico 対 Kekkushin|Nico contra los Kekkushin
 Nico vs Roger|Nico 対 Roger|Nico contra Roger
 Technique in the Clutch|土壇場の技|Técnica en el momento clave
 Durga’s Breath|ドゥルガーの息吹|El aliento de Durga

@@ -338,7 +338,7 @@ export class Sim {
     const db = f.db, P = f.kit?.passive || {};
     db.fear = Math.max(0, db.fear - .12); db.gaze = Math.max(0, db.gaze - .2); db.corruption = Math.max(0, db.corruption - .08); db.pressure = Math.max(0, db.pressure - .15);
     for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify']) if (db[k] > 0) db[k]--;
-    if (db.poison > 0 && f.hp > 1) f.hp = Math.max(1, f.hp - f.maxHp * .0006);
+    if (db.poison > 0 && f.hp > 1 && !this.barrierUp(f)) f.hp = Math.max(1, f.hp - f.maxHp * .0006);
     if (db.gaze >= 99.5 && db.petrify <= 0 && f.state !== 'ko') {
       // (v1.29.0: the meter tops out at 100 and loses .2 just above, so waiting for a full 100 meant nobody ever turned to glass)
       db.gaze = 0; db.petrify = 70; f.state = 'hit'; f.hitstun = 70; f.t = 0; f.move = null; f.vx = f.vz = 0;
@@ -742,6 +742,7 @@ export class Sim {
     if (m.cost && !(m.buff === 'transform' && storyCpu)) { if (f.ki < m.cost) { this.emit({ t: 'noki', s: f.side }); return; } f.ki -= m.cost; }
     if (m.oncePerRound) f.secondWindUsed = true;
     if (m.cooldown) f.cd[name] = m.cooldown;
+    if (m.barrier && f.kit) for (const n in f.kit.moves) if (f.kit.moves[n].barrier) f.cd[n] = Math.max(f.cd[n] || 0, m.cooldown);
     if (m.needGauge) f.g -= m.needGauge;
     // v1.28.6 (Amber: Akila fights with the Power Pole held out for ~25 s, then it pulls back in): a move with polePower
     // switches it on (and refreshes it); while it lasts every staff strike reaches poleReach times further
@@ -797,6 +798,7 @@ export class Sim {
     if (m.leap && f.mf === s) { const dir = m.leap.over ? 1 : 1; f.vy = m.leap.vy * (f.M?.jump || 1); f.y = .03; const sp = m.leap.speed; f.vx = (m.leap.speed >= 0 ? ux : ux) * sp * dir; f.vz = uz * sp * dir; }
     if (m.hop && f.mf === s) { f.vy = m.hop; f.y = .02; }
     if (m.rise && f.mf === s) { f.vy = m.rise; f.y = .02; }
+    if (f.mf === s && (m.super === 3 || (f.kit && f.kit.supers.ult === f.move)) && this.barrierUp(o)) this.breakBarrier(o);
     // activation-frame effects
     if (f.mf === s) this.activate(f, o, m);
     if (f.volley && f.volley.left > 0 && (f.mf - s) % f.volley.every === 0 && f.mf > s) { this.fireProjectile(f, o, m); f.volley.left--; }
@@ -888,7 +890,7 @@ export class Sim {
     if (m.decoy) this.decoys.push({ id: UID++, side: f.side, x: f.x, z: f.z, t: m.decoy.dur, count: m.decoy.count || 1, yaw: f.yaw });
     if (m.pull) {
       const d = Math.hypot(o.x - f.x, o.z - f.z);
-      if (d <= m.pull.range && o.inv <= 0 && o.state !== 'down') {
+      if (d <= m.pull.range && o.inv <= 0 && o.state !== 'down' && !this.barrierUp(o)) {
         const sp = m.pull.speed * tk; o.vx = -(o.x - f.x) / d * sp; o.vz = -(o.z - f.z) / d * sp;
         if (o.state === 'stand' || o.state === 'attack') { o.state = 'hit'; o.hitstun = 18; o.t = 0; o.move = null; }
         this.emit({ t: 'pull', a: f.side, x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura });
@@ -1004,6 +1006,7 @@ export class Sim {
   triggerCounter(def, att, cm, incoming) {
     const c = cm.counter;
     def.counterFired = true;
+    if (this.barrierUp(att)) { this.barrierStop(att, Math.sin(def.yaw), Math.cos(def.yaw), true); return; }   // countering her does nothing while a barrier is up
     att.state = 'hit'; att.hitstun = 28; att.t = 0; att.hitDone = true; att.move = null; att.vx = att.vz = 0;
     if (def.kit?.gauge?.kind === 'discipline' || cm.gaugeOnCounter) this.addGauge(def, def.kit.gauge.onCounter || 30);
     if (cm.healOnCounter) def.hp = Math.min(def.maxHp, def.hp + def.maxHp * cm.healOnCounter);
@@ -1031,6 +1034,7 @@ export class Sim {
     if (Math.abs((f.y + f.H * .5) - (o.y + o.H * .5)) > 1.3 && !(o.state === 'launched')) return null;
     if (m.h === 'throw') {
       if (o.airborne || o.state === 'down' || o.state === 'getup' || o.inv > 0 || (o.state === 'attack' && o.mf > (o.fs ? o.fs[0] : 0)) || o.state === 'thrown' || o.state === 'throwing' || o.state === 'rushing') return null;
+      if (this.barrierUp(o)) { f.hitDone = true; this.barrierStop(o, Math.sin(f.yaw), Math.cos(f.yaw), true); return 'ward'; }
       f.hitDone = true; this.beginThrow(f, o, m); return 'hit';
     }
     return this.resolveHit(f, o, m, g, false);
@@ -1088,6 +1092,18 @@ export class Sim {
     }
     return p.life <= 0 || Math.hypot(p.x, p.z) > 26;
   }
+  // v1.49 (Aaron: "no one should be able to harm her while they're active unless they use their ult"): Mahje's Barrier Bubble, Barrier Dome
+  // and Fortress of the Qahri stop everything. An ultimate shatters them the moment it comes out, and then lands as usual
+  barrierUp(o) { return !!o && (o.buffs.some(b => b.id === 'dome' || b.id === 'fortress') || this.walls.some(w => w.b && w.who === o)); }
+  breakBarrier(o) {
+    o.buffs = o.buffs.filter(b => b.id !== 'dome' && b.id !== 'fortress'); this.walls = this.walls.filter(w => !(w.b && w.who === o));
+    this.emit({ t: 'bubblePop', x: o.x, y: o.y + o.H * .6, z: o.z }); this.emit({ t: 'announce', text: 'BARRIER BROKEN!' });
+  }
+  barrierStop(o, x, z, near) {   // what a stopped hit looks like
+    if (this.barrierTold !== o || this.frame - (this.barrierAt || -999) > 600) { this.barrierTold = o; this.barrierAt = this.frame; this.emit({ t: 'announce', text: 'ONLY AN ULTIMATE BREAKS THE BARRIER', s: 1 - o.side, quiet: true }); }
+    this.emit({ t: 'ward', s: o.side, kind: 'barrier', color: '#ff6ec7', x: o.x - x * .95, y: o.y + o.H * .6, z: o.z - z * .95, dx: x, dz: z });
+    if (near) this.hitstop = Math.max(this.hitstop, 3);
+  }
   resolveHit(f, o, m, g, isProj, projDir, opts = {}) {
     if (o.state === 'ko' || o.state === 'out' || o.state === 'getup' || o.state === 'thrown' || o.state === 'vanishRec') return null;
     if (o.inv > 0) { if (o.kit?.passive?.counterData && !opts.scripted) this.evaded(o); return null; }
@@ -1098,6 +1114,7 @@ export class Sim {
     const gx = g ? g.fx : Math.sin(f.yaw), gz = g ? g.fz : Math.cos(f.yaw);
     const dirX = projDir ? projDir.x : gx, dirZ = projDir ? projDir.z : gz;
     if (!isProj) f.hitDone = true;
+    if (!opts.scripted && this.barrierUp(o)) { this.barrierStop(o, dirX, dirZ, !isProj); if (!isProj && !f.airborne) { f.vx = -dirX * 1.5; f.vz = -dirZ * 1.5; } return 'ward'; }
     const OM = o.M || this.mods(o), FM = f.M || this.mods(f);
     // ---- v1.29.0 wards and hidden palm blocks: absorbed, no damage, the move carries on
     if (!opts.scripted && o.state === 'attack' && m.h !== 'throw') {
@@ -1189,7 +1206,7 @@ export class Sim {
       const mates = this.sides[o.side].team.filter(t => t !== o && t.hp > 1);
       if (mates.length) mates.forEach(t => { t.hp = Math.max(1, t.hp - dmg * .35); }); else dmg *= 1.15;
     }
-    if (OM.reflect > 0) { f.hp -= dmg * OM.reflect; this.emit({ t: 'reflect', s: o.side, x: f.x, y: f.y + f.H * .6, z: f.z }); }
+    if (OM.reflect > 0 && !this.barrierUp(f)) { f.hp -= dmg * OM.reflect; this.emit({ t: 'reflect', s: o.side, x: f.x, y: f.y + f.H * .6, z: f.z }); }
     dmg = Math.round(dmg);
     o.hp -= dmg; f.combo++; f.comboDmg += dmg; f.comboShow = 90; o.lastHitBy = f.side; o.sinceHit = 0;
     f.ki = Math.min(f.maxKi, f.ki + (m.ki ?? 4)); o.ki = Math.min(o.maxKi, o.ki + 3); f.earned = (f.earned || 0) + (m.ki ?? 4); o.earned = (o.earned || 0) + 3;

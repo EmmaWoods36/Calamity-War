@@ -1564,7 +1564,11 @@
     { type: 'scene', bg: 'umoyaRoad', arc: 'Arc 1', chapter: 'MISSION 04', title: 'Sinking into Darkness', mood: 'emotional', film: 'rai_vs_nico_full', text: 'Malachai calls to check on his son; he slaughtered a horde of Kekkushin and a fifteen-meter giant rose from their bodies. Nico realises who Rai’s father is. Then he tells his own story.', backOf: 'NICO', back: [{ bg: 'village', cast: ['nico'], text: 'It started with an earthquake. Then the flames.' }, { bg: 'village', cast: ['nico'], text: 'The Silhouettes came out of the fire. They took his sister.' }, { bg: 'nightForest', cast: ['nico'], text: 'They dragged his father down into the dark, and Nico could only watch him sink.' }, { bg: 'nightForest', cast: ['nico'], text: 'The Matriarch’s guild raised him as a mercenary. He has been hunting the ones who took his family ever since.' }], line: 'Nico: “Your dad is Malachai Ten’no? The strongest rogue hero?”  Rai: “Yea, for now. Pretty soon I’ll surpass him.”' },
     { type: 'scene', bg: 'umoyaRoad', arc: 'Arc 1', chapter: 'MISSION 05', title: 'Let’s Play', mood: 'ominous', text: 'Nico believes the kidnappers are trafficking young women and working with the Silhouettes. Shanti has been taken too. A portal opens into the dark, and when Nico hesitates, Rai goes in alone.', line: 'Rai: “Fine, sit here and be a coward! I’ll save them all myself.”  Nico: “My sister’s not dead!”' },
     { type: 'fight', stage: 'courtyard', arc: 'Arc 1', player: 'rai', team2: ['guard', 'guard'], title: 'Curious Fortress', chapter: 'MISSION 05', intro: 'The portal drops Rai into a fortress. Above him, its master wants his shipment delivered. Below him, the guards close in. He smiles anyway.' },
-    { type: 'scene', bg: 'prisonerWing', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Mysterious Girl', mood: 'ominous', text: 'Nico comes in after all. Through the fortress halls a girl begs to be saved and points the way down a spiral staircase, to the prisoner wing and the man who runs it.', line: 'Roger: “It’s rude to break into someone’s house. Name’s Roger.”  Nico: “Anyone who does this to women… is gonna pay.”' },
+    // v1.49 (Aaron: "add a 3v1 with Nico vs kekkushin right before his fight with Roger"). Ch.11 p.1, his own lines. They come one after another
+    // and he never heals, so each one is weaker than a lone Kekkushin
+    { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Inside the Fortress', mood: 'ominous', v: 27, text: 'Nico comes in after all, both swords drawn. He is alone in the dark halls of the fortress when Kekkushin close in around him.', line: 'Nico: “Where the hell am I?”' },
+    { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'nico', team2: ['kekkushin', 'kekkushin', 'kekkushin'], boss: { hp: .3, dmg: .6 }, v: 27, title: 'Nico vs the Kekkushin', chapter: 'MISSION 06', intro: 'Three Kekkushin stand between Nico and the prisoner wing. Cut through all of them.' },
+    { type: 'scene', bg: 'prisonerWing', arc: 'Arc 1', chapter: 'MISSION 06', title: 'Mysterious Girl', mood: 'ominous', text: 'Through the fortress halls a girl begs to be saved and points the way down a spiral staircase, to the prisoner wing and the man who runs it.', line: 'Nico: “That way it is.”  Roger: “It’s rude to break into someone’s house. Name’s Roger.”  Nico: “Anyone who does this to women… is gonna pay.”' },
     { type: 'fight', stage: 'prisonerWing', arc: 'Arc 1', player: 'nico', enemy: 'roger', title: 'Nico vs Roger', chapter: 'MISSION 06', intro: 'Roger guards the prisoner wing with spikes and blades. Nico does not negotiate with men who cage women.' },
     { type: 'scene', bg: 'hall', arc: 'Arc 1', chapter: 'MISSION 07', title: 'Merchandise', mood: 'ominous', film: 'nico_vs_roger', text: 'Deeper inside, Rai runs into a man who recognises his headband.', line: 'Tenganisha: “Name’s Tenganisha. You must be the son of that guy… Malachai. I’ve always wanted to test my abilities against your father’s. You’ll make a nice warm up.”' },
     { type: 'fight', stage: 'hall', arc: 'Arc 1', player: 'rai', enemy: 'handler', title: 'Technique in the Clutch', chapter: 'MISSION 07', intro: 'Tenganisha can take his body apart at will. Clear your mind, read his energy with Hyper Awareness and strike when he comes back together.' },
@@ -1602,8 +1606,14 @@
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'shanti', trainer: { hp: 1.55, dmg: 1.15 }, title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Hathor’s territory. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
     // ------------------------------------------------------------ ARC 2: BADGE TRIALS
-    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Rai and Nico head to the registration building beside it and meet the other entrants: Mani and Diego, Akila, Michelle from Kokkai Gijido, and two champions.', line: 'Nico: “You shouldn’t ever hit a woman; especially not around me.”' },   // v1.28.11 Aaron: Nico says it, not Diego (Diego is the one who hit her)
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Letters of recommendation in hand, Rai and Nico head to the registration building beside it.' },
+    // v1.49 (Aaron: "extend the interaction when Rai and Nico first meet Diego, Mani and Akila"). Ch.31, his lines; one swear word left out
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'While in Line', mood: 'ominous', v: 27, text: 'While in line, they run into some interesting characters: Mani, Diego and Akila. Mani speaks up, and Diego turns on her.', line: 'Diego: “Shut up! You’ll do as you’re told or do nothing at all!”  Mani: “I- I’m sorry, Master, I just thought…”  Diego: “When I want to know what you think, I’ll ask you.”  Nico: “You shouldn’t ever hit a woman; especially not around me.”  Diego: “Mind your own damn business.”  Nico: “I can’t believe someone like you was recommended to receive a badge.”  Diego: “If you’ve got something to say, weakling, say it to my face.”  Nico: “You’ll die before you reach the exam.”' },
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Not Your Buddy', mood: 'smooth', v: 27, text: 'Akila grins and puts a hand on Diego’s shoulder.', line: 'Diego: “Get your hand off of me, you idiot. I am not your ‘buddy’.”' },
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Don’t Touch Me', mood: 'smooth', v: 27, text: 'Nico holds out a hand to help Mani up. She slaps it away.', line: 'Mani: “Don’t touch me.”  Nico: “I was only trying to help you up.”  Mani: “I don’t need help from a weakling like you.”  Akila: “Oof!”  Rai: “Hey Nico, I’ll see you inside after you’re done talking to your new friends.”  Nico: “Wait… these are not new friends. We’re not even friends.”' },
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'The White Storm', mood: 'cool', text: 'Akira, the White Storm: number one in the Hojuko Rumble, world youth champion, undefeated at 300-0. And Diastre, the Fear Monger, Zenith Tournament champion.', line: 'Rai: “Hey, Akira right? My name is Rai.”  Akira: “Nice to meet ya, kid.”' },
+    // v1.49 (Aaron: "add the visual novel scene with Michelle meeting Rai and Nico"). Ch.31. She is 15 and Nico is 12 here, so she is a friend from home
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Michelle', mood: 'smooth', v: 27, text: 'A girl with green locs comes downstairs looking for Nico. She is a mercenary from Kokkai Gijido, the city he calls home, and Rai asks who she is.', line: 'Michelle: “Me? My name is Michelle.”  Nico: “Are the other girls here with you as well?”  Michelle: “As a matter of fact, they are!! They’re upstairs though. I only came down to wish you good luck!”  Nico: “Go back to your friends!!”' },
     { type: 'scene', bg: 'examHall', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Written Examination', mood: 'smooth', text: 'The first challenge isn’t a fight. Strategy, leadership, ethics, combat analysis, territory politics, fifteen minutes. Then the floor disappears.', line: 'Akira: “This isn’t just about strength. It never was.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Akila: “We’re flying!”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
@@ -1698,7 +1708,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.26', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.27', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1725,7 +1735,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.26',   // 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.27',   // 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1760,7 +1770,7 @@
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
     // v1.46 the ambush (17) and Granny Esther (14) move 0.24 saves along; v1.46.1 Danpen (18) moves 0.24 and 0.25 saves along
-    const V24 = ['0.24', '0.25', '0.26'].includes(data.version), old = data.version === '0.24' ? story.filter(it => !(it.v >= 25)) : data.version === '0.25' ? story.filter(it => !(it.v >= 26)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return it ? story.indexOf(it) : story.length - 1; };
+    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 99 }[data.version], V24 = !!since, old = V24 ? story.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return it ? story.indexOf(it) : story.length - 1; };
     if (V24) at = up25(data.storyIndex);
     state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
@@ -1828,7 +1838,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.48.6';
+  const CW_BUILD = 'v1.49.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2013,7 +2023,7 @@
     ['Aries Kingdom', 'kuromaku', 'I know you can hear me. Please, stop this man before he kills us all.', 'crying'],
   ];
   // v1.46 characters who are in a narrated beat without a line of their own, and how they look there
-  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' }, 'The Girl Who Doomed Us All': { kuromaku: 'smile' }, 'Aries Kingdom': { kuromaku: 'worried' } };
+  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' }, 'Inside the Fortress': { kekkushin: 'menacing' }, 'Nico vs the Kekkushin': { kekkushin: 'rallying' }, 'The Girl Who Doomed Us All': { kuromaku: 'smile' }, 'Aries Kingdom': { kuromaku: 'worried' } };
   function sceneFaceSrc(b, id) {
     const nf = b.kind !== 'say' && SCENE_NARR_FACES[b.title]; if (nf && nf[id]) return `./assets/cutouts/expressions/${id}_${nf[id]}.webp`;
     if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);

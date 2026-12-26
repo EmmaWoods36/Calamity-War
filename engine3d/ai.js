@@ -88,6 +88,13 @@ export class Brain {
     // Quick rise
     if (me.state === 'down' && Math.random() < L.combo * .2) { inp.light = 1; return inp; }
 
+    // v1.49 Mahje's barriers: only an ultimate gets through, so use it, or step off and build Kani until the barrier is gone
+    if (sim.barrierUp && sim.barrierUp(op)) this.saw = (this.saw || 0) + 1; else this.saw = 0;
+    if (this.saw > L.react + 12 && (me.state === 'stand' || me.state === 'charge')) {
+      this.plan = []; const u = me.kit ? me.kit.moves[me.kit.supers.ult] : null, cost = u && u.cost || 100;
+      if (me.state === 'stand' && me.ki >= cost && dist < 5 && Math.random() < L.special * .12) { inp.ult = 1; if (me.kit) inp.kslot = 'ult'; return inp; }
+      if (dist < 3) inp.back = 1; else if (me.ki < me.maxKi) inp.charge = 1; return inp;
+    }
     // Execute plan
     if (this.plan.length) {
       if (this.wait > 0) { this.wait--; return inp; }

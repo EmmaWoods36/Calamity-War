@@ -1,3 +1,10 @@
+# Calamity War v1.49.0 — Aaron's list: Mahje's barriers, Nico vs the Kekkushin, Terra City
+
+- **Mahje:** nothing harms her while Barrier Bubble, Barrier Dome or Fortress of the Qahri is up (strikes, throws, shots, beams, traps, counters, poison). Any ultimate shatters the barrier as it comes out. New: all three share a 4 s recharge after they end, because she could charge Kani inside the bubble faster than it ran out. The CPU steps off and charges, or uses its ultimate.
+- **Mission 06:** Nico vs three Kekkushin right before Roger (30% health, 60% damage each: they come one after another and he never heals).
+- **Mission 15:** Ch.31 scenes: While in Line, Not Your Buddy, Don't Touch Me, and Michelle's introduction. Saves from 0.24 on move along (story save version 0.27).
+- **Story scenes:** the speaker stands in front of the others (on phones Nico was hidden behind Diego).
+
 # Calamity War v1.48.6 — Nikki's forehead and temple
 
 - The dark smudge and dots above Nikki's eyebrow and the rough ledge at its end (left over from her first face) are gone. Stray skin-coloured bits in her curls are now hair.

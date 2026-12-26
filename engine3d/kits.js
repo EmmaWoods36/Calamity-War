@@ -683,10 +683,10 @@ export const KITS = {
     moves: {
       hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),   // v1.33.0 Aaron's Hyper Awareness users
       barrierPalm: S('Barrier Palm', 'blast', 5, 3, 12, 42, 1.1, { push: 1.2, pow: .9, chain: { light: 'cross', heavy: 'roundhouse' } }),
-      barrierWall: { label: 'Barrier Bubble', anim: 'blast', s: 8, a: 2, r: 14, cost: 25, wall: { dur: 240, bubble: 1.2 } },
+      barrierWall: { label: 'Barrier Bubble', anim: 'blast', s: 8, a: 2, r: 14, cost: 25, cooldown: 480, barrier: true, wall: { dur: 240, bubble: 1.2 } },   // v1.49 nothing but an ultimate gets through (sim.barrierUp); all three share one 4 s recharge after they end
       purpleFlash: S('Purple Flash', 'blast', 5, 8, 16, 75, 1.2, { cost: 25, push: 3, eff: 'stagger', step: 13, pow: 1.3 }),
       barrierPrison: { label: 'Barrier Prison', anim: 'install', s: 12, a: 2, r: 16, cost: 25, zone: { radius: 1.6, dur: 300, effect: 'prison', strength: .25, color: '#ff6ec7', at: 'opponent' } },
-      barrierDome: B('Barrier Dome', 25, 0, { id: 'dome', label: 'BARRIER DOME', dur: 200, defense: .4, deflect: true, visual: { dome: '#ff6ec7' } }),
+      barrierDome: B('Barrier Dome', 25, 0, { id: 'dome', label: 'BARRIER DOME', dur: 200, defense: .4, deflect: true, visual: { dome: '#ff6ec7' } }, { cooldown: 440, barrier: true }),
       silentJudgment: { ...C('Silent Judgment', 'any', 'judgmentPalm'), projCounter: true },
       judgmentPalm: S('Silent Judgment', 'blast', 2, 4, 14, 80, 1.5, { push: 5, eff: 'blow', pow: 1.5 }),
       qahrMahje: S('Qahr', 'blast', 7, 4, 18, 60, 1.15, { cost: 25, hs: 60, push: .5, pow: 1.5, qahr: true }),
@@ -695,7 +695,7 @@ export const KITS = {
       boundaryCollapse: { label: 'Boundary Collapse', anim: 'charge', s: 14, a: 4, r: 20, cost: 50, push: { radius: 3.6, dmg: 110, eff: 'blow' }, pow: 1.8, vfx: 'barrier' },
       calmMind: B('Calm Mind', 0, 0, { id: 'calmMind', label: 'CALM MIND', dur: 360, kaniRegen: .25, qahrMul: 1.4 }),
       purpleJudgment: R('Purple Judgment', 'blast', 50, 1, SCRIPT(8, 5, 20, 'barrier', { dmg: 95, qahr: true }, 'qahr'), { reach: 1.4 }),
-      fortressQahri: B('Fortress of the Qahri', 75, 2, { id: 'fortress', label: 'FORTRESS OF THE QAHRI', dur: 600, defense: .55, enemyDmg: .7, visual: { dome: '#ff6ec7' } }),
+      fortressQahri: B('Fortress of the Qahri', 75, 2, { id: 'fortress', label: 'FORTRESS OF THE QAHRI', dur: 600, defense: .55, enemyDmg: .7, visual: { dome: '#ff6ec7' } }, { cooldown: 840, barrier: true }),
       domainOfMahje: R('Domain of Mahje', 'install', 100, 3, CINE(10, 5, 24, 'barrier', 190, 'qahr', { walk: true, qahr: true }), { overflow: true, reach: 9, track: true, step: 0, crushHit: true })
     }
   },

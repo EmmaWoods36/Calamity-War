@@ -9,6 +9,21 @@
  ],
  "releases": [
   {
+   "version": "v1.49.0",
+   "date": "2026-12-26",
+   "new": [
+    "Story, Mission 6: Nico fights three Kekkushin before he reaches Roger.",
+    "Story, Mission 15: the first meeting with Diego, Mani and Akila is now a full scene from the manga, and Michelle has her own introduction. Older saves carry over."
+   ],
+   "better": [
+    "Mahje’s barriers now stop every attack. Only an ultimate breaks through. After they end, she needs four seconds before the next one.",
+    "CPU fighters back off from Mahje’s barriers or use their ultimate."
+   ],
+   "fixed": [
+    "Whoever is talking in a story scene now stands in front, so nobody speaks from behind someone else."
+   ]
+  },
+  {
    "version": "v1.48.6",
    "date": "2026-12-26",
    "new": [],
