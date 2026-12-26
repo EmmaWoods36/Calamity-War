@@ -360,6 +360,7 @@
 @keyframes cwVsShake { 25% { translate: -.4cqw .2cqw; } 75% { translate: .4cqw -.2cqw; } }
 /* keep the back / settings buttons out of the way of the emblems */
 #readyScreen.vs2-on .back-btn { top: 14px !important; bottom: auto !important; left: auto !important; right: calc(50% + 9vw) !important; opacity: .5; font-size: 11px !important; padding: 5px 10px !important; z-index: 20; }
+#readyScreen.story-vs .back-btn { display: none !important; }   /* v1.49.3 story fights keep their fighters and stage */
 #readyScreen.vs2-on .back-btn:hover { opacity: 1; }
 #readyScreen.vs2-on .settings-shortcut { top: 14px !important; bottom: auto !important; right: auto !important; left: calc(50% + 9vw) !important; opacity: .5; z-index: 20; font-size: 11px !important; padding: 5px 10px !important; }
 

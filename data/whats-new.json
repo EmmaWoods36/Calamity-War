@@ -9,6 +9,16 @@
  ],
  "releases": [
   {
+   "version": "v1.49.3",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [],
+   "fixed": [
+    "Story Mode fights no longer let you change the fighters or the stage from the VS screen.",
+    "A story fight you left can no longer start in place of your next Battle Mode match."
+   ]
+  },
+  {
    "version": "v1.49.2",
    "date": "2026-12-26",
    "new": [

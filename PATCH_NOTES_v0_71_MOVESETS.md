@@ -1,3 +1,8 @@
+# Calamity War v1.49.3 — Story fights stay as written
+
+- **Aaron:** the VS screen's Battle Stage button is gone in Story Mode. Battle Mode and Training keep it.
+- Leaving a story fight from its VS screen left it queued, so the next Battle Mode match could start it. Fixed.
+
 # Calamity War v1.49.2 — Rai and Rikku
 
 - **Mission 22 (Aaron):** The Assassin Arrives is now a conversation between Rai and Rikku. DRAFT lines (no manga page with this talk was found), for Aaron to correct.

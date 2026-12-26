@@ -1844,7 +1844,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.49.2';
+  const CW_BUILD = 'v1.49.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -1856,6 +1856,7 @@
     const heavy = state.screen === 'basketball' || state.screen === 'dance';   // the 3D screen being left, if any
     if (name !== 'dance' && state.dance) { state.dance.stop(); state.dance = null; }
     clearReadyCountdown();
+    if (name !== 'ready' && name !== 'fight') state.storyVersus = null;   // v1.49.3 a story fight you left must not start in place of the next Battle Mode match
     if (name !== 'fight') hideMatchOverPopup();
     Object.values(screens).forEach(s => s.classList.remove('active'));
     screens[name].classList.add('active');
@@ -3882,7 +3883,7 @@
     // red/purple VS, the 3 · 2 · 1 countdown and the player emblems are cut from the mockup itself; the fighters are
     // cut out of their select art (assets/cutouts) so they come out of the darkness with their aura, like the mockup.
     const scr = document.getElementById('readyScreen'); if (!scr) return;
-    scr.classList.add('vs2-on');
+    scr.classList.add('vs2-on'); scr.classList.toggle('story-vs', mode === 'story');   // v1.49.3 (Aaron): no Battle Stage button in Story Mode, its fighters and stage are set
     scr.querySelector('.vs2')?.remove();
     const v = document.createElement('div'); v.className = 'vs2 vs4';
     const stageSrc = assets[state.battle.stage] || '';
@@ -4511,7 +4512,7 @@
       if (action === 'gallery-cutscenes') { if (window.CWCutscenes) window.CWCutscenes.show(document.getElementById('galleryScreen')); else showGalleryPlaceholder('cutscenes'); }
       if (action === 'gallery-extras') showGalleryPlaceholder('extras');
       if (action === 'options') showScreen('options');
-      if (action === 'stage-back') { renderStageSelect(); showScreen('stageSelect'); }
+      if (action === 'stage-back' && !state.storyVersus) { renderStageSelect(); showScreen('stageSelect'); }
       if (action === 'back') showScreen('main');
     });
   });
