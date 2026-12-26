@@ -1,3 +1,7 @@
+# Calamity War v1.49.1 — Diego and Mani vs the Ambushers
+
+- **Mission 18 (Aaron):** play as Diego and Mani against three ambushers (75% health, 80% damage each) right before Rai vs Diego. Story save version 0.28; older saves move along.
+
 # Calamity War v1.49.0 — Aaron's list: Mahje's barriers, Nico vs the Kekkushin, Terra City
 
 - **Mahje:** nothing harms her while Barrier Bubble, Barrier Dome or Fortress of the Qahri is up (strikes, throws, shots, beams, traps, counters, poison). Any ultimate shatters the barrier as it comes out. New: all three share a 4 s recharge after they end, because she could charge Kani inside the bubble faster than it ran out. The CPU steps off and charges, or uses its ultimate.

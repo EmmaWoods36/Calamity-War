@@ -314,6 +314,7 @@ Normal · Best of 3. A ring out loses the match.|ふつう・2本先取。リン
 Hard · Best of 3. A ring out loses the match.|むずかしい・2本先取。リングアウトで負け。|Difícil · Al mejor de 3. Salir del ring pierde el combate.
 EXTREME · Best of 3. A ring out loses the match.|EXTREME・2本先取。リングアウトで負け。|EXTREME · Al mejor de 3. Salir del ring pierde el combate.
 Light and Void|光と虚無|Luz y vacío
+Diego and Mani vs the Ambushers|DiegoとMani 対 刺客たち|Diego y Mani contra los emboscadores
 Nico and Michelle vs the Ambushers|NicoとMichelle 対 刺客たち|Nico y Michelle contra los emboscadores
 Nico vs Diastre|Nico 対 Diastre|Nico contra Diastre
 Rai vs Diego|Rai 対 Diego|Rai contra Diego

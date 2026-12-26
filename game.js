@@ -1627,6 +1627,9 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Fifteen', mood: 'ominous', text: 'Nico moves like lightning. Fourteen of them are down before they can react. Only Diastre Valedore is left.', line: 'Diastre: “Not bad. You cleared the trash fast. But now, it’s just you and me.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', enemy: 'diastre', boss: { hp: 1.15, dmg: 1.05, aiUp: 1 }, title: 'Nico vs Diastre', chapter: 'MISSION 17', intro: 'Diastre rushes without hesitation. Block, then answer with Armada and Meia-lua de compasso.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Respect', mood: 'cool', film: 'nico_vs_diastre', text: 'Nico doesn’t flinch and doesn’t run. Diastre likes that.', line: 'Diastre: “You stand and fight me head on. Very few do. That’s enough to earn my respect.”' },
+    // v1.49.1 (Aaron: "add a fight where we play as Diego and Mani fighting ambushers before we play with Rai against Diego")
+    { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'The Red Forest', mood: 'ominous', v: 28, text: 'In the red forest, Diego and Mani walk straight into an ambush.' },
+    { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'diego', team1: ['diego', 'mani'], team2: ['ambusher', 'ambusher', 'ambusher'], boss: { hp: .75, dmg: .8 }, v: 28, title: 'Diego and Mani vs the Ambushers', chapter: 'MISSION 18', intro: 'Three ambushers block the way. Switch between Diego and Mani and take them down.' },
     // v1.33.4 (Aaron: "Rai fights Diego twice before he fights Diastre")
     { type: 'scene', bg: 'redForest', arc: 'Arc 2', chapter: 'MISSION 18', title: 'Diego', mood: 'ominous', v: 24, text: 'In the red forest Rai runs into Diego: serious, broody, and in no mood to talk.' },
     { type: 'fight', stage: 'redForest', arc: 'Arc 2', player: 'rai', enemy: 'diego', v: 24, title: 'Rai vs Diego', chapter: 'MISSION 18', intro: 'Rai against Diego. Neither one is here to make friends.' },
@@ -1708,7 +1711,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.27', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.28', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1735,7 +1738,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.27',   // 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.28',   // 0.28: Diego and Mani's ambush (Mission 18, v1.49.1); 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1770,7 +1773,7 @@
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
     // v1.46 the ambush (17) and Granny Esther (14) move 0.24 saves along; v1.46.1 Danpen (18) moves 0.24 and 0.25 saves along
-    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 99 }[data.version], V24 = !!since, old = V24 ? story.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return it ? story.indexOf(it) : story.length - 1; };
+    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 28, '0.28': 99 }[data.version], V24 = !!since, old = V24 ? story.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return it ? story.indexOf(it) : story.length - 1; };
     if (V24) at = up25(data.storyIndex);
     state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
@@ -1838,7 +1841,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.49.0';
+  const CW_BUILD = 'v1.49.1';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {

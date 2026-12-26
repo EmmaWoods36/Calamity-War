@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.49.1",
+   "date": "2026-12-26",
+   "new": [
+    "Story, Mission 18: play as Diego and Mani against three ambushers, right before Rai meets Diego. Older saves carry over."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
    "version": "v1.49.0",
    "date": "2026-12-26",
    "new": [
