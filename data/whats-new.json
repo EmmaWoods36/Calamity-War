@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.48.5",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [],
+   "fixed": [
+    "The last gray specks in Nikki’s hair are gone, in fights and Sports."
+   ]
+  },
+  {
    "version": "v1.48.4",
    "date": "2026-12-26",
    "new": [

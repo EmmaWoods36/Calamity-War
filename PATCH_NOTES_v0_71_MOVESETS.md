@@ -1,3 +1,8 @@
+# Calamity War v1.48.5 — Nikki's last gray specks
+
+- Small openings in Nikki's curls still showed the background when her head turned. An inner layer of hair, fitted to her curls and using her own hair texture, now closes them in fights and Sports. It replaces the flat patch from v1.48.4.
+- Tool: nikki_gaps.py.
+
 # Calamity War v1.48.4 — Nikki's ears and hoops
 
 - Nikki had stray spikes instead of ears. She now has real ears and the gold hoops of her art, in fights and Sports.
