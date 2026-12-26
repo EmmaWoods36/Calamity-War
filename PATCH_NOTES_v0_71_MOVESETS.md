@@ -1,3 +1,9 @@
+# Calamity War v1.48.4 — Nikki's ears and hoops
+
+- Nikki had stray spikes instead of ears. She now has real ears and the gold hoops of her art, in fights and Sports.
+- The see-through gaps in her hair and at her hairline are filled, the pale smudges on her hair are gone, and the hole under the Sports model's cheek is closed.
+- Tools: nikki_ears.py, then nikki_gaps.py (--jaw for Sports).
+
 # Calamity War v1.48.3 — A fairer first 20 seconds
 
 - Easy and Normal: the CPU keeps its supers and transformations back for the first 20 seconds of round 1. Hard, Extreme and Crazy are unchanged.

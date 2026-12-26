@@ -30,7 +30,7 @@ em = json.loads(json.dumps(j['materials'][fp['material']])); em['name'] = 'CW_Ea
 j['materials'].append(dict(name='CW_Hoop', pbrMetallicRoughness=dict(baseColorFactor=[.83, .55, .16, 1], metallicFactor=.35, roughnessFactor=.32), emissiveFactor=[.10, .06, .015])); hoop_m = len(j['materials']) - 1
 G = lambda x, s: np.exp(-(x / s) ** 2); hgt, wid = .40 * S, .235 * S
 for s in (1, -1):
-    out = rt * s; o = rt * mid + out * wall + up * (h0 + .50 * S) + fw * (f0 - .36 * S); a = .20; u, w = up * np.cos(a) - fw * np.sin(a), fw * np.cos(a) + up * np.sin(a)   # leaning back a little
+    out = rt * s; o = rt * mid + out * (wall if s > 0 else wall + .035 * S) + up * (h0 + .50 * S) + fw * (f0 - .36 * S); a = .20; u, w = up * np.cos(a) - fw * np.sin(a), fw * np.cos(a) + up * np.sin(a)   # leaning back a little
     r, th = np.meshgrid(np.linspace(.02, 1, 16), np.linspace(0, 2 * np.pi, 44, endpoint=False), indexing='ij'); c, d = np.cos(th), np.sin(th); y = np.where(d > 0, .5, .5) * hgt * d; x = .5 * wid * c * (1 + .22 * d) * np.where((d < 0) & (c < 0), 1 - .28 * d * d, 1.) - .06 * wid * np.where(d < -.6, 1, 0) * 0
     back = np.clip((.55 - c) / .5, 0, 1); toprim = np.clip((d + .75) / .5, 0, 1) * np.clip(1.5 - np.clip(c, 0, 1) * np.clip(-d + .2, 0, 1) * 3, 0, 1)
     z = .020 * S * np.sqrt(np.clip(1 - r ** 6, 0, 1)) + .040 * S * G(r - .87, .10) * toprim + .026 * S * G(r - .58, .11) * back * np.clip(.9 + d * .6, 0, 1) - .034 * S * G(r * np.hypot(1, .0) , .36) + .030 * S * G(np.hypot(r * c - .72, r * d + .12), .20) + .026 * S * G(np.hypot(r * c + .02, r * d + .86), .24)

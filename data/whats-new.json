@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.48.4",
+   "date": "2026-12-26",
+   "new": [
+    "Nikki has real ears and the gold hoops from her artwork."
+   ],
+   "better": [],
+   "fixed": [
+    "Small gaps in Nikki’s hair and hairline are closed."
+   ]
+  },
+  {
    "version": "v1.48.3",
    "date": "2026-12-26",
    "new": [],
