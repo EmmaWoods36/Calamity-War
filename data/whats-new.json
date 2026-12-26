@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.48.2",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [
+    "Nikki has calmer, darker eyes like her artwork, fuller cheeks and a natural blink."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.48.1",
    "date": "2026-12-26",
    "new": [

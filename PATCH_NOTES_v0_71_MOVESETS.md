@@ -1,3 +1,8 @@
+# Calamity War v1.48.2 — Nikki, calmer
+
+- Nikki (Aaron and Amber): lids rest on her eyes, dark reddish-brown irises like her art, a hint of a smile, a little fat on her cheeks, and a blink where only the lash line moves. Fights and Sports.
+- Tools: nikki_calm.py --brown, then nikki_cheeks.py with 38.
+
 # Calamity War v1.48.1 — First playtester notes (phone, Normal)
 
 - Guard: holding a button on a phone no longer selects text or opens the long-press menu.
