@@ -1,3 +1,10 @@
+# Calamity War v1.51.0 — headband, blinks, Nico
+
+- **Rai's headband (Amber):** tails re-rigged from the knot to the tip on all six models (`tools/mesh3d/band_tails.py`), own ribbon solver with wind, drag, head and back collision (`engine3d/bandTails.js`). Never across his face. Charging lifts them.
+- **Blinks:** drawn faces get real eyelids (`tools/mesh3d/real_lids.py`): Rai, Yuta, Daisuke, Diego, Shinichi, Pierre, Mani, Shanti, Awar, Seccla, Nox, Akila, Mahje. The open face is unchanged.
+- **Nico:** clean matching eyes from Aaron's art and lids that fit (`tools/mesh3d/nico_eyes.py`), fighter and Sports. Head, nose and brows unchanged.
+- **Overflow Rai:** both wrist joints set where the wrists are (`tools/mesh3d/set_wrists.py`); his forearm no longer stretches.
+
 # Calamity War v1.50.2 — tester videos (iPhone)
 
 - **White screen on a stage break:** the next arena is now built, compiled and drawn once out of sight during the intro (`prepareNext`, fight3d.js), one small piece per frame. The break swaps finished groups. Before: 29 shader programs built at that moment. Now: 0. The wall holds until the next arena is ready.

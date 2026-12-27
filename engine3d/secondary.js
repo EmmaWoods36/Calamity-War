@@ -14,6 +14,7 @@ import { attachSemudaLooseAdultCloth, updateSemudaLooseAdultCloth } from './semu
 import { createSemudaDanglingLocs, lastLocReject } from './semudaDanglingLocs.js';
 import { createFullLocMotion } from './fullLocMotion.js';
 import { createMichelleLocInertia } from './michelleLocInertia.js';
+import { BandTails } from './bandTails.js';
 const REVIEWED_LOC_IDS = new Set(['rikku', 'shanti', 'nico', 'mani']);
 // v1.28.26 (Amber, on Semuda's locs: "Her hair moves the right way!!! Is it like that for everyone with dreads now??"): these four
 // already have one mesh piece and one full-length joint chain per loc (the *_locs.glb models), built before the cwLocRig tag
@@ -137,6 +138,7 @@ export class SecondaryRig {
       this.joints.push(new Joint(b, child, k, p, sc)); this.found[k]++;
     }
     this.joints.sort((a, b) => depth(a.bone) - depth(b.bone));
+    const ribbon = BandTails.take(this.joints); if (ribbon) this.joints = this.joints.filter(j => !ribbon.includes(j));   // v1.51 headband tails have their own solver
     // v1.28 Shun's rebuilt per-loc ponytail (Semuda's ponytail outfit): only the reconstructed locks and the three face-framing
     // strands move. The older hair bones stay in the file for bind compatibility, not motion - running all 124 at the generic
     // authored tune stacked their swings (Amber: "her hair is looking a little crazy"). Tunes from his semudaLocMotion.js.
@@ -165,16 +167,17 @@ export class SecondaryRig {
     }
     const R = Object.assign({}, C.colliders || {});
     for (const [a, b, r, up] of CAPSULES) if (B[a]) this.caps.push({ a: B[a], b: b && B[b], r: (R[a] ?? r) * sc, up: (up || 0) * sc, pa: new THREE.Vector3(), pb: new THREE.Vector3() });
-    this.kickV = new THREE.Vector3();
+    this.kickV = new THREE.Vector3(); this.band = ribbon ? new BandTails(ribbon, this.caps) : null;
     this.looseAdultCloth = attachSemudaLooseAdultCloth(id, { g: root, B }, this);
     this.looseClothRoot = this.looseAdultCloth ? (B.hips || root) : null;
     this.looseClothY = this.looseAdultCloth ? new THREE.Vector3() : null;
   }
-  get active() { return this.joints.length > 0; }
+  get active() { return this.joints.length > 0 || !!this.band; }
   // extra shove (landing, dash, attack, hit). v: world velocity in m/s
   kick(v, mult = 1) { this.kickV.addScaledVector(v, mult); }
   update(dt) {
-    const K = settings.intensity; if (!this.joints.length) return;
+    const K = settings.intensity; if (!this.active) return;
+    if (this.band && K <= 0) this.band.reset();
     if (K <= 0 || dt <= 0) { this.locMotion?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; j.lq = null; } this.updateLooseCloth(0); return; }
     for (const c of this.caps) {
       c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa);
@@ -183,8 +186,14 @@ export class SecondaryRig {
     const steps = Math.min(4, Math.max(1, Math.round(dt * 120))), h = Math.min(dt, .05) / steps;
     for (let s = 0; s < steps; s++) for (const j of this.joints) if (!this.locMotion || j.kind !== 'hair') this.step(j, h, K, s === 0);
     this.locMotion?.step(dt,K);
+    if (this.band) { if (this.kickV.lengthSq() > 0) this.band.kick(this.kickV); this.band.update(dt, K); }
     this.updateLooseCloth(dt);
     this.kickV.set(0, 0, 0);
+  }
+  stepBand(dt) {   // the headband alone (ball sports)
+    if (!this.band) return; if (settings.intensity <= 0) { this.band.reset(); return; }
+    for (const c of this.caps) { c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa); if (c.up) { c.pa.y += c.up; c.pb.y += c.up; } }
+    this.band.update(dt, settings.intensity);
   }
   updateLooseCloth(dt) {
     if (!this.looseAdultCloth) return;
@@ -253,6 +262,7 @@ export function driveFromFighter(sec, f, prev, dt) {
   if (!sec || !sec.active) return;
   const fwd = _fwd.set(Math.sin(f.yaw || 0), 0, Math.cos(f.yaw || 0));
   const p = prev;
+  if (sec.band) sec.band.up += ((f.state === 'charge' ? 4.2 : 0) - sec.band.up) * Math.min(1, dt * 6);   // powering up: the air rises round him
   if (p.y !== undefined) {
     if (p.y > .08 && f.y <= .02) sec.kick(_k.set(0, Math.min(1.5, .3 + (p.vy || 0) * .12), 0));            // landing: hair/cloth keep falling
     if (f.state === 'attack' && (p.state !== 'attack' || p.move !== f.move)) sec.kick(_k.copy(fwd).multiplyScalar(2.5));   // swing: trails flick back

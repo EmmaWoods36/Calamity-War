@@ -9,6 +9,20 @@
  ],
  "releases": [
   {
+   "version": "v1.51.0",
+   "date": "2026-12-27",
+   "new": [
+    "Rai’s headband moves in the wind, streams behind him when he runs and flies up when he drops, in every form and in Sports."
+   ],
+   "better": [
+    "Nico has clean, matching eyes."
+   ],
+   "fixed": [
+    "Blinking no longer drags the eyebrows down over the eyes (Rai, Yuta, Daisuke, Diego, Mani, Shanti and more).",
+    "Overflow Rai’s forearms no longer stretch."
+   ]
+  },
+  {
    "version": "v1.50.2",
    "date": "2026-12-27",
    "new": [],

@@ -307,18 +307,19 @@ export function stepSecondary(a, dt) {
 // keep unrelated cloth/body/legacy-hair behavior unchanged on the courts.
 export function stepCourtLocs(a, dt) {
   const G=a.model.userData.glb;
-  if (!G?.g || dt<=0 || !['rikku','shanti','nico','mani'].includes(a.id)) return;   // v1.28.11 scoped like Shun's rebased runtime
+  if (!G?.g || dt<=0 || !['rikku','shanti','nico','mani','rai'].includes(a.id)) return;   // v1.28.11 scoped like Shun's rebased runtime
   if (a._courtLocModel!==G) {
     a._courtLocModel=G; a._courtLocRig=null;
-    let found=false; G.g.traverse(b=>{ if(b.isBone && /^SM_Hair_(?:TrueLoc_|MichelleStrand_)/i.test(b.name)) found=true; });
+    let found=false; G.g.traverse(b=>{ if(b.isBone && /^SM_(?:Hair_(?:TrueLoc_|MichelleStrand_)|Band_Tail)/i.test(b.name)) found=true; });
     if (!found) return;
     physicsReady.then(()=>{
       if(a._courtLocModel!==G) return;
       const rig=new SecondaryRig(a.id,G.g,G.B,a.H);
-      if(rig.fullReviewedLocs) a._courtLocRig=rig;
+      if(rig.fullReviewedLocs||rig.band) a._courtLocRig=rig;   // v1.51 Rai's headband too
     });
   }
-  if(a._courtLocRig){
+  if(a._courtLocRig&&a._courtLocRig.band) a._courtLocRig.stepBand(dt);
+  else if(a._courtLocRig){
     if(secondarySettings.intensity<=0) a._courtLocRig.locMotion.reset();
     else a._courtLocRig.locMotion.step(dt,secondarySettings.intensity);
   }
