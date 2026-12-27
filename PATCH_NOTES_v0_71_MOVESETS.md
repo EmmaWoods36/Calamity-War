@@ -1,3 +1,12 @@
+# Calamity War v1.50.0 — Aaron's pages between the fights
+
+- **Mission 15:** Adrian's letters, A Test of Character, The Envelope, Akira and Diastre, Someone from Home, Hooosh!
+- **Mission 18:** Diego and Mani confront Rai. **Mission 20:** Loyalty Beyond Defeat, Still Marching.
+- **Mission 22:** The Next Morning, The Assassin Arrives, Suspicion, Interest, A Change of Heart (replace the draft Rai and Rikku talk); Stronger Together, She Walks Her Own Path, Little Crumb, One Path.
+- **Memory of Blood (Aaron):** Diego was drained of almost all his Kani, not Mani, and Mani is a girl.
+- Left out: the romantic lines between the kids. Page typos tidied: "Akwky" is Akira here, "doesn't cure" is doesn't care, "you're already be dead" is you'd already be dead.
+- Scene player: more than four speakers in one scene; the quietest one steps out. Story save version 0.30, older saves move along.
+
 # Calamity War v1.49.4 — Game Over in 2D
 
 - Amber: the knocked-out fighters looked 3D next to Rai's painting and all lay the same way. Each now has their own pose and direction, drawn with ink lines, flat colours, hard shadows and a warm edge light. Made from the 3D models (gameover_pose.py, then gameover_art.py), so real paintings can replace any of them: assets/ui/gameover_<id>.webp.

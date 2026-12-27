@@ -9,6 +9,21 @@
  ],
  "releases": [
   {
+   "version": "v1.50.0",
+   "date": "2026-12-26",
+   "new": [
+    "Story, Mission 22: how Rai met Rikku, told with the manga’s own pages, plus the reunion, Michelle’s goodbye and Akila’s nap.",
+    "Story, Mission 15: more of Terra City, with Adrian’s send-off, Akira and Diastre, and Michelle’s arrival.",
+    "Story, Missions 18 and 20: Diego and Mani confront Rai, and Awar’s strategist finds him. Older saves carry over."
+   ],
+   "better": [
+    "Story scenes can now have more than four people talking."
+   ],
+   "fixed": [
+    "Diego’s flashback said Mani was a boy and the one whose Kani was drained. She is a girl, and it was Diego."
+   ]
+  },
+  {
    "version": "v1.49.4",
    "date": "2026-12-26",
    "new": [],
