@@ -22,7 +22,7 @@ import { trimSources, sourcesFor, AnimGraph, preloadFor, clipTimings, animState 
 import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
 import { profileFor } from './movement.js';
-import { preloadStageProps } from './props3d.js';
+import { preloadStageProps, PropSet } from './props3d.js';
 // v1.06: Aaron's entry / victory taglines, shown as subtitles until voice actors are cast (data/taglines.json)
 let TAGLINES = null;
 const taglinesReady = fetch(new URL('../data/taglines.json', import.meta.url).href).then(r => r.ok ? r.json() : null).then(j => { TAGLINES = j && j.lines || {}; }).catch(() => { TAGLINES = {}; });
@@ -519,6 +519,7 @@ function start(cfg) {
   // shaders now, not at FIGHT (v1.27.16 every effect's too). v1.29.0 it waits for the arena: a stage adds its own lamps when it
   // finishes loading, and a different number of lights means different shaders, so everything warmed up before that was wasted.
   // Runs again, still behind the flash, when a stage break swaps the arena.
+  ctx.compileFor = compileForFight;
   ctx.warmUp = () => { try { compileForFight(scene); fx.prewarm(compileForFight, camera); } catch (err) { console.warn('[fx] prewarm', err); } };
   if (ready0.v) { stageLamps(); ctx.warmUp(); }
   meshIndexReady.then(() => eachGLB((s, i, f, e, gid) => {
@@ -555,6 +556,9 @@ function stageEnv(scene, st) {
   if (st.rim) FIGHTER_LOOK.rim.copy(st.rim.isLight ? st.rim.color : st.rim).multiplyScalar(.7);   // 3D fighters take the stage's rim colour
   if (ctx && ctx.fx) ctx.fx.wetFloor = !!st.wet;
   setTimeout(() => { if (ctx && ctx.scene === scene && ctx.destruction && (ctx.stage === st || !ctx.destruction.stage)) ctx.destruction.attach(st); }, 0);
+  stageReflections(scene, st);
+}
+function stageReflections(scene, st) {
   if (perfTier() >= 4) { scene.environment = null; return; }   // v1.30.3 Lowest: no reflections at all
   try { if (st.bgTex) { const t = st.bgTex.clone(); t.mapping = THREE.EquirectangularReflectionMapping; t.repeat.set(1, 1); t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); scene.environment = rt.texture; scene.environmentIntensity = st.wet ? .7 : .35; pm.dispose(); scene.userData.envRT = rt; scene.userData.envSrc = t; } } catch (e) {}
 }
@@ -605,7 +609,7 @@ function floorImpact(e) {
 function tryStageBreak(kind, e) {
   const c = ctx; if (!c || c.cfg.training || c.net || c.cfg.stageBreaks === false || c.breakT > 0) return false;
   const here = c.stageId || c.cfg.stage?.id; const to = linksFor(here, c.cfg)?.[kind];
-  if (!to || (c.breaksThisRound || 0) >= 1) return false;
+  if (!to || (c.breaksThisRound || 0) >= 1 || !nextFor(c, to)) return false;   // v1.51 the wall only goes when what is behind it is ready
   // v1.30.1 (Amber's diagram): someone is THROWN into the next area - grab, release, then the thrower's own view. The wall only
   // goes when the body reaches it (stagefall.js calls back)
   if (kind === 'side' && !calmFalls(c)) {
@@ -652,8 +656,8 @@ function breakStage(kind, e, to) {
 }
 // v1.04 arena gating: while the stage is loading the fight does not run (sim held, cover up); a stuck load gives up after
 // 8 s and shows the arena anyway rather than hanging (logged), so a fight can never wait forever
-function arenaReady() {
-  const c = ctx; if (!c) return; stageLamps(); if (c.warmUp) c.warmUp(); c.stageReady = true; c.holdSim = false;
+function arenaReady(warm) {
+  const c = ctx; if (!c) return; stageLamps(); if (c.warmUp && !warm) c.warmUp(); c.stageReady = true; c.holdSim = false;
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
   if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
     // v1.28.5 ...and come down from above into the new area with the rubble; the fight waits until they land
@@ -665,7 +669,7 @@ function arenaReady() {
   const cover = c.root.querySelector('.cw3d-arenacover'); if (cover) { cover.classList.add('off'); setTimeout(() => cover.remove(), 400); }
 }
 // v1.29.0 Low graphics: the arena's own lamps keep their flames and glow but stop lighting every pixel around them
-function stageLamps() { const G = ctx && ctx.stage && ctx.stage.group; if (!G) return; const on = perfTier() < 3; G.traverse(o => { if (o.isPointLight) o.visible = on; }); }
+function stageLamps(st) { const G = st ? st.group : ctx && ctx.stage && ctx.stage.group; if (!G) return; const on = perfTier() < 3; G.traverse(o => { if (o.isPointLight) o.visible = on; }); }
 // the old gentle descent: for people who ask their device for less motion, and ?fall=calm to compare the two
 const calmFalls = c => REDUCED || /[?&]fall=calm/.test(location.search) || c.cfg.calmFalls === true;
 function checkArenaHold() {
@@ -676,6 +680,54 @@ function checkArenaHold() {
 function prewarmLinked(here) {
   if (!ctx) return; const L = linksFor(here, ctx.cfg); if (!L) return;
   for (const to of Object.values(L)) { try { const u = stageInfo(ctx.cfg, to).url; if (u) { const im = new Image(); im.decoding = 'async'; im.src = u; } } catch (e) {} }
+}
+// v1.51 (a tester's video, iPhone: "there's a white screen as you're doing the special move... glitch?"): the next arena used to be built under the
+// flash. Its lamps are different, so every fighter and effect needed new shaders on top of its own: about 30 at once, three seconds frozen and
+// two more of plain white. Now it is built, compiled and drawn once out of sight while the round is being introduced, a small piece per frame,
+// and the break only swaps two finished groups. Until it is ready the wall holds: nobody ever waits for a stage break.
+function nextFor(c, id) { const n = c.nexts && c.nexts[id]; return n && n.ready ? n : null; }
+function nextIn(c, n) {   // the arena as it will be: ours out, the next one in. Undone by nextOut in the same frame
+  const S = c.scene; n.keep = { fog: S.fog, env: S.environment, ei: S.environmentIntensity, g: [c.stage.group, c.detail && c.detail.group, c.destruction && c.destruction.propSet && c.destruction.propSet.group].filter(g => g && g.parent === S) };
+  n.keep.g.forEach(g => S.remove(g)); n.groups.forEach(g => S.add(g)); S.fog = n.scene.fog; S.environment = n.scene.environment; S.environmentIntensity = n.scene.environmentIntensity;
+}
+function nextOut(c, n) { const S = c.scene, k = n.keep; n.groups.forEach(g => n.scene.add(g)); k.g.forEach(g => S.add(g)); S.fog = k.fog; S.environment = k.env; S.environmentIntensity = k.ei; n.keep = null; }
+function prepareNext(c, dt) {
+  if (c.net || c.cfg.training || c.cfg.tutorial || c.cfg.stageBreaks === false || !c.stageReady || c.holdSim || c.tfScene || c.fall || c.breakT > 0 || c.paused) return;
+  const here = c.stageId || c.cfg.stage?.id, ids = Object.values(linksFor(here, c.cfg) || {}); if (!ids.length) return;
+  const N = c.nexts || (c.nexts = {}); for (const id in N) if (N[id].ready && N[id].tier !== perfTier()) { N[id].ready = false; N[id].jobs = null; }   // the graphics level stepped: other lamps, other shaders. Rehearse again
+  let n = ids.map(id => N[id]).find(q => q && !q.ready && !q.failed);
+  if (!n) {
+    const id = ids.find(q => !N[q]); if (!id) return;
+    if ((c.breaksThisRound || 0) >= 1 && c.sim.phase === 'fight') return;   // no second break this round: leave it for the next intro
+    c.nextWait = (c.nextWait || 0) + dt; const all = c.models.every(t => t.every(m => m.userData.glbBase || !m.userData.rig));
+    if (!(c.sim.phase !== 'fight' && all && c.nextWait > .25) && c.nextWait < 6) return;   // between rounds and in the intro; a quick intro waits a little, then goes anyway
+    c.nextWait = 0; n = N[id] = { id, scene: new THREE.Scene(), groups: [], t: 0, jobs: null, ready: false };
+    try {
+      n.stage = buildStage(n.scene, stageInfo(c.cfg, id).url, st => { n.props = new PropSet(n.scene, null, c.cfg.quality || 'high'); n.props.build(id, st.kit ? st.kit.heightAt : undefined, st).catch(e => console.warn('[CW3D] next props', e)).then(() => { n.loaded = true; }); }, id, { crowd: c.cfg.crowd !== false, quality: c.cfg.quality });
+    } catch (e) { n.failed = true; console.warn('[CW3D] next arena failed', id, e); }
+    return;
+  }
+  n.t += dt; if (!n.loaded || n.t < .4) return;
+  const q = (what, fn) => n.jobs.push([what, fn]), withNext = fn => { nextIn(c, n); try { fn(); } finally { nextOut(c, n); } };
+  if (!n.jobs) {
+    n.jobs = []; n.tier = perfTier();
+    q('env', () => { if (n.scene.userData.envRT) { n.scene.userData.envRT.dispose(); n.scene.userData.envSrc.dispose(); } stageReflections(n.scene, n.stage); stageLamps(n.stage); applyShadows(renderer, n.scene); });
+    if (!n.detail) q('detail', () => { n.detail = buildDetail(n.scene, n.stage, { off: c.cfg.stageDetail === false, tier: perfTier() }); n.groups = [n.stage.group, n.detail.group, n.props && n.props.group].filter(Boolean); });
+    q('list', () => {
+      const parts = n.groups.flatMap(g => g.children.slice()), done = new Set(), texs = new Set();
+      for (const o of parts) { let fresh = false; o.traverse(x => { for (const m of [].concat(x.material || [])) { if (!done.has(m)) { done.add(m); fresh = true; } for (const k in m) if (m[k] && m[k].isTexture && m[k].image) texs.add(m[k]); } }); if (fresh) q('compile', () => withNext(() => c.compileFor(o, c.scene))); }
+      c.models.flat().forEach(m => q('fighter', () => withNext(() => c.compileFor(m, c.scene))));
+      q('effects', () => withNext(() => { c.compileFor(c.scene); c.fx.prewarm((w, t) => c.compileFor(w, t || c.scene), c.camera); }));
+      texs.forEach(t => q('texture', () => renderer.initTexture(t)));
+      for (let i = 0; i < 20; i++) q('wait', () => {});   // the driver links the shaders on its own threads: asking too soon would make us wait for it
+      q('draw', () => withNext(() => {   // drawn once, everything in view, into a buffer the next frame paints over: shapes and shadow shaders go up too
+        const cull = []; n.groups.forEach(g => g.traverse(o => { if (o.frustumCulled) { cull.push(o); o.frustumCulled = false; } })); const prev = renderer.getRenderTarget();
+        try { renderer.setRenderTarget(composer.renderTarget1); renderer.render(c.scene, c.camera); } finally { renderer.setRenderTarget(prev); cull.forEach(o => { o.frustumCulled = true; }); } }));
+    });
+  }
+  const job = n.jobs.shift();
+  if (job) { try { job[1](); } catch (e) { console.warn('[CW3D] next arena step', job[0], e); if (job[0] === 'env' || job[0] === 'detail') n.failed = true; } }
+  else { n.ready = true; console.info('[CW3D] next arena ready: ' + n.id); }
 }
 function updateStageBreak(dt) {
   const c = ctx; if (!c || !(c.breakT > 0 || c.breakRevealT >= 0)) return;
@@ -701,15 +753,20 @@ function updateStageBreak(dt) {
     // v1.04: hold the cover (and the fight) until the destination is built, then reveal it; stage name updates with it
     c.stageReady = false; c.holdSim = true; c.holdSince = performance.now();
     const fade = c.root.querySelector('.cw3d-breakfade'); if (fade && !fade.classList.contains('js')) fade.classList.add('hold');   // (v1.17 js flash holds itself)
-    c.stage = buildStage(c.scene, info.url, st => { stageEnv(c.scene, st); if (ctx === c) arenaReady(); }, c.breakTo, { crowd: c.cfg.crowd !== false, quality: c.cfg.quality });
-    c.stageId = c.breakTo;
+    const nx = nextFor(c, c.breakTo); delete c.nexts[c.breakTo];   // built and warmed up in advance (prepareNext)
+    nx.groups.forEach(g => c.scene.add(g)); c.scene.fog = nx.scene.fog; c.scene.environment = nx.scene.environment; c.scene.environmentIntensity = nx.scene.environmentIntensity; Object.assign(c.scene.userData, nx.scene.userData);
+    for (const id in c.nexts) if (id !== c.breakTo) { disposeScene(c.nexts[id].scene); delete c.nexts[id]; }
+    c.stage = nx.stage; c.stageId = c.breakTo; { const d = c.stage.dispose, e = nx.detail.dispose; c.stage.dispose = () => { d && d(); nx.stage.group.removeFromParent(); }; nx.detail.dispose = () => { e && e(); nx.detail.group.removeFromParent(); }; }   // they were built in a scene of their own
     // v1.17 (Shun: update HUD and scenery together): the new name goes up on the frame the new arena is revealed
     c.pendingStage = info.name;
     prewarmLinked(c.breakTo);
-    c.detail = buildDetail(c.scene, c.stage, { off: c.cfg.stageDetail === false }); c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
+    c.detail = nx.detail; c.detail.attachCamera(c.camera); c.detail.fit && c.detail.fit();
     c.sprites.flat().forEach(sp => sp && sp.base.copy(c.stage.spriteTint || new THREE.Color('#fff')));
     c.fx.clearAll && c.fx.clearAll();
     console.info(`[CW3D] stage break -> ${c.breakTo}`);
+    setFighterLift(c.stage.lift); if (c.stage.rim) FIGHTER_LOOK.rim.copy(c.stage.rim.isLight ? c.stage.rim.color : c.stage.rim).multiplyScalar(.7); c.fx.wetFloor = !!c.stage.wet;
+    c.destruction.attach(c.stage, nx.props);
+    arenaReady(true);
   }
 }
 
@@ -768,6 +825,7 @@ function stop() {
   // v1.28 perf (Aaron's lag): free every GPU buffer this match made. The old pass only freed some geometry; textures and
   // materials piled up each match (measured 56 -> 168 geometries, 49 -> 144 textures after 3 rematches). Anything still
   // cached for the next match (fighter GLBs, props) is simply uploaded again when it is next drawn.
+  for (const id in ctx.nexts || {}) disposeScene(ctx.nexts[id].scene);
   disposeScene(ctx.scene);
   if (ctx.net && ctx.net.onStop) ctx.net.onStop();
   if (renderer && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
@@ -2367,6 +2425,23 @@ function updateModels(dt) {
   }
 }
 
+// v1.51 whole pieces of scenery (a guard house, a wall, a statue) that stand outside the ring on the camera's side step aside while the
+// camera is back there with them; grass, trees and rocks of the kits do the same in their own shader (stagekit.js)
+function clearSight(c) {
+  const st = c.stage; let L = c.sightL; const P = c.destruction && c.destruction.propSet && c.destruction.propSet.group, n = P ? P.children.length : 0;
+  if (c.sightFor !== st || c.sightN !== n) {
+    if (L) for (const q of L) if (q.hid) { q.o.visible = true; q.hid = false; }
+    c.sightFor = st; c.sightN = n; L = c.sightL = []; const bx = new THREE.Box3(), ce = new THREE.Vector3(), sz = new THREE.Vector3();
+    for (const o of [...st.group.children, ...(P ? P.children : [])]) {
+      if (o.isLight || o.isInstancedMesh || o.isPoints || !o.visible || /^(sky|dome)$/.test(o.name)) continue; let bad = false; o.traverse(x => { if (x.isInstancedMesh || x.isLight) bad = true; }); if (bad) continue;
+      if ((st.occluders || []).some(q => q.obj === o)) continue;   // those fade by themselves
+      bx.setFromObject(o); if (bx.isEmpty()) continue; bx.getCenter(ce); bx.getSize(sz); const r = Math.hypot(sz.x, sz.z) / 2; if (r > 14 || sz.y < .5 || Math.hypot(ce.x, ce.z) < 9.2) continue; L.push({ o, x: ce.x, z: ce.z, r, hid: false });
+    }
+  }
+  const cx = c.camPos.x, cz = c.camPos.z, d = Math.hypot(cx, cz), kx = cx / (d || 1), kz = cz / (d || 1);
+  for (const q of L) { const al = q.x * kx + q.z * kz, side = Math.abs(q.x * kz - q.z * kx), hide = d > 9.6 && al > 5 && al - q.r < d + .5 && side - q.r < Math.max(3, (al > d ? 1 : (d - al) * .6 + 2.5)); if (hide !== q.hid) { q.hid = hide; q.o.visible = !hide; } }
+}
+
 function updateCamera(dt) {
   const { sim, camera } = ctx;
   if (ctx.camOverride) { const o = ctx.camOverride; camera.position.set(o.pos.x, o.pos.y, o.pos.z); camera.lookAt(o.look.x, o.look.y, o.look.z); return; } // test captures only
@@ -2397,12 +2472,17 @@ function updateCamera(dt) {
   // v0.99: closer and lower, like the target art (IMG_0488): the fighters fill about three quarters of the frame height
   // between the HUD bars, camera a little below chest height looking slightly up; feet always in frame. Distance still
   // grows with separation so both fighters (and their weapon tips) stay in shot.
+  let lensW = 38; const clampN = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   let dist = Math.max(2.5, Math.min(12, (sep * .6 + .3 + Hm * 1.12 + maxY * .6) * zoom));
   // v1.03 fit: never lose a fighter. The distance must hold both bodies (plus reach: weapons, a club, a kick) inside the
   // frame's safe area horizontally and the tallest fighter's head-to-feet vertically, whatever the aspect ratio.
   {
-    const vf = THREE.MathUtils.degToRad(38) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect);
-    const reach = .9 + Hm * .15, needW = (sep / 2 + reach) / (Math.tan(hf) * .86);
+    const reach = .9 + Hm * .15;
+    // v1.51 (a tester's video, tall iPhone: the view goes black in the tutorial). A tall, narrow frame needed 24 m to hold two fighters 4 m
+    // apart, which put the camera outside the clearing, inside the hill and behind the logs. It now opens the lens first and backs off less
+    const q = ctx.camShot, tall = camera.aspect < 1 && (!q || q.type === 'break' || q.type === 'breakLand' || (q.type === 'intro' && q.seg === 2)) && !(ctx.fall && ctx.fall.fov);
+    lensW = spring('lensTall', tall ? clampN(THREE.MathUtils.radToDeg(2 * Math.atan((sep / 2 + reach) / (.86 * 10.5) / camera.aspect)), 38, 66) : 38, 4);
+    const vf = THREE.MathUtils.degToRad(lensW) / 2, hf = Math.atan(Math.tan(vf) * camera.aspect), needW = (sep / 2 + reach) / (Math.tan(hf) * .86);
     const needH = (Hm + maxY + .5) / (2 * Math.tan(vf) * .78);
     dist = Math.max(dist, Math.min(24, Math.max(needW, needH) * (ctx.zoomK > .5 ? .92 : 1)));
   }
@@ -2416,7 +2496,7 @@ function updateCamera(dt) {
   // v1.29.0 Light Judgment is nine times his height: step back and look up while it hangs there, then return
   const huge = sim.projectiles.some(p => p.size > 3) || [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.orb?.overhead && f.mf > 8);
   const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity');
-  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : 38 + 20 * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
+  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : lensW + Math.max(0, 58 - lensW) * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
   if (wideK > .01) { target.x += px * 7.5 * wideK; target.z += pz * 7.5 * wideK; target.y += .8 * wideK; look.y += 3.4 * wideK; }
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); if (ctx.detail && ctx.detail.fit) ctx.detail.fit(); }
   const shot = ctx.camShot;
@@ -2549,7 +2629,7 @@ function render(dt) {
   const { sim, fx, hud, camera, stage } = ctx;
   ctx.frame = (ctx.frame || 0) + 1;
   const slow = sim.slowmo > 0 || sim.hitstop > 0 ? .35 : 1;
-  if (ctx.breakT > 0 || ctx.breakRevealT >= 0) updateStageBreak(dt);
+  if (ctx.breakT > 0 || ctx.breakRevealT >= 0) updateStageBreak(dt); else prepareNext(ctx, dt);
   if (ctx.fall) updateFall(dt);
   if (ctx.tfScene) updateTfScene(dt);
   if (ctx.grassKick) { const dk = Math.exp(-dt * 3.5); ctx.grassKick[0] *= dk; ctx.grassKick[1] *= dk; }
@@ -2560,6 +2640,7 @@ function render(dt) {
   hud.vignette.style.opacity = 1 + (ctx.vignette || 0) * 1.6; hud.vignette.style.background = ctx.vignette ? 'radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)' : '';
   fx.update(dt * slow, camera, dt);
   if (stage.colors) fx.ambient(_a.set(ctx.camLook.x, 0, ctx.camLook.z), stage);
+  clearSight(ctx);
   if (stage.kit) { const acts = []; for (const sd of ctx.sim.sides) { const f = sd.team[sd.active]; if (f && f.state !== 'out') { const gk = (ctx.grassKick && ctx.grassKick[sd === ctx.sim.sides[0] ? 0 : 1]) || 0; acts.push({ x: f.x, z: f.z, r: (.9 + f.H * .25) * (1 + gk * .6), k: 1 + gk }); } } stage.kit.setView(camera.position, ctx.camLook, acts); }
   if (stage.update) stage.update(dt, performance.now() / 1000);
   if (ctx.detail) { if (!ctx.detail.cam) ctx.detail.attachCamera(ctx.camera); ctx.detail.update(dt, performance.now() / 1000); }
@@ -2940,7 +3021,7 @@ function spLoop(now) {
   sp.renderer.render(sp.scene, sp.camera);
 }
 
-window.CW3D = { freeModels, debugFrame, perfStats, perfReset, _bloom: () => bloom, _pv: () => pv,
+window.CW3D = { freeModels, debugFrame, perfStats, perfReset, _bloom: () => bloom, _r: () => renderer, _pv: () => pv,
   debugImpact: (eff = 'spike', pow = 1.5) => { const c = ctx; if (!c) return null; const f = c.sim.f(1); floorImpact({ x: f.x, y: 0, z: f.z, eff, pow, move: eff === 'slam' ? 'throw' : 'x' }); return { dmg: c.floorDmg || 0, broke: c.breakT > 0 }; },   // QA: one floor impact
   debugBreak: (kind = 'below', s = 1) => { const c = ctx; if (!c) return false; const f = c.sim.f(s); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)

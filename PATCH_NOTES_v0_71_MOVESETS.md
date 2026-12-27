@@ -1,3 +1,9 @@
+# Calamity War v1.50.2 — tester videos (iPhone)
+
+- **White screen on a stage break:** the next arena is now built, compiled and drawn once out of sight during the intro (`prepareNext`, fight3d.js), one small piece per frame. The break swaps finished groups. Before: 29 shader programs built at that moment. Now: 0. The wall holds until the next arena is ready.
+- **Black view in the forest tutorial on a tall phone:** the camera stood 24 m back, inside the hills. The lens now opens to 66 degrees on tall screens first; the kit's plants, rocks and hill on the camera's side are left out; big scenery there steps aside (`clearSight`).
+- **Sports music (Aaron):** the Sports menu song plays through every sport; the Dance Studio keeps its own.
+
 # Calamity War v1.50.1 — Aaron's line fixes
 
 - The strategist is Pierre (Loyalty Beyond Defeat).

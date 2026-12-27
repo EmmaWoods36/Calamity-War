@@ -43,7 +43,8 @@ export class Destruction {
     this.rubbleMat = new THREE.MeshStandardMaterial({ color: '#4a4038', roughness: .9, flatShading: true });
     this.dirty = false;
   }
-  attach(stage) {   // called when the arena (and its kit) is ready
+  attach(stage, ready = null) {   // ready: this arena's props, already built (a stage break prepares them in advance)
+     // called when the arena (and its kit) is ready
     this.stage = stage; this.kit = stage.kit || null;
     if (stage.colors) this.rubbleMat.color.copy(stage.colors.ground).lerp(new THREE.Color('#3a332c'), .6).multiplyScalar(.75);   // dark, earthy: rubble shouldn't out-shine the fighters
     this.props = [];
@@ -51,6 +52,7 @@ export class Destruction {
     (stage.lanterns || []).forEach(l => this.props.push({ kind: 'lantern', pos: l.pos, radius: .6, hp: 1, broken: false, dmg: 0, l }));
     // v1.01: authored GLB props placed for this stage (assets/props/index.json) join the same damage system
     if (this.propSet) this.propSet.dispose();
+    if (ready) { this.propSet = ready; ready.scene = this.scene; ready.D = this; this.props.push(...ready.items); return; }
     this.propSet = new PropSet(this.scene, this, this.quality);
     this.propSet.build(stage.id, this.kit ? this.kit.heightAt : undefined, stage);
   }

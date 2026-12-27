@@ -694,7 +694,8 @@
   }
 
   function musicForScreen(name) {
-    if (name === 'fight' || name === 'basketball') return 'battle';   // v1.27.4 fights, training and Calamity Sports all use Aaron's fight music
+    if (name === 'fight') return 'battle';   // v1.27.4 fights and training use Aaron's fight music
+    if (name === 'basketball') return 'sportsMenu';   // v1.51 (Aaron: "the same song that I selected to play on the calamity sports menu should play for all sports"); only the Dance Studio has its own
     if (name === 'dance') return state.dance ? 'dance' : 'danceSelect';                              // the Dance Studio plays its own song: menu music stops
     if (name === 'fight') {
       // Per-stage music: use the stage ID as the music key
@@ -1860,7 +1861,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.50.1';
+  const CW_BUILD = 'v1.50.2';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2007,7 +2008,7 @@
   // Same module and rules as the Sports menu, with the manga's teams; win to go on, lose (or leave) to replay the briefing.
   function startStorySports(item) {
     const SP = SPORTS[item.sport]; if (!SP) { state.storyIndex += 1; return openStory(state.storyIndex); }
-    stopMusic(); window.CWSport = item.sport; showScreen('basketball');
+    window.CWSport = item.sport; showScreen('basketball');
     const setup = document.getElementById('basketballSetup'), root = document.getElementById('basketballRoot');
     setup.classList.add('hidden'); root.innerHTML = '';
     let won = false, crowdOn = true; try { crowdOn = localStorage.getItem('cw.sportsCrowd') !== 'off'; } catch (e) {}
@@ -4299,7 +4300,6 @@
   }
   function openBasketball(kind = 'basketball') {
     window.CWSport = kind;
-    stopMusic();   // a fresh fight-music track for each sports match
     const SP = SPORTS[kind];
     showScreen('basketball');
     const setup = document.getElementById('basketballSetup'), root = document.getElementById('basketballRoot');

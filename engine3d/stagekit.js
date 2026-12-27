@@ -222,6 +222,9 @@ gl_Position = projectionMatrix * mvPosition;`);
 uniform vec3 uCamA, uCamB; uniform float uCut; varying vec3 vKW;`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 { vec3 kab = uCamB - uCamA; float kt = clamp(dot(vKW - uCamA, kab) / max(dot(kab, kab), 1e-4), 0.0, 1.0); float kd = length(vKW - (uCamA + kab * kt));
+  // v1.51 the camera stands outside the clearing on a tall phone: everything between it and the ring is left out completely
+  vec2 kc = normalize(uCamA.xz - uCamB.xz + 1e-4); float kr = length(vKW.xz), ko = min(smoothstep(9.0, 9.9, kr), smoothstep(3.5, 5.5, dot(vKW.xz, kc)));
+  if (length(uCamA.xz) > 9.6 && ko > .0 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) < ko * 1.001) discard;
   if (kt > .03 && kt < .96 && kd < uCut) { float kn = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (kn < .85 - kd / uCut * .5) discard; } }`);
   };
   m.customProgramCacheKey = () => 'kit' + amp + '_' + push + '_' + hScale + (params.alphaTest ? 'a' : '');
@@ -333,6 +336,12 @@ export function buildKit(state, env) {
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(colA, 3));
     const m = new THREE.MeshStandardMaterial({ map: floorMat.map, normalMap: floorMat.normalMap, roughnessMap: floorMat.roughnessMap, roughness: 1, vertexColors: true, color: floorMat.color.clone() });
+    m.onBeforeCompile = sh => {   // v1.51 the hill on the camera's side is left out too when the camera stands behind it (same rule as kitMaterial)
+      Object.assign(sh.uniforms, { uCamA: KU.uCamA, uCamB: KU.uCamB });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKW;').replace('#include <project_vertex>', '#include <project_vertex>\nvKW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uCamA, uCamB; varying vec3 vKW;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+{ vec2 kc = normalize(uCamA.xz - uCamB.xz + 1e-4); if (length(uCamA.xz) > 9.6 && vKW.y > .015 && dot(vKW.xz, kc) > 4.5) discard; }`);
+    }; m.customProgramCacheKey = () => 'kitTerrain';
     const terrain = new THREE.Mesh(g, m); terrain.receiveShadow = true; terrain.name = 'kitTerrain'; group.add(terrain); kit.meshes.push(terrain);
   }
 

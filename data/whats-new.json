@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.50.2",
+   "date": "2026-12-27",
+   "new": [],
+   "better": [
+    "Calamity Sports: Aaron’s menu song keeps playing through every sport. The Dance Studio keeps its own.",
+    "Tall phone screens: a wider view keeps both fighters in the picture."
+   ],
+   "fixed": [
+    "Being smashed into the next arena no longer freezes the game on a white screen.",
+    "Forest stages on tall phones: hills, logs and bushes no longer block the fight."
+   ]
+  },
+  {
    "version": "v1.50.1",
    "date": "2026-12-26",
    "new": [],
