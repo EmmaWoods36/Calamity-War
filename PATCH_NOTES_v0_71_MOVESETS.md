@@ -1,3 +1,9 @@
+# Calamity War v1.50.1 — Aaron's line fixes
+
+- The strategist is Pierre (Loyalty Beyond Defeat).
+- A Change of Heart: Rai says "Finally, something we agree on." The Next Morning: Diego says "I won't do that again."
+- Stronger Together: Mani's "everyday negativity" line removed.
+
 # Calamity War v1.50.0 — Aaron's pages between the fights
 
 - **Mission 15:** Adrian's letters, A Test of Character, The Envelope, Akira and Diastre, Someone from Home, Hooosh!

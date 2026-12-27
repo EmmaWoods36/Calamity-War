@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.50.1",
+   "date": "2026-12-26",
+   "new": [],
+   "better": [
+    "Story, Mission 20: Awar’s strategist is Pierre, and he’s on screen when he talks."
+   ],
+   "fixed": [
+    "Story, Mission 22: a few lines corrected, including who agrees about Rikku."
+   ]
+  },
+  {
    "version": "v1.50.0",
    "date": "2026-12-26",
    "new": [
