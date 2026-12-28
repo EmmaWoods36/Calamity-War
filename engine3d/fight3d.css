@@ -64,6 +64,10 @@
 .cw3d-pause-panel h2{margin:4px 0 16px;font-size:30px}
 .cw3d-pause-btns{display:flex;gap:10px;flex-wrap:wrap}
 .cw3d-pause-btns button{font:700 14px Cinzel,serif;letter-spacing:.1em;padding:10px 16px;color:#f6ecd8;background:#1c1014;border:1px solid #8a6a32;cursor:pointer}
+.cw3d-vol{display:flex;align-items:center;gap:10px;margin-top:16px;color:#f6ecd8;font:700 14px Cinzel,serif;letter-spacing:.1em}
+.cw3d-vol span{margin-right:6px}.cw3d-vol b{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.cw3d-vol button{width:44px;height:44px;font:700 20px/1 sans-serif;color:#f6ecd8;background:#1c1014;border:1px solid #8a6a32;cursor:pointer}
+.cw3d-vol button:hover{border-color:#ffd56a;background:#3a1414}
 .cw3d-pause-btns button:hover,.cw3d-pause-btns button.sel{border-color:#ffd56a;background:#3a1414;box-shadow:0 0 10px rgba(255,213,106,.4)}
 .cw3d-moves{margin-top:16px;font:13px/1.5 system-ui,sans-serif;color:#e8dcc8}
 .cw3d-moves.hidden{display:none}
@@ -508,3 +512,5 @@
 @media (prefers-reduced-motion:reduce){.cw3d-tfc.beat .p{animation:none}}
 .cw3d-tfon .cw3d-ui>*:not(.cw3d-flash){opacity:0!important}
 body:has(.cw3d-tfon) .cw-touch{opacity:0}body:has(.cw3d-tfon) .cw-touch *{pointer-events:none!important}body:has(.cw3d-tfon) .fight-exit{opacity:0!important;pointer-events:none}
+
+body:has(.cw3d-pause:not(.hidden)) .cw-touch{visibility:hidden}   /* v1.52.2 the pause menu is not under the thumbs */

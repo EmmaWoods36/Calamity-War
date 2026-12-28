@@ -90,7 +90,7 @@ export const KITS = {
       // Aaron (Dec 19): Void Calamity is a deflect / defensive move. The sphere stands in front of him: shots go back, beams, blows
       // and Light Judgment break on it (sim.js wards, updateOrb)
       voidCalamity: WARD('Void Calamity', 6, 40, 18, { kind: 'void', color: '#8a3aff', push: 6 }, { cost: 25, deflect: { radius: 2, reflect: true } }),
-      risingBakuhatsu: S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, kani: true, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }),
+      risingBakuhatsu: { ...S('Rising Bakuhatsu', 'rising', 5, 9, 26, 100, 1.05, { cost: 25, kani: true, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 10], rise: 7, vfx: 'explode' }), kaniFx: 1.2 },
       hyperAwareness: C('Hyper Awareness', 'hit', 'awarenessStrike'),
       awarenessStrike: S('Hyper Awareness', 'power', 2, 5, 16, 95, 1.45, { push: 5, eff: 'blow', track: true, pow: 1.6, vfx: 'explode' }),
       mimicry: { label: 'Mimicry', anim: 'install', s: 10, a: 2, r: 14, cost: 25, install: 'mimicry' },
@@ -405,22 +405,22 @@ export const KITS = {
       fingerJab: S('Finger Jab', 'jab', 3, 2, 11, 24, 1.3, { h: 'high', hs: 28, push: .4, eff: 'stagger', limb: 'handL', pow: .6 }),
       crossfire: S('Crossfire', 'cross', 4, 6, 10, 32, 1.05, { hs: 18, push: .8, multihit: { every: 4, count: 2 }, pow: .9, chain: { light: 'hook', heavy: 'launcher' } }),
       liverShot: S('Liver Shot', 'hook', 8, 4, 14, 60, 1.0, { hs: 38, push: 1, pow: 1.2 }),
-      bakuhatsuStrike: S('Bakuhatsu', 'cross', 6, 4, 14, 85, 1.25, { cost: 25, push: 4, eff: 'stagger', pow: 1.5, vfx: 'explode' }),
-      bakuhatsuRush: R('Bakuhatsu Rush', 'rush', 25, 0, SCRIPT(4, 5, 22, 'explosive', { dmg: 60, anim: 'cross' }, 'explosion'), { s: 6, a: 12, r: 16, step: 10 }),
-      bakuhatsuUpper: S('Bakuhatsu Upper', 'uppercut', 5, 8, 24, 95, 1.1, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 7], rise: 6, vfx: 'explode' }),
-      bakuhatsuDrop: S('Bakuhatsu Drop', 'overhead', 14, 5, 18, 90, 1.3, { cost: 25, h: 'over', push: 3, eff: 'trip', pow: 1.6, vfx: 'explode' }),
+      bakuhatsuStrike: { ...S('Bakuhatsu', 'cross', 6, 4, 14, 85, 1.25, { cost: 25, push: 4, eff: 'stagger', pow: 1.5, vfx: 'explode' }), kaniFx: 1.15 },
+      bakuhatsuRush: { ...R('Bakuhatsu Rush', 'rush', 25, 0, SCRIPT(4, 5, 22, 'explosive', { dmg: 60, anim: 'cross' }, 'explosion'), { s: 6, a: 12, r: 16, step: 10 }), kaniFx: 0.8 },
+      bakuhatsuUpper: { ...S('Bakuhatsu Upper', 'uppercut', 5, 8, 24, 95, 1.1, { cost: 25, hs: 30, eff: 'launch', pow: 1.6, inv: [1, 7], rise: 6, vfx: 'explode' }), kaniFx: 1.2 },
+      bakuhatsuDrop: { ...S('Bakuhatsu Drop', 'overhead', 14, 5, 18, 90, 1.3, { cost: 25, h: 'over', push: 3, eff: 'trip', pow: 1.6, vfx: 'explode' }), kaniFx: 1.3 },
       interceptA: C('Intercepting Fist', 'startup', 'interceptAStrike', { a: 16 }),
-      interceptAStrike: S('Intercepting Fist', 'cross', 1, 4, 12, 85, 1.5, { push: 3, eff: 'stagger', pow: 1.4 }),
+      interceptAStrike: { ...S('Intercepting Fist', 'cross', 1, 4, 12, 85, 1.5, { push: 3, eff: 'stagger', pow: 1.4 }), kaniFx: 0.9 },
       replaceStep: M('Replace Step', { teleport: 0, flank: true, inv: [1, 10] }, { cost: 10, clone: true }),
-      phantomPressure: P('Phantom Pressure', 'dash', [-.25, 0, .25].map(spread => K(.3, 12, 30, 'clone', '#9fd4ff', { eff: 'none', spread })), { s: 10, clone: true }),
+      phantomPressure: { ...P('Phantom Pressure', 'dash', [-.25, 0, .25].map(spread => K(.3, 12, 30, 'clone', '#9fd4ff', { eff: 'none', spread })), { s: 10, clone: true }), kaniFx: 0.7 },
       clinchKnee: G('Clinch Knee', 110, { grab: { style: 'knee' } }),
-      blindSpot: S('Blind Spot', 'hook', 3, 4, 14, 80, 1.3, { cost: 25, push: 3, eff: 'stagger', flankFirst: true, pow: 1.4, clone: true }),
-      bakuhatsuCombo: R('Bakuhatsu Combination', 'rush', 50, 1, SCRIPT(7, 5, 24, 'explosive', { dmg: 105, anim: 'uppercut' }, 'explosion', { kicks: true })),
+      blindSpot: { ...S('Blind Spot', 'hook', 3, 4, 14, 80, 1.3, { cost: 25, push: 3, eff: 'stagger', flankFirst: true, pow: 1.4, clone: true }), kaniFx: 0.9 },
+      bakuhatsuCombo: { ...R('Bakuhatsu Combination', 'rush', 50, 1, SCRIPT(7, 5, 24, 'explosive', { dmg: 105, anim: 'uppercut' }, 'explosion', { kicks: true })), kaniFx: 0.95 },
       // a tiny blue point at one fingertip that becomes an enormous explosion; it overwhelms Awar's Vengeance Cannon
       bakuhatsuConcentrateA: BURST('Bakuhatsu: Concentrate', 'fingertip', 75, 34, 12, 28, 235, { radius: 4.2, ahead: 3.2, overwhelm: true }, { fingertip: '#3a9aff', super: 2 }),
-      replaceBarrage: R('Replace Barrage', 'rush', 75, 2, SCRIPT(10, 4, 22, 'clone', { dmg: 110 }, 'explosion', { teleport: true, clones: true, kicks: true }), { clone: true }),
+      replaceBarrage: { ...R('Replace Barrage', 'rush', 75, 2, SCRIPT(10, 4, 22, 'clone', { dmg: 110 }, 'explosion', { teleport: true, clones: true, kicks: true }), { clone: true }), kaniFx: 0.9 },
       hyperAwarenessA: B('Hyper Awareness', 50, 1, { id: 'hyperAwareness', label: 'HYPER AWARENESS', dur: 480, spd: 1.15, recovery: .75, counterMul: 1.5 }),
-      hojukosFinest: R("Hojuko's Finest", 'rush', 100, 3, CINE(10, 5, 28, 'clone', 180, 'explosion', { teleport: true, clones: true, kicks: true }), { inv: [1, 52] })
+      hojukosFinest: { ...R("Hojuko's Finest", 'rush', 100, 3, CINE(10, 5, 28, 'clone', 180, 'explosion', { teleport: true, clones: true, kicks: true }), { inv: [1, 52] }), kaniFx: 1.1 }
     }
   },
   // =================================================================== RIKKU

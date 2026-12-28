@@ -1664,7 +1664,7 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Still Marching', mood: 'emotional', v: 30, text: 'The rebellion had suffered a defeat… but its king and strategist still marched forward.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Resting My Eyes', mood: 'smooth', text: 'Elsewhere, an armored giant called the Fortress removes examinee after examinee. Akila falls asleep in the middle of it all. A fireball nearly hits him, and Miwa, a Hathor mercenary, pulls him clear.', line: 'Miwa: “Are you seriously sleeping during an exam?! You could have died!”  Akila: “I was just resting my eyes…”' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Art of Concentrated Flame', mood: 'ominous', text: 'Vasta, another Hathor mercenary, controls fire by its heat, density and speed: Will-o’-the-Wisp, Explosive Burst, Searing Comet, Steel-Melt. Miwa calls his sneak attacks against the rules.', line: 'Vasta: “The rules don’t protect you. Strategy does.”' },
-    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
+    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', cameo: { id: 'akila', x: -.4, z: -4.3 }, title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Pride Gets You Nowhere', mood: 'cool', text: 'Vasta concedes. When the dust clears, Akila has vanished, leaving his manga and his chocolates behind.', line: 'Vasta: “Your Kekku… your control… was superior. I concede defeat.”  Miwa: “Exam or not, pride gets you nowhere.”' },
     { type: 'scene', bg: 'hiddenCanyon', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Best Nap Ever', mood: 'touching', text: 'Akila wakes with a brownie in hand as a tall boy with white hair walks past without looking back. Akira. He didn’t feel scary to Akila; he felt like someone fighting for something big. And Akila knows where the entrance to the next phase is: west, up the river, the left path, a hidden canyon.', line: 'Akila: “One day, I’ll meet him again. Until then… I’ll keep getting stronger.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Reunited', mood: 'touching', text: 'Night in the forest. Nico spots Rai through the trees and runs at him, and the two of them crash into a hug.', line: 'Nico: “Rai!!!!”  Rai: “Nico?!”  Nico: “I knew you’d make it, Rai!!”  Rai: “I knew you would too, Nico!!”' },
@@ -1863,7 +1863,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.52.1';
+  const CW_BUILD = 'v1.52.2';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -5644,7 +5644,10 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,
+      cameo: (o.isStory && o.item && o.item.cameo) || null,   // somebody in the background (Mission 21: Akila)
+      fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7,
+      volumeCtl: { get: () => state.settings.volume ?? .7, set: v => { state.settings.volume = v; const p = Math.round(v * 100), sl = document.getElementById('gameVolumeSlider'), ro = document.getElementById('gameVolumeReadout'); if (sl) sl.value = p; if (ro) ro.textContent = p + '%'; refreshAudioVolumes(); }, muted: () => !!state.settings.mute },   // the pause menu's volume buttons
+      mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,
       tfLocked: o.isStory ? null : [...new Set([...o.p1Ids, ...o.p2Ids])].filter(id => !tfUnlocked(id)),   // v1.28 Aaron's unlocks
       // v1.28.3 a story fight can open with fighters already transformed (Ch.37 Clash of Wills: Dark Impulse + Dark Esplanade)
       startForm: o.isTraining ? null : o.isStory ? (o.item && o.item.startForm ? [o.p1Ids.filter(id => o.item.startForm.includes(id)), o.p2Ids.filter(id => o.item.startForm.includes(id))] : null)

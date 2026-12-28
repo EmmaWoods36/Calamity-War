@@ -441,7 +441,7 @@ function start(cfg) {
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
   applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
   setKitQuality(cfg.quality || (/[?&]q=(low|medium|high)/.exec(location.search) || [])[1] || 'high');
-  const fx = new FX(scene); fx.blood = cfg.blood !== false; if ((cfg.teams || []).flat().includes('vasta')) fx.loadSword(); fx.setQuality(fxFor());
+  const fx = new FX(scene); fx.blood = cfg.blood !== false; if ((cfg.teams || []).flat().includes('vasta')) fx.loadSword();   if (cfg.cameo) setTimeout(() => ctx && ctx.cfg === cfg && addCameo(ctx, cfg.cameo), 0); fx.setQuality(fxFor());
   const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
@@ -866,7 +866,12 @@ function togglePause(force) {
   p.classList.toggle('hidden', !ctx.paused);
   if (ctx.paused) {
     p.innerHTML = `<div class="cw3d-pause-panel"><div class="kicker">PAUSED</div><h2>Fight Paused</h2>
+<<<<<<< HEAD
       <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button>${window.CWBeta && window.CWBeta.feedbackOn ? '<button data-p="feedback">Send Feedback</button>' : ''}<button data-p="quit">Quit to Menu</button></div>
+=======
+      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button>${window.CWBeta && window.CWBeta.feedbackOn ? '<button data-p="feedback">Rate &amp; Feedback</button>' : ''}<button data-p="quit">Quit to Menu</button></div>
+      ${ctx.cfg.volumeCtl ? '<div class="cw3d-vol" role="group" aria-label="Volume"><span>Volume</span><button data-p="vdn" aria-label="Quieter">−</button><b aria-live="polite"></b><button data-p="vup" aria-label="Louder">+</button></div>' : ''}
+>>>>>>> 5ed295e (Akira's blue Kani, sleeping Akila in Mission 21, volume in the pause menu)
       <div class="cw3d-moves hidden"></div></div>`;
     // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
     // picker for any other character; your active fighter opens first
@@ -883,8 +888,11 @@ function togglePause(force) {
     box.querySelectorAll('.cw3d-who button').forEach(b => b.onclick = e => { e.stopPropagation(); show(b.dataset.id); });
     box.querySelector('.cw3d-who select').onchange = e => { if (e.target.value) show(e.target.value); };
     show(ctx.sim.f(0).id);
+    const vb = p.querySelector('.cw3d-vol b'), setVol = v => { v = Math.round(Math.max(0, Math.min(1, v)) * 10) / 10; ctx.cfg.volumeCtl.set(v); if (ctx.audio) { ctx.audio.vol = v; } ctx.cfg.volume = v; vb.textContent = Math.round(v * 100) + '%'; };
+    if (vb) vb.textContent = Math.round(ctx.cfg.volumeCtl.get() * 100) + '%';
     p.querySelectorAll('button').forEach(b => b.onclick = () => {
       const a = b.dataset.p;
+      if (a === 'vdn' || a === 'vup') { setVol(ctx.cfg.volumeCtl.get() + (a === 'vup' ? .1 : -.1)); !ctx.cfg.volumeCtl.muted() && ctx.audio && ctx.audio.play('block', .6, 1.2); }   // v1.52.2 (Aaron: story mode may change the sound, nothing else)
       if (a === 'resume') togglePause(false);
       if (a === 'keys') FK.open({ onClose: () => { if (ctx && ctx.paused) { keys.clear(); heldBy.clear(); togglePause(true); } } });
       if (a === 'moves') p.querySelector('.cw3d-moves').classList.toggle('hidden');
@@ -1131,6 +1139,9 @@ function handleEvents(evs) {
           if (e.move === 'throw' && df.y < .5) { ctx.destruction.crater(df.x, df.z, 1.1); ctx.destruction.blastAt(df.x, 0, df.z, 1, 2.2); }
           if ((e.eff === 'launch' || e.eff === 'blow' || heavyHit) && r > 6.2) ctx.destruction.knockInto(df.x / r * 9, df.z / r * 9, Math.min(2, (e.pow || 1)));
         }
+        { const af = sim.f(e.a), mv = af && (af.state === 'attack' || af.state === 'rushing') && af.moves[af.move]; if (mv && mv.kaniFx && e.d !== undefined) {   // Bakuhatsu on contact: it goes off in them, blocked or not
+          const rush = af.state === 'rushing', last = e.eff === 'blow' || e.eff === 'launch' || e.eff === 'trip' || e.eff === 'stagger', r = mv.kaniFx * (rush ? (last ? 1.9 : .5) : 1) * (e.blocked ? .6 : 1);
+          fx.flash(pos, '#1c62ff', .42 * r, .12); fx.ring(pos, KANI_BLUE, 1.6 * r, .28); fx.sparkle(pos, '#2a7cff', rush && !last ? 8 : 22, 2.2); if (!rush || last) fx.blast(pos.clone(), KANI_BLUE, r, .42); } }
         if (!e.blocked && e.style) { // style-specific impact flourish
           const st = e.style;
           if (st === 'shadow' || st === 'dark' || st === 'void' || st === 'flood' || st === 'fear') fx.smoke(pos, '#0a0410', 6);
@@ -1301,7 +1312,7 @@ function handleEvents(evs) {
         afterimage(e.s, e.from);
         const a = new THREE.Vector3(e.from.x, e.from.y + 1, e.from.z), b = new THREE.Vector3(e.to.x, e.to.y + 1, e.to.z);
         if (e.teleport) { fx.flash(a, e.color, .4, .1); fx.ring(b, e.color, 1.2, .2); fx.flash(b, e.color, .3, .08); }   // v1.02 neutral teleport: quieter than the vanish counter
-        else { fx.flash(a, e.color, 1.2, .18); fx.ring(a, e.color, 1.8, .25); fx.flash(b, '#ffffff', .9, .12); }
+        else { const vf = sim.f(e.s), blue = vf && vf.moves[vf.move] && vf.moves[vf.move].kaniFx; fx.flash(a, blue ? '#1c62ff' : e.color, blue ? .6 : 1.2, .18); fx.ring(a, blue ? KANI_BLUE : e.color, 1.8, .25); fx.flash(b, blue ? '#1c62ff' : '#ffffff', blue ? .5 : .9, .12); }
         for (let i = 0; i < 10; i++) fx.add.spawn(_a.copy(a).lerp(b, i / 10), new THREE.Vector3(0, 0, 0), new THREE.Color(e.color), .22, .25);
         audio.play('whoosh', .7, 2); if (e.counter) hud.say('VANISH!', false, 40);
         break;
@@ -1636,10 +1647,29 @@ function tipOf(m, s, at, f, out) {
   if (b) { b.getWorldPosition(out); const p = b.parent && b.parent.getWorldPosition(_r3); if (p) out.addScaledVector(out.clone().sub(p).normalize(), .045); return out; }
   limbPos(m, 'handR', out); return out.set(out.x + Math.sin(f.yaw) * .1, out.y, out.z + Math.cos(f.yaw) * .1);
 }
+// v1.52.2 (Aaron: "I don't see the blue energy from Akira's Bakuhatsu techniques. Damn near all his attacks that are Kani or ults should have that
+// blue energy attacking people"). Bakuhatsu thrown with the body: blue Kani gathers in the striking fist or foot, burns along it as it goes,
+// and bursts out of it (the burst on contact is in handleEvents, 'hit'). kaniFx = how big the burst is, in metres
+const KANI_BLUE = '#1456ff', _k1 = new THREE.Vector3(), _k2 = new THREE.Vector3();
+function kaniBody(f, m, mv, fs, key, prevMf, fwd) {
+  const fx = ctx.fx, rush = f.state === 'rushing', at = f.state === 'attack'; if (!m.visible || (!rush && !(at && fs))) return;
+  const s0 = at ? fs[0] : 0, a0 = at ? fs[1] : 0, u = rush ? 1 : Math.min(1, f.mf / Math.max(1, s0)); if (at && f.mf > s0 + a0 + 5) return;
+  const limbs = rush || mv.rush ? (rush && f.rushScript && f.rushScript.kicks ? ['handR', 'handL', 'ftR'] : ['handR', 'handL']) : [mv.limb === 'ftR' || mv.limb === 'handL' ? mv.limb : 'handR'];
+  for (const l of limbs) {
+    const p = limbPos(m, l, _k1), hot = at && f.mf >= s0 || rush; fx.bead('kb' + key + l, p, KANI_BLUE, (hot ? .085 : .02 + .055 * u));
+    if (!hot) { fx.converge(p, Math.random() < .2 ? '#5aa8ff' : KANI_BLUE, 2, .7 * (1.2 - u), .2, .05); continue; }
+    for (let n = 0; n < 4; n++) fx.add.spawn(_k2.copy(p).addScaledVector(fwd, -Math.random() * .25), new THREE.Vector3(-fwd.x * 1.6 + (Math.random() - .5) * 1.6, .5 + Math.random() * 1.4, -fwd.z * 1.6 + (Math.random() - .5) * 1.6), new THREE.Color(n % 4 ? KANI_BLUE : '#4a9cff'), .07 + Math.random() * .07, .26, 0, 3);
+  }
+  if (at && !mv.rush && !mv.proj && prevMf < s0 && f.mf >= s0) {   // the Kani leaves the fist whether or not anybody is standing there
+    const p = limbPos(m, limbs[0], _k1).addScaledVector(fwd, .25); fx.flash(p, '#1c62ff', .34 * mv.kaniFx, .1); fx.ring(p, KANI_BLUE, .9 * mv.kaniFx, .2, fwd); fx.light(p, '#2a6cff', 12, .16);
+    for (let n = 0; n < 26; n++) { const v = 4 + Math.random() * 6; fx.add.spawn(p, new THREE.Vector3(fwd.x * v + (Math.random() - .5) * 3, (Math.random() - .4) * 3, fwd.z * v + (Math.random() - .5) * 3), new THREE.Color(n % 4 ? KANI_BLUE : '#4a9cff'), .06 + Math.random() * .08, .3, 0, 4); }
+  }
+}
 function refFX(f, m, mv, fs, s, key, prevMf) {
   const fx = ctx.fx, o = ctx.sim.f(1 - f.side), fwd = _r1.set(Math.sin(f.yaw), 0, Math.cos(f.yaw));
   // Miwa's Spirit-Blade: the sword itself carries the Kani for as long as it lasts
   if (f.buffs.some(b => b.def && b.def.cutShots)) { const rig = m.userData.rig, w = rig.weapons && rig.weapons[0]; if (w && w.userData.tip && m.visible) { w.getWorldPosition(_a); w.localToWorld(_b.copy(w.userData.tip)); fx.sheen('sb' + key, _a, _b, '#e4f2ff'); } }
+  if (mv && mv.kaniFx) kaniBody(f, m, mv, fs, key, prevMf, fwd);
   if (!mv || f.state !== 'attack' || !fs) return;
   const [s0, a0, r0] = fs, u = Math.min(1, f.mf / Math.max(1, s0)), on = f.mf >= s0 && f.mf <= s0 + a0;
   if (mv.fingertip && f.mf < s0) {   // a small hard point that gathers, not a glowing fist
@@ -1713,6 +1743,49 @@ function swarmPull(f, secs) {
     const p = _a.set(f.x + Math.sin(a) * r, y, f.z + Math.cos(a) * r), v = _b.set(-Math.sin(a) * r / secs, (f.H * .5 - y) / secs * .4, -Math.cos(a) * r / secs);
     fx.add.spawn(p, v, new THREE.Color(i % 3 ? '#0a0410' : '#3a1a5a'), .16 + Math.random() * .12, secs * (.85 + Math.random() * .2));
   }
+}
+// v1.52.2 (Aaron: "can we add a sleeping Akila in the background of the fight? Or loop animations of him sleeping, eating, and reading manga?").
+// He is there the whole time Miwa fights Vasta; when the dust clears he has gone and left the manga and the chocolates (Mission 21).
+// Sitting against something at the edge of the arena, nothing in the fight touches him, and nothing in the fight interests him.
+const SIT = (o = {}) => ({ hy: -.83, hz: 0, hx: 0, hips: [-.2, 0, 0], spine: [.02, 0, 0], chest: [.06, 0, 0], neck: [.1, 0, 0], head: [.18, 0, 0], uaL: [-.75, 0, .22], faL: [-1.25, .25, 0], handL: [0, 0, 0], uaR: [-.75, 0, -.22], faR: [-1.25, -.25, 0], handR: [0, 0, 0], thL: [-1.95, .1, .16], shL: [1.95, 0, 0], ftL: [.1, 0, 0], thR: [-1.5, -.1, -.2], shR: [.7, 0, 0], ftR: [-.1, 0, 0], ...o });
+const LOITER = {
+  sleep: SIT({ hips: [-.32, 0, 0], spine: [.1, 0, .08], neck: [.22, 0, .16], head: [.3, .1, .26], uaL: [-.35, 0, .16], faL: [-.75, .5, 0], uaR: [-.3, 0, -.18], faR: [-.7, -.5, 0], thL: [-1.6, .1, .28], shL: [.9, 0, 0] }),
+  read: SIT({ uaL: [-.95, 0, .16], faL: [-1.35, .3, 0], uaR: [-.95, 0, -.16], faR: [-1.35, -.3, 0], head: [.22, 0, 0] }),
+  eat: SIT({ uaR: [-1.2, .55, .6], faR: [-1.72, 0, 0], uaL: [-.45, 0, .2], faL: [-.95, .4, 0], head: [.04, .12, 0] })
+};
+function addCameo(c, C) {
+  const id = C.id, e = glbEntry(id); if (!e) return;
+  loadGLB(id, e, 3).then(g => {
+    if (ctx !== c || !g) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
+    m.position.set(C.x, 0, C.z); m.rotation.y = C.yaw ?? Math.atan2(-C.x, -C.z); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+    const mat = (col, r = .8) => new THREE.MeshStandardMaterial({ color: col, roughness: r }), box = (w, h, d, col) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); b.castShadow = true; return b; };
+    const manga = new THREE.Group(); for (const s of [-1, 1]) { const cov = box(.115, .165, .006, '#c22a34'), pg = box(.108, .158, .01, '#efe8d8'); pg.position.z = .007; const half = new THREE.Group(); cov.position.x = pg.position.x = s * .058; half.add(cov, pg); half.rotation.y = -s * .42; manga.add(half); }
+    const choc = new THREE.Group(), bar = box(.045, .085, .012, '#4a2413'), wrap = box(.05, .05, .016, '#d9a53a'); bar.position.y = .035; wrap.position.y = -.015; choc.add(bar, wrap);
+    const pile = new THREE.Group(); for (let i = 0; i < 5; i++) { const b = box(.13, .022, .18, ['#c22a34', '#2a5ac2', '#e0a92e', '#2f8f5a', '#7a3ab8'][i]); b.position.set((i % 2) * .012, .012 + i * .023, 0); b.rotation.y = (i * 1.7) % .5 - .25; pile.add(b); } for (let i = 0; i < 4; i++) { const w = box(.05, .012, .07, i % 2 ? '#d9a53a' : '#8a4a24'); w.position.set(.2 + i * .07, .008, .1 - (i % 3) * .09); w.rotation.y = i * 1.3; pile.add(w); }
+    pile.position.set(.42, 0, .12); m.add(pile);
+    const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .05, transparent: true, opacity: .42, emissive: '#5a9ac8', emissiveIntensity: .25, depthWrite: false })); bub.visible = false;
+    c.scene.add(m, manga, choc, bub); c.cameo = { m, manga, choc, bub, scene: c.scene, t: C.at || 0, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
+    m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
+      if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
+    // where the tip of his nose is, kept on his head bone, so the bubble stays on it when he nods
+    { const F = c.cameo.face[0], hb = m.userData.glb.B.head; m.updateMatrixWorld(true); if (F && hb) { if (F.skeleton) F.skeleton.update(); const fw = new THREE.Vector3(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y)), v = new THREE.Vector3(), best = new THREE.Vector3(); let d = -1e9; const N = F.geometry.attributes.position.count; for (let i = 0; i < N; i += 2) { F.getVertexPosition(i, v); v.applyMatrix4(F.matrixWorld); const k = v.dot(fw); if (k > d) { d = k; best.copy(v); } } c.cameo.nose = hb.worldToLocal(best); c.cameo.fw = fw; } }
+  }).catch(err => console.warn('[cameo]', err));
+}
+const _q1 = new THREE.Vector3(), _q2 = new THREE.Vector3();
+function updateCameo(dt) {
+  const Q = ctx.cameo; if (!Q || Q.scene !== ctx.scene) return; Q.t += dt; const T = Q.t % 40, mode = T < 16 ? 'sleep' : T < 30 ? 'read' : 'eat', rig = Q.m.userData.rig, B = Q.m.userData.glb.B, t = Q.t;
+  const p = JSON.parse(JSON.stringify(LOITER[mode])), br = Math.sin(t * (mode === 'sleep' ? 1.5 : 2.1)); p.chest[0] += br * .035; p.neck[0] += br * .03;
+  let bite = 0;
+  if (mode === 'eat') { { const w = Math.sin(t * 1.5); bite = Math.max(0, Math.min(1, w * 2.2 + .3)); } p.uaR[0] += (1 - bite) * .6; p.uaR[1] *= bite; p.uaR[2] = p.uaR[2] * bite - .12 * (1 - bite); p.faR[0] += (1 - bite) * .3; p.head[0] += Math.sin(t * 9) * .025 * (1 - bite); }
+  if (mode === 'read') { const turn = Math.max(0, 1 - Math.abs((T - 16) % 4.6 - 4) * 3); p.uaR[2] += turn * .3; p.faR[1] += turn * .5; p.head[1] += Math.sin(t * .9) * .1; }
+  if (mode === 'sleep') p.head[2] += Math.sin(t * .55) * .05;
+  if (!ctx.net) for (let n = 0; n < 2; n++) { const w = ctx.sim.f(n), dx = w.x - Q.m.position.x, dz = w.z - Q.m.position.z, d = Math.hypot(dx, dz), R = .95; if (d < R && d > .001 && w.y < 1.1) { w.x += dx / d * (R - d); w.z += dz / d * (R - d); } }   // people fight around him
+  applyPose(rig, p, Q.pose ? Math.min(1, dt * 4) : 1); Q.pose = mode; updateGLB(Q.m, {}); Q.m.updateMatrixWorld(true);
+  for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * Math.min(1, dt * 7); }; to('eyeBlink', mode === 'sleep' ? 1 : (t % 3.7) < .12 ? 1 : 0); to('smile', mode === 'eat' ? .8 : mode === 'read' ? .4 : 0); to('jawOpen', mode === 'sleep' ? .18 + br * .08 : mode === 'eat' ? .1 + Math.abs(Math.sin(t * 9)) * .25 * (1 - bite) + bite * .3 : 0); }
+  const hl = B.handL || rig.handL, hr = B.handR || rig.handR, head = B.head || rig.head, f = _q2.set(Math.sin(Q.m.rotation.y), 0, Math.cos(Q.m.rotation.y));
+  Q.manga.visible = mode === 'read'; if (Q.manga.visible) { hl.getWorldPosition(Q.manga.position); Q.manga.position.add(hr.getWorldPosition(_q1)).multiplyScalar(.5); Q.manga.position.addScaledVector(f, .05); Q.manga.position.y += .06; Q.manga.rotation.set(0, 0, 0); Q.manga.rotation.order = 'YXZ'; Q.manga.rotation.y = Q.m.rotation.y + Math.PI; Q.manga.rotation.x = .55; }
+  Q.choc.visible = mode === 'eat'; if (Q.choc.visible) { hr.getWorldPosition(Q.choc.position); Q.choc.position.addScaledVector(f, .03); Q.choc.position.y += .06; Q.choc.rotation.y = Q.m.rotation.y; }
+  Q.bub.visible = mode === 'sleep' && T > 1.5; if (Q.bub.visible) { const pop = T > 15.4 ? Math.max(0, 1 - (T - 15.4) * 9) : 1, r = (.03 + .095 * (br * .5 + .5) ** 1.3) * pop; if (Q.nose) Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); else head.getWorldPosition(Q.bub.position); Q.bub.position.addScaledVector(f, r * .82); Q.bub.position.y -= r * .25; Q.bub.scale.set(r * (1 + br * .04), r * (1 - br * .04), r); }   // in, out, and it pops when he wakes up
 }
 function swarmClone(gid) {
   const e = glbEntry(gid), g = e && glbNow(gid, e); if (!g) return null;
@@ -2439,6 +2512,7 @@ function updateModels(dt) {
   }
   // battlefield objects
   fx.zones(sim.zones);
+  updateCameo(dt);
   fx.traps(sim.traps.filter(t => !t.hidden));
   fx.viewer = ctx.camera.position; fx.walls(sim.walls);
   for (let s = 0; s < 2; s++) { const f = sim.f(s); for (const b of f.buffs || []) { const c = b.def && b.def.visual && b.def.visual.dome; if (c && f.state !== 'out') { b.t0 = Math.max(b.t0 || 0, b.t); const R0 = Math.max(1.12, f.H * .68); fx.bubble('bd' + s + b.id, _r2.set(f.x, f.y + f.H * .5, f.z), c, R0, .15 + .85 * Math.min(1, (b.t0 - b.t) / 10) * Math.min(1, b.t / 10)); } } }   // Barrier Dome, Fortress of the Qahri

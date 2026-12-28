@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.52.2",
+   "date": "2026-12-28",
+   "new": [
+    "Somebody is taking it easy in the background of Mission 21.",
+    "You can change the volume from the pause menu."
+   ],
+   "better": [
+    "Akira's Bakuhatsu punches, rushes and ultimate now hit with blue Kani. So does Rai's Rising Bakuhatsu.",
+    "Phones: the touch buttons step aside while the game is paused."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.52.1",
    "date": "2026-12-28",
    "new": [

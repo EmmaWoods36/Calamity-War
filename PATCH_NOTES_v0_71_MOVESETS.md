@@ -1,3 +1,9 @@
+# Calamity War v1.52.2 — blue Kani, sleeping Akila (Aaron)
+
+- **Akira:** the moves he throws with his body carried a "vfx: explode" note that nothing drew. `kaniFx` on a move (kits.js) now gathers blue Kani in the striking limb, burns along it and bursts on contact: Bakuhatsu, Rush, Upper, Drop, Combination, Intercepting Fist, Blind Spot, Phantom Pressure, Hojuko's Finest. Rai's Rising Bakuhatsu too.
+- **Mission 21:** Akila sleeps (snot bubble), reads manga and eats chocolate at the edge of the fight, on a 40 second loop. `cameo` on a story fight. Fighters go around him.
+- **Pause menu:** volume. Touch buttons hide while paused.
+
 # Calamity War v1.52.1 — the Flame Sword, Story Mode rules (Aaron, Amber)
 
 - **Vasta, Flame Sword (Guard + L):** fire runs out of his hand into a blade (Aaron's painting, `assets/weapons/vasta_flame_sword.webp`), stretches from 1.1 m to 3.1 m in the swing, then burns away. **Flame Sword: Inferno Reaver (Up + I, 50 Kani):** the same sword at 7.4 m, brought down overhead. Damage is a placeholder.
