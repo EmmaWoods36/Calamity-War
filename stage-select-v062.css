@@ -955,7 +955,7 @@
 }
 
 #stageSelectScreen .stage-wheel-card.active .stage-card-desc {
-  font-family: 'Georgia', 'Times New Roman', serif !important;
+  font-family: 'CW Num', 'Georgia', 'Times New Roman', serif !important;
   color: rgba(230, 210, 180, .9) !important;
   font-style: italic !important;
   text-shadow: 0 2px 6px #000 !important;

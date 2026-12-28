@@ -274,10 +274,13 @@
 
 
 /* ============================================================ v0.78 VERSUS (Amber's READY? mockup) */
-@font-face { font-family: 'CW Brush'; src: url('./assets/fonts/knewave-latin-400-normal.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Cinzel'; font-weight: 600; src: url('./assets/fonts/cinzel-latin-600-normal.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Cinzel'; font-weight: 700; src: url('./assets/fonts/cinzel-latin-700-normal.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Cinzel'; font-weight: 900; src: url('./assets/fonts/cinzel-latin-900-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'CW Brush'; src: url('./assets/fonts/knewave-latin-400-normal.woff2?v=2') format('woff2'); font-display: swap; }
+/* v1.52.7 (Amber: "fix that and any other crazy looking text"): Georgia's numbers sit at different heights, so numbers in Georgia text use Cinzel's level ones */
+@font-face { font-family: 'CW Num'; font-weight: 400; src: url('./assets/fonts/cinzel-latin-400-normal.woff2?v=2') format('woff2'); font-display: swap; unicode-range: U+30-39; }
+@font-face { font-family: 'CW Num'; font-weight: 700; src: url('./assets/fonts/cinzel-latin-700-normal.woff2?v=2') format('woff2'); font-display: swap; unicode-range: U+30-39; }
+@font-face { font-family: 'Cinzel'; font-weight: 600; src: url('./assets/fonts/cinzel-latin-600-normal.woff2?v=2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cinzel'; font-weight: 700; src: url('./assets/fonts/cinzel-latin-700-normal.woff2?v=2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Cinzel'; font-weight: 900; src: url('./assets/fonts/cinzel-latin-900-normal.woff2?v=2') format('woff2'); font-display: swap; }
 .vs4 { background: #030106; }
 .vs4-stage { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: brightness(.42) saturate(.9) contrast(1.1); animation: cwVsDrift 14s ease-in-out infinite alternate; }
 @keyframes cwVsDrift { from { transform: scale(1.03); } to { transform: scale(1.09) translateY(-1%); } }
@@ -391,7 +394,7 @@
 .cw-cs-card .poster:hover i { transform: scale(1.15); }
 .cw-cs-card .meta small { font: 700 11px/1 system-ui; letter-spacing: .3em; color: #9d8ab2; text-transform: uppercase; }
 .cw-cs-card .meta h2 { margin: 8px 0 6px; font: 900 clamp(22px, 3vw, 34px)/1.05 Cinzel, Georgia, serif; color: #fff; text-shadow: 0 0 16px rgba(170, 80, 255, .7); }
-.cw-cs-card .meta > span { font: 600 13px/1.4 Georgia, serif; color: #cfc2dc; }
+.cw-cs-card .meta > span { font: 600 13px/1.4 'CW Num', Georgia, serif; color: #cfc2dc; }
 .cw-cs-card .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
 .cw-cs-card .actbtn { position: relative; aspect-ratio: 16 / 9; background-size: cover; background-position: center; border: 1px solid rgba(255, 255, 255, .25); cursor: pointer; padding: 0; text-align: left; overflow: hidden; }
 .cw-cs-card .actbtn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(0, 0, 0, .85)); }
@@ -515,7 +518,7 @@
 .cw-scene .sc-name { --nc: #d6ae68; position: absolute; left: 3vh; top: 0; transform: translateY(-60%); padding: .7vh 2.6vh .6vh; font: 900 2.3vh 'Cinzel', serif; letter-spacing: .18em; color: #fff;
   background: linear-gradient(90deg, color-mix(in srgb, var(--nc) 70%, #000), color-mix(in srgb, var(--nc) 35%, #120818)); border: 1px solid rgba(255,255,255,.35); border-radius: .5vh; box-shadow: 0 .4vh 1.4vh rgba(0,0,0,.6); }
 .cw-scene .sc-name:empty { display: none; }
-.cw-scene .sc-text { margin: 0; font: 500 3.1vh/1.42 Georgia, 'Times New Roman', serif; color: #f4ecdf; text-shadow: 0 .2vh .4vh rgba(0,0,0,.8); min-height: 4.4vh; }
+.cw-scene .sc-text { margin: 0; font: 500 3.1vh/1.42 'CW Num', Georgia, 'Times New Roman', serif; color: #f4ecdf; text-shadow: 0 .2vh .4vh rgba(0,0,0,.8); min-height: 4.4vh; }
 .cw-scene .sc-box.narr .sc-text { font-style: italic; font-weight: 500; color: #e6dccb; text-align: center; font-size: 2.7vh; }
 .cw-scene .sc-box.system { text-align: center; border-color: #d6ae68; }
 .cw-scene .sc-box.system .sc-text { font: 900 3.2vh 'Cinzel', serif; letter-spacing: .14em; color: #f3d48a; text-transform: uppercase; }

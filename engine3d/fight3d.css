@@ -358,7 +358,7 @@
 .cw3d-combo b { display: inline-block; font: 900 92px/0.85 Cinzel, Georgia, serif; color: #ff2a2a; -webkit-text-stroke: 1px #3a0000;
   text-shadow: 0 0 22px rgba(255, 30, 30, .55), 0 4px 0 #2a0000; vertical-align: bottom; }
 .cw3d-combo span { display: inline-block; margin-left: 6px; font: 700 italic 34px Cinzel, Georgia, serif; letter-spacing: .02em; color: #f4ede2; text-shadow: 0 2px 0 #000, 0 0 10px rgba(0, 0, 0, .8); vertical-align: bottom; }
-.cw3d-combo small { display: block; margin-top: 6px; font: 700 italic 30px Georgia, serif; color: #ff3a3a; text-shadow: 0 2px 0 #000; }
+.cw3d-combo small { display: block; margin-top: 6px; font: 700 italic 28px Cinzel, Georgia, serif; letter-spacing: .02em; color: #ff3a3a; text-shadow: 0 2px 0 #000; }
 .cw3d-combo small::after { content: ''; }
 .cw3d-combo.s1 span { margin-left: 0; margin-right: 6px; }
 /* FIRST STRIKE! */
@@ -514,3 +514,19 @@
 body:has(.cw3d-tfon) .cw-touch{opacity:0}body:has(.cw3d-tfon) .cw-touch *{pointer-events:none!important}body:has(.cw3d-tfon) .fight-exit{opacity:0!important;pointer-events:none}
 
 body:has(.cw3d-pause:not(.hidden)) .cw-touch{visibility:hidden}   /* v1.52.2 the pause menu is not under the thumbs */
+/* v1.52.7 (Amber: "fix that and any other crazy looking text") phones: a gauge name is never cut by its bar and its READY never runs into the clock;
+   sideways, the hit counter stands beside the side step buttons instead of under them */
+@media (max-width:600px){
+  .cw3d-side .cw3d-glabel{flex:0 0 auto;max-width:none;overflow:visible;text-overflow:clip;font-size:7px;letter-spacing:.03em}
+  .cw3d-side .cw3d-gauge{flex:0 1 34px;width:34px;min-width:16px}
+  .cw3d-side .cw3d-gauge .num{display:none}
+  .cw3d-combo b{font-size:66px}.cw3d-combo span{font-size:24px;margin-left:4px}.cw3d-combo.s1 span{margin-right:4px}.cw3d-combo small{font-size:22px}
+}
+@media (max-height:480px) and (orientation:landscape){
+  .cw3d-combo.s0{left:calc(19% + env(safe-area-inset-left));top:47%}
+  .cw3d-combo.s1{top:47%;right:calc(4% + env(safe-area-inset-right))}
+  body.cw-touch-on .cw3d-bottom{top:134px !important}
+  body.cw-touch-on .cw3d-bottom .cw3d-ki .num::before{inset:3px;border-width:1.5px}
+  body.cw-touch-on .cw3d-bot.s0 .cw3d-ki .num{right:calc(100% + 10px) !important} body.cw-touch-on .cw3d-bot.s1 .cw3d-ki .num{left:calc(100% + 10px) !important}
+  .cw3d-combo b{font-size:56px}.cw3d-combo span{font-size:22px}.cw3d-combo small{font-size:18px;margin-top:3px}
+}

@@ -178,7 +178,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 
 /* Header with crests */
 .stage-select-header{display:flex;align-items:center;justify-content:center;gap:1.2rem;margin-top:1vh;padding:0 2rem;flex-shrink:0}
-.stage-select-header h1{font-size:clamp(1.8rem,3.5vw,3.8rem);margin:0;text-transform:uppercase;letter-spacing:.15em;color:#e8dcc0;text-shadow:0 0 22px rgba(179,92,255,.5),0 0 40px rgba(125,64,255,.25),0 3px 0 rgba(0,0,0,.7);font-family:Georgia,'Times New Roman',serif;font-weight:bold}
+.stage-select-header h1{font-size:clamp(1.8rem,3.5vw,3.8rem);margin:0;text-transform:uppercase;letter-spacing:.15em;color:#e8dcc0;text-shadow:0 0 22px rgba(179,92,255,.5),0 0 40px rgba(125,64,255,.25),0 3px 0 rgba(0,0,0,.7);font-family:'CW Num', Georgia,'Times New Roman',serif;font-weight:bold}
 .stage-crest{color:#b35cff;font-size:1.2rem;text-shadow:0 0 12px rgba(179,92,255,.7);animation:crestPulse 3s ease-in-out infinite}
 @keyframes crestPulse{0%,100%{opacity:.5}50%{opacity:1}}
 
@@ -224,7 +224,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 .chosen-stage-readout{position:static;transform:none;min-width:0;width:auto;background:rgba(0,0,0,.4);border:1px solid rgba(185,115,255,.25);padding:.5rem 1.2rem;color:#c9a0ff;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;box-shadow:0 0 16px rgba(0,0,0,.4)}
 
 /* Footer quote */
-.stage-footer-quote{color:rgba(185,115,255,.65);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-family:Georgia,serif;margin-top:.2rem}
+.stage-footer-quote{color:rgba(185,115,255,.65);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-family:'CW Num', Georgia,serif;margin-top:.2rem}
 
 /* Hide unused elements */
 .stage-preview-panel{display:none!important}
@@ -647,7 +647,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 
 /* V0.25 final main menu overlay: art background + coded selectable bars */
 .main-menu .shade{background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,.02) 55%,rgba(0,0,0,.08));}
-.main-menu .press-start{z-index:7;bottom:7vh;left:49%;font-family:Georgia,serif;letter-spacing:.18em;}
+.main-menu .press-start{z-index:7;bottom:7vh;left:49%;font-family:'CW Num', Georgia,serif;letter-spacing:.18em;}
 .main-menu .main-buttons{
   top:25.8vh;
   left:4.25vw;
@@ -1006,7 +1006,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   justify-content:space-between;
   align-items:center;
   height:1.3rem;
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   letter-spacing:.08em;
   text-transform:uppercase;
   text-shadow:0 1px 4px #000;
@@ -1047,7 +1047,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   clip-path:polygon(8% 0,92% 0,100% 10%,100% 90%,92% 100%,8% 100%,0 90%,0 10%);
 }
 .fighter-name{
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   font-size:1.45rem;
   color:#f6f0df;
   margin:.02rem 0 .08rem;
@@ -1182,7 +1182,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   box-shadow:0 0 18px rgba(218,184,104,.22),inset 0 0 18px rgba(0,0,0,.72);
 }
 .ornate-round-info strong{
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   font-size:2.05rem;
   color:#ffe9ad;
   line-height:1;
@@ -1294,7 +1294,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   border-radius: 999px;
   background: rgba(0,0,0,0.42);
   color: #fff8ee;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'CW Num', Georgia, "Times New Roman", serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1455,9 +1455,9 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 .main-menu .main-buttons button:hover,.main-menu .main-buttons button:focus,.main-menu .main-buttons button.selected{background:linear-gradient(90deg,rgba(154,24,31,.98),rgba(78,12,16,.96) 76%,rgba(33,18,22,.82));transform:translateX(12px);box-shadow:0 0 26px rgba(211,52,43,.42),0 12px 22px rgba(0,0,0,.42),inset 0 0 0 1px rgba(240,183,122,.68),inset 0 0 30px rgba(255,255,255,.08)}
 .main-menu .main-buttons button:hover::before,.main-menu .main-buttons button:focus::before,.main-menu .main-buttons button.selected::before{background:linear-gradient(135deg,rgba(111,11,18,.98),rgba(36,10,12,.92));box-shadow:0 0 16px rgba(255,73,43,.54)}
 .main-menu .lore-box{left:2.8vw;bottom:4.5vh;width:min(25vw,420px);padding:1rem 1.15rem;background:linear-gradient(145deg,rgba(15,11,13,.88),rgba(7,7,9,.84));border:1px solid rgba(179,133,79,.58);z-index:5}
-.main-menu .lore-box h2{font-family:Georgia,serif;font-size:clamp(1.2rem,1.5vw,1.8rem);letter-spacing:.08em;color:#d6b37a}
+.main-menu .lore-box h2{font-family:'CW Num', Georgia,serif;font-size:clamp(1.2rem,1.5vw,1.8rem);letter-spacing:.08em;color:#d6b37a}
 .main-menu .lore-box p{font-size:1rem;line-height:1.4;text-transform:uppercase;letter-spacing:.06em}
-.main-menu .press-start{position:absolute;left:50%;bottom:4.2vh;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.68rem;width:min(34vw,520px);z-index:7;font-family:Georgia,serif;text-align:center;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.8),0 0 18px rgba(210,33,47,.38);animation:pressPulse 1.4s ease-in-out infinite}
+.main-menu .press-start{position:absolute;left:50%;bottom:4.2vh;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.68rem;width:min(34vw,520px);z-index:7;font-family:'CW Num', Georgia,serif;text-align:center;color:#fff;text-shadow:0 0 12px rgba(0,0,0,.8),0 0 18px rgba(210,33,47,.38);animation:pressPulse 1.4s ease-in-out infinite}
 .main-menu .press-start .press-start-label{font-size:clamp(1.5rem,2vw,2rem);letter-spacing:.12em}
 .main-menu .press-start .press-start-flair{font-size:1.2rem;color:#d8483f}
 .main-menu .press-start small{display:block;flex-basis:100%;font-size:.9rem;letter-spacing:.28em;color:#d6b37a;text-transform:uppercase;margin-top:-.15rem}
@@ -1541,7 +1541,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 .stage-select-screen > .back-btn{display:none!important}
 .stage-select-screen .settings-shortcut{top:1rem!important;right:1rem!important;opacity:.72!important}
 .stage-select-wrap.overlay-ui-shell{position:absolute!important;inset:0!important;overflow:hidden!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.stage-select-wrap.overlay-ui-shell h1{display:block!important;position:absolute!important;left:50%!important;top:3.2vh!important;transform:translateX(-50%)!important;margin:0!important;width:96vw!important;text-align:center!important;font-family:Georgia,serif!important;font-size:clamp(2.1rem,4.8vw,5rem)!important;line-height:1!important;letter-spacing:.11em!important;color:#e7d4ad!important;text-shadow:0 0 24px rgba(0,0,0,.9),0 0 18px rgba(189,60,55,.38)!important;z-index:8!important}
+.stage-select-wrap.overlay-ui-shell h1{display:block!important;position:absolute!important;left:50%!important;top:3.2vh!important;transform:translateX(-50%)!important;margin:0!important;width:96vw!important;text-align:center!important;font-family:'CW Num', Georgia,serif!important;font-size:clamp(2.1rem,4.8vw,5rem)!important;line-height:1!important;letter-spacing:.11em!important;color:#e7d4ad!important;text-shadow:0 0 24px rgba(0,0,0,.9),0 0 18px rgba(189,60,55,.38)!important;z-index:8!important}
 .stage-select-wrap.overlay-ui-shell>.kicker,.stage-select-wrap.overlay-ui-shell>p.stage-help{display:none!important}
 .stage-preview-panel{position:absolute!important;left:50%!important;top:12.3vh!important;transform:translateX(-50%)!important;width:min(920px,72vw)!important;height:31vh!important;min-height:190px!important;max-height:320px!important;padding:1.15rem 1.25rem!important;background-size:cover!important;background-position:center!important;border:1px solid rgba(218,184,104,.52)!important;border-radius:8px!important;box-shadow:0 0 36px rgba(0,0,0,.75),0 0 22px rgba(179,92,255,.22),inset 0 0 70px rgba(0,0,0,.52)!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-end!important;overflow:hidden!important;opacity:1!important;z-index:6!important}
 .stage-preview-panel::before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(0deg,rgba(0,0,0,.78),transparent 58%),radial-gradient(circle at 50% 45%,rgba(180,92,255,.14),transparent 42%)!important;pointer-events:none!important}
@@ -1705,7 +1705,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   inset:5.8vh 2.5vw 4vh!important;
 }
 .battle-setup-screen .battle-roster-panel h1#battleRosterTitle{
-  font-family:Georgia,serif!important;
+  font-family:'CW Num', Georgia,serif!important;
   font-size:clamp(3rem,5.2vw,6.4rem)!important;
   line-height:.82!important;
   letter-spacing:.06em!important;
@@ -1743,7 +1743,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   text-transform:uppercase!important;
 }
 .battle-setup-screen .battle-side-panel h2{
-  font-family:Georgia,serif!important;
+  font-family:'CW Num', Georgia,serif!important;
   text-transform:uppercase!important;
   color:#fff!important;
   font-size:clamp(1.65rem,2vw,2.35rem)!important;
@@ -1900,7 +1900,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   height:1.38rem!important;
   padding:0 .22rem!important;
   align-items:flex-end!important;
-  font-family:Georgia,'Times New Roman',serif!important;
+  font-family:'CW Num', Georgia,'Times New Roman',serif!important;
 }
 .fight-screen .player-label{
   font-size:.82rem!important;
@@ -1924,7 +1924,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   box-shadow:0 0 16px color-mix(in srgb,var(--portrait-color,#d2212f) 45%,transparent),inset 0 0 19px rgba(0,0,0,.84)!important;
 }
 .fight-screen .fighter-name{
-  font-family:Georgia,'Times New Roman',serif!important;
+  font-family:'CW Num', Georgia,'Times New Roman',serif!important;
   font-size:1.56rem!important;
   line-height:1!important;
   letter-spacing:.075em!important;
@@ -2024,7 +2024,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   top:18px!important;
   left:0!important;
   right:0!important;
-  font-family:Georgia,'Times New Roman',serif!important;
+  font-family:'CW Num', Georgia,'Times New Roman',serif!important;
   font-size:3.55rem!important;
   line-height:1!important;
   font-weight:700!important;
@@ -2038,7 +2038,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   right:-145px!important;
   top:102px!important;
   display:block!important;
-  font-family:Georgia,'Times New Roman',serif!important;
+  font-family:'CW Num', Georgia,'Times New Roman',serif!important;
   font-size:.86rem!important;
   line-height:1.15!important;
   letter-spacing:.12em!important;
@@ -2161,7 +2161,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   display:grid;
   place-items:center;
   color:#d6a75f;
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   font-size:.92rem;
   background:
     radial-gradient(circle at center, rgba(211,170,101,.18), rgba(5,5,8,.96) 56%),
@@ -3034,7 +3034,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   display:block !important;
   max-width:320px !important;
   color:#f6ead5 !important;
-  font-family:Georgia,'Times New Roman',serif !important;
+  font-family:'CW Num', Georgia,'Times New Roman',serif !important;
   font-size:clamp(.78rem,1.06vw,1.06rem) !important;
   font-weight:900 !important;
   line-height:1 !important;
@@ -3709,7 +3709,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
 }
 .world-map-wrap h1{
   margin:0;
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   font-size:clamp(2.5rem,5vw,5.6rem);
   letter-spacing:.08em;
   line-height:.95;
@@ -3771,7 +3771,7 @@ button{font:inherit;cursor:pointer;color:var(--text)}
   border-radius:50%;
   background:rgba(0,0,0,.62);
   color:#ffefbf;
-  font-family:Georgia,serif;
+  font-family:'CW Num', Georgia,serif;
   font-size:2rem;
   letter-spacing:.12em;
   box-shadow:0 0 26px rgba(226,55,45,.26);

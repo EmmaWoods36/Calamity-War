@@ -1,7 +1,7 @@
-@font-face { font-family: Cinzel; font-weight: 400; font-display: swap; src: url('./assets/fonts/cinzel-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: Cinzel; font-weight: 600; font-display: swap; src: url('./assets/fonts/cinzel-latin-600-normal.woff2') format('woff2'); }
-@font-face { font-family: Cinzel; font-weight: 700; font-display: swap; src: url('./assets/fonts/cinzel-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: Cinzel; font-weight: 900; font-display: swap; src: url('./assets/fonts/cinzel-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: Cinzel; font-weight: 400; font-display: swap; src: url('./assets/fonts/cinzel-latin-400-normal.woff2?v=2') format('woff2'); }
+@font-face { font-family: Cinzel; font-weight: 600; font-display: swap; src: url('./assets/fonts/cinzel-latin-600-normal.woff2?v=2') format('woff2'); }
+@font-face { font-family: Cinzel; font-weight: 700; font-display: swap; src: url('./assets/fonts/cinzel-latin-700-normal.woff2?v=2') format('woff2'); }
+@font-face { font-family: Cinzel; font-weight: 900; font-display: swap; src: url('./assets/fonts/cinzel-latin-900-normal.woff2?v=2') format('woff2'); }
 /* the quiet line on the main menu */
 .cwbeta-foot { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: 20px; z-index: 6; max-width: 430px; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 4px; font: 600 12px/1.2 Cinzel, Georgia, serif; letter-spacing: .06em; color: #d9c9a4; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .cwbeta-foot b { flex-basis: 100%; text-align: right; font-weight: 700; color: #f0dfb6; padding: 0 8px; white-space: nowrap; }

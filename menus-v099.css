@@ -119,7 +119,7 @@
 
 /* info card */
 .cw-infocard {
-  position: absolute; left: 22vw; top: 22vh; width: 14vw; z-index: 5; padding: 1.6vh 1vw 1.4vh; font-family: Georgia, 'Times New Roman', serif; color: #e9dfcd;
+  position: absolute; left: 22vw; top: 22vh; width: 14vw; z-index: 5; padding: 1.6vh 1vw 1.4vh; font-family: 'CW Num', Georgia, 'Times New Roman', serif; color: #e9dfcd;
   background: linear-gradient(180deg, rgba(14, 10, 14, .94), rgba(8, 6, 10, .94)); border: 1px solid var(--cw-gold3);
   box-shadow: inset 0 0 0 3px rgba(0, 0, 0, .55), inset 0 0 0 4px rgba(233, 201, 138, .22), 0 8px 30px rgba(0, 0, 0, .7);
 }
@@ -256,7 +256,7 @@ html body #optionsScreen .shade { background: radial-gradient(70% 90% at 50% 52%
 .cw-set-page { display: none; } .cw-set-page.on { display: block; }
 .cw-set-page h3 { margin: 1.2vh 0 .6vh; font: 600 2vh Cinzel, Georgia, serif; letter-spacing: .08em; color: #a97cff; }
 .cw-set-row { display: grid; grid-template-columns: 1fr 22vw; align-items: center; gap: 1vw; min-height: 5.6vh; padding: .5vh .6vw; border-bottom: 1px solid rgba(160, 125, 70, .18); }
-.cw-set-row .nm { font: 500 2.1vh Georgia, 'Times New Roman', serif; color: #ece3d2; }
+.cw-set-row .nm { font: 500 2.1vh 'CW Num', Georgia, 'Times New Roman', serif; color: #ece3d2; }
 .cw-set-row.wide { grid-template-columns: 1fr; } .cw-set-row.wide .nm { font-size: 1.9vh; color: #cbbfa8; }
 .cw-set-row .ctl { display: flex; align-items: center; justify-content: flex-end; gap: .8vw; }
 .cw-set-row select { width: 100%; padding: .9vh .8vw; font: 600 1.8vh Cinzel, Georgia, serif; letter-spacing: .08em; text-align: center; color: #efe5d2;
@@ -274,7 +274,7 @@ html body #optionsScreen .shade { background: radial-gradient(70% 90% at 50% 52%
 .cw-set-row .settings-note { font: 400 1.45vh system-ui, sans-serif; color: #b3a891; margin: .3vh 0 .8vh; }
 .cw-set-row .settings-block button { font: 600 1.6vh Cinzel, Georgia, serif; padding: .6vh .8vw; background: #0c0a0e; color: #e6dccb; border: 1px solid rgba(160, 125, 70, .55); }
 .cw-set-row .digital-clock-readout { font: 700 3vh system-ui, sans-serif; color: #f2e8d6; }
-.cw-set-hints { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 4vw; font: 500 2.3vh Georgia, serif; color: #e6dccb; }
+.cw-set-hints { position: absolute; left: 0; right: 0; bottom: 5vh; display: flex; justify-content: center; gap: 4vw; font: 500 2.3vh 'CW Num', Georgia, serif; color: #e6dccb; }
 .cw-set-hints span { display: flex; align-items: center; gap: .8vw; }
 .cw-set-hints kbd { padding: .4vh .6vw; font: 600 1.7vh system-ui, sans-serif; border: 1px solid #8f8576; border-radius: 3px; background: #15111a; color: #efe5d2; }
 
