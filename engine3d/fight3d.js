@@ -866,12 +866,8 @@ function togglePause(force) {
   p.classList.toggle('hidden', !ctx.paused);
   if (ctx.paused) {
     p.innerHTML = `<div class="cw3d-pause-panel"><div class="kicker">PAUSED</div><h2>Fight Paused</h2>
-<<<<<<< HEAD
       <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button>${window.CWBeta && window.CWBeta.feedbackOn ? '<button data-p="feedback">Send Feedback</button>' : ''}<button data-p="quit">Quit to Menu</button></div>
-=======
-      <div class="cw3d-pause-btns"><button data-p="resume" class="sel">Resume</button><button data-p="keys">Controls</button><button data-p="moves">Move List</button><button data-p="restart">Restart</button>${window.CWBeta && window.CWBeta.feedbackOn ? '<button data-p="feedback">Rate &amp; Feedback</button>' : ''}<button data-p="quit">Quit to Menu</button></div>
       ${ctx.cfg.volumeCtl ? '<div class="cw3d-vol" role="group" aria-label="Volume"><span>Volume</span><button data-p="vdn" aria-label="Quieter">−</button><b aria-live="polite"></b><button data-p="vup" aria-label="Louder">+</button></div>' : ''}
->>>>>>> 5ed295e (Akira's blue Kani, sleeping Akila in Mission 21, volume in the pause menu)
       <div class="cw3d-moves hidden"></div></div>`;
     // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
     // picker for any other character; your active fighter opens first

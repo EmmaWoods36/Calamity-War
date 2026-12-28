@@ -1,4 +1,4 @@
-# Calamity War v1.52.2 — blue Kani, sleeping Akila (Aaron)
+# Calamity War v1.52.3 — blue Kani, sleeping Akila (Aaron)
 
 - **Akira:** the moves he throws with his body carried a "vfx: explode" note that nothing drew. `kaniFx` on a move (kits.js) now gathers blue Kani in the striking limb, burns along it and bursts on contact: Bakuhatsu, Rush, Upper, Drop, Combination, Intercepting Fist, Blind Spot, Phantom Pressure, Hojuko's Finest. Rai's Rising Bakuhatsu too.
 - **Mission 21:** Akila sleeps (snot bubble), reads manga and eats chocolate at the edge of the fight, on a 40 second loop. `cameo` on a story fight. Fighters go around him.
