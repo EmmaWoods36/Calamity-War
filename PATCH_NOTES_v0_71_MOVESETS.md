@@ -1,3 +1,8 @@
+# Calamity War v1.52.8 — Akila at the Badge Trials (Aaron, Amber)
+
+- **Akila in the background** of fights at Terra Registration Plaza, the Tournament Stage, the Final Arena, the Stone Wall Labyrinth, Southern Ridge Gate and Moonlit Forest Ruins (not Valore Nightmare Forest). A random spot (bench, his own tree, a stone block, the ground) and activity (sleeping, manga, brownies) each fight, never the same twice in a row. Not in training, not when he is on either team, not in fights with more than four fighters. `CAMEO_SPOTS` in fight3d.js.
+- **Stage cards:** the Tournament Stage used the same painting as the plaza; it now shows the ring.
+
 # Calamity War v1.52.7 — clean text (Amber)
 
 - **Fonts:** Cinzel and Knewave were drawn from overlapping pieces, so every outlined letter and number showed its seams (the "4" in 4 HITS). The pieces are merged in the font files, for every screen.

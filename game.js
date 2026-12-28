@@ -1664,7 +1664,7 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Still Marching', mood: 'emotional', v: 30, text: 'The rebellion had suffered a defeat… but its king and strategist still marched forward.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Resting My Eyes', mood: 'smooth', text: 'Elsewhere, an armored giant called the Fortress removes examinee after examinee. Akila falls asleep in the middle of it all. A fireball nearly hits him, and Miwa, a Hathor mercenary, pulls him clear.', line: 'Miwa: “Are you seriously sleeping during an exam?! You could have died!”  Akila: “I was just resting my eyes…”' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Art of Concentrated Flame', mood: 'ominous', text: 'Vasta, another Hathor mercenary, controls fire by its heat, density and speed: Will-o’-the-Wisp, Explosive Burst, Searing Comet, Steel-Melt. Miwa calls his sneak attacks against the rules.', line: 'Vasta: “The rules don’t protect you. Strategy does.”' },
-    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', cameo: { id: 'akila', x: -.4, z: -8.8 }, title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
+    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Pride Gets You Nowhere', mood: 'cool', text: 'Vasta concedes. When the dust clears, Akila has vanished, leaving his manga and his chocolates behind.', line: 'Vasta: “Your Kekku… your control… was superior. I concede defeat.”  Miwa: “Exam or not, pride gets you nowhere.”' },
     { type: 'scene', bg: 'hiddenCanyon', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Best Nap Ever', mood: 'touching', text: 'Akila wakes with a brownie in hand as a tall boy with white hair walks past without looking back. Akira. He didn’t feel scary to Akila; he felt like someone fighting for something big. And Akila knows where the entrance to the next phase is: west, up the river, the left path, a hidden canyon.', line: 'Akila: “One day, I’ll meet him again. Until then… I’ll keep getting stronger.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Reunited', mood: 'touching', text: 'Night in the forest. Nico spots Rai through the trees and runs at him, and the two of them crash into a hug.', line: 'Nico: “Rai!!!!”  Rai: “Nico?!”  Nico: “I knew you’d make it, Rai!!”  Rai: “I knew you would too, Nico!!”' },
@@ -2143,6 +2143,8 @@
     }
     return beats;
   }
+  // v1.52.8 (Amber: "why is the card the same for the top two?"): the tournament ring stands in front of the plaza painting, so its card shows the ring itself
+  function stageCard(id) { return id === 'badgeTrials' ? './assets/tour_badgeTrials.jpg' : assets[id]; }
   function stageBgUrl(st) { return stageUrlFor(st && st.id); }
   function markSceneSeen(chapter) {
     if (!chapter) return;
@@ -2465,14 +2467,14 @@
   }
 
   function renderGallery() {
-    document.getElementById('stageGallery').innerHTML = stageOptions.map(stage => `<div class="stage-card" style="background-image:url('${assets[stage.id]}')"><span>${stage.name}</span></div>`).join('');
+    document.getElementById('stageGallery').innerHTML = stageOptions.map(stage => `<div class="stage-card" style="background-image:url('${stageCard(stage.id)}')"><span>${stage.name}</span></div>`).join('');
   }
 
   // v1.37.0 Aaron's world map (world-map.js): regions with their missions and stages
   function renderWorldMap() {
     const host = document.getElementById('worldMapHost'); if (!host || !window.CWWorldMap) return;
     window.CWWorldMap.render(host, {
-      missions: missions.filter(m => m.fight).map(m => ({ index: m.index, title: m.title, chapter: story[m.index] && story[m.index].chapter })), stages: stageOptions, img: id => assets[id], tone: playMenuTone,
+      missions: missions.filter(m => m.fight).map(m => ({ index: m.index, title: m.title, chapter: story[m.index] && story[m.index].chapter })), stages: stageOptions, img: stageCard, tone: playMenuTone,
       here: state.storyIndex > 0 && story[state.storyIndex] ? story[state.storyIndex].chapter : '',
       playMission: i => { playMenuTone('confirm'); state.storyPlayer = null; openStory(i); },
       fightAt: id => { setStageByIndex(getStageIndex(id)); playMenuTone('confirm'); document.querySelector('#mainScreen [data-action="pvp"], [data-action="pvp"]').click(); }
@@ -3665,7 +3667,7 @@
   const wrapD = (d, n) => ((d % n) + n * 1.5) % n - n / 2;
   const pct = (v, of) => (v / of * 100).toFixed(3) + '%';
   function ssFill(lay, stage, k) {
-    lay.querySelector('.img').style.backgroundImage = `url('${assets[stage.id]}')`;
+    lay.querySelector('.img').style.backgroundImage = `url('${stageCard(stage.id)}')`;
     if (k === 0) { lay.querySelector('small').textContent = stage.tag; lay.querySelector('strong').textContent = stage.name; lay.querySelector('em').textContent = stage.desc; }
     else lay.querySelector('.nm').textContent = stage.name;
   }
@@ -3808,7 +3810,7 @@
     clearTimeout(ring.t3d);
     ring.t3d = setTimeout(() => {
       const cv = document.querySelector('#stageSelectScreen .cw-ss-3d'); if (!cv || !window.CW3D || !window.CW3D.stagePreview) { if (cv) ring.t3d = setTimeout(ss3D, 600); return; }
-      const st = ssAt(ring.pos), url = assets[st.id];
+      const st = ssAt(ring.pos), url = stageCard(st.id);
       if (cv.dataset.url === url) { window.CW3D.stagePreview(cv, url, null, st.id); return; }
       cv.classList.add('swap');
       setTimeout(() => { cv.dataset.url = url; window.CW3D.stagePreviewZoom && window.CW3D.stagePreviewZoom(0); window.CW3D.stagePreview(cv, url, () => cv.classList.remove('swap'), st.id); }, 220);
@@ -5644,7 +5646,8 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      cameo: (o.isStory && o.item && o.item.cameo) || null,   // somebody in the background (Mission 21: Akila)
+      // v1.52.8 (Aaron, Amber): Akila is somewhere in the background of the Badge Trials - asleep, reading manga or eating brownies - unless he is fighting
+      cameo: !o.isTraining && ![...o.p1Ids, ...o.p2Ids].includes('akila') && o.p1Ids.length + o.p2Ids.length <= 4 && ['southernRidge', 'stoneCorridor', 'terraPlaza', 'badgeTrials', 'finalArena', 'moonlitRuins'].includes(o.item && o.item.stage) ? { id: 'akila' } : null,
       fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7,
       volumeCtl: { get: () => state.settings.volume ?? .7, set: v => { state.settings.volume = v; const p = Math.round(v * 100), sl = document.getElementById('gameVolumeSlider'), ro = document.getElementById('gameVolumeReadout'); if (sl) sl.value = p; if (ro) ro.textContent = p + '%'; refreshAudioVolumes(); }, muted: () => !!state.settings.mute },   // the pause menu's volume buttons
       mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,

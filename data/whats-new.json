@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.52.8",
+   "date": "2026-12-28",
+   "new": [
+    "Akila turns up in the background of the Badge Trials places: asleep, reading manga or eating brownies. It's different every fight."
+   ],
+   "better": [],
+   "fixed": [
+    "Badge Trials Tournament Stage has its own picture on the World Map and stage lists."
+   ]
+  },
+  {
    "version": "v1.52.7",
    "date": "2026-12-28",
    "new": [],
