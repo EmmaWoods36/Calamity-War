@@ -1,3 +1,8 @@
+# Calamity War v1.51.1 — Rikku arrives earlier (Aaron)
+
+- The Next Morning, The Assassin Arrives, Suspicion, Interest and A Change of Heart moved from Mission 22 to Mission 18: the morning after Rai and Diego's fight (and Danpen), before Diastre. The group scenes with Akila stay in Mission 22.
+- Story save version 0.31; older saves are read in the old order.
+
 # Calamity War v1.51.0 — headband, blinks, Nico
 
 - **Rai's headband (Amber):** tails re-rigged from the knot to the tip on all six models (`tools/mesh3d/band_tails.py`), own ribbon solver with wind, drag, head and back collision (`engine3d/bandTails.js`). Never across his face. Charging lifts them.

@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.51.1",
+   "date": "2026-12-27",
+   "new": [],
+   "better": [
+    "Story: Rai now meets Rikku in Mission 18, the morning after his fight with Diego and before Diastre. Older saves carry over."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.51.0",
    "date": "2026-12-27",
    "new": [
