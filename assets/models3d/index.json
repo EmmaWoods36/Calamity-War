@@ -637,5 +637,12 @@
   "source": "tripo (Amber, 2026-12-12), converted in-browser (three.js FBXLoader -> GLTFExporter), textures 2048 JPEG, weights cleaned by tools/mesh3d/fix_weights.py v3",
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+ },
+ "ambusher": {
+  "enabled": true,
+  "glb": "guard/guard.glb",
+  "yaw": 0,
+  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
+  "note": "same ninja as the Fortress Guard (Aaron, Dec 28 2026: no stick figures)"
  }
 }

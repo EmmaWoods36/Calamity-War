@@ -2037,7 +2037,7 @@
   // Until story videos exist, every mission plays as a talking-portrait scene built from the story data itself:
   // narration from `text`, dialogue from `line`, and a fight briefing from the fight record (`intro`, team1/team2),
   // so the briefing, the VS poster and the fight always show the same encounter. Nothing here writes new dialogue.
-  const SCENE_SHADOW = { ambusher: 'ambusher', guard: 'guard', vasta: 'pending' };
+  const SCENE_SHADOW = { vasta: 'pending' };   // guards and ambushers are the ninja (Aaron, Dec 28)
   const SCENE_SEEN_KEY = 'cw.scenesSeen';
   const sceneCutout = id => {
     const k = SELECT_CARD_OVERRIDES[id] || id;
@@ -3910,7 +3910,7 @@
     const v = document.createElement('div'); v.className = 'vs2 vs4';
     const stageSrc = assets[state.battle.stage] || '';
     const U = './assets/ui/vs/';
-    const SHADOW = { ambusher: 'ambusher', guard: 'guard', vasta: 'pending' }; // generic soldiers: shadow figures; named characters without art yet: neutral 'pending' bust
+    const SHADOW = { vasta: 'pending' }; // named characters without art yet: neutral 'pending' bust
     const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; if (SHADOW[k]) return `./assets/cutouts/${SHADOW[k]}.svg`; return isTrainingDummyId(id) ? `./assets/cutouts/${trainingDummyVariantKey()}.webp` : `./assets/cutouts/${k}.webp`; };   // v1.16 the chosen dummy, not the RANDOM card
     const nm = id => isTrainingDummyId(id) ? trainingDummyDisplayName() : ((characters[id] || {}).name || id);
     // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
