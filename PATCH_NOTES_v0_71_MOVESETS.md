@@ -1,6 +1,6 @@
-# Calamity War v1.52.4 — Akila gets a bench (Amber)
+# Calamity War v1.52.5 — Akila gets a bench (Amber)
 
-- **Mission 21:** Akila lies on a bench, asleep the whole fight, eyes shut, bubble off to the side of his face. The manga and chocolate props are gone. The scene text after the fight still mentions them.
+- **Mission 21:** Akila lies on a bench back by the trees (z -8.8), asleep the whole fight, eyes shut, bubble off to the side of his face. The manga and chocolate props are gone. The scene text after the fight still mentions them.
 
 # Calamity War v1.52.3 — blue Kani, sleeping Akila (Aaron)
 

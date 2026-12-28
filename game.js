@@ -1664,7 +1664,7 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Still Marching', mood: 'emotional', v: 30, text: 'The rebellion had suffered a defeat… but its king and strategist still marched forward.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Resting My Eyes', mood: 'smooth', text: 'Elsewhere, an armored giant called the Fortress removes examinee after examinee. Akila falls asleep in the middle of it all. A fireball nearly hits him, and Miwa, a Hathor mercenary, pulls him clear.', line: 'Miwa: “Are you seriously sleeping during an exam?! You could have died!”  Akila: “I was just resting my eyes…”' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Art of Concentrated Flame', mood: 'ominous', text: 'Vasta, another Hathor mercenary, controls fire by its heat, density and speed: Will-o’-the-Wisp, Explosive Burst, Searing Comet, Steel-Melt. Miwa calls his sneak attacks against the rules.', line: 'Vasta: “The rules don’t protect you. Strategy does.”' },
-    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', cameo: { id: 'akila', x: -.4, z: -4.3 }, title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
+    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', cameo: { id: 'akila', x: -.4, z: -8.8 }, title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Pride Gets You Nowhere', mood: 'cool', text: 'Vasta concedes. When the dust clears, Akila has vanished, leaving his manga and his chocolates behind.', line: 'Vasta: “Your Kekku… your control… was superior. I concede defeat.”  Miwa: “Exam or not, pride gets you nowhere.”' },
     { type: 'scene', bg: 'hiddenCanyon', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Best Nap Ever', mood: 'touching', text: 'Akila wakes with a brownie in hand as a tall boy with white hair walks past without looking back. Akira. He didn’t feel scary to Akila; he felt like someone fighting for something big. And Akila knows where the entrance to the next phase is: west, up the river, the left path, a hidden canyon.', line: 'Akila: “One day, I’ll meet him again. Until then… I’ll keep getting stronger.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 22', title: 'Reunited', mood: 'touching', text: 'Night in the forest. Nico spots Rai through the trees and runs at him, and the two of them crash into a hug.', line: 'Nico: “Rai!!!!”  Rai: “Nico?!”  Nico: “I knew you’d make it, Rai!!”  Rai: “I knew you would too, Nico!!”' },
@@ -1863,7 +1863,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.52.4';
+  const CW_BUILD = 'v1.52.5';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
