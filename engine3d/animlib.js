@@ -466,8 +466,11 @@ export class AnimGraph {
     // v1.11: a list means variety - each new entry into the state takes the next clip (hit 1 looks different from hit 2)
     if (Array.isArray(id)) id = id[((this.nth[state] || 0) + this.seed) % id.length];
     this.lastId = id || null;   // audit: the library clip id this state resolved to
-    const C = id && LIB.man.clips[id]; if (!C) return null;
-    const rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); this.pendingSrc = true; return null; }
+    let C = id && LIB.man.clips[id]; if (!C) return null;
+    let rec = LIB.src.get(C.src); if (!rec) { loadSource(C.src); this.pendingSrc = true;
+      // v1.52.6 (Amber: "plz tell me no one kicks like a dead cat"): a strike whose take has not arrived borrows one that has, instead of the stiff stand-in
+      const an = state === 'attack' && !f.y && f.moves?.[mv]?.anim || '', L = /round|kick/.test(an) ? ['mma_kick', 'mma_kick_1', 'side_kick', 'kicking', 'ss_kick', 'gs_kick'] : null, alt = L && L.find(k => LIB.man.clips[k] && LIB.src.has(LIB.man.clips[k].src));
+      if (!alt) return null; C = LIB.man.clips[alt]; rec = LIB.src.get(C.src); this.lastId = alt; }
     const clip = clipOf(rec, C); if (!clip) return null;
     let sr = this.src.get(C.src); if (!sr) { sr = new SourceRig(rec); this.src.set(C.src, sr); }
     return { C, clip, sr, shared: !!mv && (!this.set['move:' + mv] || !!C.strike) };

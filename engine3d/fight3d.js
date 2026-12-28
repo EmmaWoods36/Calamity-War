@@ -1305,9 +1305,9 @@ function handleEvents(evs) {
       case 'grab': audio.play('block', .6, .6); break;
       case 'break': hud.say('BREAK!', false, 40); fx.ring(new THREE.Vector3(e.x, e.y, e.z), '#ffffff', 2, .3); audio.play('block', 1, .8); break;
       case 'vanish': {
-        const vm = sim.f(e.s), swap = vm && vm.id === 'akira' && vm.move === 'replaceStep'; if (swap) leaveClone(e.s, e.from); else afterimage(e.s, e.from);
+        const vm = sim.f(e.s), swap = vm && vm.id === 'akira' && vm.move === 'replaceStep'; if (swap) leaveClone(e.s, e.from, e.to); else afterimage(e.s, e.from);
         const a = new THREE.Vector3(e.from.x, e.from.y + 1, e.from.z), b = new THREE.Vector3(e.to.x, e.to.y + 1, e.to.z);
-        if (swap) { fx.flash(b, '#1c62ff', .35, .1); fx.sparkle(b, '#2a7cff', 12, 1.4); audio.play('whoosh', .7, 2); break; }   // no light trail: nothing gives away which one is real
+        if (swap) { fx.flash(b, '#1c62ff', .35, .1); fx.sparkle(b, '#2a7cff', 12, 1.4); audio.play('whoosh', .7, 2); break; }
         if (e.teleport) { fx.flash(a, e.color, .4, .1); fx.ring(b, e.color, 1.2, .2); fx.flash(b, e.color, .3, .08); }   // v1.02 neutral teleport: quieter than the vanish counter
         else { const vf = sim.f(e.s), blue = vf && vf.moves[vf.move] && vf.moves[vf.move].kaniFx; fx.flash(a, blue ? '#1c62ff' : e.color, blue ? .6 : 1.2, .18); fx.ring(a, blue ? KANI_BLUE : e.color, 1.8, .25); fx.flash(b, blue ? '#1c62ff' : '#ffffff', blue ? .5 : .9, .12); }
         for (let i = 0; i < 10; i++) fx.add.spawn(_a.copy(a).lerp(b, i / 10), new THREE.Vector3(0, 0, 0), new THREE.Color(e.color), .22, .25);
@@ -1754,8 +1754,11 @@ function addCameo(c, C) {
     if (ctx !== c || !g) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
     m.position.set(C.x, 0, C.z); m.rotation.y = C.yaw ?? Math.atan2(-C.x, -C.z); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     const mat = (col, r = .8) => new THREE.MeshStandardMaterial({ color: col, roughness: r }), box = (w, h, d, col) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); b.castShadow = true; return b; };
-    const bench = new THREE.Group(), wood = ['#7a5232', '#6d482b', '#805838']; for (let i = 0; i < 3; i++) { const w = box(1.75, .05, .155, wood[i]); w.position.set(0, BENCH - .025, (i - 1) * .165); bench.add(w); } for (const s of [-1, 1]) { const l = box(.09, BENCH - .05, .44, '#5a3b23'); l.position.set(s * .7, (BENCH - .05) / 2, 0); bench.add(l); } const rail = box(1.3, .06, .05, '#5a3b23'); rail.position.y = .16; bench.add(rail); bench.position.set(C.x, 0, C.z);
-    const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .6, specularIntensity: .1, envMapIntensity: .2, transparent: true, opacity: .4, emissive: '#5a9ac8', emissiveIntensity: .25, depthWrite: false })); bub.visible = false;
+    // v1.52.6 (Amber: "a stone bench to match the aesthetic"): weathered slab on two blocks, the grey of the arch behind it
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; { const k = cv.getContext('2d'); k.fillStyle = '#8d8b86'; k.fillRect(0, 0, 128, 128); let h = 7; const rnd = () => (h = (h * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 900; i++) { const v = 95 + rnd() * 95 | 0; k.fillStyle = `rgba(${v},${v - 2},${v - 8},.35)`; const r = 1 + rnd() * 5; k.fillRect(rnd() * 128, rnd() * 128, r, r * .7); } for (let i = 0; i < 14; i++) { k.fillStyle = 'rgba(70,88,58,.22)'; k.beginPath(); k.arc(rnd() * 128, rnd() * 128, 4 + rnd() * 10, 0, 7); k.fill(); } k.strokeStyle = 'rgba(38,36,36,.75)'; k.lineWidth = 1.2; for (let i = 0; i < 4; i++) { let x = rnd() * 128, y = 0; k.beginPath(); k.moveTo(x, y); while (y < 128) { x += (rnd() - .5) * 22; y += 8 + rnd() * 14; k.lineTo(x, y); if (rnd() < .18) break; } k.stroke(); } }
+    const stoneT = new THREE.CanvasTexture(cv); stoneT.colorSpace = THREE.SRGBColorSpace; stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; const stone = new THREE.MeshStandardMaterial({ map: stoneT, color: '#8f8779', bumpMap: stoneT, bumpScale: 1.5, roughness: .95, emissiveMap: stoneT, emissive: '#ffffff', emissiveIntensity: .04 }), block = (w, h, d, x, y, z, r) => { const g = new THREE.BoxGeometry(w, h, d, 6, 1, 3), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const q = Math.sin(P.getX(i) * 31 + P.getZ(i) * 47 + P.getY(i) * 19 + x * 7) * .008; P.setXYZ(i, P.getX(i) + q, P.getY(i) + (P.getY(i) > 0 && h < .2 ? 0 : q), P.getZ(i) - q); } { const N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < U.count; i++) { const ax = Math.abs(N.getX(i)) > .5, ay = Math.abs(N.getY(i)) > .5; U.setXY(i, .5 + (ax ? P.getZ(i) : P.getX(i)) * 1.1 + x, .5 + (ay ? P.getZ(i) : P.getY(i)) * 1.1); } } g.computeVertexNormals(); const m = new THREE.Mesh(g, stone); m.position.set(x, y, z); m.rotation.y = r || 0; m.castShadow = m.receiveShadow = true; return m; };
+    const bench = new THREE.Group(); bench.add(block(1.82, .13, .56, 0, BENCH - .065, 0), block(.26, BENCH - .13, .46, -.6, (BENCH - .13) / 2, 0, .04), block(.26, BENCH - .13, .46, .6, (BENCH - .13) / 2, 0, -.05), block(.36, .06, .54, -.6, .03, 0, .04), block(.36, .06, .54, .6, .03, 0, -.05)); bench.position.set(C.x, 0, C.z);
+    const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: .12, transparent: true, opacity: .62, emissive: '#7cc4f0', emissiveIntensity: .55, depthWrite: false })); bub.visible = false; bub.renderOrder = 6;
     c.scene.add(m, bench, bub); c.cameo = { m, bench, bub, scene: c.scene, t: C.at || 0, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
       if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
@@ -1767,13 +1770,13 @@ function addCameo(c, C) {
 const _q1 = new THREE.Vector3(), _q2 = new THREE.Vector3();
 function updateCameo(dt) {
   const Q = ctx.cameo; if (!Q || Q.scene !== ctx.scene) return; Q.t += dt; const first = !Q.pose, T = Q.t % 40, mode = T < 32 ? 'sleep' : 'chill', rig = Q.m.userData.rig, B = Q.m.userData.glb.B, t = Q.t;
-  const p = JSON.parse(JSON.stringify(LOITER[mode])), br = Math.sin(t * 1.5); p.chest[0] += br * .035; p.neck[0] -= br * .02; p.uaL[0] -= br * .03;
+  const p = JSON.parse(JSON.stringify(LOITER[mode])), br = Math.sin(t * 1.5); p.chest[0] += br * .06; p.neck[0] -= br * .03; p.uaL[0] -= br * .08;
   if (mode === 'chill') p.ftR[0] += Math.sin(t * 5) * .22; else p.head[2] += Math.sin(t * .55) * .04;
   if (!ctx.net) for (let n = 0; n < 2; n++) { const w = ctx.sim.f(n), bx = Q.bench.position.x, dx = w.x - Math.max(bx - .8, Math.min(bx + .8, w.x)), dz = w.z - Q.bench.position.z, d = Math.hypot(dx, dz), R = .75; if (d < R && d > .001 && w.y < 1.1) { w.x += dx / d * (R - d); w.z += dz / d * (R - d); } }   // people fight around him
   applyPose(rig, p, Q.pose ? Math.min(1, dt * 3) : 1); Q.pose = mode; updateGLB(Q.m, {}); Q.m.updateMatrixWorld(true);
   for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * (first ? 1 : Math.min(1, dt * 7)); }; to('eyeBlink', 1.12); to('smile', 0); to('jawOpen', mode === 'sleep' ? Math.max(0, .05 + br * .04) : 0); }
   const head = B.head || rig.head; Q.bub.visible = mode === 'sleep' && T > 1.5;
-  if (Q.bub.visible && Q.nose) { const pop = T > 31.4 ? Math.max(0, 1 - (T - 31.4) * 9) : 1, r = (.03 + .08 * (br * .5 + .5) ** 1.3) * pop; Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); _q2.copy(Q.fwd); head.localToWorld(_q2).sub(Q.bub.position).normalize(); Q.bub.position.addScaledVector(_q2, r * .85); Q.bub.scale.set(r * (1 - br * .04), r * (1 + br * .04), r); }   // in, out, and it pops when he wakes up
+  if (Q.bub.visible && Q.nose) { const pop = T > 31.4 ? Math.max(0, 1 - (T - 31.4) * 9) : 1, r = (.07 + .14 * (br * .5 + .5) ** 1.2) * pop; Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); _q2.copy(Q.fwd); head.localToWorld(_q2).sub(Q.bub.position).normalize(); Q.bub.position.addScaledVector(_q2, r * .96); Q.bub.scale.set(r * (1 - br * .04), r * (1 + br * .04), r); }   // in, out, and it pops when he wakes up
 }
 function swarmClone(gid) {
   const e = glbEntry(gid), g = e && glbNow(gid, e); if (!g) return null;
@@ -1825,19 +1828,27 @@ function updateSwarmFX(dt) {
   for (let s = 0; s < 2; s++) { const sd = sim.sides[s], f = sd.team[sd.active], mv = f.state === 'attack' && f.moves[f.move];
     if (mv && mv.tell && f.mf < (f.fs ? f.fs[0] : mv.s)) { const m = ctx.models[s][sd.active], hb = m && m.userData.glb && m.userData.glb.B.head; if (hb) { hb.rotateZ(Math.min(1, f.mf / 12) * .55); m.updateMatrixWorld(true); } } }
 }
-// Akira's Replace Step: the clone he swaps with stays where he stood, looking just like him, then bursts into blue Kani
-function leaveClone(side, at) {
+// v1.52.6 Akira's Replace Step (Aaron: "kinda want AkiRa to leave an afterimage when he does it"): his own body, in the pose he left it in,
+// stays where he stood and fades out as blue light, with fainter ones along the way to where he turns up
+function leaveClone(side, at, to) {
   const sd = ctx.sim.sides[side], f = sd.team[sd.active], src = ctx.models[side][sd.active], G = src && src.userData.glb; if (!G || !G.g) return afterimage(side, at);
-  dropClone(side); src.updateMatrixWorld(true); const c = cloneSkinned(G.g), p = new THREE.Vector3(); G.g.matrixWorld.decompose(c.position, c.quaternion, c.scale); src.getWorldPosition(p);
-  const g = new THREE.Group(); g.position.set(at.x, at.y, at.z); c.position.sub(p); c.visible = true; g.add(c); const mats = [];
-  g.traverse(o => { if (!o.isMesh) return; const one = m => { const k = m.clone(); mats.push(k); return k; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); o.frustumCulled = false; });
-  ctx.scene.add(g); (ctx.swaps || (ctx.swaps = {}))[side] = { g, mats, t: 0, H: f.H || 1.75, scene: ctx.scene };
+  dropClone(side); src.updateMatrixWorld(true); const p = src.getWorldPosition(new THREE.Vector3()), list = [];
+  for (let n = 0; n < 4; n++) {
+    const c = cloneSkinned(G.g), g = new THREE.Group(), k = n / 4, mats = []; G.g.matrixWorld.decompose(c.position, c.quaternion, c.scale); c.position.sub(p); c.visible = true; g.add(c);
+    g.position.set(at.x + (to.x - at.x) * k, at.y + (to.y - at.y) * k, at.z + (to.z - at.z) * k);
+    g.traverse(o => { if (!o.isMesh) return; const one = m => { const q = new THREE.MeshStandardMaterial({ map: m.map || null, color: n ? '#3f7dff' : '#ffffff', roughness: .7, emissive: '#1c62ff', emissiveIntensity: n ? .55 : 0, transparent: true, opacity: n ? .34 - n * .06 : 1, alphaTest: m.alphaTest || 0, side: m.side, depthWrite: !n }); mats.push(q); return q; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); o.frustumCulled = false; o.castShadow = false; });
+    ctx.scene.add(g); list.push({ g, mats, o0: n ? .34 - n * .06 : 1, life: n ? .3 + n * .05 : .72 });
+  }
+  (ctx.swaps || (ctx.swaps = {}))[side] = { list, t: 0, H: f.H || 1.75, scene: ctx.scene };
 }
-function dropClone(side) { const S = ctx.swaps && ctx.swaps[side]; if (!S) return; S.scene.remove(S.g); S.mats.forEach(m => m.dispose()); delete ctx.swaps[side]; }
+function dropClone(side) { const S = ctx.swaps && ctx.swaps[side]; if (!S) return; for (const q of S.list) { S.scene.remove(q.g); q.mats.forEach(m => m.dispose()); } delete ctx.swaps[side]; }
 function updateClones(dt) {
-  if (ctx.swaps) for (const s in ctx.swaps) { const S = ctx.swaps[s], fx = ctx.fx; S.t += dt; const o = ctx.sim.f(1 - s), hit = S.t > .12 && ctx.sim.f(1 - s).state === 'attack' && Math.hypot(o.x - S.g.position.x, o.z - S.g.position.z) < 1.3;
-    if (S.t > .62 || hit || S.scene !== ctx.scene) { const p = S.g.position.clone(); p.y += S.H * .55; if (S.scene === ctx.scene) { fx.flash(p, '#1c62ff', .7, .14); fx.ring(p, KANI_BLUE, 1.5, .3); for (let i = 0; i < 5; i++) fx.sparkle(_a.set(p.x, p.y + (i - 2) * S.H * .2, p.z), '#2a7cff', 9, 1.8); ctx.audio && ctx.audio.play('whoosh', .5, 1.4); } dropClone(s); }
-    else if (S.t > .4) { const k = (S.t - .4) / .22; for (const m of S.mats) if (m.emissive) { m.emissive.set('#1c62ff'); m.emissiveMap = null; m.emissiveIntensity = k * 1.1; } } }
+  if (!ctx.swaps) return;
+  for (const s in ctx.swaps) { const S = ctx.swaps[s]; S.t += dt; if (S.scene !== ctx.scene || S.t > .74) { dropClone(s); continue; }
+    S.list.forEach((q, n) => { const u = S.t / q.life; if (u >= 1) { q.g.visible = false; return; }
+      const fade = n ? 1 - u : u < .3 ? 1 : 1 - (u - .3) / .7, blue = n ? .55 : Math.min(1, u / .35);   // it holds for a beat, looking just like him, then goes to blue light
+      for (const m of q.mats) { m.opacity = q.o0 * fade * (n ? 1 : .85 + .15 * (1 - blue)); if (!n) { m.emissiveIntensity = blue * .8; m.color.setRGB(1 - blue * .7, 1 - blue * .45, 1); m.depthWrite = u < .3; } } });
+    const q = S.list[0]; if (S.t > .2 && Math.random() < dt * 40) ctx.fx.sparkle(_a.set(q.g.position.x, q.g.position.y + S.H * (.2 + Math.random() * .7), q.g.position.z), '#2a7cff', 2, .7); }
 }
 function afterimage(side, at, quiet) {
   if (!ctx) return;

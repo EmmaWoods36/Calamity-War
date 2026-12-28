@@ -231,3 +231,10 @@ Object.assign(ANIMS, {
     [.55, V('stance', { hips: [0, -.2, 0], chest: [0, -.55, 0], uaR: [-1.25, 0, -1.25], faR: [-.2, 0, 0], handR: [-.5, 0, 0] })],
     [.75, V('stance', { chest: [0, -.4, 0], uaR: [-1.1, 0, -1.1], faR: [-.4, 0, 0] })], [1, V('guard', {})]]
 });
+// v1.52.6 the second kick of the string, for bodies without the motion captures (Vasta until his model is in): it had no pose, so he
+// just stood there while the hit landed. The roundhouse, off the other leg.
+ANIMS.roundhouse2 = ANIMS.roundhouse.map(([t, p], i, all) => {
+  if (!i || i === all.length - 1) return [t, p]; const o = {};
+  for (const k in p) { const v = p[k], to = /L$/.test(k) ? k.slice(0, -1) + 'R' : /R$/.test(k) ? k.slice(0, -1) + 'L' : k; o[to] = Array.isArray(v) ? [v[0], -v[1], -v[2]] : k === 'hx' ? -v : v; }
+  return [t, o];
+});
