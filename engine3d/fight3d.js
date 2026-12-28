@@ -1740,48 +1740,39 @@ function swarmPull(f, secs) {
     fx.add.spawn(p, v, new THREE.Color(i % 3 ? '#0a0410' : '#3a1a5a'), .16 + Math.random() * .12, secs * (.85 + Math.random() * .2));
   }
 }
-// v1.52.2 (Aaron: "can we add a sleeping Akila in the background of the fight? Or loop animations of him sleeping, eating, and reading manga?").
+// v1.52.2 (Aaron: "can we add a sleeping Akila in the background of the fight? Or loop animations of him sleeping, eating, and reading manga?"; then: no books, laid out on a bench).
 // He is there the whole time Miwa fights Vasta; when the dust clears he has gone and left the manga and the chocolates (Mission 21).
 // Sitting against something at the edge of the arena, nothing in the fight touches him, and nothing in the fight interests him.
 const SIT = (o = {}) => ({ hy: -.83, hz: 0, hx: 0, hips: [-.2, 0, 0], spine: [.02, 0, 0], chest: [.06, 0, 0], neck: [.1, 0, 0], head: [.18, 0, 0], uaL: [-.75, 0, .22], faL: [-1.25, .25, 0], handL: [0, 0, 0], uaR: [-.75, 0, -.22], faR: [-1.25, -.25, 0], handR: [0, 0, 0], thL: [-1.95, .1, .16], shL: [1.95, 0, 0], ftL: [.1, 0, 0], thR: [-1.5, -.1, -.2], shR: [.7, 0, 0], ftR: [-.1, 0, 0], ...o });
-const LOITER = {
-  sleep: SIT({ hips: [-.32, 0, 0], spine: [.1, 0, .08], neck: [.22, 0, .16], head: [.3, .1, .26], uaL: [-.35, 0, .16], faL: [-.75, .5, 0], uaR: [-.3, 0, -.18], faR: [-.7, -.5, 0], thL: [-1.6, .1, .28], shL: [.9, 0, 0] }),
-  read: SIT({ uaL: [-.95, 0, .16], faL: [-1.35, .3, 0], uaR: [-.95, 0, -.16], faR: [-1.35, -.3, 0], head: [.22, 0, 0] }),
-  eat: SIT({ uaR: [-1.2, .55, .6], faR: [-1.72, 0, 0], uaL: [-.45, 0, .2], faL: [-.95, .4, 0], head: [.04, .12, 0] })
-};
+const LIE = (o = {}) => ({ hy: 0, hz: 0, hx: 0, hips: [0, 0, 0], spine: [.04, 0, 0], chest: [.06, 0, 0], neck: [.16, -.15, 0], head: [.16, -.5, .1], uaL: [-.3, -1.15, .25], faL: [-1.5, 0, 0], handL: [0, 0, 0], uaR: [.95, 0, -.7], faR: [-.15, 0, 0], handR: [0, 0, 0], thL: [-.95, .05, .1], shL: [1.65, 0, 0], ftL: [.35, 0, 0], thR: [.0, 0, -.12], shR: [.12, 0, 0], ftR: [.45, 0, 0], ...o });
+const LOITER = { sleep: LIE(), chill: LIE({ neck: [.24, -.25, 0], head: [.26, -.75, .05], thR: [-.12, -.1, -.1], shR: [.2, 0, 0] }) };   // laid out on a bench: asleep the whole time; now and then the bubble pops, he shifts, and he is off again
+const BENCH = .44;
 function addCameo(c, C) {
   const id = C.id, e = glbEntry(id); if (!e) return;
   loadGLB(id, e, 3).then(g => {
     if (ctx !== c || !g) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
     m.position.set(C.x, 0, C.z); m.rotation.y = C.yaw ?? Math.atan2(-C.x, -C.z); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     const mat = (col, r = .8) => new THREE.MeshStandardMaterial({ color: col, roughness: r }), box = (w, h, d, col) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); b.castShadow = true; return b; };
-    const manga = new THREE.Group(); for (const s of [-1, 1]) { const cov = box(.115, .165, .006, '#c22a34'), pg = box(.108, .158, .01, '#efe8d8'); pg.position.z = .007; const half = new THREE.Group(); cov.position.x = pg.position.x = s * .058; half.add(cov, pg); half.rotation.y = -s * .42; manga.add(half); }
-    const choc = new THREE.Group(), bar = box(.045, .085, .012, '#4a2413'), wrap = box(.05, .05, .016, '#d9a53a'); bar.position.y = .035; wrap.position.y = -.015; choc.add(bar, wrap);
-    const pile = new THREE.Group(); for (let i = 0; i < 5; i++) { const b = box(.13, .022, .18, ['#c22a34', '#2a5ac2', '#e0a92e', '#2f8f5a', '#7a3ab8'][i]); b.position.set((i % 2) * .012, .012 + i * .023, 0); b.rotation.y = (i * 1.7) % .5 - .25; pile.add(b); } for (let i = 0; i < 4; i++) { const w = box(.05, .012, .07, i % 2 ? '#d9a53a' : '#8a4a24'); w.position.set(.2 + i * .07, .008, .1 - (i % 3) * .09); w.rotation.y = i * 1.3; pile.add(w); }
-    pile.position.set(.42, 0, .12); m.add(pile);
-    const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .05, transparent: true, opacity: .42, emissive: '#5a9ac8', emissiveIntensity: .25, depthWrite: false })); bub.visible = false;
-    c.scene.add(m, manga, choc, bub); c.cameo = { m, manga, choc, bub, scene: c.scene, t: C.at || 0, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
+    const bench = new THREE.Group(), wood = ['#7a5232', '#6d482b', '#805838']; for (let i = 0; i < 3; i++) { const w = box(1.75, .05, .155, wood[i]); w.position.set(0, BENCH - .025, (i - 1) * .165); bench.add(w); } for (const s of [-1, 1]) { const l = box(.09, BENCH - .05, .44, '#5a3b23'); l.position.set(s * .7, (BENCH - .05) / 2, 0); bench.add(l); } const rail = box(1.3, .06, .05, '#5a3b23'); rail.position.y = .16; bench.add(rail); bench.position.set(C.x, 0, C.z);
+    const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .6, specularIntensity: .1, envMapIntensity: .2, transparent: true, opacity: .4, emissive: '#5a9ac8', emissiveIntensity: .25, depthWrite: false })); bub.visible = false;
+    c.scene.add(m, bench, bub); c.cameo = { m, bench, bub, scene: c.scene, t: C.at || 0, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
       if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
     // where the tip of his nose is, kept on his head bone, so the bubble stays on it when he nods
-    { const F = c.cameo.face[0], hb = m.userData.glb.B.head; m.updateMatrixWorld(true); if (F && hb) { if (F.skeleton) F.skeleton.update(); const fw = new THREE.Vector3(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y)), v = new THREE.Vector3(), best = new THREE.Vector3(); let d = -1e9; const N = F.geometry.attributes.position.count; for (let i = 0; i < N; i += 2) { F.getVertexPosition(i, v); v.applyMatrix4(F.matrixWorld); const k = v.dot(fw); if (k > d) { d = k; best.copy(v); } } c.cameo.nose = hb.worldToLocal(best); c.cameo.fw = fw; } }
+    { const F = c.cameo.face[0], hb = m.userData.glb.B.head; m.updateMatrixWorld(true); if (F && hb) { if (F.skeleton) F.skeleton.update(); const fw = new THREE.Vector3(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y)), v = new THREE.Vector3(), best = new THREE.Vector3(); let d = -1e9; const N = F.geometry.attributes.position.count; for (let i = 0; i < N; i += 2) { F.getVertexPosition(i, v); v.applyMatrix4(F.matrixWorld); const k = v.dot(fw); if (k > d) { d = k; best.copy(v); } } c.cameo.nose = hb.worldToLocal(best.clone()); c.cameo.fwd = hb.worldToLocal(best.clone().addScaledVector(fw, .1)); }
+      m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))); m.position.set(C.x + c.cameo.H * .5, BENCH + .035, C.z + .03); }   // on his back, head on the left
   }).catch(err => console.warn('[cameo]', err));
 }
 const _q1 = new THREE.Vector3(), _q2 = new THREE.Vector3();
 function updateCameo(dt) {
-  const Q = ctx.cameo; if (!Q || Q.scene !== ctx.scene) return; Q.t += dt; const T = Q.t % 40, mode = T < 16 ? 'sleep' : T < 30 ? 'read' : 'eat', rig = Q.m.userData.rig, B = Q.m.userData.glb.B, t = Q.t;
-  const p = JSON.parse(JSON.stringify(LOITER[mode])), br = Math.sin(t * (mode === 'sleep' ? 1.5 : 2.1)); p.chest[0] += br * .035; p.neck[0] += br * .03;
-  let bite = 0;
-  if (mode === 'eat') { { const w = Math.sin(t * 1.5); bite = Math.max(0, Math.min(1, w * 2.2 + .3)); } p.uaR[0] += (1 - bite) * .6; p.uaR[1] *= bite; p.uaR[2] = p.uaR[2] * bite - .12 * (1 - bite); p.faR[0] += (1 - bite) * .3; p.head[0] += Math.sin(t * 9) * .025 * (1 - bite); }
-  if (mode === 'read') { const turn = Math.max(0, 1 - Math.abs((T - 16) % 4.6 - 4) * 3); p.uaR[2] += turn * .3; p.faR[1] += turn * .5; p.head[1] += Math.sin(t * .9) * .1; }
-  if (mode === 'sleep') p.head[2] += Math.sin(t * .55) * .05;
-  if (!ctx.net) for (let n = 0; n < 2; n++) { const w = ctx.sim.f(n), dx = w.x - Q.m.position.x, dz = w.z - Q.m.position.z, d = Math.hypot(dx, dz), R = .95; if (d < R && d > .001 && w.y < 1.1) { w.x += dx / d * (R - d); w.z += dz / d * (R - d); } }   // people fight around him
-  applyPose(rig, p, Q.pose ? Math.min(1, dt * 4) : 1); Q.pose = mode; updateGLB(Q.m, {}); Q.m.updateMatrixWorld(true);
-  for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * Math.min(1, dt * 7); }; to('eyeBlink', mode === 'sleep' ? 1 : (t % 3.7) < .12 ? 1 : 0); to('smile', mode === 'eat' ? .8 : mode === 'read' ? .4 : 0); to('jawOpen', mode === 'sleep' ? .18 + br * .08 : mode === 'eat' ? .1 + Math.abs(Math.sin(t * 9)) * .25 * (1 - bite) + bite * .3 : 0); }
-  const hl = B.handL || rig.handL, hr = B.handR || rig.handR, head = B.head || rig.head, f = _q2.set(Math.sin(Q.m.rotation.y), 0, Math.cos(Q.m.rotation.y));
-  Q.manga.visible = mode === 'read'; if (Q.manga.visible) { hl.getWorldPosition(Q.manga.position); Q.manga.position.add(hr.getWorldPosition(_q1)).multiplyScalar(.5); Q.manga.position.addScaledVector(f, .05); Q.manga.position.y += .06; Q.manga.rotation.set(0, 0, 0); Q.manga.rotation.order = 'YXZ'; Q.manga.rotation.y = Q.m.rotation.y + Math.PI; Q.manga.rotation.x = .55; }
-  Q.choc.visible = mode === 'eat'; if (Q.choc.visible) { hr.getWorldPosition(Q.choc.position); Q.choc.position.addScaledVector(f, .03); Q.choc.position.y += .06; Q.choc.rotation.y = Q.m.rotation.y; }
-  Q.bub.visible = mode === 'sleep' && T > 1.5; if (Q.bub.visible) { const pop = T > 15.4 ? Math.max(0, 1 - (T - 15.4) * 9) : 1, r = (.03 + .095 * (br * .5 + .5) ** 1.3) * pop; if (Q.nose) Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); else head.getWorldPosition(Q.bub.position); Q.bub.position.addScaledVector(f, r * .82); Q.bub.position.y -= r * .25; Q.bub.scale.set(r * (1 + br * .04), r * (1 - br * .04), r); }   // in, out, and it pops when he wakes up
+  const Q = ctx.cameo; if (!Q || Q.scene !== ctx.scene) return; Q.t += dt; const first = !Q.pose, T = Q.t % 40, mode = T < 32 ? 'sleep' : 'chill', rig = Q.m.userData.rig, B = Q.m.userData.glb.B, t = Q.t;
+  const p = JSON.parse(JSON.stringify(LOITER[mode])), br = Math.sin(t * 1.5); p.chest[0] += br * .035; p.neck[0] -= br * .02; p.uaL[0] -= br * .03;
+  if (mode === 'chill') p.ftR[0] += Math.sin(t * 5) * .22; else p.head[2] += Math.sin(t * .55) * .04;
+  if (!ctx.net) for (let n = 0; n < 2; n++) { const w = ctx.sim.f(n), bx = Q.bench.position.x, dx = w.x - Math.max(bx - .8, Math.min(bx + .8, w.x)), dz = w.z - Q.bench.position.z, d = Math.hypot(dx, dz), R = .75; if (d < R && d > .001 && w.y < 1.1) { w.x += dx / d * (R - d); w.z += dz / d * (R - d); } }   // people fight around him
+  applyPose(rig, p, Q.pose ? Math.min(1, dt * 3) : 1); Q.pose = mode; updateGLB(Q.m, {}); Q.m.updateMatrixWorld(true);
+  for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * (first ? 1 : Math.min(1, dt * 7)); }; to('eyeBlink', 1.12); to('smile', 0); to('jawOpen', mode === 'sleep' ? Math.max(0, .05 + br * .04) : 0); }
+  const head = B.head || rig.head; Q.bub.visible = mode === 'sleep' && T > 1.5;
+  if (Q.bub.visible && Q.nose) { const pop = T > 31.4 ? Math.max(0, 1 - (T - 31.4) * 9) : 1, r = (.03 + .08 * (br * .5 + .5) ** 1.3) * pop; Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); _q2.copy(Q.fwd); head.localToWorld(_q2).sub(Q.bub.position).normalize(); Q.bub.position.addScaledVector(_q2, r * .85); Q.bub.scale.set(r * (1 - br * .04), r * (1 + br * .04), r); }   // in, out, and it pops when he wakes up
 }
 function swarmClone(gid) {
   const e = glbEntry(gid), g = e && glbNow(gid, e); if (!g) return null;
