@@ -9,6 +9,16 @@
  ],
  "releases": [
   {
+   "version": "v1.51.2",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [],
+   "fixed": [
+    "Ambushers were plain stick figures in Story mode. They are ninjas now.",
+    "The Fortress Guard's pictures now show the ninja too."
+   ]
+  },
+  {
    "version": "v1.51.1",
    "date": "2026-12-27",
    "new": [],

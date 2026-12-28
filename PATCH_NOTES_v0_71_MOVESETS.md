@@ -1,3 +1,8 @@
+# Calamity War v1.51.2 — no more stick figures (Aaron and Aiden)
+
+- Ambushers had no 3D model and fell back to the plain stand-in body. They use the ninja model now (Missions 1, 3, 17 and 18).
+- Fortress Guards and ambushers show the ninja in story scenes, the VS screen and the fight portraits. The two placeholder drawings are gone.
+
 # Calamity War v1.51.1 — Rikku arrives earlier (Aaron)
 
 - The Next Morning, The Assassin Arrives, Suspicion, Interest and A Change of Heart moved from Mission 22 to Mission 18: the morning after Rai and Diego's fight (and Danpen), before Diastre. The group scenes with Akila stay in Mission 22.
