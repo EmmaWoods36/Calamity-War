@@ -1305,8 +1305,9 @@ function handleEvents(evs) {
       case 'grab': audio.play('block', .6, .6); break;
       case 'break': hud.say('BREAK!', false, 40); fx.ring(new THREE.Vector3(e.x, e.y, e.z), '#ffffff', 2, .3); audio.play('block', 1, .8); break;
       case 'vanish': {
-        afterimage(e.s, e.from);
+        const vm = sim.f(e.s), swap = vm && vm.id === 'akira' && vm.move === 'replaceStep'; if (swap) leaveClone(e.s, e.from); else afterimage(e.s, e.from);
         const a = new THREE.Vector3(e.from.x, e.from.y + 1, e.from.z), b = new THREE.Vector3(e.to.x, e.to.y + 1, e.to.z);
+        if (swap) { fx.flash(b, '#1c62ff', .35, .1); fx.sparkle(b, '#2a7cff', 12, 1.4); audio.play('whoosh', .7, 2); break; }   // no light trail: nothing gives away which one is real
         if (e.teleport) { fx.flash(a, e.color, .4, .1); fx.ring(b, e.color, 1.2, .2); fx.flash(b, e.color, .3, .08); }   // v1.02 neutral teleport: quieter than the vanish counter
         else { const vf = sim.f(e.s), blue = vf && vf.moves[vf.move] && vf.moves[vf.move].kaniFx; fx.flash(a, blue ? '#1c62ff' : e.color, blue ? .6 : 1.2, .18); fx.ring(a, blue ? KANI_BLUE : e.color, 1.8, .25); fx.flash(b, blue ? '#1c62ff' : '#ffffff', blue ? .5 : .9, .12); }
         for (let i = 0; i < 10; i++) fx.add.spawn(_a.copy(a).lerp(b, i / 10), new THREE.Vector3(0, 0, 0), new THREE.Color(e.color), .22, .25);
@@ -1823,6 +1824,20 @@ function updateSwarmFX(dt) {
   // the tell: the real Kekkushin cocks its head while it goes still
   for (let s = 0; s < 2; s++) { const sd = sim.sides[s], f = sd.team[sd.active], mv = f.state === 'attack' && f.moves[f.move];
     if (mv && mv.tell && f.mf < (f.fs ? f.fs[0] : mv.s)) { const m = ctx.models[s][sd.active], hb = m && m.userData.glb && m.userData.glb.B.head; if (hb) { hb.rotateZ(Math.min(1, f.mf / 12) * .55); m.updateMatrixWorld(true); } } }
+}
+// Akira's Replace Step: the clone he swaps with stays where he stood, looking just like him, then bursts into blue Kani
+function leaveClone(side, at) {
+  const sd = ctx.sim.sides[side], f = sd.team[sd.active], src = ctx.models[side][sd.active], G = src && src.userData.glb; if (!G || !G.g) return afterimage(side, at);
+  dropClone(side); src.updateMatrixWorld(true); const c = cloneSkinned(G.g), p = new THREE.Vector3(); G.g.matrixWorld.decompose(c.position, c.quaternion, c.scale); src.getWorldPosition(p);
+  const g = new THREE.Group(); g.position.set(at.x, at.y, at.z); c.position.sub(p); c.visible = true; g.add(c); const mats = [];
+  g.traverse(o => { if (!o.isMesh) return; const one = m => { const k = m.clone(); mats.push(k); return k; }; o.material = Array.isArray(o.material) ? o.material.map(one) : one(o.material); o.frustumCulled = false; });
+  ctx.scene.add(g); (ctx.swaps || (ctx.swaps = {}))[side] = { g, mats, t: 0, H: f.H || 1.75, scene: ctx.scene };
+}
+function dropClone(side) { const S = ctx.swaps && ctx.swaps[side]; if (!S) return; S.scene.remove(S.g); S.mats.forEach(m => m.dispose()); delete ctx.swaps[side]; }
+function updateClones(dt) {
+  if (ctx.swaps) for (const s in ctx.swaps) { const S = ctx.swaps[s], fx = ctx.fx; S.t += dt; const o = ctx.sim.f(1 - s), hit = S.t > .12 && ctx.sim.f(1 - s).state === 'attack' && Math.hypot(o.x - S.g.position.x, o.z - S.g.position.z) < 1.3;
+    if (S.t > .62 || hit || S.scene !== ctx.scene) { const p = S.g.position.clone(); p.y += S.H * .55; if (S.scene === ctx.scene) { fx.flash(p, '#1c62ff', .7, .14); fx.ring(p, KANI_BLUE, 1.5, .3); for (let i = 0; i < 5; i++) fx.sparkle(_a.set(p.x, p.y + (i - 2) * S.H * .2, p.z), '#2a7cff', 9, 1.8); ctx.audio && ctx.audio.play('whoosh', .5, 1.4); } dropClone(s); }
+    else if (S.t > .4) { const k = (S.t - .4) / .22; for (const m of S.mats) if (m.emissive) { m.emissive.set('#1c62ff'); m.emissiveMap = null; m.emissiveIntensity = k * 1.1; } } }
 }
 function afterimage(side, at, quiet) {
   if (!ctx) return;
@@ -2499,7 +2514,7 @@ function updateModels(dt) {
   }
   // battlefield objects
   fx.zones(sim.zones);
-  updateCameo(dt);
+  updateCameo(dt); updateClones(dt);
   fx.traps(sim.traps.filter(t => !t.hidden));
   fx.viewer = ctx.camera.position; fx.walls(sim.walls);
   for (let s = 0; s < 2; s++) { const f = sim.f(s); for (const b of f.buffs || []) { const c = b.def && b.def.visual && b.def.visual.dome; if (c && f.state !== 'out') { b.t0 = Math.max(b.t0 || 0, b.t); const R0 = Math.max(1.12, f.H * .68); fx.bubble('bd' + s + b.id, _r2.set(f.x, f.y + f.H * .5, f.z), c, R0, .15 + .85 * Math.min(1, (b.t0 - b.t) / 10) * Math.min(1, b.t / 10)); } } }   // Barrier Dome, Fortress of the Qahri
