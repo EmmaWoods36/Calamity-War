@@ -780,12 +780,13 @@ export const KITS = {
     }
   },
   // =================================================================== VASTA (Hathor mercenary; Aaron's sheet, Dec 28 2026)
-  // One flame, four concentrations: low follows you, medium goes off, high goes through you, maximum melts steel. No sword.
+  // One flame, four concentrations: low follows you, medium goes off, high goes through you, maximum melts steel. He carries no sword;
+  // he makes one out of fire for a single cut and lets it burn away (Aaron), and it grows as he swings it (Amber: "cuz anime")
   vasta: {
     style: 'Ranged Combat / Energy Manipulation', identity: 'The rules don\u2019t protect you. Strategy does.',
-    specials: { neutral: 'willOWisp', fwd: 'explosiveBurst', down: 'searingComet', qcf: 'searingComet', charge: 'searingComet', back: 'phantomFlame', qcb: 'phantomFlame', up: 'infernalOrbit', guard: 'infernalOrbit' },
-    supers: { l1: 'steelMelt', l2: 'overheatZone', ult: 'blackSun' },
-    kekku: ['willOWisp', 'explosiveBurst', 'searingComet', 'phantomFlame', 'infernalOrbit', 'steelMelt', 'overheatZone', 'blackSun'],
+    specials: { neutral: 'willOWisp', fwd: 'explosiveBurst', down: 'searingComet', qcf: 'searingComet', charge: 'searingComet', back: 'phantomFlame', qcb: 'phantomFlame', up: 'infernalOrbit', guard: 'flameSword', dp: 'flameSword' },
+    supers: { l1: 'steelMelt', l2: 'overheatZone', l3: 'infernoReaver', ult: 'blackSun' },
+    kekku: ['willOWisp', 'explosiveBurst', 'searingComet', 'phantomFlame', 'infernalOrbit', 'steelMelt', 'overheatZone', 'flameSword', 'infernoReaver', 'blackSun'],
     moves: {
       willOWisp: P('Will-o\u2019-the-Wisp', 'blast', [-.55, 0, .55].map((spread, i) => K(.15, 7.5, 26, 'vflame', '#b45aff', { eff: 'none', spread, home: 3.2, life: 170, delay: i * 5 })), { s: 11, r: 16, quiet: true }),
       explosiveBurst: P('Explosive Burst', 'blast', [K(.27, 13, 78, 'vflame', '#a63cff', { eff: 'blow', boom: 1.5 })], { s: 14, r: 20, pow: 1.4 }),
@@ -795,6 +796,8 @@ export const KITS = {
       infernalOrbit: P('Infernal Orbit', 'install', [0, 1, 2, 3, 4].map(i => K(.16, 14, 32, 'vflame', '#a63cff', { circ: { i, n: 5, r: 1.15, wait: 34 + i * 17 }, home: 1.6, life: 260 })), { s: 12, r: 12, quiet: true }),
       steelMelt: P('Steel-Melt', 'blast', [K(.36, 11, 185, 'melt', '#f0d8ff', { eff: 'blow', smash: true, guardBreak: true, melt: true, life: 110 })], { s: 26, r: 26, cost: 50, super: 1, pow: 2 }),
       overheatZone: { label: 'Overheat Zone', anim: 'install', s: 18, a: 2, r: 16, cost: 75, super: 2, zone: { radius: 3.4, dur: 420, effect: 'heat', strength: 1, color: '#a63cff', at: 'self' } },
+      flameSword: S('Flame Sword', 'slash2', 14, 8, 22, 112, 2.9, { cost: 25, hs: 28, push: 4, eff: 'blow', track: true, pow: 1.6, style: 'vflame', flame: { from: 1.15, to: 3.1, plane: 'side' } }),
+      infernoReaver: S('Flame Sword: Inferno Reaver', 'overhead', 40, 8, 36, 235, 6.4, { cost: 50, super: 1, hs: 34, bs: 24, push: 6, eff: 'blow', guardBreak: true, pow: 2.4, style: 'melt', flame: { from: 1.3, to: 7.4, plane: 'down' } }),
       blackSun: ORB('Black Sun', 'overhead', 62, 8, 40, { kind: 'blackSun', radius: .62, speed: 8, dmg: 400, hitR: 5, near: 1.5, blast: 5, color: '#a63cff' }, { cost: 100, super: 3, pow: 3 })
     }
   },

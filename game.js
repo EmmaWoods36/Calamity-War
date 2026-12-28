@@ -5600,7 +5600,7 @@
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;
     const handicap = side => {
-      const h = state.handicap;
+      const h = o.isStory ? 'off' : state.handicap;   // v1.52.1 (Aaron): Story Mode plays by its own rules
       if (h === 'p1-plus' && side === 0) return 1.25; if (h === 'p2-plus' && side === 1) return 1.25;
       if (h === 'p1-minus' && side === 0) return .75; if (h === 'p2-minus' && side === 1) return .75;
       return 1;
@@ -5637,7 +5637,7 @@
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the whole match there and in story ring fights
       tutorial: o.isStory && o.item ? (o.item.tutorial ? true : o.item.lessons || false) : false,   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
-      roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
+      roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : o.isStory ? 90 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !(o.isStory && o.item && o.item.tutorial), rounds: o.isStory ? 3 : state.settings.roundsTotal || 3,   // v1.46 Aaron: "story mode battles should be best 2 out of 3" (the lesson stays one round)
       story: !!o.isStory,   // story: no plot-armor auto transform
       stats: id => characters[id] || {},

@@ -538,6 +538,24 @@ export class FX {
     const m = this.keep(key, () => new THREE.Mesh(this.flashGeo, this.glowMat(color, .5, 2))); const L = a.distanceTo(b);
     m.position.copy(a).lerp(b, .5); m.lookAt(b); m.scale.set(.045, .045, L * .55); m.material.opacity = .42 + Math.sin(this.time * 9) * .1;
   }
+  loadSword() { if (!this._swordTex) { this._swordTex = new THREE.TextureLoader().load(new URL('../assets/weapons/vasta_flame_sword.webp', import.meta.url).href); this._swordTex.colorSpace = THREE.SRGBColorSpace; this._swordGeo = new THREE.PlaneGeometry(1, .375, 1, 1).translate(.4, .01, 0); this._swordGeo.userData.shared = true; } }   // called when Vasta walks in, so the first swing already has its picture
+  // Vasta's Flame Sword: Aaron's own painting of it, alive. One card along the blade that always turns its flat side to the camera, held at
+  // the grip. show 0..1 = how much of it has burned into being, from the hand out; gone 0..1 = burning away
+  flameSword(key, hand, dir, len, show, gone, op, cam) {
+    const m = this.keep(key, () => {
+      this.loadSword();
+      const q = new THREE.Mesh(this._swordGeo, new THREE.ShaderMaterial({ uniforms: { map: { value: this._swordTex }, time: { value: 0 }, show: { value: 0 }, gone: { value: 0 }, op: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+        vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: `uniform sampler2D map; uniform float time, show, gone, op; varying vec2 vUv;
+          float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
+          float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+          void main(){ float t = time, a = n(vec2(vUv.x * 9. - t * 7., vUv.y * 5.)), b = n(vec2(vUv.x * 21. - t * 12., vUv.y * 11. + 7.));
+            float edge = abs(vUv.y - .5) * 2.; vec2 q = vUv + vec2((a - .5) * -.05, ((a - .5) * .09 + (b - .5) * .04) * (.35 + edge)) * smoothstep(.05, .3, vUv.x);
+            vec3 c = texture2D(map, clamp(q, .004, .996)).rgb; float grow = smoothstep(0., .1, show * 1.12 - vUv.x + (b - .5) * .06), burn = smoothstep(0., .16, (a * .6 + b * .4) * .9 + .12 - gone * 1.15);
+            c += vec3(.75, .35, 1.) * smoothstep(.16, .0, abs(show * 1.12 - .05 - vUv.x)) * step(show, .98) * c.b; gl_FragColor = vec4(c * 1.55 * grow * burn * op, 1.); }` })); q.frustumCulled = false; q.renderOrder = 9; return q; });
+    const u = m.material.uniforms; u.time.value = this.time; u.show.value = show; u.gone.value = gone; u.op.value = op;
+    const x = _v.copy(dir).normalize(), z = _v2.copy(cam.position).sub(hand); z.addScaledVector(x, -z.dot(x)); if (z.lengthSq() < 1e-5) z.set(0, 1, 0); z.normalize(); const y = new THREE.Vector3().crossVectors(z, x); m.matrixAutoUpdate = false; const L = len / .86; m.matrix.makeBasis(x.clone().multiplyScalar(L), y.multiplyScalar(L), z.clone()); m.matrix.setPosition(hand); m.matrixWorldNeedsUpdate = true;
+  }
   giantGrow(key, p, style, r) { const b = this.keep(key, () => this.giantBall(style)); b.position.copy(p); b.scale.setScalar(Math.max(.01, r)); b.material.uniforms.time.value = this.time; }
   // Salon: ropes of her own hair from her head to where they are working. kind: strike (a lash), bind (winds round the body),
   // shield (combs down into a hard, metallic screen in front of her). u 0..1 is how far out it is
@@ -795,6 +813,7 @@ export class FX {
       () => this.converge(P, c), () => this.pulse(P, c), () => this.sparkle(P, c), () => this.smoke(P, c), () => this.explosion(P, c), () => this.crack(P, c), () => this.blast(P, c, 2), () => this.bead('w1', P, c, .1), () => this.dome('w2', P, c, 1, 1), () => this.swellRock('w3', P, 1, 1), () => this.sheen('w4', P, P.clone().add(D), c),
       () => this.hair('w5', P, P.clone().add(D), 1, 'strike', c, D), () => this.hair('w6', P, P.clone().add(D), 1, 'shield', c, D), () => this.setAura('warm', P, c, 1, 1), () => { for (let i = 0; i < 3; i++) this.trail('warm', P, P.clone().add(D), c, true); }];
     for (const k of WARM_KINDS) tries.push(() => this.projectile('warm_' + k, P, c, .3, true, k));
+    if (this._swordTex) tries.push(() => this.flameSword('w9', P, D, 1, 1, 0, 1, camera));
     tries.push(() => this.beam('warm', P, D, 4, .4, c, true), () => this.pillar('warm', P, c, 4, 1, 1));
     for (const f of tries) { try { f(); } catch (e) { /* an effect that needs a live fighter just skips */ } }
     try { compile(this.scene); } catch (e) {}

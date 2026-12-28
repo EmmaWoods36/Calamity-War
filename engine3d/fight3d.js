@@ -441,7 +441,7 @@ function start(cfg) {
   const detail = buildDetail(scene, stage, { off: cfg.stageDetail === false, tier: perfTier() });
   applyShadows(renderer, scene);   // stage lights: shadow map size for this tier
   setKitQuality(cfg.quality || (/[?&]q=(low|medium|high)/.exec(location.search) || [])[1] || 'high');
-  const fx = new FX(scene); fx.blood = cfg.blood !== false; fx.setQuality(fxFor());
+  const fx = new FX(scene); fx.blood = cfg.blood !== false; if ((cfg.teams || []).flat().includes('vasta')) fx.loadSword(); fx.setQuality(fxFor());
   const destruction = new Destruction(scene, fx, cfg.quality || 'high');   // v0.94: the arena keeps its damage all match
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
@@ -1659,6 +1659,18 @@ function refFX(f, m, mv, fs, s, key, prevMf) {
   if (mv.orb && mv.orb.kind === 'blackSun') { if (f.mf < s0 && u > .08) {   // Black Sun: a great loose fire pressed down into something you could hold
 const g = (u - .08) / .92, R = mv.orb.radius, big = R + .75 * (1 - g) ** 1.4, drop = Math.max(0, (g - .8) / .2) ** 2, c = _r2.set(f.x + fwd.x * (R + .5) * drop, (f.y + f.H + .25 + big * 1.1) * (1 - drop) + Math.max(R * .8, f.H * .6) * drop, f.z + fwd.z * (R + .5) * drop); fx.giantGrow('grow' + key, c, 'blackSun', big * Math.min(1, g * 7)); if (f.mf % 3 === 0) fx.converge(c, g > .6 ? '#e8ccff' : '#a63cff', 12, 1.6 + 1.8 * (1 - g), .35, .08); } }
   else if (mv.orb && !mv.orb.overhead && f.mf < s0 && u > .72) { const u2 = (u - .72) / .28; fx.giantGrow('grow' + key, _r2.set(f.x + fwd.x * (mv.orb.radius + .5) * u, Math.max(mv.orb.radius * .8, f.H * .6), f.z + fwd.z * (mv.orb.radius + .5) * u), mv.orb.kind, mv.orb.radius * u2 * (2 - u2)); }
+  if (mv.flame) {   // Vasta, Flame Sword: fire runs out of his hand into a blade, stretches as it swings, and burns away
+    const F = mv.flame, down = F.plane === 'down', form = Math.min(1, f.mf / (s0 * .55)), st = s0 - (down ? 5 : 3), q = Math.max(0, Math.min(1, (f.mf - st) / (a0 * .7 + s0 - st))), gone = Math.max(0, (f.mf - s0 - a0) / Math.max(1, r0 * .55)), hand = limbPos(m, 'handR', _r2).clone(), ez = x => x * x * (3 - 2 * x);
+    if (gone < 1) {
+      const up = new THREE.Vector3(0, 1, 0), side = new THREE.Vector3(fwd.z, 0, -fwd.x), grow = down ? Math.max(ez(Math.max(0, Math.min(1, (f.mf - s0 * .5) / (s0 * .42)))), q) : ez(Math.min(1, q * 1.5)), L = F.from + (F.to - F.from) * grow;
+      const aim = e => down ? new THREE.Vector3().addScaledVector(fwd, Math.cos(2.0 - 2.12 * e)).addScaledVector(up, Math.sin(2.0 - 2.12 * e)) : new THREE.Vector3().addScaledVector(fwd, Math.cos(-2.1 + 3.5 * e)).addScaledVector(side, Math.sin(-2.1 + 3.5 * e)).addScaledVector(up, .55 - .75 * e);
+      const e = ez(q); fx.flameSword('sword' + key, hand, aim(e), L, form, gone, 1, ctx.camera);
+      if (q > .04 && q < 1) for (let n = 1; n < 6; n++) { const e2 = e - n * .075; if (e2 < 0) break; fx.flameSword('sword' + key + n, hand, aim(e2), L * (1 - n * .015), 1, .12 * n, .5 - n * .08, ctx.camera); }
+      const d = aim(e).normalize(); for (let n = 0; n < (q > 0 ? 7 : 3); n++) { const w = Math.random() * L * form; fx.add.spawn(_r3.copy(hand).addScaledVector(d, w), new THREE.Vector3((Math.random() - .5) * 1.4, .8 + Math.random() * 1.8, (Math.random() - .5) * 1.4), new THREE.Color(n % 3 ? '#b43cff' : '#f0d0ff'), .05 + Math.random() * .07, .45, -1, 1.5); }
+      if (prevMf !== f.mf && f.mf % 4 === 0) fx.light(_r3.copy(hand).addScaledVector(d, L * .5), '#b45aff', down ? 40 : 20, .14);
+      if (prevMf < s0 + 3 && f.mf >= s0 + 3 && down) { for (let w = 1.2; w < L; w += 1.1) { const x = f.x + fwd.x * w, z = f.z + fwd.z * w; fx.embers(_r3.set(x, .1, z), .5, '#b45aff', 12, 3.4); if (ctx.destruction) ctx.destruction.scorch(x, z, .8, '#a63cff'); } fx.flash(_r3.set(f.x + fwd.x * L * .6, .4, f.z + fwd.z * L * .6), '#d9a6ff', 2.2, .16); ctx.camShake = Math.max(ctx.camShake || 0, .16); ctx.audio && ctx.audio.play('heavy', 1, .55); }
+    }
+  }
   if (mv.sliceFx && f.mf >= s0 && prevMf !== f.mf && (f.mf - s0) % mv.volley.every === 0 && (f.mf - s0) / mv.volley.every < mv.volley.count) { const n = (f.mf - s0) / mv.volley.every; fx.slashArc(_r2.set(f.x + fwd.x * .6, f.y + f.H * (.5 + (n % 2) * .14), f.z + fwd.z * .6), f.yaw, '#3a8cff', .85, [-.75, .7, -.15, 1.15][n % 4], .2); }
 }
 // Semuda's Glass Stare: the whole body turns to clear glass and stops where it is (the rigged models never showed it before)
@@ -2514,7 +2526,7 @@ function updateCamera(dt) {
   // v1.29.0 Light Judgment is nine times his height: step back and look up while it hangs there, then return
   const huge = sim.projectiles.some(p => p.size > 3) || [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.orb?.overhead && f.mf > 8);
   const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity' || p.style === 'blackSun');
-  const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : lensW + Math.max(0, 58 - lensW) * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
+  const bigCut = [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.flame?.plane === 'down' && f.mf > 10), wideK = spring('orbK', huge ? 1 : bigCut ? .5 : orbOut ? .22 : 0, orbOut || bigCut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : lensW + Math.max(0, 58 - lensW) * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
   if (wideK > .01) { target.x += px * 7.5 * wideK; target.z += pz * 7.5 * wideK; target.y += .8 * wideK; look.y += 3.4 * wideK; }
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); if (ctx.detail && ctx.detail.fit) ctx.detail.fit(); }
   const shot = ctx.camShot;
