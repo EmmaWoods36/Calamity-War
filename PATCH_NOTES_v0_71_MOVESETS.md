@@ -1,3 +1,8 @@
+# Calamity War v1.52.1 — the Flame Sword, Story Mode rules (Aaron, Amber)
+
+- **Vasta, Flame Sword (Guard + L):** fire runs out of his hand into a blade (Aaron's painting, `assets/weapons/vasta_flame_sword.webp`), stretches from 1.1 m to 3.1 m in the swing, then burns away. **Flame Sword: Inferno Reaver (Up + I, 50 Kani):** the same sword at 7.4 m, brought down overhead. Damage is a placeholder.
+- **Story Mode:** no Settings button on the setup and VS screens. Handicap and round time from the main settings no longer reach story fights (90 s). Difficulty stays; controls stay in the pause menu.
+
 # Calamity War v1.52.0 — Vasta, training lessons, the straw post (Aaron)
 
 - **Vasta (Aaron's sheet):** age 21, 5'10", Hathor mercenary, ranged, no sword. Will-o'-the-Wisp (tracks), Explosive Burst (goes off where it stops), Searing Comet (pierces, burns through other shots), Phantom Flame (a fake flame hiding a real one), Infernal Orbit (five fireballs that leave one by one), Steel-Melt (level 1), Overheat Zone (level 2, burns him too), Black Sun (ultimate). Damage numbers are placeholders until Aaron sets them. New art, six expressions; still the stand-in body until his 3D model arrives.

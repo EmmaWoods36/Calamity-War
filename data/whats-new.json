@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.52.1",
+   "date": "2026-12-28",
+   "new": [
+    "Vasta can make a sword out of fire. It grows as he swings it, and the super version is enormous."
+   ],
+   "better": [
+    "Story Mode now has its own fixed rules: round time, health and handicap can't be changed from there. Difficulty is still yours to pick."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.52.0",
    "date": "2026-12-28",
    "new": [
