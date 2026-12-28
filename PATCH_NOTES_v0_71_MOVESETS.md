@@ -1,3 +1,9 @@
+# Calamity War v1.52.6 — Akira's afterimage, stone bench, Vasta's kick (Aaron, Amber)
+
+- **Akira, Replace Step:** his own body stays where he stood, holds a beat, turns to blue light and fades, with three fainter ones on the way to where he turns up. Looks only; damage, cost and timing are unchanged.
+- **Mission 21:** Akila's bench is stone, his bubble is about twice the size and brighter, and his breathing shows more.
+- **Kicks:** `roundhouse2` had no pose for stand-in bodies, so Vasta's second kick hit without a kick. A kick whose capture has not loaded now borrows one that has.
+
 # Calamity War v1.52.5 — Akila gets a bench (Amber)
 
 - **Mission 21:** Akila lies on a bench back by the trees (z -8.8), asleep the whole fight, eyes shut, bubble off to the side of his face. The manga and chocolate props are gone. The scene text after the fight still mentions them.

@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.52.6",
+   "date": "2026-12-28",
+   "new": [
+    "Akira leaves an afterimage behind when he uses Replace Step."
+   ],
+   "better": [
+    "The sleeper in Mission 21 got a stone bench and a much bigger bubble."
+   ],
+   "fixed": [
+    "Vasta's second kick landed without him moving his leg."
+   ]
+  },
+  {
    "version": "v1.52.5",
    "date": "2026-12-28",
    "new": [],
