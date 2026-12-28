@@ -9,6 +9,18 @@
  ],
  "releases": [
   {
+   "version": "v1.52.7",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "Phones: ability names, the hit counter and the Kani level no longer get cut off or covered."
+   ],
+   "fixed": [
+    "Big numbers like the hit counter had lines running through them.",
+    "Damage numbers sat at uneven heights."
+   ]
+  },
+  {
    "version": "v1.52.6",
    "date": "2026-12-28",
    "new": [

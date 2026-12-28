@@ -530,3 +530,7 @@ body:has(.cw3d-pause:not(.hidden)) .cw-touch{visibility:hidden}   /* v1.52.2 the
   body.cw-touch-on .cw3d-bot.s0 .cw3d-ki .num{right:calc(100% + 10px) !important} body.cw-touch-on .cw3d-bot.s1 .cw3d-ki .num{left:calc(100% + 10px) !important}
   .cw3d-combo b{font-size:56px}.cw3d-combo span{font-size:22px}.cw3d-combo small{font-size:18px;margin-top:3px}
 }
+@media (max-height:480px) and (orientation:landscape){ body.cw-touch-on .cw3d-bottom{top:141px !important} .cw3d-combo.s0,.cw3d-combo.s1{top:49%} }
+/* computers: the gauge name clears the health bar's frame, and LEVEL is not printed under the EXIT button */
+@media (min-width:961px) and (min-height:481px){ .cw3d-grow{margin-top:11px} }
+@media (max-width:1500px){ .cw3d-bottom .cw3d-bot::after{display:none !important} }

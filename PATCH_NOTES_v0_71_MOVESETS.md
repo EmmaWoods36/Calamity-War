@@ -1,3 +1,10 @@
+# Calamity War v1.52.7 — clean text (Amber)
+
+- **Fonts:** Cinzel and Knewave were drawn from overlapping pieces, so every outlined letter and number showed its seams (the "4" in 4 HITS). The pieces are merged in the font files, for every screen.
+- **Numbers in Georgia** (old-style, uneven heights) now use Cinzel's level ones ('CW Num'); the damage line is Cinzel.
+- **Phones:** gauge names are no longer cut by their bar, READY no longer runs into the clock. Sideways: hit counter clear of the side step buttons, Kani level diamond full size, Kani bar below the round markers.
+- `cameo: { spot: 'tree' }` puts the Mission 21 sleeper on a tree limb instead of the bench. Not switched on.
+
 # Calamity War v1.52.6 — Akira's afterimage, stone bench, Vasta's kick (Aaron, Amber)
 
 - **Akira, Replace Step:** his own body stays where he stood, holds a beat, turns to blue light and fades, with three fainter ones on the way to where he turns up. Looks only; damage, cost and timing are unchanged.
