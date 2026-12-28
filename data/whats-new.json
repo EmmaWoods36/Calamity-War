@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.52.4",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "The sleeper in the background of Mission 21 found himself a bench."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.52.3",
    "date": "2026-12-28",
    "new": [
