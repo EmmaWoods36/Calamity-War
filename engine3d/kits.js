@@ -779,6 +779,25 @@ export const KITS = {
       neverHere: R('We Were Never Here', 'slash', 100, 3, CINE(12, 4, 24, 'shadow', 190, 'shadow', { teleport: true, illusions: true, blade: true, endBehind: true }), { blade: true, limb: 'blade', reach: 9, track: true, step: 0, crushHit: true })
     }
   },
+  // =================================================================== VASTA (Hathor mercenary; Aaron's sheet, Dec 28 2026)
+  // One flame, four concentrations: low follows you, medium goes off, high goes through you, maximum melts steel. No sword.
+  vasta: {
+    style: 'Ranged Combat / Energy Manipulation', identity: 'The rules don\u2019t protect you. Strategy does.',
+    specials: { neutral: 'willOWisp', fwd: 'explosiveBurst', down: 'searingComet', qcf: 'searingComet', charge: 'searingComet', back: 'phantomFlame', qcb: 'phantomFlame', up: 'infernalOrbit', guard: 'infernalOrbit' },
+    supers: { l1: 'steelMelt', l2: 'overheatZone', ult: 'blackSun' },
+    kekku: ['willOWisp', 'explosiveBurst', 'searingComet', 'phantomFlame', 'infernalOrbit', 'steelMelt', 'overheatZone', 'blackSun'],
+    moves: {
+      willOWisp: P('Will-o\u2019-the-Wisp', 'blast', [-.55, 0, .55].map((spread, i) => K(.15, 7.5, 26, 'vflame', '#b45aff', { eff: 'none', spread, home: 3.2, life: 170, delay: i * 5 })), { s: 11, r: 16, quiet: true }),
+      explosiveBurst: P('Explosive Burst', 'blast', [K(.27, 13, 78, 'vflame', '#a63cff', { eff: 'blow', boom: 1.5 })], { s: 14, r: 20, pow: 1.4 }),
+      searingComet: P('Searing Comet', 'blast', [K(.17, 30, 88, 'comet', '#d9a6ff', { pierce: true, smash: true, life: 70 })], { s: 19, r: 20, pow: 1.4 }),
+      // the big flame is a lie: it does nothing. The real one is small, dark and right behind it
+      phantomFlame: P('Phantom Flame', 'blast', [K(.5, 10, 0, 'phantom', '#8a3aff', { fake: true, life: 80 }), K(.13, 17, 84, 'emberDark', '#7a2ad0', { delay: 20, home: 1.2, eff: 'trip' })], { s: 10, r: 18 }),
+      infernalOrbit: P('Infernal Orbit', 'install', [0, 1, 2, 3, 4].map(i => K(.16, 14, 32, 'vflame', '#a63cff', { circ: { i, n: 5, r: 1.15, wait: 34 + i * 17 }, home: 1.6, life: 260 })), { s: 12, r: 12, quiet: true }),
+      steelMelt: P('Steel-Melt', 'blast', [K(.36, 11, 185, 'melt', '#f0d8ff', { eff: 'blow', smash: true, guardBreak: true, melt: true, life: 110 })], { s: 26, r: 26, cost: 50, super: 1, pow: 2 }),
+      overheatZone: { label: 'Overheat Zone', anim: 'install', s: 18, a: 2, r: 16, cost: 75, super: 2, zone: { radius: 3.4, dur: 420, effect: 'heat', strength: 1, color: '#a63cff', at: 'self' } },
+      blackSun: ORB('Black Sun', 'overhead', 62, 8, 40, { kind: 'blackSun', radius: .62, speed: 8, dmg: 400, hitR: 5, near: 1.5, blast: 5, color: '#a63cff' }, { cost: 100, super: 3, pow: 3 })
+    }
+  },
   // =================================================================== BABURU (The Crimson Saint)
   baburu: {
     style: 'Support Duelist / Regeneration Tank', identity: 'I fight so my people may rise again',

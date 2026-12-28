@@ -302,9 +302,9 @@
   {
     "id": "vasta",
     "name": "VASTA",
-    "role": "Disruptor",
+    "role": "Hathor Mercenary",
     "age": 21,
-    "style": "Fire / Steel-Melt",
+    "style": "Ranged Combat / Energy Manipulation",
     "color": "#a755ff",
     "bio": "A stylish opportunist whose fireballs change concentration, heat, density, and velocity.",
     "stats": [
@@ -317,7 +317,7 @@
     "hp": 114,
     "speed": 4.0,
     "power": 1.12,
-    "special": "Flame Sword: Inferno Reaver"
+    "special": "Black Sun"
   },
   {
     "id": "diastre",

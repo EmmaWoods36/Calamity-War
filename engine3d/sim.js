@@ -80,6 +80,7 @@ const PROJ = {
 
 const HURT = new Set(['hit', 'launched', 'down', 'thrown', 'block']);
 const TAG_CD = 150;   // frames between tags for a side (2.5 s)
+const VFIRE = new Set(['vflame', 'comet', 'phantom', 'emberDark', 'melt']);   // Vasta's violet flames
 const BLANK = () => ({ fwd: 0, back: 0, up: 0, down: 0, side: 0, light: 0, heavy: 0, special: 0, throw: 0, ult: 0, charge: 0, guard: 0, tag: 0 });
 export const blankInput = BLANK;
 const DEBUFF_KEYS = ['fear', 'gaze', 'corruption', 'pressure', 'slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify'];
@@ -103,7 +104,7 @@ export class Fighter {
     this.maxKi = this.god ? 140 : 100;        // KANI meter (Akila: 140 max / 70 start per original prototype)
     this.kit = KITS[id] || null;
     this.kekku = new Set(this.kit?.kekku || []);
-    this.moves = archMoves(this.arch);
+    this.moves = archMoves(this.arch === 'dummy' && stats.fights || this.arch);
     Object.assign(this.moves, clone(UNIVERSAL_MOVES));        // v1.02 shared movement/energy moves (kits may override)
     if (this.kit) Object.assign(this.moves, clone(this.kit.moves));
     // v1.22 (Amber): retractable blades - the plain jab is a real punch (blades stay in); fwd+J, specials and supers draw them
@@ -1067,7 +1068,7 @@ export class Sim {
   spawnOrb(f, o, m) {
     const O = m.orb, R = O.heights ? O.heights * f.H / 2 : O.radius, up = !!O.overhead;
     const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw), y = up ? R + f.H + 1.2 : Math.max(R * .8, f.H * .6);
-    this.projectiles.push({ id: UID++, side: f.side, orb: true, x: f.x + fx * (up ? 0 : R + .5), y, z: f.z + fz * (up ? 0 : R + .5), vx: fx * O.speed, vy: 0, vz: fz * O.speed, size: R, hitR: O.hitR, dmg: O.dmg, color: O.color, style: O.kind, speed: O.speed, overhead: up, life: 170, pow: 2.6 });
+    this.projectiles.push({ id: UID++, side: f.side, orb: true, x: f.x + fx * (up ? 0 : R + .5), y, z: f.z + fz * (up ? 0 : R + .5), vx: fx * O.speed, vy: 0, vz: fz * O.speed, size: R, hitR: O.hitR, near: O.near || 0, blastR: O.blast || 0, dmg: O.dmg, color: O.color, style: O.kind, speed: O.speed, overhead: up, life: 170, pow: 2.6 });
     this.emit({ t: 'orb', s: f.side, kind: O.kind, r: R, x: f.x, y, z: f.z });
   }
   // true when the sphere is spent
@@ -1083,12 +1084,12 @@ export class Sim {
       p.vx = p.vz = 0;
     } else { p.x += p.vx * DT; p.z += p.vz * DT; }
     p.life--;
-    const landed = p.overhead ? p.y <= p.size : d < p.hitR;
+    const landed = p.overhead ? p.y <= p.size : d < (p.near || p.hitR);
     if (landed) {
       let res = null;
       if (d < p.hitR + o.radius) res = this.resolveHit(f, o, { dmg: p.dmg, h: 'mid', eff: 'blow', push: 6, hs: 34, bs: 26, pow: p.pow, ki: 0, cost: 25, anim: 'burst', style: p.style === 'voidCalamity' ? 'void' : 'kani' }, null, true, { x: dx / d, z: dz / d });
       if (res === 'ward' && o.moves[o.move]?.ward?.kind === 'void') { this.emit({ t: 'orbClash', x: o.x, y: o.y + 1.8, z: o.z, a: p.color, b: '#8a3aff' }); return true; }   // Rai's Void Calamity stops Light Judgment
-      this.emit({ t: 'orbLand', x: p.x, y: p.overhead ? .3 : p.y, z: p.z, r: p.size, color: p.color, kind: p.style }); return true;
+      this.emit({ t: 'orbLand', x: p.x, y: p.overhead ? .3 : p.y, z: p.z, r: p.blastR || p.size, color: p.color, kind: p.style }); return true;
     }
     return p.life <= 0 || Math.hypot(p.x, p.z) > 26;
   }
@@ -1294,7 +1295,7 @@ export class Sim {
       let dx = Math.sin(yaw), dz = Math.cos(yaw), dy = 0;
       if (above) { const tx = o.x - f.x, ty = (o.y + o.H * .5) - f.y, tz = o.z - f.z, d = Math.hypot(tx, ty, tz) || 1; dx = tx / d; dy = ty / d; dz = tz / d; }
       const sp = k.speed || 14, kd = (f.transformT && f.tf?.kaniDmg) || 1;
-      this.projectiles.push({ tk: !!(m && m.tk), id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow });
+      this.projectiles.push({ tk: !!(m && m.tk), id: UID++, side: f.side, x: f.x + dx * .7, y: k.ground ? .35 : f.y + (above ? 0 : f.H * .58), z: f.z + dz * .7, vx: dx * sp, vy: dy * sp, vz: dz * sp, size: k.size * (boost > 1 ? 1.4 : 1), dmg: Math.round(k.dmg * boost * kd), eff: boost > 1 ? 'blow' : k.eff, h: k.h, life: k.life || 150, color: k.color || f.aura, style: k.style || 'kani', ground: !!k.ground, home: k.home || 0, kani: !!m?.kani, pow: (k.size > .3 ? 1.4 : 1) * boost, apply: k.apply, pierce: !!k.pierce, shadow: m?.shadow, delay: k.delay || 0, fake: !!k.fake, boom: k.boom || 0, smash: !!k.smash, guardBreak: !!k.guardBreak, melt: !!k.melt, circ: k.circ ? { ...k.circ, sp } : null, big: (m && m.cost) || 0 });
     }
     if (!extra || m.gun) this.emit({ t: 'blast', big: (m && m.pow || 1) >= 1.4, s: f.side, x: f.x, y: f.y + f.H * .58, z: f.z, color: kinds[0]?.color || f.aura, gun: !!(m && m.gun), small: !!(m && (m.quiet || m.sliceFx || m.fingertip)) });
   }
@@ -1319,32 +1320,43 @@ export class Sim {
       if (p.delay > 0) { p.delay--; continue; }
       if (p.orb) { if (p.dead || this.updateOrb(p)) { p.dead = true; this.emit({ t: 'projEnd', id: p.id, orb: true, x: p.x, y: p.y, z: p.z }); this.projectiles.splice(this.projectiles.indexOf(p), 1); i = Math.min(i, this.projectiles.length); } continue; }
       const o = this.f(1 - p.side), f = this.f(p.side);
-      if (p.home && o.state !== 'out') {
+      if (p.circ) {   // Vasta, Infernal Orbit: rides round him until its own moment comes, then goes for the other fighter. Knock him down and they go out
+        const c = p.circ, a = this.frame * .11 + c.i / c.n * Math.PI * 2; c.wait--;
+        if (['launched', 'down', 'ko', 'out', 'thrown', 'grabbed'].includes(f.state)) p.dead = true;
+        p.x = f.x + Math.cos(a) * c.r; p.z = f.z + Math.sin(a) * c.r; p.y = f.y + f.H * (.55 + .14 * Math.sin(a * 2 + c.i)); p.vx = p.vy = p.vz = 0;
+        if (c.wait <= 0 && o.state !== 'out') { const tx = o.x - p.x, ty = o.y + o.H * .5 - p.y, tz = o.z - p.z, d = Math.hypot(tx, ty, tz) || 1; p.vx = tx / d * c.sp; p.vy = ty / d * c.sp; p.vz = tz / d * c.sp; p.circ = null; this.emit({ t: 'blast', s: f.side, x: p.x, y: p.y, z: p.z, color: p.color, small: true }); }
+      }
+      if (p.home && !p.circ && o.state !== 'out') {
         const tx = o.x - p.x, tz = o.z - p.z, d = Math.hypot(tx, tz) || 1; const sp = Math.hypot(p.vx, p.vz);
         p.vx += (tx / d * sp - p.vx) * .02 * p.home; p.vz += (tz / d * sp - p.vz) * .02 * p.home;
       }
       p.x += p.vx * DT; p.y += p.vy * DT; p.z += p.vz * DT; p.life--;
       let dead = p.life <= 0 || Math.hypot(p.x, p.z) > 30 || ((p.style === 'meteor' || p.fall) && p.y <= 0)
-        || (p.style === 'fire' && this.zones.some(z => z.effect === 'airless' && z.side !== p.side && Math.hypot(p.x - z.x, p.z - z.z) < z.r));   // Fukai: a flame with no air goes out
+        || ((p.style === 'fire' || VFIRE.has(p.style)) && this.zones.some(z => z.effect === 'airless' && z.side !== p.side && Math.hypot(p.x - z.x, p.z - z.z) < z.r));   // Fukai: a flame with no air goes out
       // v1.30.3 (Aaron): telekinesis does not work on Nico. His Cancel switches it off: the rubble just drops dead in front of him
       if (p.tk && this.cancelsTk(o) && Math.hypot(p.x - o.x, p.y - o.y - o.H * .5, p.z - o.z) < o.radius + p.size + .75) { dead = true; p.dead = true; this.emit({ t: 'tkCancel', s: o.side, x: p.x, y: p.y, z: p.z }); }
       if (o.M?.deflect && Math.hypot(p.x - o.x, p.z - o.z) < 1.4) { dead = true; this.emit({ t: 'deflect', s: o.side, x: p.x, y: p.y, z: p.z }); }
       for (const w of this.walls) if (w.side !== p.side) { const rx = p.x - w.x, rz = p.z - w.z; if (w.b) { if (Math.hypot(rx, rz) < w.b + p.size && p.y < 2.6) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } continue; } const along = rx * w.nx + rz * w.nz, lat = Math.abs(rx * w.nz - rz * w.nx); if (Math.abs(along) < .3 + p.size && lat < w.w / 2) { dead = true; this.emit({ t: 'deflect', s: w.side, x: p.x, y: p.y, z: p.z }); } }
-      for (const q of this.projectiles) if (q !== p && !q.orb && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {
-        q.dead = true; dead = true; this.emit({ t: 'clash', x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2, color: p.color });
+      if (!p.fake) for (const q of this.projectiles) if (q !== p && !q.orb && !q.fake && q.side !== p.side && !q.dead && !(q.delay > 0) && Math.hypot(q.x - p.x, q.z - p.z) < p.size + q.size + .1 && Math.abs(q.y - p.y) < 1) {
+        const even = !!p.smash === !!q.smash; if (even || p.smash) q.dead = true; if (even || q.smash) dead = true; this.emit({ t: 'clash', x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, z: (p.z + q.z) / 2, color: p.color });
       }
       if (!dead && !p.dead) {
         const dx = o.x - p.x, dz = o.z - p.z;
         const yIn = p.y > o.y - .2 && p.y < o.y + o.H * (o.crouch && o.state === 'stand' ? .6 : 1) + .1;
-        const touching = Math.hypot(dx, dz) < o.radius + p.size && yIn && !p.hitOnce;
-        if (touching && o.state === 'stand' && o.guarding && o.frame - (o.guardStart ?? -99) <= MOVE_FD.deflect.window && p.style !== 'meteor') { this.reflectProjectile(o, p); continue; }
+        const touching = !p.fake && Math.hypot(dx, dz) < o.radius + p.size && yIn && !p.hitOnce;
+        if (touching && o.state === 'stand' && o.guarding && o.frame - (o.guardStart ?? -99) <= MOVE_FD.deflect.window && p.style !== 'meteor' && !p.melt) { this.reflectProjectile(o, p); continue; }
         if (touching) {
           const sp = Math.hypot(p.vx, p.vz) || 1;
-          const m = { dmg: p.dmg, h: p.h, eff: p.eff, push: 2.5, hs: 22, bs: 14, pow: p.pow, ki: 5, kani: p.kani, anim: 'blast', apply: p.apply, shadow: p.shadow, style: p.style };
+          const m = { dmg: p.dmg, h: p.h, eff: p.eff, push: 2.5, hs: 22, bs: 14, pow: p.pow, ki: 5, kani: p.kani, anim: 'blast', apply: p.apply, shadow: p.shadow, style: p.style, guardBreak: p.guardBreak };
           const dir = sp > .5 ? { x: p.vx / sp, z: p.vz / sp } : { x: Math.sin(f.yaw), z: Math.cos(f.yaw) };
           const res = this.resolveHit(f, o, m, null, true, dir);
-          if (res) { if (p.pierce) p.hitOnce = true; else dead = true; }
+          if (res) { if (p.pierce) p.hitOnce = true; else dead = true; if (p.boom) p.boomHit = true; }
         }
+      }
+      if (dead && p.boom && !p.dead) {   // Explosive Burst: it goes off wherever it stops, and stepping aside at the last moment is not far enough
+        this.emit({ t: 'burst', s: p.side, x: p.x, y: p.y, z: p.z, r: p.boom, color: p.color, dur: 14, ground: false, big: false });
+        const ox = o.x - p.x, oz = o.z - p.z, od = Math.hypot(ox, oz) || 1;
+        if (!p.boomHit && od < p.boom + o.radius && o.y < p.y + p.boom && o.state !== 'out') this.resolveHit(f, o, { dmg: Math.round(p.dmg * .6), h: 'mid', eff: 'stagger', push: 3, hs: 22, bs: 16, pow: 1.3, ki: 3, kani: p.kani, anim: 'burst', style: p.style }, null, true, { x: ox / od, z: oz / od });
       }
       if (dead || p.dead) { this.emit({ t: 'projEnd', id: p.id, x: p.x, y: p.y, z: p.z, color: p.color, pow: p.pow, style: p.style }); this.projectiles.splice(i, 1); }
     }
@@ -1372,10 +1384,12 @@ export class Sim {
       const owner = this.f(z.side), opp = this.f(1 - z.side);
       if (z.follow) { z.x = owner.x; z.z = owner.z; }
       const inside = (u) => Math.hypot(u.x - z.x, u.z - z.z) < z.r + u.radius * .5;
+      if (z.effect === 'heat' && z.t % 12 === 0 && owner.hp > 1 && owner.state !== 'out') owner.hp = Math.max(1, owner.hp - owner.maxHp * .0022);   // Overheat Zone burns the one who lit it too
       if (z.effect === 'heal' && inside(owner) && owner.hp > 0) owner.hp = Math.min(owner.maxHp, owner.hp + owner.maxHp * .0008 * z.strength);
       if (opp.state !== 'out' && inside(opp)) {
         if (z.effect === 'slow') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength / (owner.M?.slowMul || 1)); }
         if (z.effect === 'airless') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength); if (opp.state === 'charge') { opp.state = 'stand'; opp.t = 0; opp.charging = false; } }
+        if (z.effect === 'heat' && z.t % 12 === 0 && opp.hp > 1 && !this.barrierUp(opp)) { opp.hp = Math.max(1, opp.hp - opp.maxHp * .0075 * z.strength); this.emit({ t: 'heat', x: opp.x, y: opp.y + opp.H * .5, z: opp.z, color: z.color }); }
         if (z.effect === 'poison') opp.db.poison = Math.max(opp.db.poison, 30);
         if (z.effect === 'link') opp.db.link = Math.max(opp.db.link, 60);
         if (z.effect === 'pull') { const d = Math.hypot(opp.x - z.x, opp.z - z.z) || 1; opp.x -= (opp.x - z.x) / d * z.strength * DT; opp.z -= (opp.z - z.z) / d * z.strength * DT; }

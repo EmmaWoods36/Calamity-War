@@ -1310,7 +1310,7 @@
     daisuke: { name: 'DAISUKE TEN’NO', role: 'Lightning Prodigy', age: 12, style: 'Kung Fu / Multi-Blade Sword', color: '#9fd8ff', bio: 'A Ten’no prodigy who fights with nothing but lightning and martial arts. His bolts are fast enough to answer before you finish moving.', stats: [80, 86, 60, 84, 86], hp: 106, speed: 4.2, power: 1.1, special: 'Light Judgment' },
     michelle: { name: 'MICHELLE', role: 'Hathor Mercenary', age: 15, style: 'Tigress Transformation', color: '#2ec471', bio: 'Nico’s village ally. She is sharp, protective, flirty, and lethal when the mission turns ugly.', stats: [78, 86, 58, 82, 74], hp: 104, speed: 4.5, power: 1.03, special: 'Tigress' },
     miwa: { name: 'MIWA', role: 'Hathor Mercenary', age: 21, style: 'Brazilian Jiu-Jitsu / Saber', color: '#2d5edb', bio: 'A tactical frontline fighter whose wind control slices through fire, pressure, and arrogance.', stats: [82, 82, 72, 92, 78], hp: 115, speed: 4.15, power: 1.08, special: 'Kekku: Fukai' },
-    vasta: { name: 'VASTA', role: 'Disruptor', age: 21, style: 'Fire / Steel-Melt', color: '#a755ff', bio: 'A stylish opportunist whose fireballs change concentration, heat, density, and velocity.', stats: [86, 76, 60, 92, 88], hp: 114, speed: 4.0, power: 1.12, special: 'Flame Sword: Inferno Reaver' },
+    vasta: { name: 'VASTA', role: 'Hathor Mercenary', age: 21, style: 'Ranged Combat / Energy Manipulation', color: '#a755ff', bio: 'A stylish opportunist whose fireballs change concentration, heat, density, and velocity.', stats: [86, 76, 60, 92, 88], hp: 114, speed: 4.0, power: 1.12, special: 'Black Sun' },
     diastre: { name: 'DIASTRE', role: 'The Fear Monger', age: '??', style: 'Valore / Fear', color: '#ff1d24', bio: 'A red-haired monster who leaks fear, breaks wills, and treats strong opponents as entertainment.', stats: [98, 90, 88, 72, 99], hp: 155, speed: 4.45, power: 1.38, special: 'Valore' },
     dante: { name: 'DANTE ARIES', role: 'Warlord of Aries', age: 42, style: 'Brawler / Greatsword', color: '#b87333', bio: 'The warlord of Aries Kingdom.', stats: [98, 62, 98, 82, 99], hp: 170, speed: 3.1, power: 1.42, special: 'Warlord Pressure' },
     nikki: { name: 'NIKKI', role: 'Hathor Mercenary', age: '??', style: 'Blades / Recon', color: '#d24b68', bio: 'A quick-witted Hathor mercenary who lives on speed, recon, and knives.', stats: [74, 90, 54, 84, 70], hp: 102, speed: 4.75, power: 1.0, special: 'Red Flash' },
@@ -1594,12 +1594,12 @@
     { type: 'scene', bg: 'sixBells', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Six Bells', mood: 'smooth', text: 'Behind a wall of dense metal hang six bells that measure the Kani in an attack. Rai has a great amount of Kani but no real control over it. Nico already has decent control.', line: 'Raijin: “Looks like you have no real control over your Kani at all, Rai.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Adrian’s Lesson', mood: 'inspirational', text: 'Mahje, Malachai’s twin sister, seals the boys in barriers to meditate and find their Kekku. Nico’s is Nullification: no Kekku works within 36 centimetres of him. Rai’s is Mimicry, but it can’t copy everything.', line: 'Adrian: “Power without understanding is dangerous. But understanding without discipline is useless.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Mahje', mood: 'smooth', text: 'Not everyone takes the small teacher seriously at first.', line: 'Mahje: “Who are you calling little girl?!”' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', trainer: { hp: 1.7, dmg: 1.25 }, title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', trainer: { hp: 1.7, dmg: 1.25 }, lessons: 'kani', title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
     // v1.33.4 (Aaron: "They should fight Machai and Adrian in the training arc too. That canonically happened")
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Machai', mood: 'cool', v: 24, text: 'Machai takes his turn with the boys on the training grounds.' },
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Hathor has taught you so far.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Adrian', mood: 'inspirational', v: 24, text: 'Adrian steps in to see how far the boys have come.' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, trainer: { hp: 1.3, dmg: 1 }, lessons: 'power', title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
     // v1.46 (Amber: "Rai and Nico should have to fight each of their trainers and it should be difficult even on easy"): trainer = see TRAINER in start3DFight
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'esther', v: 25, trainer: { hp: 1.5, dmg: 1.12 }, title: 'Catch Me If You Can', chapter: 'MISSION 14', intro: 'Day 20. Granny Esther has breakfast, and she isn’t giving it up for free. Catch her.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'Day 20', mood: 'touching', text: 'Shanti tutors them in place of school and catches Nico writing song lyrics instead of notes. On day 20 they catch Granny in under five minutes, and breakfast finally beats the punishment juice.', line: 'Rai: “We’re gonna get those badges, get stronger than the 13 Shujaa, find your sister, and eradicate the Kekkushin.”' },
@@ -2037,7 +2037,7 @@
   // Until story videos exist, every mission plays as a talking-portrait scene built from the story data itself:
   // narration from `text`, dialogue from `line`, and a fight briefing from the fight record (`intro`, team1/team2),
   // so the briefing, the VS poster and the fight always show the same encounter. Nothing here writes new dialogue.
-  const SCENE_SHADOW = { vasta: 'pending' };   // guards and ambushers are the ninja (Aaron, Dec 28)
+  const SCENE_SHADOW = {};   // guards and ambushers are the ninja (Aaron, Dec 28)
   const SCENE_SEEN_KEY = 'cw.scenesSeen';
   const sceneCutout = id => {
     const k = SELECT_CARD_OVERRIDES[id] || id;
@@ -2052,10 +2052,12 @@
     ['The 26th Presence', 'nico', 'I was wondering how some little kid could be on par with me.', 'skeptical'],
     ['Two Days Later', 'rai', 'Wait!!! Where are we even going?', 'surprised'],
     ['Top Floor Battle', 'dammo', 'I am Dammo, and this is my fortress. Tell me, son of Malachai, have you noticed it yet?', 'speaking'],
+    ['The Art of Concentrated Flame', 'vasta', 'The rules don’t protect you. Strategy does.', 'smug'],
+    ['Pride Gets You Nowhere', 'vasta', 'Your Kekku… your control… was superior. I concede defeat.', 'defeated'],
     ['Aries Kingdom', 'kuromaku', 'I know you can hear me. Please, stop this man before he kills us all.', 'crying'],
   ];
   // v1.46 characters who are in a narrated beat without a line of their own, and how they look there
-  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' }, 'Inside the Fortress': { kekkushin: 'menacing' }, 'Nico vs the Kekkushin': { kekkushin: 'rallying' }, 'The Girl Who Doomed Us All': { kuromaku: 'smile' }, 'Aries Kingdom': { kuromaku: 'worried' } };
+  const SCENE_NARR_FACES = { 'They Hunt in Packs': { kekkushin: 'rallying' }, 'First Lesson': { kekkushin: 'menacing' }, 'Surrounded': { kekkushin: 'triumphant' }, 'Still Standing': { kekkushin: 'defeated' }, 'Saved': { kekkushin: 'hurt' }, 'Inside the Fortress': { kekkushin: 'menacing' }, 'Nico vs the Kekkushin': { kekkushin: 'rallying' }, 'The Girl Who Doomed Us All': { kuromaku: 'smile' }, 'Aries Kingdom': { kuromaku: 'worried' }, 'The Art of Concentrated Flame': { vasta: 'neutral' }, 'Pride Gets You Nowhere': { vasta: 'surprised' } };
   function sceneFaceSrc(b, id) {
     const nf = b.kind !== 'say' && SCENE_NARR_FACES[b.title]; if (nf && nf[id]) return `./assets/cutouts/expressions/${id}_${nf[id]}.webp`;
     if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);
@@ -3910,7 +3912,7 @@
     const v = document.createElement('div'); v.className = 'vs2 vs4';
     const stageSrc = assets[state.battle.stage] || '';
     const U = './assets/ui/vs/';
-    const SHADOW = { vasta: 'pending' }; // named characters without art yet: neutral 'pending' bust
+    const SHADOW = {}; // named characters without art yet: neutral 'pending' bust
     const cut = id => { const k = SELECT_CARD_OVERRIDES[id] || id; if (SHADOW[k]) return `./assets/cutouts/${SHADOW[k]}.svg`; return isTrainingDummyId(id) ? `./assets/cutouts/${trainingDummyVariantKey()}.webp` : `./assets/cutouts/${k}.webp`; };   // v1.16 the chosen dummy, not the RANDOM card
     const nm = id => isTrainingDummyId(id) ? trainingDummyDisplayName() : ((characters[id] || {}).name || id);
     // face height inside the cut-out (the cut-outs are the select card's inner art: 3.5%..80% of the card height)
@@ -5634,7 +5636,7 @@
       stageName: (stageOptions.find(x => x.id === (o.item.stage || 'forest')) || {}).name || '',
       stageInfo: id => { const st = stageOptions.find(x => x.id === id); return { url: stageUrlFor(id), name: st ? st.name : id }; },  // stage breaks
       ringOut: (o.isTournament || o.isStory) && isRingStage(o.item.stage) ? 'lose' : null, stageBreaks: !o.isTournament,   // v1.30 tournaments stay on their stage; over the edge loses the whole match there and in story ring fights
-      tutorial: !!(o.isStory && o.item && o.item.tutorial),   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
+      tutorial: o.isStory && o.item ? (o.item.tutorial ? true : o.item.lessons || false) : false,   // v1.28 Mission 00 lesson (engine3d/tutorial.js)
       roundSeconds: (o.isTraining || (o.isStory && o.item && o.item.tutorial)) ? 0 : (Number.isFinite(state.settings.roundTimeSeconds) ? Math.max(30, Math.min(600, state.settings.roundTimeSeconds)) : 0),
       bestOf3: !(o.isStory && o.item && o.item.tutorial), rounds: o.isStory ? 3 : state.settings.roundsTotal || 3,   // v1.46 Aaron: "story mode battles should be best 2 out of 3" (the lesson stays one round)
       story: !!o.isStory,   // story: no plot-armor auto transform

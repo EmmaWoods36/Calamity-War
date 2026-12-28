@@ -71,18 +71,6 @@
 /* Story opponents use SVG art. Handle both the first request and the
    fallback card URL after a missing WebP. */
 
-:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/vasta.webp"] {
-  background-image: url("../assets/cutouts/pending.svg") !important;
-  background-size: 159.292% auto !important;
-  background-position: 50% 35.1447% !important;
-}
-
-:is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/select_cards/web/vasta.webp"] {
-  background-image: url("../assets/cutouts/pending.svg") !important;
-  background-size: 159.292% auto !important;
-  background-position: 50% 35.1447% !important;
-}
-
 :is(.cw3d-portrait, .cw3d-mate) > .pic[style*="/cutouts/wraith.webp"] {
   background-image: url("../assets/cutouts/pending.svg") !important;
   background-size: 159.292% auto !important;

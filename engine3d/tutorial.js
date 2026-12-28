@@ -5,7 +5,7 @@
 // Used by fight3d.js when cfg.tutorial is set: createTutorial(ctx) once, then tut.step(dt, input, events) every sim step.
 
 import { label } from './fightKeys.js';
-const LESSONS = [
+const BASICS = [
   { id: 'move',    title: 'Move',            how: 'Walk toward and away from the Kekkushin.', keys: () => `${label('left')} / ${label('right')}`, pad: 'Left stick', hold: .6, test: i => i.fwd || i.back },
   { id: 'jump',    title: 'Jump',            how: 'Jump. Press it again in the air to glide.', keys: () => label('up'), pad: 'A', presses: 1, test: i => i.up },
   { id: 'duck',    title: 'Duck',            how: 'Crouch under high attacks.', keys: () => label('down'), pad: 'Stick down', hold: .4, test: i => i.down },
@@ -20,9 +20,34 @@ const LESSONS = [
   { id: 'fight',   title: 'Finish it',       how: 'Lessons done. Defeat the Kekkushin.', keys: '', pad: '', final: true, enemy: 'fight' },
 ];
 
+const L_ = label, plus = (...k) => () => k.map(x => x === 'toward' || x === 'away' ? x.toUpperCase() : L_(x)).join(' + ');
+// v1.52 (Aaron: "For the training arc after Dammo's fortress one or two of those battles should include a tutorial on how to use ults, Kani
+// techniques, and transforming for Rai. Like the tutorial at the beginning"). Mahje, right after the boys find their Kekku: Kani techniques.
+// Adrian: ults and transforming. The teacher stands still for the lessons and fights for real after them.
+// move = the technique counts when it actually comes out; ki = what the bar is topped up to for the lesson
+const KANI = [
+  { id: 'charge', title: 'Charge Kani', how: 'Every technique runs on Kani. Hold to fill the bar under your health.', keys: () => label('charge') + ' (hold)', pad: 'LT (hold)', touch: 'CHARGE (hold)', at: ['.k-o'], hold: 1.2, test: i => i.charge, empty: true },
+  { id: 'baku', title: 'Bakuhatsu', how: 'A blast from your fingertips. Fire two from a distance.', keys: plus('special'), pad: 'B', touch: 'KANI', at: ['.k-l'], move: ['bakuhatsu'], times: 2, ki: 60 },
+  { id: 'rising', title: 'Rising Bakuhatsu', how: 'Throws them into the air. Great when somebody jumps at you.', keys: plus('down', 'special'), pad: 'Down + B', touch: 'STICK down + KANI', at: ['.cw-stick', '.k-l'], move: ['risingBakuhatsu'], times: 1, ki: 60 },
+  { id: 'aware', title: 'Hyper Awareness', how: 'Read their next attack and answer it. Here it comes: guard, then add the technique.', keys: plus('guard', 'special'), pad: 'LB + B', touch: 'GUARD + KANI', at: ['.k-space', '.k-l'], move: ['hyperAwareness'], times: 1, ki: 60, enemy: 'fight' },
+  { id: 'mimic', title: 'Mimicry', how: 'Your Kekku. Copy one of their techniques, then do it again to use it.', keys: plus('toward', 'special'), pad: 'Toward + B', touch: 'STICK toward + KANI', at: ['.cw-stick', '.k-l'], move: ['mimicry', 'mimicCopy'], times: 2, both: true, ki: 80 },
+  { id: 'conc', title: 'Bakuhatsu: Concentrate', how: 'All of it in one fingertip. Slow to start, huge when it lands. Hold charge, then kick.', keys: plus('charge', 'heavy'), pad: 'LT + Y', touch: 'CHARGE + KICK', at: ['.k-o', '.k-k'], move: ['bakuhatsuConcentrate'], times: 1, ki: 100 },
+  { id: 'fight', title: 'Now for real', how: 'Lessons done. Use what you learned.', final: true, enemy: 'fight' }
+];
+const POWER = [
+  { id: 'l1', title: 'Your first ult', how: 'Bakuhatsu: Infinite. Half a bar. It hits everything around you, then leaves you tired.', keys: plus('ult'), pad: 'RT', touch: 'ULT', at: ['.k-i'], move: ['bakuhatsuInfinite'], times: 1, ki: 60 },
+  { id: 'l2', title: 'A stronger ult', how: 'Dark Fang. Three quarters of a bar. Get close first.', keys: plus('toward', 'ult'), pad: 'Toward + RT', touch: 'STICK toward + ULT', at: ['.cw-stick', '.k-i'], move: ['darkFang'], times: 1, ki: 85 },
+  { id: 'l3', title: 'The big one', how: 'Overflow Level 2. It takes a full bar, so pick your moment.', keys: plus('away', 'ult'), pad: 'Away + RT', touch: 'STICK away + ULT', at: ['.cw-stick', '.k-i'], move: ['overflow2'], times: 1, ki: 100 },
+  { id: 'form', title: 'Transform', how: 'Overflow makes you stronger, faster and tougher for a while. It takes a full bar, and you have to earn some of it by fighting.', keys: plus('down', 'ult'), pad: 'Down + RT', touch: 'TRANSFORM', at: ['.cw-txform', '.k-i'], form: true, ki: 100 },
+  { id: 'fight', title: 'Now for real', how: 'Lessons done. Show him what you can do.', final: true, enemy: 'fight' }
+];
+const SETS = { kani: { head: 'Kani lessons', list: KANI }, power: { head: 'Ult lessons', list: POWER } };
+
 export function createTutorial(ctx) {
+  const SET = SETS[ctx.cfg.tutorial] || null, LESSONS = SET ? SET.list : BASICS;
+  const doneKey = 'cw.lessons.' + ctx.cfg.tutorial; if (SET) try { if (sessionStorage.getItem(doneKey)) return null; } catch (e) {}   // a rematch goes straight to the fight
   const root = ctx.cfg.root || document.body;
-  const el = document.createElement('div'); el.className = 'cw-tut';
+  const el = document.createElement('div'); el.className = 'cw-tut' + (SETS[ctx.cfg.tutorial] ? ' set' : ''); try { if ([...(navigator.getGamepads?.() || [])].some(Boolean)) el.classList.add('pad'); } catch (e) {}
   el.innerHTML = `<style>
     .cw-tut{position:absolute;left:50%;top:19%;transform:translateX(-50%);z-index:30;pointer-events:none;text-align:center;font-family:inherit;
       min-width:min(520px,86vw);padding:12px 20px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(10,8,22,.82),rgba(10,8,22,.66));
@@ -40,31 +65,43 @@ export function createTutorial(ctx) {
     body[data-tut] .cw-touch.fight .cw-tbtn,body[data-tut] .cw-touch.fight .cw-stick{opacity:.38}
     body[data-tut] .cw-touch.fight .cw-here{opacity:1!important;border-color:#ffd56a!important;animation:cwTutHere 1s ease-in-out infinite}
 @media (max-height:480px){.cw-tut{top:22%;padding:6px 14px 7px;min-width:0;width:min(330px,42vw);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;text-align:left}.cw-tut .k{display:none}.cw-tut h3{font-size:16px;margin:0}.cw-tut .b{font-size:12px}.cw-tut kbd{padding:1px 8px}.cw-tut p{grid-column:1/-1;font-size:12px;line-height:1.25;margin:2px 0 0}.cw-tut .bar{grid-column:1/-1;margin-top:5px}.cw-tut h3{grid-row:1;grid-column:1}.cw-tut .b{grid-row:1;grid-column:2}.cw-tut p{grid-row:2}.cw-tut .bar{grid-row:3}}
+    .cw-tut .skip{pointer-events:auto;position:absolute;right:0;top:100%;margin-top:6px;border:1px solid rgba(232,194,90,.45);border-radius:999px;background:rgba(10,8,22,.78);color:#f4ecff;font:600 11px/1 inherit;letter-spacing:.1em;padding:9px 14px;cursor:pointer}
+    .cw-tut kbd{white-space:nowrap}
+    @media (max-height:480px){.cw-tut.set{width:min(400px,48vw)}.cw-tut.set .or,.cw-tut.set .or+kbd{display:none}.cw-tut.set.pad .b kbd:first-child{display:none}.cw-tut.set.pad .or+kbd{display:inline-block}}
   </style><div class="k"></div><h3></h3><p></p><div class="b"></div><div class="bar"><i></i></div>`;
   root.appendChild(el);
   const $ = s => el.querySelector(s);
+  if (SET) { const b = document.createElement('button'); b.type = 'button'; b.className = 'skip'; b.textContent = 'SKIP'; b.setAttribute('aria-label', 'Skip the lessons'); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (n >= 0 && !LESSONS[n].final) show(LESSONS.length - 1); }); el.appendChild(b); }
+  let waited = 0, was = null, wasMf = 0, got = new Set();
   let n = -1, held = 0, count = 0, pressed = 0, wasDown = false, okT = 0, lastBtn = null, lastL = 0, lastH = 0;
   const brain = ctx.brains && ctx.brains[1];
 
   function show(i) {
     n = i; held = 0; count = 0; pressed = 0; wasDown = true; el.classList.remove('ok');
     const L = LESSONS[n];
-    $('.k').textContent = L.final ? 'Mission 00 · Final lesson' : `Mission 00 · Lesson ${n + 1} of ${LESSONS.length - 1}`;
+    const H = SET ? SET.head : 'Mission 00'; got.clear(); $('.k').textContent = L.final ? (SET ? H : `${H} · Final lesson`) : `${H} · Lesson ${n + 1} of ${LESSONS.length - 1}`;
     $('h3').textContent = L.title; $('p').textContent = L.how;
     hint(); point();
     $('.bar').style.display = L.final ? 'none' : '';
     if (brain) brain.mode = L.enemy || 'idle';
+    if (SET) begin(L);
     if (L.final) setTimeout(() => { if (n === LESSONS.length - 1) el.style.opacity = '0'; }, 3500);
+  }
+  // the bar holds what this lesson needs; when the lessons are over both start fresh and the teacher stops holding back
+  function begin(L) {
+    const sim = ctx.sim, me = sim && sim.f(0), foe = sim && sim.f(1); if (!me) return;
+    if (me.db) me.db.slow = 0; me.ki = L.empty ? 0 : L.final ? Math.max(me.ki, 50) : Math.max(me.ki, L.ki || 0); foe.hp = foe.maxHp; foe.redHp = foe.hp; me.hp = me.maxHp; me.redHp = me.hp;
+    if (L.final) { foe.ki = 25; const k = el.querySelector('.skip'); if (k) k.remove(); try { sessionStorage.setItem(doneKey, '1'); } catch (e) {} if (Number.isFinite(sim.timer) && sim.roundFrames) sim.timer = sim.roundFrames; }
   }
   // v1.44 on a phone the hint names the button on the screen, not a keyboard key
   const TOUCH = { move: 'STICK left / right', jump: 'STICK up', duck: 'STICK down', side: 'SIDE STEP ▲ / ▼', light: 'PUNCH', heavy: 'KICK', guard: 'GUARD', throw: 'THROW', charge: 'CHARGE (hold)', special: 'KANI', ult: 'ULT' };
-  function hint() { const L = LESSONS[n]; if (L.keys && document.body.classList.contains('cw-touch-on')) { $('.b').innerHTML = `<kbd>${TOUCH[L.id] || ''}</kbd>`; return; } $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
+  function hint() { const L = LESSONS[n]; if (L.keys && document.body.classList.contains('cw-touch-on')) { $('.b').innerHTML = `<kbd>${L.touch || TOUCH[L.id] || ''}</kbd>`; return; } $('.b').innerHTML = L.keys ? `<kbd></kbd><span class="or">keyboard · controller</span><kbd>${L.pad}</kbd>` : ''; if (L.keys) $('.b kbd').textContent = L.keys(); }
   // v1.47.3 on a phone the control this lesson is about lights up and the rest step back, so nobody hunts for it
   const HERE = { move: '.cw-stick', jump: '.cw-stick', duck: '.cw-stick', side: '.cw-steps .cw-tbtn', light: '.k-j', heavy: '.k-k', guard: '.k-space', throw: '.k-u', charge: '.k-o', special: '.k-l', ult: '.k-i' };
   function point() {
     document.querySelectorAll('.cw-touch .cw-here').forEach(e => e.classList.remove('cw-here'));
-    const q = n >= 0 && HERE[LESSONS[n].id]; if (!q) { delete document.body.dataset.tut; return; }
-    document.body.dataset.tut = LESSONS[n].id; document.querySelectorAll('.cw-touch.fight ' + q).forEach(e => e.classList.add('cw-here'));
+    const at = n >= 0 && (LESSONS[n].at || (HERE[LESSONS[n].id] ? [HERE[LESSONS[n].id]] : null)), q = at && at.map(x => '.cw-touch.fight ' + x).join(', '); if (!q) { delete document.body.dataset.tut; return; }
+    document.body.dataset.tut = LESSONS[n].id; document.querySelectorAll(q).forEach(e => e.classList.add('cw-here'));
   }
   const seen = setInterval(() => { if (document.body.classList.contains('cw-touch-on') && document.body.dataset.tut && !document.querySelector('.cw-touch .cw-here')) { hint(); point(); } }, 300);   // the buttons arrive a moment after the first lesson does
   function progress() {
@@ -73,6 +110,7 @@ export function createTutorial(ctx) {
     if (L.hits) return count / L.hits;
     if (L.blocks) return count / L.blocks;
     if (L.presses) return count / L.presses;
+    if (L.times) return count / L.times;
     return 0;
   }
   function done() {
@@ -83,6 +121,7 @@ export function createTutorial(ctx) {
 
   show(0);
   return {
+    get active() { return n >= 0 && !LESSONS[n].final; },
     step(dt, inp, events) {
       const sim = ctx.sim; if (!sim || sim.phase !== 'fight' || n < 0) return;
       const me = sim.f(0), foe = sim.f(1), L = LESSONS[n];
@@ -92,8 +131,16 @@ export function createTutorial(ctx) {
       }
       if (!L.final) foe.ki = Math.min(foe.ki, 20);   // no supers from the enemy before you have been shown yours
       if (L.id === 'ult' && count < 1) me.ki = Math.max(me.ki, 60);   // enough in the bar for this one
-      if (okT > 0) { okT -= dt; if (okT <= 0) show(n + 1); return; }
+      if (SET && !L.final) {
+        if (Number.isFinite(sim.timer) && sim.roundFrames) sim.timer = sim.roundFrames;   // the clock waits for the lessons
+        if (me.id !== 'rai') { $('p').textContent = 'These lessons are for Rai. Switch back to him.'; me.hp = Math.max(me.hp, me.maxHp * .5); was = null; return; }
+        if ($('p').textContent !== L.how) $('p').textContent = L.how;
+        if (L.form) { me.tfLocked = false; me.earned = Math.max(me.earned || 0, 60); }
+        if (me.state === 'stand' && !L.empty && okT <= 0 && !(L.form && me.transformT > 0)) me.ki = Math.max(me.ki, L.ki || 0);
+      }
+      if (okT > 0) { okT -= dt; if (okT <= 0) { if (SET && me.state !== 'stand' && (waited += dt) < 6) okT = .02; else { waited = 0; show(n + 1); } } return; }
       if (L.final) return;
+      if (L.move) { const mv = me.state === 'attack' ? me.move : me.state === 'rushing' ? was : null; if (mv && L.move.includes(mv) && (mv !== was || (me.state === 'attack' && me.mf < wasMf)) && !(L.both && mv === 'mimicCopy' && !got.has('mimicry'))) { count++; got.add(mv); } was = mv; wasMf = me.mf || 0; if (L.both) count = Math.min(count, got.size); }
       const down = !!(L.test && L.test(inp));
       if (L.hold && down) held += dt;
       if (L.presses && down && !wasDown) count++;
@@ -104,7 +151,7 @@ export function createTutorial(ctx) {
       wasDown = down;
       $('.bar i').style.width = Math.min(100, progress() * 100) + '%';
       // hits count while that button is the one being used; a miss or two still gets through after enough presses
-      if ((L.hold && held >= L.hold) || (L.presses && count >= L.presses) || (L.blocks && count >= L.blocks) ||
+      if ((L.hold && held >= L.hold) || (L.presses && count >= L.presses) || (L.times && count >= L.times) || (L.form && me.transformT > 0) || (L.blocks && count >= L.blocks) ||
           (L.hits && (count >= L.hits || pressed >= L.hits * 3))) done();
     },
     refresh: hint,

@@ -446,7 +446,8 @@ function start(cfg) {
   if (/[?&]devastate=1/.test(location.search)) destruction.forceCalamity = true;   // QA only: lets a level-3 super devastate
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
-  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.stats, mods: cfg.mods, roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing,
+  const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.training && cfg.trainingBehavior === 'fight' ? id => Object.assign({}, cfg.stats?.(id), id === 'dummy' ? { fights: cfg.dummyType === 'stationary' ? 'brute' : 'striker', power: cfg.dummyType === 'stationary' ? 1.3 : 1.05 } : null) : cfg.stats, mods: cfg.mods,   // v1.52 (Aaron, about the straw post on Attack: "it should deal damage"): a dummy told to attack hits for real, and the post hits like a tree
+     roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing,
     // v1.30 raised tournament rings: over the edge loses the whole match in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
     ring: !cfg.net && RINGS[cfg.stage?.id] ? Object.assign({ mode: cfg.ringOut === 'lose' ? 'lose' : 'return' }, RINGS[cfg.stage.id]) : null });
   const hud = new HUD(root, cfg, sim);
@@ -692,7 +693,7 @@ function nextIn(c, n) {   // the arena as it will be: ours out, the next one in.
 }
 function nextOut(c, n) { const S = c.scene, k = n.keep; n.groups.forEach(g => n.scene.add(g)); k.g.forEach(g => S.add(g)); S.fog = k.fog; S.environment = k.env; S.environmentIntensity = k.ei; n.keep = null; }
 function prepareNext(c, dt) {
-  if (c.net || c.cfg.training || c.cfg.tutorial || c.cfg.stageBreaks === false || !c.stageReady || c.holdSim || c.tfScene || c.fall || c.breakT > 0 || c.paused) return;
+  if (c.net || c.cfg.training || c.cfg.tutorial === true || (c.tut && c.tut.active) || c.cfg.stageBreaks === false || !c.stageReady || c.holdSim || c.tfScene || c.fall || c.breakT > 0 || c.paused) return;
   const here = c.stageId || c.cfg.stage?.id, ids = Object.values(linksFor(here, c.cfg) || {}); if (!ids.length) return;
   const N = c.nexts || (c.nexts = {}); for (const id in N) if (N[id].ready && N[id].tier !== perfTier()) { N[id].ready = false; N[id].jobs = null; }   // the graphics level stepped: other lamps, other shaders. Rehearse again
   let n = ids.map(id => N[id]).find(q => q && !q.ready && !q.failed);
@@ -1134,6 +1135,7 @@ function handleEvents(evs) {
           const st = e.style;
           if (st === 'shadow' || st === 'dark' || st === 'void' || st === 'flood' || st === 'fear') fx.smoke(pos, '#0a0410', 6);
           else if (st === 'explosive') { fx.flash(pos, '#5ab4ff', .6, .14); fx.ring(pos, '#3a9aff', 1.5, .28); fx.sparkle(pos, '#8fd0ff', 12, 1.6); }   // Bakuhatsu is blue Kani (Aaron), not fire
+          else if (st === 'vflame' || st === 'comet' || st === 'melt' || st === 'emberDark') { fx.embers(pos, .4, '#b45aff', 14, 2.4); fx.flash(pos, '#d9a6ff', st === 'melt' ? 1.1 : .55, .14); }
           else if (st === 'fire') { fx.embers(pos, .4, '#ff6a1a', 10, 2); fx.flash(pos, '#ffb04a', .5, .12); }
           else if (st === 'glass' || st === 'meteor') fx.sparkle(pos, '#e8fbff', 12, 1.5);
           else if (st === 'wind' || st === 'tornado') fx.ring(pos, '#9affe0', 1.2, .25);
@@ -1169,7 +1171,7 @@ function handleEvents(evs) {
         audio.play('release', 1, e.big ? .6 : .9); audio.play('heavy', 1, e.big ? .5 : .8); break; }
       case 'orb': audio.play('release', 1, .45); ctx.camShake = Math.max(ctx.camShake, .12); break;
       case 'orbLand': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.color, Math.min(6, e.r * 1.15), .7); fx.dust(_a.set(e.x, 0, e.z), 2.2); hud.doFlash(e.color, .16); ctx.camShake = Math.max(ctx.camShake, .34);
-        if (e.kind === 'voidCalamity') fx.smoke(p, '#0a0414', 30); if (ctx.destruction) { ctx.destruction.crater(e.x, e.z, 1.4); ctx.destruction.shockwave(e.x, e.z, 4.5); }
+        if (e.kind === 'blackSun') { fx.pulse(p, '#e0b0ff', e.r, .55); fx.embers(p, 2.4, '#b45aff', 60, 5); fx.smoke(p, '#1a0630', 24); } if (e.kind === 'voidCalamity') fx.smoke(p, '#0a0414', 30); if (ctx.destruction) { ctx.destruction.crater(e.x, e.z, 1.4); ctx.destruction.shockwave(e.x, e.z, 4.5); }
         audio.play('heavy', 1, .4); audio.play('release', 1, .5); break; }
       // Void Calamity meets Light Judgment: the whole place shakes (Aaron: "shaking the labyrinth")
       case 'orbClash': { const p = new THREE.Vector3(e.x, e.y, e.z); fx.blast(p, e.a, 5.5, .9); fx.blast(p, e.b, 4, .7); fx.smoke(p, '#0a0414', 30); hud.doFlash('#ffffff', .16); ctx.camShake = .6;
@@ -1255,6 +1257,7 @@ function handleEvents(evs) {
       case 'crush': { const p = _a.set(e.x, e.y, e.z);
         if (e.style === 'fukai') {   // the air leaves: everything is drawn inward and up, last embers die; nothing explodes
           fx.converge(p, '#d8f4ec', 34, 3, .7, .07); fx.ring(_b.set(e.x, .05, e.z), '#cfeee6', 2.6, .6, new THREE.Vector3(0, 1, 0)); for (let i = 0; i < 14; i++) fx.add.spawn(_b.set(e.x + (Math.random() - .5) * 2, Math.random() * 1.4, e.z + (Math.random() - .5) * 2), new THREE.Vector3(0, .5, 0), new THREE.Color('#ff7a2a').multiplyScalar(.8), .07, .5, -.4, 1); fx.smoke(_b.set(e.x, 0, e.z), '#6a706e', 8); audio.play('whoosh', 1, .45); break; } if (e.hit) { fx.explosion(p, e.color, 1.1); ctx.camShake = .18; } else fx.ring(p, e.color, 2, .3); if (e.style === 'shadow') fx.smoke(p, '#120818', 20); audio.play('heavy', 1, .55); break; }
+      case 'heat': fx.embers(_a.set(e.x, e.y, e.z), .35, e.color, 5, 1.6); break;   // Overheat Zone
       case 'zone': audio.play('release', .6, .8); break;
       case 'trapFire': if (e.style === 'spikes') { for (const m of ctx.models[e.s]) if (m.userData.spikeRig) m.userData.spikeRig.drop(e.x, e.z); fx.dust(_a.set(e.x, .1, e.z), 1.5); audio.play('heavy', .9, .8); break; }
         fx.pulse(_a.set(e.x, .4, e.z), e.style === 'shadow' || e.style === 'cuts' ? '#a040ff' : '#ff5a3a', 1.2, .35); audio.play('heavy', .7, 1.2); break;
@@ -1359,6 +1362,18 @@ const STANCE_BY_ARCH = { striker: 'stance', blade: 'stanceBlade', assassin: 'sta
 function altGlbId(gid, palette) { const e = glbEntry(gid); return e && e.alts && palette > 0 ? e.alts[(palette - 1) % e.alts.length] : gid; }
 function glbId(f) { return altGlbId(glbIdFor(f.id, ctx && ctx.cfg.dummyType), f.outfitPal || 0); }
 // the procedural body to build: the training dummy uses its type's look when one exists (Kekkushin stand-in)
+// v1.52 the straw post fights back: it has no arms to bend, so it throws its whole self. Punches whip a crossbar round, kicks hop the
+// platform into you, grabs and heavy blows topple it forward like a tree
+function postSwing(m, f) {
+  const mv = f.state === 'attack' && f.moves[f.move], h = m.userData.glb.holder; if (!mv || !mv.s) return;
+  const s = mv.s, a = mv.a || 3, r = mv.r || 12, t = f.mf, ease = x => x * x * (3 - 2 * x), c = x => Math.max(0, Math.min(1, x));
+  const wind = t < s ? ease(c(t / s)) : 0, out = t < s ? 0 : t <= s + a ? 1 : 1 - ease(c((t - s - a) / r)), k = -.35 * wind * (t < s ? 1 : 0) + out;
+  const q = new THREE.Quaternion(), an = String(mv.anim || ''), kick = /kick|sweep|knee|roundhouse/.test(an), big = /overhead|grab|power|uppercut|rising|headbutt/.test(an) || mv.h === 'throw', left = /jab|hook/.test(an) ? 1 : -1;
+  if (kick) { q.setFromEuler(new THREE.Euler(-.75 * k, 0, 0)); h.position.y += .28 * Math.max(0, k); h.position.z += .3 * k; }
+  else if (big) { q.setFromEuler(new THREE.Euler(.95 * k, 0, 0)); h.position.z += .15 * k; }
+  else { q.setFromEuler(new THREE.Euler(.14 * k, left * 1.35 * k, 0)); h.position.z += .22 * k; }
+  h.quaternion.multiply(q); m.updateMatrixWorld(true);
+}
 function modelLookId(id, dummyType) { if (id !== 'dummy') return id; const k = glbIdFor(id, dummyType); return hasLook(k) ? k : id; }
 function spriteFor(s, i, f, m) {
   if (!ctx.useSprites) return null;
@@ -1641,7 +1656,9 @@ function refFX(f, m, mv, fs, s, key, prevMf) {
   }
   if (mv.vfx === 'combust' && f.mf < s0 && Math.hypot(o.x - f.x, o.z - f.z) <= mv.crush.range) fx.swellRock('swell' + key, _r2.set(o.x - fwd.z * .75, .75 + Math.sin(ctx.time * 5) * .04, o.z + fwd.x * .75), .12 + .5 * u * u, u);
   if (mv.orb && mv.orb.overhead && f.mf < s0) { const R = mv.orb.heights * f.H / 2; fx.giantGrow('grow' + key, _r2.set(f.x, R + f.H + 1.2, f.z), mv.orb.kind, R * (1 - (1 - u) ** 2)); }
-  if (mv.orb && !mv.orb.overhead && f.mf < s0 && u > .72) { const u2 = (u - .72) / .28; fx.giantGrow('grow' + key, _r2.set(f.x + fwd.x * (mv.orb.radius + .5) * u, Math.max(mv.orb.radius * .8, f.H * .6), f.z + fwd.z * (mv.orb.radius + .5) * u), mv.orb.kind, mv.orb.radius * u2 * (2 - u2)); }
+  if (mv.orb && mv.orb.kind === 'blackSun') { if (f.mf < s0 && u > .08) {   // Black Sun: a great loose fire pressed down into something you could hold
+const g = (u - .08) / .92, R = mv.orb.radius, big = R + .75 * (1 - g) ** 1.4, drop = Math.max(0, (g - .8) / .2) ** 2, c = _r2.set(f.x + fwd.x * (R + .5) * drop, (f.y + f.H + .25 + big * 1.1) * (1 - drop) + Math.max(R * .8, f.H * .6) * drop, f.z + fwd.z * (R + .5) * drop); fx.giantGrow('grow' + key, c, 'blackSun', big * Math.min(1, g * 7)); if (f.mf % 3 === 0) fx.converge(c, g > .6 ? '#e8ccff' : '#a63cff', 12, 1.6 + 1.8 * (1 - g), .35, .08); } }
+  else if (mv.orb && !mv.orb.overhead && f.mf < s0 && u > .72) { const u2 = (u - .72) / .28; fx.giantGrow('grow' + key, _r2.set(f.x + fwd.x * (mv.orb.radius + .5) * u, Math.max(mv.orb.radius * .8, f.H * .6), f.z + fwd.z * (mv.orb.radius + .5) * u), mv.orb.kind, mv.orb.radius * u2 * (2 - u2)); }
   if (mv.sliceFx && f.mf >= s0 && prevMf !== f.mf && (f.mf - s0) % mv.volley.every === 0 && (f.mf - s0) / mv.volley.every < mv.volley.count) { const n = (f.mf - s0) / mv.volley.every; fx.slashArc(_r2.set(f.x + fwd.x * .6, f.y + f.H * (.5 + (n % 2) * .14), f.z + fwd.z * .6), f.yaw, '#3a8cff', .85, [-.75, .7, -.15, 1.15][n % 4], .2); }
 }
 // Semuda's Glass Stare: the whole body turns to clear glass and stops where it is (the rigged models never showed it before)
@@ -2211,7 +2228,8 @@ function updateModels(dt) {
         // v1.01 animation system: library clips where a set provides them, the procedural rig otherwise; hands, feet and
         // fingers driven too; crossfades between sources (engine3d/animlib.js). Embedded-clip models and props keep their path.
         { const foe = ctx.sim && ctx.sim.f && ctx.sim.f(1 - f.side); f._foeH = foe ? (foe.H || 1.6) * (foe.crouch ? .7 : 1) : 0; f._foeD = foe ? Math.hypot(foe.x - f.x, foe.z - f.z) : 1; }   // v1.39 punches aim at the real height of the other fighter
-        if (clipOn || U.glb.static) updateGLB(m, { clip: clipOn });
+        if (U.glb.static && !clipOn) { updateGLB(m, {}); postSwing(m, f); }
+        else if (clipOn) updateGLB(m, { clip: clipOn });
         else (ctx.pm && ctx.pm.anim++, U.anim || (U.anim = new AnimGraph(m, f.id, Object.assign({}, lookFor(f.id), { style2: f.prof && f.prof.style })))).update(f, f.db && f.db.petrify > 0 ? 0 : dt, () => followWeapons(U.rig, U.glb.B), ctx.tfScene && ctx.tfScene.s === f.side ? { state: 'idle', cin: ctx.tfScene.cin } : (f.state === 'attack' && f.moves[f.move]?.tell && f.mf < (f.fs ? f.fs[0] : f.moves[f.move].s)) ? { state: 'idle', rate: .03 } : undefined);   // v1.20b the transformation plays its own clips
         // v1.28.19 (Amber: arms going through chests): the dance forearm-clearance pass runs in fights too, on every fighter -
         // it measures each body's own torso and only moves an upper arm whose forearm / hand has sunk into the front of it.
@@ -2495,7 +2513,7 @@ function updateCamera(dt) {
   let k = .08;
   // v1.29.0 Light Judgment is nine times his height: step back and look up while it hangs there, then return
   const huge = sim.projectiles.some(p => p.size > 3) || [a, b].some(f => f.state === 'attack' && f.moves[f.move]?.orb?.overhead && f.mf > 8);
-  const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity');
+  const orbOut = huge || sim.projectiles.some(p => p.style === 'voidCalamity' || p.style === 'blackSun');
   const wideK = spring('orbK', huge ? 1 : orbOut ? .22 : 0, orbOut ? 5 : 3), fov = ctx.fall && ctx.fall.fov ? ctx.fall.fov : lensW + Math.max(0, 58 - lensW) * wideK;   // mostly a wider lens, so the camera stays inside the arena's pillars
   if (wideK > .01) { target.x += px * 7.5 * wideK; target.z += pz * 7.5 * wideK; target.y += .8 * wideK; look.y += 3.4 * wideK; }
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); if (ctx.detail && ctx.detail.fit) ctx.detail.fit(); }

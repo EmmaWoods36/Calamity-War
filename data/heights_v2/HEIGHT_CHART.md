@@ -45,7 +45,7 @@ All 35 roster entries now have usable engine heights. 19 recovered June measurem
 
 | Character | Height | m | Basis |
 |---|---:|---:|---|
-| Vasta | 5'11" | 1.8034 | Temporary scale |
+| Vasta | 5'10" | 1.778 | Aaron, Dec 28 2026 |
 | Dammo | 5'10" | 1.7780 | Temporary scale |
 | Forest Ambusher | 5'9" | 1.7526 | Temporary scale |
 | Fortress Guard | 6'0" | 1.8288 | Temporary scale |
