@@ -1,3 +1,9 @@
+# Calamity War v1.52.0 — Vasta, training lessons, the straw post (Aaron)
+
+- **Vasta (Aaron's sheet):** age 21, 5'10", Hathor mercenary, ranged, no sword. Will-o'-the-Wisp (tracks), Explosive Burst (goes off where it stops), Searing Comet (pierces, burns through other shots), Phantom Flame (a fake flame hiding a real one), Infernal Orbit (five fireballs that leave one by one), Steel-Melt (level 1), Overheat Zone (level 2, burns him too), Black Sun (ultimate). Damage numbers are placeholders until Aaron sets them. New art, six expressions; still the stand-in body until his 3D model arrives.
+- **Training arc lessons:** Mission 13, Training with Mahje (charge, Bakuhatsu, Rising Bakuhatsu, Hyper Awareness, Mimicry, Bakuhatsu: Concentrate) and Training with Adrian (three ults, transforming). `lessons: 'kani' | 'power'` on the story fight, `engine3d/tutorial.js`. The clock waits, SKIP ends them, a rematch in the same session goes straight to the fight.
+- **Straw post:** on Attack every training dummy deals real damage; the post swings its crossbar, hops into kicks and topples onto people.
+
 # Calamity War v1.51.2 — no more stick figures (Aaron and Aiden)
 
 - Ambushers had no 3D model and fell back to the plain stand-in body. They use the ninja model now (Missions 1, 3, 17 and 18).

@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.52.0",
+   "date": "2026-12-28",
+   "new": [
+    "Vasta fights with his own moves: eight kinds of violet flame, ending in the Black Sun. Meet him in Mission 21.",
+    "Training arc lessons: Mahje teaches Rai's Kani techniques, and Adrian teaches ults and transforming. You can skip them."
+   ],
+   "better": [
+    "Vasta has his own art in story scenes, on the VS screen and in fights.",
+    "Training: a dummy set to Attack now deals real damage. Yes, even the straw post."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.51.2",
    "date": "2026-12-28",
    "new": [],
