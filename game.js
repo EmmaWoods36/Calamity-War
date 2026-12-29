@@ -5646,8 +5646,8 @@
       mods, names, specialNames,
       labels: ['PLAYER 1', o.isTraining ? 'TRAINING' : 'PLAYER 2'],   // v1.16 the dummy's name sits under it   // Player 2 stays "Player 2" even when the CPU controls it
       healthLayers: [o.isStory ? 3 : hpLayerCount(0), o.isStory ? 3 : hpLayerCount(1)],
-      // v1.52.8 (Aaron, Amber): Akila is somewhere in the background of the Badge Trials - asleep, reading manga or eating brownies - unless he is fighting
-      cameo: !o.isTraining && ![...o.p1Ids, ...o.p2Ids].includes('akila') && o.p1Ids.length + o.p2Ids.length <= 4 && ['southernRidge', 'stoneCorridor', 'terraPlaza', 'badgeTrials', 'finalArena', 'moonlitRuins'].includes(o.item && o.item.stage) ? { id: 'akila' } : null,
+      // v1.52.8 (Aaron, Amber): Akila is somewhere in the background of the Badge Trials - asleep, reading manga or eating brownies - unless he is fighting. Which places: CAMEO_SPOTS in fight3d.js; story fights only once the Badge Trials begin
+      cameo: !o.isTraining && ![...o.p1Ids, ...o.p2Ids].includes('akila') && o.p1Ids.length + o.p2Ids.length <= 4 && (!o.isStory || (o.item && o.item.arc === 'Arc 2')) ? { id: 'akila' } : null,
       fpsCap: state.settings.fpsCap === 30 ? 30 : 0, volume: state.settings.volume ?? .7,
       volumeCtl: { get: () => state.settings.volume ?? .7, set: v => { state.settings.volume = v; const p = Math.round(v * 100), sl = document.getElementById('gameVolumeSlider'), ro = document.getElementById('gameVolumeReadout'); if (sl) sl.value = p; if (ro) ro.textContent = p + '%'; refreshAudioVolumes(); }, muted: () => !!state.settings.mute },   // the pause menu's volume buttons
       mute: !!state.settings.mute, blood: state.settings.blood !== false, crowd: state.settings.stageCrowd !== false,

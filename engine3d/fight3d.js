@@ -660,7 +660,7 @@ function breakStage(kind, e, to) {
 function arenaReady(warm) {
   const c = ctx; if (!c) return; stageLamps(); if (c.warmUp && !warm) c.warmUp(); c.stageReady = true; c.holdSim = false;
   if (c.root.querySelector('.cw3d-breakfade.js')) c.breakRevealT = 0;   // v1.17: the game-clock reveal
-  if (c.pendingStage) { const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
+  if (c.pendingStage) { moveCameo(c); const nm = c.pendingStage; c.pendingStage = null; if (c.hud.stageName) c.hud.stageName.textContent = nm; c.camShot = { type: 'breakLand', t: 0, dur: 1.2 };
     // v1.28.5 ...and come down from above into the new area with the rubble; the fight waits until they land
     for (const s of [0, 1]) c.sim.f(s).cine = null;
     if (c.fall && c.fall.phase) afterSwap(c);   // v1.30.1 thrown through the air: carry on where the flash cut in
@@ -1760,10 +1760,16 @@ const CAMEO_SPOTS = {
   badgeTrials: [{ on: 'wall', x: -1.6, z: -13, y: .75, base: -1.7 }, { on: 'wall', x: 2.2, z: -13, y: .75, base: -1.7 }],
   finalArena: [{ on: 'wall', x: -1.6, z: -12.2, y: .95, base: -1.3 }, { on: 'wall', x: 1.8, z: -12.2, y: .95, base: -1.3 }]
 };
+// where a stage break can carry a Badge Trials fight (never Valore Nightmare Forest)
+const CAMEO_AFTER = {
+  stoneRuins: [{ on: 'bench', x: -1.4, z: -9.8 }, { on: 'wall', x: 1.6, z: -10, y: 1.05 }, { on: 'ground', x: .4, z: -9.1 }],
+  hall: [{ on: 'bench', x: 1.5, z: -9.8 }, { on: 'ground', x: -1.2, z: -9.1 }],
+  academy: [{ on: 'bench', x: -1.5, z: -9.8 }, { on: 'ground', x: 1.4, z: -9.1 }]
+};
 let lastCameo = '';
-function pickCameo(C, stage) {
-  if (C.on) return C; const L = CAMEO_SPOTS[stage]; if (!L) return null; let c = null, key = '';
-  for (let n = 0; n < 8; n++) { const q = L[Math.random() * L.length | 0], r = Math.random(), doing = r < .44 ? 'sleep' : r < .74 ? 'read' : 'snack'; c = { ...C, ...q, doing }; key = q.on + q.x + doing; if (key !== lastCameo) break; }   // never the same thing twice in a row
+function pickCameo(C, stage, after, not) {
+  if (C.on) return C; const L = CAMEO_SPOTS[stage] || (after && CAMEO_AFTER[stage]); if (!L) return null; let c = null, key = '';
+  for (let n = 0; n < 30; n++) { const q = L[Math.random() * L.length | 0], r = Math.random(), doing = r < .44 ? 'sleep' : r < .74 ? 'read' : 'snack'; c = { ...C, ...q, doing }; key = q.on + q.x + doing; if (key !== lastCameo && doing !== not) break; }   // never the same thing twice in a row
   lastCameo = key; return c;
 }
 // a tube that narrows along its length, for a trunk and its limb
@@ -1781,10 +1787,16 @@ function napTree(c, C) {
   for (const [a, r] of [[.3, 1], [1.5, 1.2], [2.6, 1], [4.4, 1.1]]) T.add(taperTube([[-1.75, .5, -.3], [-1.75 + Math.cos(a) * .7, .12, -.3 + Math.sin(a) * .7], [-1.75 + Math.cos(a) * 1.3 * r, -.12, -.3 + Math.sin(a) * 1.3 * r]], .26, .07, 10, mat));
   T.position.set(C.x, 0, C.z); return T;
 }
-function addCameo(c, C0) {
-  const place = c.cfg.stage && c.cfg.stage.id, C = pickCameo(C0, place); if (!C) return; const day = /terraPlaza|badgeTrials|finalArena/.test(place), dark = place === 'stoneCorridor'; const id = C.id, e = glbEntry(id); if (!e) return; const doing = C.doing || 'sleep', lie = doing === 'sleep', top = C.on === 'tree' ? LIMB : C.on === 'wall' ? C.y : C.on === 'ground' ? 0 : BENCH;
+// v1.52.8 (Amber: "when you stage break, Akila should be doing a different activity in the new area")
+function moveCameo(c) {
+  const Q = c.cameo; if (!c.cfg.cameo) return; c.cameo = null; c.cameoN = (c.cameoN || 0) + 1;
+  if (Q) { const G = [Q.m, Q.bench, Q.bub, Q.manga, Q.bite, Q.side]; for (const g of G) { c.scene.remove(g); if (g !== Q.m) g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } }
+  addCameo(c, c.cfg.cameo.on ? { id: c.cfg.cameo.id } : c.cfg.cameo, Q ? Q.doing : c.cameoDid);
+}
+function addCameo(c, C0, not) {
+  const place = c.stageId || (c.cfg.stage && c.cfg.stage.id), C = pickCameo(C0, place, !!CAMEO_SPOTS[c.cfg.stage && c.cfg.stage.id], not); if (!C) return; c.cameoDid = C.doing; const turn = c.cameoN || 0; const day = /terraPlaza|badgeTrials|finalArena|academy/.test(place), dark = /stoneCorridor|hall/.test(place); const id = C.id, e = glbEntry(id); if (!e) return; const doing = C.doing || 'sleep', lie = doing === 'sleep', top = C.on === 'tree' ? LIMB : C.on === 'wall' ? C.y : C.on === 'ground' ? 0 : BENCH;
   loadGLB(id, e, 3).then(g => {
-    if (ctx !== c || !g) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
+    if (ctx !== c || !g || turn !== (c.cameoN || 0)) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
     m.position.set(C.x, 0, C.z); m.rotation.y = C.yaw ?? Math.atan2(-C.x, -C.z); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
     const mat = (col, r = .8) => new THREE.MeshStandardMaterial({ color: col, roughness: r }), box = (w, h, d, col) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(col)); b.castShadow = true; return b; };
     // v1.52.6 (Amber: "a stone bench to match the aesthetic"): weathered slab on two blocks
@@ -1801,7 +1813,7 @@ function addCameo(c, C0) {
     if (doing === 'snack') { const t = box(.3, .012, .22, '#f0e6d2'); t.position.y = .008; side.add(t); for (const [w, d, x, z] of [[.3, .01, 0, .11], [.3, .01, 0, -.11], [.01, .22, .15, 0], [.01, .22, -.15, 0]]) { const q = box(w, .05, d, '#e8d8bc'); q.position.set(x, .03, z); side.add(q); } const lid = box(.3, .2, .01, '#d9596a'); lid.position.set(0, .13, -.15); lid.rotation.x = -.35; side.add(lid); for (let i = 0; i < 5; i++) { const q = box(.075, .036, .075, i % 2 ? '#4b2716' : '#5a3019'); q.position.set((i % 3 - 1) * .088, .034, (i / 3 | 0) * .09 - .045); side.add(q); } }
     side.position.set(C.x + (C.on === 'tree' ? .34 : .44), top + (C.on === 'tree' ? .0 : 0), C.z + (C.on === 'ground' ? .1 : .06));
     const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: .12, transparent: true, opacity: .62, emissive: '#7cc4f0', emissiveIntensity: .55, depthWrite: false })); bub.visible = false; bub.renderOrder = 6;
-    c.scene.add(m, bench, bub, manga, bite, side); c.cameo = { m, bench, bub, manga, bite, on: C.on || 'bench', doing, scene: c.scene, t: C.at ?? Math.random() * 25, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
+    c.scene.add(m, bench, bub, manga, bite, side); c.cameo = { m, bench, bub, manga, bite, side, on: C.on || 'bench', doing, scene: c.scene, t: C.at ?? Math.random() * 25, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
       if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = dark ? .5 : .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
     // where the tip of his nose is, kept on his head bone, so the bubble stays on it when he nods
