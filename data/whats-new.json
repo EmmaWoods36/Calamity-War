@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.52.9",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "When a fight breaks through into a new area, Akila has moved too, and he's up to something else."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.52.8",
    "date": "2026-12-28",
    "new": [

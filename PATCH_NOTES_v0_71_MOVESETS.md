@@ -1,3 +1,8 @@
+# Calamity War v1.52.9 — Akila and stage breaks (Amber)
+
+- After a stage break Akila is in a new spot with a different activity (`moveCameo`, `CAMEO_AFTER`). Before, he and his bench stayed where they were inside the new area. Not in Valore Nightmare Forest.
+- In Story he only appears from the Badge Trials arc on.
+
 # Calamity War v1.52.8 — Akila at the Badge Trials (Aaron, Amber)
 
 - **Akila in the background** of fights at Terra Registration Plaza, the Tournament Stage, the Final Arena, the Stone Wall Labyrinth, Southern Ridge Gate and Moonlit Forest Ruins (not Valore Nightmare Forest). A random spot (bench, his own tree, a stone block, the ground) and activity (sleeping, manga, brownies) each fight, never the same twice in a row. Not in training, not when he is on either team, not in fights with more than four fighters. `CAMEO_SPOTS` in fight3d.js.
