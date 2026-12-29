@@ -18,7 +18,7 @@ const TG_SMOKE = new THREE.Color('#140a1c'), TG_SWISH = new THREE.Color('#cdb8ff
 import { FightAudio } from './sfx.js';
 import { RINGS, cineOf, cinePose, startSequence, startThrow, afterSwap, updateSequence, sequenceCamera } from './stagefall.js';
 import { CineSound } from './cineSound.js';
-import { trimSources, sourcesFor, AnimGraph, preloadFor, clipTimings, animState } from './animlib.js';
+import { trimSources, sourcesFor, AnimGraph, preloadFor, clipTimings, animState, legIK } from './animlib.js';
 import { applyClearance } from './dance/clearance.js';
 import { FaceRig } from './faceRig.js';
 import { profileFor } from './movement.js';
@@ -1747,7 +1747,7 @@ function swarmPull(f, secs) {
 const SIT = (o = {}) => ({ hy: -.83, hz: 0, hx: 0, hips: [-.2, 0, 0], spine: [.02, 0, 0], chest: [.06, 0, 0], neck: [.1, 0, 0], head: [.18, 0, 0], uaL: [-.75, 0, .22], faL: [-1.25, .25, 0], handL: [0, 0, 0], uaR: [-.75, 0, -.22], faR: [-1.25, -.25, 0], handR: [0, 0, 0], thL: [-1.95, .1, .16], shL: [1.95, 0, 0], ftL: [.1, 0, 0], thR: [-1.5, -.1, -.2], shR: [.7, 0, 0], ftR: [-.1, 0, 0], ...o });
 const LIE = (o = {}) => ({ hy: 0, hz: 0, hx: 0, hips: [0, 0, 0], spine: [.04, 0, 0], chest: [.06, 0, 0], neck: [.16, -.15, 0], head: [.16, -.5, .1], uaL: [-.3, -1.15, .25], faL: [-1.5, 0, 0], handL: [0, 0, 0], uaR: [.95, 0, -.7], faR: [-.15, 0, 0], handR: [0, 0, 0], thL: [-.95, .05, .1], shL: [1.65, 0, 0], ftL: [.35, 0, 0], thR: [.0, 0, -.12], shR: [.12, 0, 0], ftR: [.45, 0, 0], ...o });
 const SEAT = o => SIT({ thL: [-1.52, .1, .14], shL: [1.42, 0, 0], ftL: [.12, 0, 0], thR: [-1.52, -.1, -.14], shR: [1.42, 0, 0], ftR: [.12, 0, 0], ...o });
-const READ = { uaL: [-.95, 0, .16], faL: [-1.35, .3, 0], uaR: [-.95, 0, -.16], faR: [-1.35, -.3, 0], head: [.22, 0, 0] }, SNACK = { uaR: [-1.2, .55, .6], faR: [-1.72, 0, 0], uaL: [-.45, 0, .2], faL: [-.95, .4, 0], head: [.04, .12, 0] };
+const READ = { uaL: [-.95, 0, .16], faL: [-1.35, .3, 0], uaR: [-.95, 0, -.16], faR: [-1.35, -.3, 0], head: [.22, 0, 0] }, SNACK = { uaR: [-1.2, .55, .6], faR: [-1.72, 0, 0], uaL: [-.32, 0, .16], faL: [-.72, .35, 0], head: [.04, .12, 0] };
 const HANG = { thR: [.35, 0, -.62], shR: [1.25, 0, 0], ftR: [.55, 0, 0], thL: [-.12, 0, .04], shL: [.25, 0, 0], uaR: [1.0, 0, -.62], faR: [-.12, 0, 0] };   // asleep on a limb: one arm and one leg over the side
 const LOITER = { sleep: LIE(), chill: LIE({ neck: [.24, -.25, 0], head: [.26, -.75, .05], thR: [-.12, -.1, -.1], shR: [.2, 0, 0] }) };
 const BENCH = .44, LIMB = 2.32;
@@ -1808,19 +1808,34 @@ function addCameo(c, C0, not) {
     else if (C.on === 'bench') bench.add(block(1.82, .13, .56, 0, BENCH - .065, 0), block(.26, BENCH - .13, .46, -.6, (BENCH - .13) / 2, 0, .04), block(.26, BENCH - .13, .46, .6, (BENCH - .13) / 2, 0, -.05), block(.36, .06, .54, -.6, .03, 0, .04), block(.36, .06, .54, .6, .03, 0, -.05));
     // his manga, and the brownies he is never without (Mission 22)
     const manga = new THREE.Group(); for (const s of [-1, 1]) { const cov = box(.115, .165, .006, '#c22a34'), pg = box(.108, .158, .01, '#efe8d8'); pg.position.z = .007; const half = new THREE.Group(); cov.position.x = pg.position.x = s * .058; half.add(cov, pg); half.rotation.y = -s * .42; manga.add(half); } manga.visible = false;
-    const bite = box(.062, .036, .058, '#4b2716'); bite.visible = false; const side = new THREE.Group();
+    const bite = box(.066, .06, .03, '#5a2f1a'); bite.visible = false; const side = new THREE.Group();
     if (doing === 'read') { for (let i = 0; i < 5; i++) { const b = box(.13, .022, .18, ['#c22a34', '#2a5ac2', '#e0a92e', '#2f8f5a', '#7a3ab8'][i]); b.position.set((i % 2) * .012, .012 + i * .023, 0); b.rotation.y = (i * 1.7) % .5 - .25; side.add(b); } }
     if (doing === 'snack') { const t = box(.3, .012, .22, '#f0e6d2'); t.position.y = .008; side.add(t); for (const [w, d, x, z] of [[.3, .01, 0, .11], [.3, .01, 0, -.11], [.01, .22, .15, 0], [.01, .22, -.15, 0]]) { const q = box(w, .05, d, '#e8d8bc'); q.position.set(x, .03, z); side.add(q); } const lid = box(.3, .2, .01, '#d9596a'); lid.position.set(0, .13, -.15); lid.rotation.x = -.35; side.add(lid); for (let i = 0; i < 5; i++) { const q = box(.075, .036, .075, i % 2 ? '#4b2716' : '#5a3019'); q.position.set((i % 3 - 1) * .088, .034, (i / 3 | 0) * .09 - .045); side.add(q); } }
     side.position.set(C.x + (C.on === 'tree' ? .34 : .44), top + (C.on === 'tree' ? .0 : 0), C.z + (C.on === 'ground' ? .1 : .06));
     const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: .12, transparent: true, opacity: .62, emissive: '#7cc4f0', emissiveIntensity: .55, depthWrite: false })); bub.visible = false; bub.renderOrder = 6;
     c.scene.add(m, bench, bub, manga, bite, side); c.cameo = { m, bench, bub, manga, bite, side, on: C.on || 'bench', doing, scene: c.scene, t: C.at ?? Math.random() * 25, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
-      if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = dark ? .5 : .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
+      if (o.isMesh && o.material && m.userData.glb.g.getObjectById(o.id)) { const lit = q => { const k = q.clone(); if (k.name === 'CW_Face') { if (k.color) k.color.multiplyScalar(.8); if (k.emissive) k.emissiveIntensity *= .4; } if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = dark ? .5 : .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
     // where the tip of his nose is, kept on his head bone, so the bubble stays on it when he nods
     { const F = c.cameo.face[0], hb = m.userData.glb.B.head; m.updateMatrixWorld(true); if (F && hb) { if (F.skeleton) F.skeleton.update(); const fw = new THREE.Vector3(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y)), v = new THREE.Vector3(), best = new THREE.Vector3(); let d = -1e9; const N = F.geometry.attributes.position.count; for (let i = 0; i < N; i += 2) { F.getVertexPosition(i, v); v.applyMatrix4(F.matrixWorld); const k = v.dot(fw); if (k > d) { d = k; best.copy(v); } } c.cameo.nose = hb.worldToLocal(best.clone()); c.cameo.fwd = hb.worldToLocal(best.clone().addScaledVector(fw, .1)); }
       if (lie) { m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))); m.position.set(C.x + c.cameo.H * .5, top + .035, C.z + (C.on === 'wall' ? .2 : .03)); }   // on his back, head on the left
       else m.position.set(C.x, top, C.z + (C.on === 'ground' ? 0 : C.on === 'wall' ? .16 : .06)); }
   }).catch(err => console.warn('[cameo]', err));
+}
+// v1.53 (Amber: "he's holding those brownies crazy af"): the brownie sits between his thumb and fingertips, and it is the brownie that goes to his mouth
+function holdBrownie(Q, B, head, ry, up) {
+  const H = B.handR; if (!H || !Q.nose) return; const W = o => o.getWorldPosition(new THREE.Vector3()), f = Q.fing || (Q.fing = (() => { const o = {}; H.traverse(x => { const m = /(Thumb|Index|Middle|Ring|Pinky)([1-4])$/.exec(x.name || ''); if (m) o[m[1] + m[2]] = x; }); return o; })()); if (!f.Index1 || !f.Pinky1 || !f.Thumb3) return;
+  const turnW = (o, q) => { const pq = o.parent.getWorldQuaternion(new THREE.Quaternion()), wq = o.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.copy(pq.invert().multiply(q).multiply(wq)); o.updateMatrixWorld(true); };
+  const frame = (F, N) => { const y = F.clone().normalize(), z = N.clone().addScaledVector(y, -N.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); };
+  const local = (x, y, z) => new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry), w = W(H), F0 = W(f.Middle1).sub(w).normalize(), A0 = W(f.Pinky1).sub(W(f.Index1)); let N0 = new THREE.Vector3().crossVectors(F0, A0).normalize(); if (N0.dot(W(f.Thumb3).sub(w)) < 0) N0.negate();
+  const want = frame(local(.42, .85, -.32).lerp(local(.5, .62, .42), 1 - up), local(.5, -.1, -.85).lerp(local(.75, .1, -.6), 1 - up)), aim = () => { const F = W(f.Middle1).sub(W(H)).normalize(), A = W(f.Pinky1).sub(W(f.Index1)); const N = new THREE.Vector3().crossVectors(F, A).normalize(); if (N.dot(W(f.Thumb1).sub(W(H))) < 0) N.negate(); turnW(H, want.clone().multiply(frame(F, N).invert())); };
+  aim();
+  { const F = W(f.Middle1).sub(W(H)).normalize(), N = new THREE.Vector3(0, 0, 1).applyQuaternion(want), ax = new THREE.Vector3().crossVectors(F, N).normalize(), C = { Index: [.5, .55, .3], Middle: [.55, .6, .3], Ring: [.9, .9, .5], Pinky: [1.05, 1, .5] };
+    for (const k in C) C[k].forEach((a, i) => { const o = f[k + (i + 1)]; if (o) turnW(o, new THREE.Quaternion().setFromAxisAngle(ax, a)); }); }
+  const tip = () => { const a = W(f.Index4 || f.Index3).add(W(f.Middle4 || f.Middle3)).multiplyScalar(.5), b = W(f.Thumb4 || f.Thumb3); return a.lerp(b, .5); };
+  const off = tip().sub(W(H)), mouth = head.localToWorld(Q.nose.clone()).add(local(-.01, -.062, .03)), rest = mouth.clone().add(local(-.07, -.17, .13)), goal = rest.lerp(mouth, up * up * (3 - 2 * up)).sub(off), hq = H.getWorldQuaternion(new THREE.Quaternion());
+  legIK(B.uaR, B.faR, H, goal, local(-.7, -1, .1)); B.uaR.updateMatrixWorld(true); turnW(H, hq.multiply(H.getWorldQuaternion(new THREE.Quaternion()).invert()));
+  Q.bite.position.copy(tip()).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(H.getWorldQuaternion(new THREE.Quaternion()).multiply(hq.clone().invert()).multiply(want)), .016); Q.bite.quaternion.copy(want);
 }
 const _q1 = new THREE.Vector3(), _q2 = new THREE.Vector3();
 function updateCameo(dt) {
@@ -1836,7 +1851,7 @@ function updateCameo(dt) {
   for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * (first ? 1 : Math.min(1, dt * 9)); }; to('eyeBlink', sleep ? 1.12 : t % 3.7 < .14 ? 1 : mode === 'read' ? .35 : .15); to('smile', mode === 'snack' ? .8 : mode === 'read' ? .4 : 0); to('jawOpen', mode === 'sleep' ? Math.max(0, .05 + br * .04) : mode === 'snack' ? .1 + Math.abs(Math.sin(t * 9)) * .25 * (1 - chew) + chew * .3 : 0); }
   const hl = B.handL || rig.handL, hr = B.handR || rig.handR, head = B.head || rig.head, ry = Q.m.rotation.y; _q2.set(Math.sin(ry), 0, Math.cos(ry));
   Q.manga.visible = mode === 'read'; if (Q.manga.visible) { hl.getWorldPosition(Q.manga.position); Q.manga.position.add(hr.getWorldPosition(_q1)).multiplyScalar(.5).addScaledVector(_q2, .05); Q.manga.position.y += .06; Q.manga.rotation.order = 'YXZ'; Q.manga.rotation.set(.55, ry + Math.PI, 0); }
-  Q.bite.visible = mode === 'snack'; if (Q.bite.visible) { hr.getWorldPosition(Q.bite.position); Q.bite.position.addScaledVector(_q2, .035); Q.bite.position.y += .055; Q.bite.rotation.y = ry; }
+  Q.bite.visible = mode === 'snack'; if (Q.bite.visible) holdBrownie(Q, B, head, ry, Math.max(0, Math.min(1, Math.sin(t * 1.5) * 2.2 + .3)));
   Q.bub.visible = mode === 'sleep' && T > 1.5;
   if (Q.bub.visible && Q.nose) { const pop = T > 31.4 ? Math.max(0, 1 - (T - 31.4) * 9) : 1, r = (.07 + .14 * (br * .5 + .5) ** 1.2) * pop; Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); _q2.copy(Q.fwd); head.localToWorld(_q2).sub(Q.bub.position).normalize(); Q.bub.position.addScaledVector(_q2, r * .96); Q.bub.scale.set(r * (1 - br * .04), r * (1 + br * .04), r); }   // in, out, and it pops when he stirs
 }
