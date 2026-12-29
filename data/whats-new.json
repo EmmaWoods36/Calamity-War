@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.53.1",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "Akila's brownie gets smaller with every bite, and then he takes another from the box."
+   ],
+   "fixed": [
+    "Cracks in the skin when the head moved, on Akila, Michelle, Diego, Daisuke, Yuta, Mani, Nikki and Rai."
+   ]
+  },
+  {
    "version": "v1.53.0",
    "date": "2026-12-28",
    "new": [],

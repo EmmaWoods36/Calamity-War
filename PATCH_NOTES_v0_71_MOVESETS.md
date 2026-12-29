@@ -1,3 +1,8 @@
+# Calamity War v1.53.1 — cracked faces (Amber)
+
+- **Split skin:** points that repeat along a seam had different head and neck weights, so the skin opened when the head moved. `tools/mesh3d/seal_seams.py` gives them the same weights. Akila, Michelle, Diego, Daisuke, Yuta, Mani, Nikki, Rai. Not Semuda: sealing puckers her cheek, she needs her own fix.
+- **Akila in the background:** face lit like the rest of his skin, only the eye whites held down; stray marks by his temples and on his neck painted out. The brownie shrinks over four bites, then the next one leaves the box.
+
 # Calamity War v1.53.0 — brownies (Amber)
 
 - Akila grips the brownie between thumb and fingertips and the hand comes up from below to his mouth (`holdBrownie`: finger bones plus arm IK). It used to float by his wrist with his palm over his face.
