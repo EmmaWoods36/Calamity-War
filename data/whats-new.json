@@ -9,6 +9,18 @@
  ],
  "releases": [
   {
+   "version": "v1.54.0",
+   "date": "2026-12-28",
+   "new": [
+    "Two secret bosses are waiting in Tournament mode. Win one and you might meet them.",
+    "Four new story scenes in Missions 11, 15 and 17.",
+    "Dante's Ultimatum is a single slash that takes a whole health bar.",
+    "Malachai's Ultimatum parries anything, even other Ultimatums, and sends the damage back."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
    "version": "v1.53.3",
    "date": "2026-12-28",
    "new": [

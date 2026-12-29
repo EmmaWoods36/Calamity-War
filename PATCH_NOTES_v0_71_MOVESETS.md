@@ -1,3 +1,10 @@
+# Calamity War v1.54.0 — Aaron's notes of Dec 28
+
+- **Dante, The Weight of a Kingdom:** one slash (`oneBar`): exactly one bar of the target's health, whatever their defense. Can be blocked, sidestepped or parried.
+- **Malachai, Overflow: Pitch Black (Ultimatum):** a parry (`parryAll`), live for about 1.3 s. Strikes, throws, Kani, beams, supers and Ultimatums do nothing to him; the damage of the attack goes back to the attacker. Clouds that outlast the window still hurt.
+- **Secret bosses:** after winning the final. Badge Trials: Dante, 1 in 3, always for Awar. Zenith: Malachai, 1 in 3, never twice in a row. Neither is in that tournament's own bracket. They start each round with 85 Kani and save up for their Ultimatum (`tune.ultFirst`).
+- **Scenes:** Trespassers (M11), Special Delivery (M15), Just Like Home and The Southern Ridge (M17). Saves 0.32.
+
 # Calamity War v1.53.3 — Akila off the ring (Amber)
 
 - Badge Trials: a stone wall and balustrade at r 17.5, in front of the stands. Final Arena: the existing barrier has a flat top. Akila sits, reads, snacks or sleeps up there (`on: 'rail'`), never on the ring.
