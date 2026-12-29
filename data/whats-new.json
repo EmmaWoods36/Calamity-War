@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.53.2",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "Akila reaches into his box for another brownie when he finishes one, and keeps eating all round.",
+    "The stone benches are proper benches now, with legs."
+   ],
+   "fixed": [
+    "Daisuke's hair no longer gets squashed into a lump when he moves, and a stray bit of eyebrow is gone.",
+    "The same hair fix for the other fighters with spiky hair."
+   ]
+  },
+  {
    "version": "v1.53.1",
    "date": "2026-12-28",
    "new": [],

@@ -1,3 +1,10 @@
+# Calamity War v1.53.2 — Daisuke's hair, a real bench, more snacks (Amber)
+
+- **Spiky hair sway:** each spike was split between two joints that both took nearly all of it, so the crown folded into a lump. The joints now share it softly and only a third of it sways (`SPIKY.soft`, `SPIKY.sway`). Daisuke, Yuta, Diego, Roger, Dammo, Akira, Awar, Nox, Seccla.
+- **Daisuke:** leftover eyebrow above his left eye painted out.
+- **Stone bench:** slab on four legs with a rail, open underneath. The slab-on-a-block seats are gone; on the raised rings the bench stands on the ring.
+- **Akila:** the box is on his right, he reaches for the next brownie, four bites, repeat all round.
+
 # Calamity War v1.53.1 — cracked faces (Amber)
 
 - **Split skin:** points that repeat along a seam had different head and neck weights, so the skin opened when the head moved. `tools/mesh3d/seal_seams.py` gives them the same weights. Akila, Michelle, Diego, Daisuke, Yuta, Mani, Nikki, Rai. Not Semuda: sealing puckers her cheek, she needs her own fix.
