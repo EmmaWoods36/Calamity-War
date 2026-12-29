@@ -42,7 +42,12 @@ export const HAIR = {
 
 export function autoHair(id, G, H) {
   const P = HAIR[id]; if (!P || !G || !G.B || !G.B.head) return 0;
-  let mesh = null; G.g.traverse(o => { if (o.isSkinnedMesh && !mesh) mesh = o; });
+  // v1.55.1 (Amber: "proof everyone's hair moves correctly"): outfits are several parts and the clothes come first, so the hair of Awar's and
+  // Diego's outfits never moved. The part that carries most of the head is the one with the hair.
+  const parts = []; G.g.traverse(o => { if (o.isSkinnedMesh) parts.push(o); }); let mesh = parts[0] || null;
+  if (parts.length > 1) { let top = -1; for (const o of parts) { if (top >= 50 && mesh === parts[0]) break;   // the first part has a head on it: it has the hair too
+    const h = o.skeleton.bones.indexOf(G.B.head), a = o.geometry.attributes.skinIndex, w = o.geometry.attributes.skinWeight; if (h < 0 || !a) continue; const m0 = Array.isArray(o.material) ? o.material[0] : o.material; if (m0 && /^CW_Face/.test(m0.name)) continue;
+    let n = 0; for (let i = 0; i < a.count; i++) { let q = 0; for (let k = 0; k < 4; k++) if (a.getComponent(i, k) === h) q += w.getComponent(i, k); if (q >= .6) n++; } if (n > top) { top = n; mesh = o; } } }
   if (!mesh || mesh.userData.autoHair) return 0;
   // v1.28.20 long hair rigged in the model file itself (SM_Hair_R* chains: the whole length of the hair, not just the part on
   // the head) - the file's own chains are used and nothing is stacked on top
@@ -85,7 +90,7 @@ export function autoHair(id, G, H) {
     if (Math.abs(fwdAxis.dot(upAxis)) > .5) fwdAxis = Math.abs(upAxis.y) > .5 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, -1, 0); }
   const FR = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(upAxis, fwdAxis), upAxis, fwdAxis), FRi = new THREE.Matrix4().copy(FR).invert();
   const toModel = q => q.applyMatrix4(FR), toCanon = q => q.applyMatrix4(FRi);
-  let y0 = 1e9, y1 = -1e9; { const t = new THREE.Vector3(); for (let i = 0; i < pos.count; i += 7) { const h = t.fromBufferAttribute(pos, i).applyMatrix4(bind).dot(upAxis); y0 = Math.min(y0, h); y1 = Math.max(y1, h); } }
+  let y0 = 1e9, y1 = -1e9; { const t = new THREE.Vector3(); for (const o of parts) { const q = o.geometry.attributes.position; for (let i = 0; i < q.count; i += 7) { const h = t.fromBufferAttribute(q, i).applyMatrix4(o.bindMatrix).dot(upAxis); y0 = Math.min(y0, h); y1 = Math.max(y1, h); } } }   // every part: the hair's own part can be just the head
   H = y1 - y0;
   // the head vertices (mostly Head-weighted), in bind-world space
   const v = new THREE.Vector3(), idx = [], rad = [];

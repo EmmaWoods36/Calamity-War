@@ -209,11 +209,11 @@
    "chest_physics": false,
    "age_status": "minor - never",
    "hair": {
-    "stiffness": 0.6,
-    "damping": 0.8,
-    "gravity": 0.15,
-    "maxAngle": 12,
-    "inertia": 0.8
+    "stiffness": 0.3,
+    "damping": 0.88,
+    "gravity": 0.2,
+    "maxAngle": 26,
+    "inertia": 1.1
    },
    "cloth": {
     "stiffness": 0.32,

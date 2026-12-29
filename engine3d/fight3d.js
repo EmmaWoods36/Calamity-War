@@ -53,7 +53,7 @@ import { WingRig } from './wings.js';
 import { attachAdultClothFollow } from './adultCloth.js';
 import { createTutorial } from './tutorial.js';   // v1.28 Mission 00 lessons
 import { attachSemudaAdultMotion, updateSemudaAdultMotion } from './semudaAdultMotion.js';   // v1.28 Shun: Semuda ponytail outfit cloth follow (marked GLB only, age-gated)   // v1.28 review: Esther / Mahje cloth follow (age-gated)   // v1.28 winged forms (Mammon's Horned Beast)
-import { autoHair } from './hairchains.js';
+import { autoHair, HAIR } from './hairchains.js';
 import { ClipPlayer, clipState } from './motion3d.js';
 import { SpriteFighter, hasSprites, hideRig, showRig, paletteCount, paletteNames, manifestReady as spriteManifest } from './sprites25d.js';
 import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, PALETTES } from './characters3d.js';
@@ -518,7 +518,8 @@ function start(cfg) {
       if (fg) put(fg); else loadGLB(gid + ':' + form, fe, 3).then(put).catch(err => console.error('[CW3D] form model failed:', { fighter: gid, variant: form, path, reason: err.reason || String(err) }));
     }
     if (/[?&]smtest=1/.test(location.search)) devTestChains(G.g, G.B, f.H);
-    else autoHair(glbId(f), G, f.H);   // v1.17 hair that follows turns (Nico's locks, Semuda's hair) on rigs without hair bones
+    else { let own = false; G.g.traverse(o => { if (o.isBone && /^SM_Hair_/.test(o.name)) own = true; }); autoHair(own ? glbId(f) : gid === glbId(f) && !HAIR[gid] ? f.id : glbId(f), G, f.H); }   // v1.55.1 an outfit without hair joints of its own uses the fighter's hair settings
+      // v1.17 hair that follows turns (Nico's locks, Semuda's hair) on rigs without hair bones
     m.userData.clips = new ClipPlayer(G.g, g, e);                 // the model's own animation clips, if any
     physicsReady.then(() => { if (ctx !== thisCtx) return; m.userData.sec = new SecondaryRig(f.id, G.g, G.B, f.H);   // hair / cloth / accessories (+ age-gated body)
       console.info('[CW3D] physics', m.userData.sec.report(), '| clips:', Object.keys(m.userData.clips.map).join(', ') || 'none (procedural moves)'); });
