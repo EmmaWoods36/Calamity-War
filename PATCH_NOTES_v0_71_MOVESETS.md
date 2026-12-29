@@ -1,3 +1,8 @@
+# Calamity War v1.53.0 — brownies (Amber)
+
+- Akila grips the brownie between thumb and fingertips and the hand comes up from below to his mouth (`holdBrownie`: finger bones plus arm IK). It used to float by his wrist with his palm over his face.
+- His face in the background is no longer bright enough to glow.
+
 # Calamity War v1.52.9 — Akila and stage breaks (Amber)
 
 - After a stage break Akila is in a new spot with a different activity (`moveCameo`, `CAMEO_AFTER`). Before, he and his bench stayed where they were inside the new area. Not in Valore Nightmare Forest.

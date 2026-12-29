@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.53.0",
+   "date": "2026-12-28",
+   "new": [],
+   "better": [
+    "Akila holds his brownies properly now, and his eyes don't glow in the background."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.52.9",
    "date": "2026-12-28",
    "new": [],
