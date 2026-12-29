@@ -9,6 +9,25 @@
  ],
  "releases": [
   {
+   "version": "v1.56.0",
+   "date": "2026-12-29",
+   "new": [
+    "Tenganisha has a new Artificial Overflow transformation, and it makes him stronger.",
+    "Mammon has loose hair that hangs over his fur."
+   ],
+   "better": [
+    "Hair moves more on Vasta, Mammon, Roger, Diego, Dante, Diastre and Baburu.",
+    "Alternate outfits match each fighter's own face, hands and build.",
+    "Awar's outfit has slim shades, Shanti's street clothes fit better, and Diastre's suit has his ponytail.",
+    "Baburu and Rikku have even skin tones, and Nikki's hair is cleaned up."
+   ],
+   "fixed": [
+    "Shinichi and Baburu look at their opponent.",
+    "Miwa's yukata moves with her body.",
+    "Necks and wrists no longer show gaps on the outfits."
+   ]
+  },
+  {
    "version": "v1.55.0",
    "date": "2026-12-29",
    "new": [

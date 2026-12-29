@@ -1,3 +1,11 @@
+# Calamity War v1.56.0 — loose hair, matched outfits, Artificial Overflow (Amber, Aaron)
+
+- **Tenganisha, Artificial Overflow:** own model from Amber's art, still comes apart, strength x1.2 while transformed.
+- **Hair:** Mammon's hair is cut free of his fur (`mammon_locks.py`); Vasta's joints follow the hair; looser settings for Roger, Diego, Dante, Diastre and Baburu; Vasta's cape stays lower.
+- **Outfits:** original heads, hands and builds; necks and wrists bend as one; Awar's shades, Shanti's street clothes, Diastre's ponytail, Nico's build, Malachai's slim band, Miwa's yukata weights.
+- **Faces:** Shinichi and Baburu look at the opponent while they stand, walk and guard (`LOOK_AHEAD`). **Story:** Rose's line is "warlord trusts him".
+- Held back: the new Shinichi and normal Tenganisha models.
+
 # Calamity War v1.55.0 — new Baburu, Vasta, outfits, story faces (Amber, Aaron)
 
 - **Baburu:** new model (`baburu/baburu_new.glb`) with shape keys, plus a Street outfit. Moves unchanged. **Vasta:** playable. **14 alternate outfits** on the select screen.
