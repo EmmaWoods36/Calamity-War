@@ -33,13 +33,34 @@ def run(path, zone, badcol, spike=None, it=25):
 R = 'assets/models3d/'
 JOB = {'shanti': lambda: run(R + 'shanti/shanti_street.glb', lambda x, y, z: (y > -.24) & (y < -.03) & (np.abs(x) > .02) & (z < .05), lambda h, s, v: ((h > 160) | (h < 4)) & (s > 25) & (v > 60) | (h > 140) & (s > 14) & (v > 150)),
        'diastre': lambda: run(R + 'diastre/diastre_suit.glb', lambda x, y, z: (y > -.24) & (y < -.03) & (np.abs(x) > .09) & (z < .06), lambda h, s, v: h < -1, spike=.021, it=16),
+       'rikku': lambda: run(R + 'rikku/rikku_suit.glb', lambda x, y, z: (y > -.106) & (y < -.05) & (np.abs(x) > .098) & (np.abs(x) < .17) & (z < .02), lambda h, s, v: v < 120, it=30) or dome(R + 'rikku/rikku_suit.glb', (-.12, -.04), .085),
        'baburu': lambda: fur(R + 'baburu/baburu_street.glb')}
+def dome(path, ylim, xmin):   # Rikku's shoulder pads had a round hole behind: a gold plate closes it from just under the rim
+    e = Ed(path); H = e.pos('Head'); q = next(q for q in e.parts if e.j['materials'][q['mat']].get('name') == 'CW_Body'); im = e.pic(q['mat']); S = im.shape[0]; fr = np.stack([e.rt, e.up, e.fwd], 1); L = (q['P'] - H) @ fr; px = np.clip((q['U'] * S).astype(int), 0, S - 1); hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)[px[:, 1], px[:, 0]].astype(int); g = (hsv[:, 0] > 10) & (hsv[:, 0] < 34) & (hsv[:, 1] > 90) & (hsv[:, 2] > 90) & (L[:, 1] > ylim[0]) & (L[:, 1] < ylim[1]); bt = cKDTree(q['P']); P, F, N = [], [], []
+    for sg in (1, -1):
+        v = L[g & (L[:, 0] * sg > xmin)]; c = np.array([sg * (xmin - .02), (v[:, 1].min() + v[:, 1].max()) / 2, np.median(v[:, 2])]); d = v - c; r = np.linalg.norm(d, axis=1); th = np.arctan2(d[:, 2], d[:, 0] * sg); ph = np.arcsin(d[:, 1] / r); TH, PH = np.linspace(-2.2, 1.0, 34), np.linspace(-.75, .95, 18); R0 = np.zeros((34, 18)); K = np.zeros((34, 18))
+        for i in range(34):
+            for k in range(18):
+                m = (np.abs(th - TH[i]) < .07) & (np.abs(ph - PH[k]) < .07)
+                if m.sum() > 2: R0[i, k] = np.percentile(r[m], 85); K[i, k] = 1
+        f = lambda M: cv2.GaussianBlur(M, (0, 0), 2.0); den = f(K); Rr = np.where(K > 0, R0, f(R0 * K) / np.maximum(den, 1e-3)); Rr = cv2.GaussianBlur(Rr, (0, 0), 1.2) - .004; b0 = len(P)
+        for i in range(34):
+            for k in range(18): u = np.array([np.cos(PH[k]) * np.cos(TH[i]) * sg, np.sin(PH[k]), np.cos(PH[k]) * np.sin(TH[i])]); P.append(c + u * Rr[i, k]); N.append(u)
+        inside = cv2.erode(cv2.morphologyEx(K.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9))), np.ones((3, 3)))
+        for i in range(33):
+            for k in range(17):
+                if inside[i:i + 2, k:k + 2].min() < 1: continue
+                a, b, c_, d_ = b0 + i * 18 + k, b0 + (i + 1) * 18 + k, b0 + i * 18 + k + 1, b0 + (i + 1) * 18 + k + 1; F += [(a, b, c_), (b, d_, c_)]
+    P = np.array(P) @ fr.T + H; N = np.array(N) @ fr.T; F = np.array(F); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); fl = (fn * N[F[:, 0]]).sum(1) < 0; F[fl] = F[fl][:, ::-1]; j = bt.query(P)[1]; e.j['materials'].append(dict(name='CW_Plate', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[.72, .44, .10, 1], metallicFactor=.3, roughnessFactor=.5)))
+    o = dict(q); o.update(P=P, N=N, U=np.full((len(P), 2), .5), T=F, J=q['J'][j], W=q['W'][j], G=None, C=None, K=[], mat=len(e.j['materials']) - 1); e.parts.append(o); print('plate', len(F)); e.save(path)
 def fur(path):   # the fur collar was torn where hair lay on it: what shows through the gaps gets fur too
     e = Ed(path); H = e.pos('Head'); q = next(q for q in e.parts if e.j['materials'][q['mat']].get('name') == 'CW_Body'); im = e.pic(q['mat']); S = im.shape[0]; fr = np.stack([e.rt, e.up, e.fwd], 1); yy, xx, tr, w = raster(q, S); L = (q['P'] - H) @ fr; pos = (L[q['T'][tr]] * w[..., None]).sum(1); hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)[yy, xx].astype(int)
     c = np.array([0, -.01]); ang = np.arctan2(pos[:, 0], -(pos[:, 2] - c[1])); rad = np.hypot(pos[:, 0], pos[:, 2] - c[1]); wh = (hsv[:, 1] < 40) & (hsv[:, 2] > 150) & (pos[:, 1] > -.16) & (pos[:, 1] < .03) & (rad > .06); bn = np.round(np.degrees(ang) / 6).astype(int); lo = {}; 
     for k in range(-30, 31): m = wh & (np.abs(bn - k) <= 3); lo[k] = (np.percentile(pos[m, 1], 6), np.percentile(pos[m, 1], 97), np.percentile(rad[m], 12)) if m.sum() > 60 else (9, -9, 9)
     for k in sorted(lo): print(k * 6, np.round(lo[k], 3), end=' ')
-    A_, Y_ = np.arange(-130, 131, 4), np.linspace(-.105, -.026, 11); ad = np.degrees(ang); G = np.zeros((len(A_), len(Y_))); K = np.zeros_like(G)
+    red = ((hsv[:, 0] < 8) | (hsv[:, 0] > 172)) & (hsv[:, 1] > 110) & (np.abs(pos[:, 0]) > .06) & (pos[:, 2] < .035) & (pos[:, 1] < -.05) & (pos[:, 1] > -.2); im[yy[red], xx[red]] = (24, 21, 20)   # shirt showing through the jacket
+    e.j['materials'][q['mat']]['pbrMetallicRoughness']['baseColorTexture']['index'] = e.addpic(im, 93)
+    A_, Y_ = np.arange(-130, 131, 4), np.linspace(-.105, -.036, 10); ad = np.degrees(ang); G = np.zeros((len(A_), len(Y_))); K = np.zeros_like(G)
     for i, a in enumerate(A_):
         for k, y in enumerate(Y_):
             m = wh & (np.abs(ad - a) < 4) & (np.abs(pos[:, 1] - y) < .006)
@@ -49,10 +70,10 @@ def fur(path):   # the fur collar was torn where hair lay on it: what shows thro
     for i in range(len(A_) - 1):
         if abs(A_[i] + 2) < 26: continue
         for k in range(len(Y_) - 1):
-            if Y_[k] < min(lo2[i], lo2[i + 1]) + .002 or min(f(K)[i, k], f(K)[i + 1, k + 1]) < .12: continue
+            if Y_[k] < min(lo2[i], lo2[i + 1]) - .006 or min(f(K)[i, k], f(K)[i + 1, k + 1]) < .12: continue
             v = [P3(i, k), P3(i + 1, k), P3(i + 1, k + 1), P3(i, k + 1)]; z = t.query(np.mean(v, 0), k=400)[1]; z = z[np.argsort(-im[wy[z], wx[z]].astype(int).sum(1))[rng.integers(0, 5)]]; n = len(V); V += v; cx, cy = wx[z], wy[z]; U += [((cx + dx) / S, (cy + dy) / S) for dx, dy in ((-2, 2), (2, 2), (2, -2), (-2, -2))]; T += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
     V = np.array(V) @ fr.T + H; T = np.array(T); nn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); out = (V[T].mean(1) - H) * 1.; out -= np.outer(out @ e.up, e.up); T[(nn * out).sum(1) < 0] = T[(nn * out).sum(1) < 0][:, ::-1]; Nn = (V - H); Nn -= np.outer(Nn @ e.up, e.up) * .6; Nn /= np.linalg.norm(Nn, axis=1, keepdims=True); j = bodyt.query(V)[1]
-    o = dict(q); o.update(P=V, N=Nn, U=np.array(U), T=T, J=q['J'][j], W=q['W'][j], G=None, C=None, K=[]); e.parts.append(o); print('fur band', len(T))
+    o = dict(q); o.update(P=V, N=Nn, U=np.array(U), T=T, J=q['J'][j], W=q['W'][j], G=None, C=None, K=[], mat=len(e.j['materials'])); e.j['materials'].append(dict(name='CW_Fur', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[1, 1, .99, 1], metallicFactor=0, roughnessFactor=.95))); e.parts.append(o); print('fur band', len(T))
     # the pack's charcoal strips stop under the fur
     for r_ in e.parts:
         if (e.j['materials'][r_['mat']].get('name') or '').startswith('Streetwear_Back'): yv = (r_['P'] - H) @ e.up; r_['T'] = r_['T'][yv[r_['T']].max(1) < -.085]
