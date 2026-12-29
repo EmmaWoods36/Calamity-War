@@ -187,11 +187,11 @@
    "chest_physics": false,
    "age_status": "minor - never",
    "hair": {
-    "stiffness": 0.3,
-    "damping": 0.86,
-    "gravity": 0.12,
-    "maxAngle": 24,
-    "inertia": 1.2
+    "stiffness": 0.16,
+    "damping": 0.9,
+    "gravity": 0.1,
+    "maxAngle": 42,
+    "inertia": 2.0
    },
    "cloth": {
     "stiffness": 0.32,
@@ -253,11 +253,11 @@
    "chest_physics": false,
    "age_status": "minor - never",
    "hair": {
-    "stiffness": 0.5,
-    "damping": 0.84,
+    "stiffness": 0.42,
+    "damping": 0.86,
     "gravity": 0.4,
-    "maxAngle": 17,
-    "inertia": 1.0
+    "maxAngle": 21,
+    "inertia": 1.15
    },
    "cloth": {
     "stiffness": 0.26,
@@ -622,11 +622,11 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.3,
-    "damping": 0.86,
-    "gravity": 0.12,
-    "maxAngle": 24,
-    "inertia": 1.2
+    "stiffness": 0.16,
+    "damping": 0.9,
+    "gravity": 0.1,
+    "maxAngle": 42,
+    "inertia": 2.0
    },
    "cloth": {
     "stiffness": 0.32,
@@ -955,11 +955,11 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.5,
-    "damping": 0.83,
+    "stiffness": 0.36,
+    "damping": 0.86,
     "gravity": 0.4,
-    "maxAngle": 22,
-    "inertia": 0.9
+    "maxAngle": 30,
+    "inertia": 1.2
    },
    "cloth": {
     "stiffness": 0.32,
