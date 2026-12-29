@@ -1751,18 +1751,18 @@ const READ = { uaL: [-.95, 0, .16], faL: [-1.35, .3, 0], uaR: [-.95, 0, -.16], f
 const HANG = { thR: [.35, 0, -.62], shR: [1.25, 0, 0], ftR: [.55, 0, 0], thL: [-.12, 0, .04], shL: [.25, 0, 0], uaR: [1.0, 0, -.62], faR: [-.12, 0, 0] };   // asleep on a limb: one arm and one leg over the side
 const LOITER = { sleep: LIE(), chill: LIE({ neck: [.24, -.25, 0], head: [.26, -.75, .05], thR: [-.12, -.1, -.1], shR: [.2, 0, 0] }) };
 const BENCH = .44, LIMB = 2.32;
-// on: 'bench', 'tree' (its own old tree with one low limb), 'wall' (a stone block, top at y, standing on base), 'ground'
+// on: 'bench', 'tree' (its own old tree with one low limb), 'ground'
 const CAMEO_SPOTS = {
   moonlitRuins: [{ on: 'bench', x: -.4, z: -8.8 }, { on: 'tree', x: -.3, z: -10.6 }, { on: 'ground', x: 1.6, z: -9.1 }],
-  southernRidge: [{ on: 'tree', x: .2, z: -10.6 }, { on: 'wall', x: -1.6, z: -10, y: 1.05 }, { on: 'ground', x: 1.4, z: -9.1 }],
-  stoneCorridor: [{ on: 'wall', x: -1.8, z: -9.8, y: 1.15 }, { on: 'bench', x: 1.6, z: -9.6 }, { on: 'ground', x: 0, z: -9.1 }],
-  terraPlaza: [{ on: 'bench', x: 1.5, z: -9.8 }, { on: 'wall', x: -1.7, z: -10, y: 1.05 }],
-  badgeTrials: [{ on: 'wall', x: -1.6, z: -13, y: .75, base: -1.7 }, { on: 'wall', x: 2.2, z: -13, y: .75, base: -1.7 }],
-  finalArena: [{ on: 'wall', x: -1.6, z: -12.2, y: .95, base: -1.3 }, { on: 'wall', x: 1.8, z: -12.2, y: .95, base: -1.3 }]
+  southernRidge: [{ on: 'tree', x: .2, z: -10.6 }, { on: 'bench', x: -1.6, z: -10 }, { on: 'ground', x: 1.4, z: -9.1 }],
+  stoneCorridor: [{ on: 'bench', x: -1.8, z: -9.8 }, { on: 'bench', x: 1.6, z: -9.6 }, { on: 'ground', x: 0, z: -9.1 }],
+  terraPlaza: [{ on: 'bench', x: 1.5, z: -9.8 }, { on: 'bench', x: -1.7, z: -10 }],
+  badgeTrials: [{ on: 'bench', x: -2.6, z: -9.7 }, { on: 'bench', x: 2.6, z: -9.7 }],
+  finalArena: [{ on: 'bench', x: -2.4, z: -9.7 }, { on: 'bench', x: 2.4, z: -9.7 }]
 };
 // where a stage break can carry a Badge Trials fight (never Valore Nightmare Forest)
 const CAMEO_AFTER = {
-  stoneRuins: [{ on: 'bench', x: -1.4, z: -9.8 }, { on: 'wall', x: 1.6, z: -10, y: 1.05 }, { on: 'ground', x: .4, z: -9.1 }],
+  stoneRuins: [{ on: 'bench', x: -1.4, z: -9.8 }, { on: 'bench', x: 1.6, z: -10 }, { on: 'ground', x: .4, z: -9.1 }],
   hall: [{ on: 'bench', x: 1.5, z: -9.8 }, { on: 'ground', x: -1.2, z: -9.1 }],
   academy: [{ on: 'bench', x: -1.5, z: -9.8 }, { on: 'ground', x: 1.4, z: -9.1 }]
 };
@@ -1794,7 +1794,7 @@ function moveCameo(c) {
   addCameo(c, c.cfg.cameo.on ? { id: c.cfg.cameo.id } : c.cfg.cameo, Q ? Q.doing : c.cameoDid);
 }
 function addCameo(c, C0, not) {
-  const place = c.stageId || (c.cfg.stage && c.cfg.stage.id), C = pickCameo(C0, place, !!CAMEO_SPOTS[c.cfg.stage && c.cfg.stage.id], not); if (!C) return; c.cameoDid = C.doing; const turn = c.cameoN || 0; const day = /terraPlaza|badgeTrials|finalArena|academy/.test(place), dark = /stoneCorridor|hall/.test(place); const id = C.id, e = glbEntry(id); if (!e) return; const doing = C.doing || 'sleep', lie = doing === 'sleep', top = C.on === 'tree' ? LIMB : C.on === 'wall' ? C.y : C.on === 'ground' ? 0 : BENCH;
+  const place = c.stageId || (c.cfg.stage && c.cfg.stage.id), C = pickCameo(C0, place, !!CAMEO_SPOTS[c.cfg.stage && c.cfg.stage.id], not); if (!C) return; c.cameoDid = C.doing; const turn = c.cameoN || 0; const day = /terraPlaza|badgeTrials|finalArena|academy/.test(place), dark = /stoneCorridor|hall/.test(place); const id = C.id, e = glbEntry(id); if (!e) return; const doing = C.doing || 'sleep', lie = doing === 'sleep', top = C.on === 'tree' ? LIMB : C.on === 'ground' ? 0 : BENCH;
   loadGLB(id, e, 3).then(g => {
     if (ctx !== c || !g || turn !== (c.cameoN || 0)) return; const m = buildFighterModel(id); attachGLB(m, g, e, (lookFor(id).h || 135) / 100); hideRigBody(m); for (const w of m.userData.rig.weapons || []) w.visible = false;
     m.position.set(C.x, 0, C.z); m.rotation.y = C.yaw ?? Math.atan2(-C.x, -C.z); m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
@@ -1804,14 +1804,14 @@ function addCameo(c, C0, not) {
     const stoneT = new THREE.CanvasTexture(cv); stoneT.colorSpace = THREE.SRGBColorSpace; stoneT.wrapS = stoneT.wrapT = THREE.RepeatWrapping; const stone = new THREE.MeshStandardMaterial({ map: stoneT, color: day ? '#e6dfd0' : '#8f8779', bumpMap: stoneT, bumpScale: 1.5, roughness: .95, emissiveMap: stoneT, emissive: '#ffffff', emissiveIntensity: dark ? .12 : .04 }), block = (w, h, d, x, y, z, r) => { const g = new THREE.BoxGeometry(w, h, d, 6, 1, 3), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const q = Math.sin(P.getX(i) * 31 + P.getZ(i) * 47 + P.getY(i) * 19 + x * 7) * .008; P.setXYZ(i, P.getX(i) + q, P.getY(i) + (P.getY(i) > 0 && h < .2 ? 0 : q), P.getZ(i) - q); } { const N = g.attributes.normal, U = g.attributes.uv; for (let i = 0; i < U.count; i++) { const ax = Math.abs(N.getX(i)) > .5, ay = Math.abs(N.getY(i)) > .5; U.setXY(i, .5 + (ax ? P.getZ(i) : P.getX(i)) * 1.1 + x, .5 + (ay ? P.getZ(i) : P.getY(i)) * 1.1); } } g.computeVertexNormals(); const m = new THREE.Mesh(g, stone); m.position.set(x, y, z); m.rotation.y = r || 0; m.castShadow = m.receiveShadow = true; return m; };
     let bench = new THREE.Group(); bench.position.set(C.x, 0, C.z);
     if (C.on === 'tree') bench = napTree(c, C);
-    else if (C.on === 'wall') { const b = C.base || 0, h = C.y - b; bench.add(block(2.1, .14, .74, 0, C.y - .07, 0), block(1.96, h - .14, .62, 0, b + (h - .14) / 2, 0)); }
-    else if (C.on === 'bench') bench.add(block(1.82, .13, .56, 0, BENCH - .065, 0), block(.26, BENCH - .13, .46, -.6, (BENCH - .13) / 2, 0, .04), block(.26, BENCH - .13, .46, .6, (BENCH - .13) / 2, 0, -.05), block(.36, .06, .54, -.6, .03, 0, .04), block(.36, .06, .54, .6, .03, 0, -.05));
+    // v1.53.2 (Amber: "it doesn't look like a bench... the top slab should be on top of legs, like a normal bench"): built like the wooden one, in stone
+    else if (C.on === 'bench') { bench.add(block(1.8, .085, .5, 0, BENCH - .0425, 0)); for (const q of [-1, 1]) { bench.add(block(.1, BENCH - .085, .1, q * .74, (BENCH - .085) / 2, .17), block(.1, BENCH - .085, .1, q * .74, (BENCH - .085) / 2, -.17), block(.07, .06, .3, q * .74, .15, 0)); } bench.add(block(1.42, .055, .055, 0, .15, 0)); }
     // his manga, and the brownies he is never without (Mission 22)
     const manga = new THREE.Group(); for (const s of [-1, 1]) { const cov = box(.115, .165, .006, '#c22a34'), pg = box(.108, .158, .01, '#efe8d8'); pg.position.z = .007; const half = new THREE.Group(); cov.position.x = pg.position.x = s * .058; half.add(cov, pg); half.rotation.y = -s * .42; manga.add(half); } manga.visible = false;
     const bite = box(.066, .066, .03, '#5a2f1a'); bite.geometry.translate(0, .02, 0); bite.visible = false; const left = []; const side = new THREE.Group();
     if (doing === 'read') { for (let i = 0; i < 5; i++) { const b = box(.13, .022, .18, ['#c22a34', '#2a5ac2', '#e0a92e', '#2f8f5a', '#7a3ab8'][i]); b.position.set((i % 2) * .012, .012 + i * .023, 0); b.rotation.y = (i * 1.7) % .5 - .25; side.add(b); } }
     if (doing === 'snack') { const t = box(.3, .012, .22, '#f0e6d2'); t.position.y = .008; side.add(t); for (const [w, d, x, z] of [[.3, .01, 0, .11], [.3, .01, 0, -.11], [.01, .22, .15, 0], [.01, .22, -.15, 0]]) { const q = box(w, .05, d, '#e8d8bc'); q.position.set(x, .03, z); side.add(q); } const lid = box(.3, .2, .01, '#d9596a'); lid.position.set(0, .13, -.15); lid.rotation.x = -.35; side.add(lid); for (let i = 0; i < 5; i++) { const q = box(.075, .036, .075, i % 2 ? '#4b2716' : '#5a3019'); q.position.set((i % 3 - 1) * .088, .034, (i / 3 | 0) * .09 - .045); side.add(q); left.push(q); } }
-    side.position.set(C.x + (C.on === 'tree' ? .34 : .44), top + (C.on === 'tree' ? .0 : 0), C.z + (C.on === 'ground' ? .1 : .06));
+    side.position.set(C.x - (C.on === 'tree' ? .36 : .46), top + (C.on === 'tree' ? .0 : 0), C.z + (C.on === 'ground' ? .1 : .06));
     const bub = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshPhysicalMaterial({ color: '#cfeeff', roughness: .12, transparent: true, opacity: .62, emissive: '#7cc4f0', emissiveIntensity: .55, depthWrite: false })); bub.visible = false; bub.renderOrder = 6;
     c.scene.add(m, bench, bub, manga, bite, side); c.cameo = { m, bench, bub, manga, bite, left, side, on: C.on || 'bench', doing, scene: c.scene, t: C.at ?? Math.random() * 25, face: [], H: (lookFor(id).h || 135) / 100, pose: null };
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary.eyeBlink !== undefined) c.cameo.face.push(o);
@@ -1820,22 +1820,22 @@ function addCameo(c, C0, not) {
           k.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + hold('diffuseColor')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + hold('totalEmissiveRadiance')); }; k.customProgramCacheKey = () => 'cameoFace'; return k; } if (k.map && k.emissive && k.name !== 'CW_Face') { k.emissiveMap = k.map; k.emissive.set('#ffffff'); k.emissiveIntensity = dark ? .5 : .22; } return k; }; o.material = Array.isArray(o.material) ? o.material.map(lit) : lit(o.material); } });   // readable by moonlight from the middle of the arena
     // where the tip of his nose is, kept on his head bone, so the bubble stays on it when he nods
     { const F = c.cameo.face[0], hb = m.userData.glb.B.head; m.updateMatrixWorld(true); if (F && hb) { if (F.skeleton) F.skeleton.update(); const fw = new THREE.Vector3(Math.sin(m.rotation.y), 0, Math.cos(m.rotation.y)), v = new THREE.Vector3(), best = new THREE.Vector3(); let d = -1e9; const N = F.geometry.attributes.position.count; for (let i = 0; i < N; i += 2) { F.getVertexPosition(i, v); v.applyMatrix4(F.matrixWorld); const k = v.dot(fw); if (k > d) { d = k; best.copy(v); } } c.cameo.nose = hb.worldToLocal(best.clone()); c.cameo.fwd = hb.worldToLocal(best.clone().addScaledVector(fw, .1)); }
-      if (lie) { m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))); m.position.set(C.x + c.cameo.H * .5, top + .035, C.z + (C.on === 'wall' ? .2 : .03)); }   // on his back, head on the left
-      else m.position.set(C.x, top, C.z + (C.on === 'ground' ? 0 : C.on === 'wall' ? .16 : .06)); }
+      if (lie) { m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))); m.position.set(C.x + c.cameo.H * .5, top + .035, C.z + .03); }   // on his back, head on the left
+      else m.position.set(C.x, top, C.z + (C.on === 'ground' ? 0 : .06)); }
   }).catch(err => console.warn('[cameo]', err));
 }
 // v1.53 (Amber: "he's holding those brownies crazy af"): the brownie sits between his thumb and fingertips, and it is the brownie that goes to his mouth
-function holdBrownie(Q, B, head, ry, up) {
+function holdBrownie(Q, B, head, ry, up, reach = 0) {
   const H = B.handR; if (!H || !Q.nose) return; const W = o => o.getWorldPosition(new THREE.Vector3()), f = Q.fing || (Q.fing = (() => { const o = {}; H.traverse(x => { const m = /(Thumb|Index|Middle|Ring|Pinky)([1-4])$/.exec(x.name || ''); if (m) o[m[1] + m[2]] = x; }); return o; })()); if (!f.Index1 || !f.Pinky1 || !f.Thumb3) return;
   const turnW = (o, q) => { const pq = o.parent.getWorldQuaternion(new THREE.Quaternion()), wq = o.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.copy(pq.invert().multiply(q).multiply(wq)); o.updateMatrixWorld(true); };
   const frame = (F, N) => { const y = F.clone().normalize(), z = N.clone().addScaledVector(y, -N.dot(y)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(y, z), y, z)); };
   const local = (x, y, z) => new THREE.Vector3(x, y, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry), w = W(H), F0 = W(f.Middle1).sub(w).normalize(), A0 = W(f.Pinky1).sub(W(f.Index1)); let N0 = new THREE.Vector3().crossVectors(F0, A0).normalize(); if (N0.dot(W(f.Thumb3).sub(w)) < 0) N0.negate();
-  const want = frame(local(.42, .85, -.32).lerp(local(.5, .62, .42), 1 - up), local(.5, -.1, -.85).lerp(local(.75, .1, -.6), 1 - up)), aim = () => { const F = W(f.Middle1).sub(W(H)).normalize(), A = W(f.Pinky1).sub(W(f.Index1)); const N = new THREE.Vector3().crossVectors(F, A).normalize(); if (N.dot(W(f.Thumb1).sub(W(H))) < 0) N.negate(); turnW(H, want.clone().multiply(frame(F, N).invert())); };
+  const want = frame(local(.42, .85, -.32).lerp(local(.5, .62, .42), 1 - up).lerp(local(-.35, -.8, .45), reach), local(.5, -.1, -.85).lerp(local(.75, .1, -.6), 1 - up).lerp(local(.75, -.3, .1), reach)), aim = () => { const F = W(f.Middle1).sub(W(H)).normalize(), A = W(f.Pinky1).sub(W(f.Index1)); const N = new THREE.Vector3().crossVectors(F, A).normalize(); if (N.dot(W(f.Thumb1).sub(W(H))) < 0) N.negate(); turnW(H, want.clone().multiply(frame(F, N).invert())); };
   aim();
   { const F = W(f.Middle1).sub(W(H)).normalize(), N = new THREE.Vector3(0, 0, 1).applyQuaternion(want), ax = new THREE.Vector3().crossVectors(F, N).normalize(), C = { Index: [.5, .55, .3], Middle: [.55, .6, .3], Ring: [.9, .9, .5], Pinky: [1.05, 1, .5] };
     for (const k in C) C[k].forEach((a, i) => { const o = f[k + (i + 1)]; if (o) turnW(o, new THREE.Quaternion().setFromAxisAngle(ax, a)); }); }
   const tip = () => { const a = W(f.Index4 || f.Index3).add(W(f.Middle4 || f.Middle3)).multiplyScalar(.5), b = W(f.Thumb4 || f.Thumb3); return a.lerp(b, .5); };
-  const off = tip().sub(W(H)), mouth = head.localToWorld(Q.nose.clone()).add(local(-.01, -.062, .03)), rest = mouth.clone().add(local(-.07, -.17, .13)), goal = rest.lerp(mouth, up * up * (3 - 2 * up)).sub(off), hq = H.getWorldQuaternion(new THREE.Quaternion());
+  const off = tip().sub(W(H)), mouth = head.localToWorld(Q.nose.clone()).add(local(-.01, -.062, .03)), rest = mouth.clone().add(local(-.07, -.17, .13)), goal = rest.lerp(mouth, up * up * (3 - 2 * up)).lerp(Q.side.localToWorld(new THREE.Vector3(.02, .1, .03)), reach).sub(off), hq = H.getWorldQuaternion(new THREE.Quaternion());
   legIK(B.uaR, B.faR, H, goal, local(-.7, -1, .1)); B.uaR.updateMatrixWorld(true); turnW(H, hq.multiply(H.getWorldQuaternion(new THREE.Quaternion()).invert()));
   Q.bite.position.copy(tip()).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(H.getWorldQuaternion(new THREE.Quaternion()).multiply(hq.clone().invert()).multiply(want)), .016); Q.bite.quaternion.copy(want);
 }
@@ -1847,16 +1847,21 @@ function updateCameo(dt) {
   if (sleep) { p.neck[0] -= br * .03; p.uaL[0] -= br * .08; if (mode === 'chill') p.ftR[0] += Math.sin(t * 5) * .22; else { p.head[2] += Math.sin(t * .55) * .04; if (Q.on === 'tree') { p.shR[0] += Math.sin(t * .9) * .12; p.faR[0] += Math.sin(t * .8 + 1) * .06; } } }
   else if (Q.on !== 'ground') { p.shL[0] += Math.sin(t * 2.2) * .26; p.shR[0] += Math.sin(t * 2.2 + 2.4) * .26; }   // legs swinging
   if (mode === 'read') { const turn = Math.max(0, 1 - Math.abs(t % 4.6 - 4) * 3); p.uaR[2] += turn * .3; p.faR[1] += turn * .5; p.head[1] += Math.sin(t * .9) * .1; }
-  if (mode === 'snack') { const up = Math.max(0, Math.min(1, Math.sin(t * 1.5) * 2.2 + .3)); chew = up; p.uaR[0] += (1 - up) * .6; p.uaR[1] *= up; p.uaR[2] = p.uaR[2] * up - .12 * (1 - up); p.faR[0] += (1 - up) * .3; p.head[0] += Math.sin(t * 9) * .025 * (1 - up); }
+  if (mode === 'snack') { Q.snT = (Q.snT ?? t % 9) + dt; const meal = Math.PI * 2 / 1.5 * 4 + 2.1, m = Q.snT % meal, r = m < 2.1 ? Math.sin(Math.PI * m / 2.1) : 0, w = m < 2.1 ? 0 : ((m - 2.1) % (Math.PI * 2 / 1.5)) / (Math.PI * 2 / 1.5); chew = m > 2.1 && w > .3 && w < .5 ? 1 : 0; Q.eat = m > 2.1 && w > .52 ? 1 : 0;
+    p.spine[1] -= r * .16; p.chest[1] -= r * .16; p.spine[0] += r * .12; p.head[1] -= r * .4; p.head[0] += r * .15 + Math.sin(t * 9) * .025 * Q.eat; p.uaR[0] += .5; p.uaR[1] *= .3; p.uaR[2] = -.1; }
   if (!ctx.net && Math.hypot(Q.bench.position.x, Q.bench.position.z) < 9.4) for (let n = 0; n < 2; n++) { const w = ctx.sim.f(n), bx = Q.bench.position.x, dx = w.x - Math.max(bx - .8, Math.min(bx + .8, w.x)), dz = w.z - Q.bench.position.z, d = Math.hypot(dx, dz), R = .75; if (d < R && d > .001 && w.y < 1.1) { w.x += dx / d * (R - d); w.z += dz / d * (R - d); } }   // people fight around him
   applyPose(rig, p, Q.pose ? Math.min(1, dt * (sleep ? 3 : 5)) : 1); Q.pose = mode; updateGLB(Q.m, {}); Q.m.updateMatrixWorld(true);
-  for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * (first ? 1 : Math.min(1, dt * 9)); }; to('eyeBlink', sleep ? 1.12 : t % 3.7 < .14 ? 1 : mode === 'read' ? .35 : .15); to('smile', mode === 'snack' ? .8 : mode === 'read' ? .4 : 0); to('jawOpen', mode === 'sleep' ? Math.max(0, .05 + br * .04) : mode === 'snack' ? .1 + Math.abs(Math.sin(t * 9)) * .25 * (1 - chew) + chew * .3 : 0); }
+  for (const o of Q.face) { const D = o.morphTargetDictionary, I = o.morphTargetInfluences, to = (k, v) => { if (D[k] !== undefined) I[D[k]] += (v - I[D[k]]) * (first ? 1 : Math.min(1, dt * 9)); }; to('eyeBlink', sleep ? 1.12 : t % 3.7 < .14 ? 1 : mode === 'read' ? .35 : .15); to('smile', mode === 'snack' ? .8 : mode === 'read' ? .4 : 0); to('jawOpen', mode === 'sleep' ? Math.max(0, .05 + br * .04) : mode === 'snack' ? .04 + Math.abs(Math.sin(t * 9)) * .25 * (Q.eat || 0) + chew * .34 : 0); }
   const hl = B.handL || rig.handL, hr = B.handR || rig.handR, head = B.head || rig.head, ry = Q.m.rotation.y; _q2.set(Math.sin(ry), 0, Math.cos(ry));
   Q.manga.visible = mode === 'read'; if (Q.manga.visible) { hl.getWorldPosition(Q.manga.position); Q.manga.position.add(hr.getWorldPosition(_q1)).multiplyScalar(.5).addScaledVector(_q2, .05); Q.manga.position.y += .06; Q.manga.rotation.order = 'YXZ'; Q.manga.rotation.set(.55, ry + Math.PI, 0); }
   // (Amber: "the brownie should slowly disappear as he eats it") four bites to a brownie, taken when it is at his mouth; then the next one comes out of the box
-  Q.bite.visible = false; if (mode === 'snack') { const per = Math.PI * 2 / 1.5, n = Math.floor((t * 1.5 - Math.PI * .62) / (Math.PI * 2)) + 1, k = ((n % 4) + 4) % 4, box = Math.floor(n / 4), have = [1, .74, .5, .27][k], since = t - (n * per - per + Math.PI * .62 / 1.5), was = k ? [1, .74, .5][k - 1] : (n ? .27 : 1), size = since < .5 ? (k || !n ? was + (have - was) * Math.min(1, since / .35) : was * Math.max(0, 1 - since / .35)) : k === 0 && n ? (since < 1.7 ? 0 : 1) : have;
-    if (Q.left) Q.left.forEach((b, i) => { b.visible = i >= (box + (k === 0 && n && since < 1.7 ? 0 : 1)) % 6; });
-    holdBrownie(Q, B, head, ry, Math.max(0, Math.min(1, Math.sin(t * 1.5) * 2.2 + .3))); Q.bite.visible = size > .02; Q.bite.scale.set(1, Math.max(.02, size), 1); }
+  // when it is gone he reaches over for another, and keeps going all round (Amber: "Akila should grab another snack after he finishes")
+  Q.bite.visible = false; if (mode === 'snack') {
+    const per = Math.PI * 2 / 1.5, REACH = 2.1, meal = per * 4 + REACH; let m = Q.snT % meal, box = Math.floor(Q.snT / meal), got = 1, reach = 0, up = 0, size = 1;   // one snack: reach for it, then four bites
+    if (m < REACH) { const u = m / REACH; reach = u < .5 ? THREE.MathUtils.smoothstep(u, 0, .42) : 1 - THREE.MathUtils.smoothstep(u, .58, 1); got = u > .5 ? 1 : 0; size = got; }
+    else { const q = m - REACH, n = Math.floor(q / per), w = (q % per) / per, L = [1, .74, .5, .27, 0]; up = THREE.MathUtils.smoothstep(w, .12, .3) * (1 - THREE.MathUtils.smoothstep(w, .52, .72)); size = L[n] + (L[n + 1] - L[n]) * THREE.MathUtils.smoothstep(w, .4, .5); }
+    if (Q.left) Q.left.forEach((b, i) => { b.visible = i >= box % 5 + got; });
+    holdBrownie(Q, B, head, ry, up, reach); Q.bite.visible = size > .02; Q.bite.scale.set(1, Math.max(.02, size), 1); }
   Q.bub.visible = mode === 'sleep' && T > 1.5;
   if (Q.bub.visible && Q.nose) { const pop = T > 31.4 ? Math.max(0, 1 - (T - 31.4) * 9) : 1, r = (.07 + .14 * (br * .5 + .5) ** 1.2) * pop; Q.bub.position.copy(head.localToWorld(_q1.copy(Q.nose))); _q2.copy(Q.fwd); head.localToWorld(_q2).sub(Q.bub.position).normalize(); Q.bub.position.addScaledVector(_q2, r * .96); Q.bub.scale.set(r * (1 - br * .04), r * (1 + br * .04), r); }   // in, out, and it pops when he stirs
 }

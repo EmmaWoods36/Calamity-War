@@ -18,7 +18,7 @@ const MANE  = { chains: 9, arc: 220, segs: 2, len: .14, drop: .06, scalp: .34, f
 // stand up, so with radial:true each chain stands OUT from the scalp along its own direction (two rings: low round the
 // back and sides, high over the crown) and springs back to it. One short joint per spike clump, so only the tips sway.
 const AFRO  = { chains: 12, arc: 320, segs: 1, len: .06, drop: 0, scalp: .34, full: .88, front: .32, radial: true, rings: [8, 40, 68] };   // a full afro: the outer part of the whole shape gives a little
-const SPIKY = { chains: 12, arc: 300, segs: 1, len: .045, drop: 0, scalp: .42, full: .88, front: .30, radial: true, rings: [12, 52] };
+const SPIKY = { chains: 12, arc: 300, segs: 1, len: .045, drop: 0, scalp: .42, full: .88, front: .30, radial: true, rings: [12, 52], soft: .05, sway: .32 };   // v1.53.2 (Amber: "Daisuke's head and face look crazy af"): a spike was split between two joints that each took nearly all of it, and the crown folded into a lump. Shared softly now, and only a third of it sways
 export const HAIR = {
   nico:   { chains: 7, arc: 150, segs: 3, len: .17, drop: .06, scalp: .35, full: .8, front: .25 },   // shoulder-length locs
   semuda: { chains: 7, arc: 170, segs: 3, len: .30, drop: .14, scalp: .30, full: .75, front: .2 },   // long hair down the back
@@ -128,7 +128,7 @@ export function autoHair(id, G, H) {
     v.fromBufferAttribute(pos, i).applyMatrix4(bind);
     const rel = toCanon(v.clone().sub(c)); if (P.radial ? (rel.z > P.front * r1 && rel.y < r1 * .55) : (rel.z > P.front * r1 && rel.y > -P.drop * H * .5)) continue;   // the face and fringe stay on the head
     let best = null, bd = 1e9; for (const s of segPts) { const d = s.p.distanceToSquared(v); if (d < bd) { bd = d; best = s; } }
-    const t = THREE.MathUtils.smoothstep(r, r0, r1) * (P.radial ? .85 : best.seg === 0 ? .6 : 1);
+    const t = THREE.MathUtils.smoothstep(r, r0, r1) * (P.radial ? P.sway ?? .85 : best.seg === 0 ? .6 : 1);
     if (P.soft) {   // soft: share the vertex between the three nearest joints, so a long lock curves instead of kinking
       const near = segPts.map(s => [s, Math.exp(-(s.p.distanceToSquared(v) - bd) / (2 * (P.soft * H) ** 2))]).sort((x, y) => y[1] - x[1]).slice(0, 3), sm = near.reduce((q, x) => q + x[1], 0);
       let other = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) !== hi) other += sw.getComponent(i, k);
