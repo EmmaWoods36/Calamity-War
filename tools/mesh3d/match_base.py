@@ -207,7 +207,7 @@ def hands(t, d, name, look, own=None):
     mt = dict(name='CW_Hands', pbrMetallicRoughness=dict(baseColorTexture=dict(index=t.addpic(np.clip(tex, 0, 255).astype(np.uint8), 94)), metallicFactor=met, roughnessFactor=rou)); t.j['materials'].append(mt); P, N, U, JJ, WW = map(np.vstack, (P, N, U, JJ, WW)); t.parts.append(dict(P=P, N=unit(N), U=U.astype(f32), G=None, C=None, J=JJ, W=WW, T=np.arange(len(P)).reshape(-1, 3), mat=len(t.j['materials']) - 1, node=None, name='CW_Hands', K=[], names=None)); print('hands', nT, 'triangles, cell', c)
 SIZE = {}; CUFF = {}; LOW = {'nico/nico_locs': .017, 'rai/rai_locs': .008, 'miwa/miwa_sports': .008, 'baburu/baburu_sports': .006}; GLOVED = {'michelle/michelle_locs'}
 def run(n):
-    who, base, don, look = J[n]; dst = [d for d in __import__('glob').glob(A + '*/' + n + '.glb')][0]; print('==', n); t = Ed((S2 if base else SRC) + n + '.glb'); d = Ed(A + don + '.glb') if not don.startswith('mani') else Ed(SRC + 'mani_locs.glb'); d.src = don
+    who, base, don, look = J[n]; dst = [d for d in __import__('glob').glob(A + '*/' + n + '.glb')][0]; print('==', n); t = Ed((S2 if base else SRC if n.startswith('mani') else S2 + 'm_') + n + '.glb'); d = Ed(A + don + '.glb') if not don.startswith('mani') else Ed(SRC + 'mani_locs.glb'); d.src = don
     b = None
     if base:
         b = Ed((SRC + 'mani_locs.glb') if base == 'mani/mani_locs' else A + base + '.glb'); build(t, b); head(t, b, n)

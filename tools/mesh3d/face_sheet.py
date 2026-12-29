@@ -30,6 +30,8 @@ def baburu(im):
     # green eyes are not hair
     for s in (-1, 1): cv2.ellipse(real_hair, (cx + s * E + (30 if s < 0 else 0), ey), (150 if s < 0 else 230, 130), 0, 0, 360, 0, -1)
     m = cv2.GaussianBlur((ell & (1 - real_hair)).astype(np.float32), (0, 0), 6)[..., None]; im = full * (1 - m) + flat * m; tone = np.median(flat[1150:1250, 1050:1250].reshape(-1, 3), 0)[::-1]
+    # forehead and temples: her own skin with nothing of the hair's shadow left in it (Amber circled it, Dec 29 2026)
+    yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32); fo = np.clip((720 - yy_) / 160, 0, 1) * (((xx_ - cx) / 720) ** 2 + ((yy_ - 900) / 900) ** 2 < 1); fo = cv2.GaussianBlur(fo.astype(np.float32), (0, 0), 14)[..., None]; sh_ = 1.03 - .10 * np.clip(np.abs(xx_ - cx) / 560, 0, 1) ** 2 - .06 * np.clip((330 - yy_) / 330, 0, 1); im = im * (1 - fo) + np.array(tone[::-1], np.float32) * sh_[..., None] * fo
     dk = lambda k: tuple(tone * k); nose = full - cv2.GaussianBlur(full, (0, 0), 60); nm = np.zeros((H, W), np.float32); cv2.ellipse(nm, (905, 1150), (150, 230), 0, 0, 360, 1, -1); im += np.clip(cv2.GaussianBlur(nose, (0, 0), 6), -40, 40) * cv2.GaussianBlur(nm, (0, 0), 30)[..., None] * .8
     for s in (-1, 1): stroke(im, [(905 + s * 58, 1318), (905 + s * 36, 1330), (905 + s * 14, 1322)], (3, 13, 3), dk(.42), .85, 2); stroke(im, [(905 + s * 96, 1255), (905 + s * 108, 1290), (905 + s * 88, 1318)], (2, 7, 2), dk(.6), .6, 2.5)
     for s in (-1, 1):
