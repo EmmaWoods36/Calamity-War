@@ -1,3 +1,9 @@
+# Calamity War v1.54.4 — the Aries brothers (Aaron)
+
+- **Awar, Vengeance Cannon** (up + super): 100 Kani (was 75), about 480 damage (was 260), its own red look (`look: 'vengeance'`).
+- **Nox:** Dante's gravity and Awar's kicks and counter; Black Flame, Eclipse Orb. **Seccla:** rapid gold sigils and Dante's heavy blows; Sigil Rain, Golden Sigil. Neither has a weapon.
+- **Dante:** the one-bar slash is "Diagon Death".
+
 # Calamity War v1.54.3 — Dante's gravity (Aaron)
 
 - **The Weight of a Kingdom** (up + super, 100 Kani): gravity for 5 s. Pinned for the first second, then very slow: no jump, dash, sidestep or teleport, slower attacks. Can't be blocked; Malachai can turn it back on Dante. The one-bar slash (back + super) is called "Ultimatum" until Aaron names it.

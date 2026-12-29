@@ -9,6 +9,18 @@
  ],
  "releases": [
   {
+   "version": "v1.54.4",
+   "date": "2026-12-28",
+   "new": [
+    "Nox and Seccla have their own movesets, built from their father Dante and brother Awar."
+   ],
+   "better": [
+    "Awar's Vengeance Cannon is bigger, properly red, and hits much harder. It is now an Ultimatum.",
+    "Dante's one-slash Ultimatum is named Diagon Death."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.54.3",
    "date": "2026-12-28",
    "new": [
