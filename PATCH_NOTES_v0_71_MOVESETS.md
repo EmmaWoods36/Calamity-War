@@ -1,3 +1,7 @@
+# Calamity War v1.54.1 — two more Badge Trials fights (Aaron)
+
+- **Pierre vs Rose**, Mission 20, before Pierre finds Awar. **Nikki vs Goro**, Mission 21, before Akila's nap. One narrated scene leads into each. Saves 0.33.
+
 # Calamity War v1.54.0 — Aaron's notes of Dec 28
 
 - **Dante, The Weight of a Kingdom:** one slash (`oneBar`): exactly one bar of the target's health, whatever their defense. Can be blocked, sidestepped or parried.

@@ -9,6 +9,15 @@
  ],
  "releases": [
   {
+   "version": "v1.54.1",
+   "date": "2026-12-28",
+   "new": [
+    "Two new story fights in the Badge Trials: Pierre vs Rose (Mission 20) and Nikki vs Goro (Mission 21)."
+   ],
+   "better": [],
+   "fixed": []
+  },
+  {
    "version": "v1.54.0",
    "date": "2026-12-28",
    "new": [
