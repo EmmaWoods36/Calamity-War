@@ -1,3 +1,7 @@
+# Calamity War v1.54.2 — Chapter 39, Examinee Melee (Aaron's pages)
+
+- His lines before and after Pierre vs Rose and Nikki vs Goro. Nikki loses to Goro in the manga, so that fight continues the story win or lose (`loseContinues`). Saves 0.34.
+
 # Calamity War v1.54.1 — two more Badge Trials fights (Aaron)
 
 - **Pierre vs Rose**, Mission 20, before Pierre finds Awar. **Nikki vs Goro**, Mission 21, before Akila's nap. One narrated scene leads into each. Saves 0.33.
