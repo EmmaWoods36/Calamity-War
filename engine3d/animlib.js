@@ -31,6 +31,7 @@ const MX = {
 };
 const FINGERS = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'];
 for (const s of ['Left', 'Right']) for (const f of FINGERS) for (let i = 1; i <= 4; i++) MX[`${s[0]}${f}${i}`] = `${s}Hand${f}${i}`;
+const STAND_TALL = { shinichi: .72 };   // how much of the forward lean goes (0..1)
 export const SEGS = [['spine', 'chest'], ['chest', 'neck'], ['neck', 'head'], ['uaL', 'faL'], ['faL', 'handL'], ['uaR', 'faR'], ['faR', 'handR'],
   ['thL', 'shL'], ['shL', 'ftL'], ['thR', 'shR'], ['shR', 'ftR']];
 const clean = n => n.replace(/^mixamorig\d*[:_]?|^armature[|_]|^Bip0?1?[ _]|^DEF[-_]/i, '');
@@ -685,6 +686,10 @@ export class AnimGraph {
     // part of the neck and head directions is mostly taken out (a nod and a turn stay); hit reactions keep theirs.
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) {
       for (const d of [P.dirs.neck, P.headDir]) if (d) { d.x *= .12; d.normalize(); }
+      // v1.56 (Amber on Shinichi: "his neck looks like hunchback of notredam"): his sword stance bowed the upper back and neck twice as far forward as anyone else's. An iaido swordsman stands tall:
+      // most of the lean comes out of the back and neck while he stands, walks and guards, a little of it while he strikes
+      const tall = STAND_TALL[f && f.id]; if (tall) { const to = /^(idle|walk|guard|block|crouch|side|taunt|intro|win)/.test(state) ? 1 : .35; this.tallW = (this.tallW ?? to) + (to - (this.tallW ?? to)) * Math.min(1, dt * 8);
+        for (const [d, k] of [[P.dirs.spine, .3], [P.dirs.chest, tall], [P.dirs.neck, tall], [P.headDir, tall * .6]]) if (d && d.z > 0) { d.z *= 1 - k * this.tallW; d.normalize(); } }
     }
     if (layered) copyPose(P, this.cur);
     if (this.strike) { this.strike.C = c ? c.C : null; this.strike.id = this.lastId; const e = this.model.matrixWorld.elements; this.strike.cam = e[2] >= 0 ? 1 : -1; }

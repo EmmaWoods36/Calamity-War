@@ -616,6 +616,7 @@
  "shinichi": {
   "enabled": true,
   "glb": "shinichi/shinichi_new.glb",
+  "headScale": 1,
   "yaw": 0,
   "source": "Amber's new model and art, Dec 29 2026 (rigged, hair freed and thinned by tools/mesh3d/new_bodies.py)",
   "sports": "shinichi/shinichi_sports.glb",
