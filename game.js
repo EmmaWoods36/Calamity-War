@@ -1667,8 +1667,14 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'The Storm', mood: 'cool', text: 'Elsewhere in the labyrinth, three shots ring out. Awar Aries, the rejected prodigy, came to the trials to disrupt his father’s plans, and to kill Akira.', line: 'Akira: “Three shots. Nope.”  Akira: “Then I’ll cut you down.”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'akira', enemy: 'awar_aries', title: 'The Storm', chapter: 'MISSION 20', intro: 'The White Storm against the rejected prodigy. Awar fights with darkness and guns; Akira doesn’t show emotions. He doesn’t need to.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Loyalty', mood: 'emotional', text: 'A path opens and Akira walks through it, leaving Awar on the ground.', line: 'Akira: “See you at the next phase… if you can move in time.”  Awar: “…He’s gone.”' },
+    // v1.54.1 (Aaron, Dec 28: "Badge trials should include Goro vs Nikki and Pierre vs Rose"). This is what kept Pierre: his next line to Awar is "I was occupied"
+    { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Occupied', mood: 'ominous', v: 33, text: 'In another part of the labyrinth, Pierre is on his way to Awar. Rose is standing in his path.' },
+    { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'pierre', enemy: 'rose', v: 33, title: 'Pierre vs Rose', chapter: 'MISSION 20', intro: 'Pierre’s teleports and katana against Rose’s saber. Get past her and reach Awar.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Loyalty Beyond Defeat', mood: 'emotional', v: 30, text: 'Footsteps in the corridor. Pierre, Awar’s strategist, has found him.', line: 'Pierre: “Lord Awar.”  Awar: “…Took you long enough.”  Pierre: “My apologies. I was occupied.”  Awar: “Tch. Did you see that? That bastard treated me like I was nothing.”  Pierre: “That is because he is stronger than you.”  Awar: “Whose side are you on?”  Pierre: “Yours. Always.”  Pierre: “Your defeat changes nothing. You remain the leader of this rebellion.”  Awar: “…You’re annoying.”  Pierre: “I’ve been told that before.”  Pierre: “Can you walk, Lord Awar?”  Awar: “If Akira can keep moving… then so can I.”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 20', title: 'Still Marching', mood: 'emotional', v: 30, text: 'The rebellion had suffered a defeat… but its king and strategist still marched forward.' },
+    // v1.54.1 (Aaron): she is on her way to the southern ridge (The Southern Ridge, Mission 17)
+    { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Fortress', mood: 'ominous', v: 33, text: 'Nikki is on her way to the southern ridge when a giant with a spiked club blocks the path: Goro Voss, the Iron Fortress.' },
+    { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'nikki', enemy: 'goro', boss: { hp: 1.15, dmg: 1.05 }, v: 33, title: 'Nikki vs Goro', chapter: 'MISSION 21', intro: 'Goro is huge and he hits hard, but he is slow. Stay moving, wait for his club to miss, then strike.' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'Resting My Eyes', mood: 'smooth', text: 'Elsewhere, an armored giant called the Fortress removes examinee after examinee. Akila falls asleep in the middle of it all. A fireball nearly hits him, and Miwa, a Hathor mercenary, pulls him clear.', line: 'Miwa: “Are you seriously sleeping during an exam?! You could have died!”  Akila: “I was just resting my eyes…”' },
     { type: 'scene', bg: 'moonlitRuins', arc: 'Arc 2', chapter: 'MISSION 21', title: 'The Art of Concentrated Flame', mood: 'ominous', text: 'Vasta, another Hathor mercenary, controls fire by its heat, density and speed: Will-o’-the-Wisp, Explosive Burst, Searing Comet, Steel-Melt. Miwa calls his sneak attacks against the rules.', line: 'Vasta: “The rules don’t protect you. Strategy does.”' },
     { type: 'fight', stage: 'moonlitRuins', arc: 'Arc 2', player: 'miwa', enemy: 'vasta', title: 'Fire and Steel', chapter: 'MISSION 21', intro: 'Kani Spirit-Blade Concealment. Put more Kani into the sword than Vasta puts heat into his flames, and out-concentrate him.' },
@@ -1738,7 +1744,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.32', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.33', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1765,7 +1771,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.32',   // 0.32: four new scenes (Missions 11, 15, 17; v1.54); 0.31: Rai meets Rikku in Mission 18 instead of 22 (v1.51.1); 0.30: Aaron's manga pages between fights (Missions 15, 20, 22; v1.50); 0.29: the full reunion (Mission 22, v1.49.2); 0.28: Diego and Mani's ambush (Mission 18, v1.49.1); 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.33',   // 0.33: Pierre vs Rose (Mission 20) and Nikki vs Goro (Mission 21) added (v1.54.1); 0.32: four new scenes (Missions 11, 15, 17; v1.54); 0.31: Rai meets Rikku in Mission 18 instead of 22 (v1.51.1); 0.30: Aaron's manga pages between fights (Missions 15, 20, 22; v1.50); 0.29: the full reunion (Mission 22, v1.49.2); 0.28: Diego and Mani's ambush (Mission 18, v1.49.1); 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1802,7 +1808,7 @@
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
     // v1.46 the ambush (17) and Granny Esther (14) move 0.24 saves along; v1.46.1 Danpen (18) moves 0.24 and 0.25 saves along
-    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 28, '0.28': 29, '0.29': 30, '0.30': 31, '0.31': 32, '0.32': 99 }[data.version], V24 = !!since, old = since === 99 ? story : since === 32 ? story.filter(it => !(it.v >= 32)) : V24 ? order30.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return since >= 32 ? (it ? story.indexOf(it) : story.length - 1) : spot(it); };
+    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 28, '0.28': 29, '0.29': 30, '0.30': 31, '0.31': 32, '0.32': 33, '0.33': 99 }[data.version], V24 = !!since, old = since === 99 ? story : since >= 32 ? story.filter(it => !(it.v >= since)) : V24 ? order30.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return since >= 32 ? (it ? story.indexOf(it) : story.length - 1) : spot(it); };
     if (V24) at = up25(data.storyIndex);
     state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
