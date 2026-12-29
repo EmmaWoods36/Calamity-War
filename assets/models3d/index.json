@@ -860,6 +860,12 @@
     "chest": 0.235,
     "spine": 0.215,
     "neck": 0.075
+   },
+   "hair": {
+    "maxAngle": 11,
+    "gravity": 0.12,
+    "stiffness": 0.7,
+    "radius": 0.02
    }
   }
  },
