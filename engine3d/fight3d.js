@@ -447,7 +447,7 @@ function start(cfg) {
   // animation-driven hit timing: moves whose library clip is marked "timing": "clip" take their frame data from the clip
   const timing = {}; for (const id of new Set((cfg.teams || []).flat())) { const a = lookFor(id).arch, t = clipTimings(id, a, profileFor(id, a).style); if (t) timing[id] = t; }
   const sim = new Sim({ story: !!cfg.story, cpu: cfg.ai || null, teams: cfg.teams, stats: cfg.training && cfg.trainingBehavior === 'fight' ? id => Object.assign({}, cfg.stats?.(id), id === 'dummy' ? { fights: cfg.dummyType === 'stationary' ? 'brute' : 'striker', power: cfg.dummyType === 'stationary' ? 1.3 : 1.05 } : null) : cfg.stats, mods: cfg.mods,   // v1.52 (Aaron, about the straw post on Attack: "it should deal damage"): a dummy told to attack hits for real, and the post hits like a tree
-     roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing,
+     roundSeconds: cfg.roundSeconds, bestOf3: cfg.bestOf3, rounds: cfg.rounds, training: cfg.training, tfLocked: cfg.tfLocked || null, startForm: cfg.startForm || null, startStage: cfg.startStage || null, quickIntro: !!cfg.quickIntro, timing, healthLayers: cfg.healthLayers || null,
     // v1.30 raised tournament rings: over the edge loses the whole match in tournaments (cfg.ringOut 'lose'); anywhere else you climb back in
     ring: !cfg.net && RINGS[cfg.stage?.id] ? Object.assign({ mode: cfg.ringOut === 'lose' ? 'lose' : 'return' }, RINGS[cfg.stage.id]) : null });
   const hud = new HUD(root, cfg, sim);
@@ -1193,7 +1193,7 @@ function handleEvents(evs) {
         const f = sim.f(e.s);
         audio.play('charge', 1, e.level >= 3 ? .65 : .8);
         if (e.level >= 3 && ctx.destruction) ctx.destruction.calamity(f.move);   // only creator-approved abilities devastate the arena
-        if (e.level >= 2) { hud.doFlash('#000', e.level >= 3 ? .7 : .5); hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 900); ctx.camShot = { type: 'super', side: e.s, t: 0, dur: e.level >= 3 ? 1.2 : .8 }; hud.cutin(f, e.label, f.aura); fx.converge(_b.set(f.x, f.y + f.H * .55, f.z), f.aura, 18, 3, .5, .08); }
+        if (e.level >= 2) { hud.doFlash('#000', e.level >= 3 ? .7 : .5); hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 900); ctx.camShot = { type: 'super', side: e.s, t: 0, dur: f.moves[f.move]?.oneBar ? .8 : f.moves[f.move]?.parryAll ? .45 : e.level >= 3 ? 1.2 : .8 }; hud.cutin(f, e.label, f.aura); fx.converge(_b.set(f.x, f.y + f.H * .55, f.z), f.aura, 18, 3, .5, .08); }
         else { hud.doFlash(f.aura, .18); }
         const label = e.label || cfg.specialNames?.[f.id] || 'ULTIMATE';
         hud.moveName(e.s, label, f.aura, e.level);
@@ -1278,6 +1278,19 @@ function handleEvents(evs) {
       case 'qahr': { const p = _a.set(e.x, e.y, e.z); fx.ring(p, '#b56cff', 1.6 + e.ratio, .5); fx.flash(p, '#e0c0ff', .8 + e.ratio * .3, .2); ctx.camShake = Math.max(ctx.camShake, .08 * e.ratio); hud.doFlash('#b56cff', .15 * e.ratio); audio.play('heavy', 1, .5); break; }
       case 'gazeTick': fx.sparkle(_a.set(e.x, e.y, e.z), '#c8f0ff', 3, .5); break;
       case 'petrify': fx.explosion(_a.set(e.x, e.y, e.z), '#c8f0ff', .8); hud.say('PETRIFIED!', false, 50); audio.play('block', 1, .4); break;
+      // v1.54 Dante, The Weight of a Kingdom: one cut, a crescent as tall as he is, and the ground splits along it
+      case 'kingSlash': {
+        const dx = Math.sin(e.yaw), dz = Math.cos(e.yaw), R = e.reach; fx.crescent(e.x + dx * .35, e.h * .5, e.z + dz * .35, e.yaw, e.h * .82, '#ff9a2a'); if (!REDUCED) ctx.camShot = { type: 'duel', side: e.s, t: 0, dur: 1.1 };
+        for (let i = 1; i <= 4; i++) { const q = _a.set(e.x + dx * i * R * .3, 0, e.z + dz * i * R * .3); fx.dust(q, .9); if (i % 2 === 0) fx.crack(q, '#ffb040', 3.4, 1); }
+        fx.light(_a.set(e.x + dx * R * .6, 1.4, e.z + dz * R * .6), '#ffb040', 40, .3); hud.doFlash('#fff', .16); ctx.camShake = Math.max(ctx.camShake, .34); audio.play('swingBlade', 1, .55); audio.play('heavy', 1, .42); break;
+      }
+      // v1.54 Malachai turns it back: a black sphere snaps shut in front of him and the blow goes home along a line
+      case 'parryAll': {
+        const p = new THREE.Vector3(e.x, e.y, e.z), q = new THREE.Vector3(e.tx, e.ty, e.tz);
+        fx.ring(p, '#8a5ae0', 1.8, .4); fx.pulse(_a.set(p.x, .1, p.z), '#5a2aa8', 2, .45); fx.smoke(p, '#050308', 34); fx.sparkle(p, '#b98aff', 18, 2.4);
+        for (let i = 0; i < 5; i++) fx.bolt(p, q, i % 2 ? '#e8dcff' : '#7a3ae0', .4, .3);
+        fx.smoke(q, '#0a0412', 22); fx.sparkle(q, '#9a6aff', 24, 3); fx.crack(_a.set(q.x, 0, q.z), '#6a34c8', 2.6, .8); hud.doFlash('#1a0830', .3); if (!REDUCED) ctx.camShot = { type: 'duel', side: e.s, t: 0, dur: 1.2 }; hud.say('PARRIED!', false, 60); ctx.camShake = Math.max(ctx.camShake, .3); audio.play('block', 1, .7); audio.play('heavy', 1, .5); break;
+      }
       case 'cinematic': ctx.camShot = { type: 'cine', side: e.s, t: 0, dur: 2.6 }; hud.speed.classList.add('on'); setTimeout(() => ctx && ctx.hud.speed.classList.remove('on'), 2400); break;
       case 'finisher': {
         const p = _a.set(e.x, e.y, e.z);
@@ -1625,7 +1638,7 @@ function moveFX(f, m, mv, fs, s, i) {
     if (prevMf < s0 && f.mf >= s0 && (mv.cost || mv.super)) {
       const yaw = f.yaw, fwd = _c.set(Math.sin(yaw), 0, Math.cos(yaw));
       const at = _b.set(f.x + fwd.x * .7, f.y + f.H * .6, f.z + fwd.z * .7);
-      if (mv.blade && !mv.proj && !mv.burst) { fx.slashArc(at, yaw, col, 1.1 + (mv.reach || 1) * .45, mv.anim === 'slash' ? -.6 : mv.anim === 'slash2' ? .6 : mv.anim === 'spinSlash' ? 0 : .3, .25); if (mv.anim === 'spinSlash' || mv.spin) fx.slashArc(_b.set(f.x, f.y + f.H * .5, f.z), yaw + Math.PI, col, 1.6, 0, .3); }
+      if (mv.blade && !mv.proj && !mv.burst && !mv.oneBar) { fx.slashArc(at, yaw, col, 1.1 + (mv.reach || 1) * .45, mv.anim === 'slash' ? -.6 : mv.anim === 'slash2' ? .6 : mv.anim === 'spinSlash' ? 0 : .3, .25); if (mv.anim === 'spinSlash' || mv.spin) fx.slashArc(_b.set(f.x, f.y + f.H * .5, f.z), yaw + Math.PI, col, 1.6, 0, .3); }
       else if (mv.limb === 'ftR' && mv.dmg && !mv.proj) fx.slashArc(_b.set(f.x + fwd.x * .5, f.y + f.H * .45, f.z + fwd.z * .5), yaw, '#ffffff', 1.0, mv.anim === 'capoeira' ? 1.2 : .9, .18);
       if ((mv.proj || mv.beam) && !mv.fingertip && !mv.sliceFx) { fx.flash(limbPos(m, 'handR', _l), col, .45, .1); fx.ring(_l, col, .7, .18); }
       if (mv.step >= 8 || mv.mobility || mv.flankFirst || mv.leap) afterimage(s, { x: f.x, y: f.y, z: f.z }, true);
@@ -2748,6 +2761,10 @@ function updateCamera(dt) {
       target.set(f.x + fx * dd + fz * side * dd, f.y + f.H * (sup ? .86 : .7), f.z + fz * dd - fx * side * dd);
       look.set(f.x, f.y + f.H * (sup ? .84 : .72), f.z); k = .2;
       if (shot.type === 'super' && u > .8) k = .1;
+    } else if (shot.type === 'duel') {   // v1.54 both of them, side on, so the one cut (or the parry) is seen landing
+      const p = sim.f(shot.side), q = sim.f(1 - shot.side), mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1, H = Math.max(p.H, q.H);
+      let nx = -dz / d, nz = dx / d; if (nx * (camera.position.x - mx) + nz * (camera.position.z - mz) < 0) { nx = -nx; nz = -nz; }
+      const D = Math.max(3.6, H * 1.9, d * 1.15 + 1.6) * Math.max(1, 1.5 / camera.aspect); target.set(mx + nx * D, H * .62, mz + nz * D); look.set(mx, H * .52, mz); k = u < .15 ? .55 : .18;
     } else if (shot.type === 'transform') { // low, close, slow orbit while powering up; pull back hard on release
       const f = sim.f(shot.side);
       const fx2 = Math.sin(f.yaw), fz2 = Math.cos(f.yaw);

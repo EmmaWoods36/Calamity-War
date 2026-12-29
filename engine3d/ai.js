@@ -80,6 +80,12 @@ export class Brain {
         return inp;
       }
     }
+    // v1.54 Malachai's parry is for what is already coming at him: always worth it against an ultimate or a super, now and then against the rest
+    const pu = me.kit && me.moves[me.kit.supers.ult];
+    if (pu && pu.parryAll && me.state === 'stand' && me.ki >= pu.cost) {
+      const om = opAttacking ? op.moves[op.move] : null, big = om && om.super && om.buff !== 'transform' && (dist < 4 || om.beam || om.crushHit || om.orb), k = big || beamIncoming ? .16 + L.block * .3 : (om && om.dmg >= 60 && dist < 2.6 || projIncoming) ? L.block * .02 : 0;
+      if (k && Math.random() < k) { inp.ult = 1; inp.kslot = 'ult'; this.plan = []; return inp; }
+    }
     // Counter stances (Hyper Awareness, Stop Hit, Perfect Response…) instead of guarding, sometimes
     const K = kitInfo(me);
     if (K && K.counter.length && me.state === 'stand' && me.ki >= 10 && dist < 2.4 && op.state === 'attack' && op.mf < (op.moves[op.move]?.s || 0) && Math.random() < L.block * .35) { inp.special = 1; inp.kslot = pick(K.counter); this.plan = []; return inp; }
@@ -138,7 +144,7 @@ export class Brain {
     const L = this.L, su = me.kit.supers, r = Math.random;
     if (op.state === 'down' || op.state === 'getup') return null;
     if (su.transform && me.tfNext && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
-    if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };
+    if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6 && !(me.moves[su.ult] || {}).parryAll) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };
     if (me.ki >= 75 && su.l2 && dist < 2.4 && r() < L.special) return { ult: 1, kslot: 'l2' };
     // v1.29.0 long-range supers (Void Calamity, Light Judgment, Vengeance Cannon, Concentrate) are used at range
     if (dist > 2.6 && r() < L.special * .8) for (const sl of ['l3', 'l2', 'l1']) { const m = su[sl] && me.moves[su[sl]]; if (m && (m.orb || m.beam || m.burst) && me.ki >= m.cost && (!m.burst || dist < m.burst.ahead + m.burst.radius)) return { ult: 1, kslot: sl }; }

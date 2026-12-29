@@ -181,7 +181,7 @@ export class FX {
     this.norm = new Particles(scene, 2500, false);
     this.blood = true;
     this.decals = [];
-    this.rings = []; this.flashes = []; this.lights = []; this.trails = new Map(); this.auras = new Map(); this.projMeshes = new Map(); this.beams = new Map();
+    this.arcs = []; this.rings = []; this.flashes = []; this.lights = []; this.trails = new Map(); this.auras = new Map(); this.projMeshes = new Map(); this.beams = new Map();
     this.time = 0;
     this.norm.onLand = (x, z, s, vx, vz) => { if (Math.random() < .28) this.splat(x, z, s, vx, vz); };   // a few drops mark the ground, not every one
     // decal resources
@@ -236,6 +236,17 @@ export class FX {
     const m = new THREE.Mesh(this.flashGeo, new THREE.ShaderMaterial({ uniforms: { color: { value: this.color(color).clone().multiplyScalar(1.7) }, opacity: { value: op } },
       vertexShader: FLASH_VS, fragmentShader: FLASH_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     m.position.copy(pos); m.scale.setScalar(size * .3); this.scene.add(m); this.flashes.push({ m, t: 0, dur, size, op });
+  }
+  // v1.54 a blade's crescent: swept from high behind the shoulder down to the floor in front, then it thins out and goes
+  crescent(x, y, z, yaw, R, color, dur = .42) {
+    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw - Math.PI / 2;
+    for (const [r0, r1, c, o] of [[.62, 1, color, .8], [.9, 1.02, '#fff4d8', .95]]) {
+      const n = 48, q = new THREE.RingGeometry(R * r0, R * r1, n, 1, -.62, 2.75), P = q.attributes.position, C = new Float32Array(P.count * 3), col = this.color(c);
+      for (let i = 0; i < P.count; i++) { const inner = i <= n, u = (i % (n + 1)) / n, k = (inner ? 0 : 1) * Math.sin(Math.min(1, u * 1.15) * Math.PI) ** .5; C[i * 3] = col.r * k; C[i * 3 + 1] = col.g * k; C[i * 3 + 2] = col.b * k; }
+      q.setAttribute('color', new THREE.BufferAttribute(C, 3));
+      const m = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.userData.o = o; m.renderOrder = 5; m.frustumCulled = false; g.add(m);
+    }
+    g.children.forEach(m => { m.rotation.x = .16; }); this.scene.add(g); this.arcs.push({ g, t: 0, dur });
   }
   // A hit: sparks + mana + optional blood + ring + light.
   hit(pos, dir, color, power = 1, blocked = false, blood = true) {
@@ -774,6 +785,7 @@ export class FX {
     const lit = Math.max(dt, real);
     this.time += dt;
     this.add.update(dt); this.norm.update(dt); this.sweepKept();
+    for (let i = this.arcs.length - 1; i >= 0; i--) { const a = this.arcs[i]; a.t += lit; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.g); a.g.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); }); this.arcs.splice(i, 1); continue; } a.g.children.forEach(m => { m.material.opacity = m.userData.o * (1 - k) ** 1.4; }); a.g.scale.setScalar(1 + k * .06); }
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i]; r.t += lit; const k = r.t / r.dur;
       if (k >= 1) { this.scene.remove(r.m); this.rings.splice(i, 1); continue; }

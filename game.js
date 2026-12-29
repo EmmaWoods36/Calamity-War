@@ -1582,6 +1582,8 @@
     { type: 'scene', bg: 'fortressRoof', arc: 'Arc 1', chapter: 'MISSION 10', title: 'An Unexpected Transformation', mood: 'evil', film: 'dammo_b_brawl', filmAfter: ['shanti_nico_vs_dammo', 'dark_impulse_dream', 'dammo_c_overflow'], text: 'Dammo transforms. Rai screams, and his friends burst in.', line: 'Shanti: “Rai!! We’re here to help.”  Dammo: “Oh how cute, but any chances you three had of escaping alive… just vanished.”' },
     { type: 'fight', stage: 'fortressRoof', arc: 'Arc 1', player: 'rai', team1: ['rai', 'nico', 'shanti'], enemy: 'dammo', startForm: ['dammo'], boss: { hp: 2.1, dmg: 1.5, aiUp: 2, tune: { aggr: .15, block: .2, react: 3, think: 3 } }, title: 'An Unexpected Transformation', chapter: 'MISSION 10', intro: 'Dammo in his transformed state. Three kids. One fortress coming down around them.' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Aries Kingdom', mood: 'ominous', film: ['dammo_d_giant', 'rai_vs_dammo_3'], text: 'By order of the Warlord, anyone unauthorized in Aries Kingdom territory is to be arrested. Mammon comes for the fortress’s vessels. Kuromaku calls out to someone she can sense nearby.', line: 'Kuromaku: “I know you can hear me. Please, stop this man before he kills us all.”' },
+    // v1.54 (Aaron, Dec 28): Baburu and Rose back Mammon up; the three lines are his
+    { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Trespassers', mood: 'ominous', v: 32, text: 'Baburu and Rose step up beside Mammon. They want Rai and his friends arrested too.', line: 'Baburu: “You’re all trespassers.”  Shanti: “Trespassers?”  Rose: “D-don’t move!”' },
     { type: 'scene', bg: 'ariesCity', arc: 'Arc 1', chapter: 'MISSION 11', title: 'Prince Awar', mood: 'cool', text: 'The Warlord’s own son steps in.', line: 'Mammon: “Prince Awar, what are you doing meddling in affairs that do not concern you?”  Awar: “I’ll have your head soon enough. Then my old man is next.”' },
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
     { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'evil', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
@@ -1620,6 +1622,8 @@
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Someone from Home', mood: 'smooth', v: 30, text: 'Whump! A girl with green locs crashes into Nico.', line: 'Michelle: “Nico!!! I’m so happy to see you here!!! The Matriarch didn’t tell us you were coming too!”  Nico: “Tch. Well, I certainly had no intention of it until she and this lunkhead’s master forced me.”  Rai: “Hey!”  Rai: “Hey, I’m Rai. Nice to meet you.”  Michelle: “Huh? Your Kani feels really familiar, Rai. Have we met before?”  Rai: “Not unless you’ve been to Umoya. Who are you, anyway?”' },
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Michelle', mood: 'smooth', v: 27, text: 'She is a mercenary from Kokkai Gijido in the Hathor Region, the city Nico calls home.', line: 'Michelle: “Me? My name is Michelle.”  Nico: “Are the other girls here with you as well?”  Michelle: “As a matter of fact, they are!! They’re upstairs, though. I only came down to wish you good luck!”  Nico: “Go back to your friends!!”' },
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Hooosh!', mood: 'smooth', v: 30, text: 'Nico throws Michelle all the way back upstairs. The whole hall watches her fly.', line: 'Crowd: “Wooooah!!”' },
+    // v1.54 (Aaron, Dec 28): she lands by her friends and they laugh at her. The teasing is about being thrown, not about a couple (she is 15, he is 12)
+    { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Special Delivery', mood: 'smooth', v: 32, text: 'Michelle lands upstairs, right in front of Nikki and Miwa. They burst out laughing.', line: 'Nikki: “Hahaha! Did he just throw you?!”  Miwa: “You said you’d be right back. I didn’t think you meant by air.”  Michelle: “I only wanted to wish him good luck!”  Nikki: “And how did that go?”  Michelle: “…He’s in a good mood today.”' },
     { type: 'scene', bg: 'examHall', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Written Examination', mood: 'smooth', text: 'The first challenge isn’t a fight. Strategy, leadership, ethics, combat analysis, territory politics, fifteen minutes. Then the floor disappears.', line: 'Akira: “This isn’t just about strength. It never was.”' },
     { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Falling', mood: 'inspirational', text: 'The examinees fall out of the sky into a strange forest: Rai, Nico, Akila, Diego, Mani, Akira and the Ten’no brothers. Rai remembers what Mahje taught him.', line: 'Rai: “I can’t let my fear take control.”  Akila: “We’re flying!”' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Stone Wall Labyrinth', mood: 'ominous', text: 'Find the exit within the time limit; fighting is not required, but encouraged. Rock walls erupt and split everyone into sectors, and three Ten’no brothers want to know who Rai really is.', line: 'Announcement: “You must find the entrance to the next part of the exam within the next 48 hours.”' },
@@ -1627,6 +1631,9 @@
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Revelation of Blood', mood: 'memory', flash: true, film: 'rai_vs_shinichi', text: 'Rai’s great-grandfather was a man named Kigen. Kigen had two sons, Raijin and Ryujin. The Ten’no brothers are descendants of Ryujin.', line: 'Shinichi: “Shall I enlighten you on your crime?”  Rai: “So? What about it?”' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'rai', enemy: 'daisuke', title: 'Light and Void', chapter: 'MISSION 16', intro: 'Daisuke summons Light Judgment. Rai answers with Void Calamity and learns he can return the same kind of power.' },
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 16', title: 'Ask Your Grandfather', mood: 'emotional', text: 'One strike. One decision. Shinichi Ten’no, fourteen, heir to the Ten’no clan, falls. The battle is won, but there is no triumph in Rai’s eyes. Match 2: winner, Rai.', line: 'Shinichi: “You want to know our gripe with you? Ask your grandfather.”  Rai: “What did Raijin do?”' },
+    // v1.54 (Aaron, Dec 28): Nico and the girls from home, the southern ridge, and Michelle following him into the forest, where the two are ambushed
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Just Like Home', mood: 'touching', v: 32, text: 'Nico, Michelle, Nikki and Miwa find each other at the edge of the forest. For a moment it feels like Kokkai Gijido again.', line: 'Nikki: “All of us in one place. Just like back home in Kokkai Gijido.”  Miwa: “Except nobody is making us run laps before sunrise.”  Michelle: “Nico always finished first, then acted like he wasn’t tired!”  Nico: “I wasn’t.”  Nikki: “You fell asleep in your rice.”  Nico: “…That was one time.”' },
+    { type: 'scene', bg: 'nightForest', arc: 'Arc 2', chapter: 'MISSION 17', title: 'The Southern Ridge', mood: 'ominous', v: 32, text: 'They agree to split up and meet again at the southern ridge. Nico heads into the forest alone, and Michelle follows him.', line: 'Miwa: “The southern ridge, then. Don’t be late.”  Nico: “I work better alone.”  Michelle: “Too bad. I’m coming with you.”' },
     // v1.46 (Aaron: "Nico and Michelle vs 3 ambushes before Nico vs Diastre")
     { type: 'scene', bg: 'stoneCorridor', arc: 'Arc 2', chapter: 'MISSION 17', title: 'Outnumbered', mood: 'ominous', v: 25, text: 'Elsewhere in the labyrinth, Nico and Michelle are surrounded by fifteen enemies.' },
     { type: 'fight', stage: 'stoneCorridor', arc: 'Arc 2', player: 'nico', team1: ['nico', 'michelle'], team2: ['ambusher', 'ambusher', 'ambusher'], v: 25, title: 'Nico and Michelle vs the Ambushers', chapter: 'MISSION 17', intro: 'Fifteen against two. Clear the way: switch between Nico and Michelle and take them down.' },
@@ -1731,7 +1738,7 @@
   function storySavePayload() {
     const item = story[state.storyIndex] || story[0];
     return {
-      version: '0.31', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
+      version: '0.32', storyIndex: Math.max(0, state.storyIndex || 0), lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal', title: item?.title || 'Story Mode', chapter: item?.chapter || 'STORY MODE', savedAt: new Date().toISOString()
     };
   }
@@ -1758,7 +1765,7 @@
     state.activeSaveSlot = slot; state.storyDirty = false;
     const item = story[state.storyIndex] || story[0];
     const payload = {
-      version: '0.31',   // 0.31: Rai meets Rikku in Mission 18 instead of 22 (v1.51.1); 0.30: Aaron's manga pages between fights (Missions 15, 20, 22; v1.50); 0.29: the full reunion (Mission 22, v1.49.2); 0.28: Diego and Mani's ambush (Mission 18, v1.49.1); 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
+      version: '0.32',   // 0.32: four new scenes (Missions 11, 15, 17; v1.54); 0.31: Rai meets Rikku in Mission 18 instead of 22 (v1.51.1); 0.30: Aaron's manga pages between fights (Missions 15, 20, 22; v1.50); 0.29: the full reunion (Mission 22, v1.49.2); 0.28: Diego and Mani's ambush (Mission 18, v1.49.1); 0.27: Nico vs the Kekkushin (Mission 06) and the Terra City meetings (Mission 15) added (v1.49); 0.26: Danpen added to Mission 18 (v1.46.1); 0.25: Nico and Michelle's ambush added (v1.46); 0.24: Machai, Adrian and two Diego fights added (v1.33.4); 0.23: Rai vs Shanti added to Mission 02 (v1.31.0); 0.22: the 22-mission manga rebuild (v1.28.3); 0.21: Mission 00 added before Mission 01
       storyIndex: Math.max(0, state.storyIndex || 0),
       lastStoryIndex: Math.max(0, state.lastStoryIndex || state.storyIndex || 0),
       storyDifficulty: state.storyDifficulty || 'normal',
@@ -1795,7 +1802,7 @@
     if (same) at = up24(moved(at));
     else { const byTitle = story.findIndex(it => it.title === data.title), byChap = story.findIndex(it => it.chapter === data.chapter); at = byTitle >= 0 ? byTitle : byChap >= 0 ? byChap : 0; }
     // v1.46 the ambush (17) and Granny Esther (14) move 0.24 saves along; v1.46.1 Danpen (18) moves 0.24 and 0.25 saves along
-    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 28, '0.28': 29, '0.29': 30, '0.30': 31, '0.31': 99 }[data.version], V24 = !!since, old = since === 99 ? story : V24 ? order30.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return since === 99 ? (it ? story.indexOf(it) : story.length - 1) : spot(it); };
+    const since = { '0.24': 25, '0.25': 26, '0.26': 27, '0.27': 28, '0.28': 29, '0.29': 30, '0.30': 31, '0.31': 32, '0.32': 99 }[data.version], V24 = !!since, old = since === 99 ? story : since === 32 ? story.filter(it => !(it.v >= 32)) : V24 ? order30.filter(it => !(it.v >= since)) : story, up25 = i => { const it = old[Math.max(0, Number(i) || 0)]; return since >= 32 ? (it ? story.indexOf(it) : story.length - 1) : spot(it); };
     if (V24) at = up25(data.storyIndex);
     state.lastStoryIndex = V24 ? up25(data.lastStoryIndex ?? data.storyIndex) : same ? up24(moved(data.lastStoryIndex ?? data.storyIndex)) : at;
     refreshDifficultyUI();
@@ -2806,9 +2813,20 @@
     cards.forEach((c, i) => c.addEventListener('click', () => { if (cur === i) return go(); cur = i; mark(); playMenuTone('move'); }));
     el.querySelector('[data-tp="go"]').addEventListener('click', go); el.querySelector('[data-tp="back"]').addEventListener('click', back);
   }
+  // v1.54 (Aaron, Dec 28): win the final and somebody may still be waiting. Badge Trials: Dante, at random for most fighters, always for Awar (his
+  // son). Zenith Tournament: Malachai, at random but never twice in a row. They are kept out of that tournament's own bracket, so it stays a surprise
+  const TOUR_BOSS = { badgeTrials: { id: 'dante_aries', odds: 1 / 3, always: ['awar_aries', 'awar'] }, finalArena: { id: 'malachai', odds: 1 / 3, noRepeat: true } };
+  const BOSS_LAST_KEY = 'cw.tourBossLast.v1';
+  function rollTourBoss(stage, player) {
+    const B = TOUR_BOSS[stage]; if (!B || canonId(player) === B.id) return null;
+    let last = false; if (B.noRepeat) try { last = localStorage.getItem(BOSS_LAST_KEY) === B.id; } catch (e) {}
+    const hit = (B.always || []).includes(player) || (!last && Math.random() < B.odds);
+    if (B.noRepeat) try { localStorage.setItem(BOSS_LAST_KEY, hit ? B.id : ''); } catch (e) {}
+    return hit ? B.id : null;
+  }
   function startTournamentMode(stageId) {
     const player = (state.selected && characters[state.selected] && !isLockedCharacter(state.selected)) ? state.selected : 'rai';
-    const others = shuffled(playableCharacters().filter(id => id !== player && id !== 'kekkushin'));
+    const hidden = (TOUR_BOSS[tourStage(stageId || state.tourStageId).id] || {}).id, others = shuffled(playableCharacters().filter(id => id !== player && id !== 'kekkushin' && id !== hidden));
     const field = [player, ...others.slice(0, 15)];
     while (field.length < 16) field.push(others[field.length % Math.max(1, others.length)] || 'kekkushin');
     const draw = shuffled(field.slice(1)); draw.splice(Math.floor(Math.random() * 8) * 2, 0, player);   // the player lands in a random first-round pair
@@ -2830,19 +2848,20 @@
   // the bracket, the call-out and the champion screen are drawn by tournament-bracket.js
   function showTournamentBracket() {
     const t = state.tournament; if (!t) return;
-    const key = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return k === 'handler' ? 'tenganisha' : k; }, champion = t.index >= t.total ? t.rounds[t.total][0] : null, st = tourStage(t.stage);
-    window.CWTourBracket.show({ t, champion, opp: champion ? null : tourOpponent(), stage: st, rounds: TOUR_ROUNDS, level: difficultyLabel(TOUR_DIFF[t.index] || 'normal'), names: id => (characters[id] || {}).name || id, key, cut: id => `./assets/cutouts/${key(id)}.webp`,
-      L: { champion: 'Champion', wins: 'wins the tournament', fight: 'Fight', quit: 'Quit', menu: 'Main Menu', rule: 'Best of 3. A ring out loses the match.' },
+    const key = id => { const k = SELECT_CARD_OVERRIDES[id] || id; return k === 'handler' ? 'tenganisha' : k; }, boss = t.index >= t.total && t.boss || null, champion = t.index >= t.total && !boss ? t.rounds[t.total][0] : null, st = tourStage(t.stage);
+    window.CWTourBracket.show({ t, champion, boss, beaten: t.bossBeaten || null, opp: champion ? null : boss || tourOpponent(), stage: st, rounds: TOUR_ROUNDS, level: difficultyLabel(boss ? 'extreme' : TOUR_DIFF[t.index] || 'normal'), names: id => (characters[id] || {}).name || id, key, cut: id => `./assets/cutouts/${key(id)}.webp`,
+      L: { champion: 'Champion', wins: 'wins the tournament', fight: 'Fight', quit: 'Quit', menu: 'Main Menu', rule: 'Best of 3. A ring out loses the match.', boss: 'Secret Boss', beat: 'Secret boss defeated' },
       tone: k => playMenuTone(k), sfx: k => playSfx(k, .8), go: () => startTournamentFight(), quit: () => { state.tournament = null; showScreen('main'); } });
   }
 
   function startTournamentFight() {
     const t = state.tournament;
     if (!t || t.format !== 'bracket') return startTournamentMode();
-    if (t.index >= t.total) return showTournamentBracket();
-    const enemy = tourOpponent() || randomCharacter(t.player);
+    if (t.index >= t.total && !t.boss) return showTournamentBracket();
+    const boss = t.index >= t.total ? t.boss : null, enemy = boss || tourOpponent() || randomCharacter(t.player);
     const stage = tourStage(t.stage).id, cup = tourStage(t.stage).name;   // v1.30 the same ring from the first round to the final
-    state.cpuDifficulty = TOUR_DIFF[t.index] || 'normal';
+    state.cpuDifficulty = boss ? 'extreme' : TOUR_DIFF[t.index] || 'normal';
+    if (boss) return startFight({ player: t.player, enemy, stage, secretBoss: { hp: 1.25, dmg: 1.1 }, title: `${cup} Secret Boss: ${characters[t.player].name} vs ${characters[enemy].name}`, chapter: `${cup.toUpperCase()} · SECRET BOSS`, intro: `You won the ${cup}. ${characters[enemy].name} isn’t finished with you. Win best 2 out of 3. A ring out loses the whole match.` }, 'tournament');
     startFight({
       player: t.player,
       enemy,
@@ -5597,7 +5616,7 @@
     const outnumbered = o.isStory && o.p2Ids && o.p1Ids && o.p2Ids.length === 1 && o.p1Ids.length > 1 ? o.p1Ids.length - 1 : 0;
     // A trainer never goes easy: at least Hard-level reactions, and the Easy setting takes little off their health and damage
     const TRAINER = o.isStory && o.item && o.item.trainer ? { aiUp: 1, minLevel: 'hard', minMul: .95, ...o.item.trainer } : null;
-    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : TRAINER ? TRAINER : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
+    const boss = o.isStory && o.item && o.item.boss ? o.item.boss : o.isTournament && o.item && o.item.secretBoss ? o.item.secretBoss : TRAINER ? TRAINER : outnumbered ? { hp: 1 + .3 * outnumbered, dmg: 1 + .1 * outnumbered, aiUp: 1 } : null;
     if (boss && boss.aiUp && aiLevel[1] !== 'crazy') { const ladder = ['easy', 'normal', 'hard', 'extreme']; aiLevel[1] = ladder[Math.min(3, Math.max(ladder.indexOf(aiLevel[1]) + boss.aiUp, ladder.indexOf(boss.minLevel || 'easy')))]; }
     const hpLayerCount = side => Math.max(1, Math.min(5, Number(side === 1 ? state.settings.p2HealthBars : state.settings.p1HealthBars) || 3));
     const hpLayer = side => hpLayerCount(side) / 3;
@@ -5685,13 +5704,13 @@
         setTimeout(() => {
           if (!state.tournament) return showScreen('main');
           if (window.CW3D) window.CW3D.stop();
-          tourAdvance(true);
-          const T = state.tournament;
-          if (T.index >= T.total) { window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tourStage(T.stage).name} champion` }); showTournamentBracket(); }
+          const T = state.tournament; if (!T.boss) tourAdvance(true);
+          if (T.index >= T.total) { !T.boss && window.CWBoards && window.CWBoards.record('tournament', { score: T.total, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tourStage(T.stage).name} champion` }); 
+            const beat = T.boss; T.boss = beat ? null : rollTourBoss(T.stage, T.player); if (beat) T.bossBeaten = beat; showTournamentBracket(); }
           else showTournamentBracket();
         }, 1600);
       } else {
-        setTimeout(() => { showBattleMatchPopup('YOU LOSE'); const n = (state.tournament && state.tournament.index) || 0; if (window.CWBoards && n > 0) window.CWBoards.record('tournament', { score: n, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n })}` }); }, 900);
+        setTimeout(() => { showBattleMatchPopup('YOU LOSE'); const n = (state.tournament && state.tournament.index) || 0; if (window.CWBoards && n > 0 && !(state.tournament && state.tournament.boss)) window.CWBoards.record('tournament', { score: n, margin: 0, detail: `${(characters[o.p1Ids[0]] || {}).name || ''} · ${tf('tourStages', { n })}` }); }, 900);
       }
       return;
     }

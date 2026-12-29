@@ -504,7 +504,9 @@ export const KITS = {
       dragonKing: R('Dragon King', 'jab', 50, 1, SCRIPT(10, 3, 16, 'kani', { dmg: 110, anim: 'blast' }, 'explosion')),
       slowCollapse: { label: 'Slow Collapse', anim: 'install', s: 20, a: 2, r: 20, cost: 75, super: 2, zone: { radius: 6, dur: 480, effect: 'slow', strength: .3, color: '#8ab4ff', at: 'self' }, crush: { range: 6, dmg: 110, eff: 'blow' } },
       pitchBlack: TF('Overflow: Pitch Black'),
-      pitchBlackUlt: R('Overflow: Pitch Black', 'jab', 100, 3, CINE(10, 5, 26, 'void', 185, 'void', { slowField: true }), { overflow: true, apply: { slow: 360 } })
+      // v1.54 (Aaron: "an Ult that parries anything including Kani and ults. He takes no damage and instead inflicts the damage he would've
+      // taken onto his opponent"): a stance, not an attack. The opponent is held for the first 24 frames of it, so 1.3 s of it is live
+      pitchBlackUlt: { label: 'Overflow: Pitch Black', anim: 'parry', s: 6, a: 98, r: 24, cost: 100, super: 3, freeze: 24, overflow: true, parryAll: { from: 1, to: 104 } }
     }
   },
   // =================================================================== SHINICHI
@@ -614,7 +616,9 @@ export const KITS = {
       royalAura: B('Royal Aura', 25, 0, { id: 'royalAura', label: 'ROYAL AURA', dur: 480, powr: 1.15, defense: .85, auraMul: 2 }),
       cataclysm: R('Force: Cataclysm', 'power', 50, 1, SCRIPT(6, 6, 28, 'gravity', { dmg: 110, eff: 'spike' }, 'gravity'), { pull: { range: 8, speed: 10 }, reach: 1.6 }),
       warlordsJudgment: R("Warlord's Judgment", 'power', 75, 2, SCRIPT(5, 9, 34, 'gravity', { dmg: 130, eff: 'spike' }, 'gravity', { slams: true }), { reach: 6, track: true, step: 0, crushHit: true }),
-      weightOfKingdom: R('The Weight of a Kingdom', 'install', 100, 3, CINE(8, 6, 30, 'gravity', 200, 'implosion', { walk: true }), { overflow: true, reach: 9, track: true, step: 0, crushHit: true })
+      // v1.54 (Aaron: "an Ultimatum that takes a full health bar with a single slash"): one swing of the greatsword; if it lands clean it takes
+      // exactly one of the bars under the name (oneBar, sim.js), whatever the target's defense. It can be blocked, sidestepped or parried
+      weightOfKingdom: { label: 'The Weight of a Kingdom', anim: 'overhead', s: 54, a: 8, r: 34, cost: 100, super: 3, dmg: 300, oneBar: true, reach: 3, h: 'mid', hs: 50, bs: 34, push: 9, eff: 'blow', step: 9, blade: true, limb: 'blade', pow: 2.9, overflow: true, style: 'gravity' }
     }
   },
   // =================================================================== MAMMON

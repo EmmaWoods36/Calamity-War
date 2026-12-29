@@ -802,6 +802,7 @@ export class Sim {
     if (f.mf === s && (m.super === 3 || (f.kit && f.kit.supers.ult === f.move)) && this.barrierUp(o)) this.breakBarrier(o);
     // activation-frame effects
     if (f.mf === s) this.activate(f, o, m);
+    if (m.oneBar && f.mf === s + 3) this.emit({ t: 'kingSlash', s: f.side, x: f.x, y: f.y, z: f.z, yaw: f.yaw, reach: (m.reach + .8) * f.reachScale, h: f.H, color: f.aura });
     if (f.volley && f.volley.left > 0 && (f.mf - s) % f.volley.every === 0 && f.mf > s) { this.fireProjectile(f, o, m); f.volley.left--; }
     if (m.beam) this.updateBeamMove(f, o, m);
     if (m.burst && f.mf >= s) this.updateBurst(f, o, m, s, a);
@@ -818,7 +819,7 @@ export class Sim {
     // strikes
     const strike = m.dmg > 0 && m.reach > 0 && !m.proj && !m.beam && !m.crush && !m.counter && !(m.leap && f.y <= 0 && f.mf > s + 2 && false);
     if (m.multihit && f.hitDone && f.mf > s && f.mf <= s + a && (f.mf - s) % m.multihit.every === 0 && f.hitCount < m.multihit.count + (f.boosted ? 2 : 0)) f.hitDone = false;
-    if ((strike || m.h === 'throw') && !f.hitDone && f.mf > s && f.mf <= s + a) {
+    if ((strike || m.h === 'throw') && !f.hitDone && f.mf > s + (m.oneBar ? 3 : 0) && f.mf <= s + a) {
       const res = this.tryHit(f, o, m);
       if (res === 'hit' || res === 'block') f.hitCount++;
       if (m.rush && res === 'hit' && o.lastHitBy === f.side) return this.enterRush(f, o, m.rush === true ? DEFAULT_RUSH : m.rush);
@@ -891,7 +892,7 @@ export class Sim {
     if (m.decoy) this.decoys.push({ id: UID++, side: f.side, x: f.x, z: f.z, t: m.decoy.dur, count: m.decoy.count || 1, yaw: f.yaw });
     if (m.pull) {
       const d = Math.hypot(o.x - f.x, o.z - f.z);
-      if (d <= m.pull.range && o.inv <= 0 && o.state !== 'down' && !this.barrierUp(o)) {
+      if (d <= m.pull.range && o.inv <= 0 && o.state !== 'down' && !this.barrierUp(o) && !this.parrying(o)) {
         const sp = m.pull.speed * tk; o.vx = -(o.x - f.x) / d * sp; o.vz = -(o.z - f.z) / d * sp;
         if (o.state === 'stand' || o.state === 'attack') { o.state = 'hit'; o.hitstun = 18; o.t = 0; o.move = null; }
         this.emit({ t: 'pull', a: f.side, x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura });
@@ -1034,11 +1035,39 @@ export class Sim {
     if (Math.abs(g.along) > reach || g.lat > lat) return null;
     if (Math.abs((f.y + f.H * .5) - (o.y + o.H * .5)) > 1.3 && !(o.state === 'launched')) return null;
     if (m.h === 'throw') {
+      if (this.parrying(o)) { f.hitDone = true; return this.parryAll(o, f, m); }
       if (o.airborne || o.state === 'down' || o.state === 'getup' || o.inv > 0 || (o.state === 'attack' && o.mf > (o.fs ? o.fs[0] : 0)) || o.state === 'thrown' || o.state === 'throwing' || o.state === 'rushing') return null;
       if (this.barrierUp(o)) { f.hitDone = true; this.barrierStop(o, Math.sin(f.yaw), Math.cos(f.yaw), true); return 'ward'; }
       f.hitDone = true; this.beginThrow(f, o, m); return 'hit';
     }
     return this.resolveHit(f, o, m, g, false);
+  }
+  // ================================================================ v1.54 one bar, and the parry that stops everything
+  barOf(f) { const L = Math.max(1, Math.min(5, (this.cfg.healthLayers && this.cfg.healthLayers[f.side]) || 3)); return Math.ceil(f.maxHp / L); }
+  parrying(o) { if (!o || o.state !== 'attack' || o.counterFired) return false; const p = o.moves[o.move]?.parryAll; return !!p && o.mf >= p.from && o.mf <= p.to; }
+  // everything the attack would have done to him from here on, not only the blow that touched him
+  fullDamage(f, o, m) {
+    const cur = f.state === 'attack' ? f.moves[f.move] : null, FM = f.M || this.mods(f), OM = o.M || this.mods(o);
+    const run = sc => { if (!sc || typeof sc !== 'object') return 0; if (sc.swarm) return sc.swarm.dmg * sc.swarm.order.length + sc.swarm.fin.dmg; const fin = Object.assign({ dmg: 70 }, sc.fin); let t = 0; for (let i = 1; i <= sc.hits; i++) t += sc.dmg * Math.max(.6, 1 - .05 * i); return t + fin.dmg * Math.max(.6, 1 - .05 * (sc.hits + 1)); };
+    if (m.oneBar) return this.barOf(o);
+    let d = m.h === 'throw' ? ((m.grab && m.grab.dmg) || 120) : (m.dmg || 0);
+    if (m.beamTotal) d = m.beamTotal; else if (m.multihit) d *= m.multihit.count;
+    // a volley: the shots still in the air or in the barrel count too, each a little less, as they would have
+    if (m.anim === 'blast' && !m.beamTotal) { let i = 0; const left = this.projectiles.filter(p => p.side === f.side && !p.dead && !p.fake && !p.orb).map(p => p.dmg).slice(1); if (f.volley && f.volley.left > 0) for (let k = 0; k < f.volley.left; k++) left.push(m.dmg || 0); for (const q of left) d += q * Math.max(.3, 1 - .085 * ++i); }
+    d += run(m.rush === true ? DEFAULT_RUSH : m.rush) + run(m.script) + (m.counter ? run(m.counter.script) : 0);
+    if (cur && cur !== m && cur.counter && cur.counter.fallback && m.anim === 'cross') d += run(cur.counter.script);
+    return Math.max(1, Math.round(d * f.powr * FM.powr * (m.blade ? FM.bladeDmg : 1) * OM.defense));
+  }
+  parryAll(o, f, m) {
+    const dmg = this.fullDamage(f, o, m); o.counterFired = true; o.inv = Math.max(o.inv, 40);
+    this.beams[f.side] = null; for (const p of this.projectiles) if (p.side === f.side) p.dead = true;
+    this.traps = this.traps.filter(t => t.side !== f.side); f.volley = null;
+    if (f.state === 'out' || f.state === 'ko') return 'counter';
+    this.superFreeze = 0; o.yaw = Math.atan2(f.x - o.x, f.z - o.z); const dx = Math.sin(o.yaw), dz = Math.cos(o.yaw);
+    this.emit({ t: 'parryAll', s: o.side, x: o.x + dx * .5, y: o.y + o.H * .65, z: o.z + dz * .5, tx: f.x, ty: f.y + f.H * .55, tz: f.z, color: o.aura, dmg });
+    f.inv = 0; f.state = 'hit'; f.hitstun = 40; f.t = 0; f.move = null; f.rushScript = null; f.hitDone = true; f.combo = 0;
+    this.resolveHit(o, f, { exact: dmg, dmg, h: 'mid', eff: 'blow', push: 7, hs: 40, bs: 0, pow: 2.6, ki: 0, anim: 'burst', style: 'void', noScale: true }, null, true, { x: dx, z: dz }, { scripted: true, unblockable: true });
+    this.hitstop = Math.max(this.hitstop, 14); o.mf = Math.max(o.mf, (o.fs[0] + o.fs[1])); return 'counter';
   }
   geom(f, o) {
     const dx = o.x - f.x, dz = o.z - f.z;
@@ -1107,6 +1136,7 @@ export class Sim {
   }
   resolveHit(f, o, m, g, isProj, projDir, opts = {}) {
     if (o.state === 'ko' || o.state === 'out' || o.state === 'getup' || o.state === 'thrown' || o.state === 'vanishRec') return null;
+    if (!opts.scripted && this.parrying(o)) return this.parryAll(o, f, m);   // v1.54 Malachai
     if (o.inv > 0) { if (o.kit?.passive?.counterData && !opts.scripted) this.evaded(o); return null; }
     if (o.state === 'down' && m.h !== 'low' && !opts.scripted) return null;
     if (o.state === 'launched' && o.juggles >= 7 && !opts.scripted) return null;
@@ -1171,7 +1201,7 @@ export class Sim {
     const lightHit = (m.pow || 1) < 1 && !['launch', 'blow', 'spike'].includes(m.eff);
     const numb = o.kit?.passive?.numb && !(o.db.suppress > 0) && lightHit && (o.state === 'attack' || o.state === 'stand');
     const moveArmor = o.state === 'attack' && o.armorHits > 0 && o.mf <= (o.fs ? o.fs[0] + o.fs[1] : 99);
-    if (!opts.scripted && m.h !== 'throw' && (moveArmor || OM.armor > 0 || numb) && !(m.qahr)) {
+    if (!opts.scripted && m.h !== 'throw' && (moveArmor || OM.armor > 0 || numb) && !(m.qahr) && !m.oneBar) {
       if (moveArmor) o.armorHits--;
       const dmg = Math.round((m.dmg || 40) * f.powr * (numb ? 1 : .5) * OM.defense);
       o.hp -= dmg; o.flash = 8; o.sinceHit = 0;
@@ -1203,6 +1233,7 @@ export class Sim {
     }
     if (m.fateSever && o.db.link > 0) { dmg *= 2.2; o.db.link = 0; this.emit({ t: 'announce', text: 'FATE SEVER' }); }
     dmg *= OM.defense;
+    if (m.oneBar) dmg = this.barOf(o); if (m.exact) dmg = m.exact;   // v1.54 one whole health bar (Dante) / what he would have taken (Malachai)
     if (o.db.link > 0 && !m.fateSever) { // Rose's Link: benched teammates share the wound
       const mates = this.sides[o.side].team.filter(t => t !== o && t.hp > 1);
       if (mates.length) mates.forEach(t => { t.hp = Math.max(1, t.hp - dmg * .35); }); else dmg *= 1.15;
@@ -1389,7 +1420,7 @@ export class Sim {
       if (opp.state !== 'out' && inside(opp)) {
         if (z.effect === 'slow') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength / (owner.M?.slowMul || 1)); }
         if (z.effect === 'airless') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength); if (opp.state === 'charge') { opp.state = 'stand'; opp.t = 0; opp.charging = false; } }
-        if (z.effect === 'heat' && z.t % 12 === 0 && opp.hp > 1 && !this.barrierUp(opp)) { opp.hp = Math.max(1, opp.hp - opp.maxHp * .0075 * z.strength); this.emit({ t: 'heat', x: opp.x, y: opp.y + opp.H * .5, z: opp.z, color: z.color }); }
+        if (z.effect === 'heat' && z.t % 12 === 0 && opp.hp > 1 && !this.barrierUp(opp) && !this.parrying(opp)) { opp.hp = Math.max(1, opp.hp - opp.maxHp * .0075 * z.strength); this.emit({ t: 'heat', x: opp.x, y: opp.y + opp.H * .5, z: opp.z, color: z.color }); }
         if (z.effect === 'poison') opp.db.poison = Math.max(opp.db.poison, 30);
         if (z.effect === 'link') opp.db.link = Math.max(opp.db.link, 60);
         if (z.effect === 'pull') { const d = Math.hypot(opp.x - z.x, opp.z - z.z) || 1; opp.x -= (opp.x - z.x) / d * z.strength * DT; opp.z -= (opp.z - z.z) / d * z.strength * DT; }
@@ -1405,7 +1436,7 @@ export class Sim {
       const d = Math.hypot(opp.x - tr.x, opp.z - tr.z);
       if (d < tr.radius + opp.radius && opp.y < 1.2 && opp.state !== 'out') {
         if (tr.hidden) this.emit({ t: 'trapFire', s: tr.side, x: tr.x, z: tr.z, style: tr.style });
-        const res = this.resolveHit(owner, opp, { dmg: tr.dmg, h: 'mid', eff: tr.eff, push: 1, hs: tr.stun || 24, bs: 14, pow: 1.3, ki: 3, anim: 'trap', apply: tr.apply, shadow: true, style: tr.style }, null, true, { x: 0, z: 0 });
+        const res = this.resolveHit(owner, opp, { dmg: tr.dmg, h: 'mid', eff: tr.eff, push: 1, hs: tr.stun || 24, bs: 14, pow: 1.3, ki: 3, anim: 'trap', apply: tr.apply, shadow: true, style: tr.style, script: tr.script }, null, true, { x: 0, z: 0 });
         if (res === 'hit' && tr.stun) { opp.state = 'hit'; opp.hitstun = Math.max(opp.hitstun, tr.stun); }
         if (res === 'hit' && tr.script) this.enterRush(owner, opp, tr.script);
         this.traps.splice(i, 1); continue;
@@ -1455,7 +1486,7 @@ export class Sim {
           // v1.29.0 a Concentrate being charged holds the beam off at the fingertip (AkiRa vs. Awar's Vengeance Cannon)
           const om = o.state === 'attack' ? o.moves[o.move] : null;
           if (om?.burst?.overwhelm && o.mf <= (o.fs ? o.fs[0] : om.s)) { b.len = Math.min(b.len, Math.max(.5, along - .6)); return; }
-          const mm = { dmg: (cfg.dmg || m.dmg) * (f.god ? 1.15 : 1), h: 'mid', eff: last ? 'blow' : 'none', push: last ? 5 : .8, hs: 24, bs: 18, pow: last ? 2.2 : 1.1, ki: 0, cost: m.cost || 25, anim: 'beam', noScale: true, noStop: !last };
+          const mm = { dmg: (cfg.dmg || m.dmg) * (f.god ? 1.15 : 1), h: 'mid', eff: last ? 'blow' : 'none', push: last ? 5 : .8, hs: 24, bs: 18, pow: last ? 2.2 : 1.1, ki: 0, cost: m.cost || 25, anim: 'beam', noScale: true, noStop: !last, beamTotal: (cfg.dmg || m.dmg) * (f.god ? 1.15 : 1) * Math.max(1, Math.ceil((fs0 + fs1 - f.mf + 1) / (cfg.every || 5))) };
           this.resolveHit(f, o, mm, null, true, { x: b.dx, z: b.dz });
           b.hits++;
           b.len = Math.min(b.len, along);
