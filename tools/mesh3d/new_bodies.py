@@ -44,7 +44,7 @@ def split(who):
     c0 = np.array([0, .10, .12]); k = lambda v: 1 + 2.5 * np.exp(-((v - c0) ** 2).sum(1) / .012)
     def thin(v, t, n): a, b = fs.simplify(v.astype(np.float32), t.astype(np.int32), target_count=n, agg=3); return a.astype(float), b.astype(int)
     r0 = lambda v: np.linalg.norm(v - c0, axis=1); g = lambda x: x * (1 + 1.6 * np.exp(-(x / .11) ** 2)); xs = np.linspace(0, 1.2, 4000); gs = np.maximum.accumulate(g(xs)) + xs * 1e-4; rr = r0(hv)[:, None]; hb = c0 + (hv - c0) * np.interp(rr, xs, gs) / np.maximum(rr, 1e-9)
-    a, hT = thin(hb, ht, 38000); rr = r0(a)[:, None]; hV = c0 + (a - c0) * np.interp(rr, gs, xs) / np.maximum(rr, 1e-9); bV, bT = thin(bv, bt, 30000); fv, ft = thin(fv, ft, min(len(ft), 3600 if who == 'shinichi' else 2500)); print('thin', len(hT), len(bT), len(ft))
+    a, hT = thin(hb, ht, 66000); rr = r0(a)[:, None]; hV = c0 + (a - c0) * np.interp(rr, gs, xs) / np.maximum(rr, 1e-9); bV, bT = thin(bv, bt, 48000); fv, ft = thin(fv, ft, min(len(ft), 3600 if who == 'shinichi' else 2500)); print('thin', len(hT), len(bT), len(ft))
     np.savez(W_ + who + '_thin.npz', hV=hV, hT=hT, bV=bV, bT=bT, fV=fv, fT=ft)
     # look: hair red, body grey, hidden back blue
     O = []
@@ -167,12 +167,12 @@ def main(who):
         for n_ in range(len(lv)): Wh[:, HC[i][n_]] = free * g[:, i] * ln[:, n_]
     Wh[:, k['Head']] = (1 - free) * (1 - low); Wh[:, k['Neck']] = (1 - free) * low
     np.savez(W_ + who + '_rig.npz', W=W, Wh=Wh, bv=bv, bt=bt, nb=len(bV)); bake(who, e, B, H, d, im, (hV, hT, Wh), (bv, bt, W, len(bV)), twist)
-def tone(who): return .77 * dict(shinichi=np.array([222, 184, 154.]), tenganisha=np.array([216, 176, 138.]))[who]
+def tone(who): return .97 * dict(shinichi=np.array([222, 184, 154.]), tenganisha=np.array([216, 176, 138.]))[who]
 def facepic(who, S=1400):   # planar picture of the face, x -.1...1, y .02...22 round the head joint
     a, q = art(who); hsv = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(int); sk = tone(who); P = lambda L: np.round(np.array(L, float) * q).astype(np.int32)
     keep = np.zeros(a.shape[:2], np.uint8)
     for L in KEEP[who]: cv2.fillPoly(keep, [P(L)], 255, 16)
-    a = a * .80; lum = a @ [.3, .59, .11]; soft = cv2.GaussianBlur(keep, (0, 0), 5).astype(np.float32)[..., None] / 255; clean_ = np.zeros_like(a); clean_[:] = sk; out = clean_ * (1 - soft) + a * soft; return out
+    a = a * .98; lum = a @ [.3, .59, .11]; soft = cv2.GaussianBlur(keep, (0, 0), 5).astype(np.float32)[..., None] / 255; clean_ = np.zeros_like(a); clean_[:] = sk; out = clean_ * (1 - soft) + a * soft; return out
 KEEP = {'shinichi': [[(158, 300), (250, 318), (300, 340), (308, 372), (296, 412), (240, 414), (180, 408), (158, 372)], [(398, 340), (450, 322), (545, 300), (560, 330), (566, 372), (545, 408), (470, 414), (432, 392), (418, 366)], [(338, 480), (366, 480), (372, 556), (340, 552)], [(306, 592), (432, 592), (432, 640), (306, 640)]],
         'tenganisha': [[(180, 1206 - 836), (250, 1222 - 836), (330, 1240 - 836), (330, 1290 - 836), (290, 1300 - 836), (195, 1290 - 836), (172, 1250 - 836)], [(418, 1236 - 836), (500, 1206 - 836), (590, 1186 - 836), (588, 1220 - 836), (575, 1290 - 836), (520, 1302 - 836), (444, 1290 - 836)], [(330, 1330 - 836), (382, 1320 - 836), (412, 1415 - 836), (412, 1450 - 836), (350, 1450 - 836)], [(300, 1470 - 836), (466, 1470 - 836), (466, 1500 - 836), (420, 1540 - 836), (344, 1540 - 836), (300, 1500 - 836)]]}
 

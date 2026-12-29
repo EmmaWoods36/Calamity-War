@@ -512,11 +512,11 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.3,
-    "damping": 0.88,
+    "stiffness": 0.4,
+    "damping": 0.86,
     "gravity": 0.3,
-    "maxAngle": 26,
-    "inertia": 1.4
+    "maxAngle": 22,
+    "inertia": 1.1
    },
    "cloth": {
     "stiffness": 0.32,
@@ -527,6 +527,11 @@
     "hair": "SM_Hair_<clump>_01..03 - 4-6 heavy clumps",
     "cloth": "cape: SM_Cloth_Cape<L|C|R>_01..04 (3 columns); fur trim: SM_Cloth_Fur_01 (stiff); baggy trouser legs: SM_Cloth_Pant<L|R>_01 (stiff)",
     "accessories": "none"
+   },
+   "colliders": {
+    "chest": 0.235,
+    "neck": 0.1,
+    "spine": 0.19
    }
   },
   "dante_aries": {

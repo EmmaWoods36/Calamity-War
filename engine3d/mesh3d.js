@@ -352,6 +352,9 @@ function fighterMaterial(src) {
     // the hair behind his head is still hidden by his head.
     const pull = /^CW_HairOverWings/.test(src.name || '') ? .65 : 0;   // v1.28.23: the wings no longer shove the hair (it thrashed), so the full head start is back
     if (pull) m.side = THREE.FrontSide;
+    // v1.56 (Amber: "I took all that time building new Shinichi and Tenganisha. Why they look like that?"): black cloth and black hair under the stage lights turned grey and shiny. These keep the model's own black:
+    // [glare kept, edge light kept]
+    const soft = /^CW_New_hair/.test(src.name || '') ? [.42, .3] : /^CW_(New_body|Turtleneck|Collar)/.test(src.name || '') ? [.16, .22] : null;
     const dk = m.userData.cwDk = { a: { value: 0 }, h: { value: 0 }, c: { value: new THREE.Color('#8a3cff') }, o: { value: new THREE.Vector3() }, s: { value: new THREE.Vector3(1, 0, 0) }, z: { value: 1 } };   // v1.44 the darkness that eats a body in Aaron's transformation pages (setDark)
     m.onBeforeCompile = sh => {
       // _cwpull (0..1, stored in the model) is how squarely each hair point faces behind him, and the last factor is whether it faces
@@ -378,11 +381,12 @@ function fighterMaterial(src) {
   { vec3 cwUp = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz * .85 + vec3(-.35, 0., .45)); float cwForm = dot(normal, cwUp) * .5 + .5;
     totalEmissiveRadiance *= cwFillK * mix(1., .4 + 2.6 * cwForm * cwForm * cwForm, cwFormK); }
   { float fd = dot(normalize(vViewPosition), normal), fr = pow(1. - clamp(fd, 0., 1.), 4.) * smoothstep(-.3, .02, fd);   // v1.30.4 a surface whose shading points away from us is not an edge: it used to glow flat and pale (Pierre's back)
-    totalEmissiveRadiance += cwRim * fr * cwRimK; }`)
+    totalEmissiveRadiance += cwRim * fr * cwRimK${soft ? ' * ' + soft[1].toFixed(2) : ''}; }`)
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + (soft ? `\n  { float cwM = mix(${soft[0].toFixed(2)}, 1., step(.3, metalnessFactor)); reflectedLight.directSpecular *= cwM; reflectedLight.indirectSpecular *= cwM; }` : ''))
         .replace('#include <opaque_fragment>', '  outgoingLight = outgoingLight * cwLift.x + cwLift.y * (.25 + .75 * clamp(dot(normal, normalize(vec3(-.35, .8, .5))), 0., 1.)) * mix(cwRim, vec3(1.), .6);\n  outgoingLight *= mix(1., .3, cwK);\n#include <opaque_fragment>');
     };
     // The hair shader reads _cwpull. Never reuse a body program compiled without it.
-    m.customProgramCacheKey = () => pull ? 'cwFighter6:hairOverWings:' + pull : 'cwFighter6';
+    m.customProgramCacheKey = () => pull ? 'cwFighter6:hairOverWings:' + pull : soft ? 'cwFighter6:soft' + soft[0] : 'cwFighter6';
     m.needsUpdate = true;
   }
   return m;
