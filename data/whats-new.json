@@ -9,6 +9,18 @@
  ],
  "releases": [
   {
+   "version": "v1.53.3",
+   "date": "2026-12-28",
+   "new": [
+    "A stone banister in front of the audience at the Badge Trials."
+   ],
+   "better": [
+    "Akila no longer sits on the tournament ring. He hangs out on the banister by the audience.",
+    "Akila reads manga more often."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.53.2",
    "date": "2026-12-28",
    "new": [],

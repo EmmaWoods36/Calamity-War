@@ -1,3 +1,8 @@
+# Calamity War v1.53.3 — Akila off the ring (Amber)
+
+- Badge Trials: a stone wall and balustrade at r 17.5, in front of the stands. Final Arena: the existing barrier has a flat top. Akila sits, reads, snacks or sleeps up there (`on: 'rail'`), never on the ring.
+- Sleeping, manga and snacks now come up about equally.
+
 # Calamity War v1.53.2 — Daisuke's hair, a real bench, more snacks (Amber)
 
 - **Spiky hair sway:** each spike was split between two joints that both took nearly all of it, so the crown folded into a lump. The joints now share it softly and only a third of it sways (`SPIKY.soft`, `SPIKY.sway`). Daisuke, Yuta, Diego, Roger, Dammo, Akira, Awar, Nox, Seccla.
