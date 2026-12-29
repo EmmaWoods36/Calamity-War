@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Last pass on new Shinichi and Tenganisha for the light and poses of a fight (Amber, Dec 29 2026: "look crazy"): cloth and hair matte black like the art, a whole turtleneck, a whole collar and lapel.
+finish_new.py shinichi|tenganisha   (starts from /home/claude/bk/r4)"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from street_style import *
+import scipy.sparse as sp
+def run(who):
+    teng = who == 'tenganisha'; e = Ed(f'/home/claude/bk/r4/{who}_new.glb'); H = e.pos('Head'); B = np.stack([e.rt, e.up, e.fwd]); mats = e.j['materials']; name = lambda q: mats[q['mat']].get('name')
+    for q in e.parts:
+        nm = name(q); v = (q['P'] - H) @ B.T; x, y, z = v.T; r = np.hypot(x, z)
+        if nm == 'CW_New_body':
+            im = e.pic(q['mat']).astype(np.float32); S = im.shape[0]
+            if not teng:
+                # collar points lower, lapel under the old locks smooth
+                c = y > .040; v[c, 1] = .040 + (y[c] - .040) * .30; key = np.unique(np.round(v, 5), axis=0, return_inverse=True)[1].ravel(); n = key.max() + 1; vv = np.zeros((n, 3)); vv[key] = v; t = key[q['T']]; E = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); A = sp.coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); A.data[:] = 1; A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+                a = np.abs(vv[:, 0]); m = st(.046, .054, a) * st(.150, .125, a) * st(-.052, -.040, vv[:, 1]) * (vv[:, 2] > -.05)
+                for _ in range(28): vv += (A @ vv - vv) * (.0 * m)[:, None]
+                v = vv[key]; fn = np.cross(v[q['T'][:, 1]] - v[q['T'][:, 0]], v[q['T'][:, 2]] - v[q['T'][:, 0]]); N = np.zeros((n, 3)); [np.add.at(N, key[q['T'][:, i]], fn) for i in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); ch = m[key] > 9; q['N'] = np.where(ch[:, None], N[key] @ B, q['N']); q['P'] = v @ B + H
+            else:
+                k = (y > .038) & (r < .078); bad = k[q['T']].any(1); q['T'] = q['T'][~bad]; print('torn top', bad.sum())
+            M = texels(q, S, v.astype(np.float32)); ok = ~np.isnan(M[..., 0]); M = np.nan_to_num(M); X, Y, Z = np.moveaxis(M, -1, 0); mx, mn = im.max(2), im.min(2); l = im @ [.11, .59, .3]
+            if not teng:   # flecks of skin and hair on the shoulders and lapel
+                a = np.abs(X); g = ok & (Y > -.06) & (a > .052) & (a < .20) & (Z > -.07); im[g] = np.array([37, 33, 36.]) * np.clip(l[g] / 40, .85, 1.15)[:, None]
+                w = ok & (Y > -.02) & (a < .050) & (Z > .0) & (mn > 80); im[w] = np.array([232, 230, 232.]) * np.clip(l[w] / 215, .84, 1.03)[:, None]
+            else: g = ok & (Y > .0) & (np.hypot(X, Z) < .085); im[g] = np.array([33, 28, 31.])
+            l = im @ [.11, .59, .3]; sat = im.max(2) - im.min(2); dark = st(92, 62, l) * st(46, 30, sat); im *= (1 - .42 * dark)[..., None]; setpic(e, q['mat'], np.clip(im, 0, 255).astype(np.uint8)); mr(e, q['mat'], .93)
+        elif nm == 'CW_New_hair':
+            if teng: k = (y < .066) & (r < .080) & (z > -.03); bad = k[q['T']].all(1); q['T'] = q['T'][~bad]; print('rags at the throat', bad.sum())
+            im = e.pic(q['mat']).astype(np.float32); l = im @ [.11, .59, .3]; sat = im.max(2) - im.min(2); warm = im[..., 2] - im[..., 0]; dark = st(100, 70, l) * (warm < 22); im *= (1 - (.30 if teng else .38) * dark)[..., None]; setpic(e, q['mat'], np.clip(im, 0, 255).astype(np.uint8)); mr(e, q['mat'], .78)
+    nk = next(q for q in e.parts if name(q) == 'CW_Neck')
+    if teng:   # the turtleneck: up to the jaw, folded over at the top, moves with neck and head
+        ys = np.r_[np.linspace(-.02, .066, 26), .069, .0705, .069, .064, .052]; an = np.linspace(0, 2 * np.pi, 49); P = []; 
+        for i, yy in enumerate(ys):
+            fold = .0016 * np.sin(yy * 330 + 2.2 * np.sin(an * 2)) * (i < 25); roll = [0, -.0008, -.0024, -.0042, -.005][i - 26] if i >= 26 else .0014 * st(.05, .062, yy); R_ = 1 + .16 * st(.02, -.02, yy); P.append(np.c_[np.sin(an) * (.0635 * R_ + fold + roll), np.full(49, yy) + (.004 * np.cos(an) + .003) * st(.0, .05, yy) , -.001 + np.cos(an) * (.0625 * R_ + fold + roll)])
+        G = np.array(P); a_, b_ = G.shape[:2]; I = np.arange(a_ * b_).reshape(a_, b_); T = np.r_[np.c_[I[:-1, :-1].ravel(), I[:-1, 1:].ravel(), I[1:, :-1].ravel()], np.c_[I[:-1, 1:].ravel(), I[1:, 1:].ravel(), I[1:, :-1].ravel()]]; P = G.reshape(-1, 3); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); N = np.zeros_like(P); [np.add.at(N, T[:, i], fn) for i in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True); W = np.zeros((len(P), len(e.jn))); h = st(.0, .066, P[:, 1]) * .8; s = st(.02, -.02, P[:, 1]); W[:, e.k('Head')] = h; W[:, e.k('Spine2')] = (1 - h) * s; W[:, e.k('Neck')] = (1 - h) * (1 - s); J = np.argsort(-W, 1)[:, :4]; mats.append(dict(name='CW_Turtleneck', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[.0070, .0055, .0065, 1], metallicFactor=0, roughnessFactor=.95))); o = dict(nk); o.update(P=P @ B + H, N=N @ B, U=np.full((len(P), 2), .5), T=T, J=J, W=np.take_along_axis(W, J, 1), mat=len(mats) - 1, K=[]); e.parts.append(o)
+    if not teng:   # a cut collar and lapel over the place where the old locks were part of the suit
+        import open3d as o3d
+        from scipy.ndimage import distance_transform_edt, maximum_filter
+        from scipy.spatial import cKDTree
+        bd = next(q for q in e.parts if name(q) == 'CW_New_body'); v = (bd['P'] - H) @ B.T; sc = o3d.t.geometry.RaycastingScene(); sc.add_triangles(o3d.core.Tensor(v.astype(np.float32)), o3d.core.Tensor(bd['T'].astype(np.uint32))); h_ = .0011; tr = cKDTree(v); D = np.zeros((len(v), len(e.jn))); np.add.at(D, (np.arange(len(v))[:, None], bd['J']), bd['W']); PP, TT, WW = [], [], []; n0 = 0
+        POL = [[(.0455, .052), (.060, .056), (.078, .042), (.100, .017), (.116, -.004), (.117, -.013), (.088, -.016), (.080, -.006), (.0455, .006)], [(.0455, .012), (.080, -.004), (.088, -.019), (.122, -.031), (.119, -.040), (.100, -.075), (.0500, -.150), (.0455, -.150)]]
+        gx = np.arange(.036, .134, h_); gy = np.arange(-.156, .068, h_); X, Y = np.meshgrid(gx, gy)
+        for sg in (1, -1):
+            o_ = np.stack([X * sg, Y, np.full_like(X, .5)], -1); z = .5 - sc.cast_rays(o3d.core.Tensor(np.concatenate([o_, np.broadcast_to([0, 0, -1.], o_.shape)], -1).astype(np.float32)))['t_hit'].numpy(); bad = ~np.isfinite(z) | (z < -.06); i_ = distance_transform_edt(bad, return_distances=False, return_indices=True); z = z[i_[0], i_[1]]; zz = cv2.medianBlur(z.astype(np.float32), 5); zz = cv2.erode(cv2.dilate(zz, np.ones((5, 5))), np.ones((5, 5))); zz = cv2.GaussianBlur(zz, (0, 0), 6); zz = zz + max(0, np.percentile((z - zz)[(X > .05) & (X < .11) & (Y > -.04) & (Y < .04)], 90)) * np.exp(-((Y - .0) / .055) ** 2)
+            for c_, pol in enumerate(POL):
+                m = np.zeros(X.shape, np.uint8); cv2.fillPoly(m, [np.round(np.array([((a - gx[0]) / h_, (b - gy[0]) / h_) for a, b in pol]) * 16).astype(np.int32)], 1, 8, 4); m = m > 0; d = distance_transform_edt(m) * h_; zc = zz + (.0032 if c_ == 0 else .0016) - .0045 * np.clip(1 - d / .0030, 0, 1) ** 2; id_ = -np.ones(X.shape, int); id_[m] = np.arange(m.sum()) + n0; P = np.stack([X * sg, Y, zc], -1)[m]; a, b, c, d_ = id_[:-1, :-1], id_[:-1, 1:], id_[1:, :-1], id_[1:, 1:]; f = (a >= 0) & (b >= 0) & (c >= 0) & (d_ >= 0); T = np.r_[np.c_[a[f], b[f], c[f]], np.c_[b[f], d_[f], c[f]]]; T = T if sg > 0 else T[:, ::-1]; PP.append(P); TT.append(T); n0 += len(P); dd, nb = tr.query(P, k=8); w = 1 / (dd + 1e-3); WW.append((D[nb] * w[..., None]).sum(1) / w.sum(1)[:, None])
+        P, T, W = np.vstack(PP), np.vstack(TT), np.vstack(WW); import fast_simplification as fs; tr2 = cKDTree(P); P2, T2 = fs.simplify(P.astype(np.float32), T.astype(np.int32), target_count=5200, agg=3); W = W[tr2.query(P2)[1]]; P, T = P2.astype(float), T2.astype(int); fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); N = np.zeros_like(P); [np.add.at(N, T[:, i], fn) for i in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-12); print('collar faces front', (N[:, 2] > 0).mean()); J = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, J, 1); w /= w.sum(1, keepdims=True)
+        mats.append(dict(name='CW_Collar', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=[.0082, .0070, .0078, 1], metallicFactor=0, roughnessFactor=.93))); o = dict(nk); o.update(P=P @ B + H, N=N @ B, U=np.full((len(P), 2), .5), T=T, J=J, W=w, mat=len(mats) - 1, K=[]); e.parts.append(o)
+    e.save(f'assets/models3d/{who}/{who}_new.glb')
+def mr(e, mat, lo):
+    a = e.pic(mat, 'metallicRoughnessTexture').copy(); a[..., 1] = np.maximum(a[..., 1], int(lo * 255)); m = e.j['materials'][mat]['pbrMetallicRoughness']; m['metallicRoughnessTexture'] = dict(m['metallicRoughnessTexture'], index=e.addpic(a, 85))
+if __name__ == '__main__': [run(a) for a in sys.argv[1:]]

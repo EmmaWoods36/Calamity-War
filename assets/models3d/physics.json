@@ -512,11 +512,11 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.62,
-    "damping": 0.8,
-    "gravity": 0.5,
-    "maxAngle": 20,
-    "inertia": 0.75
+    "stiffness": 0.3,
+    "damping": 0.88,
+    "gravity": 0.3,
+    "maxAngle": 26,
+    "inertia": 1.4
    },
    "cloth": {
     "stiffness": 0.32,
@@ -955,16 +955,17 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.36,
-    "damping": 0.86,
-    "gravity": 0.4,
+    "stiffness": 0.3,
+    "damping": 0.88,
+    "gravity": 0.3,
     "maxAngle": 30,
-    "inertia": 1.2
+    "inertia": 1.4
    },
    "cloth": {
-    "stiffness": 0.32,
+    "stiffness": 0.42,
     "damping": 0.82,
-    "gravity": 0.75
+    "gravity": 1.0,
+    "maxAngle": 26
    },
    "expected_bones": {
     "hair": "optional: SM_Hair_<tuft>_01 per spike group (very stiff, wind only)",
