@@ -27,6 +27,7 @@ def pad(im, uv, F):   # colours pushed outward past every island's edge
 # skin as it is on the fighter in the game now (r, g, b medians): face, neck and body, arms, legs. Only colours close to this model's own skin move
 TONE = {'vasta': ((198, 150, 114), (198, 150, 114), (198, 150, 114), None), 'rai_street': (None, None, (154, 82, 34), None), 'rai_training': (None, (154, 82, 34), (154, 82, 34), (154, 82, 34)), 'nico_tunic': (None, (137, 82, 33), (134, 81, 31), (134, 81, 31)), 'awar_street': ((131, 95, 77), (125, 90, 70), (120, 88, 67), None), 'baburu_new': ((146, 89, 57), (142, 86, 55), (138, 83, 54), (138, 83, 54)),
         'baburu_street': ((146, 89, 57), (142, 86, 55), (138, 83, 54), (138, 83, 54)), 'diego_uniform': (None, None, (112, 68, 29), None), 'diastre_suit': ((168, 80, 40), (172, 82, 40), (175, 84, 39), None), 'malachai_martial': ((111, 77, 46), (109, 74, 44), (108, 73, 43), None), 'adrian_robe': (None, None, (138, 76, 38), None)}
+CLOSE = {'malachai_martial': (20, .5, .95, 3), 'shanti_street': (16, .52, 1.0, 3), 'rikku_suit': (13, .66, 1.0, 3), 'adrian_robe': (11, .74, 1.0, 3), 'mani_tracksuit': (11, .6, 1.0, 3), 'michelle_dragon': (11, .66, 1.0, 3)}
 HAIR = {'baburu_new': ((35, 95), 50, (38, 58, 31)), 'baburu_street': ((35, 95), 50, (38, 58, 31))}
 def retone(C, met, G4, want):
     C = C.astype(np.float32); h = cv2.cvtColor(C.astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); cand = (h[:, 0] >= 3) & (h[:, 0] <= 17) & (h[:, 1] > 85) & (h[:, 2] > 60) & (met < 110); lr = lambda c: np.stack([np.log((c[:, 2] + 6) / (c[:, 1] + 6)), np.log((c[:, 0] + 6) / (c[:, 1] + 6))], 1); K = lr(C); gain = np.ones_like(C); R = G4.argmax(1)
@@ -72,6 +73,16 @@ def main(src, dst, want=46000, vox=.0024, size=2048, art=None, fix=None):   # ar
     # solid first: every surface point marks its cell, small gaps are bridged, whatever the outside cannot reach is inside. So there are no inner walls
     from scipy import ndimage as nd; from skimage.measure import marching_cubes; h_ = vox * S; lo_ = V.min(0) - 5 * h_; dim = np.ceil((V.max(0) - lo_) / h_).astype(int) + 6; sh_ = np.zeros(dim, bool); TA, TB, TC = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; ar_ = np.linalg.norm(np.cross(TB - TA, TC - TA), axis=1) / 2
     for _ in range(3): k_ = rng.choice(len(F), int(min(4e6, 9 * ar_.sum() / h_ ** 2)), p=ar_ / ar_.sum()); r_ = rng.random((len(k_), 2)); fl = r_.sum(1) > 1; r_[fl] = 1 - r_[fl]; q_ = TA[k_] + (TB[k_] - TA[k_]) * r_[:, :1] + (TC[k_] - TA[k_]) * r_[:, 1:]; sh_[tuple(((q_ - lo_) / h_).astype(int).T)] = True
+    FAST = not nm_.startswith(('baburu', 'vasta'))
+    if FAST:   # the open neck is plugged slice by slice, so the inside cannot be reached (the game's own head and a neck go on top)
+        up_ = int(np.argmax(np.abs(g.up))); hh = ((np.arange(dim[up_]) + .5) * h_ + lo_[up_]) * g.up[up_]; nk = next(x for k_, x in g.bind.items() if re.search('neck', k_, 2)) @ g.up; sd_ = int(np.argmax(np.abs(g.bind[next(k_ for k_ in g.bind if re.search('left_?arm$', k_, 2))] - g.bind[next(k_ for k_ in g.bind if re.search('right_?arm$', k_, 2))]))); xx = np.abs((np.arange(dim[sd_]) + .5) * h_ + lo_[sd_] - g.head[sd_]) < .14 * S; n_ = 0
+        for a_ in np.nonzero(hh > nk - .12 * S)[0]:
+            ix = [slice(None)] * 3; ix[up_] = a_; sl = sh_[tuple(ix)]; m_ = xx.reshape(-1, 1) if (sd_ < up_ and True) and [b for b in range(3) if b != up_][0] == sd_ else xx.reshape(1, -1); fl = nd.binary_fill_holes(nd.binary_closing(np.pad(sl, 9), iterations=7)[9:-9, 9:-9] | sl) & m_; n_ += int((fl & ~sl).sum()); sh_[tuple(ix)] = sl | fl
+        print('plug', n_)
+    if nm_ in CLOSE:   # gaps left by hair that was taken off first: the body is sealed with a wide reach, real hollows are opened again a few cells deep, what stays shut is the gap
+        r_, y0_, y1_, dp_ = CLOSE[nm_]; pd = int(r_) + 2; q_ = np.pad(sh_, pd); d1 = nd.distance_transform_edt(~q_).astype(np.float32); C_ = (nd.distance_transform_edt(d1 <= r_) > r_)[pd:-pd, pd:-pd, pd:-pd]; del d1, q_; C_ = nd.binary_fill_holes(C_ | sh_); o_ = ~C_; free = ~sh_
+        for _ in range(dp_): o_ = nd.binary_dilation(o_, nd.generate_binary_structure(3, 1)) & (free | o_)
+        up_ = int(np.argmax(np.abs(g.up))); hh = (np.arange(dim[up_]) + .5) * h_ + lo_[up_]; hh = hh * g.up[up_]; hh = (hh - (V @ g.up).min()) / S; ok_ = ((hh > y0_) & (hh < y1_)).reshape([-1 if a == up_ else 1 for a in range(3)]); ex_ = ~o_ & ok_; print('sealed', int((ex_ & ~sh_).sum()), 'height range', hh.min().round(2), hh.max().round(2)); sh_ |= ex_; del C_, o_, free, ex_
     cr = nd.generate_binary_structure(3, 1); big = nd.binary_dilation(sh_, cr, 1); out_, _ = nd.label(~big, cr); solid = nd.binary_erosion(out_ != out_[0, 0, 0], cr, 1) | sh_; del out_, big; gf = nd.gaussian_filter(solid.astype(np.float32), .75); v, t, _, _ = marching_cubes(gf, .42); v = v * h_ + lo_ + h_ / 2; t = t[:, ::-1].astype(int); vv = np.einsum('ij,ij->i', v[t[:, 0]], np.cross(v[t[:, 1]], v[t[:, 2]])).sum(); t = t if vv > 0 else t[:, ::-1]; del gf, sh_, solid; print('voxel', len(v), 'verts', round(time.time() - t0), 's', flush=True)
     # crumbs and the inside of the shell go
     _, lab = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(v),) * 2), directed=False); vol = np.zeros(lab.max() + 1); np.add.at(vol, lab[t[:, 0]], np.einsum('ij,ij->i', v[t[:, 0]], np.cross(v[t[:, 1]], v[t[:, 2]])) / 6); cnt = np.bincount(lab); keep = (vol > 0) & (cnt > 300); print('shells', len(cnt), 'kept', int(keep.sum()), 'points kept', int(cnt[keep].sum()), 'inside-out', int((vol <= 0).sum()), 'of', int(cnt[vol <= 0].sum()))
@@ -81,15 +92,27 @@ def main(src, dst, want=46000, vox=.0024, size=2048, art=None, fix=None):   # ar
     w_ = np.where(nd > .25, 1 / (d + 2e-4 * S), 0) * np.exp(np.clip(((Sx[i] - v[:, None]) * vn[:, None]).sum(-1) / h_, -2, 2) * 1.6); sh = np.where(w_.sum(1) > 0, (((Sx[i] - v[:, None]) * vn[:, None]).sum(-1) * w_).sum(1) / np.maximum(w_.sum(1), 1e-12), 0); sh = np.clip(sh, -vox * S, vox * S); v2 = v + vn * sh[:, None]
     e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(v),) * 2).tocsr(); G.data[:] = 1; L = diags(1 / np.maximum(np.asarray(G.sum(1)).ravel(), 1)) @ G
     for a_ in (.5, -.52, .5, -.52): v2 = v2 + a_ * (L @ v2 - v2)
+    if nm_ in CLOSE:
+        gap = T.query(v2, workers=-1)[0] > 1.8 * h_; gap = (L @ gap.astype(float)) > .3
+        for _ in range(220): v2[gap] = .4 * v2[gap] + .6 * (L @ v2)[gap]
+        print('stretched over gaps', int(gap.sum()))
     bpy.data.meshes.remove(me); kf = keep[lab[t[:, 0]]]; me = bpy.data.meshes.new('c'); me.from_pydata(v2.tolist(), [], t[kf].tolist()); ob = bpy.data.objects.new('c', me); bpy.context.collection.objects.link(ob); bpy.context.view_layer.objects.active = ob; ob.select_set(True)
     # head, hands keep more
     hd = g.head; U_ = ((v2 - hd) @ g.up); near = np.clip(1 - np.linalg.norm(v2 - (hd + g.up * .05 * S), axis=1) / (.13 * S), 0, 1); hand = [k for k, x in enumerate(g.jn) if 'hand' in x.lower()]; di, ii = cKDTree(V).query(v2, workers=-1); hw = W[ii][:, hand].sum(1); vg = ob.vertex_groups.new(name='k'); fw = 1 - np.clip(np.maximum(near * 1.6, hw * .8), 0, .93)
     for lv in np.unique(np.round(fw, 2)): vg.add(np.nonzero(np.abs(np.round(fw, 2) - lv) < .005)[0].tolist(), float(lv), 'REPLACE')
-    md = ob.modifiers.new('d', 'DECIMATE'); md.ratio = min(1, want / kf.sum()); md.vertex_group = 'k'; md.vertex_group_factor = 1.0; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); v, t = grab()
-    if len(t) > want * 1.08:   # the kept parts alone were over the budget: one even pass more
+    if FAST:
+        import fast_simplification as fs; fc = t[kf]; v, t = fs.simplify(v2.astype(np.float32), fc.astype(np.int32), target_count=want, agg=3); v = v.astype(float); t = t.astype(int); u_, t = np.unique(t, return_inverse=True); v = v[u_]; t = t.reshape(-1, 3)
+    if not FAST: md = ob.modifiers.new('d', 'DECIMATE'); md.ratio = min(1, want / kf.sum()); md.vertex_group = 'k'; md.vertex_group_factor = 1.0; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg)); v, t = grab()
+    if len(t) > want * 1.08 and not FAST:   # the kept parts alone were over the budget: one even pass more
         o2 = bpy.data.objects.new('d', me); bpy.context.collection.objects.link(o2); md = o2.modifiers.new('d', 'DECIMATE'); md.ratio = want / len(t); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o2.evaluated_get(dg)); v, t = grab()
     k3 = np.sort(t, 1); _, k3 = np.unique(k3, axis=0, return_index=True); t = t[np.sort(k3)]; ar_ = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1); t = t[ar_ > 1e-12 * S * S]; print('thinned', len(t), 'tris', round(time.time() - t0), 's', flush=True)
-    _, lab = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (len(v),) * 2), directed=False); 
+    e = np.vstack([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(v),) * 2).tocsr(); G.data[:] = 1; L = diags(1 / np.maximum(np.asarray(G.sum(1)).ravel(), 1)) @ G; F2V = coo_matrix((np.ones(t.size), (t.ravel(), np.repeat(np.arange(len(t)), 3))), (len(v), len(t))).tocsr()
+    for it in range(25):   # folds left by the thinning: opened by easing just their points toward their neighbours
+        fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); fu = fn / np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-15); av = (F2V @ fn)[t].sum(1) - 3 * fn; av /= np.maximum(np.linalg.norm(av, axis=1, keepdims=True), 1e-15); bad = (fu * av).sum(1) < -.1
+        if it == 0: print('folded', int(bad.sum()), end=' ')
+        if not bad.any(): break
+        k_ = np.zeros(len(v)); k_[t[bad].ravel()] = .6; v = v * (1 - k_[:, None]) + (L @ v) * k_[:, None]
+    print('-> left', int(bad.sum()))
     m3 = bpy.data.meshes.new('u'); m3.from_pydata(v.tolist(), [], t.tolist()); o3 = bpy.data.objects.new('u', m3); bpy.context.collection.objects.link(o3); bpy.ops.object.select_all(action='DESELECT'); bpy.context.view_layer.objects.active = o3; o3.select_set(True); m3.uv_layers.new(name='UV')
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.25, island_margin=0.0, area_weight=.3, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT'); m3 = o3.data
     lu = np.zeros(len(m3.loops) * 2, np.float32); m3.uv_layers[0].data.foreach_get('uv', lu); lu = lu.reshape(-1, 2); lv = np.zeros(len(m3.loops), int); m3.loops.foreach_get('vertex_index', lv); _, f1, bk = np.unique(np.c_[lv, np.round(lu * 65536).astype(int)], axis=0, return_index=True, return_inverse=True); vm = lv[f1]; uv = lu[f1].astype(np.float64); uv[:, 1] = 1 - uv[:, 1]; ti_ = bk.reshape(-1, 3); t = lv.reshape(-1, 3)
@@ -98,9 +121,9 @@ def main(src, dst, want=46000, vox=.0024, size=2048, art=None, fix=None):   # ar
     fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); vn = np.zeros_like(v); np.add.at(vn, t.ravel(), np.repeat(fn, 3, 0)); vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-15)
     # paint
     def paint(sz, bags, relief=False):
-        ids = np.full((sz, sz), -1, np.int32); X, Nn = v[vm], vn[vm]; UV = uv * sz; q8 = np.round((UV[ti_] - .5) * 256).astype(np.int32)   # which triangle each dot of the picture belongs to; a rim of one dot round every island
-        for k in range(len(ti_)): cv2.polylines(ids, [q8[k]], True, k, 2, cv2.LINE_8, 8)
-        for k in range(len(ti_)): cv2.fillConvexPoly(ids, q8[k], k, cv2.LINE_8, 8)
+        ids = np.full((sz, sz), -1, np.int32); X, Nn = v[vm], vn[vm]; UV = uv * sz; per = lambda a: np.linalg.norm(a - np.roll(a, 1, 1), axis=2).max(1); od = np.argsort(-per(UV[ti_]) / np.maximum(per(X[ti_]), 1e-9), kind='stable'); q8 = np.round((UV[ti_] - .5) * 256).astype(np.int32)   # which triangle each dot of the picture belongs to; a rim of one dot round every island
+        for k in od.tolist(): cv2.polylines(ids, [q8[k]], True, k, 2, cv2.LINE_8, 8)
+        for k in od.tolist(): cv2.fillConvexPoly(ids, q8[k], k, cv2.LINE_8, 8)
         gy, gx = np.nonzero(ids >= 0); f_ = ti_[ids[gy, gx]]; a = UV[f_]; px, py = gx + .5, gy + .5; den = (a[:, 1, 1] - a[:, 2, 1]) * (a[:, 0, 0] - a[:, 2, 0]) + (a[:, 2, 0] - a[:, 1, 0]) * (a[:, 0, 1] - a[:, 2, 1]); den = np.where(np.abs(den) < 1e-7, 1e-7, den)
         l0 = ((a[:, 1, 1] - a[:, 2, 1]) * (px - a[:, 2, 0]) + (a[:, 2, 0] - a[:, 1, 0]) * (py - a[:, 2, 1])) / den; l1 = ((a[:, 2, 1] - a[:, 0, 1]) * (px - a[:, 2, 0]) + (a[:, 0, 0] - a[:, 2, 0]) * (py - a[:, 2, 1])) / den; lw = np.clip(np.stack([l0, l1, 1 - l0 - l1], 1), 0, 1); lw /= np.maximum(lw.sum(1, keepdims=True), 1e-6)
         P = np.full((sz, sz, 3), np.nan, np.float32); Q = np.zeros((sz, sz, 3), np.float32); P[gy, gx] = (lw[..., None] * X[f_]).sum(1); Q[gy, gx] = (lw[..., None] * Nn[f_]).sum(1)
@@ -109,12 +132,22 @@ def main(src, dst, want=46000, vox=.0024, size=2048, art=None, fix=None):   # ar
         ok = ~np.isnan(P[..., 0]); pk, qk = P[ok], Q[ok]; I_, W_ = [], []
         for c0 in range(0, len(pk), 200000):   # 20 nearest, the outer ones strongly preferred, the best 8 kept
             p_, n_ = pk[c0:c0 + 200000], qk[c0:c0 + 200000]; d, i = T.query(p_, k=20, workers=-1); nd = (Sn[i] * n_[:, None]).sum(-1); out_ = np.clip(((Sx[i] - p_[:, None]) * n_[:, None]).sum(-1) / h_, -2, 2); w = (np.clip(nd, 0, 1) ** 2 / (d + 3e-4 * S) ** 2 + 1e-9 / (d + 1e-5)) * np.exp(out_ * 2.4); o_ = np.argpartition(-w, 7, axis=1)[:, :8]; I_.append(np.take_along_axis(i, o_, 1)); W_.append(np.take_along_axis(w, o_, 1).astype(np.float32))
-        i, w = np.concatenate(I_), np.concatenate(W_); w /= w.sum(1, keepdims=True); res = []
+        i, w = np.concatenate(I_), np.concatenate(W_); w /= w.sum(1, keepdims=True); res = []; far = np.zeros(len(pk), bool)
+        if nm_ == 'nico_tunic':
+            sx_ = g.bind[next(k_ for k_ in g.bind if re.search('left_?arm$', k_, 2))] - g.bind[next(k_ for k_ in g.bind if re.search('right_?arm$', k_, 2))]; sx_ = np.eye(3)[np.abs(sx_).argmax()]
+            c0_ = (Sc[i].astype(np.float32) * w[..., None]).sum(1); ua = np.zeros(len(pk), bool)
+            for sd in ('Left', 'Right'): A_, B_ = [next(x for k_, x in g.bind.items() if re.search(sd + q_ + '$', k_, 2)) for q_ in ('Arm', 'ForeArm')]; d_ = B_ - A_; t_ = ((pk - A_) @ d_) / (d_ @ d_); ua |= (t_ > .3) & (t_ < 1.12) & (np.linalg.norm(pk - A_ - t_[:, None] * d_, axis=1) < .06 * S) & (np.abs((pk - g.head) @ sx_) > .1 * S)
+            far = ua & (c0_[:, 0] > c0_[:, 2] * .55); far = far | ua & (cKDTree(pk[far]).query(pk, distance_upper_bound=5 * h_)[0] < 9) if far.any() else far
+            if far.any(): gd = np.nonzero(ua & ~far)[0]; fd, fi = cKDTree(pk[gd]).query(pk[far], k=24, workers=-1); fw_ = 1 / (fd + h_) ** 2; fw_ /= fw_.sum(1, keepdims=True); print('arm cleaned', int(far.sum()))
+        if nm_ in CLOSE:   # where a gap was closed there is nothing to copy from: the skin around it runs in
+            far = (np.linalg.norm(Sx[i] - pk[:, None], axis=2) * w).sum(1) > 1.7 * h_; c0_ = (Sc[i].astype(np.float32) * w[..., None]).sum(1); y_ = (pk @ g.up - (V @ g.up).min()) / S; hv_ = cv2.cvtColor(np.clip(c0_, 0, 255).astype(np.uint8)[None], cv2.COLOR_BGR2HSV)[0].astype(int); far |= (nm_ == 'shanti_street') & (y_ > .5) & (((hv_[:, 0] > 160) & (hv_[:, 1] > 25)) | ((hv_[:, 0] < 4) & (hv_[:, 1] > 60) & (hv_[:, 1] < 185))); far |= (nm_ == 'malachai_martial') & (y_ > .75) & (np.abs((pk - g.head) @ np.cross(g.up, g.fwd)) < .17 * S) & ~((c0_[:, 2] > 1.38 * c0_[:, 1]) & (c0_[:, 1] > 1.3 * c0_[:, 0]) & (c0_[:, 2] > 66)); gd = np.nonzero(~far)[0]; gd = gd[rng.random(len(gd)) < .25]; fd, fi = cKDTree(pk[gd]).query(pk[far], k=32, workers=-1); fw_ = 1 / (fd + h_) ** 2; fw_ /= fw_.sum(1, keepdims=True); print('run in', int(far.sum()))
         if relief:
             nq = Q[ok]; nq /= np.maximum(np.linalg.norm(nq, axis=1, keepdims=True), 1e-9); r_ = (Sr[i] * w[..., None]).sum(1); r_ /= np.maximum(np.linalg.norm(r_, axis=1, keepdims=True), 1e-9); f3 = lambda a: a / np.maximum(np.linalg.norm(a, axis=1, keepdims=True), 1e-12); t3 = TT[ok]; b3 = BB[ok]; t3 = f3(t3 - nq * (t3 * nq).sum(1, keepdims=True)); b3 = f3(b3 - nq * (b3 * nq).sum(1, keepdims=True))
-            z = np.maximum((r_ * nq).sum(1), .35); m_ = np.stack([(r_ * t3).sum(1), -(r_ * b3).sum(1), z], 1); cc = (Sc[i].astype(np.float32) * w[..., None]).sum(1); skin = (cc[:, 2] > cc[:, 1] * 1.25) & (cc[:, 1] > cc[:, 0] * 1.1) & ((Sm[i][..., 0] * w).sum(1) < 90); m_[skin, :2] *= .25; m_ = f3(m_); im = np.full((sz, sz, 3), (255, 128, 128), np.uint8); im[ok] = np.clip(m_[:, ::-1] * 127.5 + 127.5, 0, 255); return [im]
+            z = np.maximum((r_ * nq).sum(1), .35); m_ = np.stack([(r_ * t3).sum(1), -(r_ * b3).sum(1), z], 1); cc = (Sc[i].astype(np.float32) * w[..., None]).sum(1); skin = (cc[:, 2] > cc[:, 1] * 1.25) & (cc[:, 1] > cc[:, 0] * 1.1) & ((Sm[i][..., 0] * w).sum(1) < 90); m_[skin, :2] *= .25; m_[far, :2] = 0; m_ = f3(m_); im = np.full((sz, sz, 3), (255, 128, 128), np.uint8); im[ok] = np.clip(m_[:, ::-1] * 127.5 + 127.5, 0, 255); return [im]
         for B in bags:
-            im = np.zeros((sz, sz, 3), np.uint8); im[ok] = np.clip((B[i].astype(np.float32) * w[..., None]).sum(1), 0, 255); _, lab_ = cv2.distanceTransformWithLabels((~ok).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(ok); lut = np.zeros((lab_.max() + 1, 3), np.uint8); lut[lab_[ys, xs]] = im[ys, xs]; res.append(lut[lab_])
+            im = np.zeros((sz, sz, 3), np.uint8); cv_ = (B[i].astype(np.float32) * w[..., None]).sum(1)
+            if far.any(): cv_[far] = (cv_[gd][fi] * fw_[..., None]).sum(1)
+            im[ok] = np.clip(cv_, 0, 255); _, lab_ = cv2.distanceTransformWithLabels((~ok).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.nonzero(ok); lut = np.zeros((lab_.max() + 1, 3), np.uint8); lut[lab_[ys, xs]] = im[ys, xs]; res.append(lut[lab_])
         return res
     col, = paint(size, [Sc]); orm, = paint(size // 2, [Sm]); nrm, = paint(size // 2, [], relief=True); print('painted', round(time.time() - t0), 's', flush=True)
     # joint shares
