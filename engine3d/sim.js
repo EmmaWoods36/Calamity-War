@@ -83,8 +83,8 @@ const TAG_CD = 150;   // frames between tags for a side (2.5 s)
 const VFIRE = new Set(['vflame', 'comet', 'phantom', 'emberDark', 'melt']);   // Vasta's violet flames
 const BLANK = () => ({ fwd: 0, back: 0, up: 0, down: 0, side: 0, light: 0, heavy: 0, special: 0, throw: 0, ult: 0, charge: 0, guard: 0, tag: 0 });
 export const blankInput = BLANK;
-const DEBUFF_KEYS = ['fear', 'gaze', 'corruption', 'pressure', 'slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify'];
-const newDb = () => ({ fear: 0, gaze: 0, corruption: 0, pressure: 0, slow: 0, slowStr: .55, poison: 0, confuse: 0, mark: 0, link: 0, suppress: 0, petrify: 0 });
+const DEBUFF_KEYS = ['fear', 'gaze', 'corruption', 'pressure', 'slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify', 'gravity'];
+const newDb = () => ({ fear: 0, gaze: 0, corruption: 0, pressure: 0, slow: 0, slowStr: .55, poison: 0, confuse: 0, mark: 0, link: 0, suppress: 0, petrify: 0, gravity: 0 });
 
 let UID = 1;
 
@@ -234,6 +234,7 @@ export class Sim {
         continue;
       }
       if (f.db.confuse > 0) { inp = Object.assign({}, inp, { fwd: inp.back, back: inp.fwd }); }
+      if (f.db.gravity > 0) { inp = Object.assign({}, inp, { up: 0, side: 0 }); f.buf.up = f.buf.side = f.buf.dash = f.buf.backdash = 0; f.fwdTap = f.backTap = -99; if (f.y > .02) f.vy = Math.min(f.vy, -9); }   // v1.54.3 held down
       this.updateStatus(f, o);
       this.updateFighter(f, o, inp);
     }
@@ -314,7 +315,7 @@ export class Sim {
     if (db.corruption >= 100) sp *= .85;
     sp *= 1 - .35 * db.pressure / 100;
     if (db.slow > 0) sp *= db.slowStr;
-    M.spd *= Math.max(.25, sp);
+    M.spd *= Math.max(.25, sp); if (db.gravity > 0) { M.spd = Math.min(M.spd, .25); M.atkSpd *= .6; }
     if (db.pressure > 0) M.jump *= 1 - .3 * db.pressure / 100;
     if (db.fear >= 100) M.powr *= .9;
     return M;
@@ -338,7 +339,7 @@ export class Sim {
     this.plotArmor(f);
     const db = f.db, P = f.kit?.passive || {};
     db.fear = Math.max(0, db.fear - .12); db.gaze = Math.max(0, db.gaze - .2); db.corruption = Math.max(0, db.corruption - .08); db.pressure = Math.max(0, db.pressure - .15);
-    for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify']) if (db[k] > 0) db[k]--;
+    for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify', 'gravity']) if (db[k] > 0) db[k]--;
     if (db.poison > 0 && f.hp > 1 && !this.barrierUp(f)) f.hp = Math.max(1, f.hp - f.maxHp * .0006);
     if (db.gaze >= 99.5 && db.petrify <= 0 && f.state !== 'ko') {
       // (v1.29.0: the meter tops out at 100 and loses .2 just above, so waiting for a full 100 meant nobody ever turned to glass)
@@ -527,7 +528,7 @@ export class Sim {
 
     // ---- hurt states
     if (f.state === 'hit' || f.state === 'block') {
-      if (inp.guard && pressed.special && f.ki >= 33 && f.t > 2 && o.state !== 'throwing' && o.state !== 'rushing' && f.db.petrify <= 0) { this.vanish(f, o); return; }
+      if (inp.guard && pressed.special && f.ki >= 33 && f.t > 2 && o.state !== 'throwing' && o.state !== 'rushing' && f.db.petrify <= 0 && !(f.db.gravity > 0)) { this.vanish(f, o); return; }
       f.hitstun--; this.physics(f, false, 14);
       if (f.hitstun <= 0) { f.state = 'stand'; f.t = 0; }
       return;
@@ -919,6 +920,13 @@ export class Sim {
         if (res === 'hit' && c.stun) { o.state = 'hit'; o.hitstun = Math.max(o.hitstun, c.stun); if (c.forceCrouch) o.crouch = true; }
         this.emit({ t: 'crush', a: f.side, x: o.x, y: o.y + o.H * .5, z: o.z, color: f.aura, hit: res === 'hit', style: m.vfx || 'tk' });
       } else this.emit({ t: 'crush', a: f.side, x: f.x + Math.sin(f.yaw) * 3, y: 1, z: f.z + Math.cos(f.yaw) * 3, color: f.aura, hit: false, style: m.vfx || 'tk' });
+    }
+    if (m.gravity) {
+      const G = m.gravity, d = Math.hypot(o.x - f.x, o.z - f.z), press = (q, by) => { q.db.gravity = G.dur; q.state = 'hit'; q.hitstun = G.stun; q.t = 0; q.move = null; q.rushScript = null; q.crouch = true; q.vx = q.vz = 0; q.guarding = false; this.beams[q.side] = null; this.emit({ t: 'gravityWell', s: by.side, v: q.side, x: q.x, y: q.y, z: q.z, h: q.H, color: '#e0a040' }); };
+      if (d <= G.range && !['out', 'ko', 'thrown'].includes(o.state) && !(o.inv > 0)) {
+        if (this.parrying(o)) { this.parryAll(o, f, { dmg: G.dmg, h: 'mid', anim: 'crush' }); if (f.hp > 0) press(f, o); }   // Malachai: his own gravity comes down on him
+        else { const res = this.resolveHit(f, o, { dmg: G.dmg, h: 'mid', eff: 'none', push: 0, hs: G.stun, bs: 0, pow: 1.6, ki: 0, anim: 'crush', style: 'gravity', noScale: true }, null, true, { x: 0, z: 1 }, { scripted: true, unblockable: true }); if (res && o.hp > 0) press(o, f); }
+      } else this.emit({ t: 'crush', a: f.side, x: f.x + Math.sin(f.yaw) * 3, y: 1, z: f.z + Math.cos(f.yaw) * 3, color: f.aura, hit: false, style: 'gravity' });
     }
     if (m.crushHit) { // long-range cinematic openers: hit wherever the opponent is (must not be blocking/invulnerable)
       const d = Math.hypot(o.x - f.x, o.z - f.z);

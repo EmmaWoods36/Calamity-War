@@ -598,7 +598,7 @@ export const KITS = {
     style: 'Boss / Battlefield Controller', identity: 'Decides whether you may fight at all',
     specials: { neutral: 'gravityPress', fwd: 'conquerorRush', back: 'exile', down: 'lionCrusher', up: 'floatD', guard: 'sovereignWill', qcf: 'ironThrone', qcb: 'planetPull', dp: 'judgmentD', charge: 'kneel', du: 'royalAura' },
     normals: { fwdHeavy: 'kingsElbow' },
-    supers: { l1: 'cataclysm', l2: 'warlordsJudgment', ult: 'weightOfKingdom' },
+    supers: { l1: 'cataclysm', l2: 'warlordsJudgment', l3: 'weightOfKingdom', ult: 'ultimatum' },
     gauge: { kind: 'domain', label: "KING'S DOMAIN" },
     passive: { aura: { debuff: 'pressure', radius: 4, perFrame: .18 } },
     moves: {
@@ -618,7 +618,11 @@ export const KITS = {
       warlordsJudgment: R("Warlord's Judgment", 'power', 75, 2, SCRIPT(5, 9, 34, 'gravity', { dmg: 130, eff: 'spike' }, 'gravity', { slams: true }), { reach: 6, track: true, step: 0, crushHit: true }),
       // v1.54 (Aaron: "an Ultimatum that takes a full health bar with a single slash"): one swing of the greatsword; if it lands clean it takes
       // exactly one of the bars under the name (oneBar, sim.js), whatever the target's defense. It can be blocked, sidestepped or parried
-      weightOfKingdom: { label: 'The Weight of a Kingdom', anim: 'overhead', s: 54, a: 8, r: 34, cost: 100, super: 3, dmg: 300, oneBar: true, reach: 3, h: 'mid', hs: 50, bs: 34, push: 9, eff: 'blow', step: 9, blade: true, limb: 'blade', pow: 2.9, overflow: true, style: 'gravity' }
+      // (v1.54.3: "Ultimatum" is a stand-in name until Aaron picks one; the gravity one below took The Weight of a Kingdom back)
+      ultimatum: { label: 'Ultimatum', anim: 'overhead', s: 54, a: 8, r: 34, cost: 100, super: 3, dmg: 300, oneBar: true, reach: 3, h: 'mid', hs: 50, bs: 34, push: 9, eff: 'blow', step: 9, blade: true, limb: 'blade', pow: 2.9, overflow: true, style: 'gravity' },
+      // v1.54.3 (Aaron: "a separate Ult that uses gravity and the opponent is just stunned or moves really slowly for 5 seconds"): both. Driven to
+      // the floor for the first second, then barely able to move for the other four: no jump, dash, sidestep or teleport, slower attacks
+      weightOfKingdom: { label: 'The Weight of a Kingdom', anim: 'install', s: 50, a: 4, r: 22, cost: 100, super: 3, overflow: true, vfx: 'gravity', gravity: { range: 9, dur: 300, stun: 60, dmg: 60 } }
     }
   },
   // =================================================================== MAMMON

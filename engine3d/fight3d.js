@@ -61,7 +61,7 @@ import { KITS, kitMoveList } from './kits.js';
 import { POSES, JOINTS, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
 import { FX } from './fx.js';
 import { buildStage } from './stage3d.js';
-import { Sim, FPS, blankInput } from './sim.js';
+import { Sim, FPS, blankInput, Fighter } from './sim.js';
 import * as FK from './fightKeys.js';
 import { Brain } from './ai.js';
 import { perfTier, setPerfTier, pinPerfTier, fxFor, pixelRatioFor, applyShadows, bloomFor, kitQualityFor, makeGovernor, gpuName, TIERS } from './perf.js';
@@ -326,9 +326,23 @@ class HUD {
   destroy() { this.root.remove(); }
 }
 
-const STATUS_LABEL = { fear: 'FEAR', gaze: 'GAZE', corruption: 'CORRUPTION', pressure: 'PRESSURE', slow: 'SLOWED', poison: 'POISON', confuse: 'CONFUSED', mark: 'MARKED', link: 'LINKED', suppress: 'SUPPRESSED', petrify: 'GLASS' };
+const STATUS_LABEL = { fear: 'FEAR', gaze: 'GAZE', corruption: 'CORRUPTION', pressure: 'PRESSURE', slow: 'SLOWED', poison: 'POISON', confuse: 'CONFUSED', mark: 'MARKED', link: 'LINKED', suppress: 'SUPPRESSED', petrify: 'GLASS', gravity: 'GRAVITY' };
+// v1.54.3 (Aaron: "Nikki's move list is not in the pause menu"): a playable fighter without a kit of their own yet still gets a list, of the moves they
+// really have. Aaron or Amber can name them any time
+const PLAIN_LIST = {
+  nikki: { style: 'Blades / Recon', identity: 'Fast, quiet, deadly', L: 'Throwing Knives', ult: 'Red Flash' },
+  nox_aries: { style: 'Void / Gravity', identity: 'Aries Kingdom', ult: 'Eclipse Orb' },
+  seccla_aries: { style: 'Magic / Blade', identity: 'Aries Kingdom', ult: 'Golden Sigil' }
+};
+const hasList = id => !!(KITS[id] || PLAIN_LIST[id]);
+function plainMoveList(id, name) {
+  const P = PLAIN_LIST[id], m = new Fighter(id, 0, 0, {}).moves, c = n => m[n] && m[n].cost ? m[n].cost + ' KANI' : '', row = (i, l, n) => `<tr><td>${FK.loc(i)}</td><td>${l}</td><td>${c(n)}</td></tr>`;
+  return `<h3>${name} — ${P.style}</h3><p class="cw3d-ident">${P.identity}</p>
+  <table><tr><th>Input</th><th>Special (${FK.loc('L')})</th><th></th></tr>${row('L', P.L || 'KANI Blast', 'blast')}${row('→ + L', 'Rush', 'rush')}${row('← + L', 'Rising Strike', 'rising')}${row('↓ + L', 'Rising Strike', 'rising')}</table>
+  <table><tr><th>Input</th><th>Super (${FK.loc('I')})</th><th>Cost</th></tr>${row('I', (ctx.cfg.specialNames && ctx.cfg.specialNames[id]) || P.ult, 'ultimate')}</table>`;
+}
 function charMoveList(id, name) {
-  const k = KITS[id]; if (!k) return '';
+  const k = KITS[id]; if (!k) return PLAIN_LIST[id] ? plainMoveList(id, name) : '';
   const L = kitMoveList(id);
   const row = ([inp, label, cost]) => `<tr><td>${FK.loc(inp)}</td><td>${label}</td><td>${cost ? cost + ' KANI' : ''}</td></tr>`;
   return `<h3>${name} — ${L.style}</h3><p class="cw3d-ident">${L.identity}${L.gauge ? ` · Gauge: <b>${L.gauge}</b>` : ''}</p>
@@ -872,8 +886,8 @@ function togglePause(force) {
     // v1.18 (Amber: a move list for everybody): a tab for every fighter in the match - both teams, CPU included - and a
     // picker for any other character; your active fighter opens first
     const nm = id => ctx.cfg.names?.[id] || (KITS[id] && KITS[id].name) || id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    const inMatch = []; ctx.sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { if (KITS[f.id] && !inMatch.some(x => x.id === f.id)) inMatch.push({ id: f.id, s, name: ctx.cfg.names?.[f.id] || f.name }); }));
-    const others = Object.keys(KITS).filter(id => !inMatch.some(x => x.id === id) && !/^(dummy|wraith|ambusher|guard|vasta|handler)$/.test(id)).sort();
+    const inMatch = []; ctx.sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { if (hasList(f.id) && !inMatch.some(x => x.id === f.id)) inMatch.push({ id: f.id, s, name: ctx.cfg.names?.[f.id] || f.name }); }));
+    const others = [...Object.keys(KITS), ...Object.keys(PLAIN_LIST).filter(id => !KITS[id])].filter(id => !inMatch.some(x => x.id === id) && !/^(dummy|wraith|ambusher|guard|vasta|handler)$/.test(id)).sort();
     const box = p.querySelector('.cw3d-moves');
     const show = id => {
       box.querySelectorAll('.cw3d-who button').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
@@ -1278,7 +1292,11 @@ function handleEvents(evs) {
       case 'qahr': { const p = _a.set(e.x, e.y, e.z); fx.ring(p, '#b56cff', 1.6 + e.ratio, .5); fx.flash(p, '#e0c0ff', .8 + e.ratio * .3, .2); ctx.camShake = Math.max(ctx.camShake, .08 * e.ratio); hud.doFlash('#b56cff', .15 * e.ratio); audio.play('heavy', 1, .5); break; }
       case 'gazeTick': fx.sparkle(_a.set(e.x, e.y, e.z), '#c8f0ff', 3, .5); break;
       case 'petrify': fx.explosion(_a.set(e.x, e.y, e.z), '#c8f0ff', .8); hud.say('PETRIFIED!', false, 50); audio.play('block', 1, .4); break;
-      // v1.54 Dante, The Weight of a Kingdom: one cut, a crescent as tall as he is, and the ground splits along it
+      // v1.54.3 Dante, The Weight of a Kingdom: the air comes down on them and the floor gives way; the rest is drawn while it lasts (gravityHold)
+      case 'gravityWell': { const p = new THREE.Vector3(e.x, 0, e.z);
+        fx.crack(p, e.color, 4, 1.2); fx.dust(p, 1.8); fx.pulse(p, e.color, 3, .5); fx.light(_a.set(e.x, 2.4, e.z), e.color, 40, .4); hud.doFlash('#1a0f02', .35); hud.say('CRUSHED!', false, 60); ctx.camShake = Math.max(ctx.camShake, .32); audio.play('heavy', 1, .38); audio.play('release', .8, .5);
+        if (ctx.destruction) ctx.destruction.shockwave(e.x, e.z, 2.6); if (!REDUCED) ctx.camShot = { type: 'duel', side: e.s, t: 0, dur: 1.1 }; break; }
+      // v1.54 Dante's Ultimatum: one cut, a crescent as tall as he is, and the ground splits along it
       case 'kingSlash': {
         const dx = Math.sin(e.yaw), dz = Math.cos(e.yaw), R = e.reach; fx.crescent(e.x + dx * .35, e.h * .5, e.z + dz * .35, e.yaw, e.h * .82, '#ff9a2a'); if (!REDUCED) ctx.camShot = { type: 'duel', side: e.s, t: 0, dur: 1.1 };
         for (let i = 1; i <= 4; i++) { const q = _a.set(e.x + dx * i * R * .3, 0, e.z + dz * i * R * .3); fx.dust(q, .9); if (i % 2 === 0) fx.crack(q, '#ffb040', 3.4, 1); }
@@ -2088,7 +2106,19 @@ function ghostModel(id, side) {
   g.traverse(o => { if (o.isMesh) o.material = mat; });
   return g;
 }
-const STATUS_COL = { poison: '#6aff4a', fear: '#ff2a2a', slow: '#6ab0ff', confuse: '#ff7ae0', corruption: '#7a2aff', suppress: '#cfe8ff', mark: '#ff4a3a', link: '#ffd24a', gaze: '#c8f0ff', pressure: '#d0a050' };
+// v1.54.3 under Dante's gravity: hips sink with the feet staying put, back bent, head down. Hard for the first second, then struggling upright
+const _dgq = new THREE.Quaternion(), _dgp = new THREE.Quaternion(), _dgA = new THREE.Vector3(), _dgL = new THREE.Vector3(), _dgR = new THREE.Vector3(), _dgF = new THREE.Vector3();
+function gravityUndo(m) { const K = m.userData.gravKeep; if (!K) return; for (const [b, p, q] of K) { b.position.copy(p); b.quaternion.copy(q); } m.userData.gravKeep = null; }
+function gravityPose(f, m) {
+  const B = m.userData.glb && m.userData.glb.B; if (!B || !B.hips || !B.spine || !B.thL || !B.ftL || f.state === 'down' || f.state === 'launched' || f.state === 'thrown' || f.state === 'ko') return;
+  const keep = m.userData.gravKeep = []; for (const n of ['hips', 'spine', 'chest', 'head', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR']) if (B[n]) keep.push([B[n], B[n].position.clone(), B[n].quaternion.clone()]);   // taken back before the next frame is posed (gravityUndo)
+  const g = f.db.gravity, k = Math.min(1, (300 - g) / 7) * Math.min(1, g / 14) * (g > 240 ? 1 : .5 + .5 * Math.max(0, (g - 215) / 25)), sh = Math.sin(g * .9) * .012;
+  _dgF.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); _dgA.set(_dgF.z, 0, -_dgF.x); m.updateMatrixWorld(true); B.ftL.getWorldPosition(_dgL); B.ftR.getWorldPosition(_dgR);
+  const sink = f.H * .2 * k, p = B.hips.parent, w = B.hips.getWorldPosition(new THREE.Vector3()); w.y -= sink; B.hips.position.copy(p.worldToLocal(w)); B.hips.updateMatrixWorld(true);
+  legIK(B.thL, B.shL, B.ftL, _dgL, _dgF); legIK(B.thR, B.shR, B.ftR, _dgR, _dgF);
+  for (const [b, a] of [[B.spine, .42], [B.chest, .32], [B.head, .3]]) if (b) { b.parent.getWorldQuaternion(_dgp); b.getWorldQuaternion(_dgq); _dgq.premultiply(new THREE.Quaternion().setFromAxisAngle(_dgA, (a + sh) * k)); b.quaternion.copy(_dgp.invert().multiply(_dgq)); b.updateMatrixWorld(true); }
+}
+const STATUS_COL = { gravity: '#e0a040', poison: '#6aff4a', fear: '#ff2a2a', slow: '#6ab0ff', confuse: '#ff7ae0', corruption: '#7a2aff', suppress: '#cfe8ff', mark: '#ff4a3a', link: '#ffd24a', gaze: '#c8f0ff', pressure: '#d0a050' };
 function statusFX(f, m) {
   const st = f.status; if (!st || Math.random() > .35) return;
   const fx = ctx.fx;
@@ -2415,7 +2445,7 @@ function updateModels(dt) {
       fx.setAura(`${s}_${i}`, m.position, f.aura, f.H, 0);
       if (m.userData.glb && visible) {
         m.updateMatrixWorld(true);
-        const U = m.userData, cp = U.clips, mv = f.state === 'attack' ? f.moves[f.move] : null;
+        gravityUndo(m); const U = m.userData, cp = U.clips, mv = f.state === 'attack' ? f.moves[f.move] : null;
         let clipOn = false;
         if (f.state === 'attack' && (U.lastMf === undefined || f.mf < U.lastMf || U.lastMove !== f.move)) U.atkSerial = (U.atkSerial || 0) + 1;
         U.lastMf = f.state === 'attack' ? f.mf : undefined; U.lastMove = f.move; f.atkSerial = U.atkSerial;
@@ -2545,6 +2575,10 @@ function updateModels(dt) {
       if (rig.form && rig.form.jitter && Math.random() < .15) { rig.hips.position.x += (Math.random() - .5) * .12; rig.hips.position.z += (Math.random() - .5) * .12; }
       // stealth (Pierre / Danpen / Akira): flicker so the opponent loses track
       if (f.stealth > 0) m.visible = (ctx.frame || 0) % 7 < 2;
+      // v1.54.3 Dante's gravity: rings of weight dropping on them and dust pressed out along the floor for as long as it holds
+      if (f.db && f.db.gravity > 0) { gravityPose(f, m); const gk = Math.round(f.db.gravity), col = '#e0a040';
+        if (gk % 2 === 0) { const a = Math.random() * 6.28, rr = .25 + Math.random() * .85; fx.add.spawn(_a.set(f.x + Math.cos(a) * rr, 2.6 + Math.random() * .8, f.z + Math.sin(a) * rr), _b.set(0, -7 - Math.random() * 4, 0), _tfC.set(col), .07, .34, 0, 0); }
+        if (gk % 26 === 0) { fx.pulse(_a.set(f.x, .06, f.z), col, 1.5, .5); fx.dust(_a.set(f.x, 0, f.z), .5); } }
       // glass petrify (Semuda's gaze): frozen pale tint
       const petr = f.db && f.db.petrify > 0;
       if (petr !== !!m.userData.glassOn) setGlass(m, petr);

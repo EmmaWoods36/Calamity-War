@@ -147,7 +147,7 @@ export class Brain {
     // v1.54 a secret boss saves his Kani for the Ultimatum (tune.ultFirst), then fights with everything for a while, then saves again
     if (L.ultFirst) { if (me.frame > 0 && me.move && me.move === su.ult) this.spent = 480; this.spent = Math.max(0, (this.spent || 0) - 12);
       if (!this.spent && me.ki < 100) { if (dist > 3.2 && r() < .55) this.plan = Array(26).fill(['charge']); return this.plan.length ? {} : null; }
-      if (me.ki >= 100 && !(me.moves[su.ult] || {}).parryAll) { if (dist < 3.4 && op.state !== 'down' && op.state !== 'getup' && op.state !== 'launched') { this.spent = 480; return { ult: 1, kslot: 'ult' }; } return null; }
+      if (me.ki >= 100 && !(me.moves[su.ult] || {}).parryAll) { if (dist < 3.4 && op.state !== 'down' && op.state !== 'getup' && op.state !== 'launched') { this.spent = 480; return { ult: 1, kslot: su.l3 && (me.moves[su.l3] || {}).gravity && r() < .45 ? 'l3' : 'ult' }; } return null; }
       if (me.ki >= 100) return null; }
     if (op.state === 'down' || op.state === 'getup') return null;
     if (su.transform && me.tfNext && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
