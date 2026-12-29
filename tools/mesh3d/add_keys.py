@@ -11,6 +11,7 @@ from facelib import *
 from scipy.interpolate import griddata
 KEY = ('eyeBlink', 'jawOpen', 'smile', 'angry', 'pain', 'surprised')
 J = {
+ 'baburu_new': dict(t=30, L=(283, 405, 487, 541), R=(508, 632, 487, 541), m=(389, 515, 688, 0), chin=775), 'baburu_street': dict(t=28, L=(296, 408, 502, 552), R=(504, 618, 502, 552), m=(394, 510, 688, 0), chin=768), 'vasta': dict(t=6, L=(303, 404, 487, 531), R=(490, 591, 487, 531), m=(386, 513, 662, -6), chin=752),
  'nico': dict(t=26, L=(196, 370, 438, 518), R=(504, 700, 438, 518), m=(360, 516, 680, 10), chin=790), 'nico_sports': dict(t=26, L=(190, 370, 438, 510), R=(506, 684, 436, 510), m=(362, 505, 655, 8), chin=755),
  'goro': dict(t=10, L=(318, 388, 588, 618), R=(484, 546, 588, 618), m=(362, 534, 733, 2), chin=880),
  'raijin': dict(t=8, L=(348, 396, 553, 581), R=(487, 552, 550, 582), m=(362, 520, 716, 0), chin=855), 'raijin_sports': dict(t=8, fade=.14, L=(308, 382, 516, 550), R=(500, 564, 510, 548), m=(362, 515, 708, 0), chin=865),
@@ -43,6 +44,8 @@ def main(src, dst, job, dbg=None):
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             a, b = x + dx, y + dy
             if x0 < a < x1 and y0 < b < y1 and 0 <= a < W and not face[b, a] and abs(zb[b, a] - zb[y, x]) < 7: face[b, a] = 1; st.append((a, b))
+    sheet_ = [i for i, q in enumerate(prims) if q[5].get('name') == 'CW_FaceSheet']
+    if sheet_: face = (tid[..., 0] == sheet_[0]) if face.dtype == bool else (tid[..., 0] == sheet_[0]).astype(face.dtype)   # bangs hanging over the eyes do not count as face
     yy, xx = np.nonzero(face); pick = np.random.default_rng(1).permutation(len(xx))[:9000]; GX, GY = np.meshgrid(np.arange(0, W, 6), np.arange(0, W, 6)); z6 = griddata((xx[pick], yy[pick]), zb[yy[pick], xx[pick]], (GX, GY), 'linear'); zn = griddata((xx[pick], yy[pick]), zb[yy[pick], xx[pick]], (GX, GY), 'nearest'); z6 = np.where(np.isnan(z6), zn, z6).astype(np.float32); ZS = cv2.GaussianBlur(cv2.resize(z6, (GX.shape[1] * 6, GX.shape[0] * 6), interpolation=cv2.INTER_LINEAR), (0, 0), 2)
     zs = lambda x, y: ZS[np.clip(np.round(y).astype(int), 0, ZS.shape[0] - 1), np.clip(np.round(x).astype(int), 0, ZS.shape[1] - 1)]
     # ---- how far each point of the face moves for each key, in view pixels
@@ -64,7 +67,7 @@ def main(src, dst, job, dbg=None):
             for s in (-1, 1): q = gs(x, y, mx + s * hw, my + sag, .13 * u, .11 * u); dy -= q * (.072 * u + sag * .85); dx += s * q * .045 * u; dy -= .022 * u * gs(x, y, mx + s * .36 * u, ey + .28 * u, .16 * u, .1 * u)
         near = zs(x, y); keep = np.clip(1 - (near - d - .30 * u) / (.25 * u), 0, 1) * np.clip(1 - (d - near - .045 * u) / (.03 * u), 0, 1); return dx * keep, dy * keep
     # ---- triangles of the body mesh that move
-    mi, pi, P, U, T, mat = prims[np.bincount(tid[..., 0][face].astype(int)).argmax()]   # the piece the face itself is on
+    sheet = [i for i, q in enumerate(prims) if q[5].get('name') == 'CW_FaceSheet']; mi, pi, P, U, T, mat = prims[sheet[0] if sheet else np.bincount(tid[..., 0][face].astype(int)).argmax()]   # the piece the face itself is on
     pr = j['meshes'][mi]['primitives'][pi]; at = {n: g.acc(i) for n, i in pr['attributes'].items()}; S = V(P); D = {q: move(q, S[:, 0], S[:, 1], S[:, 2]) for q in KEY}; mv = np.max([np.hypot(*D[q]) for q in KEY], 0) > .12
     hj = [i for i, n in enumerate(g.jn) if __import__('re').search(r'head|neck|jaw|eye|hair', n, 2)]; hw_ = sum((at['WEIGHTS_0'][:, q].astype(float) * np.isin(at['JOINTS_0'][:, q], hj)) for q in range(4)); hw_ = hw_ / max(1e-9, at['WEIGHTS_0'].astype(float).sum(1).max()); mv &= hw_ > .5
     sel = mv[T].any(1); F = T[sel]; used, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3); A = {n: a[used].astype(np.float64) if n not in ('JOINTS_0', 'JOINTS_1') else a[used] for n, a in at.items()}; frozen = ~mv[used]

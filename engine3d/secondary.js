@@ -22,7 +22,7 @@ const REVIEWED_LOC_IDS = new Set(['rikku', 'shanti', 'nico', 'mani']);
 // (fullLocMotion.js) is an earlier copy of the same solver: the motion is the same value for value (checked on Nico, Mani and
 // Rikku in a fight, and with per-loc tunes on made-up skeletons); this copy does about half the matrix work.
 // Take a name out of this list to put that fighter back on the older controller; ?locs=old does it for everyone (for comparing).
-const FREE_LOC_IDS = new Set(['nico', 'mani', 'rikku', 'shanti']);
+const FREE_LOC_IDS = new Set(['nico', 'mani', 'rikku', 'shanti', 'miwa']);
 const OLD_LOCS = typeof location !== 'undefined' && /[?&]locs=old\b/.test(location.search);
 const TRUE_LOC = /^SM_Hair_TrueLoc_(\d{2,3})_(\d{2})$/i;
 function tagFullLengthLocs(joints) {
@@ -119,7 +119,7 @@ export class SecondaryRig {
     for (const b of bones) {
       const k = kindOf(b.name); if (!k) continue;
       if (k === 'chest' && !allowChest) { this.blockedChest++; continue; }   // the gate: no joint is ever created
-      const p = Object.assign({}, D, KIND_PARAMS[k], (CFG.kinds || {})[k] || {}, C[k] && typeof C[k] === 'object' ? C[k] : {}, (C.bones || {})[b.name] || {});
+      const p = Object.assign({}, D, KIND_PARAMS[k], (CFG.kinds || {})[k] || {}, C[k] && typeof C[k] === 'object' ? C[k] : {}, (B.G && B.G.physics && B.G.physics[k]) || {}, (C.bones || {})[b.name] || {});
       // v1.28 authored hair (Shun's weights + hair pack): SM_Hair_Loc_* joints are hand-weighted strands - start them on the
       // conservative tune from Hair_Integration.md (max 5-8 deg, stiff, light gravity) unless physics.json sets them per bone
       if (/^SM_Hair_Loc_/i.test(b.name) && !(C.bones || {})[b.name] && !(C.hair && C.hair.authored === false)) {
@@ -165,7 +165,7 @@ export class SecondaryRig {
       }
       this.found.hair = this.joints.filter(j => j.kind === 'hair').length; this.ponyRebuilt = true;
     }
-    const R = Object.assign({}, C.colliders || {});
+    const R = Object.assign({}, C.colliders || {}, (B.G && B.G.physics && B.G.physics.colliders) || {});   // an outfit can be bulkier than the fighter (Diastre's suit)
     for (const [a, b, r, up] of CAPSULES) if (B[a]) this.caps.push({ a: B[a], b: b && B[b], r: (R[a] ?? r) * sc, up: (up || 0) * sc, pa: new THREE.Vector3(), pb: new THREE.Vector3() });
     this.kickV = new THREE.Vector3(); this.band = ribbon ? new BandTails(ribbon, this.caps) : null;
     this.looseAdultCloth = attachSemudaLooseAdultCloth(id, { g: root, B }, this);

@@ -1362,7 +1362,7 @@
     // Badge Trials / current party row
     'rikku', 'mani', 'diego', 'akila', 'akira',
     // Ten’no / Hathor row
-    'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle',
+    'shinichi', 'yuta', 'daisuke', 'miwa', 'michelle', 'vasta',
     // Rebellion / Aries row
     'nikki', 'awar_aries', 'rose', 'pierre',
     // Heavy hitters / bosses / special row
@@ -1377,7 +1377,7 @@
   const rosterGroups = {
     core: ['rai', 'nico', 'shanti', 'adrian', 'malachai'],
     badge: ['rikku', 'mani', 'diego', 'akila', 'akira', 'shinichi', 'yuta', 'daisuke'],
-    hathor: ['miwa', 'michelle', 'nikki'],
+    hathor: ['miwa', 'michelle', 'vasta', 'nikki'],
     rebellion: ['awar_aries', 'rose', 'pierre'],
     aries: ['goro', 'mammon', 'dante_aries', 'nox_aries', 'seccla_aries', 'baburu'],
     special: ['diastre', 'roger', 'dammo', 'tenganisha', 'machai', 'mahje', 'raijin', 'semuda', 'kekkushin', 'danpen_shikake', 'danpen_tokei']
@@ -1416,7 +1416,7 @@
   }
 
   function playableCharacters() {
-    return roster.filter(id => !isLockedCharacter(id) && id !== 'vasta' && characters[id]);
+    return roster.filter(id => !isLockedCharacter(id) && characters[id]);
   }
 
   function randomCharacter(excludeId = null) {
@@ -2080,8 +2080,11 @@
     const nf = b.kind !== 'say' && SCENE_NARR_FACES[b.title]; if (nf && nf[id]) return `./assets/cutouts/expressions/${id}_${nf[id]}.webp`;
     if (b.kind !== 'say' || b.speaker !== id) return sceneCutout(id);
     const cue = SCENE_FACE_CUES.find(([title, who, line]) => b.title === title && who === id && line === b.text);
-    return cue ? `./assets/cutouts/expressions/${id}_${cue[3]}.webp` : sceneCutout(id);
+    if (cue) return `./assets/cutouts/expressions/${id}_${cue[3]}.webp`;
+    // v1.55 everyone's faces (Amber's expression pack, Dec 29 2026): each line has its own, chosen from what is said; a new line shows the speaking face
+    const F = SCENE_FACES, n = F && ((F.lines[id] || {})[String(b.text || '').slice(0, 40)] || F.talk[id]); return n ? `./assets/cutouts/expressions/${n}.webp` : sceneCutout(id);
   }
+  let SCENE_FACES = null; fetch('./data/scene-faces.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => { SCENE_FACES = j; }).catch(() => {});
   function sceneLoadFace(img, id, url) {
     if (img.dataset.faceUrl === url) return;
     const neutral = sceneCutout(id);
@@ -6515,6 +6518,7 @@
     // v1.28 QA: the Badge Trials bracket (start, the bracket screen, and an off-screen result for the player's match)
     tour: { pick: () => showTournamentPicker(), start: (id, stage) => { if (id) state.selected = id; startTournamentMode(stage); }, show: () => showTournamentBracket(), win: () => { tourAdvance(true); showTournamentBracket(); } },
     // v1.28.3 QA: story missions (open an entry, list them, find an entry by title)
+    faceLines: () => sceneBeats(story.filter(i => i.type === 'scene'), null).filter(b => b.kind === 'say' && b.speaker).map(b => [b.chapter, b.title, b.speaker, b.text, sceneFaceSrc(b, b.speaker)]),   // QA: every spoken line and the face it shows
     story: { load: slot => loadSaveSlot(slot), gameOver: i => { state.lastFightItem = story[i]; state.lastFightMode = 'story'; showStoryGameOver(); }, open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
     battleSetup: m => beginBattleSetup(m),   // v1.28.7 QA
     registerScreen: (name, el) => { screens[name] = el; },

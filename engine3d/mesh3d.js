@@ -438,7 +438,7 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
   const hip0 = new THREE.Vector3(); if (B.hips) { B.hips.getWorldPosition(hip0); holder.worldToLocal(hip0); }
   // the engine's rig stays for animation; its own body hides (a hidden layer: face/blade parts toggle .visible every frame)
   hideRigBody(model);
-  const G = { g, holder, B, rest, hip0: hip0.clone(), hipH: hip0.y, rigHip: rig.restHipY || 1, static: !!entry.static };
+  const G = { g, holder, B, rest, hip0: hip0.clone(), hipH: hip0.y, rigHip: rig.restHipY || 1, static: !!entry.static, physics: entry.physics || null }; Object.defineProperty(B, 'G', { value: G, enumerable: false, configurable: true });
   if (opts.form) {   // v0.97 transformation model: kept ready, shown only while that form is active
     holder.visible = false;
     (model.userData.glbForms ||= {})[opts.form] = G;
@@ -561,7 +561,27 @@ function carryBlade(w, dir, k) {
 // v1.46 (Amber: "Nico's swords are still coming out of his wrists"): weapons used to sit on the wrist joint. The hilt now sits inside the
 // fist: between the knuckles and the curled fingers, or a hand's half-length past the wrist on a body without finger joints
 const _cn = new THREE.Vector3(), _pk = new THREE.Vector3(), _pm = new THREE.Vector3();
+// v1.55 (Amber: "characters should hold weapons naturally"): the handle used to hang at the fingertips of an open hand. A hand that holds
+// something closes round it, whatever the captured fingers were doing, and the handle runs through the middle of the closed hand.
+const FN = ['Index', 'Middle', 'Ring', 'Pinky'], _h1 = new THREE.Vector3(), _h2 = new THREE.Vector3(), _h3 = new THREE.Vector3(), _hx = new THREE.Vector3(), _hq = new THREE.Quaternion(), _hq2 = new THREE.Quaternion();
+export const HOLD = { curl: [1.12, 1.35, .75], thumb: [.35, .55, .5], across: .55 };
+function handBones(h) {
+  let H = h.userData.cwHold; if (H) return H; H = h.userData.cwHold = { f: {} };
+  h.traverse(o => { const m = /(Thumb|Index|Middle|Ring|Pinky)_?0?([1-4])$/i.exec(o.name || ''); if (m) (H.f[m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()] ||= [])[m[2] - 1] = o; });
+  H.ok = !!(H.f.Index && H.f.Middle && H.f.Pinky && H.f.Index[0] && H.f.Index[2] && H.f.Pinky[0] && H.f.Pinky[2]); return H;
+}
+export function closeHand(B, s) {
+  const h = B['hand' + s], G = B.G, H = h && handBones(h); if (!H || !H.ok || !G) return false;
+  for (const k in H.f) for (const b of H.f[k]) if (b && G.rest.has(b)) b.quaternion.copy(G.rest.get(b));
+  h.updateWorldMatrix(true, true); const W = (o, v) => v.setFromMatrixPosition(o.matrixWorld), turn = (b, ax, a) => { _hq.setFromAxisAngle(ax, a); b.getWorldQuaternion(_hq2).premultiply(_hq); b.quaternion.copy(b.parent.getWorldQuaternion(_hq).invert().multiply(_hq2)); b.updateWorldMatrix(false, true); };
+  // the knuckle line is the hinge; which way the palm looks follows from which hand it is
+  const pinkToIndex = W(H.f.Index[0], _h1).sub(W(H.f.Pinky[0], _h2)).normalize(), hinge = _hx.copy(pinkToIndex).multiplyScalar(s === 'R' ? 1 : -1).clone(), dir = W(H.f.Middle[0], _h3).sub(W(h, _h2)).normalize().clone(), palm = hinge.clone().cross(dir).normalize();
+  for (const k of FN) if (H.f[k]) for (let i = 0; i < 3; i++) if (H.f[k][i]) turn(H.f[k][i], hinge, HOLD.curl[i]);
+  if (H.f.Thumb && H.f.Thumb[0] && H.f.Thumb[1]) { const T = H.f.Thumb, tip = T[3] || T[2]; for (let i = 0; i < 3; i++) if (T[i] && T[i + 1]) { W(T[i], _h1); W(T[i + 1], _h2).sub(_h1).normalize(); const to = palm.clone().multiplyScalar(.75).addScaledVector(dir, i ? .1 : .55).addScaledVector(hinge, (s === 'R' ? -1 : 1) * (i ? .75 : .05)).normalize(); _h3.crossVectors(_h2, to); if (_h3.lengthSq() > 1e-6) turn(T[i], _h3.normalize(), _h2.angleTo(to) * HOLD.thumb[i]); } }
+  return true;
+}
 export function gripPoint(B, s, out) {
+  { const h = B['hand' + s], H = h && h.userData.cwHold; if (H && H.ok && H.on) { out.set(0, 0, 0); let n = 0; for (const k of ['Index', 'Middle', 'Pinky']) for (let i = 0; i < 3; i++) if (H.f[k][i]) { out.add(H.f[k][i].getWorldPosition(_pk)); n++; } if (H.f.Index[3] && H.f.Pinky[3]) for (const k of ['Index', 'Pinky']) { out.add(H.f[k][3].getWorldPosition(_pk)); n++; } return out.multiplyScalar(1 / n); } }
   const h = B['hand' + s]; h.getWorldPosition(out); let F = h.userData.cwF;
   if (!F) { F = h.userData.cwF = {}; h.traverse(o => { const m = /(Index|Middle|Pinky)_?0?([123])$/i.exec(o.name || ''); if (m) F[m[1].toLowerCase() + m[2]] = o; }); }
   const ix = F.index1, pk = F.pinky1 || F.middle1, m3 = F.middle3 || F.middle2;
@@ -573,7 +593,7 @@ export function gripPoint(B, s, out) {
 // runs along the hilt, so the fingers really wrap round it
 const _ka = new THREE.Vector3(), _kb = new THREE.Vector3(), _kd = new THREE.Vector3(), _kq = new THREE.Quaternion(), _kp = new THREE.Quaternion();
 function rollFist(B, s, w) {
-  const h = B['hand' + s], fa = B['fa' + s], F = h.userData.cwF; if (!fa || !F || !F.index1 || !F.pinky1) return;
+  const h = B['hand' + s], fa = B['fa' + s], F = h.userData.cwF || (h.userData.cwHold && h.userData.cwHold.ok ? { index1: h.userData.cwHold.f.Index[0], pinky1: h.userData.cwHold.f.Pinky[0] } : null); if (!fa || !F || !F.index1 || !F.pinky1) return;
   h.getWorldPosition(_ka).sub(fa.getWorldPosition(_kb)).normalize();
   w.updateWorldMatrix(true, false); _kd.copy(w.userData.tip).normalize().applyQuaternion(w.getWorldQuaternion(_kq)); _kd.addScaledVector(_ka, -_kd.dot(_ka));
   F.index1.getWorldPosition(_kb).sub(F.pinky1.getWorldPosition(_cf)); _kb.addScaledVector(_ka, -_kb.dot(_ka));
@@ -584,12 +604,15 @@ function rollFist(B, s, w) {
 export function followWeapons(rig, B) {
   for (const s of ['L', 'R']) {
     const hb = B['hand' + s], rh = rig['hand' + s]; if (!hb || !rh) continue;
+    const holds = rh.children.some(w => w.visible && w.userData.tip && rig.weapons && rig.weapons.includes(w)); { const on = holds && closeHand(B, s); if (hb.userData.cwHold) hb.userData.cwHold.on = on; }
     gripPoint(B, s, _c); rh.updateWorldMatrix(true, false);   // v1.40 parents too: on a fast swing the sword was a frame out of step with the hand
     const local = rh.worldToLocal(_c.clone());
     for (const w of rh.children) if (rig.weapons && rig.weapons.includes(w)) {
       if (!w.userData.basePos) { w.userData.basePos = w.position.clone(); w.userData.baseQ = w.quaternion.clone(); }
       const mode = (rig.grip && rig.grip.mode) || GRIP.mode;
-      if (mode === 'legacy') { w.position.copy(w.userData.basePos).add(local); w.quaternion.copy(w.userData.baseQ); if (w === rig.gun) { if (rig.gunAim) carryBlade(w, rig.gunDir, 1); } else if (rig.cut) layBlade(w, rig.cut, s, B); continue; }
+      if (mode === 'legacy') { const inFist = holds && hb.userData.cwHold && hb.userData.cwHold.on; w.position.copy(local); if (!inFist) w.position.add(w.userData.basePos); w.quaternion.copy(w.userData.baseQ); if (w === rig.gun) { if (rig.gunAim) carryBlade(w, rig.gunDir, 1); if (inFist) { w.position.copy(rh.worldToLocal(gripPoint(B, s, _c))); w.position.add(_cf.set(0, -.03, 0).applyQuaternion(w.quaternion)); } continue; } else if (rig.cut) layBlade(w, rig.cut, s, B);
+        if (inFist) { rollFist(B, s, w); rh.worldToLocal(gripPoint(B, s, _c)); w.position.copy(_c); if (w.userData.hilt) w.position.addScaledVector(_cf.copy(w.userData.tip).normalize().applyQuaternion(w.quaternion), w.userData.hilt); else w.position.addScaledVector(_cf.copy(w.userData.tip).normalize().applyQuaternion(w.quaternion), .035); }
+        continue; }
       // world target: the GLB hand's rotation, then the grip axis; expressed in the procedural hand's frame
       // grip axis: given, or measured from this rig's own knuckles - from the little-finger knuckle to the index knuckle
       // (a fist around a hilt points the blade that way), leaning a little toward the fingers

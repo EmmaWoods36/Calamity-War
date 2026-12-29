@@ -509,7 +509,7 @@ function start(cfg) {
   const attachBody = (s, i, f, g, e, gid) => { const m = models[s][i], p = m.position.clone(), q = m.quaternion.clone(), k = m.scale.clone(); m.position.set(0, 0, 0); m.quaternion.identity(); m.scale.set(1, 1, 1); m.updateMatrixWorld(true); try { attachBody0(s, i, f, g, e, gid); } finally { m.position.copy(p); m.quaternion.copy(q); m.scale.copy(k); m.updateMatrixWorld(true); } };
   const attachBody0 = (s, i, f, g, e, gid) => {
     const m = models[s][i]; if (m.userData.glbBase) return;
-    attachGLB(m, g, e, f.H); setGLBHue(m, f.colorPal); const G = m.userData.glb;
+    attachGLB(m, g, e, f.H); m.userData.chinId = gid; setGLBHue(m, f.colorPal); const G = m.userData.glb;
     for (const [form, path] of Object.entries(e.forms || {})) {   // v0.97 transformation models, swapped in by syncForm
       const fe = { glb: path, yaw: e.yaw }, fg = glbNow(gid + ':' + form, fe);
       const put = x => { if (ctx === thisCtx) { attachGLB(m, x, { yaw: e.yaw, height: e.height, headScale: e.headScale }, f.H, { form }); setGLBHue(m, f.colorPal); m.userData.formKey = null;
@@ -885,7 +885,7 @@ function togglePause(force) {
     // picker for any other character; your active fighter opens first
     const nm = id => ctx.cfg.names?.[id] || (KITS[id] && KITS[id].name) || id.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
     const inMatch = []; ctx.sim.sides.forEach((sd, s) => sd.team.forEach((f, i) => { if (hasList(f.id) && !inMatch.some(x => x.id === f.id)) inMatch.push({ id: f.id, s, name: ctx.cfg.names?.[f.id] || f.name }); }));
-    const others = [...Object.keys(KITS), ...Object.keys(PLAIN_LIST).filter(id => !KITS[id])].filter(id => !inMatch.some(x => x.id === id) && !/^(dummy|wraith|ambusher|guard|vasta|handler)$/.test(id)).sort();
+    const others = [...Object.keys(KITS), ...Object.keys(PLAIN_LIST).filter(id => !KITS[id])].filter(id => !inMatch.some(x => x.id === id) && !/^(dummy|wraith|ambusher|guard|handler)$/.test(id)).sort();
     const box = p.querySelector('.cw3d-moves');
     const show = id => {
       box.querySelectorAll('.cw3d-who button').forEach(b => b.classList.toggle('sel', b.dataset.id === id));

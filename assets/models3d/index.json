@@ -24,7 +24,16 @@
   "formsLocs": {
    "darkImpulse": "rai/rai_dark_impulse_locs.glb",
    "overflow1": "rai/rai_overflow1_locs.glb"
-  }
+  },
+  "alts": [
+   "rai_street",
+   "rai_training"
+  ],
+  "altNames": [
+   "Original",
+   "Street",
+   "Training"
+  ]
  },
  "nico": {
   "enabled": true,
@@ -40,7 +49,14 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "glbLocs": "nico/nico_locs.glb",
   "sportsLocs": "nico/nico_sports_locs.glb",
-  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (combat may show crown seams on hard turns)"
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (combat may show crown seams on hard turns)",
+  "alts": [
+   "nico_tunic"
+  ],
+  "altNames": [
+   "Original",
+   "Blue & Gold"
+  ]
  },
  "adrian": {
   "enabled": true,
@@ -63,7 +79,14 @@
    "elementalBlack": "adrian/adrian_elemental_black_locs.glb"
   },
   "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
-  "glbLocs": "adrian/adrian_locs.glb"
+  "glbLocs": "adrian/adrian_locs.glb",
+  "alts": [
+   "adrian_robe"
+  ],
+  "altNames": [
+   "Original",
+   "Black Robe"
+  ]
  },
  "shanti": {
   "enabled": true,
@@ -79,7 +102,14 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsLocs": "shanti/shanti_sports_locs.glb",
   "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
-  "glbLocs": "shanti/shanti_locs.glb"
+  "glbLocs": "shanti/shanti_locs.glb",
+  "alts": [
+   "shanti_street"
+  ],
+  "altNames": [
+   "Original",
+   "Street"
+  ]
  },
  "akila": {
   "enabled": true,
@@ -122,14 +152,19 @@
  },
  "baburu": {
   "enabled": true,
-  "glb": "baburu/baburu.glb",
+  "glb": "baburu/baburu_new.glb",
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "glbV2": "baburu/baburu_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "source": "Amber 2026-12-29 (replaces the first Baburu, baburu/baburu.glb): Baburu_Gold_Armor_Red_Skirt, rebuilt as one skin by tools/mesh3d (zip_patches, reskin_solid, face_sheet, add_keys, add_chest)",
   "sports": "baburu/baburu_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "alts": [
+   "baburu_street"
+  ],
+  "altNames": [
+   "Gold Armor",
+   "Street"
+  ]
  },
  "semuda": {
   "enabled": true,
@@ -179,7 +214,14 @@
   "glbLocsNote": "v1.28.9 review (Amber, 2026-12-14): 14 individually rigged locs (SHA 32dd04aa...) + engine3d/michelleLocInertia.js 'more motion'; live only with ?locs=1 until Amber approves (Shun's loc/braid pack held the Michelle fighter as review-only)",
   "sports": "michelle/michelle_sports.glb",
   "teamVariants": true,
-  "sportsSource": "v1.46: her own fighter head on the team-kit body (tools/mesh3d/swap_head.py); she had no Sports model"
+  "sportsSource": "v1.46: her own fighter head on the team-kit body (tools/mesh3d/swap_head.py); she had no Sports model",
+  "alts": [
+   "michelle_dragon"
+  ],
+  "altNames": [
+   "Original",
+   "Dragon Armor"
+  ]
  },
  "nikki": {
   "enabled": true,
@@ -204,7 +246,14 @@
   "girth": 0.9,
   "girthNote": "v1.24 Amber: head and body too big next to the other 11-12s",
   "glbLocs": "mani/mani_locs.glb",
-  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (shoulder strands may show seams on big moves)"
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (shoulder strands may show seams on big moves)",
+  "alts": [
+   "mani_tracksuit"
+  ],
+  "altNames": [
+   "Original",
+   "Tracksuit"
+  ]
  },
  "machai": {
   "enabled": true,
@@ -376,7 +425,14 @@
   "glbLocsNote": "v1.30.1 hair review pack (Amber, 2026-12-19, 'Calamity_War_Hair_Review_v1_30_0'): authored locs / spring hair; ?locs=0 shows the previous hair",
   "formsLocs": {
    "pitchBlack": "malachai/malachai_pitch_black_locs.glb"
-  }
+  },
+  "alts": [
+   "malachai_martial"
+  ],
+  "altNames": [
+   "Original",
+   "Martial"
+  ]
  },
  "diego": {
   "enabled": true,
@@ -393,7 +449,14 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "darkEsplanade": "diego/diego_dark_esplanade_sports.glb"
-  }
+  },
+  "alts": [
+   "diego_uniform"
+  ],
+  "altNames": [
+   "Original",
+   "Uniform"
+  ]
  },
  "danpen_tokei": {
   "enabled": true,
@@ -431,7 +494,14 @@
   "headScale": 1.22,
   "headScaleNote": "v1.22 measured head+hair height / body height evened out to ~0.21 for the 11-12s (Amber: Yuta, Mani, Akila heads too big; Awar too small) - re-measure when the refined model lands",
   "glbV2": "awar_aries/awar_aries_v2.glb",
-  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves"
+  "glbV2Note": "v1.22 staged: Shun's neutral eye-paint handoff (textures re-encoded to 2048 JPEG); live only with ?models=v2 until Amber approves",
+  "alts": [
+   "awar_street"
+  ],
+  "altNames": [
+   "Original",
+   "Street"
+  ]
  },
  "rose": {
   "enabled": true,
@@ -472,7 +542,14 @@
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "glbLocs": "rikku/rikku_locs.glb",
-  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (12 braids; check shoulder clearance)"
+  "glbLocsNote": "v1.28.10 review (Amber, 2026-12-14, 'Rikku Shanti Nico Mani' pack): individually rigged locs/braids + engine3d/fullLocMotion.js; live only with ?locs=1 until Amber approves (12 braids; check shoulder clearance)",
+  "alts": [
+   "rikku_suit"
+  ],
+  "altNames": [
+   "Original",
+   "Black & Gold"
+  ]
  },
  "raijin": {
   "enabled": true,
@@ -570,7 +647,14 @@
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "sportsForms": {
    "liberation": "diastre/diastre_liberation_sports.glb"
-  }
+  },
+  "alts": [
+   "diastre_suit"
+  ],
+  "altNames": [
+   "Original",
+   "Suit"
+  ]
  },
  "training_dummy_shadow": {
   "enabled": true,
@@ -627,7 +711,14 @@
   "teamVariants": true,
   "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
   "glbLocs": "miwa/miwa_locs.glb",
-  "glbLocsNote": "v1.31.0 'Crown Motion' pack (Amber, 2026-12-20): long hair in free strands plus three crown sections; ?locs=0 shows the previous hair"
+  "glbLocsNote": "v1.31.0 'Crown Motion' pack (Amber, 2026-12-20): long hair in free strands plus three crown sections; ?locs=0 shows the previous hair",
+  "alts": [
+   "miwa_kimono"
+  ],
+  "altNames": [
+   "Original",
+   "Kimono"
+  ]
  },
  "dante_aries": {
   "enabled": true,
@@ -644,5 +735,150 @@
   "yaw": 0,
   "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
   "note": "same ninja as the Fortress Guard (Aaron, Dec 28 2026: no stick figures)"
+ },
+ "rai_street": {
+  "enabled": true,
+  "glb": "rai/rai_street.glb",
+  "yaw": 0,
+  "forms": {
+   "overflow1": "rai/rai_overflow1.glb",
+   "darkImpulse": "rai/rai_dark_impulse.glb"
+  },
+  "formsLocs": {
+   "darkImpulse": "rai/rai_dark_impulse_locs.glb",
+   "overflow1": "rai/rai_overflow1_locs.glb"
+  },
+  "headScale": 0.8,
+  "source": "Amber outfit pack 2026-12-29: Rai_Black_Fur_Collar_Streetwear"
+ },
+ "rai_training": {
+  "enabled": true,
+  "glb": "rai/rai_training.glb",
+  "yaw": 0,
+  "forms": {
+   "overflow1": "rai/rai_overflow1.glb",
+   "darkImpulse": "rai/rai_dark_impulse.glb"
+  },
+  "formsLocs": {
+   "darkImpulse": "rai/rai_dark_impulse_locs.glb",
+   "overflow1": "rai/rai_overflow1_locs.glb"
+  },
+  "headScale": 0.8,
+  "source": "Amber outfit pack 2026-12-29: Rai_Black_Training"
+ },
+ "nico_tunic": {
+  "enabled": true,
+  "glb": "nico/nico_tunic.glb",
+  "yaw": 0,
+  "headScale": 0.73,
+  "source": "Amber outfit pack 2026-12-29: Nico_Blue_Gold_Outfit"
+ },
+ "mani_tracksuit": {
+  "enabled": true,
+  "glb": "mani/mani_tracksuit.glb",
+  "yaw": 0,
+  "headScale": 0.64,
+  "girth": 0.9,
+  "source": "Amber outfit pack 2026-12-29: Mani_Teal_Tracksuit"
+ },
+ "rikku_suit": {
+  "enabled": true,
+  "glb": "rikku/rikku_suit.glb",
+  "yaw": 0,
+  "headScale": 0.8,
+  "source": "Amber outfit pack 2026-12-29: Rikku_Black_Gold_Bodysuit"
+ },
+ "shanti_street": {
+  "enabled": true,
+  "glb": "shanti/shanti_street.glb",
+  "yaw": 0,
+  "headScale": 0.85,
+  "source": "Amber outfit pack 2026-12-29: Shanti_White_Streetwear"
+ },
+ "awar_street": {
+  "enabled": true,
+  "glb": "awar_aries/awar_street.glb",
+  "yaw": 0,
+  "headScale": 1.22,
+  "source": "Amber outfit pack 2026-12-29: Awar_Aries_White_Gold_Ram_Streetwear"
+ },
+ "michelle_dragon": {
+  "enabled": true,
+  "glb": "michelle/michelle_dragon.glb",
+  "yaw": 0,
+  "headScale": 1.0,
+  "source": "Amber outfit pack 2026-12-29: Michelle_Green_Dragon_Armor"
+ },
+ "baburu_street": {
+  "enabled": true,
+  "glb": "baburu/baburu_street.glb",
+  "yaw": 0,
+  "source": "Amber outfit pack 2026-12-29: Baburu_Streetwear"
+ },
+ "miwa_kimono": {
+  "enabled": true,
+  "glb": "miwa/miwa_kimono.glb",
+  "yaw": 0,
+  "source": "Amber outfit pack 2026-12-29: Miwa_Orange_Floral_Kimono"
+ },
+ "adrian_robe": {
+  "enabled": true,
+  "glb": "adrian/adrian_robe.glb",
+  "yaw": 0,
+  "forms": {
+   "elementalBlack": "adrian/adrian_elemental_black.glb"
+  },
+  "formsLocs": {
+   "elementalBlack": "adrian/adrian_elemental_black_locs.glb"
+  },
+  "source": "Amber outfit pack 2026-12-29: Adrian_Black_Robe"
+ },
+ "diego_uniform": {
+  "enabled": true,
+  "glb": "diego/diego_uniform.glb",
+  "yaw": 0,
+  "forms": {
+   "darkEsplanade": "diego/diego_dark_esplanade.glb"
+  },
+  "headScale": 0.8,
+  "source": "Amber outfit pack 2026-12-29: Diego_Black_School_Uniform"
+ },
+ "diastre_suit": {
+  "enabled": true,
+  "glb": "diastre/diastre_suit.glb",
+  "yaw": 0,
+  "forms": {
+   "liberation": "diastre/diastre_liberation.glb"
+  },
+  "source": "Amber outfit pack 2026-12-29: Diastre_Blue_Business_Suit",
+  "physics": {
+   "hair": {
+    "maxAngle": 50,
+    "radius": 0.03
+   },
+   "colliders": {
+    "chest": 0.235,
+    "spine": 0.215,
+    "neck": 0.075
+   }
+  }
+ },
+ "malachai_martial": {
+  "enabled": true,
+  "glb": "malachai/malachai_martial.glb",
+  "yaw": 0,
+  "forms": {
+   "pitchBlack": "malachai/malachai_pitch_black.glb"
+  },
+  "formsLocs": {
+   "pitchBlack": "malachai/malachai_pitch_black_locs.glb"
+  },
+  "source": "Amber outfit pack 2026-12-29: Malachai_White_Gold_Martial"
+ },
+ "vasta": {
+  "enabled": true,
+  "glb": "vasta/vasta.glb",
+  "yaw": 0,
+  "source": "Amber 2026-12-29: Vasta_Combat"
  }
 }
