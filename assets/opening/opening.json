@@ -121,6 +121,16 @@
  ],
  "clips": [
   {
+   "id": "genkai_toppa_teaser",
+   "title": "Calamity War II - Genkai Toppa",
+   "subtitle": "Teaser · ♪ Storm",
+   "file": "genkai_toppa_teaser.mp4",
+   "poster": "genkai_toppa_teaser.jpg",
+   "duration": "0:37",
+   "note": "Amber, Dec 29 2026: teaser for Game 2",
+   "song": "Storm"
+  },
+  {
    "id": "rai_vs_nico_full",
    "title": "Rai vs Nico (Extended)",
    "subtitle": "Mission 04 · ♪ Whooohoowhooooh",
