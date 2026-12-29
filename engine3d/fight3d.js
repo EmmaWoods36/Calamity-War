@@ -330,9 +330,7 @@ const STATUS_LABEL = { fear: 'FEAR', gaze: 'GAZE', corruption: 'CORRUPTION', pre
 // v1.54.3 (Aaron: "Nikki's move list is not in the pause menu"): a playable fighter without a kit of their own yet still gets a list, of the moves they
 // really have. Aaron or Amber can name them any time
 const PLAIN_LIST = {
-  nikki: { style: 'Blades / Recon', identity: 'Fast, quiet, deadly', L: 'Throwing Knives', ult: 'Red Flash' },
-  nox_aries: { style: 'Void / Gravity', identity: 'Aries Kingdom', ult: 'Eclipse Orb' },
-  seccla_aries: { style: 'Magic / Blade', identity: 'Aries Kingdom', ult: 'Golden Sigil' }
+  nikki: { style: 'Blades / Recon', identity: 'Fast, quiet, deadly', L: 'Throwing Knives', ult: 'Red Flash' }
 };
 const hasList = id => !!(KITS[id] || PLAIN_LIST[id]);
 function plainMoveList(id, name) {
@@ -1713,7 +1711,7 @@ function refFX(f, m, mv, fs, s, key, prevMf) {
       const held = mv.hair === 'bind' && f.hitCount > 0; fx.hair('hair' + key, rt, tip, held ? Math.max(k, f.mf < s0 + a0 + 12 ? 1 : k) : k, mv.hair === 'bind' && !held ? 'strike' : mv.hair, (look.hair && look.hair.color) || '#2a1a22', fwd); }
   }
   if (mv.vfx === 'combust' && f.mf < s0 && Math.hypot(o.x - f.x, o.z - f.z) <= mv.crush.range) fx.swellRock('swell' + key, _r2.set(o.x - fwd.z * .75, .75 + Math.sin(ctx.time * 5) * .04, o.z + fwd.x * .75), .12 + .5 * u * u, u);
-  if (mv.orb && mv.orb.overhead && f.mf < s0) { const R = mv.orb.heights * f.H / 2; fx.giantGrow('grow' + key, _r2.set(f.x, R + f.H + 1.2, f.z), mv.orb.kind, R * (1 - (1 - u) ** 2)); }
+  if (mv.orb && mv.orb.overhead && f.mf < s0) { const R = mv.orb.heights * f.H / 2; fx.giantGrow('grow' + key, _r2.set(f.x, R + f.H + 1.2, f.z), mv.orb.kind, R * (1 - (1 - u) ** 2), mv.orb.color); }
   if (mv.orb && mv.orb.kind === 'blackSun') { if (f.mf < s0 && u > .08) {   // Black Sun: a great loose fire pressed down into something you could hold
 const g = (u - .08) / .92, R = mv.orb.radius, big = R + .75 * (1 - g) ** 1.4, drop = Math.max(0, (g - .8) / .2) ** 2, c = _r2.set(f.x + fwd.x * (R + .5) * drop, (f.y + f.H + .25 + big * 1.1) * (1 - drop) + Math.max(R * .8, f.H * .6) * drop, f.z + fwd.z * (R + .5) * drop); fx.giantGrow('grow' + key, c, 'blackSun', big * Math.min(1, g * 7)); if (f.mf % 3 === 0) fx.converge(c, g > .6 ? '#e8ccff' : '#a63cff', 12, 1.6 + 1.8 * (1 - g), .35, .08); } }
   else if (mv.orb && !mv.orb.overhead && f.mf < s0 && u > .72) { const u2 = (u - .72) / .28; fx.giantGrow('grow' + key, _r2.set(f.x + fwd.x * (mv.orb.radius + .5) * u, Math.max(mv.orb.radius * .8, f.H * .6), f.z + fwd.z * (mv.orb.radius + .5) * u), mv.orb.kind, mv.orb.radius * u2 * (2 - u2)); }
@@ -2672,7 +2670,7 @@ function updateModels(dt) {
   for (const [id] of fx.projMeshes) if (!alive.has(id)) fx.projectile(id, null, null, 0, false);
   for (let s = 0; s < 2; s++) {
     const b = sim.beams[s];
-    if (b) fx.beam(s, _a.set(b.x, b.y, b.z), _b.set(b.dx, 0, b.dz), Math.max(.01, b.len), b.w, b.color, true);
+    if (b) fx.beam(s, _a.set(b.x, b.y, b.z), _b.set(b.dx, 0, b.dz), Math.max(.01, b.len), b.w, b.color, true, b.look);
     else fx.beam(s, null, null, 0, 0, null, false);
   }
 }

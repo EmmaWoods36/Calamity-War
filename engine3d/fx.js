@@ -444,12 +444,12 @@ export class FX {
     let o = this.projMeshes.get(id);
     if (!alive) { if (o) { this.scene.remove(o.g); this.freeGeo(o.g); this.projMeshes.delete(id); this.dropLight('p' + id); } return; }
     const kind = ['blade', 'wind', 'cross', 'cuts', 'slash'].includes(style) ? 'arc' : ['spike', 'knife', 'thread', 'needle'].includes(style) ? 'spike' : style === 'bullet' ? 'bullet'
-      : ['shadow', 'flood', 'dark', 'void', 'chain'].includes(style) ? 'shadow' : style === 'voidCalamity' || style === 'lightJudgment' || style === 'blackSun' ? 'giant' : VFLAME[style] ? 'vfire' : style === 'explosive' ? 'baku' : style === 'breath' ? 'breath' : style === 'debris' || style === 'meteor' ? 'rock' : style === 'fire' ? 'fire' : ['glass', 'crystal'].includes(style) ? 'glass' : style === 'shock' ? 'shock' : 'orb';
+      : ['shadow', 'flood', 'dark', 'void', 'chain'].includes(style) ? 'shadow' : style === 'voidCalamity' || style === 'lightJudgment' || style === 'blackSun' || style === 'blackFlame' ? 'giant' : VFLAME[style] ? 'vfire' : style === 'explosive' ? 'baku' : style === 'breath' ? 'breath' : style === 'debris' || style === 'meteor' ? 'rock' : style === 'fire' ? 'fire' : ['glass', 'crystal'].includes(style) ? 'glass' : style === 'shock' ? 'shock' : 'orb';
     if (!o) {
       const g = new THREE.Group(), c = this.color(color);
       const glow = (col, op, mul) => new THREE.MeshBasicMaterial({ color: this.color(col).clone().multiplyScalar(mul), transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
       let spin = null;
-      if (kind === 'giant') { const b = this.giantBall(style); b.scale.setScalar(size); g.add(b); spin = b; }
+      if (kind === 'giant') { const b = this.giantBall(style, color); b.scale.setScalar(size); g.add(b); spin = b; }
       else if (kind === 'rock') {   // real rubble, lit like the rest of the arena; a thin violet rim only when telekinesis is holding it
         const r = new THREE.Mesh(this.rockGeo(), this.rockMat || (this.rockMat = new THREE.MeshStandardMaterial({ color: '#857a6c', roughness: .95, metalness: 0, flatShading: true }))); r.scale.set(size * 1.25, size, size * 1.1); r.castShadow = true; r.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6); g.add(r); spin = r;
         if (style === 'debris') { const sh = new THREE.Mesh(this.flashGeo, this.rimMat(color, .9)); sh.scale.setScalar(size * 1.3); g.add(sh); }
@@ -496,6 +496,7 @@ export class FX {
     if (Math.abs(vx) + Math.abs(vz) > .01) o.g.rotation.y = Math.atan2(vx, vz);
     if (o.spin) { if (o.kind === 'giant') { o.spin.material.uniforms.time.value = this.time; } else if (o.kind === 'rock') { o.spin.rotation.x += .09; o.spin.rotation.z += .06; } else if (o.kind === 'breath') o.spin.scale.setScalar(o.size * (.62 + Math.sin(this.time * 30) * .06)); else if (o.kind === 'glass') { o.spin.rotation.y += .3; o.spin.rotation.x += .17; } else if (o.kind === 'shock') { o.spin.scale.setScalar(1 + Math.sin(this.time * 30) * .15); } else o.spin.scale.setScalar(o.size * (o.kind === 'shadow' ? 1.25 : 1) * (1 + Math.sin(this.time * 40) * .12)); }
     // trails by kind
+    if (style === 'blackFlame') { for (let i = 0; i < 2; i++) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .8, .6 + Math.random() * .9, (Math.random() - .5) * .8), new THREE.Color('#07020c'), size * 1.1, .5, -.6, 1.2, 2); this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.4, .8 + Math.random(), (Math.random() - .5) * 1.4), this.color('#7a30e0'), size * .5, .35, -.5, 2); }   // v1.54.4 Nox: a black ball of fire with violet edges
     if (o.kind === 'shadow') { if (Math.random() < .35) this.norm.spawn(p, new THREE.Vector3((Math.random() - .5) * .6, .3 + Math.random() * .5, (Math.random() - .5) * .6), new THREE.Color('#1a0828'), o.size * .45, .35, -.4, 1.5, 2); this.add.spawn(p, new THREE.Vector3((Math.random() - .5), (Math.random() - .5), (Math.random() - .5)), o.color, o.size * .6, .25, 0, 3); }
     else if (o.kind === 'fire') { for (let i = 0; i < 3; i++) this.add.spawn(p, new THREE.Vector3((Math.random() - .5) * 1.2, .8 + Math.random() * 1.6, (Math.random() - .5) * 1.2), new THREE.Color(i % 2 ? '#ff6a1a' : '#ffd24a'), o.size * .7, .3, -2, 2); }
     else if (o.kind === 'vfire') { const V = VFLAME[style] || VFLAME.vflame, sp = Math.hypot(vx, vz) || 1; for (let i = 0; i < V.n; i++) this.add.spawn(_v.set(p.x - vx / sp * Math.random() * V.tail, p.y + (Math.random() - .5) * o.size * .6, p.z - vz / sp * Math.random() * V.tail), new THREE.Vector3((Math.random() - .5) * .9 - vx * .06, .7 + Math.random() * 1.5, (Math.random() - .5) * .9 - vz * .06), new THREE.Color(V.pal[i % V.pal.length]), o.size * V.puff, V.life, -2, 2); }
@@ -515,10 +516,11 @@ export class FX {
     return this._rocks[Math.floor(Math.random() * 3)];
   }
   // the two giant spheres: Void Calamity (black, violet veins and edge), Light Judgment (white-gold)
-  giantBall(style) {
+  giantBall(style, tint = null) {   // tint: a gold sun for Seccla instead of Daisuke's white one
+    const gold = tint === '#ffc24a';
     if (!this._ballGeo) { this._ballGeo = new THREE.SphereGeometry(1, 40, 28); this._ballGeo.userData.shared = true; }
-    const dark = style === 'voidCalamity' || style === 'blackSun', sun = style === 'blackSun';
-    const m = new THREE.ShaderMaterial({ uniforms: { time: { value: this.time }, opacity: { value: 1 }, a: { value: new THREE.Color(dark ? '#050109' : '#ffe9a8') }, b: { value: new THREE.Color(sun ? '#c070ff' : dark ? '#8a3aff' : '#fffaf0') } },
+    const dark = style === 'voidCalamity' || style === 'blackSun' || style === 'blackFlame', sun = style === 'blackSun';
+    const m = new THREE.ShaderMaterial({ uniforms: { time: { value: this.time }, opacity: { value: 1 }, a: { value: new THREE.Color(dark ? '#050109' : gold ? '#a85400' : '#ffe9a8') }, b: { value: new THREE.Color(sun ? '#c070ff' : dark ? '#8a3aff' : gold ? '#ffb428' : '#fffaf0') } },
       vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vP; void main(){ vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: `uniform float time; uniform float opacity; uniform vec3 a; uniform vec3 b; varying vec3 vN; varying vec3 vV; varying vec3 vP;
         float w(vec3 p){ return sin(p.x * 5. + sin(p.y * 4. + time * 1.7) * 1.6) * sin(p.z * 5. - time * 1.1 + sin(p.x * 3.) * 1.4) * .5 + .5; }
@@ -567,7 +569,7 @@ export class FX {
     const u = m.material.uniforms; u.time.value = this.time; u.show.value = show; u.gone.value = gone; u.op.value = op;
     const x = _v.copy(dir).normalize(), z = _v2.copy(cam.position).sub(hand); z.addScaledVector(x, -z.dot(x)); if (z.lengthSq() < 1e-5) z.set(0, 1, 0); z.normalize(); const y = new THREE.Vector3().crossVectors(z, x); m.matrixAutoUpdate = false; const L = len / .86; m.matrix.makeBasis(x.clone().multiplyScalar(L), y.multiplyScalar(L), z.clone()); m.matrix.setPosition(hand); m.matrixWorldNeedsUpdate = true;
   }
-  giantGrow(key, p, style, r) { const b = this.keep(key, () => this.giantBall(style)); b.position.copy(p); b.scale.setScalar(Math.max(.01, r)); b.material.uniforms.time.value = this.time; }
+  giantGrow(key, p, style, r, tint = null) { const b = this.keep(key, () => this.giantBall(style, tint)); b.position.copy(p); b.scale.setScalar(Math.max(.01, r)); b.material.uniforms.time.value = this.time; }
   // Salon: ropes of her own hair from her head to where they are working. kind: strike (a lash), bind (winds round the body),
   // shield (combs down into a hard, metallic screen in front of her). u 0..1 is how far out it is
   hair(key, root, tip, u, kind, color, fwd) {
@@ -612,7 +614,7 @@ export class FX {
   // makes three.js delete the program, so the NEXT hit or ring compiled it from scratch again - a hitch on every hit
   // (Aaron's lag). Ended effects are just removed; their programs stay cached for the whole fight.
   // Beam visual (ultimate)
-  beam(id, from, dir, len, width, color, alive) {
+  beam(id, from, dir, len, width, color, alive, look = null) {
     let b = this.beams.get(id);
     if (!alive) { if (b) { this.scene.remove(b.g); this.freeGeo(b.g); this.beams.delete(id); this.dropLight('b' + id); } return; }
     if (!b) {
@@ -623,11 +625,14 @@ export class FX {
       const outer = new THREE.Mesh(geo, tube(this.color(color).clone().multiplyScalar(2.6), .55, .9));   // coloured glow, soft rim
       const inner = new THREE.Mesh(geo, tube(new THREE.Color('#ffffff').multiplyScalar(3.2), 1, 2.2));    // hot core, fades to the edges
       const head = new THREE.Mesh(this.flashGeo, new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(2.6), transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      // v1.54.4 Awar's Vengeance Cannon: deep red all the way through with only a thread of white in the middle, red arcs jumping off it
+      if (look === 'vengeance') { outer.material.uniforms.color.value.set('#ff0010').multiplyScalar(.95); outer.material.uniforms.opacity.value = .6;   /* kept under 1 in all: past that the tone mapping bleaches red to white */ inner.material.uniforms.color.value.set('#ff1004').multiplyScalar(.6); inner.material.uniforms.opacity.value = .6; head.material.color.set('#c00010').multiplyScalar(1.2); head.material.opacity = .35;
+        const core = new THREE.Mesh(geo, tube(new THREE.Color('#ffb090').multiplyScalar(1.5), .9, 3)); g.add(core); g.userData.core = core; }
       g.add(outer, inner, head); this.scene.add(g); b = { g, outer, inner, head, color: this.color(color) }; this.beams.set(id, b);
     }
     b.g.position.copy(from); b.g.lookAt(_v.copy(from).add(dir));
     const wob = 1 + Math.sin(this.time * 50) * .08;
-    b.w = width; b.from = (b.from || new THREE.Vector3()).copy(from); b.dir = (b.dir || new THREE.Vector3()).copy(dir); b.len = len; b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .55, width * .55, len);
+    b.w = width; b.from = (b.from || new THREE.Vector3()).copy(from); b.dir = (b.dir || new THREE.Vector3()).copy(dir); b.len = len; b.outer.scale.set(width * wob, width * wob, len); b.inner.scale.set(width * .55, width * .55, len); if (b.g.userData.core) { b.g.userData.core.scale.set(width * .15 * wob, width * .15 * wob, len); for (let i = 0; i < 2; i++) { const t = Math.random() * len * .8, a = Math.random() * 6.28; this.bolt(_v.copy(from).addScaledVector(dir, t).clone(), _v.copy(from).addScaledVector(dir, t + 1.5 + Math.random() * 2).add(new THREE.Vector3(Math.cos(a) * width * 1.5, Math.sin(a) * width * 1.5, 0)).clone(), '#ff2a20', .12, .3); } }
     b.head.scale.setScalar(width * 1.15 * wob); b.head.position.set(0, 0, 0);   // v1.28.17 smaller muzzle ball so the caster stays visible
     this.grabLight('b' + id, color, 60 * (.45 + .55 * (this.glareScale ?? 1)), 18, 1.2).l.position.copy(from).addScaledVector(dir, Math.min(len, 6));
     for (let i = 0; i < 6; i++) { const t = Math.random() * len; this.add.spawn(_v.copy(from).addScaledVector(dir, t).add(new THREE.Vector3((Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2, (Math.random() - .5) * width * 2)), new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3), b.color, .15, .3, 0, 2); }
@@ -807,7 +812,8 @@ export class FX {
     for (const b of this.beams.values()) {
       // a beam right beside the camera (super close-ups) fills the screen: thin its glow by how close the lens is to it
       let near = 1; if (camera && b.from) { const t = Math.max(0, Math.min(b.len || 0, _v2.copy(camera.position).sub(b.from).dot(b.dir))), d = _v2.copy(b.from).addScaledVector(b.dir, t).distanceTo(camera.position); near = Math.max(.3, Math.min(1, (d - b.w * 1.5) / (b.w * 7))); }
-      const op = .62 * (.6 + .4 * this.glareScale) * near; b.outer.material.uniforms.opacity.value = op; b.head.material.opacity = op;
+      const op = .62 * (.6 + .4 * this.glareScale) * near; if (b.g.userData.core) { b.outer.material.uniforms.opacity.value = .85 * (.5 + .5 * near); b.inner.material.uniforms.opacity.value = .75 * (.5 + .5 * near); b.head.material.opacity = .3 * near; continue; }   // Vengeance Cannon keeps its own red
+      b.outer.material.uniforms.opacity.value = op; b.head.material.opacity = op;
       b.inner.material.uniforms.color.value.copy(b.color).lerp(_white, .7).multiplyScalar((1.6 + .8 * this.glareScale) * (.6 + .4 * near)); }
     if (this._bolts) for (let i = this._bolts.length - 1; i >= 0; i--) { const b = this._bolts[i]; b.t += dt; if (b.t >= b.dur) { b.m.forEach(x => this.scene.remove(x)); b.geo.dispose(); this._bolts.splice(i, 1); } else b.mat.opacity = 1 - b.t / b.dur; }
     if (this._arcs) for (let i = this._arcs.length - 1; i >= 0; i--) { const a = this._arcs[i]; a.t += lit; const k = a.t / a.dur; if (k >= 1) { this.scene.remove(a.m); this._arcs.splice(i, 1); continue; } a.m.scale.setScalar(a.size * (.75 + k * .45)); a.m.material.opacity = .5 * (a.alpha ?? 1) * (1 - k); a.m.children[0].material.opacity = Math.max(0, .35 * (a.alpha ?? 1) * (1 - k * 1.4)); }

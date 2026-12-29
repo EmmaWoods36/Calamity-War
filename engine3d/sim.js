@@ -1481,7 +1481,7 @@ export class Sim {
   updateBeamMove(f, o, m) {
     const s = f.side, cfg = typeof m.beam === 'object' ? m.beam : DEFAULT_BEAM;
     const [fs0, fs1] = f.fs || [m.s, m.a];
-    if (f.mf === fs0) { this.beams[s] = { x: f.x + Math.sin(f.yaw) * .55, y: f.y + f.H * .55, z: f.z + Math.cos(f.yaw) * .55, dx: Math.sin(f.yaw), dz: Math.cos(f.yaw), len: 0, w: cfg.w || (.55 + f.H * .12), color: cfg.color || f.aura, hits: 0, maxLen: cfg.len || 26 }; this.emit({ t: 'beamStart', s }); }
+    if (f.mf === fs0) { this.beams[s] = { x: f.x + Math.sin(f.yaw) * .55, y: f.y + f.H * .55, z: f.z + Math.cos(f.yaw) * .55, dx: Math.sin(f.yaw), dz: Math.cos(f.yaw), len: 0, w: cfg.w || (.55 + f.H * .12), color: cfg.color || f.aura, look: cfg.look || null, hits: 0, maxLen: cfg.len || 26 }; this.emit({ t: 'beamStart', s }); }
     const b = this.beams[s];
     if (!b) return;
     if (f.mf > fs0 && f.mf <= fs0 + fs1) {

@@ -383,7 +383,8 @@ export const KITS = {
       responseStrike: S('Perfect Response', 'slash2', 1, 5, 14, 105, 1.6, { push: 5, eff: 'blow', blade: true, limb: 'blade', pow: 1.7, followShot: K(.1, 30, 40, 'bullet', '#ff3a4a') }),
       noKing: R('No King', 'slash', 25, 0, SCRIPT(1, 8, 50, 'slash', { dmg: 70, anim: 'cross' }, 'cross', { endBehind: true, teleport: true }), { s: 7, a: 12, r: 18, blade: true, limb: 'blade', step: 14 }),
       rebellionsEdge: R("Rebellion's Edge", 'slash', 50, 1, SCRIPT(7, 5, 24, 'slash', { dmg: 110, blade: true, anim: 'slash2' }, 'cross', { blade: true }), { blade: true, limb: 'blade' }),
-      vengeanceCannon: { label: 'Vengeance Cannon', anim: 'cross', s: 44, a: 46, r: 28, cost: 75, super: 2, gun: true, pow: 2, beam: { len: 26, w: 1.15, dmg: 27, every: 5, color: '#ff1414', cancelProj: true } },
+      // v1.54.4 (Aaron: Nikki's basic beam hit harder than this and looked the same, "he needs that love also"): bigger, really red, and the hardest beam in the game
+      vengeanceCannon: { label: 'Vengeance Cannon', anim: 'cross', s: 52, a: 56, r: 30, cost: 100, super: 3, gun: true, pow: 2.6, beam: { len: 26, w: 1.35, dmg: 41, every: 5, color: '#ff0a12', cancelProj: true, look: 'vengeance' } },
       eclipseRain: P('Eclipse Rain', 'cross', [-.18, -.06, .06, .18].map(spread => K(.11, 28, 16, 'bullet', '#ff3a4a', { eff: 'none', spread })), { s: 12, a: 40, r: 20, cost: 75, super: 2, volley: { every: 4, count: 10 }, backstep: 6, gun: true }),
       rejectedProdigy: R('The Rejected Prodigy', 'slash', 100, 3, CINE(12, 4, 26, 'slash', 180, 'cross', { blade: true, kicks: true, teleport: true, gunFinish: true }), { blade: true, limb: 'blade', inv: [1, 52] })
     }
@@ -618,8 +619,8 @@ export const KITS = {
       warlordsJudgment: R("Warlord's Judgment", 'power', 75, 2, SCRIPT(5, 9, 34, 'gravity', { dmg: 130, eff: 'spike' }, 'gravity', { slams: true }), { reach: 6, track: true, step: 0, crushHit: true }),
       // v1.54 (Aaron: "an Ultimatum that takes a full health bar with a single slash"): one swing of the greatsword; if it lands clean it takes
       // exactly one of the bars under the name (oneBar, sim.js), whatever the target's defense. It can be blocked, sidestepped or parried
-      // (v1.54.3: "Ultimatum" is a stand-in name until Aaron picks one; the gravity one below took The Weight of a Kingdom back)
-      ultimatum: { label: 'Ultimatum', anim: 'overhead', s: 54, a: 8, r: 34, cost: 100, super: 3, dmg: 300, oneBar: true, reach: 3, h: 'mid', hs: 50, bs: 34, push: 9, eff: 'blow', step: 9, blade: true, limb: 'blade', pow: 2.9, overflow: true, style: 'gravity' },
+      // named by Aaron, Dec 28
+      ultimatum: { label: 'Diagon Death', anim: 'overhead', s: 54, a: 8, r: 34, cost: 100, super: 3, dmg: 300, oneBar: true, reach: 3, h: 'mid', hs: 50, bs: 34, push: 9, eff: 'blow', step: 9, blade: true, limb: 'blade', pow: 2.9, overflow: true, style: 'gravity' },
       // v1.54.3 (Aaron: "a separate Ult that uses gravity and the opponent is just stunned or moves really slowly for 5 seconds"): both. Driven to
       // the floor for the first second, then barely able to move for the other four: no jump, dash, sidestep or teleport, slower attacks
       weightOfKingdom: { label: 'The Weight of a Kingdom', anim: 'install', s: 50, a: 4, r: 22, cost: 100, super: 3, overflow: true, vfx: 'gravity', gravity: { range: 9, dur: 300, stun: 60, dmg: 60 } }
@@ -941,6 +942,45 @@ export const KITS = {
 };
 KITS.danpen_shikake = KITS.danpen_tokei;
 KITS.handler = KITS.tenganisha;   // v1.43 the story calls him 'handler'; he had been fighting there without any of his own moves
+
+// v1.54.4 (Aaron: "I'd honestly just make them fight similarly to their father and brother, maybe a combo"): Awar's older brothers. Neither carries a
+// weapon, so they take Dante's gravity and heavy blows and Awar's kicks, counter and rapid fire. Moves they share keep the family's names; Eclipse Orb,
+// Golden Sigil and Black Flame come from their own profiles
+{
+  const D = KITS.dante_aries.moves, A = KITS.awar_aries.moves, take = (m, x = {}) => Object.assign(JSON.parse(JSON.stringify(m)), x);
+  const answer = (label, extra) => ({ perfectResponse: { ...C('Perfect Response', 'any', 'responseStrike', { a: 24 }), cost: 25, projCounter: true }, responseStrike: S('Perfect Response', 'cross', 1, 5, 14, 95, 1.5, { push: 5, eff: 'blow', pow: 1.6 }) });
+  KITS.nox_aries = {
+    kekku: ['gravityPress', 'exile', 'floatD', 'planetPull', 'kneel', 'cataclysm', 'eclipseOrb'],
+    style: 'Void / Gravity', identity: 'His father’s gravity, his brother’s speed',
+    specials: { neutral: 'gravityPress', fwd: 'conquerorRush', back: 'exile', down: 'uprisingKick', dp: 'uprisingKick', up: 'floatD', guard: 'perfectResponse', qcf: 'planetPull', qcb: 'kneel', charge: 'kneel', du: 'omegaLeap' },
+    normals: { fwdHeavy: 'kingsKnee' }, dashMul: 1.15,
+    supers: { l1: 'cataclysm', l2: 'blackFlame', ult: 'eclipseOrb' },
+    passive: { aura: { debuff: 'pressure', radius: 2.6, perFrame: .1 } },
+    moves: {
+      gravityPress: take(D.gravityPress), conquerorRush: take(D.conquerorRush, { s: 9, armor: 0, dmg: 95 }), exile: take(D.exile), floatD: take(D.floatD), planetPull: take(D.planetPull), kneel: take(D.kneel, { crush: { range: 4, dmg: 45, eff: 'none', stun: 45, forceCrouch: true } }),
+      uprisingKick: take(A.uprisingKick), omegaLeap: take(A.omegaLeap), kingsKnee: take(A.kingsKnee), ...answer(),
+      cataclysm: take(D.cataclysm),
+      blackFlame: P('Black Flame', 'blast', [-.12, 0, .12].map(spread => K(.34, 15, 46, 'blackFlame', '#5a1cc0', { eff: 'stagger', home: .6, spread })), { s: 40, a: 22, r: 22, cost: 75, super: 2, volley: { every: 7, count: 3 }, pow: 1.4 }),
+      eclipseOrb: ORB('Eclipse Orb', 'overhead', 62, 8, 40, { kind: 'voidCalamity', radius: 1, speed: 8, dmg: 370, hitR: 4.4, near: 1.5, blast: 4.4, color: '#5f28d6' }, { cost: 100, super: 3, pow: 3, overflow: true })
+    }
+  };
+  const bolt = (size, speed, dmg, extra) => K(size, speed, dmg, 'kani', '#ffc24a', extra);
+  KITS.seccla_aries = {
+    kekku: ['sigilBolt', 'sigilVolley', 'ironThrone', 'gravityPress', 'judgmentD', 'sigilRain', 'warlordsJudgment', 'goldenSigil'],
+    style: 'Magic / Sigils', identity: 'His brother’s rapid fire, his father’s authority',
+    specials: { neutral: 'sigilBolt', qcf: 'sigilVolley', fwd: 'conquerorRush', back: 'uprisingKick', dp: 'judgmentD', down: 'ironThrone', qcb: 'ironThrone', up: 'gravityPress', guard: 'perfectResponse', charge: 'lionCrusher', du: 'royalAura' },
+    normals: { fwdHeavy: 'kingsElbow' },
+    supers: { l1: 'sigilRain', l2: 'warlordsJudgment', ult: 'goldenSigil' },
+    moves: {
+      sigilBolt: P('Sigil Bolt', 'blast', [bolt(.16, 22, 62)], { s: 9, cost: 15 }),
+      sigilVolley: P('Sigil Volley', 'blast', [bolt(.13, 22, 32, { eff: 'none' })], { s: 9, a: 14, volley: { every: 5, count: 3 } }),
+      conquerorRush: take(D.conquerorRush, { armor: 1, dmg: 100 }), uprisingKick: take(A.uprisingKick), judgmentD: take(D.judgmentD, { crush: { range: 8, dmg: 130, eff: 'spike', requireAir: true } }), ironThrone: take(D.ironThrone), gravityPress: take(D.gravityPress), lionCrusher: take(D.lionCrusher), royalAura: take(D.royalAura), kingsElbow: take(D.kingsElbow), ...answer(),
+      sigilRain: P('Sigil Rain', 'blast', [-.18, -.06, .06, .18].map(spread => bolt(.13, 22, 19, { eff: 'none', spread })), { s: 12, a: 32, r: 20, cost: 50, super: 1, volley: { every: 4, count: 8 }, backstep: 5 }),
+      warlordsJudgment: take(D.warlordsJudgment),
+      goldenSigil: ORB('Golden Sigil', 'overhead', 60, 8, 36, { kind: 'lightJudgment', heights: 6, speed: 11, dmg: 370, hitR: 4.4, color: '#ffc24a', overhead: true }, { cost: 100, super: 3, pow: 3, overflow: true })
+    }
+  };
+}
 
 // ---------------------------------------------------------------- pause-menu move list
 export function kitMoveList(id) {
