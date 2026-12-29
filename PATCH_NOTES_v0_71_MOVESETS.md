@@ -1,3 +1,9 @@
+# Calamity War v1.55.0 — new Baburu, Vasta, outfits, story faces (Amber, Aaron)
+
+- **Baburu:** new model (`baburu/baburu_new.glb`) with shape keys, plus a Street outfit. Moves unchanged. **Vasta:** playable. **14 alternate outfits** on the select screen.
+- **Story scenes:** an expression for every spoken line (`data/scene-faces.json`).
+- **Weapons:** the handle sits in the closed fist. **Mission 18:** both Rai vs Diego fights are in the Dark Esplanade.
+
 # Calamity War v1.54.4 — the Aries brothers (Aaron)
 
 - **Awar, Vengeance Cannon** (up + super): 100 Kani (was 75), about 480 damage (was 260), its own red look (`look: 'vengeance'`).

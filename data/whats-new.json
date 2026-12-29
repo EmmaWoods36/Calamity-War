@@ -9,6 +9,21 @@
  ],
  "releases": [
   {
+   "version": "v1.55.0",
+   "date": "2026-12-29",
+   "new": [
+    "Baburu has a new look, with a face that blinks and reacts.",
+    "Vasta joins the select screen.",
+    "14 alternate outfits to pick from on the select screen.",
+    "Characters in story scenes now show expressions that match what they say."
+   ],
+   "better": [
+    "Fighters hold their weapons in their fists.",
+    "Rai vs Diego in the story now takes place in the Dark Esplanade."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.54.4",
    "date": "2026-12-28",
    "new": [
