@@ -116,11 +116,11 @@ def main(who):
     # ---- body weights
     bv = np.vstack([bV, fV]); bt = np.vstack([bT, fT + len(bV)]); x, y, z = bv.T; axx = np.abs(x); W = np.zeros((len(bv), len(e.jn))); seed = np.zeros(len(bv), bool); arm = np.min([segd(np.c_[axx, y, z], *(np.r_[abs(J[a][0]), J[a][1:]] for a in ab)) for ab in (('LeftArm', 'LeftForeArm'), ('LeftForeArm', 'LeftHand'), ('LeftHand', 'LeftHandMiddle1'), ('LeftHandMiddle1', 'LeftHandMiddle4'))], 0)
     legx = np.interp(-y, [-J['LeftUpLeg'][1], -J['LeftLeg'][1], -J['LeftFoot'][1]], [J['LeftUpLeg'][0], J['LeftLeg'][0], J['LeftFoot'][0]]); legz = np.interp(-y, [-J['LeftUpLeg'][1], -J['LeftLeg'][1], -J['LeftFoot'][1]], [J['LeftUpLeg'][2], J['LeftLeg'][2], J['LeftFoot'][2]]); rl = np.hypot(axx - legx, z - legz)
-    ys = [-J[n][1] for n in ('Spine2', 'Spine1', 'Spine', 'Hips')]; SP = np.stack([np.interp(-y, ys, np.eye(4)[i]) for i in range(4)], 1); w_ = np.interp(-y, -(np.array(C['ya']) - C['Hy']), C['w']); isarm = (arm < .10) & ((axx > .285) | (y < -.2) & (arm < .075)) & (axx > w_ + .005)
+    ys = [-J[n][1] for n in ('Spine2', 'Spine1', 'Spine', 'Hips')]; SP = np.stack([np.interp(-y, ys, np.eye(4)[i]) for i in range(4)], 1); w_ = np.interp(-y, -(np.array(C['ya']) - C['Hy']), C['w']); isarm = (arm < .10) & ((axx > .285) | (y < -.2) & (arm < .075)) & (axx > w_ + .005) | (axx > .40) & (y < -.38) & (y > -.8)
     def put(m, D): W[m] = 0; [W.__setitem__((m, k[n]), v[m] if np.ndim(v) else v) for n, v in D.items()]; seed[m] = True
     tor = (~isarm) & (y > -.62) & ((axx < .135) & (y < -.11) | (y < -.22) & (axx < w_ + .03) & (arm > .08)); put(tor, dict(zip(('Spine2', 'Spine1', 'Spine', 'Hips'), SP.T)))
     put((~isarm) & (y > -.10) & (axx < .12) & (z > .03), dict(Spine2=1.)); hyp = np.hypot(x, z - .0)
-    neck = (hyp < .078) & (y > -.02); put(neck, dict(Neck=st(-.03, .04, y), Spine2=1 - st(-.03, .04, y)))
+    neck = (hyp < .10) & (y > -.03); nk_ = st(-.03, .05, y) * (.55 if who == 'shinichi' else .7); put(neck, dict(Neck=nk_, Spine2=1 - nk_))
     if who == 'tenganisha': put((y > .0) & (hyp >= .085), dict(Spine2=.85, Neck=.15))
     for s, sd in (('Left', 1), ('Right', -1)):
         S = x * sd > 0; put(S & (~isarm) & (axx > .13) & (axx < .165) & (y > -.09), {s + 'Shoulder': .6, 'Spine2': .4}); m = isarm & S; A, E_, Wr = J[s + 'Arm'], J[s + 'ForeArm'], J[s + 'Hand']; a1 = nrm(nrm(E_ - A) + nrm(Wr - E_)); fo = st(-.055, .055, (bv - E_) @ a1); hn = st(-.04, .012, (bv - Wr) @ nrm(Wr - E_)); put(m, {s + 'Arm': 1 - fo, s + 'ForeArm': fo * (1 - hn), s + 'Hand': fo * hn})
@@ -133,10 +133,10 @@ def main(who):
         for i, nm in enumerate(('Thumb', 'Index', 'Middle', 'Ring', 'Pinky')):
             q = [J[f'{s}Hand{nm}{a}'] for a in (1, 2, 3, 4)]; ln = np.cumsum([0] + [np.linalg.norm(q[a + 1] - q[a]) for a in range(3)]); u = f == i; p = Pt[u, i]; a_ = st(-.014, .010, p); b_ = st(ln[1] - .008, ln[1] + .008, p); c_ = st(ln[2] - .007, ln[2] + .007, p); ii = idx[u]; W[ii] = 0; W[ii, k[s + 'Hand']] = 1 - a_; W[ii, k[f'{s}Hand{nm}1']] = a_ * (1 - b_); W[ii, k[f'{s}Hand{nm}2']] = a_ * b_ * (1 - c_); W[ii, k[f'{s}Hand{nm}3']] = a_ * b_ * c_
     # legs and coat
-    isleg = (y < -.60) & (rl < np.interp(-y, [.6, .8, 1.0, 1.5], [.105, .092, .09, .12])); hipm = st(-.60, -.76, y); lo = y < -.60
+    isleg = (y < -.60) & (rl < np.interp(-y, [.6, .8, 1.0, 1.18, 1.26, 1.5], [.105, .092, .09, .11, .3, .3])) & ~isarm & (arm > .075); hipm = st(-.60, -.76, y); lo = y < -.60
     for s, sd in (('Left', 1), ('Right', -1)):
         S = x * sd > 0; kn = st(J[s + 'Leg'][1] + .06, J[s + 'Leg'][1] - .06, y); an = st(J[s + 'Foot'][1] + .05, J[s + 'Foot'][1] - .035, y); to = st(J[s + 'ToeBase'][2] - .02, J[s + 'ToeBase'][2] + .025, z) * (y < J[s + 'Foot'][1]); side = st(-.03, .03, x * sd); other = 'Right' if s == 'Left' else 'Left'; m = isleg & S; put(m, {'Hips': 1 - hipm, s + 'UpLeg': hipm * (1 - kn) * side, other + 'UpLeg': hipm * (1 - kn) * (1 - side), s + 'Leg': hipm * kn * (1 - an), s + 'Foot': hipm * kn * an * (1 - to), s + 'ToeBase': hipm * kn * an * to})
-    coat = lo & ~isleg; cy = dict(shinichi=[-.66, -.80, -.95], tenganisha=[-.64, -.80, -.96])[who]; CH = []
+    coat = lo & ~isleg & ~isarm & (arm > .075); cy = dict(shinichi=[-.66, -.80, -.95], tenganisha=[-.64, -.80, -.96])[who]; CH = []
     CA = dict(tenganisha=[('BackL', .07, -1), ('BackR', -.07, -1), ('SideL', .23, -.6), ('SideR', -.23, -.6), ('FrontL', .19, .6), ('FrontR', -.19, .6)], shinichi=[('BackL', .20, -.5), ('BackR', -.20, -.5)])[who]; cw = np.where(coat)[0]; print('coat points', len(cw))
     ct = np.c_[bv[cw, 0], bv[cw, 2]]; ths = np.arctan2(ct[:, 0], ct[:, 1])
     for nm, cx, cz in CA:
@@ -163,12 +163,12 @@ def main(who):
         for n_ in range(len(lv)): Wh[:, HC[i][n_]] = free * g[:, i] * ln[:, n_]
     Wh[:, k['Head']] = (1 - free) * (1 - low); Wh[:, k['Neck']] = (1 - free) * low
     np.savez(W_ + who + '_rig.npz', W=W, Wh=Wh, bv=bv, bt=bt, nb=len(bV)); bake(who, e, B, H, d, im, (hV, hT, Wh), (bv, bt, W, len(bV)), twist)
-def tone(who): return dict(shinichi=np.array([222, 184, 154.]), tenganisha=np.array([216, 176, 138.]))[who]
+def tone(who): return .77 * dict(shinichi=np.array([222, 184, 154.]), tenganisha=np.array([216, 176, 138.]))[who]
 def facepic(who, S=1400):   # planar picture of the face, x -.1...1, y .02...22 round the head joint
     a, q = art(who); hsv = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(int); sk = tone(who); P = lambda L: np.round(np.array(L, float) * q).astype(np.int32)
     keep = np.zeros(a.shape[:2], np.uint8)
     for L in KEEP[who]: cv2.fillPoly(keep, [P(L)], 255, 16)
-    lum = a @ [.3, .59, .11]; soft = cv2.GaussianBlur(keep, (0, 0), 5).astype(np.float32)[..., None] / 255; clean_ = np.zeros_like(a); clean_[:] = sk; out = clean_ * (1 - soft) + a * soft; return out
+    a = a * .80; lum = a @ [.3, .59, .11]; soft = cv2.GaussianBlur(keep, (0, 0), 5).astype(np.float32)[..., None] / 255; clean_ = np.zeros_like(a); clean_[:] = sk; out = clean_ * (1 - soft) + a * soft; return out
 KEEP = {'shinichi': [[(158, 300), (250, 318), (300, 340), (308, 372), (296, 412), (240, 414), (180, 408), (158, 372)], [(398, 340), (450, 322), (545, 300), (560, 330), (566, 372), (545, 408), (470, 414), (432, 392), (418, 366)], [(338, 480), (366, 480), (372, 556), (340, 552)], [(306, 592), (432, 592), (432, 640), (306, 640)]],
         'tenganisha': [[(180, 1206 - 836), (250, 1222 - 836), (330, 1240 - 836), (330, 1290 - 836), (290, 1300 - 836), (195, 1290 - 836), (172, 1250 - 836)], [(418, 1236 - 836), (500, 1206 - 836), (590, 1186 - 836), (588, 1220 - 836), (575, 1290 - 836), (520, 1302 - 836), (444, 1290 - 836)], [(330, 1330 - 836), (382, 1320 - 836), (412, 1415 - 836), (412, 1450 - 836), (350, 1450 - 836)], [(300, 1470 - 836), (466, 1470 - 836), (466, 1500 - 836), (420, 1540 - 836), (344, 1540 - 836), (300, 1500 - 836)]]}
 

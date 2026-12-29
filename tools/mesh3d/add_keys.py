@@ -11,6 +11,7 @@ from facelib import *
 from scipy.interpolate import griddata
 KEY = ('eyeBlink', 'jawOpen', 'smile', 'angry', 'pain', 'surprised')
 J = {
+ 'shinichi_new': dict(t=18, L=(322, 402, 298, 332), R=(470, 572, 294, 332), m=(415, 482, 445, 3), chin=508), 'tenganisha_new': dict(t=14, L=(334, 418, 298, 328), R=(480, 572, 286, 328), m=(410, 497, 468, 5), chin=547),
  'baburu_new': dict(t=30, L=(283, 405, 487, 541), R=(508, 632, 487, 541), m=(389, 515, 688, 0), chin=775), 'baburu_street': dict(t=28, L=(296, 408, 502, 552), R=(504, 618, 502, 552), m=(394, 510, 688, 0), chin=768), 'vasta': dict(t=6, L=(303, 404, 487, 531), R=(490, 591, 487, 531), m=(386, 513, 662, -6), chin=752),
  'nico': dict(t=26, L=(196, 370, 438, 518), R=(504, 700, 438, 518), m=(360, 516, 680, 10), chin=790), 'nico_sports': dict(t=26, L=(190, 370, 438, 510), R=(506, 684, 436, 510), m=(362, 505, 655, 8), chin=755),
  'goro': dict(t=10, L=(318, 388, 588, 618), R=(484, 546, 588, 618), m=(362, 534, 733, 2), chin=880),
