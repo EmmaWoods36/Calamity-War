@@ -9,6 +9,17 @@
  ],
  "releases": [
   {
+   "version": "v1.54.3",
+   "date": "2026-12-28",
+   "new": [
+    "Dante has a second Ultimatum: gravity that pins you down, then slows you for the rest of 5 seconds."
+   ],
+   "better": [],
+   "fixed": [
+    "Nikki, Nox and Seccla were missing from the move list in the pause menu."
+   ]
+  },
+  {
    "version": "v1.54.2",
    "date": "2026-12-28",
    "new": [

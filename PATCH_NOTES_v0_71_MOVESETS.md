@@ -1,3 +1,8 @@
+# Calamity War v1.54.3 — Dante's gravity (Aaron)
+
+- **The Weight of a Kingdom** (up + super, 100 Kani): gravity for 5 s. Pinned for the first second, then very slow: no jump, dash, sidestep or teleport, slower attacks. Can't be blocked; Malachai can turn it back on Dante. The one-bar slash (back + super) is called "Ultimatum" until Aaron names it.
+- **Move list:** Nikki, Nox and Seccla have no kit of their own, so the pause menu skipped them. They now list the moves they really have.
+
 # Calamity War v1.54.2 — Chapter 39, Examinee Melee (Aaron's pages)
 
 - His lines before and after Pierre vs Rose and Nikki vs Goro. Nikki loses to Goro in the manga, so that fight continues the story win or lose (`loseContinues`). Saves 0.34.
