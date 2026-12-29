@@ -639,6 +639,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
         const post = new THREE.Mesh(new THREE.BoxGeometry(.12, ph + .15, .2), metalMat); post.position.set(Math.cos(a + Math.PI / n) * R, (ph + .15) / 2, Math.sin(a + Math.PI / n) * R); group.add(post);
       }
       for (const y of [.08, .42 + (biome.raised || 0)]) { const t = new THREE.Mesh(new THREE.TorusGeometry(R - .09, .035, 6, 160), glowMat); t.rotation.x = Math.PI / 2; t.position.y = y; group.add(t); }
+      { const y1 = .63 + (biome.raised || 0), cap = new THREE.Mesh(new THREE.LatheGeometry([[R - .2, y1 - .07], [R + .2, y1 - .07], [R + .2, y1], [R - .2, y1], [R - .2, y1 - .07]].map(q => new THREE.Vector2(...q)), 108), new THREE.MeshStandardMaterial({ color: '#8d80b4', roughness: .5, metalness: .25, emissive: '#4a3a78', emissiveIntensity: .55, side: THREE.DoubleSide, flatShading: true })); cap.receiveShadow = true; group.add(cap); }   // v1.53.3 a flat top on the barrier: Akila sits up there, not on the ring
       const floorGlow = new THREE.Mesh(new THREE.RingGeometry(R - .4, R - .12, 160), new THREE.MeshBasicMaterial({ color: '#8a3aff', transparent: true, opacity: .45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
       floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = .015; group.add(floorGlow);
       // v1.28: no pole banners or stone lanterns on the hall floor - the dome's banners hang in the backdrop, and the lanterns
@@ -760,6 +761,12 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       // Badge Trials banners in blue and gold, and lanterns between them
       around(10, 18, 18.5, 0).forEach(([x, z], i) => low(banner(x, z, 8.5, i % 2 ? '#e8c25a' : '#2a4ab0')));
       around(6, 15, 15, 0).forEach(([x, z]) => low(lantern(x, z, 3.2, '#ffd48a', false)));
+      // v1.53.3 (Amber: "chilling on a banister in front of the audience... there shouldn't be a random bench on the tournament stage"):
+      // a stone wall with a balustrade between the plaza and the stands. Akila's seat when he watches the Badge Trials
+      { const R = 17.5, top = .5, mk = pts => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(q => new THREE.Vector2(...q)), 120), wallM); m.receiveShadow = true; group.add(m); return m; }, wallM = stoneMat.clone(); wallM.side = THREE.DoubleSide; wallM.color.set('#cbbfae');
+        const w0 = top - .82; mk([[R - .24, -D], [R - .24, w0 - .08], [R - .3, w0 - .08], [R - .3, w0], [R + .3, w0], [R + .3, -D]]); mk([[R - .24, top - .1], [R + .24, top - .1], [R + .24, top], [R - .24, top], [R - .24, top - .1]]);
+        const n = 256, bal = new THREE.InstancedMesh(new THREE.LatheGeometry([[.07, 0], [.07, .06], [.045, .1], [.085, .27], [.045, .52], [.07, .62], [.07, .72]].map(q => new THREE.Vector2(...q)), 8), wallM, n), q = new THREE.Object3D(); for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; q.position.set(Math.cos(a) * R, w0, Math.sin(a) * R); q.updateMatrix(); bal.setMatrixAt(i, q.matrix); } bal.frustumCulled = false; group.add(bal);
+        const m2 = 24, post = new THREE.InstancedMesh(new THREE.BoxGeometry(.5, .76, .42), wallM, m2); for (let i = 0; i < m2; i++) { const a = (i + .5) / m2 * Math.PI * 2; q.position.set(Math.cos(a) * R, w0 + .38, Math.sin(a) * R); q.rotation.y = -a + Math.PI / 2; q.updateMatrix(); post.setMatrixAt(i, q.matrix); } post.frustumCulled = false; group.add(post); }
       // tiered stands all round, out beyond the camera
       // v1.28 (Amber: the spectators should look like the Sports audience, only more of them, with all kinds of hair): the
       // same seated humanoid fans with anime faces and mocap reactions as Calamity Sports, on the four tiers, posed every
