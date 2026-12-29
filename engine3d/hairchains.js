@@ -19,6 +19,8 @@ const MANE  = { chains: 9, arc: 220, segs: 2, len: .14, drop: .06, scalp: .34, f
 // back and sides, high over the crown) and springs back to it. One short joint per spike clump, so only the tips sway.
 const AFRO  = { chains: 12, arc: 320, segs: 1, len: .06, drop: 0, scalp: .34, full: .88, front: .32, radial: true, rings: [8, 40, 68] };   // a full afro: the outer part of the whole shape gives a little
 const SPIKY = { chains: 12, arc: 300, segs: 1, len: .045, drop: 0, scalp: .42, full: .88, front: .30, radial: true, rings: [12, 52], soft: .05, sway: .32 };   // v1.53.2 (Amber: "Daisuke's head and face look crazy af"): a spike was split between two joints that each took nearly all of it, and the crown folded into a lump. Shared softly now, and only a third of it sways
+// v1.55.1 (Amber: "Roger... Diego's hair isn't moving"): a mohawk stands along the top of the head, so its chains do too, and the whole height of it gives, not just the tips
+const MOHAWK = { chains: 14, arc: 340, segs: 1, len: .085, drop: 0, scalp: .55, full: .97, front: .55, radial: true, rings: [82, 58, 30], soft: .045, sway: .95 };
 export const HAIR = {
   nico:   { chains: 7, arc: 150, segs: 3, len: .17, drop: .06, scalp: .35, full: .8, front: .25 },   // shoulder-length locs
   semuda: { chains: 7, arc: 170, segs: 3, len: .30, drop: .14, scalp: .30, full: .75, front: .2 },   // long hair down the back
@@ -36,7 +38,7 @@ export const HAIR = {
   akira:        SPIKY,
   // v1.28.20 (Amber: "everybody's hair should move"): the short and spiky cuts that used to ride rigid on the head now sway at
   // the tips like Akira's. Awar, Nox and Seccla Aries have short messy hair, not long hair: they move here instead of LONG.
-  daisuke: SPIKY, yuta: SPIKY, diego: SPIKY, roger: SPIKY, dammo: SPIKY, awar_aries: SPIKY, nox_aries: SPIKY, seccla_aries: SPIKY,
+  daisuke: SPIKY, yuta: SPIKY, diego: MOHAWK, roger: MOHAWK, dammo: SPIKY, awar_aries: SPIKY, nox_aries: SPIKY, seccla_aries: SPIKY,
   akila:   AFRO
 };
 
