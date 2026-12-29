@@ -28,7 +28,7 @@ def bake(who, e, B, H, d, im, head, body, twist):
     med_c = np.median((dif.reshape(-1, 3) @ [.3, .59, .11])); ha = np.median(lu[~skin]); print('hair tone', ha)
     def grade(c, isk, kind):
         l = c @ [.3, .59, .11]; o = c.copy(); g = {'hair': 21. if teng else 20., 'body': 25. if teng else 32.}[kind]; base_ = ha if kind == 'hair' else grade.b; k_ = np.clip(g / max(base_, 4), 1, 3.2); m = 1 + (k_ - 1) * st(105, 45, l); o = c * m[:, None]; gr = o @ [.3, .59, .11]; w_ = st(100, 40, l)[:, None]; tint = np.array([1.0, .93, 1.12]) if teng and kind == 'hair' else np.array([1.02, .97, 1.02]); o = o * (1 - w_) + (gr[:, None] * .75 + o * .25) * tint * w_
-        if kind == 'hair' and grade.pos is not None: q_ = grade.pos; f = ~isk & (l > 42) & (q_[:, 2] > .02) & (q_[:, 1] > .10) & (q_[:, 1] < .235) & (np.abs(q_[:, 0]) < .095); o[f] = np.array([18, 17, 22.]) if teng else np.array([18, 16, 18.])   # old blurred brows and lashes beside the drawn ones
+        if kind == 'hair' and grade.pos is not None: q_ = grade.pos; f = ~isk & (l > 42) & (q_[:, 2] > .02) & (q_[:, 1] > .10) & (q_[:, 1] < .192) & (np.abs(q_[:, 0]) < .095); o[f] = np.array([18, 17, 22.]) if teng else np.array([18, 16, 18.])   # old blurred brows and lashes beside the drawn ones
         s = isk; r = l / np.median(l[s]) if s.any() else l; o[s] = tn * np.clip(.35 + .65 * r[s], .62, 1.06)[:, None]; return o
     pb, wb, _ = src(bv[bt].mean(1), bsc, bi); cb = bil(dif, (U0[T0[pb]] * wb[..., None]).sum(1)); lb = cb @ [.3, .59, .11]; grade.b = np.median(lb[lb < 90]); print('cloth tone', grade.b)
     for nm, v, t, w, S, scn, idx in (('hair', hV, hT[~face], Wh, 2048, hsc, hi), ('body', bv, bt, W, 2048, bsc, bi)):

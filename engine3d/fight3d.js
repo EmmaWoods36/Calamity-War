@@ -2990,13 +2990,15 @@ function guestStep() {
 // real models already drawn. Rejects with err.failures = [{ id, variant, path, reason }] so the menu can offer Retry/Back.
 async function prepareFight(o = {}, onProgress) {
   await meshIndexReady;
-  freeModels((o.teams || []).flat().filter(Boolean).flatMap(id => { const g = glbIdFor(id, o.dummyType), e = glbEntry(g); return [g, ...((e && e.alts) || [])]; }), (o.teams || []).flat().filter(Boolean));
+  // v1.57: only the outfit someone picked is loaded, not every outfit the fighter owns (o.outfits: [[n, ...], [n, ...]], like start())
+  const altsOf = (e, s, i) => { const a = (e && e.alts) || [], n = o.outfits && o.outfits[s] ? o.outfits[s][i] || 0 : -1; return n < 0 ? a : n > 0 && a.length ? [a[(n - 1) % a.length]] : []; };
+  freeModels((o.teams || []).flatMap((team, s) => (team || []).map((id, i) => [id, s, i])).filter(x => x[0]).flatMap(([id, s, i]) => { const g = glbIdFor(id, o.dummyType), e = glbEntry(g); return [g, ...altsOf(e, s, i)]; }), (o.teams || []).flat().filter(Boolean));
   const jobs = [];
-  (o.teams || []).forEach(team => (team || []).forEach((id, i) => {
+  (o.teams || []).forEach((team, s) => (team || []).forEach((id, i) => {
     const gid = glbIdFor(id, o.dummyType), e = devGLB(gid) || glbEntry(gid); if (!e) return;   // no rigged model: uses its art
     jobs.push({ id: gid, variant: 'base', path: e.glb, run: () => loadGLB(gid, e, i === 0 ? 9 : 7) });
     for (const [form, path] of Object.entries(e.forms || {})) jobs.push({ id: gid, variant: form, path, run: () => loadGLB(gid + ':' + form, { glb: path, yaw: e.yaw }, 4) });
-    for (const aid of e.alts || []) { const ae = glbEntry(aid); if (ae) jobs.push({ id: aid, variant: 'alt', path: ae.glb, run: () => loadGLB(aid, ae, 5) }); }
+    for (const aid of altsOf(e, s, i)) { const ae = glbEntry(aid); if (ae) jobs.push({ id: aid, variant: 'alt', path: ae.glb, run: () => loadGLB(aid, ae, 5) }); }
   }));
   // animation clips this matchup uses (their sets in assets/anim/library.json) load with the models, before the countdown
   const animIds = [...new Set((o.teams || []).flat().filter(Boolean))];
@@ -3281,5 +3283,5 @@ window.CW3D = { freeModels, debugFrame, perfStats, perfReset, _bloom: () => bloo
   debugBreak: (kind = 'below', s = 1) => { const c = ctx; if (!c) return false; const f = c.sim.f(s); return tryStageBreak(kind, { x: f.x, y: 0, z: f.z }); },   // QA: force a stage break
   // v1.28 Aaron's unlocks: the first transformation a fighter can start a Versus match in (null when they have none)
   transformFor: id => { const k = KITS[id]; const t = k && ((k.transformStages && k.transformStages[0]) || k.transform); return t ? { id: t.id, label: t.label || 'Transformed' } : null; },
-  hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
+  outfitModel: (id, n) => altGlbId(id, n || 0), modelsKnown: meshIndexReady, hasOutfits: id => !!(glbEntry(id) && glbEntry(id).altNames), outfitsFor: id => (glbEntry(id) && glbEntry(id).altNames) || ['Main'], palettesFor: id => { if (meshReadyFlag && glbEntry(id)) return GLB_HUE_NAMES; const n = paletteNames(id); return n.length ? n : hasSprites(id) ? ['Canon'] : PALETTES.map(p => p ? p.name : 'Canon'); }, assetReport: () => (ctx && ctx.assetRows) || [], debugStep, palettes: PALETTES.map(p => p ? p.name : 'Canon'), start, stop, preview, prepareFight, glbIdFor, hasRig: id => !!(meshReadyFlag && glbEntry(id)), stagePreview, stagePreviewZoom, preloadStage, get running() { return running; }, get ctx() { return ctx; }, setStrings, version: '1.07' };
 window.dispatchEvent(new Event('cw3d-ready'));

@@ -5,7 +5,7 @@
 // 7 runs ends a half. You (team 0) kick first.
 // Field: home at the origin, the outfield runs toward -z; first base is on the right (+x).
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, handWorld, gait } from './common.js';
+import { setFits, THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, handWorld, gait } from './common.js';
 import { makeChaos } from './chaos.js';
 import { makePowers, powerFor } from './powers.js';
 import { makeForms, makeCaller, superKeys } from './forms.js';
@@ -40,7 +40,7 @@ const human = s => s === 0 && !ctx.opts.demo;
 // ------------------------------------------------------------------ setup
 export function setStrings(s) { S = Object.assign({}, STR_EN, s || {}); }
 export function start(root, opts = {}) {
-  stop(); setOutfit('sports'); setTexCap(512); setStrings(opts.strings); root.classList.add('cwb-root');
+  stop(); setOutfit('sports'); setFits(opts.fits); setTexCap(512); setStrings(opts.strings); root.classList.add('cwb-root');
   const renderer = makeRenderer(root), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 16 / 9, .1, 220);
   buildField(scene);
   const fill = (t, d, lead) => { const ids = (t && t.length ? t : lead ? [lead, ...d.filter(x => x !== lead)] : d).slice(0, N); for (const x of [...d, ...RED, ...BLUE]) if (ids.length < N && !ids.includes(x)) ids.push(x); return ids; };

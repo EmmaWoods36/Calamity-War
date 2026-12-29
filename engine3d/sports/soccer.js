@@ -14,7 +14,7 @@
 //
 // Pitch: an enclosed arena (boards all round, the ball stays in play) 36 m x 22 m, long axis x. You attack +x (right).
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, gait } from './common.js';
+import { setFits, THREE, POSES, lerpPose, applyPose, meshIndexReady, makeAthlete, loadAthlete, readKeys, makeRenderer, el, updateGLB, stepCourtLocs, gait } from './common.js';
 import { makeChaos } from './chaos.js';
 import { makePowers, powerFor } from './powers.js';
 import { makeForms, makeCaller, superKeys } from './forms.js';
@@ -57,7 +57,7 @@ function roster(team, lead) {
 import { setOutfit, setTexCap, SMALL_DEVICE, closeGL } from '../mesh3d.js';
 export function start(root, opts = {}) {
   stop();
-  setTexCap(SMALL_DEVICE ? 512 : 1024); setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
+  setTexCap(SMALL_DEVICE ? 512 : 1024); setOutfit('sports'); setFits(opts.fits);   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
   const renderer = makeRenderer(root);

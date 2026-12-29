@@ -19,7 +19,7 @@ const SK = {
 // archetype: striker | blade | assassin | brute | mystic | dummy
 // hair styles: short, headband, dreads, braids, braidbun, afro, spiky, long, curly, mohawk, sweep, bald, mane, hood, none
 export const LOOKS = {
-  rai:       { hNote2:'v1.19 Amber chose option C: 4\'10" (147 cm), was 155 estimate', sex:'m', h:147, age:12, est:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'hip', color:'#c9d3e0'}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
+  rai:       { hNote2:'v1.19 Amber chose option C: 4\'10" (147 cm), was 155 estimate', sex:'m', h:147, age:12, est:true, build:'athletic', skin:SK.brown, hair:{style:'headband', color:'#141414', band:'#111111', bandMark:'#e0202f', bandKanji:'闇'}, top:{color:'#16161a', type:'vest'}, pants:{color:'#16161a', baggy:.9}, boots:'#0d0d0d', wraps:'#1c1c1c', weapon:{type:'katana', where:'hip', color:'#8fb4e6', glb:'rai_sword', glbLen:1.12, glbUp:'blade', glbGuard:.129, glbPivot:[0,0], glbSheath:true}, aura:'#3fa9ff', aura2:'#7b3cff', arch:'striker', element:'lightning' },
   nico:      { hNote2:'v1.19 Amber chose option C: 4\'11" (149 cm), was 157 estimate', sex:'m', h:149, age:12, est:true, build:'slim', skin:SK.deep, hair:{style:'dreads', color:'#1d3fd6', len:.55}, top:{color:'#121214', type:'tee'}, pants:{color:'#ecebe7', baggy:1.25}, boots:'#1a1714', chain:'#d9b04a', weapon:{type:'dual', where:'hands', color:'#5aa8ff', glow:true, soft:.45, grip:{mode:'grip', off:.62}, glb:'nico_blade', glbLen:1.05, glbUp:'blade', glbGuard:.17}, aura:'#1689ff', arch:'assassin', element:'blade' },
   shanti:    { sex:'f', h:165, age:15, est:true, build:'slim', skin:SK.deep, hair:{style:'braids', color:'#d4237f', len:1.1}, top:{color:'#141016', type:'bodysuit'}, pants:{color:'#141016', baggy:.85}, skirt:{color:'#cdb6e6', len:.95, open:true}, boots:'#121014', bootsHigh:true, earrings:'#e6b84a', aura:'#ff3aa5', arch:'mystic', element:'force' },
   adrian:    { sex:'m', h:183, age:21, est:true, build:'athletic', skin:SK.dark, hair:{style:'braidbun', color:'#5a2a9a'}, top:{color:'#18161c', type:'tee'}, coat:{color:'#ece9f2', trim:'#d9b04a', len:.9}, pants:{color:'#e9e7ee', baggy:1.2}, boots:'#141414', weapon:{type:'katana', where:'hip', color:'#cfd6e2', glb:'adrian_blade', glbLen:1.0, glbUp:'blade', glbGuard:.11}, aura:'#7e43ff', arch:'blade', element:'shadow' },
@@ -652,7 +652,7 @@ function buildWeapon(rig, L, H, chest, hips, torsoL) {
       part(g, box(.06, .06, .02), glowMat('#ffd76a', 2), [0, -.3 * s, .06], [0, 0, 0], [1, 1, 1], false);
       g.userData.tip = new THREE.Vector3(0, -.55 * s, 0); g.userData.len = .55 * s;
     }
-    if (w.glb && !sheathed) swapInWeaponGLB(g, w, s);
+    if (w.glb && (!sheathed || w.glbSheath)) swapInWeaponGLB(g, w, s);   // glbSheath: this one is worn as it is (Rai's canon sword)
     return g;
   };
   const inHands = w.where === 'hands' || w.type === 'dual' || w.type === 'knife';
@@ -714,7 +714,7 @@ function swapInWeaponGLB(g, w, s) {
     m.scale.setScalar(k);
     if (w.glbUp === 'blade') m.rotation.x = Math.PI;                               // handle must end up on +Y
     const handleY = w.glbUp === 'blade' ? box.min.y : box.max.y, guardY = handleY + (w.glbUp === 'blade' ? 1 : -1) * size.y * (w.glbGuard ?? .25);
-    const cx = (box.min.x + box.max.x) / 2, cz = (box.min.z + box.max.z) / 2;
+    const cx = w.glbPivot ? w.glbPivot[0] : (box.min.x + box.max.x) / 2, cz = w.glbPivot ? w.glbPivot[1] : (box.min.z + box.max.z) / 2;   // glbPivot: the middle of the grip, when a guard on one side pushes it off center (Rai)
     const holder = new THREE.Group(); holder.add(m); holder.name = 'weaponGLB';
     if (w.glbTilt) holder.rotation.set(w.glbTilt[0], w.glbTilt[1], w.glbTilt[2]);   // v1.28 (Amber: Goro's "ghost bat" through his shoulder)
     m.position.set(-cx * k, -guardY * k, -cz * k); if (w.glbUp === 'blade') m.position.set(-cx * k, guardY * k, cz * k);

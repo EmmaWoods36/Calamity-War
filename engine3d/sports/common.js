@@ -15,7 +15,9 @@ import { AnimGraph, LIB, loadLibrary, loadSource } from '../animlib.js';
 
 export { THREE, POSES, applyPose, lerpPose, meshIndexReady, updateGLB, lookFor };
 
-export function makeAthlete(scene, id, side, glbId = null) {
+// v1.57 outfits picked on a select screen: fits[side][fighter] = the model to wear; everyone else keeps the team kit
+let FITS = null; export function setFits(f) { FITS = f || null; } export const fitOf = (id, side) => (FITS && FITS[side] && FITS[side][id]) || null;
+export function makeAthlete(scene, id, side, glbId = fitOf(id, side)) {
   const L = lookFor(id), model = buildFighterModel(id, 0); model.visible = false; scene.add(model);
   const H = (L.h || 170) / 100;
   return { id, glbId: glbId || id, side, model, L, H, name: (id.startsWith('danpen_') ? id.slice(7) : id.replace(/_.*/, '')).toUpperCase(), p: new THREE.Vector3(), v: new THREE.Vector3(), y: 0, vy: 0, yaw: 0, ready: false,

@@ -253,9 +253,11 @@
    "chest_physics": false,
    "age_status": "minor - never",
    "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
+    "stiffness": 0.42,
+    "damping": 0.86,
+    "gravity": 0.4,
+    "maxAngle": 21,
+    "inertia": 1.15
    },
    "cloth": {
     "stiffness": 0.26,
@@ -266,6 +268,58 @@
     "hair": "SM_Hair_Back_01..04 + SM_Hair_SideL/R_01..02",
     "cloth": "coat: SM_Cloth_Coat<BackL|BackR>_01..03 (tattered: lower stiffness)",
     "accessories": "none"
+   },
+   "bones": {
+    "SM_Hair_R1_01": {
+     "maxAngle": 5,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_02": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_03": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_04": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_05": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_01": {
+     "maxAngle": 5,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_02": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_03": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_04": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_05": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    }
    }
   },
   "yuta": {
@@ -600,9 +654,11 @@
    "chest_physics": false,
    "age_status": "n/a",
    "hair": {
-    "stiffness": 0.38,
-    "damping": 0.8,
-    "gravity": 0.6
+    "stiffness": 0.5,
+    "damping": 0.84,
+    "gravity": 0.4,
+    "maxAngle": 17,
+    "inertia": 1.0
    },
    "cloth": {
     "stiffness": 0.32,
@@ -618,6 +674,58 @@
     "hair": "SM_Hair_Back_01..03 + SM_Hair_SideL/R_01..02",
     "cloth": "coat: SM_Cloth_Coat<BackL|BackR|FrontL|FrontR>_01..04",
     "accessories": "chain/necklace: SM_Acc_Necklace_01..02"
+   },
+   "bones": {
+    "SM_Hair_R1_01": {
+     "maxAngle": 5,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_02": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_03": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_04": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R1_05": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_01": {
+     "maxAngle": 5,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_02": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_03": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_04": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    },
+    "SM_Hair_R8_05": {
+     "maxAngle": 8,
+     "stiffness": 0.65,
+     "gravity": 0.25
+    }
    }
   },
   "baburu": {
@@ -642,7 +750,6 @@
     "cloth": "skirt: SM_Cloth_Skirt<1-8>_01..02 around the waist (front opening: no front panel)",
     "accessories": "none"
    },
-   "chest": false,
    "reviewClothFollow": false
   },
   "machai": {
@@ -765,8 +872,8 @@
   },
   "semuda": {
    "sex": "f",
-   "chest_physics": false,
-   "age_status": "locked - age not established",
+   "chest_physics": true,
+   "age_status": "confirmed adult (Amber, 2026-12-11)",
    "hair": {
     "stiffness": 0.34,
     "damping": 0.8,

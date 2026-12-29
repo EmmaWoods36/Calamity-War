@@ -689,7 +689,12 @@ export class AnimGraph {
       // v1.56 (Amber on Shinichi: "his neck looks like hunchback of notredam"): his sword stance bowed the upper back and neck twice as far forward as anyone else's. An iaido swordsman stands tall:
       // most of the lean comes out of the back and neck while he stands, walks and guards, a little of it while he strikes
       const tall = STAND_TALL[f && f.id]; if (tall) { const to = /^(idle|walk|guard|block|crouch|side|taunt|intro|win)/.test(state) ? 1 : .35; this.tallW = (this.tallW ?? to) + (to - (this.tallW ?? to)) * Math.min(1, dt * 8);
-        for (const [d, k] of [[P.dirs.spine, .3], [P.dirs.chest, tall], [P.dirs.neck, tall], [P.headDir, tall * .6]]) if (d && d.z > 0) { d.z *= 1 - k * this.tallW; d.normalize(); } }
+        for (const [d, k] of [[P.dirs.spine, .3], [P.dirs.chest, tall], [P.dirs.neck, tall], [P.headDir, tall * .6]]) if (d && d.z > 0) { d.z *= 1 - k * this.tallW; d.normalize(); } 
+        // (Amber: "his neck is still slightly cocked") the same stance leaned him sideways with one shoulder up, and the head tipped back the other way: straight up and down, shoulders level
+        // (Amber: "he should be able to stand straight") the neck keeps the exact angle to the chest it was modelled with, so neck, collar and jaw line up like in her model
+        const R = this.model.userData.glb, J = R && R.B; if (J && J.chest && J.neck && J.head && P.dirs.neck) { if (R.neckLean === undefined) { const n = J.head.position; R.neckLean = Math.atan2(n.z, n.y) || 0; } const w = this.tallW, cz = Math.atan2(P.dirs.chest ? P.dirs.chest.z : 0, P.dirs.chest ? P.dirs.chest.y : 1) * .5, a = Math.atan2(P.dirs.neck.z, P.dirs.neck.y), b = a + (R.neckLean + cz - a) * w; P.dirs.neck.set(P.dirs.neck.x, Math.cos(b), Math.sin(b)).normalize(); }
+        const st = .9 * this.tallW; for (const d of [P.dirs.spine, P.dirs.chest, P.dirs.neck, P.headDir]) if (d) { d.x *= 1 - st; d.normalize(); }
+        if (P.sh) { P.sh.y *= 1 - st; P.sh.z *= 1 - .8 * this.tallW; P.sh.normalize(); } }   // and his chest turns away no more than the others (19 degrees put his tie beside his chin)
     }
     if (layered) copyPose(P, this.cur);
     if (this.strike) { this.strike.C = c ? c.C : null; this.strike.id = this.lastId; const e = this.model.matrixWorld.elements; this.strike.cam = e[2] >= 0 ? 1 : -1; }
@@ -711,7 +716,7 @@ export class AnimGraph {
         if (low < G.sole * onFeet) { G.holder.position.y += (G.sole * onFeet - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) { levelHeadWorld(this.model); const cid = CHIN_UP[this.model.userData.chinId] !== undefined ? this.model.userData.chinId : f.id, nod = CHIN_UP[cid]; if (nod) chinUp(this.model, state === 'attack' ? nod + 16 : nod, state === 'attack' ? null : cid); }
-    if (LOOK_AHEAD[f.id] && this.levelHead) { const on = /^(idle|walk|guard|block|crouch|side|charge|dash|backdash|land|intro)/.test(state) ? 1 : 0; this.gazeW = (this.gazeW ?? on) + (on - (this.gazeW ?? on)) * Math.min(1, dt * 9); if (this.gazeW > .01) lookAhead(this.model, this.gazeW); }
+    if (LOOK_AHEAD[f.id] && this.levelHead) { const on = /^(idle|walk|guard|block|crouch|side|charge|dash|backdash|land|intro)/.test(state) ? 1 : 0; this.gazeW = (this.gazeW ?? on) + (on - (this.gazeW ?? on)) * Math.min(1, dt * 9); if (this.gazeW > .01) { lookAhead(this.model, this.gazeW); levelHeadWorld(this.model); } }
     return !!c;
   }
 }

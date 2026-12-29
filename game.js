@@ -1881,7 +1881,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.56.0';
+  const CW_BUILD = 'v1.57.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -2407,7 +2407,9 @@
       let cv = avatar.querySelector('canvas.cw3d-preview');
       if (!cv) { avatar.innerHTML = ''; cv = document.createElement('canvas'); cv.className = 'cw3d-preview'; avatar.appendChild(cv); }
       avatar.classList.add('has-3d');
-      window.CW3D.preview(cv, id, { glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, portrait: selectCardSrc(id) });
+      const show = () => window.CW3D.preview(cv, id, { glbId: isTrainingDummyId(id) ? trainingDummyVariantKey() : id, outfit: costumeOutfit('p1', id), portrait: selectCardSrc(id) }); show();
+      let fits = document.getElementById('selectedFits'); if (!fits) { fits = document.createElement('div'); fits.id = 'selectedFits'; avatar.insertAdjacentElement('afterend', fits); }
+      outfitRows(fits, [{ id, side: 'p1' }], show);
     }
     const labels = ['Attack', 'Speed', 'Defense', 'Technique', 'Power'];
     document.getElementById('selectedStats').innerHTML = labels.map((l, i) => `<div>${l}<span><i style="width:${c.stats[i]}%"></i></span></div>`).join('');
@@ -3190,6 +3192,22 @@
   function setCostumeOutfit(side, id, idx) { const c = costumeOutfits(); (c[side] || (c[side] = {}))[id] = idx; try { localStorage.setItem('cw.outfits', JSON.stringify(c)); } catch (e) {} }
   function setCostumePalette(side, id, idx) { const c = costumePalettes(); (c[side] || (c[side] = {}))[id] = idx; try { localStorage.setItem('cw.costumes', JSON.stringify(c)); } catch (e) {} }
 
+  // v1.57 (Amber: "They should be selectable in Character select. For all character select screens"): one outfit row for every screen that
+  // picks fighters. list = [{ id, side, base }]: side is where the choice is remembered, base names the first choice ("Team Uniform" in Sports)
+  function outfitRows(box, list, onChange) {
+    if (!box) return; const C = window.CW3D; box.classList.add('cw-fits'); box.innerHTML = '';
+    if (!C || !C.outfitsFor) { window.addEventListener('cw3d-ready', () => outfitRows(box, list, onChange), { once: true }); return; }
+    if (!C.known) { C.modelsKnown.then(() => { C.known = true; outfitRows(box, list, onChange); }); return; }
+    const seen = new Set();
+    for (const { id, side, base } of list) { if (!id || !C.hasOutfits(id) || seen.has(side + id)) continue; seen.add(side + id);
+      const names = C.outfitsFor(id).slice(); if (base) names[0] = base; const row = document.createElement('div'); row.className = 'cw-fit'; const n = () => costumeOutfit(side, id) % names.length;
+      row.innerHTML = '<b></b><button type="button" data-d="-1">◀</button><span aria-live="polite"></span><button type="button" data-d="1">▶</button>'; const [who, , what] = row.children; who.textContent = (characters[id] || {}).name || id;
+      const paint = () => { what.textContent = names[n()]; }; paint();
+      row.querySelectorAll('button').forEach(b => { b.setAttribute('aria-label', (b.dataset.d === '1' ? 'Next outfit for ' : 'Previous outfit for ') + who.textContent); b.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); playMenuTone('move'); setCostumeOutfit(side, id, (n() + +b.dataset.d + names.length) % names.length); paint(); onChange && onChange(id, n()); }; });
+      box.appendChild(row); }
+  }
+  // the models Sports and the Dance Studio should wear: { fighter: model id } for one side
+  function fitModels(side, ids) { const m = {}; for (const id of ids) { const n = costumeOutfit(side, id); if (n && window.CW3D && window.CW3D.outfitModel) { const g = window.CW3D.outfitModel(id, n); if (g !== id) m[id] = g; } } return m; }
   function fillPreviewArt(el, id) {
     if (!el) return;
     if (use3DEngine() && window.CW3D.preview) {
@@ -4114,7 +4132,7 @@
     const arm = () => { clearTimeout(stall); stall = setTimeout(() => fail(Object.assign(new Error(`Loading stopped at ${n} / ${total}. Retry keeps what already loaded.`), { failures: [] })), 40000); };
     const lost = () => fail(Object.assign(new Error('The graphics renderer was reset while loading. Retry reloads it.'), { failures: [] }));
     addEventListener('webglcontextlost', lost, true); arm();
-    window.CW3D.prepareFight({ teams: [p1, p2], dummyType: trainingDummyType(), stageId: state.battle.stage }, (d, t) => {
+    window.CW3D.prepareFight({ teams: [p1, p2], outfits: [p1.map(x => costumeOutfit('p1', x)), p2.map(x => costumeOutfit('p2', x))], dummyType: trainingDummyType(), stageId: state.battle.stage }, (d, t) => {
       n = d; total = t; arm(); const i = box && box.querySelector('i'); if (i) i.textContent = `${d} / ${t}`;
     }).then(() => {
       if (settled) return; settled = true; state.prepBusy = false; clearTimeout(slow); clearTimeout(stall); removeEventListener('webglcontextlost', lost, true); if (!live()) return;
@@ -4322,7 +4340,7 @@
       [0, 1].forEach(s => { const side = mk('div', 'cwt-side s' + s, row), h = mk('div', 'cwt-head', side); mk('b', '', h, t(s ? 'bbCpu' : 'bbYou'));
         if (T.max > T.min) { const step = d => { const n = Math.max(T.min, Math.min(T.max, st.size[s] + d)); if (n === st.size[s]) return; playMenuTone('move'); st.size[s] = n; open = null; paint(); }; const a = mk('button', 'cwt-step', h, '−'); a.setAttribute('aria-label', t('bbFewer')); a.onclick = () => step(-1); mk('span', '', h, String(st.size[s])); const b = mk('button', 'cwt-step', h, '+'); b.setAttribute('aria-label', t('bbMore')); b.onclick = () => step(1); }
         const cards = mk('div', 'cwt-cards', side); for (let i = 0; i < st.size[s]; i++) { const id = st.ids[s][i], c = mk('button', 'cwt-card' + (open && open[0] === s && open[1] === i ? ' on' : ''), cards); const im = mk('i', '', c); im.style.backgroundImage = face(id); mk('span', '', c, nameOf(id).split(' ')[0]); c.setAttribute('aria-label', nameOf(id)); c.onclick = () => { playMenuTone('move'); open = open && open[0] === s && open[1] === i ? null : [s, i]; paint(); }; } });
-      if (open) { const [s, i] = open, g = mk('div', 'cwt-pool', box); for (const id of all) { const c = mk('button', 'cwt-card' + (st.ids[s][i] === id ? ' on' : ''), g), im = mk('i', '', c); im.style.backgroundImage = face(id); mk('span', '', c, nameOf(id).split(' ')[0]); c.setAttribute('aria-label', nameOf(id)); c.onclick = () => { playMenuTone('confirm'); for (const q of [0, 1]) { const at = st.ids[q].indexOf(id); if (at >= 0) st.ids[q][at] = st.ids[s][i]; } st.ids[s][i] = id; open = null; paint(); }; } g.scrollIntoView({ block: 'nearest' }); }
+      if (open) { const [s, i] = open; outfitRows(mk('div', '', box), [{ id: st.ids[s][i], side: 'sports' + (s + 1), base: 'Team Uniform' }]); const g = mk('div', 'cwt-pool', box); for (const id of all) { const c = mk('button', 'cwt-card' + (st.ids[s][i] === id ? ' on' : ''), g), im = mk('i', '', c); im.style.backgroundImage = face(id); mk('span', '', c, nameOf(id).split(' ')[0]); c.setAttribute('aria-label', nameOf(id)); c.onclick = () => { playMenuTone('confirm'); for (const q of [0, 1]) { const at = st.ids[q].indexOf(id); if (at >= 0) st.ids[q][at] = st.ids[s][i]; } st.ids[s][i] = id; open = null; paint(); }; } g.scrollIntoView({ block: 'nearest' }); }
     };
     paint(); return () => ({ team1: st.ids[0].slice(0, st.size[0]), team2: st.ids[1].slice(0, st.size[1]) });
   }
@@ -4347,7 +4365,8 @@
     const p1 = document.getElementById('bbP1'), p2 = document.getElementById('bbP2');
     p1.innerHTML = opts(SPORTS_RIGGED); p2.innerHTML = opts(SPORTS_RIGGED);
     const picks = (state.sportPicks || (state.sportPicks = {}))[kind] || [SP.p1, SP.p2];
-    p1.value = picks[0]; p2.value = picks[1]; const teamsOf = sportTeams(kind, SP);
+    p1.value = picks[0]; p2.value = picks[1];
+    const fitP = [p1, p2].map((sel, i) => { const lab = sel.closest('label'); let d = lab.parentElement.querySelector('.cw-fits[data-s="' + i + '"]'); if (!d) { d = document.createElement('div'); d.dataset.s = i; const w = document.createElement('div'); w.className = 'cwb-pick'; lab.replaceWith(w); w.append(lab, d); } const draw = () => outfitRows(d, [{ id: sel.value, side: 'sports' + (i + 1), base: 'Team Uniform' }]); sel.onchange = draw; draw(); return d; }); const teamsOf = sportTeams(kind, SP);
     // v1.17 crowd on/off, remembered between visits
     let crowdOn = true; try { crowdOn = localStorage.getItem('cw.sportsCrowd') !== 'off'; } catch (e) {}
     const crowdBtns = [...document.querySelectorAll('#basketballSetup [data-crowd]')], crowdNote = document.querySelector('#basketballSetup [data-bb="crowdNote"]');
@@ -4371,7 +4390,8 @@
       state.sportPicks[kind] = [p1.value, p2.value]; setup.classList.add('hidden');
       import(SP.mod).then(m => {
         if (state.screen !== 'basketball') return; window.CWBeta && window.CWBeta.startMatch(kind, [p1.value]);
-        m.start(root, { p1: p1.value, p2: p2.value, ...(teamsOf ? teamsOf() : {}), colors: [c1.value, c2.value], powers: powersOn, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
+        const tm = teamsOf ? teamsOf() : null;
+        m.start(root, { p1: p1.value, p2: p2.value, ...(tm || {}), fits: [fitModels('sports1', tm ? tm.team1 : [p1.value]), fitModels('sports2', tm ? tm.team2 : [p2.value])], colors: [c1.value, c2.value], powers: powersOn, strings: SP.strings(), crowd: crowdOn, volume: state.settings.volume ?? .7, mute: !!state.settings.mute, onExit: () => { m.stop(); state.basketball = null; showCalamitySports(); },
           onResult: r => { window.CWBeta && window.CWBeta.endMatch('finished'); window.CWBoards && window.CWBoards.record(kind, { score: r.score[0], margin: r.score[0] - r.score[1], detail: `${r.names[0]} ${r.score[0]}–${r.score[1]} ${r.names[1]}` }); if (r.score[0] > r.score[1]) recordSportsWin(kind); } });
         state.basketball = m;
       }).catch(err => { console.error('[basketball]', err); setup.classList.remove('hidden'); });
@@ -4455,6 +4475,7 @@
   function dzSummary() {
     const rh = dz.mode === 'rhythm', who = rh ? dz.p.slice(0, dz.n).map((id, i) => (id ? (characters[id] || {}).name || id : '—') + ' (' + dz.diff[i].toUpperCase() + ')').join(' vs ') : null;
     const nm = rh ? who : dz.dancer ? (characters[dz.dancer] || {}).name || dz.dancer : '—', st = dz.stage ? (stageOptions.find(x => x.id === dz.stage) || {}).name : '—';
+    outfitRows(document.getElementById('danceFits'), (rh ? dz.p.slice(0, dz.n) : [dz.dancer]).map((id, i) => ({ id, side: 'dance' + (i + 1) })));
     document.getElementById('danceSummary').textContent = `${t('dzStep1').replace(/^1\s*[·・]\s*/, '')}: ${nm}  ·  ${t('dzStep2').replace(/^2\s*[·・]\s*/, '')}: ${st}  ·  ♪ ${dz.song ? dz.song.title : t('dzNoMusic')}`;
     document.getElementById('danceStart').disabled = rh ? !(dz.p.slice(0, dz.n).every(Boolean) && dz.stage && dz.song) : !(dz.dancer && dz.stage);
   }
@@ -4501,7 +4522,7 @@
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
     import('./engine3d/dance/rhythm.js').then(m => {
       if (state.screen !== 'dance') return; window.CWBeta && window.CWBeta.startMatch('dance-battle', dz.p.slice(0, dz.n));
-      m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i] })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
+      m.start(root, { players: dz.p.slice(0, dz.n).map((id, i) => ({ id, diff: dz.diff[i], outfit: fitModels('dance' + (i + 1), [id])[id] || null })), stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song,
         clean: !!state.settings.danceClean, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); },
         onResult: r => { window.CWBeta && window.CWBeta.endMatch('finished'); if (r.battle && r.scores[0] > r.scores[1]) recordDanceWin(r.ids[0]); } });   // v1.28 Malachai's unlock: win with 5 characters
@@ -4516,7 +4537,7 @@
     const root = document.getElementById('danceRoot'), st = stageOptions.find(x => x.id === dz.stage) || {};
     import('./engine3d/dance/studio.js').then(m => {
       if (state.screen !== 'dance') return; window.CWBeta && window.CWBeta.startMatch('dance-studio', [dz.dancer]);
-      m.start(root, { dancer: dz.dancer, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
+      m.start(root, { dancer: dz.dancer, outfit: fitModels('dance1', [dz.dancer])[dz.dancer] || null, stage: { id: dz.stage, url: assets[dz.stage], name: st.name || dz.stage }, song: dz.song, volume: state.settings.volume ?? .7, mute: !!state.settings.mute,
         onExit: () => { state.dance = null; showDanceHub(); }, onChange: () => { state.dance = null; openDanceSetup(); updateMusicForScreen('dance'); } });
       state.dance = m;
     }).catch(err => { console.error('[dance]', err); openDanceSetup(); updateMusicForScreen('dance'); window.CWEngine && window.CWEngine.trouble(); });
@@ -6522,7 +6543,7 @@
     story: { load: slot => loadSaveSlot(slot), gameOver: i => { state.lastFightItem = story[i]; state.lastFightMode = 'story'; showStoryGameOver(); }, open: i => openStory(i), items: () => story.map((it, i) => ({ i, type: it.type, chapter: it.chapter, title: it.title })), find: title => story.findIndex(it => it.title === title && it.type !== 'scene'), missions: () => missions },
     battleSetup: m => beginBattleSetup(m),   // v1.28.7 QA
     registerScreen: (name, el) => { screens[name] = el; },
-    playable: () => playableCharacters(),
+    playable: () => playableCharacters(), outfitRows, outfitOf: (side, id) => costumeOutfit(side, id),
     isLocked: id => isLockedCharacter(id),
     start3D: cfg => { state.fight = null; showScreen('fight'); document.getElementById('fightScreen').classList.add('engine-3d'); window.CW3D.start({ root: document.getElementById('fight3dRoot'), base: './', volume: state.settings.volume ?? .7, mute: !!state.settings.mute, blood: state.settings.blood !== false, announce: t => speakAnnouncer(t), ...cfg }); startMusic(musicForScreen('fight')); },
     menuTone: k => playMenuTone(k),

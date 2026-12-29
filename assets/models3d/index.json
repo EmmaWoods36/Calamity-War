@@ -615,16 +615,13 @@
  },
  "shinichi": {
   "enabled": true,
-  "glb": "shinichi/shinichi.glb",
+  "glb": "shinichi/shinichi_new.glb",
+  "headScale": 1,
   "yaw": 0,
-  "source": "tripo (Amber, 2026-12-09), weights cleaned by tools/mesh3d/fix_weights.py v3 (no surface pass)",
-  "note": "long coat still lifts a little with raised arms",
-  "headScale": 0.95,
-  "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
+  "source": "Amber's new model and art, Dec 29 2026 (rigged, hair freed and thinned by tools/mesh3d/new_bodies.py)",
   "sports": "shinichi/shinichi_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
-  "weights": "Shun combat coat weight addendum (v1.28 UAT review); V6 appearance, textures re-encoded 2048"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
  },
  "seccla_aries": {
   "enabled": true,
@@ -687,10 +684,9 @@
  },
  "tenganisha": {
   "enabled": true,
-  "glb": "tenganisha/tenganisha.glb",
+  "glb": "tenganisha/tenganisha_new.glb",
   "yaw": 0,
-  "source": "Shun V7 (face repair + wrist pilot rig, 2026-12-13); Amber's Tripo model, textures re-encoded 2048",
-  "note": "no Sports model yet (#40 pending)",
+  "source": "Amber's new model and art, Dec 29 2026 (rigged, hair freed and thinned by tools/mesh3d/new_bodies.py)",
   "forms": {
    "tengOverflow": "tenganisha/tenganisha_artificial_overflow.glb"
   },

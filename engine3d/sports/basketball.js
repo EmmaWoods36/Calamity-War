@@ -20,7 +20,7 @@ import { buildFighterModel, lookFor } from '../characters3d.js';
 import { meshIndexReady, glbEntry, loadGLB, glbNow, attachGLB, updateGLB } from '../mesh3d.js';
 import { POSES, applyPose, lerpPose } from '../poses.js';
 import { makeSportsCam } from './sportscam.js';
-import { makeEnv, whoops, whoopsPose, placeWhoops, locomote, gait, frameTime, lastFrame, huff, huffPose, stepCourtLocs } from './common.js';
+import { setFits, fitOf, makeEnv, whoops, whoopsPose, placeWhoops, locomote, gait, frameTime, lastFrame, huff, huffPose, stepCourtLocs } from './common.js';
 import { makeBallMesh } from './balls.js';
 import { makeCrowd, makeVenueAudio, makeBreakInset } from './crowd.js';
 import { AnimGraph, preloadFor, LIB } from '../animlib.js';
@@ -51,7 +51,7 @@ let ctx = null;
 import { setOutfit, setTexCap, closeGL } from '../mesh3d.js';
 export function start(root, opts = {}) {
   stop();
-  setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
+  setOutfit('sports'); setFits(opts.fits);   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(pixelRatioFor(sportsTier())); applyShadows(renderer, null, sportsTier());   // v1.27.10 performance tier
@@ -391,9 +391,9 @@ function makePlayer(scene, id, side) {
     shot: null, stealCD: 0, crossT: 0, contestT: 0, ai: { t: 0, target: new THREE.Vector3(), plan: null, react: 0 }, pose: lerpPose(POSES.stance, POSES.stance, 0), ready: false };
 }
 function loadRig(pl) {
-  const e = glbEntry(pl.id);
+  const gid = pl.glbId = fitOf(pl.id, pl.side) || pl.id, e = glbEntry(gid);
   if (!e) { pl.ready = true; pl.noRig = true; pl.model.visible = true; return Promise.resolve(); }   // labelled below
-  return Promise.all([loadGLB(pl.id, e, 10), preloadFor('sports_basketball').catch(() => {})]).then(([g]) => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); if (ctx && ctx.colors) pl.teamMask = applyTeamColor(pl.model, pl.id, ctx.colors[pl.side]); pl.bg = new AnimGraph(pl.model, 'sports_basketball', {}); pl.ready = true; pl.model.visible = true; })
+  return Promise.all([loadGLB(gid, e, 10), preloadFor('sports_basketball').catch(() => {})]).then(([g]) => { attachGLB(pl.model, g, e, pl.H); hideWeapons(pl); if (ctx && ctx.colors && gid === pl.id) pl.teamMask = applyTeamColor(pl.model, pl.id, ctx.colors[pl.side]); pl.bg = new AnimGraph(pl.model, 'sports_basketball', {}); pl.ready = true; pl.model.visible = true; })
     .catch(err => { console.error('[CWB] rig failed', pl.id, err); pl.ready = true; pl.noRig = true; pl.model.visible = true; });
 }
 function hideWeapons(pl) {

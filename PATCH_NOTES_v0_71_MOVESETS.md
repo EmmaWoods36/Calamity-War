@@ -1,3 +1,11 @@
+# Calamity War v1.57.0 — new hair, outfits everywhere, Rai's sword (Amber, Aaron, Astra)
+
+- **Hair:** ChatGPT Astra's hair pack on 12 models, driven by `engine3d/waveBounce.js` (only where every hair joint carries `cwWave`). Baburu and Shinichi took only the hair (`take_hair.py`).
+- **Models:** new Shinichi and normal Tenganisha. Shinichi has the neck, jaw and collar of Amber's model (`own_neck.py`) and stands as modelled. Baburu has the face of Amber's model (`own_face.py`), gold hoops, no brown in the hair.
+- **Outfits:** `outfitRows()` in game.js, used by the gallery, Sports, Dance Studio and online (the lobby sends each pick). `prepareFight` loads only the picked outfit.
+- **Rai:** Aaron's canon sword (`assets/weapons/rai_sword.glb`), in the hand and at the hip.
+- **Chest spring:** `engine3d/bounce.js`, only for confirmed adults (Semuda, Baburu, Esther, Mahje) and only on models that mark the bones.
+
 # Calamity War v1.56.0 — loose hair, matched outfits, Artificial Overflow (Amber, Aaron)
 
 - **Tenganisha, Artificial Overflow:** own model from Amber's art, still comes apart, strength x1.2 while transformed.

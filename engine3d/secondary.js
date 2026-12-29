@@ -10,6 +10,8 @@
 // creator confirms the age and the id goes into CONFIRMED_ADULT_WOMEN below.
 // =====================================================================================================
 import * as THREE from 'three';
+import { Bounce } from './bounce.js';
+import { makeWaveBounce } from './waveBounce.js';
 import { attachSemudaLooseAdultCloth, updateSemudaLooseAdultCloth } from './semudaLooseAdultClothMotion.js';
 import { createSemudaDanglingLocs, lastLocReject } from './semudaDanglingLocs.js';
 import { createFullLocMotion } from './fullLocMotion.js';
@@ -113,12 +115,14 @@ export class SecondaryRig {
     const D = Object.assign({}, BASE_PARAMS, CFG.defaults || {});
     // v1.28.19 a transformation's model can carry its own physics ('adrian:elementalBlack'); otherwise it uses the fighter's
     const CH = CFG.characters || {}, C = CH[id] || CH[String(id).split(':')[0]] || {};
-    const allowChest = chestPhysicsAllowed(String(id).split(':')[0]) && C.chest !== false;
+    const who = String(id).split(':')[0].replace(/_(street|ponytail)$/, '');   // an outfit is the same woman
+    const allowChest = chestPhysicsAllowed(who) && C.chest !== false, springs = [];
     this.found = { hair: 0, cloth: 0, acc: 0, chest: 0 }; this.blockedChest = 0;
     const bones = []; root.traverse(b => { if (b.isBone) bones.push(b); });
     for (const b of bones) {
       const k = kindOf(b.name); if (!k) continue;
       if (k === 'chest' && !allowChest) { this.blockedChest++; continue; }   // the gate: no joint is ever created
+      if (k === 'chest' && b.userData.CW_Bounce) { springs.push(b); continue; }   // v1.57 bounce.js
       const p = Object.assign({}, D, KIND_PARAMS[k], (CFG.kinds || {})[k] || {}, C[k] && typeof C[k] === 'object' ? C[k] : {}, (B.G && B.G.physics && B.G.physics[k]) || {}, (C.bones || {})[b.name] || {});
       // v1.28 authored hair (Shun's weights + hair pack): SM_Hair_Loc_* joints are hand-weighted strands - start them on the
       // conservative tune from Hair_Integration.md (max 5-8 deg, stiff, light gravity) unless physics.json sets them per bone
@@ -137,6 +141,7 @@ export class SecondaryRig {
       const child = b.children.find(c => c.isBone && kindOf(c.name) === k) || null;
       this.joints.push(new Joint(b, child, k, p, sc)); this.found[k]++;
     }
+    this.bounce = springs.length ? new Bounce(springs, H, (CH[who] || {}).bounce) : null; this.found.chest += springs.length;
     this.joints.sort((a, b) => depth(a.bone) - depth(b.bone));
     const ribbon = BandTails.take(this.joints); if (ribbon) this.joints = this.joints.filter(j => !ribbon.includes(j));   // v1.51 headband tails have their own solver
     // v1.28 Shun's rebuilt per-loc ponytail (Semuda's ponytail outfit): only the reconstructed locks and the three face-framing
@@ -147,7 +152,7 @@ export class SecondaryRig {
     // v1.28.26 the free-loc solver (Semuda's) now switches on for ANY fighter whose model carries tagged full-length loc chains
     // (docs/LOC_SPEC.md). A model that has such joints but breaks the contract is reported, instead of standing stiff in silence.
     if (!OLD_LOCS && FREE_LOC_IDS.has(String(id).split(':')[0])) tagFullLengthLocs(this.joints);
-    this.locMotion = createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion; this.locReject = this.locMotion ? null : lastLocReject();
+    this.waveBounce = makeWaveBounce(this.joints, THREE); this.locMotion = this.waveBounce || createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion && !this.waveBounce; this.locReject = this.locMotion ? null : lastLocReject();
     this.locMotion = this.locMotion || createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
     if (!this.locMotion && REVIEWED_LOC_IDS.has(id)) { this.locMotion = createFullLocMotion(id,B,this.joints,H,root); this.fullReviewedLocs = !!this.locMotion; }
     if (this.locReject && !this.locMotion) console.warn('[CW3D] free locs are OFF for ' + id + ': ' + this.locReject.why + ' (see docs/LOC_SPEC.md)');
@@ -172,12 +177,13 @@ export class SecondaryRig {
     this.looseClothRoot = this.looseAdultCloth ? (B.hips || root) : null;
     this.looseClothY = this.looseAdultCloth ? new THREE.Vector3() : null;
   }
-  get active() { return this.joints.length > 0 || !!this.band; }
+  get active() { return this.joints.length > 0 || !!this.band || !!this.bounce; }
   // extra shove (landing, dash, attack, hit). v: world velocity in m/s
   kick(v, mult = 1) { this.kickV.addScaledVector(v, mult); }
   update(dt) {
     const K = settings.intensity; if (!this.active) return;
     if (this.band && K <= 0) this.band.reset();
+    if (this.bounce) this.bounce.update(dt, K, this.kickV);
     if (K <= 0 || dt <= 0) { this.locMotion?.reset(); for (const j of this.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; j.lq = null; } this.updateLooseCloth(0); return; }
     for (const c of this.caps) {
       c.a.getWorldPosition(c.pa); if (c.b) c.b.getWorldPosition(c.pb); else c.pb.copy(c.pa);
@@ -260,6 +266,7 @@ function closestOnSeg(p, a, b, out) {
 // hanging bones swing the other way. Ordinary running/jumping needs no kick: the verlet tails already carry momentum.
 export function driveFromFighter(sec, f, prev, dt) {
   if (!sec || !sec.active) return;
+  if (sec.waveBounce) sec.waveBounce.drive(f, dt);
   const fwd = _fwd.set(Math.sin(f.yaw || 0), 0, Math.cos(f.yaw || 0));
   const p = prev;
   if (sec.band) sec.band.up += ((f.state === 'charge' ? 4.2 : 0) - sec.band.up) * Math.min(1, dt * 6);   // powering up: the air rises round him

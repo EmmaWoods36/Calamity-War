@@ -9,6 +9,24 @@
  ],
  "releases": [
   {
+   "version": "v1.57.0",
+   "date": "2026-12-29",
+   "new": [
+    "New hair that swings and bounces on Vasta, Mammon, Rose, Baburu, Diastre, Esther, Nikki, Pierre, Shinichi and Tenganisha.",
+    "New models for Shinichi and Tenganisha.",
+    "Rai carries his own sword.",
+    "Pick alternate outfits on every character select screen: the gallery, all four sports, both dance modes and online."
+   ],
+   "better": [
+    "Baburu has her new face and gold hoops in both outfits.",
+    "Clothing and body movement looks more natural on Semuda, Baburu, Esther and Mahje.",
+    "Fights load only the outfit you picked, so they start faster."
+   ],
+   "fixed": [
+    "Shinichi stands up straight."
+   ]
+  },
+  {
    "version": "v1.56.0",
    "date": "2026-12-29",
    "new": [

@@ -8,7 +8,7 @@
 //
 // Court: singles, real dimensions (m). Net at z = 0, the human's half is +z (near the camera), the CPU's half -z.
 import { makeSportsCam } from './sportscam.js';
-import { THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs, frameTime } from './common.js';
+import { setFits, THREE, POSES, lerpPose, meshIndexReady, makeAthlete, loadAthlete, poseAthlete, makeRacket, followHand, readKeys, makeRenderer, el, huff, huffPose, placeWhoops, stepCourtLocs, frameTime } from './common.js';
 import { makeVenueAudio, makeCrowd } from './crowd.js';
 import { textTex, sign, pennant, bottle, towel, plant, flag, bench, bigBoard, drawBoard, exitSign } from './venue.js';
 import { makeChaos } from './chaos.js';
@@ -38,7 +38,7 @@ let ctx = null;
 import { setOutfit, closeGL } from '../mesh3d.js';
 export function start(root, opts = {}) {
   stop();
-  setOutfit('sports');   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
+  setOutfit('sports'); setFits(opts.fits);   // v1.28 fix: after stop() - stop() puts the fighting outfits back, so this used to be undone at once
   S = Object.assign({}, STR_EN, opts.strings || {});
   root.classList.add('cwb-root');
   const renderer = makeRenderer(root);
