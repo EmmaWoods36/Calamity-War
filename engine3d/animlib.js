@@ -711,7 +711,26 @@ export class AnimGraph {
         if (low < G.sole * onFeet) { G.holder.position.y += (G.sole * onFeet - low) / sc; G.holder.updateMatrixWorld(true); if (followWeapons) followWeapons(); } } }
     if (this.model.userData.glb && (plant || this.footW > 0)) this.footwork(plant, dt);
     if (this.levelHead && !/^(hit|launched|thrown|down|ko|getup|roll|backflip|panic|blown|crash|grab|held)/.test(state)) { levelHeadWorld(this.model); const cid = CHIN_UP[this.model.userData.chinId] !== undefined ? this.model.userData.chinId : f.id, nod = CHIN_UP[cid]; if (nod) chinUp(this.model, state === 'attack' ? nod + 16 : nod, state === 'attack' ? null : cid); }
+    if (LOOK_AHEAD[f.id] && this.levelHead) { const on = /^(idle|walk|guard|block|crouch|side|charge|dash|backdash|land|intro)/.test(state) ? 1 : 0; this.gazeW = (this.gazeW ?? on) + (on - (this.gazeW ?? on)) * Math.min(1, dt * 9); if (this.gazeW > .01) lookAhead(this.model, this.gazeW); }
     return !!c;
+  }
+}
+// v1.56 (Amber on Shinichi: "why isn't he looking straight?"): his takes hold the face 16 degrees off to the side with the chin up (Baburu 9). While they stand, walk or guard the face now goes to the opponent:
+// a third of the turn in the neck, the rest in the head, so it is a neck turning and not a head on a swivel. Strikes and hit reactions keep the performer's own look.
+const LOOK_AHEAD = { shinichi: 1, baburu: 1 };
+const _la = { f: new THREE.Vector3(), w: new THREE.Vector3(), q: new THREE.Quaternion(), h: new THREE.Quaternion(), p: new THREE.Quaternion(), i: new THREE.Quaternion() };
+function faceAxis(model, head) {   // which way the face points in the head joint's own space, from the bind pose
+  let sk = null; model.userData.glb.g.traverse(o => { if (!sk && o.isSkinnedMesh && o.skeleton.bones.includes(head)) sk = o.skeleton; }); if (!sk) return null;
+  const at = re => { const i = sk.bones.findIndex(b => re.test(b.name)); return i < 0 ? null : new THREE.Vector3().setFromMatrixPosition(new THREE.Matrix4().copy(sk.boneInverses[i]).invert()); };
+  const h = at(/Head$/i), p = at(/Hips$/i), l = at(/LeftArm$/i), r = at(/RightArm$/i); if (!h || !p || !l || !r) return null;
+  return new THREE.Vector3().crossVectors(l.sub(r), h.sub(p)).normalize().transformDirection(sk.boneInverses[sk.bones.indexOf(head)]);
+}
+function lookAhead(model, w) {
+  const B = model.userData.glb && model.userData.glb.B, head = B && B.head, neck = B && B.neck; if (!head || !neck) return;
+  if (head.userData.cwFace === undefined) head.userData.cwFace = faceAxis(model, head); const ax = head.userData.cwFace; if (!ax) return;
+  for (const [b, k] of [[neck, .35], [head, 1]]) {
+    head.updateWorldMatrix(true, false); _la.f.copy(ax).transformDirection(head.matrixWorld); _la.w.setFromMatrixColumn(model.matrixWorld, 2).normalize(); if (_la.f.dot(_la.w) < .2) return;
+    _la.q.setFromUnitVectors(_la.f, _la.w); _la.q.slerp(_la.i.identity(), 1 - k * w); b.getWorldQuaternion(_la.h); b.parent.getWorldQuaternion(_la.p); b.quaternion.copy(_la.p.invert().multiply(_la.q.multiply(_la.h))); b.updateMatrixWorld(true);
   }
 }
 // v1.44.2 (Amber: "touch up Shinichi's face"): his stance took his chin to his chest (59 degrees), so his bangs hid the whole face. The nod
