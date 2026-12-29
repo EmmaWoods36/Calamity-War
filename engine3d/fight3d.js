@@ -460,7 +460,7 @@ function start(cfg) {
   const brains = [0, 1].map(s => cfg.ai?.[s] ? new Brain(cfg.aiLevel?.[s] || cfg.aiLevel || 'normal', cfg.training && s === 1 ? (cfg.trainingBehavior || 'idle') : 'fight') : null);
   // v1.33.4 (Aaron: Diastre the second time "even more relentless in attacking, better at defense"): a story boss can push its
   // brain past its difficulty level - more pressure and more blocks, quicker reactions
-  brains.forEach((b, s) => { const t = cfg.aiTune?.[s]; if (b && t) b.L = { ...b.L, aggr: Math.min(.98, b.L.aggr + (t.aggr || 0)), block: Math.min(.96, b.L.block + (t.block || 0)), react: Math.max(2, b.L.react - (t.react || 0)), think: Math.max(3, b.L.think - (t.think || 0)) }; });
+  brains.forEach((b, s) => { const t = cfg.aiTune?.[s]; if (b && t) b.L = { ...b.L, ultFirst: !!t.ultFirst, aggr: Math.min(.98, b.L.aggr + (t.aggr || 0)), block: Math.min(.96, b.L.block + (t.block || 0)), react: Math.max(2, b.L.react - (t.react || 0)), think: Math.max(3, b.L.think - (t.think || 0)) }; });
 
   destruction.onLand = k => { if (ctx) ctx.camShake = Math.max(ctx.camShake, k); };
   destruction.onSound = (k, v, r) => { if (ctx) ctx.audio.play(k, v, r); };

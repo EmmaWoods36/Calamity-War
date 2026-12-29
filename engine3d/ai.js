@@ -66,6 +66,12 @@ export class Brain {
 
     if (this.mode === 'block') { inp.guard = 1; if (opAttacking && op.moves[op.move]?.h === 'low') inp.down = 1; return inp; }
 
+    // v1.54 Malachai's parry is for what is already coming at him: always worth it against an ultimate or a super, now and then against the rest
+    const pu = me.kit && me.moves[me.kit.supers.ult];
+    if (pu && pu.parryAll && me.state === 'stand' && me.ki >= pu.cost) {
+      const om = opAttacking ? op.moves[op.move] : null, big = om && om.super && om.buff !== 'transform' && (dist < 4 || om.beam || om.crushHit || om.orb), k = big || beamIncoming ? .16 + L.block * .3 : (om && om.dmg >= (L.ultFirst ? 45 : 60) && dist < 2.6 || projIncoming) ? L.block * (L.ultFirst ? .12 : .02) : L.ultFirst && om && om.dmg && dist < 2.4 ? .035 : 0;
+      if (k && Math.random() < k) { inp.ult = 1; inp.kslot = 'ult'; this.plan = []; this.spent = 480; return inp; }
+    }
     // Defensive layer (skipped while a committed movement plan - roll, teleport - plays out)
     if (this.lock > 0) this.lock--;
     if (!this.lock && (me.state === 'stand' || me.state === 'block') && (opAttacking && this.seen >= L.react && dist < 3.2 || projIncoming || beamIncoming)) {
@@ -80,17 +86,12 @@ export class Brain {
         return inp;
       }
     }
-    // v1.54 Malachai's parry is for what is already coming at him: always worth it against an ultimate or a super, now and then against the rest
-    const pu = me.kit && me.moves[me.kit.supers.ult];
-    if (pu && pu.parryAll && me.state === 'stand' && me.ki >= pu.cost) {
-      const om = opAttacking ? op.moves[op.move] : null, big = om && om.super && om.buff !== 'transform' && (dist < 4 || om.beam || om.crushHit || om.orb), k = big || beamIncoming ? .16 + L.block * .3 : (om && om.dmg >= 60 && dist < 2.6 || projIncoming) ? L.block * .02 : 0;
-      if (k && Math.random() < k) { inp.ult = 1; inp.kslot = 'ult'; this.plan = []; return inp; }
-    }
     // Counter stances (Hyper Awareness, Stop Hit, Perfect Response…) instead of guarding, sometimes
     const K = kitInfo(me);
-    if (K && K.counter.length && me.state === 'stand' && me.ki >= 10 && dist < 2.4 && op.state === 'attack' && op.mf < (op.moves[op.move]?.s || 0) && Math.random() < L.block * .35) { inp.special = 1; inp.kslot = pick(K.counter); this.plan = []; return inp; }
+    const saving = L.ultFirst && !this.spent;
+    if (K && !saving && K.counter.length && me.state === 'stand' && me.ki >= 10 && dist < 2.4 && op.state === 'attack' && op.mf < (op.moves[op.move]?.s || 0) && Math.random() < L.block * .35) { inp.special = 1; inp.kslot = pick(K.counter); this.plan = []; return inp; }
     // Vanish counter when getting comboed (hard+)
-    if ((me.state === 'hit') && me.ki >= 33 && Math.random() < (L.block - .4) * .08) { inp.guard = 1; inp.special = 1; return inp; }
+    if ((me.state === 'hit') && !saving && me.ki >= 33 && Math.random() < (L.block - .4) * .08) { inp.guard = 1; inp.special = 1; return inp; }
     // Quick rise
     if (me.state === 'down' && Math.random() < L.combo * .2) { inp.light = 1; return inp; }
 
@@ -118,9 +119,10 @@ export class Brain {
     if (op.state === 'launched' && me.chaseWin > 0 && me.ki >= 10 && Math.random() < L.combo) { this.plan = [['up'], 10, ['light'], 8, ['light'], 8, ['heavy']]; return inp; }
 
     this.cool = L.think + Math.floor(Math.random() * L.think);
-    if (K && Math.random() < .75) { const k = this.kitChoice(me, op, dist, K); if (k) return Object.assign(inp, k); }
+    if (K && (L.ultFirst || Math.random() < .75)) { const k = this.kitChoice(me, op, dist, K); if (k) return Object.assign(inp, k); }
     // Ultimate (characters without a kit)
     if (!K && me.ki >= 100 && dist < 14 && Math.random() < L.special * 1.6) { inp.ult = 1; return inp; }
+    if (L.ultFirst && !this.spent && me.ki >= 24) { if (dist < 2 && Math.random() < L.aggr) { this.plan = JSON.parse(JSON.stringify(COMBOS[Math.floor(Math.random() * COMBOS.length)])); return inp; } return this.footsies(inp, me, op, dist); }
     // Low on HP and far → charge
     if (dist > 5 && me.ki < 60 && Math.random() < .35) { this.plan = [['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge'], ['charge']]; return inp; }
     if (!K && dist > 4 && me.ki >= 25 && Math.random() < L.special * 2) { inp.special = 1; return inp; }
@@ -142,6 +144,11 @@ export class Brain {
   }
   kitChoice(me, op, dist, K) {
     const L = this.L, su = me.kit.supers, r = Math.random;
+    // v1.54 a secret boss saves his Kani for the Ultimatum (tune.ultFirst), then fights with everything for a while, then saves again
+    if (L.ultFirst) { if (me.frame > 0 && me.move && me.move === su.ult) this.spent = 480; this.spent = Math.max(0, (this.spent || 0) - 12);
+      if (!this.spent && me.ki < 100) { if (dist > 3.2 && r() < .55) this.plan = Array(26).fill(['charge']); return this.plan.length ? {} : null; }
+      if (me.ki >= 100 && !(me.moves[su.ult] || {}).parryAll) { if (dist < 3.4 && op.state !== 'down' && op.state !== 'getup' && op.state !== 'launched') { this.spent = 480; return { ult: 1, kslot: 'ult' }; } return null; }
+      if (me.ki >= 100) return null; }
     if (op.state === 'down' || op.state === 'getup') return null;
     if (su.transform && me.tfNext && me.ki >= 50 && (dist > 3 || me.hp / me.maxHp < .6) && r() < L.special * 1.4) return { ult: 1, kslot: 'transform' };
     if (me.ki >= 100 && dist < 2.4 && r() < L.special * 1.6 && !(me.moves[su.ult] || {}).parryAll) return { ult: 1, kslot: su.ult ? 'ult' : su.l3 ? 'l3' : 'l1' };

@@ -2861,7 +2861,7 @@
     const boss = t.index >= t.total ? t.boss : null, enemy = boss || tourOpponent() || randomCharacter(t.player);
     const stage = tourStage(t.stage).id, cup = tourStage(t.stage).name;   // v1.30 the same ring from the first round to the final
     state.cpuDifficulty = boss ? 'extreme' : TOUR_DIFF[t.index] || 'normal';
-    if (boss) return startFight({ player: t.player, enemy, stage, secretBoss: { hp: 1.25, dmg: 1.1 }, title: `${cup} Secret Boss: ${characters[t.player].name} vs ${characters[enemy].name}`, chapter: `${cup.toUpperCase()} · SECRET BOSS`, intro: `You won the ${cup}. ${characters[enemy].name} isn’t finished with you. Win best 2 out of 3. A ring out loses the whole match.` }, 'tournament');
+    if (boss) return startFight({ player: t.player, enemy, stage, secretBoss: { hp: 1.2, dmg: 1.05, ki: 85, tune: { ultFirst: true } }, title: `${cup} Secret Boss: ${characters[t.player].name} vs ${characters[enemy].name}`, chapter: `${cup.toUpperCase()} · SECRET BOSS`, intro: `You won the ${cup}. ${characters[enemy].name} isn’t finished with you. Win best 2 out of 3. A ring out loses the whole match.` }, 'tournament');
     startFight({
       player: t.player,
       enemy,
@@ -5631,7 +5631,7 @@
       const cpuBoost = ai[side] && !o.isTraining && (o.isStory || o.isTournament || o.isPvPAI || o.isCpuCpu);
       return {
         hpMul: (o.isStory ? 1 : hpLayer(side)) * handicap(side) * (cpuBoost ? Math.max(least, o.diff.enemyHp || 1) : 1) * (boss && side === 1 ? (boss.hp || 1) : 1),
-        dmgMul: (cpuBoost ? Math.max(least, o.diff.enemyDamage || 1) : 1) * (boss && side === 1 ? (boss.dmg || 1) : 1)
+        dmgMul: (cpuBoost ? Math.max(least, o.diff.enemyDamage || 1) : 1) * (boss && side === 1 ? (boss.dmg || 1) : 1), ...(boss && side === 1 && boss.ki ? { startKi: boss.ki } : {})
       };
     });
     const names = {}, specialNames = {};

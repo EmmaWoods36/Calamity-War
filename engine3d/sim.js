@@ -112,14 +112,14 @@ export class Fighter {
     this.prof = profileFor(id, this.arch);                      // movement personality (engine3d/movement.js)
     this.radius = BODY_R * Math.max(.85, Math.min(1.35, this.H / 1.78 * (L.build === 'huge' ? 1.18 : L.build === 'heavy' ? 1.25 : 1)));
     this.reachScale = Math.max(.82, this.H / 1.78);
-    this.refuseUsed = false;
+    this.refuseUsed = false; this.startKi = stats.startKi || 0;   // v1.54 a secret boss walks in charged up
     this.reset(0, 0, 0);
   }
   reset(x, z, yaw) {
     this.x = x; this.y = 0; this.z = z; this.vx = 0; this.vy = 0; this.vz = 0; this.yaw = yaw;
     this.state = 'stand'; this.ro = null; this.t = 0; this.move = null; this.mf = 0; this.hitDone = false; this.crouch = false; this.guarding = false;
     this.hitstun = 0; this.juggles = 0; this.bounce = false; this.inv = 0; this.armorHits = 0;
-    this.ki = this.god ? 70 : 10; this.earned = 0; this.combo = 0; this.comboDmg = 0; this.comboShow = 0;
+    this.ki = Math.max(this.god ? 70 : 10, this.startKi || 0); this.earned = 0; this.combo = 0; this.comboDmg = 0; this.comboShow = 0;
     this.prev = BLANK(); this.buf = {}; this.fwdTap = -99; this.backTap = -99; this.frame = 0; this.walk = 0; this.walkPhase = 0; this.sideDir = 0;
     this.chaseWin = 0; this.hover = 0; this.tagCD = 0; this.dead = this.hp <= 0; this.charging = false; this.flash = 0;
     this.rushT = 0; this.rushScript = null; this.throwT = 0; this.breakWin = 0; this.lastHitBy = null; this.neutralT = 0;
