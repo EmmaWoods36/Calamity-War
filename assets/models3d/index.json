@@ -690,7 +690,11 @@
   "glb": "tenganisha/tenganisha.glb",
   "yaw": 0,
   "source": "Shun V7 (face repair + wrist pilot rig, 2026-12-13); Amber's Tripo model, textures re-encoded 2048",
-  "note": "no Sports model yet (#40 pending)"
+  "note": "no Sports model yet (#40 pending)",
+  "forms": {
+   "tengOverflow": "tenganisha/tenganisha_artificial_overflow.glb"
+  },
+  "formsNote": "Dec 29 2026 Artificial Overflow (Amber's model and art; hair freed, repainted, reweighted by tools/mesh3d/teng_overflow.py)"
  },
  "training_dummy_kekkushin": {
   "enabled": true,

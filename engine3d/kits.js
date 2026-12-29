@@ -244,7 +244,7 @@ export const KITS = {
     style: 'Trickster / Mix-Up', identity: 'Nothing he does is safe to read',
     specials: { neutral: 'phantomArm', down: 'creepingHand', qcf: 'creepingHand', back: 'twistedKick', up: 'twistedKick', fwd: 'detachedRush', guard: 'falseOpening' },
     supers: { l1: 'unnaturalAssault', l2: 'secondTornado', transform: 'tengOverflow', ult: 'tornadoUlt' },
-    transform: { overflow: 'artificial', id: 'tengOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, spd: 1.12, startup: -2, reachMul: 1.3, visual: { skin: '#0c0a10', eyes: '#ff1a1a', vapor: '#100410', aura: '#6a3ad0', jitter: true } },
+    transform: { overflow: 'artificial', id: 'tengOverflow', label: 'ARTIFICIAL OVERFLOW', dur: 720, powr: 1.2, spd: 1.12, startup: -2, reachMul: 1.3, visual: { skin: '#0c0a10', eyes: '#ff1a1a', vapor: '#100410', aura: '#6a3ad0', jitter: true } },
     moves: {
       phantomArm: S('Phantom Arm', 'cross', 10, 5, 18, 70, 3.2, { cost: 25, eff: 'stagger', pow: 1.2 }),
       // v1.43 Aaron's video: a loose hand crawls across the floor and pulls the opponent's feet away (blocked low)

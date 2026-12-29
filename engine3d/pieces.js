@@ -32,9 +32,19 @@ function cutCopy(sm) {
     let sum = 0; for (let k = 0; k < 4; k++) { const b = si.getComponent(v, k), w = seg[b] === best ? sw.getComponent(v, k) : 0; I[v * 4 + k] = b; W[v * 4 + k] = w; sum += w; }
     for (let k = 0; k < 4; k++) W[v * 4 + k] /= sum || 1;
   }
-  const idx = g.index ? g.index.array : Array.from({ length: n }, (_, i) => i), keep = [];
-  for (let t = 0; t < idx.length; t += 3) { const a = vs[idx[t]]; if (vs[idx[t + 1]] === a && vs[idx[t + 2]] === a) keep.push(idx[t], idx[t + 1], idx[t + 2]); }
-  const g2 = g.clone(); g2.setAttribute('skinIndex', new THREE.Float32BufferAttribute(I, 4)); g2.setAttribute('skinWeight', new THREE.Float32BufferAttribute(W, 4)); g2.setIndex(keep);
+  // v1.55.1 triangles that bridge two pieces used to be left out, which showed as gaps at the elbows and knees of a joint that was still together.
+  // Now the piece that owns most of the triangle keeps it: its far corners are copied and ride on that piece.
+  const idx = g.index ? g.index.array : Array.from({ length: n }, (_, i) => i), keep = [], from = [], as = [], made = new Map();
+  for (let t = 0; t < idx.length; t += 3) {
+    const T = [idx[t], idx[t + 1], idx[t + 2]], s = T.map(v => vs[v]); if (s[1] === s[0] && s[2] === s[0]) { keep.push(...T); continue; }
+    const own = s[1] === s[2] ? 1 : 0, lead = T[own];
+    for (let k = 0; k < 3; k++) { if (s[k] === s[own]) { keep.push(T[k]); continue; } const key = T[k] + ':' + s[own]; let v = made.get(key); if (v === undefined) { v = n + from.length; from.push(T[k]); as.push(lead); made.set(key, v); } keep.push(v); }
+  }
+  const N = n + from.length, grow = at => { const z = at.itemSize, A = new at.array.constructor(N * z), src = at.isInterleavedBufferAttribute ? null : at.array; if (src) A.set(src.subarray(0, n * z)); else for (let v = 0; v < n; v++) for (let c = 0; c < z; c++) A[v * z + c] = at.data.array[v * at.data.stride + at.offset + c];
+    from.forEach((v, i) => { for (let c = 0; c < z; c++) A[(n + i) * z + c] = A[v * z + c]; }); return new THREE.BufferAttribute(A, z, at.normalized); };
+  const g2 = g.clone(); for (const k in g2.attributes) if (k !== 'skinIndex' && k !== 'skinWeight') g2.setAttribute(k, grow(g.attributes[k])); for (const k in g2.morphAttributes) g2.morphAttributes[k] = g.morphAttributes[k].map(grow);
+  const I2 = new Float32Array(N * 4), W2 = new Float32Array(N * 4); I2.set(I); W2.set(W); as.forEach((v, i) => { for (let k = 0; k < 4; k++) { I2[(n + i) * 4 + k] = I[v * 4 + k]; W2[(n + i) * 4 + k] = W[v * 4 + k]; } });
+  g2.setAttribute('skinIndex', new THREE.Float32BufferAttribute(I2, 4)); g2.setAttribute('skinWeight', new THREE.Float32BufferAttribute(W2, 4)); g2.setIndex(keep);
   const mats = Array.isArray(sm.material) ? sm.material : [sm.material];
   const mat2 = mats.map(m => { const c = m.clone(); c.side = THREE.DoubleSide; c.onBeforeCompile = m.onBeforeCompile; c.customProgramCacheKey = m.customProgramCacheKey; c.userData = m.userData; return c; });   // the inside shows at a cut
   const c = new THREE.SkinnedMesh(g2, Array.isArray(sm.material) ? mat2 : mat2[0]); c.name = sm.name + '_pieces';
