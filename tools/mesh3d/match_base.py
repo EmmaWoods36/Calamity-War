@@ -46,7 +46,8 @@ def head(t, b, name):
         W = M @ b.W[k]; nm = b.jn[k]
         if nm in t.jn: i = t.k(nm); (t.setlocal(i, W) if nm != 'Head' else t.W.__setitem__(i, np.block([[t.W[i][:3, :3], ht[:, None]], [np.zeros((1, 3)), np.ones((1, 1))]])))
         else: i = t.addjoint(b.nodes[b.joints[k]].get('name', nm), W, mp[b.pj(k)])
-        mp[k] = i
+        mp[k] = i; nx = b.nodes[b.joints[k]].get('extras')
+        if nx: t.nodes[t.joints[i]]['extras'] = nx   # loc rig tags
     for nm in ('Neck', 'Spine2', 'Spine1', 'Spine', 'LeftShoulder', 'RightShoulder', 'Hips'):
         if nm in b.jn: mp[b.k(nm)] = t.k(nm)
     [t.setlocal(i) for i in mp.values()]; nk = b.k('Neck'); top = (b.pos('Head') - b.pos('Neck')) @ b.up

@@ -852,10 +852,6 @@
   },
   "source": "Amber outfit pack 2026-12-29: Diastre_Blue_Business_Suit",
   "physics": {
-   "hair": {
-    "maxAngle": 50,
-    "radius": 0.03
-   },
    "colliders": {
     "chest": 0.235,
     "spine": 0.215,
