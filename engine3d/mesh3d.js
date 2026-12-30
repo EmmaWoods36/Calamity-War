@@ -10,7 +10,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const BASE = new URL('../assets/models3d/', import.meta.url).href;
 const cache = new Map();
 let index = null;
-export const meshIndexReady = fetch(BASE + 'index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => (index = j || {})).catch(() => (index = {}));
+// v1.59.3 (Aaron: "still isn't seeing alternate outfits"): one failed download used to mean no outfits for the whole visit. It tries again before giving up.
+const indexTry = n => fetch(BASE + 'index.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('models list ' + r.status); return r.json(); }).catch(e => { if (n >= 4) throw e; return new Promise(ok => setTimeout(ok, 500 * 2 ** n)).then(() => indexTry(n + 1)); });
+export const meshIndexReady = indexTry(0).then(j => (index = j || {})).catch(() => (index = {}));
 export function hasMesh(id) { return !!(index && index[id] && index[id].enabled !== false); }
 
 export function loadMesh(id) {

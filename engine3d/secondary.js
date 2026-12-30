@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { Bounce } from './bounce.js';
 import { makeWaveBounce } from './waveBounce.js';
 import { attachSemudaLooseAdultCloth, updateSemudaLooseAdultCloth } from './semudaLooseAdultClothMotion.js';
+import { wholeHair } from './hairBounce.js';
 import { createSemudaDanglingLocs, lastLocReject } from './semudaDanglingLocs.js';
 import { createFullLocMotion } from './fullLocMotion.js';
 import { createMichelleLocInertia } from './michelleLocInertia.js';
@@ -153,6 +154,7 @@ export class SecondaryRig {
     // (docs/LOC_SPEC.md). A model that has such joints but breaks the contract is reported, instead of standing stiff in silence.
     if (!OLD_LOCS && FREE_LOC_IDS.has(String(id).split(':')[0])) tagFullLengthLocs(this.joints);
     this.waveBounce = makeWaveBounce(this.joints, THREE, C.wave); this.locMotion = this.waveBounce || createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion && !this.waveBounce; this.locReject = this.locMotion ? null : lastLocReject();
+    this.locMotion = wholeHair(this.locMotion, this.joints, B.head, THREE, H);   // v1.59.3 the whole head of hair bounces, roots included
     this.locMotion = this.locMotion || createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
     if (!this.locMotion && REVIEWED_LOC_IDS.has(id)) { this.locMotion = createFullLocMotion(id,B,this.joints,H,root); this.fullReviewedLocs = !!this.locMotion; }
     if (this.locReject && !this.locMotion) console.warn('[CW3D] free locs are OFF for ' + id + ': ' + this.locReject.why + ' (see docs/LOC_SPEC.md)');

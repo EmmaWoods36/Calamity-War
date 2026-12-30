@@ -428,6 +428,7 @@ A/D move · W jump · J light · K heavy · L special · S guard|A/D 移動 · W
   const names = (L, s) => s.split(' & ').map(x => part(L, x)).join(L === 'ja' ? '＆' : ' y ');
   // labels with a number or a name in them
   const PAT = [
+    [/^OUTFIT (\d+\/\d+) · (.+)$/i, (L, m) => `${J(L, '衣装', 'ATUENDO ')}${m[1]} · ${part(L, m[2])}`],
     [/^COLOR (\d+) · (.+)$/i, (L, m) => `${J(L, 'カラー', 'COLOR ')}${m[1]} · ${part(L, m[2])}`],
     [/^COLOR (\d+)$/i, (L, m) => J(L, 'カラー', 'COLOR ') + m[1]],
     [/^Selecting slot (\d+)\.$/, (L, m) => J(L, `スロット${m[1]}を選択中。`, `Eligiendo el puesto ${m[1]}.`)],

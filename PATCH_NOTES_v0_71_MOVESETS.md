@@ -1,3 +1,9 @@
+# Calamity War v1.59.3 — hair, and outfits you can find (Amber, Aaron)
+
+- **Hair:** Astra V15 hair on 11 looks; `whole_hair.py` ties it to its strands from the root, `hairBounce.js` springs the crown, the roots and the lengths. Semuda and suit Diastre keep their own motion.
+- **Nikki:** `nikki_back.py` gives her the back that was missing under her hair. **Diastre (suit):** `full_ponytail.py`.
+- **Outfits:** the picker shows itself when the list arrives late, a failed list is asked for again, `markOutfits()` adds the shirt tag.
+
 # Calamity War v1.59.2 — Shinichi's neck, Mammon's roar (Amber, Aaron)
 
 - **Shinichi:** `clean_neck.py` replaces five torn neck pieces with one, adds a collar rim and a lapel edge. Face, hair and tie unchanged.

@@ -9,6 +9,22 @@
  ],
  "releases": [
   {
+   "version": "v1.59.3",
+   "date": "2026-12-30",
+   "new": [
+    "New, fuller hair for Shinichi, Tenganisha, Vasta, Baburu, Diastre, Esther, Nikki, Pierre and Rose.",
+    "Fighters with more than one outfit have a shirt tag on Character Select."
+   ],
+   "better": [
+    "Long hair bounces from the root, not only at the ends.",
+    "Diastre’s ponytail in his suit has more body.",
+    "The outfit picker is easier to see. It shows the outfit’s name and how many there are."
+   ],
+   "fixed": [
+    "The outfit picker could stay hidden until you chose another fighter."
+   ]
+  },
+  {
    "version": "v1.59.2",
    "date": "2026-12-29",
    "new": [],

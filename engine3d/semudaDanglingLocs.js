@@ -55,6 +55,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  }
  // body colliders are Semuda's proportions scaled to the fighter's height; a model may widen or narrow them (cwLocBodyScale, default 1)
  const bs0=tagged[0].bone.userData.cwLocBodyScale, body=Number.isFinite(bs0)?clamp(bs0,.6,1.6):1;
+ const free=Number.isFinite(tagged[0].bone.userData.cwWholeHair);   // v1.59.3 (Claude): these strands also bend right from the root (hairBounce.js)
  const s=H/1.57;const limbs=[];
  for(const [a,b,r] of [['hips','spine',.113],['spine','chest',.118],['chest','neck',.113],['neck','head',.060],['uaL','uaR',.066],['uaL','faL',.049],['uaR','faR',.049],['faL','handL',.037],['faR','handR',.037]])if(B[a]&&B[b])limbs.push({a:B[a],b:B[b],r:r*s*body,p:v(),q:v(),m:v(),h:0});
  const roots=[...raw].sort((a,b)=>a[0]-b[0]).map(([id,arr])=>{
@@ -81,8 +82,21 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  // stance) used to hold his long hair out behind him like a board. For the fighters listed here the head's tilt is taken back out of the
  // strands, more towards the tips, so they fall to the ground instead; hair that stands up or sweeps back at rest stays with the head.
  // Faded out past 50 degrees: lying down or thrown, the strands follow the body as before
- const HANG=new Set(['miwa']).has(id);let skin=null,bindQ=null;
+ const HANG=id==='miwa'||tagged[0].bone.userData.cwGravityHang===true;let skin=null,bindQ=null;
  if(HANG)model.traverse(o=>{if(skin||!o.isSkinnedMesh)return;const i=o.skeleton.bones.indexOf(B.head);if(i>=0){skin=o;bindQ=new Q();o.skeleton.boneInverses[i].clone().invert().decompose(v(),bindQ,v());}});
+ // v1.59.3 hair may swing off the back and sideways, never into the back: which way is "off the back", in the chest's own space
+ let backL=null;const backW=v();
+ if(free&&B.chest)model.traverse(o=>{if(backL||!o.isSkinnedMesh)return;const h=o.skeleton.bones.indexOf(B.head),ch=o.skeleton.bones.indexOf(B.chest);if(h<0||ch<0)return;
+  const sum=v(),hQ=new Q(),cQ=new Q();for(const c of roots){const R=c.arr[0].b.userData.cwAir12?.radial;if(R&&c.n>5)sum.add(new V(...R));}
+  if(sum.lengthSq()<1e-6)return;o.skeleton.boneInverses[h].clone().invert().decompose(v(),hQ,v());o.skeleton.boneInverses[ch].clone().invert().decompose(v(),cQ,v());
+  sum.applyQuaternion(hQ);const u=v().set(0,1,0).applyQuaternion(hQ);sum.addScaledVector(u,-sum.dot(u)).normalize();
+  const at=(b,out)=>{const i=o.skeleton.bones.indexOf(b);return i<0?null:out.setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert());},c0=at(B.chest,v()),p0=v(),p1=v();
+  for(const c of roots){c.off=null;if(c.n<6)continue;const f=c.arr.map(x=>at(x.b,p0)?p0.clone().sub(c0).dot(sum):null);if(f.includes(null))continue;at(c.arr[0].b,p0);at(c.arr[1].b,p1);
+   c.off=[...f,f.at(-1)];c.unit=1/p0.distanceTo(p1);}                              // how far off the back each point of the strand lies in the model's own pose
+  backL=sum.applyQuaternion(cQ.invert());});
+ const chestP=v(),neckP=v();
+ const room=+tagged[0].bone.userData.cwBackRoom||0;   // metres more, for a broad back
+ const wall=(c,i,P)=>{const deep=clamp((neckP.y+(room?.07:.01)*s-P.y)/(.06*s),0,1);if(!deep)return 0;return clamp(chestP.dot(backW)+c.off[i]*c.scale+room*s-P.dot(backW),0,.14*s)*deep;};
  const UP=new V(0,1,0),tilt=new Q(),part=new Q(),hp=v(),hq=v(),hd=v(),hd2=v();
  function hang(){
   if(!skin)return;
@@ -107,6 +121,10 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
    const z=c.arr[c.n-1];c.x[c.n].ref.copy(z.tail).applyMatrix4(z.b.matrixWorld);
   }
   hang();
+  if(backL){
+   backW.copy(backL).applyQuaternion(wquat(B.chest,q));wpos(B.chest,chestP);wpos(B.neck||B.head,neckP);
+   for(const c of roots)if(c.off){c.scale=c.x[0].ref.distanceTo(c.x[1].ref)*c.unit;for(let i=1;i<=c.n;i++)c.x[i].ref.addScaledVector(backW,wall(c,i,c.x[i].ref));}
+  }
   for(const l of limbs){l.a.getWorldPosition(l.p);l.b.getWorldPosition(l.q);l.m.copy(l.p).add(l.q).multiplyScalar(.5);l.h=l.p.distanceTo(l.q)*.5;}
  }
  function distance(u,w,goal,amount){
@@ -165,7 +183,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      z.old.copy(z.p);if(i===0){z.p.copy(z.guide);z.vel.set(0,0,0);continue;}
      // The shaft retains its own world velocity as the scalp accelerates.
      // Length, taper and local bend stiffness determine each response, not a shared swing.
-     const k0=((1-t)*233+t*69)*(c.front?1.36:(.83+.36*c.shape))/(Math.max(.50,K)*c.gain);
+     const k0=((1-t)*(free?185:233)+t*69)*(c.front?1.36:(.83+.36*c.shape))/(Math.max(.50,K)*c.gain);
      delta.copy(z.guide).sub(z.p);
      const sway=clamp(delta.length()/(.07*s),0,1);
      const drag=(c.front?6.0:4.50+1.10*c.bulk)+1.1*(1-t);
@@ -176,8 +194,9 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      // Keep a finite travel envelope relative to each authored centerline,
      // while leaving the distal links free to lag, overshoot and then settle.
      refD.copy(z.p).sub(z.guide);
-     const max=Math.min((c.front?.047:.037+.160*t)*s,c.travelLen*(.19+.54*t))*Math.sqrt(c.gain)*clamp(.72+.32*K,.65,1.12);
+     const max=Math.min((c.front?.047:(free?.046:.037)+.160*t)*s,c.travelLen*((free?.24:.19)+.54*t))*Math.sqrt(c.gain)*clamp(.72+.32*K,.65,1.12);
      if(refD.lengthSq()>max*max)z.p.copy(z.guide).add(refD.setLength(max));
+     if(backL&&!c.front&&c.n>5){const into=delta.copy(z.p).sub(z.guide).dot(backW)+.006*s;if(into<0){z.p.addScaledVector(backW,-into);const vi=z.vel.dot(backW);if(vi<0)z.vel.addScaledVector(backW,-vi);}}
     }
    }
    for(let j=0;j<6;j++){
@@ -196,7 +215,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      const P=c.x[i].p,S=c.x[i+1].p;
      delta.copy(S).sub(P);if(delta.lengthSq()>1.e-9){
       dir.copy(delta).normalize();refD.copy(c.x[i+1].guide).sub(c.x[i].guide).normalize();
-      const cap=(i===0?10:Math.min(c.front?23:43,13+(c.front?10:30)*i/(c.n-1)))*Math.PI/180*clamp(K,.55,1.22)*c.arcGain;
+      const cap=(i===0?(free?(c.front?12:17):10):Math.min(c.front?23:43,(free?16:13)+(c.front?10:free?27:30)*i/(c.n-1)))*Math.PI/180*clamp(K,.55,1.22)*c.arcGain;
       const arc=refD.angleTo(dir);if(arc>cap){q.setFromUnitVectors(refD,dir);q.slerp(ident,1-cap/arc);dir.copy(refD).applyQuaternion(q).normalize();}
       S.copy(P).addScaledVector(dir,c.len[i]);
      }
@@ -225,7 +244,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      if(sw<1)q.slerp(ident,1-sw);
      wquat(bone,rot).premultiply(q);
      wquat(bone.parent,pQ).invert();z.goal.copy(pQ.multiply(rot)).normalize();
-     const arc=z.out.angleTo(z.goal),cap=(i===0?116:i===1?185:248)*Math.PI/180*d;
+     const arc=z.out.angleTo(z.goal),cap=(i===0?(free?170:116):i===1?(free?210:185):248)*Math.PI/180*d;
      z.out.slerp(z.goal,Math.min(1,cap/Math.max(arc,1.e-8))).normalize();
      bone.quaternion.copy(z.out);
      bone.updateWorldMatrix(false,false);
@@ -234,6 +253,127 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
    for(const z of c.x)z.pre.copy(z.ref);
   }
  }
- return {step,reset,count:roots.length,rig:rigId};
+ return guardTail(layeredHair(airLift({step,reset,count:roots.length,rig:rigId},roots,B.head,B.hips),B.head),B.head,B.chest);
 }
 export const createFreeLocs=createSemudaDanglingLocs;   // the general name
+
+
+// V12. Follow vertical travel only. The existing solver retains the rest pose,
+// contacts, swing and independent strand timing. Never change bone lengths.
+function airLift(base, roots, head, hips){
+ if(!hips||!roots.some(r=>r.arr[0].b.userData.cwAir12))return base;
+ const vec=()=>head.position.clone().set(0,0,0),quat=()=>head.quaternion.clone().identity();
+ const p=vec(),u=vec(),axis=vec(),inv=quat(),turn=quat(),tmp=quat(),up=vec().set(0,1,0);
+ const span=Math.max(.001,head.getWorldPosition(p).distanceTo(hips.getWorldPosition(u)));
+ const groups=roots.map(r=>{
+  const b=r.arr[0].b, cfg=b.userData.cwAir12;
+  if(!cfg)return null;
+  const radial=vec().fromArray(cfg.radial);
+  return {r,cfg,radial,layers:r.arr.map((z,j)=>({bone:z.b,t:(j+1)/r.arr.length,x:0,w:0}))};
+ }).filter(Boolean);
+ let last=null,launch=0,speed=0;
+ function clear(){
+  last=null;speed=launch=0;
+  for(const c of groups)for(const l of c.layers)l.x=l.w=0;
+ }
+ function step(dt,level){
+  base.step(dt,level);
+  const y=hips.getWorldPosition(p).y;
+  if(!(dt>0&&dt<=.11&&level>0)||last===null||Math.abs(y-last)>.65*span){
+   clear();if(level>0)last=y;return;
+  }
+  const vy=(y-last)/(dt*span);last=y;
+  speed+=(vy-speed)*(1-Math.exp(-dt*30));
+  launch=Math.max(launch*Math.exp(-dt*1.45),Math.min(1,Math.max(0,(speed-1.25)/1.65)));
+  // Air drag and deceleration lift the free lengths as the jump crests.
+  const fall=Math.max(0,-speed),drive=Math.min(1,launch*Math.min(1,Math.max(0,1-speed*.43))*.85+Math.min(1,launch*3)*Math.min(1,fall*.45)*.85);
+  if(speed<-.65)launch*=Math.exp(-dt*1.45);else if(Math.abs(speed)<.4)launch*=Math.exp(-dt*4);
+  const steps=Math.ceil(dt*180),h=dt/steps;
+  head.getWorldQuaternion(inv);
+  for(const {r,cfg,radial,layers} of groups){
+   u.copy(radial).applyQuaternion(inv);u.y=0;
+   if(u.lengthSq()<.01)continue;
+   axis.crossVectors(u.normalize(),up).normalize();
+   let previous=0;
+   for(const l of layers){
+    const t=l.t,freq=(25-10*t)*cfg.rate;
+    const goal=drive*cfg.angle*(layers.length>5?Math.sin(2.25*t)**1.09:Math.sin(Math.PI*(.06+.77*t)))*Math.min(level,1);
+    for(let k=0;k<steps;k++){
+     l.w+=((goal-l.x)*freq*freq-1.54*freq*l.w)*h;l.x+=l.w*h;
+    }
+    const angle=l.x-previous;previous=l.x;
+    if(Math.abs(angle)<1e-6)continue;
+    l.bone.parent.getWorldQuaternion(tmp).invert();
+    turn.setFromAxisAngle(p.copy(axis).applyQuaternion(tmp),angle);
+    l.bone.quaternion.premultiply(turn).normalize();l.bone.updateWorldMatrix(false,false);
+   }
+  }
+ }
+ return {...base,step,reset(){clear();base.reset()}};
+}
+
+// Follow each existing guide in local space. Inner sections trail with
+// less angular travel. All original guide chains still run their own solver.
+function layeredHair(base,head){
+ const layers=[];
+ head.traverse(n=>{
+  let id=n.userData.cwInnerSource;if(!id)return;
+  let src=head.getObjectByName(id);if(!src)throw new Error('Missing guide '+id);
+  const rest=n.quaternion.clone();
+  layers.push({src,n,rest,goal:rest.clone(),state:rest.clone(),amount:n.userData.cwResponse});
+ });
+ if(!layers.length)return base;
+ function clear(){for(const x of layers){x.state.copy(x.rest);x.n.quaternion.copy(x.rest)}}
+ function step(dt,level){
+  base.step(dt,level);
+  if(!(dt>0&&dt<=.11&&level>0)){clear();return}
+  for(const x of layers){
+   x.goal.copy(x.rest).slerp(x.src.quaternion,x.amount);
+   x.state.slerp(x.goal,1-Math.exp(-dt*(15+8*x.amount)));
+   x.n.quaternion.copy(x.state);x.n.updateWorldMatrix(false,false);
+  }
+ }
+ return {...base,step,reset(){base.reset();clear()}};
+}
+
+// Project the animated ponytail cross sections outside the back in chest space.
+function guardTail(base,head,chest){
+ const first=head.children.find(c=>c.userData.cwPonyGuard);
+ if(!first||!chest)return base;
+ const cfg=first.userData.cwPonyGuard,links=[first];
+ while(links.length<8)links.push(links.at(-1).children.find(c=>c.name.startsWith('SM_Hair_TrueLoc_')));
+ const rest=links.map(c=>c.position.clone()),M=()=>head.matrixWorld.clone(),V=()=>head.position.clone();
+ const inv=cfg.inv.map(a=>M().fromArray(a)),bind=M().fromArray(cfg.chest),frame=M(),back=M(),temp=M(),toChest=inv.map(M);
+ const samples=cfg.samples.map(([p,r,w])=>({p:V().fromArray(p),rad:r/cfg.unit,w}));
+ const zero=V().fromArray(cfg.origin),p=V(),v=V(),d=V(),shift=new Float64Array(8),prev=new Float64Array(8);
+ function restore(){links.forEach((l,i)=>l.position.copy(rest[i]))}
+ function reset(){restore();prev.fill(0);base.reset()}
+ function step(dt,level){
+  restore();base.step(dt,level);
+  if(!(dt>0&&level>0)){prev.fill(0);return}
+  if(dt>.11)prev.fill(0);
+  head.updateWorldMatrix(true,true);chest.updateWorldMatrix(true,false);
+  frame.copy(chest.matrixWorld).invert().premultiply(bind);back.copy(frame).invert();
+  toChest.forEach((m,i)=>m.multiplyMatrices(frame,(links[i]||head).matrixWorld).multiply(inv[i]));
+  shift.fill(0);
+  for(const {p:point,rad,w} of samples){
+   p.set(0,0,0);let total=0;
+   for(const [k,a] of w){p.addScaledVector(v.copy(point).applyMatrix4(toChest[k<0?8:k]),a);if(k>0)total+=a}
+   p.sub(zero).multiplyScalar(1/cfg.unit);
+   if(total<.13||p.y>-.018)continue;
+   const t=Math.min(1,Math.max(0,(-p.y+rad*.38-.045)/.138));
+   const need=(p.z+rad*.88+.068+.139*t+.004)/total;
+   for(const [k,a] of w)if(k>0&&a>.001)shift[k]=Math.max(shift[k],need);
+  }
+  for(let k=7;k>1;k--)shift[k-1]=Math.max(shift[k-1],shift[k]-.069);
+  for(let k=1;k<8;k++){
+   shift[k]=Math.max(0,shift[k],shift[k-1]-.054,prev[k]*Math.exp(-dt*13));
+   shift[k]=Math.min(shift[k],.37,k*.077);
+   prev[k]=shift[k];
+   temp.copy(links[k].parent.matrixWorld).invert().multiply(back);
+   d.set(0,0,-cfg.unit*(shift[k]-shift[k-1])).applyMatrix4(temp).sub(v.setFromMatrixPosition(temp));
+   links[k].position.add(d);links[k].updateWorldMatrix(false,false);
+  }
+ }
+ return {...base,step,reset};
+}

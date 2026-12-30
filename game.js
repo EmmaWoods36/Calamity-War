@@ -1881,7 +1881,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.59.2';
+  const CW_BUILD = 'v1.59.3';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {
@@ -3208,6 +3208,12 @@
   }
   // the models Sports and the Dance Studio should wear: { fighter: model id } for one side
   function fitModels(side, ids) { const m = {}; for (const id of ids) { const n = costumeOutfit(side, id); if (n && window.CW3D && window.CW3D.outfitModel) { const g = window.CW3D.outfitModel(id, n); if (g !== id) m[id] = g; } } return m; }
+  // v1.59.3: a small shirt and a number on the card of everyone who has more than one outfit
+  function markOutfits(card, id) {
+    const C = window.CW3D; if (!C || !C.modelsKnown) { window.addEventListener('cw3d-ready', () => markOutfits(card, id), { once: true }); return; }
+    C.modelsKnown.then(() => { if (!C.hasOutfits(id) || card.querySelector('.fit-tag')) return; const n = C.outfitsFor(id).length, t = document.createElement('span'); t.className = 'fit-tag';
+      t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 2 6.5 4.2 11 6.5 10V21h11V10l2.3 1L22 6.5 16 3a4 4 0 0 1-8 0z"/></svg>'; t.append(String(n)); t.setAttribute('aria-hidden', 'true'); card.append(t); card.setAttribute('aria-label', (card.getAttribute('aria-label') || '') + `, ${n} outfits`); });
+  }
   function fillPreviewArt(el, id) {
     if (!el) return;
     if (use3DEngine() && window.CW3D.preview) {
@@ -3252,9 +3258,11 @@
           });
           el.appendChild(opick);
         }
+        // v1.59.3: the list of outfits can arrive after this screen opened; the picker shows itself then, not only after another pick
+        if (!window.CW3D.known && !el.dataset.waitFits && window.CW3D.modelsKnown) { el.dataset.waitFits = '1'; window.CW3D.modelsKnown.then(() => { window.CW3D.known = true; delete el.dataset.waitFits; if (el.isConnected && el.dataset.characterId) fillPreviewArt(el, el.dataset.characterId); }); }
         const outfits = window.CW3D.hasOutfits && window.CW3D.hasOutfits(id) ? window.CW3D.outfitsFor(id) : null;
         opick.style.display = outfits ? '' : 'none';
-        if (outfits) opick.querySelector('span').textContent = `OUTFIT ${(outfit % outfits.length) + 1} · ${String(outfits[outfit % outfits.length]).toUpperCase()}`;
+        if (outfits) opick.querySelector('span').textContent = `OUTFIT ${(outfit % outfits.length) + 1}/${outfits.length} · ${String(outfits[outfit % outfits.length]).toUpperCase()}`;
         const names = window.CW3D.palettesFor ? window.CW3D.palettesFor(id) : window.CW3D.palettes;
         pick.querySelector('span').textContent = `COLOR ${(pal % names.length) + 1} · ${String(names[pal % names.length]).toUpperCase()}`;
         // v1.28 Aaron: start transformed (Budokai / Tenkaichi style), once the transformation is unlocked
@@ -3633,6 +3641,7 @@
       card.innerHTML = `<span class="portrait-slot" data-overlay-role="portrait" data-asset-key="${id}_portrait"></span><strong>${c.name}</strong>${badges}${lockSvg}`;
       // art that fails to load falls back to the gold nameplate, so a fighter is never a blank card
       { const probe = new Image(); probe.onerror = () => card.classList.add('needs-plate'); probe.src = selectCardSrc(id); }
+      markOutfits(card, id);
       card.addEventListener('click', () => setBattleCharacter(id));
       // v1.07: hover or keyboard focus previews that fighter on the side being picked (that side only; the other side's
       // cursor and model stay put). It never changes a pick; click / Enter does.
