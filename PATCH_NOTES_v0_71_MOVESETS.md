@@ -1,4 +1,4 @@
-# Calamity War v1.58.2 — Mimicry, poison mist, Plot Armor, arms (Amber, Aaron)
+# Calamity War v1.58.3 — Mimicry, poison mist, Plot Armor, arms (Amber, Aaron)
 
 - **Mimicry:** `abilitiesOf()` + `doMimicry()` in sim.js. Any fighter's Kekku and specials (never supers or transformations): the last ability they used, else the next on their list. One use per copy. 311 abilities on 38 fighters tested.
 - **Toxic Mist:** poison on touch, 300 frames, about 2% of max HP a second (`db.poisonStr`); a new dose only when the last one is done. Fog puffs in fx.js (`mistPuffs`).
