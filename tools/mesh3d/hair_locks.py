@@ -4,6 +4,7 @@ removed, so at rest it looks exactly the same). The old strands, shared by many 
 import sys, re, numpy as np; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from glbedit import Ed
 from scipy.sparse import coo_matrix, diags; from scipy.sparse.csgraph import connected_components, dijkstra; from scipy.spatial import cKDTree
 who, src = sys.argv[1:3]; dst = sys.argv[3] if len(sys.argv) > 3 else src; e = Ed(src); cm = (e.pos('Head') - e.pos('LeftFoot')) @ e.up / 170; B = np.stack([e.rt, e.up, e.fwd]); O = e.pos('Head'); L = lambda p: (p - O) @ B.T / cm; W3 = lambda p: (p * cm) @ B + O; nm = lambda q: str(e.j['materials'][q['mat']].get('name') or ''); ex = lambda i: e.nodes[e.joints[i]].setdefault('extras', {}); ss = lambda t: (lambda x: x * x * (3 - 2 * x))(np.clip(t, 0, 1)); rng = np.random.default_rng(7)
+CALM = who in ('diastre', 'pierre')   # Amber: "a little glitchy": hair stays whole down to the jaw, locks swing less wide
 SEG = 5; OUT, INN = dict(shinichi=(15, 9), tenganisha=(14, 9), tengaF=(14, 9)).get(who, (0, 0)); GROUP = 26 if who == 'mammon' else 0
 hj = [i for i, k in enumerate(e.jn) if re.match(r'SM_Hair_', k)]; vol, head = e.k('CW_HairVolume'), e.k('Head'); first = {}
 for i in hj:
@@ -57,13 +58,13 @@ nl = len(cents); keepn = sorted(short); alll = cents + [lines[n] for n in keepn]
 def resample(c, k): d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; t = np.linspace(0, d[-1], k); return np.array([np.interp(t, d, c[:, i]) for i in range(3)]).T
 old = {n: (dict(ex(chain[n][0])), [dict(ex(i)) for i in chain[n]], [e.W[i].copy() for i in chain[n]]) for n in chain}; base = next(iter(old.values()))[0]; Rh = e.W[head][:3, :3]; Rh = Rh / np.linalg.norm(Rh, axis=0); C = L(e.W[vol][:3, 3]); joints = []; ptsl = []; total = nl + len(keepn); far = [n for n in chain if n not in short]
 for c in range(nl):
-    seg = 4 if who == 'mammon' else SEG; p = resample(cents[c], seg + 1); js = []; near = min(far, key=lambda n: np.linalg.norm(resample(lines[n], 5) - resample(p, 5), axis=1).sum()); xs = old[near][1]; amp, beat = (rng.uniform(.75, 1.32), rng.uniform(.82, 1.22)) if who != 'mammon' else (rng.uniform(.5, .82), rng.uniform(.78, 1.2))
+    seg = 4 if who == 'mammon' else SEG; p = resample(cents[c], seg + 1); js = []; near = min(far, key=lambda n: np.linalg.norm(resample(lines[n], 5) - resample(p, 5), axis=1).sum()); xs = old[near][1]; amp, beat = (rng.uniform(.75, 1.32), rng.uniform(.82, 1.22)) if who != 'mammon' else (rng.uniform(.5, .82), rng.uniform(.78, 1.2)); amp *= .68 if CALM else 1
     for s in range(seg):
         M = np.eye(4); M[:3, 3] = W3(p[s]); M[:3, :3] = Rh if who != 'mammon' else old[near][2][min(s, 3)][:3, :3]; js.append(e.addjoint(f'SM_Hair_TrueLoc_{c + 1:02d}_{s + 1:02d}' if who != 'mammon' else f'SM_Hair_R{c + 1}_{s + 1:02d}', M, js[-1] if js else head))
         if who == 'mammon': z = dict(xs[min(s, len(xs) - 1)]['cwWave']); z.update(gain=round(z['gain'] * amp, 4), speed=round(z['speed'] * beat, 3), side=round(float(np.clip(z['side'] + rng.uniform(-.5, .5), -1, 1)), 4), root=s == 0); ex(js[-1])['cwWave'] = z
     d = (p[:2].mean(0) - C) * [1, 0, 1]; a = rng.uniform(-.25, .25); d = np.array([d[0] * np.cos(a) - d[2] * np.sin(a), 0, d[0] * np.sin(a) + d[2] * np.cos(a)]); d /= max(np.linalg.norm(d), 1e-6); x = ex(js[0]); x['cwWholeHair'] = round(base['cwWholeHair'] * .38, 4); x['cwLock'] = [round(amp, 3), round(beat, 3), round(float(rng.uniform(-1, 1)), 3)]
     if who != 'mammon':
-        A = base.get('cwAir12', {}); pf = base.get('cwLocProfile', {}); x.update(cwLocRig='free_locs_v1', cwLocChains=total, cwGravityHang=True, cwLocBodyScale=base.get('cwLocBodyScale', 1.1), cwLocProfile=dict(gain=round(float(np.clip(pf.get('gain', 1) * rng.uniform(.88, 1.14), .9, 1.18)), 4), arc=pf.get('arc', .95)), cwAir12=dict(radial=(Rh.T @ (d @ B)).round(5).tolist(), angle=round(.27 * amp, 4), rate=round(.97 * beat, 4)))
+        A = base.get('cwAir12', {}); pf = base.get('cwLocProfile', {}); x.update(cwLocRig='free_locs_v1', cwLocChains=total, cwGravityHang=True, cwLocBodyScale=base.get('cwLocBodyScale', 1.1), cwLocProfile=dict(gain=round(float(np.clip(pf.get('gain', 1) * rng.uniform(.88, 1.14), .9, 1.18)), 4), arc=pf.get('arc', .95) * (.72 if CALM else 1)), cwAir12=dict(radial=(Rh.T @ (d @ B)).round(5).tolist(), angle=round(.27 * amp * (.5 if CALM else 1), 4), rate=round(.97 * beat, 4)))
         if 'cwBackRoom' in base: x['cwBackRoom'] = base['cwBackRoom']
         ex(js[-1])['cwLocTail'] = (np.linalg.inv(e.W[js[-1]]) @ np.r_[W3(p[-1]), 1])[:3].tolist()
     joints.append(js); ptsl.append(p)
@@ -99,7 +100,7 @@ for q in e.parts:
         for _ in range(4):   # no crumbs
             H = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], lab[np.r_[E[:, 1], E[:, 0]]])), (n, total)).toarray(); H[np.arange(n), lab] += .8; lab = np.where(hair, H.argmax(1), lab)
     # new weights: the hair's share goes to its own lock; near the skull neighbours still blend
-    N = A.copy(); N[:, hs] = 0; split = share > .55; soft = np.zeros((n, nj), np.float32)
+    N = A.copy(); N[:, hs] = 0; split = (share > .55) & ((P[:, 1] < -5) | (not CALM)); soft = np.zeros((n, nj), np.float32)
     for c in np.unique(lab[hair]): m = hair & (lab == c); soft[m] = weights(along(P[m], c)[0], c)
     G = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr()
     if not mine:   # part the layer: a triangle goes with one lock, its points are doubled where locks meet
@@ -129,7 +130,8 @@ for q in e.parts:
         E2 = graph(w2[q['T']], n2); G2 = coo_matrix((np.ones(len(E2) * 2), (np.r_[E2[:, 0], E2[:, 1]], np.r_[E2[:, 1], E2[:, 0]])), (n2, n2)).tocsr(); print('   ', nm(q), 'parted at', int(mixed.sum()), 'triangles into', len(np.unique(l2[h2])), 'locks')
         hair, soft, G, N, share, w, P, n = h2, soft2, G2, N[base_], share[base_], w2, P2, n2
     da = np.maximum(np.asarray(G.sum(1)).ravel(), 1); D = (diags(1 / da) @ G).astype(np.float32); hv = hair & (soft.sum(1) > 0)
-    for _ in range(7): Y = D @ soft; t = Y.sum(1); m = hv & (t > .3); soft[m] = .45 * soft[m] + .55 * Y[m] / t[m, None]
+    top = np.clip((P[:, 1] + 9) / 6, 0, 1) if CALM else np.zeros(n)
+    for it_ in range(34 if CALM else 7): Y = D @ soft; t = Y.sum(1); m = hv & (t > .3) & ((it_ < 7) | (top > 0)); soft[m] = .45 * soft[m] + .55 * Y[m] / t[m, None]
     N[hair] += soft[hair] / np.maximum(soft[hair].sum(1, keepdims=True), 1e-6) * share[hair, None]; put(q, w, N, hair); bank.append((P[hair], N[hair]))
 bp, bn = np.concatenate([b[0] for b in bank]), np.concatenate([b[1] for b in bank]); tree = cKDTree(bp)
 for q in e.parts:   # everything else that hung on the old strands (hidden layers, small bits)

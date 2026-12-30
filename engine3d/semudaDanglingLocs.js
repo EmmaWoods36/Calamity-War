@@ -94,7 +94,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
   for(const c of roots){c.off=null;if(c.n<5)continue;const f=c.arr.map(x=>at(x.b,p0)?p0.clone().sub(c0).dot(sum):null);if(f.includes(null))continue;at(c.arr[0].b,p0);at(c.arr[1].b,p1);
    c.off=[...f,f.at(-1)];c.unit=1/p0.distanceTo(p1);}                              // how far off the back each point of the strand lies in the model's own pose
   backL=sum.applyQuaternion(cQ.invert());});
- const chestP=v(),neckP=v();
+ const chestP=v(),neckP=v(),carry=v();
  const room=+tagged[0].bone.userData.cwBackRoom||0;   // metres more, for a broad back
  const wall=(c,i,P)=>{const deep=clamp((neckP.y+(room?.07:.01)*s-P.y)/(.06*s),0,1);if(!deep)return 0;return clamp(chestP.dot(backW)+c.off[i]*c.scale+room*s-P.dot(backW),0,.14*s)*deep;};
  const UP=new V(0,1,0),tilt=new Q(),part=new Q(),hp=v(),hq=v(),hd=v(),hd2=v();
@@ -150,6 +150,11 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  function step(dt,level){
   if(!Number.isFinite(dt)||dt<=0||level<=0){reset();return;}
   references();
+  // v1.59.5 (Claude, Amber: "a little glitchy"): a lunge can carry the head half a metre in one step. The hair goes along and keeps its swing; it used to start over from rest, a visible snap.
+  if(free&&ready&&dt<=.11){
+   carry.set(0,0,0);for(const c of roots)carry.add(delta.copy(c.x[0].ref).sub(c.x[0].pre));carry.multiplyScalar(1/roots.length);const far=carry.length();
+   if(far>.22*s&&far<2.6*s){carry.multiplyScalar(1-.10*s/far);for(const c of roots)for(const z of c.x){z.p.add(carry);z.old.add(carry);z.pre.add(carry);z.guide.add(carry);}}
+  }
   if(dt>.11||roots.some(c=>ready&&c.x[0].ref.distanceTo(c.x[0].pre)>.39*s))ready=false;
   if(!ready){
    for(const c of roots){

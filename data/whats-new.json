@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.59.5",
+   "date": "2026-12-30",
+   "new": [],
+   "better": [
+    "Pierre’s and Diastre’s long hair stays closer on jumps and still moves in separate locks."
+   ],
+   "fixed": [
+    "Some of Diastre’s spikes no longer split or break when he moves.",
+    "Hair keeps swinging through fast lunges and no longer snaps back into place.",
+    "You can no longer see through the sides of Diastre’s and Pierre’s heads."
+   ]
+  },
+  {
    "version": "v1.59.4",
    "date": "2026-12-30",
    "new": [],

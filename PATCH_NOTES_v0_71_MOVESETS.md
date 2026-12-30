@@ -1,3 +1,9 @@
+# Calamity War v1.59.5 — Diastre's and Pierre's hair (Amber)
+
+- **Lunges:** the strands travel with a head that moves far in one step (`semudaDanglingLocs.js`, `hairBounce.js`, tagged models only) and keep their swing.
+- **Heads:** `head_core.py` closes both heads behind the temples; `hair_locks.py` keeps the hair whole down to the jaw on these two.
+- **Diastre:** `whole_spikes.py` and `diastre_knot.py`, spikes in one piece and the knot on his back gone.
+
 # Calamity War v1.59.4 — hair in separate locks (Amber)
 
 - **Hair:** `hair_locks.py` gives every lock its own strand and parts the shell between them; `hairBounce.js` fans each lock out on its own beat, with far less stretch. Semuda and suit Diastre are untouched.

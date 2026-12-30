@@ -31,6 +31,7 @@ export function wholeHair(base, joints, head, THREE, H) {
       restore(); base.step(dt, K);
       if (!(dt > 0 && dt <= .11 && K > 0)) { clear(); return; }
       head.updateWorldMatrix(true, true); p.setFromMatrixPosition(head.matrixWorld);
+      const far = ready ? p.distanceTo(last) : 0; if (far > .22 * s && far < 2.6 * s) last.copy(p).addScaledVector(speed, -dt);   // v1.59.5 a lunge: go along with it, keep swinging
       if (!ready || p.distanceTo(last) > .6 * s) { clear(); last.copy(p); speed.set(0, 0, 0); ready = true; return; }
       was.copy(speed); speed.lerp(a.copy(p).sub(last).multiplyScalar(1 / dt), 1 - Math.exp(-dt * 38)); last.copy(p);
       a.copy(was).sub(speed); a.x *= .55; a.z *= .55;   // the head's change of speed, felt the other way round by the hair (sideways the strands already swing)
