@@ -9,6 +9,16 @@
  ],
  "releases": [
   {
+   "version": "v1.59.2",
+   "date": "2026-12-29",
+   "new": [],
+   "better": [
+    "Shinichi has a smooth neck and a clean collar.",
+    "Mammon opens his whole mouth when he attacks."
+   ],
+   "fixed": []
+  },
+  {
    "version": "v1.59.1",
    "date": "2026-12-29",
    "new": [

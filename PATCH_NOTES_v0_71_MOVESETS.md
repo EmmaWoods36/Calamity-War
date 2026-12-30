@@ -1,3 +1,8 @@
+# Calamity War v1.59.2 — Shinichi's neck, Mammon's roar (Amber, Aaron)
+
+- **Shinichi:** `clean_neck.py` replaces five torn neck pieces with one, adds a collar rim and a lapel edge. Face, hair and tie unchanged.
+- **Mammon:** `mouth_out.py` moves only the mouth's own points; his jaw opens wider (`GAIN_BY`).
+
 # Calamity War v1.59.1 — Diastre's suit face, eyes shut on hits (Amber, Aaron)
 
 - **Diastre (suit):** `suit_face.py` adds shape keys and eyelids to the face he already has; the resting face is unchanged.

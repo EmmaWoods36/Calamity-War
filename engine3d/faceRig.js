@@ -31,7 +31,7 @@ const ALIASES = {
 };
 const CAP = { blink: 1, jaw: .7, smile: .8, angry: .85, pain: .8, surprise: .75 };
 // v1.59 the drawn anger and smiles were there but so faint that nobody saw them: how far each one goes past the shape in the file
-const GAIN = { smile: 1.6, angry: 2.4 }, GAIN_BY = { malachai: { smile: 1.35 }, raijin: { smile: 1.35 }, miwa: { smile: 1.35 }, awar_aries: { smile: 2.6 }, nico: { smile: 1.35 }, diastre: { angry: 1.8 }, goro: { angry: 1.8 } };
+const GAIN = { smile: 1.6, angry: 2.4 }, GAIN_BY = { malachai: { smile: 1.35 }, raijin: { smile: 1.35 }, miwa: { smile: 1.35 }, awar_aries: { smile: 2.6 }, nico: { smile: 1.35 }, diastre: { angry: 1.8 }, goro: { angry: 1.8 }, mammon: { jaw: 2.2 } };
 // a smirk: the smile on one side of the mouth only (1 = his left), done once per face
 const SMIRK = { awar_aries: 1 };
 function smirk(slots, side) {
