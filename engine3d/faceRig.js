@@ -64,11 +64,20 @@ export function stackFace(root) {
   for (const o of sheets) { if (o.isSkinnedMesh) o.boundingSphere = f.boundingSphere; o.geometry.boundingSphere = f.geometry.boundingSphere; }
 }
 
+// Hit: both eyes shut. Faces with one simple pair of lids only brought them three quarters of the way down, so a sliver of eye showed.
+// How much blink is missing at full pain (0 for faces that have a squeezed eye of their own).
+function shutBy(slots) {
+  const lids = [...new Set(slots.map(s => s.mesh))].filter(m => m.material && m.material.name === 'CW_Face'); if (lids.length !== 1) return 0;
+  const m = lids[0], a = slots.find(s => s.mesh === m && s.expr === 'blink'), b = slots.find(s => s.mesh === m && s.expr === 'pain'); if (!a || !b) return 0;
+  const A = m.geometry.morphAttributes.position[a.index].array, B = m.geometry.morphAttributes.position[b.index].array; let ab = 0, aa = 0; for (let i = 0; i < A.length; i++) { ab += A[i] * B[i]; aa += A[i] * A[i]; }
+  return aa > 1e-9 ? Math.max(0, 1 / CAP.pain - ab / aa) : 0;
+}
+
 export class FaceRig {
   constructor(root, id) {
     this.slots = faceTargets(root); this.gain = Object.assign({}, GAIN, GAIN_BY[id]); if (SMIRK[id]) smirk(this.slots, SMIRK[id]);
     this.active = this.slots.length > 0;
-    stackFace(root);
+    stackFace(root); this.shut = shutBy(this.slots);
     this.has = new Set(this.slots.map(s => s.expr));
     this.w = { blink: 0, jaw: 0, smile: 0, angry: 0, pain: 0, surprise: 0 };
     this.blinkT = 2 + Math.random() * 2; this.blinkK = 0; this.t = 0;
@@ -93,7 +102,7 @@ export class FaceRig {
       const target = Math.min(CAP[k], want[k]), rate = k === 'blink' ? 30 : k === 'pain' && target > this.w[k] ? 22 : 9;   // a hit shows at once
       this.w[k] += (target - this.w[k]) * Math.min(1, dt * rate);
     }
-    for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = this.w[s.expr] * (this.gain[s.expr] || 1);
+    for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = this.w[s.expr] * (this.gain[s.expr] || 1) + (s.expr === 'blink' && this.shut ? Math.max(0, Math.min(1 - this.w.blink, this.w.pain * this.shut)) : 0);
   }
   reset() { for (const k in this.w) this.w[k] = 0; for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = 0; }
   report() { return { active: this.active, expressions: [...this.has], targets: this.slots.length }; }

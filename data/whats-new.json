@@ -9,6 +9,20 @@
  ],
  "releases": [
   {
+   "version": "v1.59.1",
+   "date": "2026-12-29",
+   "new": [
+    "Diastre's suit look has expressions: he blinks, grits his teeth when he is hit and grins when he wins."
+   ],
+   "better": [
+    "Everyone shuts their eyes all the way when they take a hit."
+   ],
+   "fixed": [
+    "Mammon's mouth opens at his lips, not through his mustache.",
+    "The white line under Shinichi's chin and most of the scraps on Baburu's Sports jersey are gone."
+   ]
+  },
+  {
    "version": "v1.59.0",
    "date": "2026-12-29",
    "new": [

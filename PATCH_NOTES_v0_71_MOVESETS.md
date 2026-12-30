@@ -1,3 +1,9 @@
+# Calamity War v1.59.1 — Diastre's suit face, eyes shut on hits (Amber, Aaron)
+
+- **Diastre (suit):** `suit_face.py` adds shape keys and eyelids to the face he already has; the resting face is unchanged.
+- **Hits:** `shutBy()` in faceRig.js closes simple lids the rest of the way at full pain.
+- **Mammon:** mouth line moved to his lips (`add_keys.py`), `mouth_out.py`. **Shinichi, Sports Baburu:** `neck_scraps.py`.
+
 # Calamity War v1.59.0 — faces that show it, Sports Baburu (Amber, Aaron)
 
 - **Expressions:** `GAIN` in faceRig.js turns up the anger and smiles already in the models; `SMIRK` for Awar. Face sheets keep their drawing order (`stackFace`).
