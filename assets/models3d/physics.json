@@ -532,6 +532,10 @@
     "chest": 0.235,
     "neck": 0.1,
     "spine": 0.19
+   },
+   "wave": {
+    "spread": 0.16, "lift": 0.1,
+    "idle": 0.045
    }
   },
   "dante_aries": {
@@ -750,7 +754,11 @@
     "cloth": "skirt: SM_Cloth_Skirt<1-8>_01..02 around the waist (front opening: no front panel)",
     "accessories": "none"
    },
-   "reviewClothFollow": false
+   "reviewClothFollow": false,
+   "bounce": {
+    "max": 0.0245,
+    "gain": 1.05
+   }
   },
   "machai": {
    "sex": "m",
@@ -811,7 +819,11 @@
     "inertia": 0.14,
     "maxAngle": 3.2
    },
-   "reviewClothFollow": true
+   "reviewClothFollow": true,
+   "bounce": {
+    "max": 0.0252,
+    "gain": 1.05
+   }
   },
   "raijin": {
    "sex": "m",
@@ -868,7 +880,11 @@
     "inertia": 0.11,
     "maxAngle": 2.7
    },
-   "reviewClothFollow": true
+   "reviewClothFollow": true,
+   "bounce": {
+    "max": 0.0222,
+    "gain": 0.95
+   }
   },
   "semuda": {
    "sex": "f",

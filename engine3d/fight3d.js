@@ -2259,8 +2259,9 @@ function startTfScene(e) {
   const c = ctx; if (!c || c.net || !e.id || c.cfg.tfAnim === false) return false;
   const f = c.sim.f(e.s), st = f.tfNext || {}, vis = st.visual || {};
   const seen = (c.tfSeen = c.tfSeen || {}), full = !seen[e.id]; seen[e.id] = true;
-  const bd = boardFor(e.id, !full); if (!bd) return false; const T = bd.T;   // v1.44 (Amber: a whole sequence) the first time in a match; a short one after that
-  c.tfScene = { bd, st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
+  const bd = boardFor(e.id, !full); if (!bd) return false; const T = bd.T, home = c.tfScene ? c.tfScene.home : c.camPos.clone();   // where the fight camera was: it goes back there, so nobody changes sides
+     // v1.44 (Amber: a whole sequence) the first time in a match; a short one after that
+  c.tfScene = { bd, home, st: TF_STYLE[e.id] || {}, base: c.models[e.s][c.sim.sides[e.s].active], s: e.s, id: e.id, t: 0, T, burst: T.stir + T.build, end: T.stir + T.build + T.reveal, fired: false, roared: false, next: 0, beat: 0, state: T.stir ? 'tf_stir' : 'tf_build',
     eyes: (TF_STYLE[e.id] || {}).noEyes ? null : vis.eyes || null, aura: vis.aura || e.color || f.aura, dark: /OVERFLOW|DARK|BLACK/i.test((e.label || '') + (st.label || '')) || !!vis.vapor };
   if (c.tfc) c.tfc.end(); c.tfc = new TfCine(c, c.tfScene);
   c.camShot = { type: 'tfScene', side: e.s, t: 0, dur: 99 }; c.root.classList.add('cw3d-tfon');
@@ -2393,7 +2394,7 @@ function updateTfScene(dt) {
     }
   }
   if (q.t >= q.end) {   // done: the fight carries on from the frame it stopped on
-    tfUntint(q.base); c.tfScene = null; if (c.tfc) { c.tfc.end(); c.tfc = null; } c.root.classList.remove('cw3d-tfon'); c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
+    tfUntint(q.base); c.tfScene = null; if (q.home) c.camPos.copy(q.home); if (c.tfc) { c.tfc.end(); c.tfc = null; } c.root.classList.remove('cw3d-tfon'); c.hud.speed.classList.remove('on'); if (c.tfEyeFx) c.tfEyeFx.forEach(sp => sp.visible = false);
 
     c.camShot = { type: 'breakLand', t: 0, dur: .8 };
   }

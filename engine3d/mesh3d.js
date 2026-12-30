@@ -333,6 +333,13 @@ const HUE_GLSL = `vec3 cwShift(vec3 lin) {
 export const GLB_HUES = [0, .5, .17, .7];   // Canon, then three alternate colours
 export const GLB_HUE_NAMES = ['Canon', 'Alt 1', 'Alt 2', 'Alt 3'];
 export function setGLBHue(model, idx) { const h = GLB_HUES[(idx || 0) % GLB_HUES.length]; model.traverse(o => { if (o.isMesh && o.material && o.material.userData && o.material.userData.cwHue) o.material.userData.cwHue.value = h; }); }
+// v1.58 how much of each point is hair (its share of the hair joints): the edge light drew a pale outline round every curl and spike
+function markHair(o) {
+  const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight; if (!o.isSkinnedMesh || !si || !sw || g.attributes._cwhair) return;
+  const hair = o.skeleton.bones.map(b => /hair|ponytail|braid|loc_/i.test(b.name)), all = /hair|locks|braids|ponytail/i.test((o.material && o.material.name) || ''), a = new Float32Array(si.count); let any = all;
+  for (let i = 0; i < si.count; i++) { let w = 0; if (all) w = 1; else for (let k = 0; k < 4; k++) if (hair[si.getComponent(i, k)]) w += sw.getComponent(i, k); if (w > 0) any = true; a[i] = Math.min(1, w * 1.6); }
+  if (any) g.setAttribute('_cwhair', new THREE.BufferAttribute(a, 1));
+}
 function fighterMaterial(src) {
   const m = src.clone();
   if (m.isMeshStandardMaterial) {
@@ -364,9 +371,9 @@ function fighterMaterial(src) {
   { vec4 cwNear = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + ${pull.toFixed(2)} * _cwpull * smoothstep(.1, .5, normalize(transformedNormal).z), mvPosition.w); gl_Position.z = cwNear.z / cwNear.w * gl_Position.w; }`);
       sh.uniforms.cwRim = _rimU; sh.uniforms.cwRimK = FIGHTER_LOOK.rimK; sh.uniforms.cwFillK = FIGHTER_LOOK.fillK; sh.uniforms.cwFormK = FIGHTER_LOOK.formK; sh.uniforms.cwHue = hueU; sh.uniforms.cwLift = FIGHTER_LOOK.lift;
       sh.uniforms.cwDk = dk.a; sh.uniforms.cwDkH = dk.h; sh.uniforms.cwDkC = dk.c; sh.uniforms.cwDkO = dk.o; sh.uniforms.cwDkS = dk.s; sh.uniforms.cwDkZ = dk.z;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 cwP; varying vec3 cwQ;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  cwP = position; cwQ = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float _cwhair; varying float cwHr; varying vec3 cwP; varying vec3 cwQ;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  cwHr = _cwhair; cwP = position; cwQ = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 cwRim; uniform vec2 cwLift; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL + DARK_GLSL)
+        .replace('#include <common>', '#include <common>\nvarying float cwHr; uniform vec3 cwRim; uniform vec2 cwLift; uniform float cwRimK, cwFillK, cwFormK, cwHue;\n' + HUE_GLSL + DARK_GLSL)
         .replace('#include <map_fragment>', '#include <map_fragment>\n  if (cwHue > .001) diffuseColor.rgb = cwShift(diffuseColor.rgb);')
         .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
   metalnessFactor = smoothstep(.42, .75, metalnessFactor) * .8;
@@ -381,12 +388,12 @@ function fighterMaterial(src) {
   { vec3 cwUp = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz * .85 + vec3(-.35, 0., .45)); float cwForm = dot(normal, cwUp) * .5 + .5;
     totalEmissiveRadiance *= cwFillK * mix(1., .4 + 2.6 * cwForm * cwForm * cwForm, cwFormK); }
   { float fd = dot(normalize(vViewPosition), normal), fr = pow(1. - clamp(fd, 0., 1.), 4.) * smoothstep(-.3, .02, fd);   // v1.30.4 a surface whose shading points away from us is not an edge: it used to glow flat and pale (Pierre's back)
-    totalEmissiveRadiance += cwRim * fr * cwRimK${soft ? ' * ' + soft[1].toFixed(2) : ''}; }`)
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>' + (soft ? `\n  { float cwM = mix(${soft[0].toFixed(2)}, 1., step(.3, metalnessFactor)); reflectedLight.directSpecular *= cwM; reflectedLight.indirectSpecular *= cwM; }` : ''))
+    totalEmissiveRadiance += cwRim * fr * (1. - .82 * cwHr) * cwRimK${soft ? ' * ' + soft[1].toFixed(2) : ''}; }`)
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  { float cwHm = 1. - .5 * cwHr; reflectedLight.directSpecular *= cwHm; reflectedLight.indirectSpecular *= cwHm; }' + (soft ? `\n  { float cwM = mix(${soft[0].toFixed(2)}, 1., step(.3, metalnessFactor)); reflectedLight.directSpecular *= cwM; reflectedLight.indirectSpecular *= cwM; }` : ''))
         .replace('#include <opaque_fragment>', '  outgoingLight = outgoingLight * cwLift.x + cwLift.y * (.25 + .75 * clamp(dot(normal, normalize(vec3(-.35, .8, .5))), 0., 1.)) * mix(cwRim, vec3(1.), .6);\n  outgoingLight *= mix(1., .3, cwK);\n#include <opaque_fragment>');
     };
     // The hair shader reads _cwpull. Never reuse a body program compiled without it.
-    m.customProgramCacheKey = () => pull ? 'cwFighter6:hairOverWings:' + pull : soft ? 'cwFighter6:soft' + soft[0] : 'cwFighter6';
+    m.customProgramCacheKey = () => pull ? 'cwFighter7:hairOverWings:' + pull : soft ? 'cwFighter7:soft' + soft[0] : 'cwFighter7';
     m.needsUpdate = true;
   }
   return m;
@@ -400,7 +407,7 @@ export function attachGLB(model, gltf, entry = {}, H = 1.7, opts = {}) {
   const srcBones = {}; gltf.scene.traverse(o => { if (o.isBone) srcBones[o.name] = o; });
   const map = new Map(); g.traverse(o => { if (o.isBone) map.set(o.name, o); });
   g.traverse(o => { if (o.isSkinnedMesh) { const sk = o.skeleton; o.bind(new THREE.Skeleton(sk.bones.map(b => map.get(b.name) || b), sk.boneInverses), o.bindMatrix); o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
-  g.traverse(o => { if (o.isMesh && o.material) o.material = fighterMaterial(o.material); });
+  g.traverse(o => { if (o.isMesh && o.material) { markHair(o); o.material = fighterMaterial(o.material); } });
   g.traverse(o => { if (o.isMesh && o.material && o.material.name === 'CW_Face') { o.material.depthWrite = true; o.renderOrder = 1; o.castShadow = false; } });   // v1.46 painted faces: soft edges, still solid to everything behind them
   // fit: canon height, feet on the floor, facing +z
   const holder = new THREE.Group(); holder.name = 'glbHolder';

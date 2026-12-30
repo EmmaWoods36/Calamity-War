@@ -30,7 +30,7 @@ const KANI = [
   { id: 'baku', title: 'Bakuhatsu', how: 'A blast from your fingertips. Fire two from a distance.', keys: plus('special'), pad: 'B', touch: 'KANI', at: ['.k-l'], move: ['bakuhatsu'], times: 2, ki: 60 },
   { id: 'rising', title: 'Rising Bakuhatsu', how: 'Throws them into the air. Great when somebody jumps at you.', keys: plus('down', 'special'), pad: 'Down + B', touch: 'STICK down + KANI', at: ['.cw-stick', '.k-l'], move: ['risingBakuhatsu'], times: 1, ki: 60 },
   { id: 'aware', title: 'Hyper Awareness', how: 'Read their next attack and answer it. Here it comes: guard, then add the technique.', keys: plus('guard', 'special'), pad: 'LB + B', touch: 'GUARD + KANI', at: ['.k-space', '.k-l'], move: ['hyperAwareness'], times: 1, ki: 60, enemy: 'fight' },
-  { id: 'mimic', title: 'Mimicry', how: 'Your Kekku. Copy one of their techniques, then do it again to use it.', keys: plus('toward', 'special'), pad: 'Toward + B', touch: 'STICK toward + KANI', at: ['.cw-stick', '.k-l'], move: ['mimicry', 'mimicCopy'], times: 2, both: true, ki: 80 },
+  { id: 'mimic', title: 'Mimicry', how: 'Your Kekku. Copy the last ability they used, then do it again to use it.', keys: plus('toward', 'special'), pad: 'Toward + B', touch: 'STICK toward + KANI', at: ['.cw-stick', '.k-l'], move: ['mimicry', 'mimicCopy'], times: 2, both: true, ki: 80 },
   { id: 'conc', title: 'Bakuhatsu: Concentrate', how: 'All of it in one fingertip. Slow to start, huge when it lands. Hold charge, then kick.', keys: plus('charge', 'heavy'), pad: 'LT + Y', touch: 'CHARGE + KICK', at: ['.k-o', '.k-k'], move: ['bakuhatsuConcentrate'], times: 1, ki: 100 },
   { id: 'fight', title: 'Now for real', how: 'Lessons done. Use what you learned.', final: true, enemy: 'fight' }
 ];

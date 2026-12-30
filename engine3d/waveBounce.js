@@ -20,10 +20,13 @@ export function advanceWave(a,m,d,air,vy,turn,rush,K){
  for(let i=0;i<3;i++)a[i]=pitch*b[i]+yaw*b[3+i]+roll*b[6+i];
  return a;
 }
-export function makeWaveBounce(joints,THREE){
+// opts (physics.json characters.<id>.wave, v1.58): spread = each lock hangs at its own angle, lift = how far the locks rest off the back, idle = a slow sway of its own (radians). For hair that read as one sheet at rest (Mammon).
+export function makeWaveBounce(joints,THREE,opts={}){
+ const spread=opts.spread||0, rest=opts.lift||0, idle=opts.idle||0; let clock=0;
  const hair=joints.filter(j=>j.kind==='hair');
  if(!hair.length || hair.some(j=>!j.bone.userData?.cwWave))return null;
- const list=hair.map(j=>({j,m:j.bone.userData.cwWave,a:waveState()}));
+ const list=hair.map(j=>({j,m:j.bone.userData.cwWave,a:waveState(),n:0}));
+ let lock=-1; for(const e of hair.length&&(spread||idle)?[...list].sort((p,q)=>p.j.bone.name<q.j.bone.name?-1:1):[]){ if(e.m.root)lock++; e.n=lock; }
  const rot=new THREE.Quaternion(),axis=new THREE.Vector3();
  const head=list.find(e=>e.m.root)?.j.bone.parent;
  const q=new THREE.Quaternion(),old=new THREE.Quaternion();
@@ -56,9 +59,12 @@ export function makeWaveBounce(joints,THREE){
     }
     old.copy(q);sampled=true;
    }
-   for(const {j,m,a} of list){
+   clock+=dt;
+   for(const {j,m,a,n} of list){
     advanceWave(a,m,Math.min(.05,dt),air,vy,swivel,forward,K);
-    axis.set(a[0],a[1],a[2]);const r=axis.length();
+    axis.set(a[0],a[1],a[2]);
+    if(spread||idle){ const h=Math.sin((n+1)*12.9898)*43758.5453, u=h-Math.floor(h), b=m.axes, roll=(m.root?1:.35)*spread*(u-.5)*1.1+idle*K*.6*Math.sin(clock*1.1+u*6.28), pitch=(m.root?1:-.4)*spread*(.5+.5*(n%2?1:-1)*(.4+.6*u))*.8+idle*K*Math.sin(clock*1.45+u*9)+(m.root?rest:-rest*.3);
+     for(let i=0;i<3;i++)axis.setComponent(i,axis.getComponent(i)+pitch*b[i]+roll*b[6+i]); }const r=axis.length();
     j.bone.quaternion.copy(j.restQ);
     if(r>1e-7)j.bone.quaternion.multiply(rot.setFromAxisAngle(axis.multiplyScalar(1/r),r));
    }

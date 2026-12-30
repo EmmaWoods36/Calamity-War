@@ -13,6 +13,7 @@
 //
 // Chest-bone space: +x forward, +y up, z across the body (measured on Michelle, Miwa and Rai).
 import * as THREE from 'three';
+import { guardArms, GUARDED } from '../armGuard.js';
 
 const RULES = {
   michelle: { '*': { radius: .045, margin: .012, maxAng: 1.0 } },
@@ -230,7 +231,10 @@ function clearCombatArms(B, fit) {
   return moved;
 }
 
-export function applyClearance(model, id, clip) {
+export function applyClearance(model, id, clip) {   // v1.58 the women in armGuard.js get its measured pass last (Semuda keeps her fight fit under it)
+  const a = GUARDED.has(id) && !ARM_FITS[id] ? false : clearance(model, id, clip); return guardArms(model, id) || a;
+}
+function clearance(model, id, clip) {
   const R = enabled && ruleFor(id, clip); if (!R) return false;
   const B = model.userData.glb && model.userData.glb.B; if (!B || !B.chest) return false;
   const G = model.userData.glb;   // one torso map per body (a transformation's model gets its own)

@@ -9,6 +9,27 @@
  ],
  "releases": [
   {
+   "version": "v1.58.0",
+   "date": "2026-12-29",
+   "new": [
+    "Rai's Mimicry can copy any fighter's regular abilities. He takes the last one they used; copy again for the next one on their list.",
+    "Michelle's Toxic Mist is a real green cloud. Touch it and you are poisoned for 5 seconds.",
+    "When Rai's Plot Armor kicks in, his health, KANI and Kekku are fully restored."
+   ],
+   "better": [
+    "Arms stay outside the body on Semuda, Baburu, Esther and Mahje.",
+    "Clothing and body movement matches across Semuda, Baburu, Esther and Mahje, in fights and in Sports.",
+    "Mammon's hair hangs in separate locks over his fur collar.",
+    "Hair no longer has bright outlines up close."
+   ],
+   "fixed": [
+    "Story: the boys' 105 days of training are in Kempt, not Hathor.",
+    "The holes in Semuda's sleeves are closed.",
+    "Fighters no longer swap sides after some transformations.",
+    "Plot Armor plays its transformation in the right order."
+   ]
+  },
+  {
    "version": "v1.57.0",
    "date": "2026-12-29",
    "new": [

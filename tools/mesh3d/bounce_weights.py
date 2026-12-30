@@ -15,6 +15,7 @@ def run(path, R=1., src=None, lift=0.):
             num += (q['P'] * w[:, None]).sum(0); den += w.sum()
         cent[s] = B @ (num / den - H) / h
     m = np.array([(abs(cent['L'][0]) + abs(cent['R'][0])) / 2, (cent['L'][1] + cent['R'][1]) / 2 + lift, (cent['L'][2] + cent['R'][2]) / 2]); print(path, 'center', m.round(3)); bad = [i for i, n in enumerate(e.jn) if any(x in n for x in ('Arm', 'Hand', 'Hair', 'Head', 'Leg', 'Foot', 'Neck'))]
+    if src and src != path: t = Ed(path); H = t.pos('Head'); B = np.stack([t.rt, t.up, t.fwd]); h = (H - t.pos('LeftFoot')) @ t.up
     raw = bytearray(open(path, 'rb').read()); n0 = struct.unpack('<I', raw[12:16])[0]; j = json.loads(raw[20:20 + n0]); BIN = bytearray(raw[28 + n0:]); sk = j['skins'][0]['joints']; names = [j['nodes'][x].get('name', '') for x in sk]; tot = {'L': 0, 'R': 0}; done = set()
     def arr(i): a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; dt = np.dtype(DT[a['componentType']]); c = NC[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); st = v.get('byteStride', 0) or c * dt.itemsize; return np.ndarray((a['count'], c), dt, BIN, o, (st, dt.itemsize)), a
     for mi, me in enumerate(j['meshes']):

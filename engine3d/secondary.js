@@ -152,7 +152,7 @@ export class SecondaryRig {
     // v1.28.26 the free-loc solver (Semuda's) now switches on for ANY fighter whose model carries tagged full-length loc chains
     // (docs/LOC_SPEC.md). A model that has such joints but breaks the contract is reported, instead of standing stiff in silence.
     if (!OLD_LOCS && FREE_LOC_IDS.has(String(id).split(':')[0])) tagFullLengthLocs(this.joints);
-    this.waveBounce = makeWaveBounce(this.joints, THREE); this.locMotion = this.waveBounce || createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion && !this.waveBounce; this.locReject = this.locMotion ? null : lastLocReject();
+    this.waveBounce = makeWaveBounce(this.joints, THREE, C.wave); this.locMotion = this.waveBounce || createSemudaDanglingLocs(id,B,this.joints,H,root); this.freeLocs = !!this.locMotion && !this.waveBounce; this.locReject = this.locMotion ? null : lastLocReject();
     this.locMotion = this.locMotion || createMichelleLocInertia(id,B,this.joints,H); this.fullReviewedLocs = false;
     if (!this.locMotion && REVIEWED_LOC_IDS.has(id)) { this.locMotion = createFullLocMotion(id,B,this.joints,H,root); this.fullReviewedLocs = !!this.locMotion; }
     if (this.locReject && !this.locMotion) console.warn('[CW3D] free locs are OFF for ' + id + ': ' + this.locReject.why + ' (see docs/LOC_SPEC.md)');

@@ -1409,7 +1409,7 @@
     { id: 'hallCollapse', name: 'Fortress Hall Collapse', tag: 'Dammo’s Fortress', desc: 'Purple Torch Hall breaking apart around the transformed Dammo.' },
     { id: 'fortressRoof', name: 'Fortress Roof', tag: 'Dammo’s Fortress', desc: 'Rain, purple torches and lightning on top of Dammo’s fortress, where Rai fights him.' },
     { id: 'ariesCity', name: 'Aries City Aftermath', tag: 'Aries Kingdom', desc: 'A night street in the Aries Kingdom, still smoking from the collapse.' },
-    { id: 'hathorGrounds', name: 'Hathor Training Grounds', tag: '105 Days', desc: 'The mountain training yard where Raijin, Mahje and Shanti push the boys.' }
+    { id: 'hathorGrounds', name: 'Kempt Training Grounds', tag: '105 Days', desc: 'The mountain training yard where Raijin, Mahje and Shanti push the boys.' }
   ];
   function randomChoice(list) {
     return list[Math.floor(Math.random() * list.length)];
@@ -1542,7 +1542,7 @@
     { type: 'scene', bg: 'forest', arc: 'Prologue', chapter: 'MISSION 00', title: 'Adrian', mood: 'smooth', draft: true, text: 'Adrian talks with Rai about what just happened, and about what comes next.' },
   ];
   // v1.28.3 STORY REBUILD (Aaron's manga, read page by page from his Drive, 2026-12-13): 22 missions in manga order.
-  // Arc 1 = Ch.1-21 (recommendation mission, Dammo's fortress), Arc 1.5 = Ch.22-31 (105 days of training in Hathor),
+  // Arc 1 = Ch.1-21 (recommendation mission, Dammo's fortress), Arc 1.5 = Ch.22-31 (105 days of training in Kempt),
   // Arc 2 = Ch.31-44 (Badge Trials up to Phase 2). Scene text paraphrases the manga panels; quoted lines are Aaron's own.
   // Aaron is still writing the Badge Trials: Mission 22 (Phase 2 soccer) is the current end and more missions will follow.
   const story = [
@@ -1588,7 +1588,7 @@
     { type: 'fight', stage: 'ariesCity', arc: 'Arc 1', player: 'awar_aries', enemy: 'mammon', title: 'The Difference in Power', chapter: 'MISSION 11', intro: 'Mammon says he will show Awar the difference between their power. Prove him wrong.' },
     { type: 'scene', bg: 'throneRoom', arc: 'Arc 1', chapter: 'MISSION 11', title: 'The Son of Malachai', mood: 'evil', text: 'Before the Warlord’s throne, Dammo delivers six new vessels. Mammon reports that a child disarmed Dammo and took his own transformed attack without a scratch. Awar, his followers and the son of Malachai are to be executed on sight.', line: 'Dante: “We won’t hunt Malachai’s son just yet. I’m certain that I’ll run into him myself soon enough.”' },
     { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1', chapter: 'ARC 1 CLEAR', title: 'Two Days Later', mood: 'touching', text: 'Rai wakes up two days later in Adrian’s hovercraft. Nico is still there; Rai’s mother treated his injuries. Everyone argues over whether it was a tower, a fortress or a castle, and Adrian punches Rai for saying he’s out of shape.', line: 'Rai: “Wait!!! Where are we even going?”  Adrian: “We’re going to Kemt.”' },
-    // ------------------------------------------------------------ ARC 1.5: 105 DAYS IN HATHOR
+    // ------------------------------------------------------------ ARC 1.5: 105 DAYS IN KEMPT (Amber, Dec 29: the four months of training are in Kempt, not Hathor; ids keep their old name)
     { type: 'scene', bg: 'hovercraftCabin', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Going to See Gramps', mood: 'smooth', text: 'Badge or arrest: Nico can train for one on Adrian’s recommendation or be arrested for travelling without one. They will train under the man who trained Malachai and Adrian, with Mahje and Machai, for the next few months.', line: 'Rai: “We’re going to see Gramps?”  Adrian: “It’s going to be a long few months, boys. Tomorrow the real training begins.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Morning Chase', mood: 'smooth', text: 'Granny Esther serves breakfast, but they have to catch her first. They chase her for two hours. Every morning they fail, Raijin makes them drink his punishment juice, then fifty minutes of pushups, ten minutes per pushup.', line: 'Esther: “Catch me if you can.”  Nico: “Is your entire family insane?!”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 12', title: 'Training with Raijin', mood: 'cool', text: 'Master Raijin starts with a game of tag. It sounds childish until neither boy can get near the old man.', line: 'Raijin: “100,000 Macs to whomever can tag me. 100,000 each if you both can.”' },
@@ -1599,7 +1599,7 @@
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'mahje', trainer: { hp: 1.7, dmg: 1.25 }, lessons: 'kani', title: 'Training with Mahje', chapter: 'MISSION 13', intro: 'Say it again. Mahje’s barriers, and her temper, against both boys.' },
     // v1.33.4 (Aaron: "They should fight Machai and Adrian in the training arc too. That canonically happened")
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Machai', mood: 'cool', v: 24, text: 'Machai takes his turn with the boys on the training grounds.' },
-    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Hathor has taught you so far.' },
+    { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'machai', v: 24, trainer: { hp: 1.3, dmg: 1 }, title: 'Training with Machai', chapter: 'MISSION 13', intro: 'Rai and Nico against Machai. Show him what Kempt has taught you so far.' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 13', title: 'Training with Adrian', mood: 'inspirational', v: 24, text: 'Adrian steps in to see how far the boys have come.' },
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'adrian', v: 24, trainer: { hp: 1.3, dmg: 1 }, lessons: 'power', title: 'Training with Adrian', chapter: 'MISSION 13', intro: 'Rai and Nico against Adrian, the man who brought them here.' },
     // v1.46 (Amber: "Rai and Nico should have to fight each of their trainers and it should be difficult even on easy"): trainer = see TRAINER in start3DFight
@@ -1607,7 +1607,7 @@
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'Day 20', mood: 'touching', text: 'Shanti tutors them in place of school and catches Nico writing song lyrics instead of notes. On day 20 they catch Granny in under five minutes, and breakfast finally beats the punishment juice.', line: 'Rai: “We’re gonna get those badges, get stronger than the 13 Shujaa, find your sister, and eradicate the Kekkushin.”' },
     { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'MISSION 14', title: 'The Final Test', mood: 'cool', text: 'After 105 days, Shanti steps toward the boys herself.', line: 'Shanti: “Let’s go Rai, show me what you’ve got.”' },
     { type: 'fight', stage: 'hathorGrounds', arc: 'Arc 1.5', player: 'rai', team1: ['rai', 'nico'], enemy: 'shanti', trainer: { hp: 1.55, dmg: 1.15 }, title: 'The Final Test', chapter: 'MISSION 14', intro: 'Show Shanti what 105 days of training made. Her letter of recommendation is on the line.' },
-    { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Hathor’s territory. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
+    { type: 'scene', bg: 'hathorGrounds', arc: 'Arc 1.5', chapter: 'ARC 1.5 CLEAR', title: 'Make Us Proud', mood: 'inspirational', text: 'The boys earn their letters, signed and sealed, and leave Kempt. New places. New lessons. New legacy.', line: 'Shanti: “Yea sensei, he’s ready now.”' },
     // ------------------------------------------------------------ ARC 2: BADGE TRIALS
     { type: 'scene', bg: 'terraPlaza', arc: 'Arc 2', chapter: 'MISSION 15', title: 'Terra City', mood: 'smooth', text: 'Terra City in the Milo Region runs on Kani drawn from the earth, stored by a two-hundred-year-old pyramid. Adrian sees Rai and Nico off, and they head to the registration building next to the pyramid.', line: 'Adrian: “Here are your letters of recommendation, signed and sealed. Make us proud, kids.”' },
     // v1.49 (Aaron: "extend the interaction when Rai and Nico first meet Diego, Mani and Akila"). Ch.31, his lines; one swear word left out
@@ -1706,7 +1706,7 @@
     const list = [{ title: 'Start Full Story', index: 0, tag: 'FULL RUN', desc: 'Play from Mission 0 (the Kekkushin prologue) through Mission 22, the Badge Trials soccer match.' }];
     let arc = '';
     story.forEach((it, i) => {
-      if (it.arc !== arc && /^(Arc|Prologue)/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Prologue' ? 'Mission 0: Prologue' : it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 1.5' ? 'Arc 1.5: 105 Days in Hathor' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
+      if (it.arc !== arc && /^(Arc|Prologue)/.test(it.arc || '')) { arc = it.arc; list.push({ title: it.arc === 'Prologue' ? 'Mission 0: Prologue' : it.arc === 'Arc 1' ? 'Arc 1: Recommendation Mission' : it.arc === 'Arc 1.5' ? 'Arc 1.5: 105 Days in Kempt' : it.arc === 'Arc 2' ? 'Arc 2: Badge Trials' : it.arc, index: i, tag: it.arc.toUpperCase(), desc: 'Every scene and fight of the arc, in order.' }); }
       if (it.type !== 'fight' && it.type !== 'sports') return;
       const you = (it.team1 || [it.player]).map(nm).join(' & '), foe = (it.team2 || [it.enemy]).map(nm).join(' & ');
       list.push({ title: it.title, index: i, tag: it.chapter, desc: `You play ${you} · vs ${foe} · ${stg(it.stage)}`, fight: true });
@@ -1881,7 +1881,7 @@
   }
 
   // v1.07: visible build label on the main menu and settings (testers report it with their results)
-  const CW_BUILD = 'v1.57.0';
+  const CW_BUILD = 'v1.58.0';
   window.CW_BUILD = CW_BUILD;
   { const b = document.createElement('div'); b.className = 'cw-build'; b.textContent = 'BUILD ' + CW_BUILD; document.body.appendChild(b); }
   function showScreen(name) {

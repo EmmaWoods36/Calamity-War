@@ -84,7 +84,7 @@ const VFIRE = new Set(['vflame', 'comet', 'phantom', 'emberDark', 'melt']);   //
 const BLANK = () => ({ fwd: 0, back: 0, up: 0, down: 0, side: 0, light: 0, heavy: 0, special: 0, throw: 0, ult: 0, charge: 0, guard: 0, tag: 0 });
 export const blankInput = BLANK;
 const DEBUFF_KEYS = ['fear', 'gaze', 'corruption', 'pressure', 'slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify', 'gravity'];
-const newDb = () => ({ fear: 0, gaze: 0, corruption: 0, pressure: 0, slow: 0, slowStr: .55, poison: 0, confuse: 0, mark: 0, link: 0, suppress: 0, petrify: 0, gravity: 0 });
+const newDb = () => ({ fear: 0, gaze: 0, corruption: 0, pressure: 0, slow: 0, slowStr: .55, poison: 0, confuse: 0, mark: 0, link: 0, suppress: 0, petrify: 0, gravity: 0, poisonStr: 1 });
 
 let UID = 1;
 
@@ -130,7 +130,7 @@ export class Fighter {
     if (this.startForm) { const st = this.kit?.transformStages, nx = (st && st[Math.min(st.length - 1, this.startStage || 0)]) || st?.[0] || this.kit?.transform;   // v1.28.3 story: startStage picks a later form (Dark Impulse)
       if (nx) this.buffs.push({ id: 'transform', t: 1e9, def: Object.assign({}, nx, { id: 'transform', form: nx.id, dur: 1e9 }), kekku: true }); }
     this.g = 0; this.gT = 0; this.element = 0; this.formula = 0; this.injury = 0; this.lastBreathUsed = false;
-    this.clones = this.kit?.passive?.clones || 0; this.copy = null; this.mimicKey = ''; this.copyKey = ''; delete this.moves.mimicCopy; delete this.moves.copyMove;
+    this.clones = this.kit?.passive?.clones || 0; this.copy = null; this.mimicKey = ''; this.mimicOf = null; this.mimicUsed = false; this.lastAbility = null; this.abilityAt = 0; this.copyKey = ''; delete this.moves.mimicCopy; delete this.moves.copyMove;
     this.stillT = 0; this.sinceHit = 999; this.vet = 0; this.stealth = 0; this.useMul = 1; this.volley = null; this.counterFired = false;
     this.secondWindUsed = false; this.hitCount = 0; this.ui = null; this.status = '';
     this.glideT = 0; this.gliding = false; this.jumpKind = ''; this.rollDir = null; this.rollKind = ''; this.vanished = false; this.guardHeld = 0;
@@ -143,7 +143,7 @@ export class Fighter {
   // the transformation input does now (null when there's nowhere further to go).
   get tf() { const b = this.buffs.find(b => b.id === 'transform'); return b ? b.def : (this.kit?.transformStages?.[0] || this.kit?.transform || null); }
   get tfNext() {
-    const k = this.kit; if (!k) return null;
+    const k = this.kit; if (!k) return null; if (this.plotForm) return this.plotForm;   // Plot Armor goes straight to the top form
     const b = this.buffs.find(b => b.id === 'transform'), st = k.transformStages;
     if (!st) return b ? null : (k.transform || null);
     if (!b) return st[0];
@@ -184,7 +184,7 @@ export class Sim {
   f(s) { const sd = this.sides[s]; return sd.team[sd.active]; }
   emit(e) { this.events.push(e); }
   startRound() {
-    for (const sd of this.sides) { sd.active = 0; sd.team.forEach(f => { f.hp = f.maxHp; f.redHp = f.hp; f.dead = false; f.secondWindUsed = false; f.plotRolled = false; }); }
+    for (const sd of this.sides) { sd.active = 0; sd.team.forEach(f => { f.hp = f.maxHp; f.redHp = f.hp; f.dead = false; f.secondWindUsed = false; f.plotRolled = false; f.plotForm = null; }); }
     this.f(0).reset(-2.2, 0, Math.PI / 2); this.f(1).reset(2.2, 0, -Math.PI / 2);
     for (const sd of this.sides) sd.team.forEach((f, i) => { if (i !== sd.active) { f.reset(0, 0, 0); f.state = 'out'; } });
     this.f(0).state = this.f(1).state = 'intro';
@@ -324,23 +324,24 @@ export class Sim {
   // v1.27.16 Aaron: Rai is the main character - plot armor. On the brink of death (15% health or less), half the time he
   // goes straight to OVERFLOW LEVEL 2 (Dark Impulse), skipping Level 1. One roll per round; every mode except Story.
   plotArmor(f) {
-    if (f.id !== 'rai' || this.cfg.story || f.tfLocked || f.plotRolled || f.hp <= 0 || f.hp > f.maxHp * .15 || this.phase !== 'fight') return;
+    if (f.id !== 'rai' || this.cfg.story || f.tfLocked || f.plotRolled || f.hp <= 0 || f.hp > f.maxHp * .15 || this.phase !== 'fight' || /thrown|out|ko/.test(f.state)) return;
     f.plotRolled = true; if (Math.random() >= .5) return;
     const st = f.kit?.transformStages, top = st && st[st.length - 1]; if (!top) return;
     const b = f.buffs.find(x => x.id === 'transform'); if (b && b.def.form === top.id) return;   // already there
-    if (b) f.buffs = f.buffs.filter(x => x !== b);
-    this.addBuff(f, Object.assign({}, top, { id: 'transform', form: top.id }), true);
-    this.superFreeze = 40; this.superOwner = f.side;
-    this.emit({ t: 'transformStart', s: f.side, id: top.id, label: top.label, overflow: top.overflow || null, color: top.visual?.aura || f.aura, dur: 22 });
-    this.emit({ t: 'transform', s: f.side, id: top.id, label: top.label, overflow: top.overflow || null });
+    // v1.58 Aaron: when it kicks in he is fully restored: health, KANI and Kekku (no seal, no cooldown, nothing left on him)
+    f.hp = f.redHp = f.maxHp; f.ki = f.maxKi; f.earned = Math.max(f.earned || 0, 100); f.db = newDb(); f.cd = {}; f.g = 100; this.emit({ t: 'heal', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z });
+    // the change itself is a normal transformation (it used to swap the body first and play the scene after)
+    const mv = f.kit.supers && f.kit.supers.transform; f.plotForm = top; f.y = Math.max(0, f.y); f.hitstun = 0; f.rushScript = null; f.state = 'stand'; if (mv) this.startMove(f, mv); f.ki = f.maxKi;
+    if (f.state !== 'attack') { f.plotForm = null; if (b) f.buffs = f.buffs.filter(x => x !== b); this.addBuff(f, Object.assign({}, top, { id: 'transform', form: top.id }), true); this.emit({ t: 'transform', s: f.side, id: top.id, label: top.label, overflow: top.overflow || null }); }
     this.emit({ t: 'announce', text: 'PLOT ARMOR', big: true });
   }
   updateStatus(f, o) {
+    if (f.state === 'attack' && f.move === 'mimicCopy' && f.fs && f.mf >= f.fs[0] - 1) f.mimicUsed = true; else if (f.mimicUsed && !(f.state === 'attack' && (f.move === 'mimicCopy' || f.move === 'mimicStrike')) && !/throw/.test(f.state)) { f.mimicUsed = false; delete f.moves.mimicCopy; delete f.moves.mimicStrike; f.mimicKey = ''; }   // used once, however the move ended
     this.plotArmor(f);
     const db = f.db, P = f.kit?.passive || {};
     db.fear = Math.max(0, db.fear - .12); db.gaze = Math.max(0, db.gaze - .2); db.corruption = Math.max(0, db.corruption - .08); db.pressure = Math.max(0, db.pressure - .15);
     for (const k of ['slow', 'poison', 'confuse', 'mark', 'link', 'suppress', 'petrify', 'gravity']) if (db[k] > 0) db[k]--;
-    if (db.poison > 0 && f.hp > 1 && !this.barrierUp(f)) f.hp = Math.max(1, f.hp - f.maxHp * .0006);
+    if (db.poison > 0 && f.hp > 1 && !this.barrierUp(f)) f.hp = Math.max(1, f.hp - f.maxHp * .0006 * (db.poisonStr || 1));
     if (db.gaze >= 99.5 && db.petrify <= 0 && f.state !== 'ko') {
       // (v1.29.0: the meter tops out at 100 and loses .2 just above, so waiting for a full 100 meant nobody ever turned to glass)
       db.gaze = 0; db.petrify = 70; f.state = 'hit'; f.hitstun = 70; f.t = 0; f.move = null; f.vx = f.vz = 0;
@@ -417,7 +418,7 @@ export class Sim {
       else if (k === 'fear' || k === 'corruption' || k === 'pressure') db[k] = Math.min(100, db[k] + v * mul);
       else if (k === 'slow') { db.slow = Math.max(db.slow, v); db.slowStr = Math.min(db.slowStr, clamp(.55 / (att.M?.slowMul || 1), .25, .8)); }
       else if (k === 'suppress') { if (def.kekku.size || def.kit?.kekkuPassive) { db.suppress = Math.max(db.suppress, v); this.emit({ t: 'suppress', s: def.side }); } else this.emit({ t: 'noKekku', s: def.side }); }
-      else if (DEBUFF_KEYS.includes(k)) db[k] = Math.max(db[k], v);
+      else if (DEBUFF_KEYS.includes(k)) { db[k] = Math.max(db[k], v); if (k === 'poison') db.poisonStr = 1; }   // her needles and Neurotoxin are stronger than the mist
     }
   }
 
@@ -753,6 +754,8 @@ export class Sim {
     const as = m.super || m.beam ? 1 : (M.atkSpd || 1);   // v1.18 transformed fighters attack faster (supers keep their timing)
     const s = Math.max(1, Math.round((m.s + (m.super ? 0 : M.startup)) / as)), a = m.a, r = Math.max(2, Math.round(m.r * M.recovery / as));
     f.fs = [s, a, r];
+    if (name === 'mimicCopy' && m.grab) f.mimicUsed = true;   // a copied grab leaves the move the moment it takes hold
+    if (m.install !== 'mimicry' && this.abilitiesOf(f).includes(name)) { f.lastAbility = name; f.abilityAt = this.frame || 1; }   // what Mimicry sees
     f.state = 'attack'; f.move = name; f.mf = 0; f.t = 0; f.hitDone = false; f.hitCount = 0; f.neutralT = 0; f.counterFired = false; f.volley = null;
     f.armorHits = Math.max(m.armor || 0, (f.kit?.gauge?.kind === 'bloodlust' && f.g >= 100 && m.armor) ? m.armor + 1 : 0);
     f.useMul = 1;
@@ -846,7 +849,6 @@ export class Sim {
       if (f.hitDone && f.chaseWin > 0 && f.buf.up > 0 && (f.ki >= 10 || f.kit?.passive?.freeChase) && o.state === 'launched') { f.buf.up = 0; return this.chase(f, o); }
     }
     if (f.mf >= total) {
-      if (f.move === 'mimicCopy') { delete f.moves.mimicCopy; delete f.moves.mimicStrike; f.mimicKey = ''; }
       f.state = f.y > .05 ? 'air' : 'stand'; f.t = 0; f.move = null;
     }
     const airborneMove = m.air || m.leap || m.rise || m.hop || m.aboveFirst || m.backstep;
@@ -879,6 +881,7 @@ export class Sim {
       const nx = m.buff === 'transform' ? f.tfNext : null; if (m.buff === 'transform' && !nx) return;
       const def = nx ? Object.assign({}, nx, { id: 'transform', form: nx.id }) : m.buffDef;
       if (def) this.addBuff(f, def, m.buff === 'transform' || this.isKekkuMove(f, f.move));
+      if (nx) f.plotForm = null;
       if (nx) this.emit({ t: 'transform', s: f.side, id: nx.id, label: nx.label, overflow: nx.overflow || null });
     }
     if (m.heal) { f.hp = Math.min(f.maxHp, f.hp + f.maxHp * m.heal); f.redHp = Math.max(f.redHp, f.hp); this.emit({ t: 'heal', s: f.side, x: f.x, y: f.y + f.H * .5, z: f.z, fx: m.healFx }); }
@@ -982,16 +985,27 @@ export class Sim {
     f.facsimileOf = (o.name || o.id).toUpperCase();
     this.emit({ t: 'announce', text: `FACSIMILE: ${f.facsimileOf}` });
   }
+  // everything a fighter can do that Rai could take: Kekku first, then the rest of their specials. Supers and transformations stay theirs.
+  abilitiesOf(o) {
+    const ok = n => { const m = o.moves[n]; return m && !m.super && m.buff !== 'transform' && !['mimicry', 'mirror', 'facsimile', 'facsimileArt', 'formula'].includes(m.install); };
+    const all = o.kit ? [...o.kekku, ...Object.values(o.kit.specials || {})] : []; const list = [...new Set(all)].filter(ok);
+    return list.length ? list : ['blast'].filter(ok);
+  }
+  // v1.58 Amber: "He should be able to copy ANYONE's abilities" (it used to take only the first Kekku on their list, and nothing from anyone without one).
+  // He takes the ability they used last. If they haven't used one since his last copy, he goes on to the next one on their list.
   doMimicry(f, o, m) {
-    // Lore: Mimicry replicates Kekku only (never techniques or Kani output). Fails against fighters without a Kekku.
-    const src = o.kit ? [...o.kekku].find(n => { const mv = o.moves[n]; return mv && !mv.super && mv.buff !== 'transform' && mv.install !== 'mimicry' && mv.install !== 'mirror'; }) : null;
-    if (!src) { this.emit({ t: 'announce', text: 'NO KEKKU TO MIMIC' }); return; }
-    const c = clone(o.moves[src]);
-    c.cost = 0; c.label = `Mimicry: ${c.label || src}`;
+    const list = this.abilitiesOf(o); if (!list.length) { this.emit({ t: 'announce', text: 'NOTHING TO MIMIC' }); return; }
+    if (f.mimicOf !== o.id) { f.mimicOf = o.id; f.mimicAt = -1; f.mimicSeen = 0; }
+    const fresh = o.abilityAt > (f.mimicSeen || 0) && list.includes(o.lastAbility); f.mimicSeen = o.abilityAt || 0;
+    f.mimicAt = fresh ? list.indexOf(o.lastAbility) : (f.mimicAt + 1) % list.length;
+    const src = list[f.mimicAt], c = clone(o.moves[src]);
+    c.cost = 0; c.label = `Mimicry: ${c.label || src}`; delete c.needGauge; delete c.gaugeBoost; delete c.cooldown; delete f.cd.mimicCopy;   // the price was the copy; their gauges are not his
     if (c.dmg) c.dmg = Math.round(c.dmg * .8);
+    if (c.proj && !c.projKinds) c.projKinds = clone(PROJ[o.arch] || PROJ.striker);
     if (c.projKinds) c.projKinds.forEach(k => k.dmg = Math.round(k.dmg * .8));
-    if (c.counter?.strike) { const st = clone(o.moves[c.counter.strike]); f.moves.mimicStrike = st; c.counter.strike = 'mimicStrike'; }
-    f.moves.mimicCopy = c; f.mimicKey = `${o.id}:${src}`;
+    if (c.counter?.strike && o.moves[c.counter.strike]) { f.moves.mimicStrike = clone(o.moves[c.counter.strike]); c.counter.strike = 'mimicStrike'; }
+    if (c.chain) for (const k in c.chain) if (!f.moves[c.chain[k]]) delete c.chain[k];
+    f.moves.mimicCopy = c; f.mimicKey = `${o.id}:${src}`; f.mimicUsed = false;
     this.emit({ t: 'announce', text: `MIMICRY: ${(o.moves[src].label || src).toUpperCase()}` });
   }
 
@@ -1429,7 +1443,7 @@ export class Sim {
         if (z.effect === 'slow') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength / (owner.M?.slowMul || 1)); }
         if (z.effect === 'airless') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength); if (opp.state === 'charge') { opp.state = 'stand'; opp.t = 0; opp.charging = false; } }
         if (z.effect === 'heat' && z.t % 12 === 0 && opp.hp > 1 && !this.barrierUp(opp) && !this.parrying(opp)) { opp.hp = Math.max(1, opp.hp - opp.maxHp * .0075 * z.strength); this.emit({ t: 'heat', x: opp.x, y: opp.y + opp.H * .5, z: opp.z, color: z.color }); }
-        if (z.effect === 'poison') opp.db.poison = Math.max(opp.db.poison, 30);
+        if (z.effect === 'poison' && opp.db.poison <= 0) { opp.db.poison = 300; opp.db.poisonStr = .55 * z.strength; }   // v1.58 Amber: Michelle's mist poisons on touch, 5 seconds, a slow 2% a second; stay in it (or walk back in) and a new dose starts when the last one is done
         if (z.effect === 'link') opp.db.link = Math.max(opp.db.link, 60);
         if (z.effect === 'pull') { const d = Math.hypot(opp.x - z.x, opp.z - z.z) || 1; opp.x -= (opp.x - z.x) / d * z.strength * DT; opp.z -= (opp.z - z.z) / d * z.strength * DT; }
         if (z.effect === 'prison') { opp.db.slow = Math.max(opp.db.slow, 8); opp.db.slowStr = Math.min(opp.db.slowStr, z.strength); const d = Math.hypot(opp.x - z.x, opp.z - z.z); if (d > z.r * .8) { opp.x = z.x + (opp.x - z.x) / d * z.r * .8; opp.z = z.z + (opp.z - z.z) / d * z.r * .8; } }
@@ -1901,7 +1915,7 @@ export class Sim {
         [f.x, f.y, f.z, f.yaw, f.state, f.move, f.mf, f.t, f.hp, f.redHp, f.ki, f.combo, f.comboDmg, f.comboShow] = v;
         f.crouch = !!v[14]; f.guarding = !!v[15]; f.walkPhase = v[16]; f.walk = v[17]; f.charging = !!v[18]; f.flash = v[19]; f.hitHeight = v[20]; f.inv = v[21]; f.rushT = v[22]; f.throwT = v[23]; f.vy = v[24]; f.hover = v[25];
         f.fs = v[26]; f.buffs = (v[27] || []).map(([id, t, def]) => ({ id, t, def })); Object.assign(f.db, v[28] || {}); f.ui = v[29]; f.status = v[30];
-        if (v[31] && v[31] !== f.mimicKey) { const [oid, mv] = v[31].split(':'); const src = KITS[oid]?.moves[mv]; if (src) { f.moves.mimicCopy = Object.assign(clone(src), { label: `Mimicry: ${src.label}` }); } }
+        if (v[31] && v[31] !== f.mimicKey) { const [oid, mv] = v[31].split(':'); const src = KITS[oid]?.moves[mv] || BASE_MOVES[mv]; if (src) { f.moves.mimicCopy = Object.assign(clone(src), { label: `Mimicry: ${src.label || mv}` }); } }
         if (!v[31]) delete f.moves.mimicCopy;
         f.mimicKey = v[31];
         if (v[32] && v[32] !== f.copyKey) { const [oid, mv] = v[32].split(':'); const src = KITS[oid]?.moves[mv] || BASE_MOVES[mv]; if (src) f.moves.copyMove = clone(src); }

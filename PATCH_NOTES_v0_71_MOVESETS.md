@@ -1,3 +1,14 @@
+# Calamity War v1.58.0 — Mimicry, poison mist, Plot Armor, arms (Amber, Aaron)
+
+- **Mimicry:** `abilitiesOf()` + `doMimicry()` in sim.js. Any fighter's Kekku and specials (never supers or transformations): the last ability they used, else the next on their list. One use per copy. 311 abilities on 38 fighters tested.
+- **Toxic Mist:** poison on touch, 300 frames, about 2% of max HP a second (`db.poisonStr`); a new dose only when the last one is done. Fog puffs in fx.js (`mistPuffs`).
+- **Plot Armor:** full HP, KANI, Kekku (no seal, no cooldowns, statuses cleared), then a normal transformation to the top form (`f.plotForm`).
+- **Arms:** `engine3d/armGuard.js` measures the chest and the sleeves of each model and keeps the arms outside (Semuda, Baburu, Esther, Mahje; fights, dances, sports).
+- **Semuda:** sleeve linings (`sleeve_lining.py`). **Chest spring:** matched to Semuda, also in Sports and her transformed look (`add_bounce.py`; the same four confirmed adults only).
+- **Hair:** edge light and glare turned down on hair only; Mammon's locks (`wave` in physics.json).
+- **Story:** the training arc is in Kempt (text only; stage id `hathorGrounds` unchanged so saves keep working).
+- **Camera:** returns to its own side after a transformation scene.
+
 # Calamity War v1.57.0 — new hair, outfits everywhere, Rai's sword (Amber, Aaron, Astra)
 
 - **Hair:** ChatGPT Astra's hair pack on 12 models, driven by `engine3d/waveBounce.js` (only where every hair joint carries `cwWave`). Baburu and Shinichi took only the hair (`take_hair.py`).

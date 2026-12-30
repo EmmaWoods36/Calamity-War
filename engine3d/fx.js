@@ -696,6 +696,11 @@ export class FX {
     for (const [id, m] of map) if (!alive.has(id)) { this.scene.remove(m); if (kind !== 'decoys') this.freeGeo(m); map.delete(id); }
   }
   glowMat(color, opacity = .5, mul = 1.8) { return new THREE.MeshBasicMaterial({ color: this.color(color).clone().multiplyScalar(mul), transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); }
+  // v1.58 a real cloud for Michelle's mists (they were only a ring on the floor): soft puffs that roll slowly inside the circle
+  mistPuffs(color) {
+    if (!this._puffTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, d = Math.random() * 30, q = 14 + Math.random() * 22, X = 64 + Math.cos(a) * d, Y = 64 + Math.sin(a) * d, g = x.createRadialGradient(X, Y, 0, X, Y, q); g.addColorStop(0, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); } this._puffTex = new THREE.CanvasTexture(c); }
+    const out = []; for (let i = 0; i < 24; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: this._puffTex, color: this.color(color).clone().multiplyScalar(i % 3 ? .5 : .85), transparent: true, opacity: 0, depthWrite: false, toneMapped: false, rotation: Math.random() * 6.28 })); m.renderOrder = 7; m.userData.q = { a: i * 2.4, r: Math.sqrt((i + .5) / 24) * .86, y: .22 + (i * .618 % 1) * .85, s: 1.15 + (i * .37 % 1) * .7, w: (i % 2 ? 1 : -1) * (.1 + (i * .29 % 1) * .14), o: .42 + (i * .43 % 1) * .2 }; out.push(m); } return out;
+  }
   zones(list) {
     this.syncObjects('zones', list, function (z) {
       const g = new THREE.Group();
@@ -703,6 +708,7 @@ export class FX {
       const edge = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 64), this.glowMat(z.color, .7, 2)); edge.rotation.x = -Math.PI / 2; edge.position.y = .03;
       g.add(disc, edge);
       if (z.effect === 'prison') { const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), this.rimMat(z.color, .9)); dome.position.y = .75; g.add(dome); g.userData.dome = dome; }
+      if (z.effect === 'poison' || z.effect === 'heal') { g.userData.puffs = this.mistPuffs(z.effect === 'poison' ? '#58d82a' : z.color); g.add(...g.userData.puffs); }
       g.userData.edge = edge; return g;
     }, function (g, z) {
       g.position.set(z.x, 0, z.z); g.scale.set(z.r, z.effect === 'prison' ? z.r * .8 : 1, z.r);
@@ -710,6 +716,7 @@ export class FX {
       g.userData.edge.material.opacity = .7 * life * (.75 + Math.sin(this.time * 6) * .25);
       g.children[0].material.opacity = .16 * life;
       if (z.effect === 'heat') for (let i = 0; i < 5; i++) { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * z.r; this.add.spawn(_v.set(z.x + Math.cos(a) * r, .05, z.z + Math.sin(a) * r), new THREE.Vector3((Math.random() - .5) * .3, 1.4 + Math.random() * 1.8, (Math.random() - .5) * .3), new THREE.Color(i % 2 ? '#a63cff' : i ? '#5a18d0' : '#e0b0ff'), .13 + Math.random() * .14, .55, -1.2, 1); }   // Overheat Zone: the ground itself is burning
+      if (g.userData.puffs) for (const m of g.userData.puffs) { const q = m.userData.q, a = q.a + this.time * q.w, up = Math.min(1, (z.max - z.t + 1) / 26); m.position.set(Math.cos(a) * q.r * up, q.y * up + Math.sin(this.time * .9 + q.a) * .07, Math.sin(a) * q.r * up); m.scale.set(q.s / z.r, q.s, 1); m.material.rotation += q.w * .012; m.material.opacity = q.o * (z.effect === 'heal' ? .5 : 1) * Math.min(1, z.t / 40) * up; }
       g.userData.edge.rotation.z = this.time * (z.effect === 'pull' ? 2 : .4);
       if (Math.random() < .35) { const a = Math.random() * 6.28, r = Math.random() * z.r; this.add.spawn(_v.set(z.x + Math.cos(a) * r, .05, z.z + Math.sin(a) * r), new THREE.Vector3(0, z.effect === 'poison' ? .4 : z.effect === 'heal' ? 1.2 : .7, 0), this.color(z.color), .1, .9, -.2, .3); }
     });

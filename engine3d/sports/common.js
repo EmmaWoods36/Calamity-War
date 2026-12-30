@@ -7,6 +7,7 @@ import { buildFighterModel, lookFor } from '../characters3d.js';
 import { FaceRig } from '../faceRig.js';
 import { meshIndexReady, glbEntry, loadGLB, attachGLB, updateGLB } from '../mesh3d.js';
 import { applyTeamColor } from '../teamcolor.js';
+import { guardArms } from '../armGuard.js';
 import { SecondaryRig, physicsReady, settings as secondarySettings } from '../secondary.js';
 import { attachAdultClothFollow } from '../adultCloth.js';
 import { attachSemudaAdultMotion, updateSemudaAdultMotion } from '../semudaAdultMotion.js';
@@ -309,6 +310,13 @@ export function stepSecondary(a, dt) {
 // keep unrelated cloth/body/legacy-hair behavior unchanged on the courts.
 export function stepCourtLocs(a, dt) {
   const G=a.model.userData.glb;
+  // v1.58 the four confirmed adult women keep the chest spring they have in fights (engine3d/bounce.js); the age gate is in SecondaryRig
+  if (G?.g && dt>0) {
+    if (a._bounceModel!==G) { a._bounceModel=G; a._bounce=null; let has=false; G.g.traverse(b=>{ if(b.isBone && b.userData.CW_Bounce) has=true; });
+      if (has) physicsReady.then(()=>{ if(a._bounceModel===G) a._bounce=new SecondaryRig(a.id,G.g,G.B,a.H).bounce; }); }
+    guardArms(a.model, a.id);
+    if (a._bounce) a._bounce.update(dt,secondarySettings.intensity);
+  }
   if (!G?.g || dt<=0 || !['rikku','shanti','nico','mani','rai'].includes(a.id)) return;   // v1.28.11 scoped like Shun's rebased runtime
   if (a._courtLocModel!==G) {
     a._courtLocModel=G; a._courtLocRig=null;
