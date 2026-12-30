@@ -291,7 +291,7 @@ Durga’s Breath|ドゥルガーの息吹|El aliento de Durga
 Top Floor Battle|最上階の戦い|Batalla en el último piso
 An Unexpected Transformation|予期せぬ変身|Una transformación inesperada
 The Difference in Power|力の差|La diferencia de poder
-Arc 1.5: 105 Days in Kempt|第1.5章：ケンプトでの105日|Arco 1.5: 105 días en Kempt
+Arc 1.5: 105 Days in Kemt|第1.5章：ケメトでの105日|Arco 1.5: 105 días en Kemt
 Tag|鬼ごっこ|La traes
 Training with Mahje|Mahjeとの修行|Entrenamiento con Mahje
 Training with Machai|Machaiとの修行|Entrenamiento con Machai
@@ -353,7 +353,7 @@ Fortress Prisoner Wing|要塞の牢獄棟|Ala de prisioneros de la fortaleza
 Fortress Hall Collapse|崩れゆく要塞の広間|Derrumbe del salón de la fortaleza
 Fortress Roof|要塞の屋上|Azotea de la fortaleza
 Aries City Aftermath|戦火のあとのアリエス市街|Ciudad de Aries tras el desastre
-Kempt Training Grounds|ケンプト修練場|Campo de entrenamiento de Kempt
+Kemt Training Grounds|ケメト修練場|Campo de entrenamiento de Kemt
 Forest Trial|森の試練|Prueba del bosque
 Labyrinth Woods|迷いの森|Bosque laberinto
 Ancient Labyrinth|古代の迷宮|Laberinto antiguo
