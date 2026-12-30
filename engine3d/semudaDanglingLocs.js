@@ -87,11 +87,11 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
  // v1.59.3 hair may swing off the back and sideways, never into the back: which way is "off the back", in the chest's own space
  let backL=null;const backW=v();
  if(free&&B.chest)model.traverse(o=>{if(backL||!o.isSkinnedMesh)return;const h=o.skeleton.bones.indexOf(B.head),ch=o.skeleton.bones.indexOf(B.chest);if(h<0||ch<0)return;
-  const sum=v(),hQ=new Q(),cQ=new Q();for(const c of roots){const R=c.arr[0].b.userData.cwAir12?.radial;if(R&&c.n>5)sum.add(new V(...R));}
+  const sum=v(),hQ=new Q(),cQ=new Q();for(const c of roots){const R=c.arr[0].b.userData.cwAir12?.radial;if(R&&c.n>4)sum.add(new V(...R));}
   if(sum.lengthSq()<1e-6)return;o.skeleton.boneInverses[h].clone().invert().decompose(v(),hQ,v());o.skeleton.boneInverses[ch].clone().invert().decompose(v(),cQ,v());
   sum.applyQuaternion(hQ);const u=v().set(0,1,0).applyQuaternion(hQ);sum.addScaledVector(u,-sum.dot(u)).normalize();
   const at=(b,out)=>{const i=o.skeleton.bones.indexOf(b);return i<0?null:out.setFromMatrixPosition(o.skeleton.boneInverses[i].clone().invert());},c0=at(B.chest,v()),p0=v(),p1=v();
-  for(const c of roots){c.off=null;if(c.n<6)continue;const f=c.arr.map(x=>at(x.b,p0)?p0.clone().sub(c0).dot(sum):null);if(f.includes(null))continue;at(c.arr[0].b,p0);at(c.arr[1].b,p1);
+  for(const c of roots){c.off=null;if(c.n<5)continue;const f=c.arr.map(x=>at(x.b,p0)?p0.clone().sub(c0).dot(sum):null);if(f.includes(null))continue;at(c.arr[0].b,p0);at(c.arr[1].b,p1);
    c.off=[...f,f.at(-1)];c.unit=1/p0.distanceTo(p1);}                              // how far off the back each point of the strand lies in the model's own pose
   backL=sum.applyQuaternion(cQ.invert());});
  const chestP=v(),neckP=v();
@@ -196,7 +196,7 @@ export function createSemudaDanglingLocs(id,B,original,H,model){
      refD.copy(z.p).sub(z.guide);
      const max=Math.min((c.front?.047:(free?.046:.037)+.160*t)*s,c.travelLen*((free?.24:.19)+.54*t))*Math.sqrt(c.gain)*clamp(.72+.32*K,.65,1.12);
      if(refD.lengthSq()>max*max)z.p.copy(z.guide).add(refD.setLength(max));
-     if(backL&&!c.front&&c.n>5){const into=delta.copy(z.p).sub(z.guide).dot(backW)+.006*s;if(into<0){z.p.addScaledVector(backW,-into);const vi=z.vel.dot(backW);if(vi<0)z.vel.addScaledVector(backW,-vi);}}
+     if(backL&&!c.front&&c.n>4){const into=delta.copy(z.p).sub(z.guide).dot(backW)+.006*s;if(into<0){z.p.addScaledVector(backW,-into);const vi=z.vel.dot(backW);if(vi<0)z.vel.addScaledVector(backW,-vi);}}
     }
    }
    for(let j=0;j<6;j++){

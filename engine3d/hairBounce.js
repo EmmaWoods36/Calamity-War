@@ -11,13 +11,13 @@ export function wholeHair(base, joints, head, THREE, H) {
   const locks = roots.map((b, n) => {
     const links = [b]; for (let c; (c = links.at(-1).children.find(x => x.isBone && hair.has(x) && !all.has(x)));) links.push(c);
     const u = Math.sin((n + 1) * 12.9898) * 43758.5453, r = u - Math.floor(u);
-    return { links, rest: links.map(x => x.position.clone()), give: b.userData.cwWholeHair, w: 13.2 + 3.6 * r, x: V(), v: V(), past: V() };
+    return { links, rest: links.map(x => x.position.clone()), give: b.userData.cwWholeHair, own: b.userData.cwLock || null, w: (13.2 + 3.6 * r) * (b.userData.cwLock ? b.userData.cwLock[1] : 1), out: V().fromArray(b.userData.cwAir12?.radial || [0, 0, 0]), fan: 0, fv: 0, side: 0, sv: 0, x: V(), v: V(), past: V() };
   });
   const back = V(); for (const b of roots) { const R = b.userData.cwAir12?.radial; if (R) back.add(a0.fromArray(R)); } back.lengthSq() > 1e-6 ? back.normalize() : back.set(0, 0, -1);   // off the back of the head, in its own space
   const vol = head.children.find(b => b.name === 'CW_HairVolume'), volRest = vol && vol.position.clone(), cap = { x: V(), v: V() };
-  const p = V(), last = V(), speed = V(), was = V(), a = V(), d = V(), off = V(), capOff = V(), _ride = V(), _back = V(), m = new THREE.Matrix4(); let ready = false;
+  const p = V(), last = V(), speed = V(), was = V(), a = V(), d = V(), off = V(), capOff = V(), _ride = V(), _back = V(), _out = V(), _ax = V(), _v = V(), _pq = new THREE.Quaternion(), _tq = new THREE.Quaternion(), m = new THREE.Matrix4(); let ready = false;
   const restore = () => { for (const l of locks) l.links.forEach((b, i) => b.position.copy(l.rest[i])); if (vol) { vol.position.copy(volRest); vol.scale.set(1, 1, 1); } };
-  const clear = () => { ready = false; for (const l of locks) { l.x.set(0, 0, 0); l.v.set(0, 0, 0); l.past.set(0, 0, 0); } cap.x.set(0, 0, 0); cap.v.set(0, 0, 0); };
+  const clear = () => { ready = false; for (const l of locks) { l.x.set(0, 0, 0); l.v.set(0, 0, 0); l.past.set(0, 0, 0); l.fan = l.fv = l.side = l.sv = 0; } cap.x.set(0, 0, 0); cap.v.set(0, 0, 0); };
   const spring = (o, w, z, dt) => {   // o.x: how far the hair is from where the head would hold it
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
     for (let i = 0; i < n; i++) { o.v.addScaledVector(o.x, -w * w * h).multiplyScalar(Math.exp(-2 * z * w * h)); o.x.addScaledVector(o.v, h); }
@@ -45,6 +45,19 @@ export function wholeHair(base, joints, head, THREE, H) {
       for (const l of locks) {
         a.copy(was).sub(speed); a.x *= .55; a.z *= .55; if (a.lengthSq() > 9 * s * s) a.setLength(3 * s);
         l.v.add(a); spring(l, l.w, .17, dt);
+        // v1.59.4 (Amber: "hair that separates when it goes up and down"): each lock also swings out and to its own side as the head rises and falls, on its own beat
+        if (l.own) {
+          const [amp, beat, lean] = l.own, up = lim(l.x.y / (.075 * s), 1) * k, goal = amp * .11 * Math.abs(up) + amp * .07 * Math.max(0, up), sway = lean * .09 * up, f = 15 * beat, N = Math.max(1, Math.ceil(dt * 200)), h = dt / N;
+          for (let i = 0; i < N; i++) { l.fv += ((goal - l.fan) * f * f - .62 * f * l.fv) * h; l.fan += l.fv * h; l.sv += ((sway - l.side) * f * f - .5 * f * l.sv) * h; l.side += l.sv * h; }
+          _out.copy(l.out).transformDirection(head.matrixWorld); _out.y = 0;
+          if (_out.lengthSq() > .01) {
+            _out.normalize(); _ax.set(_out.z, 0, -_out.x).negate();   // tips outwards about this, sideways about _out
+            for (let i = 0; i < l.links.length; i++) {
+              const g = i ? 1 / l.links.length * (i === 1 ? 1.5 : .8) : .55, b = l.links[i]; b.parent.getWorldQuaternion(_pq).invert();
+              _tq.setFromAxisAngle(_v.copy(_ax).applyQuaternion(_pq), l.fan * g); b.quaternion.premultiply(_tq); _tq.setFromAxisAngle(_v.copy(_out).applyQuaternion(_pq), l.side * g); b.quaternion.premultiply(_tq).normalize(); b.updateWorldMatrix(false, false);
+            }
+          }
+        }
         const n = l.links.length, max = l.give * .5 * s; l.past.set(0, 0, 0);
         for (let i = 0; i < n; i++) {
           const t = i / Math.max(1, n - 1); p.copy(l.x).multiplyScalar(k * t);

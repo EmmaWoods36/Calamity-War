@@ -9,6 +9,19 @@
  ],
  "releases": [
   {
+   "version": "v1.59.4",
+   "date": "2026-12-30",
+   "new": [],
+   "better": [
+    "Long hair now moves in separate locks that lift, fan out and fall on their own.",
+    "Mammon’s hair has the same color and texture all over."
+   ],
+   "fixed": [
+    "Hair no longer stretches like one piece of elastic when a fighter jumps.",
+    "Clothes and skin hidden under long hair are cleaned up on Diastre, Esther, Shinichi and Rose."
+   ]
+  },
+  {
    "version": "v1.59.3",
    "date": "2026-12-30",
    "new": [

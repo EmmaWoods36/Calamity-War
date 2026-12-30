@@ -1,3 +1,8 @@
+# Calamity War v1.59.4 — hair in separate locks (Amber)
+
+- **Hair:** `hair_locks.py` gives every lock its own strand and parts the shell between them; `hairBounce.js` fans each lock out on its own beat, with far less stretch. Semuda and suit Diastre are untouched.
+- **Mammon:** `mammon_hair.py`, one hair texture on crown and back. **Backs:** `clean_back.py` for Diastre, Esther, Shinichi and Rose.
+
 # Calamity War v1.59.3 — hair, and outfits you can find (Amber, Aaron)
 
 - **Hair:** Astra V15 hair on 11 looks; `whole_hair.py` ties it to its strands from the root, `hairBounce.js` springs the crown, the roots and the lengths. Semuda and suit Diastre keep their own motion.
