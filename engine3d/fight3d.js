@@ -2491,7 +2491,7 @@ function updateModels(dt) {
         if (U.sec && U.sec.active && U.piecesOn && U.sec.joints) { for (const j of U.sec.joints) { j.bone.quaternion.copy(j.restQ); j.init = false; } U.secPrev = {}; }
         else if (U.sec && U.sec.active) { if (ctx.pm) ctx.pm.sec++; driveFromFighter(U.sec, f, U.secPrev || (U.secPrev = {}), dt); U.sec.update(dt); }
         // v1.28.17 facial shape keys (faceRig.js): only models that ship face morphs get a rig, one per body / form
-        if (U.glb && U.glb.g) { const fm = U.faceByG || (U.faceByG = new Map()); let FR = fm.get(U.glb); if (FR === undefined) { FR = new FaceRig(U.glb.g); fm.set(U.glb, FR.active ? FR : null); FR = FR.active ? FR : null; }
+        if (U.glb && U.glb.g) { const fm = U.faceByG || (U.faceByG = new Map()); let FR = fm.get(U.glb); if (FR === undefined) { FR = new FaceRig(U.glb.g, f.id); fm.set(U.glb, FR.active ? FR : null); FR = FR.active ? FR : null; }
           if (FR) { const o = sim.f(1 - f.side); FR.update(dt, f, { transforming: !!(ctx.tfScene && ctx.tfScene.s === f.side), win: sim.phase !== 'fight' && !f.dead && o && o.dead }); } }
         if (U.sec && U.clothG !== U.glb) { U.clothG = U.glb; U.cloth = attachAdultClothFollow(f.id, U.glb.g); U.semCloth = U.sec.active ? attachSemudaAdultMotion(f.id, U.glb, U.sec) : null; }   // base model only (forms have no shape keys)
         if (U.cloth) U.cloth.update(f, dt);

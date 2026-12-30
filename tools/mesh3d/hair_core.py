@@ -1,0 +1,6 @@
+"""Something hair-coloured behind the gaps in Nikki's curls: the back of the hidden skull once more, a little larger. hair_core.py file.glb [scale]"""
+import sys, numpy as np
+sys.path.insert(0, __file__.rsplit('/', 1)[0]); from glbedit import Ed; from sleeve_lining import keep_tags
+p = sys.argv[1]; k = float(sys.argv[2]) if len(sys.argv) > 2 else 1.25; old = open(p, 'rb').read(); e = Ed(p); cm = (e.pos('Head') - e.pos('LeftFoot')) @ e.up / 170; B = np.stack([e.rt, e.up, e.fwd]); O = e.pos('Head'); q = next(q for q in e.parts if e.j['materials'][q['mat']]['name'] == 'CW_Skull'); P = (q['P'] - O) @ B.T / cm; c = P.mean(0)
+z = P[q['T']].mean(1); T = q['T'][(z[:, 2] < 2.2) | (z[:, 1] > 9)]; V = c + (P - c) * [k * .97, k, k]; lin = [.030, .0045, .008]; e.j['materials'].append(dict(name='CW_HairCore', doubleSided=True, pbrMetallicRoughness=dict(baseColorFactor=lin + [1], metallicFactor=0, roughnessFactor=.9), emissiveFactor=lin))
+N = P - c; N /= np.linalg.norm(N, axis=1, keepdims=True); e.parts.append(dict(P=V * cm @ B + O, N=N @ B, T=T.copy(), U=None, G=None, C=None, J=q['J'].copy(), W=q['W'].copy(), K=[], names=None, mat=len(e.j['materials']) - 1, node=None, name='CW_HairCore', skin=0)); e.save(p); keep_tags(old, p)

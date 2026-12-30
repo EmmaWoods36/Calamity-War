@@ -9,6 +9,21 @@
  ],
  "releases": [
   {
+   "version": "v1.59.0",
+   "date": "2026-12-29",
+   "new": [
+    "Faces show what fighters feel: anger when they attack, pain when they are hit, a smile when they win. Awar smirks.",
+    "Baburu has her own face, hair and hoops in Sports."
+   ],
+   "better": [
+    "Semuda's hands are whole in her ponytail outfit.",
+    "Shinichi's collar and the back of Nikki's hair are cleaner up close."
+   ],
+   "fixed": [
+    "Mammon, Nico and Raijin close their eyes properly when they blink."
+   ]
+  },
+  {
    "version": "v1.58.3",
    "date": "2026-12-29",
    "new": [

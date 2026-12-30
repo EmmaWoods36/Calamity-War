@@ -30,6 +30,18 @@ const ALIASES = {
   surprise: /^(brow_?inner_?up|eye_?wide(_?l|_?r|left|right)?|surprised?|fcl_all_surprised)$/i
 };
 const CAP = { blink: 1, jaw: .7, smile: .8, angry: .85, pain: .8, surprise: .75 };
+// v1.59 the drawn anger and smiles were there but so faint that nobody saw them: how far each one goes past the shape in the file
+const GAIN = { smile: 1.6, angry: 2.4 }, GAIN_BY = { malachai: { smile: 1.35 }, raijin: { smile: 1.35 }, miwa: { smile: 1.35 }, awar_aries: { smile: 2.6 }, nico: { smile: 1.35 }, diastre: { angry: 1.8 }, goro: { angry: 1.8 } };
+// a smirk: the smile on one side of the mouth only (1 = his left), done once per face
+const SMIRK = { awar_aries: 1 };
+function smirk(slots, side) {
+  for (const s of slots) if (s.expr === 'smile') {
+    const g = s.mesh.geometry, a = g.morphAttributes.position && g.morphAttributes.position[s.index], P = g.attributes.position; if (!a || a.userData_smirk) continue;
+    let lo = 1e9, hi = -1e9; for (let i = 0; i < P.count; i++) { const x = P.getX(i); if (x < lo) lo = x; if (x > hi) hi = x; } const c = (lo + hi) / 2, w = (hi - lo) / 2 || 1;
+    const b = a.clone(); b.userData_smirk = true; for (let i = 0; i < P.count; i++) { const u = Math.max(0, Math.min(1, (side * (P.getX(i) - c) / w + .06) / .16)), k = .1 + 1.15 * u * u * (3 - 2 * u); b.setXYZ(i, a.getX(i) * k, a.getY(i) * k, a.getZ(i) * k); }
+    g.morphAttributes.position[s.index] = b; g.dispose();
+  }
+}
 
 export function faceTargets(root) {
   const slots = [];   // { mesh, index, expr }
@@ -43,10 +55,20 @@ export function faceTargets(root) {
   return slots;
 }
 
+// A drawn face is several see-through sheets (the face, the lids, a squeezed eye, a grin). They are drawn from far to near by their middles, so from the side
+// one eye's sheet could end up under the face. Sharing one middle keeps them in the order the file lists them.
+export function stackFace(root) {
+  const sheets = []; root.traverse(o => { if (o.isMesh && o.morphTargetDictionary && o.material && o.material.name === 'CW_Face') sheets.push(o); });
+  if (sheets.length < 2) return;
+  const f = sheets[0]; if (f.isSkinnedMesh && !f.boundingSphere) f.computeBoundingSphere(); if (!f.geometry.boundingSphere) f.geometry.computeBoundingSphere();
+  for (const o of sheets) { if (o.isSkinnedMesh) o.boundingSphere = f.boundingSphere; o.geometry.boundingSphere = f.geometry.boundingSphere; }
+}
+
 export class FaceRig {
-  constructor(root) {
-    this.slots = faceTargets(root);
+  constructor(root, id) {
+    this.slots = faceTargets(root); this.gain = Object.assign({}, GAIN, GAIN_BY[id]); if (SMIRK[id]) smirk(this.slots, SMIRK[id]);
     this.active = this.slots.length > 0;
+    stackFace(root);
     this.has = new Set(this.slots.map(s => s.expr));
     this.w = { blink: 0, jaw: 0, smile: 0, angry: 0, pain: 0, surprise: 0 };
     this.blinkT = 2 + Math.random() * 2; this.blinkK = 0; this.t = 0;
@@ -61,16 +83,17 @@ export class FaceRig {
     else if (/hit|launched|thrown|stagger/.test(st)) { want.pain = .8; want.jaw = .25; }
     else if (st === 'attack' || st === 'rushing' || st === 'throw') { want.angry = .7; want.jaw = .45; }
     else if (st === 'block') { want.angry = .45; }
+    if (extra.shock && !down) { want.surprise = .75; want.pain = want.angry = want.jaw = 0; }   // the moment they see it coming
     if (extra.transforming) { want.angry = 1; want.jaw = .6; }
     if (extra.win) { want.smile = .8; want.angry = 0; }
     // blinking (skipped while the eyes are already shut)
     if (!down) { this.blinkT -= dt; if (this.blinkT <= 0) { this.blinkK = .16; this.blinkT = 2.2 + Math.random() * 3.2; } }
     if (this.blinkK > 0) { this.blinkK -= dt; want.blink = Math.max(want.blink, Math.sin(Math.max(0, this.blinkK) / .16 * Math.PI)); }
     for (const k in this.w) {
-      const target = Math.min(CAP[k], want[k]), rate = k === 'blink' ? 30 : 9;
+      const target = Math.min(CAP[k], want[k]), rate = k === 'blink' ? 30 : k === 'pain' && target > this.w[k] ? 22 : 9;   // a hit shows at once
       this.w[k] += (target - this.w[k]) * Math.min(1, dt * rate);
     }
-    for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = this.w[s.expr];
+    for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = this.w[s.expr] * (this.gain[s.expr] || 1);
   }
   reset() { for (const k in this.w) this.w[k] = 0; for (const s of this.slots) s.mesh.morphTargetInfluences[s.index] = 0; }
   report() { return { active: this.active, expressions: [...this.has], targets: this.slots.length }; }

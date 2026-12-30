@@ -56,7 +56,7 @@ export function warmLocomotion() {   // load the run/walk takes with the rigs, s
 }
 // v1.46 the same faces as in the fights: they blink, cheer when they win and wince when they miss
 function faces(a) {
-  const G = a.model.userData.glb; if (a.faceG !== G) { a.faceG = G; const F = new FaceRig(G.g); a.face = F.active ? F : null; }
+  const G = a.model.userData.glb; if (a.faceG !== G) { a.faceG = G; const F = new FaceRig(G.g, a.id); a.face = F.active ? F : null; }
   if (a.face) a.face.update(FT, { state: a.whoopsAt != null ? 'hit' : Math.hypot(a.v.x, a.v.z) > 4 ? 'block' : 'stand' }, { win: !!a.celebrating });
 }
 // v1.47 the real time since the last picture: these takes used to assume 60 pictures a second, so on a phone at 30 every walk and run played at half speed and the feet slid

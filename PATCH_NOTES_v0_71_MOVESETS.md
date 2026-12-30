@@ -1,3 +1,10 @@
+# Calamity War v1.59.0 — faces that show it, Sports Baburu (Amber, Aaron)
+
+- **Expressions:** `GAIN` in faceRig.js turns up the anger and smiles already in the models; `SMIRK` for Awar. Face sheets keep their drawing order (`stackFace`).
+- **Blinks:** `snap_lids.py` puts the closed lids on the face (Mammon, Nico x2, Raijin).
+- **Sports Baburu:** `sports_head.py` sets the head of her fight model on the Sports body.
+- **Semuda (ponytail):** `hand_lining.py`. **Shinichi:** `inner_collar.py`. **Nikki:** `skull_shade.py`, `hair_core.py`.
+
 # Calamity War v1.58.3 — Mimicry, poison mist, Plot Armor, arms (Amber, Aaron)
 
 - **Mimicry:** `abilitiesOf()` + `doMimicry()` in sim.js. Any fighter's Kekku and specials (never supers or transformations): the last ability they used, else the next on their list. One use per copy. 311 abilities on 38 fighters tested.
