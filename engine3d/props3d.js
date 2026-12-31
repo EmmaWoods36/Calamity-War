@@ -126,7 +126,7 @@ export class PropSet {
       if ((R.hide || []).includes(g.type)) { if (g.obj) g.obj.visible = false; continue; }
       const rp = (R.replace || {})[g.type]; if (!rp || !I.props[rp]) continue;
       // v1.28.17 walls / blocks / planks fit their stand-in's width too, so a replaced wall keeps the same gap in the scenery
-      const fitW = g.type === 'pillar' ? 2.2 * (g.r || .6) : g.type === 'rock' ? 1.9 * g.s : g.type === 'wall' ? (g.w || 2.5) : g.type === 'block' ? 1.9 : g.type === 'plank' ? 2.2 : 0;
+      const fitW = g.type === 'pillar' ? 2.2 * (g.r || .6) : g.type === 'rock' ? 1.9 * g.s : g.type === 'wall' ? (g.w || 2.5) : g.type === 'block' ? 1.9 : g.type === 'plank' ? 2.2 : g.type === 'slab' ? 2 : 0;
       const h = g.type === 'rock' ? g.s * 1.7 : g.type === 'plank' ? .6 : g.h;
       list.push({ prop: rp, x: g.x, z: g.z, ry: g.ry || 0, h, fitW, hide: g.obj, fade: true });
     }

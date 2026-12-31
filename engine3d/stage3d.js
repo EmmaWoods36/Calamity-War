@@ -8,7 +8,7 @@
 //  • wet floors reflect (environment map from the painting), and footsteps use the right material (leaves, dust,
 //    splashes, sparks, ash)
 //  • props that come between the camera and the fighters fade out, so they never block the fight
-//  • an unknown stage id gets an explicit, logged generic arena instead of silently recycling one
+//  • a stage without its id is recognised by its painting (realStage); plain stand-in shapes are never drawn
 import * as THREE from 'three';
 import { buildKit } from './stagekit.js';
 import { makeCrowd, makeFarCrowd } from './sports/crowd.js';   // v1.28 Badge Trials stands: the Sports audience + packed far stands
@@ -66,7 +66,6 @@ const LIGHTS = {
   lab:         { lift: [1.4, .016], key: '#c8b0ff', keyI: 1.0, hemiI: .6, rimA: '#9a5aff', rimB: '#5ac8ff', torch: '#b06aff', flicker: true },
   dusk:        { lift: [1.35, .014], key: '#ffc090', keyI: 1.5, hemiI: .8, rimA: '#ff9a5a', rimB: '#8aa0ff', torch: '#ffb060' },
   arena:       { key: '#f4ecff', keyI: 2.5, hemiI: 1.05, rimA: '#9a4aff', rimB: '#ffd27a', torch: '#b46aff' },
-  generic:     { key: '#fff0dc', keyI: 2.3, hemiI: 1.1, rimA: '#7aa8ff', rimB: '#ff7a5a' },
 };
 const FOOT = { // footstep / landing material
   leaves: { kind: 'leaves', color: '#7a5a30' }, dust: { kind: 'dust', color: '#a89a88' }, ash: { kind: 'ash', color: '#5a2a22' },
@@ -284,16 +283,24 @@ function cloudCanvas(top, bottom) {
   return tex(c, 3, 3);
 }
 
+// v1.59.6 (Amber: "wtf on the rocks and pillars. We've talked about this"): there is no plain rocks-and-pillars arena any more. A stage that
+// arrives without its name is recognised by its painting; anything else is the Moonlit Ruins, with its real scenery.
+const BY_ART = { forest: 'forest', moonlit_ruins: 'moonlitRuins', mystical_forest_ruins: 'stoneRuins', red_forest: 'redForest', southern_ridge: 'southernRidge', fortress_hall: 'hall', fortress_courtyard: 'courtyard', stone_corridor: 'stoneCorridor',
+  experiment_lab: 'experimentLab', ruined_lab: 'ruinedLab', kemt_academy: 'academy', terra_registration_plaza: 'terraPlaza', mountain_village: 'village', dojo_ruins: 'dojo', airship_deck: 'airship', dark_esplanade: 'darkEsplanade', tournament_arena: 'finalArena',
+  umoya_road_forest: 'umoyaRoad', fortress_prisoner_wing: 'prisonerWing', fortress_hall_collapse: 'hallCollapse', fortress_roof: 'fortressRoof', aries_city_aftermath: 'ariesCity', hathor_training_grounds: 'hathorGrounds' };
+export function realStage(id, url) {
+  if (BIOMES[id]) return id;
+  const m = /bg_([a-z_]+)/.exec(String(url || '')), got = (m && BY_ART[m[1]]) || 'moonlitRuins';
+  console.warn(`[stage3d] stage "${id}" (${url}) has no scenery of its own: using ${got}`); return got;
+}
+
 // ---------------------------------------------------------------------------------------------- build
 export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   const crowdOn = opts.crowd !== false;   // v1.28 Versus: audience on/off (presentation only)
   const group = new THREE.Group(); group.name = 'stage'; scene.add(group);
-  let biome = BIOMES[stageId];
-  if (!biome) {
-    console.warn(`[stage3d] no arena biome for stage "${stageId}" (${bgUrl}) — using the generic arena`);
-    biome = { floor: [.3, .80, .7, .95], kind: 'earth', props: 'generic', light: 'generic', foot: 'dust' };
-  }
-  const L = LIGHTS[biome.light] || LIGHTS.generic;
+  stageId = realStage(stageId, bgUrl);
+  const biome = BIOMES[stageId];
+  const L = LIGHTS[biome.light] || LIGHTS.moon;
   const rng = mulberry(hash(stageId || bgUrl));
   const state = { group, id: stageId, biome, colors: null, ambientColor: new THREE.Color(L.rimA), foot: FOOT[biome.foot] || FOOT.dust, occluders: [], animated: [], flicker: [], t: 0, wet: biome.kind === 'wet', autoProps: [] };   // v1.28 autoProps: generic pillars / rocks that authored props replace (props3d.js)
 
@@ -487,6 +494,8 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
   const flameTex = flameCanvas();
   let brickMat = stoneMat;
 
+  // v1.59.6 plain stand-ins only mark where the authored props go (props3d.js): they are never drawn, not even while those load
+  const hideStandIns = () => { for (const a of state.autoProps) if (a.obj) { a.obj.visible = false; a.obj.userData.standIn = true; } };
   // ---- per-biome dressing (big props start beyond the arena edge; anything that crosses the camera's view fades)
   const dress = {
     forest() {
@@ -509,13 +518,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       around(12, ARENA_R + 1.5, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .3 + rng() * .5));
     },
     monoliths() {
-      const rune = new THREE.MeshBasicMaterial({ color: new THREE.Color('#4affd8').multiplyScalar(1.4), toneMapped: false });
-      around(8, ARENA_R + 4.5, ARENA_R + 9).forEach(([x, z, a]) => {
-        const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = -a + Math.PI / 2;
-        const h = 4 + rng() * 4; const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, h, 1), brickMat); m.position.y = h / 2; g.add(m);
-        const r = new THREE.Mesh(new THREE.PlaneGeometry(.6, .6), rune); r.position.set(0, h * .6, .51); g.add(r);
-        occluder(g, 1.6);
-      });
+      around(8, ARENA_R + 4.5, ARENA_R + 9).forEach(([x, z, a]) => state.autoProps.push({ type: 'slab', x, z, h: 4 + rng() * 4, ry: -a + Math.PI / 2 }));
       around(9, ARENA_R + 14, 28).forEach(([x, z]) => tree(x, z, .8 + rng() * .5, 22));
       around(50, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .6 + rng() * .6]));
       addPoint(new THREE.Vector3(0, 6, 0), '#4affd8', 10, 26);
@@ -584,15 +587,15 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       around(10, ARENA_R + 15, 32).forEach(([x, z]) => pine(x, z, 9 + rng() * 7));
       around(46, ARENA_R + .5, ARENA_R + 10, 1).forEach(([x, z]) => grassSpots.push([x, z, .45 + rng() * .4]));
     },
-    corridor() { around(8, 13.5, 13.5, 0).forEach(([x, z], i) => torch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); },
-    courtyard() { around(6, 14, 14, 0).forEach(([x, z], i) => torch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
+    corridor() { around(8, 13.5, 13.5, 0).forEach(([x, z], i) => ironTorch(x, z, 3.2, LIGHTS.blueTorch.torch, i % 2 === 0)); around(4, 20, 20, 0).forEach(([x, z]) => banner(x, z, 7, '#1d3a8a')); },
+    courtyard() { around(6, 14, 14, 0).forEach(([x, z], i) => ironTorch(x, z, 2.6, LIGHTS.torch.torch, i % 2 === 0)); around(5, 21, 21, 0).forEach(([x, z]) => banner(x, z, 7, '#8a1a1a')); around(6, ARENA_R + 3, ARENA_R + 8).forEach(([x, z]) => rng() < .5 ? crate(x, z, .9) : barrel(x, z)); },
     // v1.28.4 Umoya Road: the painting's sunlit clearing - grass, roots-and-rocks at the edges, no 3D trees in front of the painted ones
     clearing() { around(12, ARENA_R + 1.5, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .2 + rng() * .45)); around(90, ARENA_R + .4, ARENA_R + 14, 1).forEach(([x, z]) => grassSpots.push([x, z, .5 + rng() * .6])); },
     // v1.28.4 Fortress Prisoner Wing: the hall's pillars, lit amber like the painting's chandeliers (no purple flames)
-    prisonWing() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.torch.torch, i % 4 === 0); }); },
+    prisonWing() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) ironTorch(x * .92, z * .92, 2.4, LIGHTS.torch.torch, i % 4 === 0); }); },
     // v1.28.4 Aries City Aftermath: open to the city skyline (no wall ring), warm street lanterns, Aries red banners, rubble
     ariesStreet() { around(6, 14, 15, 0).forEach(([x, z], i) => lantern(x, z, 3.4, LIGHTS.torch.torch, i < 2)); around(4, 18, 19, 0).forEach(([x, z]) => banner(x, z, 8, '#8a1a1a')); around(10, ARENA_R + 2, ARENA_R + 9, 1).forEach(([x, z]) => rock(x, z, .3 + rng() * .5)); },
-    hall() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) torch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); },
+    hall() { around(10, 14, 14, 0).forEach(([x, z], i) => { pillar(x, z, 11, .8); if (i % 2 === 0) ironTorch(x * .92, z * .92, 2.4, LIGHTS.purpleTorch.torch, i % 4 === 0); }); },
     // v1.45.0 the roof of Dammo's fortress, as in Aaron's Dammo scenes: a square of wet flagstones inside a battlement, purple torches on
     // the wall, rain, and purple lightning behind the castle
     roof() {
@@ -718,8 +721,6 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     },
     esplanade() {
       around(7, ARENA_R + 7, 24).forEach(([x, z]) => chain(x, z, 26, 4 + rng() * 6));
-      const voidRock = new THREE.MeshStandardMaterial({ color: '#2a2232', roughness: 1, flatShading: true, emissive: '#3a1050', emissiveIntensity: .25 });
-      for (let i = 0; i < 12; i++) { const a = rng() * 6.28, r = 26 + rng() * 22; const m = new THREE.Mesh(new THREE.DodecahedronGeometry(.8 + rng() * 1.8, 0), voidRock); m.scale.set(1, .6 + rng() * .5, 1); m.position.set(Math.cos(a) * r, -4 + rng() * 16, Math.sin(a) * r); m.rotation.set(rng() * 3, rng() * 3, rng() * 3); occluder(m, 2); state.animated.push({ type: 'float', obj: m, ph: rng() * 6, y: m.position.y }); }
       addPoint(new THREE.Vector3(0, 7, 0), '#d04aff', 14, 30);
       state.voidBelow = true;
     },
@@ -735,9 +736,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     },
     ruinedLab() {
       dress.lab();
-      around(22, ARENA_R + 1.5, ARENA_R + 10, 1).forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.3 + rng() * 1.4, .2 + rng() * .6, .3 + rng() * 1.2), rng() < .5 ? metalMat : stoneMat); m.position.set(x, .2, z); m.rotation.set(rng(), rng() * 3, rng()); m.castShadow = m.receiveShadow = true; group.add(m); });
-      const crystal = new THREE.MeshStandardMaterial({ color: '#6a2aff', emissive: '#7a3aff', emissiveIntensity: 1.4, roughness: .2, flatShading: true });
-      around(8, ARENA_R + 2, ARENA_R + 8).forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.4 + rng() * .6, 0), crystal); m.position.set(x, .4, z); m.scale.y = 2; m.rotation.z = (rng() - .5) * .6; group.add(m); });
+      around(12, ARENA_R + 2.5, ARENA_R + 10, 1).forEach(([x, z]) => state.autoProps.push({ type: 'rock', x, z, s: .5 + rng() * .8, ry: rng() * 6.28 }));
     },
     village() {
       around(7, 13, 15, .4).forEach(([x, z], i) => lantern(x, z, 2.8, '#ffb060', i < 3));
@@ -785,10 +784,6 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       if (crowdOn) state.crowd = makeCrowd(group, seats, { hair: ANIME_HAIR, stride: 2 });
       stadiumBowl(41, -D + 4.3, 15, 1.1, .45, '#4a4250');   // the packed upper stands
     },
-    generic() {
-      around(26, ARENA_R + 3, ARENA_R + 25, 1).forEach(([x, z]) => rock(x, z, .4 + rng() * 1.6));
-      around(8, ARENA_R + 6, ARENA_R + 12).forEach(([x, z]) => pillar(x, z, 2 + rng() * 6));
-    },
   };
 
   scene.fog = biome.props === 'arena' || biome.props === 'tourney' ? new THREE.Fog('#1a1520', 34, 120) : new THREE.Fog('#1a1520', 20, 64);   // v1.29.4 the far stands keep their colours
@@ -825,7 +820,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     woodMat.color.copy(groundCol).lerp(new THREE.Color('#5a3e26'), .6);
     grassMat = new THREE.MeshStandardMaterial({ map: grassCanvas(hex(col.mid.clone().lerp(new THREE.Color(biome.props === 'redForest' ? '#5a1010' : stageId === 'dojo' ? '#3f6a24' : '#2e4a22'), biome.props === 'ridge' ? .85 : stageId === 'dojo' ? .8 : .6).multiplyScalar(biome.props === 'ridge' ? .8 : 1))), transparent: true, alphaTest: .35, side: THREE.DoubleSide, roughness: 1, depthWrite: true });
     // the props (built now so they get the tinted materials)
-    (dress[biome.props] || dress.generic)();
+    dress[biome.props](); hideStandIns();
     // v1.28 (Amber: "it needs more grass, significantly more"): every tuft is three crossed cards; all tufts of a stage are
     // drawn as three instanced meshes (3 draw calls whatever the count) instead of three meshes per tuft
     if (grassMat && grassSpots.length) {
@@ -846,7 +841,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
     state.ambientColor = col.accent.clone();
     if (biome.kit) { try { state.kit = buildKit(state, { group, floorMat, col, scene }); } catch (err) { console.warn('[stage3d] stage kit failed, keeping the basic arena:', err); } }
     onReady && onReady(state);
-  }, undefined, () => { (dress[biome.props] || dress.generic)(); onReady && onReady(state); });
+  }, undefined, () => { dress[biome.props](); hideStandIns(); onReady && onReady(state); });
 
   // per-frame: flames flicker, banners sway, chains swing, rocks float, torch lights breathe
   state.update = (dt, time) => {
@@ -873,6 +868,7 @@ export function buildStage(scene, bgUrl, onReady, stageId, opts = {}) {
       w.fade = want ? Math.min(1, w.fade + dt * 5) : Math.max(0, w.fade - dt * 9); w.parts.forEach(p => { p.visible = w.fade > .02; }); w.mats.forEach(m => { m.transparent = w.fade < 1; m.opacity = w.fade; m.depthWrite = w.fade > .95; });
     }
     for (const o of state.occluders) {
+      if (o.obj.userData.standIn) continue;   // the fade used to switch a replaced pillar back on, on top of the real one
       o.obj.getWorldPosition(_c); _c.y = Math.min(Math.max(_c.y, 0), 3);
       // v1.29.0 measured on the ground plan: from its foot, a tall post right in the line of sight counted as 2 m away and stayed
       _ap.subVectors(_c, cam); const t = Math.max(0, Math.min(1, (_ap.x * _ab.x + _ap.z * _ab.z) / (_ab.x * _ab.x + _ab.z * _ab.z || 1)));

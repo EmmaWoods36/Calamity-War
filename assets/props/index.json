@@ -521,6 +521,16 @@
    "replace": {
     "rock": "ancient_stone_ruins"
    }
+  },
+  "stoneRuins": {
+   "replace": {
+    "slab": "stone_pillar"
+   }
+  },
+  "ruinedLab": {
+   "replace": {
+    "rock": "ancient_stone_ruins"
+   }
   }
  }
 }

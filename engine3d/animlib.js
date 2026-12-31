@@ -174,6 +174,8 @@ function roll(b, axisChild, p, q, want) {
   if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
   b.quaternion.copy(_q3.invert().multiply(_q2));
 }
+const FIST = [1.6, 3.45, 4.6], THUMB = [.55, .1, -.1];   // how far each finger bone has turned from the hand; where the thumb rests
+const FISTS = new Set(['akira']);   // a kickboxer keeps his hands closed; the punch clips' own loose fingers used to win
 const CURL = { fist: [1.35, 1.6, 1.25, .55, .75], grip: [1.38, 1.6, 1.2, .7, .95], relaxed: [.35, .45, .35, .15, .25], open: [.06, .08, .06, .05, .05], spread: [-.06, .04, .02, -.05, 0], claw: [.6, .9, .9, .3, .5] };
 
 // target-side data, computed once per model (palm side, finger chains)
@@ -192,18 +194,25 @@ function prep(model) {
   return T;
 }
 function curlFingers(T, s, kind) {
+  if (kind === 'grip') kind = 'fist';   // a hand that really holds something is closed round it afterwards (mesh3d closeHand); the empty one is just a fist
   const k = CURL[kind] || CURL.relaxed, h = T.J['hand' + s], mid = T.J[s + 'Middle1'], ix = T.J[s + 'Index1'], pk = T.J[s + 'Pinky1'];
   if (!h || !mid || !ix || !pk) return;
   const hp = h.getWorldPosition(V()), dir = mid.getWorldPosition(V()).sub(hp).normalize();
   const palmN = V().crossVectors(pk.getWorldPosition(V()).sub(ix.getWorldPosition(_v1)), dir).normalize().multiplyScalar(T.palm[s]);
+  const wrap = kind === 'fist' && T.J[s + 'Thumb1'] && T.J[s + 'Thumb2'] && T.J[s + 'Thumb3'];   // a closed fist: the thumb lies across the fingers instead of sticking out
   FINGERS.forEach(f => {
-    const thumb = f === 'Thumb';
+    const thumb = f === 'Thumb'; if (thumb && wrap) return;
+    if (kind === 'fist' && !thumb && T.J[s + f + 3]) {   // the same closed fist on every hand, however bent its fingers were modelled
+      for (let i = 1; i <= 3; i++) { const b = T.J[s + f + i], nb = T.J[s + f + (i + 1)]; if (b && nb) aim(b, nb, V().addScaledVector(dir, Math.cos(FIST[i - 1])).addScaledVector(palmN, Math.sin(FIST[i - 1]))); }
+      return;
+    }
     for (let i = 1; i <= 3; i++) {
       const b = T.J[s + f + i]; if (!b) continue;
       const ang = thumb ? k[3 + (i > 1 ? 1 : 0)] : k[i - 1];
       const nb = T.J[s + f + (i + 1)];
       const fd = nb ? nb.getWorldPosition(V()).sub(b.getWorldPosition(_v1)).normalize() : dir;
-      const axis = V().crossVectors(fd, palmN); if (axis.lengthSq() < 1e-6) continue; axis.normalize();
+      const axis = V().crossVectors(fd, palmN); if (!thumb) { const hinge = _v2.crossVectors(dir, palmN).normalize(); if (axis.dot(hinge) < 0) axis.negate(); if (axis.length() < .35) axis.copy(hinge); }   // past a right angle the hinge used to turn over and the finger bent back open
+      if (axis.lengthSq() < 1e-6) continue; axis.normalize();
       _q1.setFromAxisAngle(axis, ang); b.getWorldQuaternion(_q2).premultiply(_q1);
       if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity();
       b.quaternion.copy(_q3.invert().multiply(_q2));
@@ -213,6 +222,15 @@ function curlFingers(T, s, kind) {
       }
     }
   });
+  if (wrap) {   // the thumb folds over the first two fingers: its tip is walked onto them joint by joint
+    const P = b => b.getWorldPosition(V()), R = P(mid).distanceTo(hp), t3 = T.J[s + 'Thumb3'], t4 = T.J[s + 'Thumb4'], tipOf = () => t4 ? P(t4) : P(t3).add(P(t3).sub(P(T.J[s + 'Thumb2'])).multiplyScalar(.9));
+    const i2 = P(T.J[s + 'Index2']), i3 = P(T.J[s + 'Index3']), m2 = P(T.J[s + 'Middle2'] || T.J[s + 'Index2']), m3 = P(T.J[s + 'Middle3'] || T.J[s + 'Index3']);
+    const goal = i2.lerp(i3, .45).lerp(m2.lerp(m3, .45), THUMB[0]).addScaledVector(palmN, R * THUMB[1]).addScaledVector(dir, R * THUMB[2]);
+    for (let it = 0; it < 5; it++) for (const n of [1, 2, 3]) {
+      const b = T.J[s + 'Thumb' + n], o = P(b), u = tipOf().sub(o).normalize(), w = goal.clone().sub(o).normalize(), ax = V().crossVectors(u, w), sn = ax.length(); if (sn < 1e-4) continue;
+      _q1.setFromAxisAngle(ax.multiplyScalar(1 / sn), Math.min(n === 1 ? .35 : .3, Math.atan2(sn, u.dot(w)))); b.getWorldQuaternion(_q2).premultiply(_q1); if (b.parent) b.parent.getWorldQuaternion(_q3); else _q3.identity(); b.quaternion.copy(_q3.invert().multiply(_q2));
+    }
+  }
 }
 
 // drive the model's rigged body (model.userData.glb) from a DirPose
@@ -420,6 +438,7 @@ function coast(pose, v, dt) {
 
 export class AnimGraph {
   constructor(model, id, look = {}) {
+    this.who = id;
     this.model = model; this.id = id; this.arch = look.arch || ''; this.style = look.style2 || ''; this.armed = (model.userData.rig?.weapons || []).length > 0 || ARMED.test(look.style || '');
     this.set = null; this.src = new Map(); this.cur = newPose(); this.from = null; this.fade = 1; this.fadeDur = .12; this.key = ''; this.clock = 0;
     this.levelHead = typeof id === 'string' && !/^(sports_|dance)/.test(id);
@@ -665,7 +684,8 @@ export class AnimGraph {
       if (c.C.rootY === 'none') P.hipsOff.y = 0;   // v1.21 the game owns the height (mocap jumps on a game jump would double it)
     }
     else P = holdLast ? copyPose(this.cur, this.clipPose || (this.clipPose = newPose())) : poseFromRig(this.model, this.rigPose);
-    const curl = opts.curl || this.curlFor(state, f); P.curl.L = P.curl.R = curl;
+    let curl = opts.curl || this.curlFor(state, f); if (!opts.curl && FISTS.has(this.who) && (curl === 'fist' || (curl === 'relaxed' && f.moves))) { curl = 'fist'; P.fingers = null; }
+    P.curl.L = P.curl.R = curl;
     if (this.fade < 1 && this.from) { if (this.vel) coast(this.from, this.vel, dt); this.fade = Math.min(1, this.fade + dt / Math.max(.001, this.fadeDur)); const w = this.fade * this.fade * (3 - 2 * this.fade); P = blendPose(this.from, P, w, this.blended); }
     // the form's body layer eases in and out so a stance change never snaps
     // v1.29.0 (Amber: "why is Rai sinking into the ground while he's charging?"): the next crossfade starts from the pose
@@ -741,7 +761,7 @@ function lookAhead(model, w) {
 // v1.44.2 (Amber: "touch up Shinichi's face"): his stance took his chin to his chest (59 degrees), so his bangs hid the whole face. The nod
 // (degrees from upright) eases into this limit; hit reactions are skipped like above
 // v1.45.0 (Amber: "check other faces"): these stared at the floor too, so their hair covered their faces
-const CHIN_UP = { shinichi: 5, semuda: 48, semuda_ponytail: 30, akira: 6, awar_aries: 6, seccla_aries: 3, pierre: 6, esther: 10, yuta: 14, adrian: 16, baburu: 9, baburu_street: 9 };
+const CHIN_UP = { shinichi: 5, semuda: 48, semuda_ponytail: 30, akira: 6, akira_gi: 6, awar_aries: 6, seccla_aries: 3, pierre: 6, esther: 10, yuta: 14, adrian: 16, baburu: 9, baburu_street: 9 };
 // v1.46 (Amber: "she needs to look like a baddie"): Semuda's stance tipped her head back and made her look sad; she looks at you from under her lids
 const CHIN_DOWN = { semuda: 27, semuda_ponytail: 10 };
 function chinUp(model, deg, id) {

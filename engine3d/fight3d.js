@@ -60,7 +60,7 @@ import { buildFighterModel, lookFor, setFormVisual, setExpression, setPalette, P
 import { KITS, kitMoveList } from './kits.js';
 import { POSES, JOINTS, sampleAnim, walkPose, sidePose, applyPose, lerpPose } from './poses.js';
 import { FX } from './fx.js';
-import { buildStage } from './stage3d.js';
+import { buildStage, realStage } from './stage3d.js';
 import { Sim, FPS, blankInput, Fighter } from './sim.js';
 import * as FK from './fightKeys.js';
 import { Brain } from './ai.js';
@@ -447,6 +447,7 @@ function start(cfg) {
 
   // v1.04: the arena is revealed only when its painting, floor and dressing are in (no bare-floor flash on a cold load)
   const ready0 = { v: false };
+  if (cfg.stage) cfg.stage = { ...cfg.stage, id: realStage(cfg.stage.id, cfg.stage.url) }; else cfg.stage = { id: 'forest', url: `${base}assets/bg_forest.jpg` };
   const stage = buildStage(scene, cfg.stage?.url || `${base}assets/bg_forest.jpg`, st => { stageEnv(scene, st); ready0.v = true; if (ctx && ctx.scene === scene) arenaReady(); }, cfg.stage?.id, { crowd: cfg.crowd !== false, quality: cfg.quality });
   // stage breaks: warm the cache for the areas this arena can be smashed into
   Object.values(linksFor(cfg.stage?.id, cfg) || {}).forEach(id => preloadStage(stageInfo(cfg, id).url));

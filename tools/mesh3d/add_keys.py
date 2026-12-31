@@ -13,6 +13,7 @@ KEY = ('eyeBlink', 'jawOpen', 'smile', 'angry', 'pain', 'surprised')
 J = {
  'shinichi_new': dict(t=18, L=(322, 402, 298, 332), R=(470, 572, 294, 332), m=(415, 482, 445, 3), chin=508), 'tenganisha_new': dict(t=14, L=(334, 418, 298, 328), R=(480, 572, 286, 328), m=(410, 497, 468, 5), chin=547),
  'baburu_new': dict(t=30, L=(283, 405, 487, 541), R=(508, 632, 487, 541), m=(389, 515, 688, 0), chin=775), 'baburu_street': dict(t=28, L=(296, 408, 502, 552), R=(504, 618, 502, 552), m=(394, 510, 688, 0), chin=768), 'vasta': dict(t=6, L=(303, 404, 487, 531), R=(490, 591, 487, 531), m=(386, 513, 662, -6), chin=752),
+ 'akira_new': dict(swatch=1, t=14, L=None, R=(474, 542, 592, 626), m=(382, 482, 746, 6), chin=836), 'akira_sports_new': dict(swatch=1, t=14, L=None, R=(454, 532, 472, 512), m=(355, 466, 648, 5), chin=752), 'akira_gi': dict(swatch=1, t=14, L=None, R=(476, 547, 603, 637), m=(379, 484, 764, 6), chin=855),
  'nico': dict(t=26, L=(196, 370, 438, 518), R=(504, 700, 438, 518), m=(360, 516, 680, 10), chin=790), 'nico_sports': dict(t=26, L=(190, 370, 438, 510), R=(506, 684, 436, 510), m=(362, 505, 655, 8), chin=755),
  'goro': dict(t=10, L=(318, 388, 588, 618), R=(484, 546, 588, 618), m=(362, 534, 733, 2), chin=880),
  'raijin': dict(t=8, L=(348, 396, 553, 581), R=(487, 552, 550, 582), m=(362, 520, 716, 0), chin=855), 'raijin_sports': dict(t=8, fade=.14, L=(308, 382, 516, 550), R=(500, 564, 510, 548), m=(362, 515, 708, 0), chin=865),
@@ -123,6 +124,9 @@ def main(src, dst, job, dbg=None):
         sc = np.linalg.norm(lab - np.array(want), axis=-1) + flat * 1.2 + np.where(m, 0, 1e6); y, x = np.unravel_index(sc.argmin(), sc.shape); t = T[tid[y, x, 1]]; s3 = S[t][:, :2]; M = np.linalg.inv(np.vstack([s3.T, np.ones(3)])); uv = (M @ [x + .5, y + .5, 1]) @ U[t]; return uv, tuple(int(v) for v in col[y, x])
     cheek = lambda e: (e[0], e[1], e[3] + .05 * u, e[3] + .2 * u); sk = {0: None, 1: None}; note = {}
     skin, note['skin'] = spot(None, (mx - .35 * u, mx + .35 * u, ey + .12 * u, ey + .3 * u)); dark, note['dark'] = spot((14, 10, 12)); dred, note['inside'] = spot((22, 12, 34)); white, note['teeth'] = spot((226, 232, 236)); lip, note['tongue'] = spot((70, 62, 150), (mx - hw, mx + hw, my - .02 * u, my + .16 * u))
+    if c.get('swatch'):   # head pictures with the dark of the mouth and lashes painted in an empty corner (akira_head.py)
+        def even(want): D = np.abs(cv2.blur(tex, (17, 17)).astype(int) - np.array(want)).max(-1) + cv2.dilate(np.abs(tex.astype(int) - np.array(want)).max(-1).astype(np.uint8), np.ones((17, 17), np.uint8)); y, x = np.unravel_index(D.argmin(), D.shape); return np.array([(x + .5) / tw, (y + .5) / th]), tuple(int(v) for v in tex[y, x])
+        dark, note['dark'] = even((14, 11, 14)); dred, note['inside'] = even((22, 12, 34))
     # ---- folded pieces
     from scipy.spatial import cKDTree
     tree = cKDTree(X[:, :2]); vis = np.abs(X[:, 2] - zs(X[:, 0], X[:, 1])) < .05 * u; tv = cKDTree(X[vis][:, :2]); iv = np.nonzero(vis)[0]; add = {n: [] for n in A}; af = []; ak = {q: [] for q in KEY}; base = len(X)

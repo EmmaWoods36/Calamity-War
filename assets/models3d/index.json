@@ -130,12 +130,25 @@
   "enabled": true,
   "glb": "akira/akira.glb",
   "yaw": 0,
-  "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4",
+  "source": "tripo \"Akira_Main\" (Amber, 2026-12-10, replaces the 2026-12-09 model), weights cleaned by tools/mesh3d/fix_weights.py v4; new head from Akira_Jacket_REVIEW (Amber, 2026-12-30) by tools/mesh3d/akira_head.py",
   "headScale": 1.0,
   "headScaleNote": "v1.19 per-model head correction (Amber: too much head size variability) - remove when the refined model lands",
   "sports": "akira/akira_sports.glb",
   "teamVariants": true,
-  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT"
+  "sportsSource": "Shun four-team review pack (Calamity_Sports_35_Model_Four_Team_Review), textures 1024, v1.28 UAT",
+  "alts": [
+   "akira_gi"
+  ],
+  "altNames": [
+   "Storm Jacket",
+   "Gray Gi"
+  ]
+ },
+ "akira_gi": {
+  "enabled": true,
+  "glb": "akira/akira_gi.glb",
+  "yaw": 0,
+  "source": "Amber 2026-12-30: Akira_Gray_Gi_CANON_COLOR_REVIEW, thinned from 1M triangles, same head as the jacket (tools/mesh3d/akira_head.py)"
  },
  "daisuke": {
   "enabled": true,

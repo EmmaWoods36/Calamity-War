@@ -1,3 +1,10 @@
+# Calamity War v1.60.0 — Akira, fists, Sports sneakers (Amber)
+
+- **Akira:** `akira_head.py` puts one head on the jacket, Sports and the new Gray Gi (`akira_gi`): his Sports face under the new hair, one skin tone, settled weights.
+- **Fists:** `animlib.js` closes every free hand the same way, thumb across the fingers; hands on weapons are unchanged.
+- **Sports:** new side panels on the sneakers in all four team colors; Baburu's Red, Purple and Green jerseys are back.
+- **Stages:** `realStage()` recognises a stage by its painting, so plain stand-in rocks and pillars are never drawn. **Mouths:** `mouth_seat.py` for Shinichi, Tenganisha, Vasta and Baburu.
+
 # Calamity War v1.59.5 — Diastre's and Pierre's hair (Amber)
 
 - **Lunges:** the strands travel with a head that moves far in one step (`semudaDanglingLocs.js`, `hairBounce.js`, tagged models only) and keep their swing.

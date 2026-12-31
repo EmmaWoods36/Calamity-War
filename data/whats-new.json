@@ -9,6 +9,23 @@
  ],
  "releases": [
   {
+   "version": "v1.60.0",
+   "date": "2026-12-30",
+   "new": [
+    "Akira has new hair on every outfit, and a Gray Gi you can pick on the character select screen."
+   ],
+   "better": [
+    "Fighters close their hands into real fists.",
+    "Akira’s jacket and shirt move with his body more smoothly, and his skin is the same tone on every outfit.",
+    "Every fighter’s Sports sneakers have new side panels."
+   ],
+   "fixed": [
+    "Baburu has her red, purple and green Sports jerseys again.",
+    "Plain gray stand-in rocks and pillars no longer show up on stages.",
+    "Shinichi’s, Tenganisha’s, Vasta’s and Baburu’s open mouths sit on their lips from every angle."
+   ]
+  },
+  {
    "version": "v1.59.5",
    "date": "2026-12-30",
    "new": [],
